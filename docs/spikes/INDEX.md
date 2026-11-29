@@ -1,11 +1,12 @@
 # Spikes
 
-Decision records. Each one is a question that was open, the options weighed, and what was chosen.
+Working notes: designs being prototyped, and decision records. Each one is a question: still open while the prototype answers it, or settled with what was chosen.
 
-A spike is reference work: it stands on its own and is read on its own terms. Each page states its settled design without pointing here, so nothing in the wiki depends on reading a spike first. Come here when you want to know why a thing is the way it is.
+A spike is reference work: it stands on its own and is read on its own terms. Pages in the main wiki state their settled design without pointing here, so nothing in the wiki depends on reading a spike first. Come here when you want to know why a thing is the way it is, or what is being tried.
 
-| Spike | The question it settled |
+| Spike | The question |
 |---|---|
+| [Player Upgrades](player-upgrades.md) | Being prototyped: how the player spends soul to get better at the rally. |
 | [Ball State Ownership](ball-state-ownership.md) | Who owns a ball's placement, and what the ball's own state machine is left holding. |
 | [Equip Loop Regime](equip-loop-regime.md) | What happens when an item is released somewhere that is not a container. The home and loose model. |
 | [Paddle Animation Collision](paddle-animation-collision.md) | Whether animation drives collision. One fixed collider, the sprite animates over it. |
