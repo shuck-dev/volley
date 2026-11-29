@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://pextg4nl7gc0" path="res://scripts/hud/upgrade_menu.gd" id="1_menu"]
 [ext_resource type="Script" uid="uid://doc5lo0vj4mb5" path="res://scripts/hud/upgrade_tree.gd" id="2_tree"]
-[ext_resource type="PackedScene" path="res://scenes/hud/upgrade_card.tscn" id="3_card"]
+[ext_resource type="PackedScene" uid="uid://4jy78pw3ocbn" path="res://scenes/hud/upgrade_card.tscn" id="3_card"]
 [ext_resource type="Resource" uid="uid://b7m2upgmvspd1" path="res://resources/upgrades/movement_speed.tres" id="4_speed"]
 
 [node name="UpgradeMenu" type="Control" unique_id=780363125 node_paths=PackedStringArray("open_button", "close_button", "panel")]
