@@ -1,4 +1,4 @@
-# Upgrade
+# Player Upgrades
 
 A design being prototyped. See [Design Docs](../process/design-docs.md).
 

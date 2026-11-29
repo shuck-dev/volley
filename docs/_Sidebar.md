@@ -11,7 +11,6 @@
 - [Kit](Kit)
 - [Court](Court)
 - [Venue](Venue)
-- [Upgrade](Upgrade)
 - [Partner](Partner)
 - [Save](Save)
 - [Idle](Idle)
