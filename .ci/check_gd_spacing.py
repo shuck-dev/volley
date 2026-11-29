@@ -73,6 +73,9 @@ def find_inserts(lines):
             continue
 
         if inside_expression:
+            if depth == 0:
+                previous_code = line
+
             continue
 
         if stripped.startswith("#"):
