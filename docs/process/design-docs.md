@@ -8,8 +8,9 @@ We work prototype first: sketch the idea, build the smallest version that can be
 
 - **The idea.** What the player gets, in a sentence or two.
 - **The shape.** The rough pieces and how they connect: a short list, a table, a sketch.
-- **The questions.** What the prototype has to answer. These are the point of the doc.
-- **The first slice.** The smallest playable version that can answer them.
+- **The first slice.** The smallest version that can be played.
+
+Open questions do not go in the doc. Raise them in the ticket thread or with the maintainer, settle them, and write down the answer.
 
 ## What it leaves out
 
@@ -22,14 +23,14 @@ A page or less is the right length. If it runs longer, part of it is a spec.
 
 ## Where it lives
 
-In [Spikes](../spikes/INDEX.md), linked from the `spec` or `spike` ticket that asks the question. Spikes are working notes. The main wiki, pages like [Ball](../ball/INDEX.md) or [Shop](../shop/INDEX.md), describes the game that exists, so a feature's page there is written once it is built. The spike stays as the record of how it started.
+In [Spikes](../spikes/INDEX.md), linked from the `spec` or `spike` ticket. Spikes are working notes. The main wiki, pages like [Ball](../ball/INDEX.md) or [Shop](../shop/INDEX.md), describes the game that exists, so a feature's page there is written once it is built. The spike stays as the record of how it started.
 
 ## The loop
 
-1. Write the idea, the shape, the questions, and the first slice.
+1. Settle the open calls, then write the idea, the shape, and the first slice.
 2. File build tickets for the first slice only.
 3. Build it and play it.
-4. Answer the questions from play. Change the design to match what the build showed.
+4. Change the design to match what play showed.
 5. Repeat until the feature feels right, then write its page in the main wiki.
 
 A design that changes on first play has done its job. The doc is a starting point, and the prototype has the final say.

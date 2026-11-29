@@ -41,7 +41,7 @@ A player-facing capability or a refactor whose blast radius crosses multiple fil
 **Shape.** Four phases:
 
 1. **Frame.** Name the player-visible outcome.
-2. **Sketch.** A short [design doc](design-docs.md) on the ticket: the idea, the shape, the questions play has to answer, and the first slice. Open design calls surface for Josh to decide.
+2. **Sketch.** A short [design doc](design-docs.md) in Spikes: the idea, the shape, and the first slice. Open design calls go to Josh in conversation first, and the doc holds the answers.
 3. **Plan.** A sequenced plan for the first slice only, with blast-radius analysis, scoped per PR.
 4. **Build and play.** Each plan step lands as its own challenge, stacked when steps depend on each other. Every challenge ships as a draft, runs static checks and GUT, and is reviewed before it merges. When the stack is ready, it folds into the parent feature branch and Josh plays it. What play shows reshapes the design, and the next slice starts from there.
 

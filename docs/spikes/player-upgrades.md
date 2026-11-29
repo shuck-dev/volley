@@ -19,13 +19,6 @@ The player spends soul to get better at the rally. Each upgrade is felt on the n
 | Return Angle | Sharper returns off the racket's edge. |
 | Bend | Moving while hitting bends the return. Off until bought. |
 
-## Questions
-
-- Is each level felt, or only the first?
-- Does the fork between Return Angle and Bend feel like a choice?
-- How does spending soul here against balls at the stall feel?
-- Where does the tree live in the garden?
-
 ## First slice
 
 - The three upgrades, a few levels each, rough costs.
