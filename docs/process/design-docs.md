@@ -8,7 +8,6 @@ We work prototype first: sketch the idea, build the smallest version that can be
 
 - **The idea.** What the player gets, in a sentence or two.
 - **The shape.** The rough pieces and how they connect: a short list, a table, a sketch.
-- **The first slice.** The smallest version that can be played.
 
 Open questions do not go in the doc. Raise them in the ticket thread or with the maintainer, settle them, and write down the answer.
 
@@ -27,8 +26,8 @@ In [Spikes](../spikes/INDEX.md), linked from the `spec` or `spike` ticket. Spike
 
 ## The loop
 
-1. Settle the open calls, then write the idea, the shape, and the first slice.
-2. File build tickets for the first slice only.
+1. Settle the open calls, then write the idea and the shape.
+2. File build tickets for the smallest version that can be played.
 3. Build it and play it.
 4. Change the design to match what play showed.
 5. Repeat until the feature feels right, then write its page in the main wiki.

@@ -18,8 +18,3 @@ The player spends soul to get better at the rally. Each upgrade is felt on the n
 | Movement Speed (root) | Reaching balls that used to get past. |
 | Return Angle | Sharper returns off the racket's edge. |
 | Bend | Moving while hitting bends the return. Off until bought. |
-
-## First slice
-
-- The three upgrades, a few levels each, rough costs.
-- A plain stand-in in the garden to buy from.

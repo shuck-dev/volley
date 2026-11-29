@@ -62,7 +62,7 @@ Some tickets answer a question before any output is committed: can we, how would
 
 "Done" means the question is answered and a decision is documented. Coverage matters more than polish. A prototype that kills three options and points at a fourth is a win.
 
-We work prototype first. A design doc on an exploring ticket is an idea and a first slice, not a spec; play settles the details. See [Design Docs](design-docs.md).
+We work prototype first. A design doc on an exploring ticket is an idea and its rough shape, not a spec; play settles the details. See [Design Docs](design-docs.md).
 
 Timebox exploratory work. Kent Beck's original spike, in *Extreme Programming Explained* (1999), is time-bounded investigation producing knowledge, not shippable code.
 
@@ -120,7 +120,7 @@ Label: `spec`.
 
 Jesse Schell (*The Art of Game Design*, 3rd ed. 2019) and Raph Koster (*A Theory of Fun*, 2004) frame design work as answering an open question toward a realised idea.
 
-**Spec**. Sketch how a feature could work, far enough to prototype it. Open direction question; output is a short [design doc](design-docs.md) (the idea, the shape, the first slice) and the tickets to build that slice. Jonathan Blow and Jenova Chen push "playable question" as the artifact: a prototype that lets the team feel the answer, not read it. "Done" is the question answered. Design has no produce label of its own because design output is always a spec that tech, art, or writing then produces; a design decision ships through another discipline's ticket.
+**Spec**. Sketch how a feature could work, far enough to prototype it. Open direction question; output is a short [design doc](design-docs.md) (the idea and the shape) and the tickets to build the first playable version. Jonathan Blow and Jenova Chen push "playable question" as the artifact: a prototype that lets the team feel the answer, not read it. "Done" is the question answered. Design has no produce label of its own because design output is always a spec that tech, art, or writing then produces; a design decision ships through another discipline's ticket.
 
 ### Audio
 
