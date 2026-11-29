@@ -43,6 +43,10 @@ Two authored scales ship alongside the @2x base:
 
 Default to @2x only. Add scales as the need shows up in review, not preemptively. The consistent rule is that artists author above target pixel density so the downscale path carries the weight, not the upscale path.
 
+### Temporary art
+
+Until drawn art exists, a feature uses temporary art so it can be built and played. Temporary art is SVG or PNG, simple and flat, and anyone on the project can make it, AI agents included. It lives where the final asset will, with a name that says what it is, so swapping in the drawn version is a file replacement. It is replaced before release: the bible's rule that no placeholder ships still holds.
+
 ### Import
 
 Each PNG has a sibling `.import` file committed to the repo. Import settings per sprite class:
