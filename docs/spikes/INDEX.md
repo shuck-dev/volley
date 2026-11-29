@@ -1,8 +1,8 @@
 # Spikes
 
-Designs being prototyped, and decision records. Each one is a question: still open while the prototype answers it, or settled with what was chosen.
+Working notes: designs being prototyped, and decision records. Each one is a question: still open while the prototype answers it, or settled with what was chosen.
 
-A spike is reference work: it stands on its own and is read on its own terms. Game pages state their settled design without pointing here, so nothing in the wiki depends on reading a spike first. Come here when you want to know why a thing is the way it is, or what is being tried.
+A spike is reference work: it stands on its own and is read on its own terms. Pages in the main wiki state their settled design without pointing here, so nothing in the wiki depends on reading a spike first. Come here when you want to know why a thing is the way it is, or what is being tried.
 
 | Spike | The question |
 |---|---|

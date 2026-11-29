@@ -22,7 +22,7 @@ A page or less is the right length. If it runs longer, part of it is a spec.
 
 ## Where it lives
 
-In [Spikes](../spikes/INDEX.md), linked from the `spec` or `spike` ticket that asks the question. A feature's own page, like [Ball](../ball/INDEX.md) or [Shop](../shop/INDEX.md), describes the game that exists, so it is written once the feature is built. The spike stays as the record of how it started.
+In [Spikes](../spikes/INDEX.md), linked from the `spec` or `spike` ticket that asks the question. Spikes are working notes. The main wiki, pages like [Ball](../ball/INDEX.md) or [Shop](../shop/INDEX.md), describes the game that exists, so a feature's page there is written once it is built. The spike stays as the record of how it started.
 
 ## The loop
 
@@ -30,6 +30,6 @@ In [Spikes](../spikes/INDEX.md), linked from the `spec` or `spike` ticket that a
 2. File build tickets for the first slice only.
 3. Build it and play it.
 4. Answer the questions from play. Change the design to match what the build showed.
-5. Repeat until the feature feels right, then write the feature's own page.
+5. Repeat until the feature feels right, then write its page in the main wiki.
 
 A design that changes on first play has done its job. The doc is a starting point, and the prototype has the final say.
