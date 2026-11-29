@@ -13,6 +13,7 @@ corner_radius_top_left = 48
 corner_radius_top_right = 48
 corner_radius_bottom_right = 48
 corner_radius_bottom_left = 48
+corner_detail = 20
 anti_aliasing_size = 1.5
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hover"]
@@ -26,6 +27,7 @@ corner_radius_top_left = 48
 corner_radius_top_right = 48
 corner_radius_bottom_right = 48
 corner_radius_bottom_left = 48
+corner_detail = 20
 anti_aliasing_size = 1.5
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pressed"]
@@ -39,6 +41,7 @@ corner_radius_top_left = 48
 corner_radius_top_right = 48
 corner_radius_bottom_right = 48
 corner_radius_bottom_left = 48
+corner_detail = 20
 anti_aliasing_size = 1.5
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_disabled"]
@@ -52,6 +55,7 @@ corner_radius_top_left = 48
 corner_radius_top_right = 48
 corner_radius_bottom_right = 48
 corner_radius_bottom_left = 48
+corner_detail = 20
 anti_aliasing_size = 1.5
 
 [node name="UpgradeCard" type="VBoxContainer" node_paths=PackedStringArray("buy_button", "name_label", "level_label", "cost_label")]
