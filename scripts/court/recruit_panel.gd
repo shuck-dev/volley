@@ -1,9 +1,5 @@
 extends VBoxContainer
 
-# preload workaround for autoload class_name ordering (godotengine/godot#75582)
-@warning_ignore("shadowed_global_identifier")
-const PartnerDefinition = preload("res://scripts/partners/partner_definition.gd")
-
 @export var recruit_label: Label
 @export var recruit_button: Button
 @export var recruit_sound: AudioStreamPlayer

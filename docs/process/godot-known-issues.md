@@ -5,37 +5,29 @@ exists because the workaround looks like dead weight from the call site: someone
 sees an indirection with no visible purpose and deletes it. The point of this page is that the
 reason lives somewhere findable.
 
-The unifying hazard is that two of the three break **only in an exported build**. The editor runs
+The hazard the first two share is that they break **only in an exported build**. The editor runs
 fine, gdlint passes, GUT passes, CI goes green, and the failure appears when the game is packaged.
 Passing tests are not evidence about these.
 
 ## Autoloads cannot parse a Resource's global class
 
-[godotengine/godot#75582](https://github.com/godotengine/godot/issues/75582), open.
+[godotengine/godot#75582](https://github.com/godotengine/godot/issues/75582), open upstream.
+**No longer reproduces on Godot 4.6.3; the workaround is removed.**
 
-An autoload script that references a `class_name` belonging to a Resource script fails to parse in
-exported builds with `Parse Error: Could not parse global class`. It is a load-order race between
-resource preloading and autoload initialisation, so the editor never shows it.
+An autoload script that referenced a `class_name` belonging to a Resource script failed to parse in
+exported builds with `Parse Error: Could not parse global class`. The trigger needed all three: an
+autoload, a reference to a `class_name`, and that class extending `Resource`.
 
-The trigger needs all three: an autoload, a reference to a `class_name`, and that class extending
-`Resource`. An autoload naming a `Node` subclass is fine, and a non-autoload naming a Resource
-class is fine.
-
-The workaround is to bind the class through an explicit path instead of the global registry:
+The workaround bound the class through an explicit path instead of the global registry, in
+`progression_manager.gd` and `recruit_panel.gd`:
 
 ```gdscript
-# preload workaround for autoload class_name ordering (godotengine/godot#75582)
 @warning_ignore("shadowed_global_identifier")
 const PartnerDefinition = preload("res://scripts/partners/partner_definition.gd")
 ```
 
-The `const` deliberately shadows the global name, which is what the `@warning_ignore` acknowledges.
-Every use of `PartnerDefinition` in the file then resolves through the const. It lives in
-`scripts/progression/progression_manager.gd` and, because it sits in the same parse-time reach,
-`scripts/court/recruit_panel.gd`.
-
-Deleting either line leaves a project that builds, lints, and tests clean, then fails to boot when
-exported.
+On 4.6.3, with it removed, a Linux debug export boots with no parse error and the web export
+builds cleanly. If the parse error returns after an engine change, this is the fix to restore.
 
 ## Preload initialisers can cycle in the web export
 
