@@ -64,6 +64,9 @@ jobs:
       - name: gdlint
         run: find scripts tests -name '*.gd' -print0 | xargs -0 gdlint
 
+      - name: blank line rules
+        run: find scripts tests -name '*.gd' -print0 | xargs -0 python3 .ci/check_gd_spacing.py
+
   text-checks:
     name: text-checks
     runs-on: ubuntu-latest
