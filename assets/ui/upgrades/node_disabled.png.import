@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dhsmrfibhcrcb"
-path="res://.godot/imported/node_pressed.svg-baff27938dec3f2b489df33787ad32b6.ctex"
+uid="uid://bka6uirof36ta"
+path="res://.godot/imported/node_disabled.png-3167a010dd9a8264a507c9bd1ae9d1d9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/upgrades/node_pressed.svg"
-dest_files=["res://.godot/imported/node_pressed.svg-baff27938dec3f2b489df33787ad32b6.ctex"]
+source_file="res://assets/ui/upgrades/node_disabled.png"
+dest_files=["res://.godot/imported/node_disabled.png-3167a010dd9a8264a507c9bd1ae9d1d9.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

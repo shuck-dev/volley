@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dl0fjtm0baa6a"
-path="res://.godot/imported/movement_speed.svg-f66dcc5543fab60712405f5075cbdf61.ctex"
+uid="uid://do7t4pjbjka4a"
+path="res://.godot/imported/movement_speed.png-eca7ed07c763edb563820558ebd5da64.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/upgrades/movement_speed.svg"
-dest_files=["res://.godot/imported/movement_speed.svg-f66dcc5543fab60712405f5075cbdf61.ctex"]
+source_file="res://assets/ui/upgrades/movement_speed.png"
+dest_files=["res://.godot/imported/movement_speed.png-eca7ed07c763edb563820558ebd5da64.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false
