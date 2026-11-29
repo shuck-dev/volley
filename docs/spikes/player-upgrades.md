@@ -8,6 +8,7 @@ The player spends soul to get better at the rally. Each upgrade is felt on the n
 
 ## Shape
 
+- Bought from a menu, opened with a button.
 - A small tree. Buying the root opens the two upgrades that branch from it, and the player can buy both.
 - Each upgrade has several levels; each level costs more soul than the last.
 - Upgrades apply to the player only. The partner stays on base stats.
