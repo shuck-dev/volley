@@ -25,6 +25,7 @@ Each page runs from the outside in: what the thing is in the fiction, then how i
 | [Item](item/INDEX.md) | What an item is, how items are authored, how they move. |
 | [Shop](shop/INDEX.md) | Zach's stall. Buying balls, restocking. |
 | [Kit](kit/INDEX.md) | The staging area for balls not in play. |
+| [Upgrade](upgrade/INDEX.md) | Design: spending soul to get better at the rally. |
 | [Court](court/INDEX.md) | The play surface, its bounds, the miss. |
 | [Venue](venue/INDEX.md) | The place it all sits in. |
 | [Partner](partner/INDEX.md) | The rally partner and the AI behind them. |
