@@ -45,7 +45,7 @@ Default to @2x only. Add scales as the need shows up in review, not preemptively
 
 ### Temporary art
 
-Until drawn art exists, a feature uses temporary art so it can be built and played. Temporary art is SVG or PNG, simple and flat, and anyone on the project can make it, AI agents included. It lives where the final asset will, with a name that says what it is, so swapping in the drawn version is a file replacement. It is replaced before release: the bible's rule that no placeholder ships still holds.
+Until drawn art exists, a feature uses temporary art so it can be built and played. Temporary art is simple and flat, and anyone on the project can make it, AI agents included. Draw it as SVG, then export it to PNG at @2x the logical size, the same as final art; only the PNG is committed. It lives where the final asset will, with a name that says what it is, so swapping in the drawn PNG is a file replacement with the same import settings. It is replaced before release: the bible's rule that no placeholder ships still holds.
 
 ### Import
 
