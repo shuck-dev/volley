@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bil5dowfp5u7x"
-path="res://.godot/imported/node_hover.png-07dad8c2ccba9fbb2b18c1f4fcc0ce56.ctex"
+uid="uid://dx6o38qginrha"
+path="res://.godot/imported/soul.png-fd233b4e9784c7e9e346bf50e75b53ae.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/upgrades/node_hover.png"
-dest_files=["res://.godot/imported/node_hover.png-07dad8c2ccba9fbb2b18c1f4fcc0ce56.ctex"]
+source_file="res://assets/ui/upgrades/soul.png"
+dest_files=["res://.godot/imported/soul.png-fd233b4e9784c7e9e346bf50e75b53ae.ctex"]
 
 [params]
 

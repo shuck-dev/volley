@@ -1,0 +1,66 @@
+[gd_scene format=3 uid="uid://4jy78pw3ocbn"]
+
+[ext_resource type="Script" uid="uid://b6tmfdjc73opa" path="res://scripts/hud/upgrade_node.gd" id="1_node"]
+[ext_resource type="Script" uid="uid://bbki8fo6u4rle" path="res://scripts/hud/upgrade_pips.gd" id="2_pips"]
+[ext_resource type="Texture2D" uid="uid://bwgx1qq7i5hfu" path="res://assets/ui/upgrades/node_owned.png" id="3_owned"]
+[ext_resource type="Texture2D" uid="uid://dvh85fw758uf2" path="res://assets/ui/upgrades/node_open.png" id="4_open"]
+[ext_resource type="Texture2D" uid="uid://m8cw8825thff" path="res://assets/ui/upgrades/node_pale.png" id="5_pale"]
+[ext_resource type="Texture2D" uid="uid://dnl0sxktawyss" path="res://assets/ui/upgrades/node_locked.png" id="6_locked"]
+[ext_resource type="Texture2D" uid="uid://dsgfnhs6unnmv" path="res://assets/ui/upgrades/lock.png" id="7_lock"]
+[ext_resource type="Texture2D" uid="uid://c8waiigtpn371" path="res://assets/ui/upgrades/halo.png" id="8_halo"]
+
+[node name="UpgradeNode" type="Control" node_paths=PackedStringArray("face", "icon_rect", "halo", "pips")]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 80.0
+offset_bottom = 80.0
+mouse_filter = 2
+script = ExtResource("1_node")
+face = NodePath("Face")
+icon_rect = NodePath("Icon")
+halo = NodePath("Halo")
+pips = NodePath("Pips")
+owned_face = ExtResource("3_owned")
+open_face = ExtResource("4_open")
+pale_face = ExtResource("5_pale")
+locked_face = ExtResource("6_locked")
+lock_icon = ExtResource("7_lock")
+
+[node name="Halo" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = -8.0
+offset_top = -8.0
+offset_right = 88.0
+offset_bottom = 88.0
+mouse_filter = 2
+texture = ExtResource("8_halo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Face" type="TextureButton" parent="."]
+layout_mode = 0
+offset_right = 80.0
+offset_bottom = 80.0
+texture_normal = ExtResource("5_pale")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Icon" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 25.0
+offset_top = 20.0
+offset_right = 55.0
+offset_bottom = 50.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Pips" type="Control" parent="."]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 52.0
+offset_right = 64.0
+offset_bottom = 60.0
+mouse_filter = 2
+script = ExtResource("2_pips")
