@@ -1,14 +1,14 @@
 [gd_scene format=3 uid="uid://8io0ud3icrww"]
 
 [ext_resource type="Script" uid="uid://pextg4nl7gc0" path="res://scripts/hud/upgrade_menu.gd" id="1_menu"]
-[ext_resource type="Theme" path="res://resources/themes/daylight_theme.tres" id="2_theme"]
+[ext_resource type="Theme" uid="uid://drdkx1tyfocn0" path="res://resources/themes/daylight_theme.tres" id="2_theme"]
 [ext_resource type="Script" uid="uid://dxa2jvxahd6w3" path="res://scripts/hud/upgrade_graph.gd" id="3_graph"]
 [ext_resource type="Script" uid="uid://doc5lo0vj4mb5" path="res://scripts/hud/upgrade_board.gd" id="4_board"]
 [ext_resource type="Script" uid="uid://c5hnlr1s4bh6p" path="res://scripts/hud/upgrade_hover_card.gd" id="5_card"]
 [ext_resource type="PackedScene" uid="uid://4jy78pw3ocbn" path="res://scenes/hud/upgrade_node.tscn" id="6_node"]
 [ext_resource type="Texture2D" uid="uid://d0verd7ol3mw1" path="res://assets/ui/upgrades/dot_grid.png" id="7_dots"]
 [ext_resource type="Texture2D" uid="uid://dx6o38qginrha" path="res://assets/ui/upgrades/soul.png" id="8_soul"]
-[ext_resource type="Resource" path="res://resources/upgrades/movement_speed.tres" id="u0_movement_speed"]
+[ext_resource type="Resource" uid="uid://b7m2upgmvspd1" path="res://resources/upgrades/movement_speed.tres" id="u0_movement_speed"]
 [ext_resource type="Resource" path="res://resources/upgrades/return_angle.tres" id="u1_return_angle"]
 [ext_resource type="Resource" path="res://resources/upgrades/bend.tres" id="u2_bend"]
 [ext_resource type="Resource" path="res://resources/upgrades/placeholder_1.tres" id="u3_placeholder_1"]
@@ -19,7 +19,6 @@
 [ext_resource type="Resource" path="res://resources/upgrades/placeholder_6.tres" id="u8_placeholder_6"]
 
 [sub_resource type="Gradient" id="Gradient_ground"]
-offsets = PackedFloat32Array(0, 1)
 colors = PackedColorArray(0.973, 0.949, 0.89, 1, 0.91, 0.867, 0.769, 1)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_ground"]
@@ -29,11 +28,11 @@ fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1.1, 1.1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_divider"]
-bg_color = Color(0.906, 0.863, 0.776, 1)
 content_margin_top = 1.0
 content_margin_bottom = 1.0
+bg_color = Color(0.906, 0.863, 0.776, 1)
 
-[node name="UpgradeMenu" type="Control" node_paths=PackedStringArray("open_button", "close_button", "screen", "soul_label")]
+[node name="UpgradeMenu" type="Control" unique_id=410774462 node_paths=PackedStringArray("open_button", "close_button", "screen", "soul_label")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -48,7 +47,7 @@ close_button = NodePath("Screen/Header/Row/CloseButton")
 screen = NodePath("Screen")
 soul_label = NodePath("Screen/Header/Row/SoulLabel")
 
-[node name="OpenButton" type="Button" parent="."]
+[node name="OpenButton" type="Button" parent="." unique_id=112404934]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -61,7 +60,7 @@ grow_horizontal = 0
 theme_type_variation = &"AccentButton"
 text = "Upgrades"
 
-[node name="Screen" type="Control" parent="."]
+[node name="Screen" type="Control" parent="." unique_id=556589642]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -70,7 +69,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Ground" type="TextureRect" parent="Screen"]
+[node name="Ground" type="TextureRect" parent="Screen" unique_id=2053172820]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -81,7 +80,7 @@ mouse_filter = 2
 texture = SubResource("GradientTexture2D_ground")
 expand_mode = 1
 
-[node name="Graph" type="Control" parent="Screen" node_paths=PackedStringArray("board", "hover_card")]
+[node name="Graph" type="Control" parent="Screen" unique_id=930965534 node_paths=PackedStringArray("board", "hover_card")]
 clip_contents = true
 layout_mode = 1
 anchors_preset = 15
@@ -94,12 +93,12 @@ script = ExtResource("3_graph")
 board = NodePath("Board")
 hover_card = NodePath("HoverCard")
 
-[node name="Board" type="Control" parent="Screen/Graph"]
-layout_mode = 0
+[node name="Board" type="Control" parent="Screen/Graph" unique_id=860494925]
+anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("4_board")
 
-[node name="DotGrid" type="TextureRect" parent="Screen/Graph/Board"]
+[node name="DotGrid" type="TextureRect" parent="Screen/Graph/Board" unique_id=933142028]
 layout_mode = 0
 offset_left = -3000.0
 offset_top = -3000.0
@@ -109,34 +108,43 @@ mouse_filter = 2
 texture = ExtResource("7_dots")
 stretch_mode = 1
 
-[node name="MovementSpeedNode" parent="Screen/Graph/Board" instance=ExtResource("6_node")]
+[node name="MovementSpeedNode" parent="Screen/Graph/Board" unique_id=1229851679 instance=ExtResource("6_node")]
+layout_mode = 0
 upgrade = ExtResource("u0_movement_speed")
 
-[node name="ReturnAngleNode" parent="Screen/Graph/Board" instance=ExtResource("6_node")]
+[node name="ReturnAngleNode" parent="Screen/Graph/Board" unique_id=1039437551 instance=ExtResource("6_node")]
+layout_mode = 0
 upgrade = ExtResource("u1_return_angle")
 
-[node name="BendNode" parent="Screen/Graph/Board" instance=ExtResource("6_node")]
+[node name="BendNode" parent="Screen/Graph/Board" unique_id=2143368090 instance=ExtResource("6_node")]
+layout_mode = 0
 upgrade = ExtResource("u2_bend")
 
-[node name="Placeholder1Node" parent="Screen/Graph/Board" instance=ExtResource("6_node")]
+[node name="Placeholder1Node" parent="Screen/Graph/Board" unique_id=1309772645 instance=ExtResource("6_node")]
+layout_mode = 0
 upgrade = ExtResource("u3_placeholder_1")
 
-[node name="Placeholder2Node" parent="Screen/Graph/Board" instance=ExtResource("6_node")]
+[node name="Placeholder2Node" parent="Screen/Graph/Board" unique_id=495140105 instance=ExtResource("6_node")]
+layout_mode = 0
 upgrade = ExtResource("u4_placeholder_2")
 
-[node name="Placeholder3Node" parent="Screen/Graph/Board" instance=ExtResource("6_node")]
+[node name="Placeholder3Node" parent="Screen/Graph/Board" unique_id=757309194 instance=ExtResource("6_node")]
+layout_mode = 0
 upgrade = ExtResource("u5_placeholder_3")
 
-[node name="Placeholder4Node" parent="Screen/Graph/Board" instance=ExtResource("6_node")]
+[node name="Placeholder4Node" parent="Screen/Graph/Board" unique_id=886166978 instance=ExtResource("6_node")]
+layout_mode = 0
 upgrade = ExtResource("u6_placeholder_4")
 
-[node name="Placeholder5Node" parent="Screen/Graph/Board" instance=ExtResource("6_node")]
+[node name="Placeholder5Node" parent="Screen/Graph/Board" unique_id=653436134 instance=ExtResource("6_node")]
+layout_mode = 0
 upgrade = ExtResource("u7_placeholder_5")
 
-[node name="Placeholder6Node" parent="Screen/Graph/Board" instance=ExtResource("6_node")]
+[node name="Placeholder6Node" parent="Screen/Graph/Board" unique_id=532946216 instance=ExtResource("6_node")]
+layout_mode = 0
 upgrade = ExtResource("u8_placeholder_6")
 
-[node name="HoverCard" type="PanelContainer" parent="Screen/Graph" node_paths=PackedStringArray("name_label", "description_label", "level_label", "cost_row", "cost_label")]
+[node name="HoverCard" type="PanelContainer" parent="Screen/Graph" unique_id=429122785 node_paths=PackedStringArray("name_label", "description_label", "level_label", "cost_row", "cost_label")]
 visible = false
 layout_mode = 0
 offset_right = 240.0
@@ -150,42 +158,42 @@ level_label = NodePath("Content/Footer/LevelLabel")
 cost_row = NodePath("Content/Footer/CostRow")
 cost_label = NodePath("Content/Footer/CostRow/CostLabel")
 
-[node name="Content" type="VBoxContainer" parent="Screen/Graph/HoverCard"]
+[node name="Content" type="VBoxContainer" parent="Screen/Graph/HoverCard" unique_id=1321820792]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="NameLabel" type="Label" parent="Screen/Graph/HoverCard/Content"]
+[node name="NameLabel" type="Label" parent="Screen/Graph/HoverCard/Content" unique_id=1629887207]
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
 
-[node name="DescriptionLabel" type="Label" parent="Screen/Graph/HoverCard/Content"]
+[node name="DescriptionLabel" type="Label" parent="Screen/Graph/HoverCard/Content" unique_id=2140687647]
 custom_minimum_size = Vector2(208, 0)
 layout_mode = 2
 theme_type_variation = &"SoftLabel"
 autowrap_mode = 3
 
-[node name="Divider" type="Panel" parent="Screen/Graph/HoverCard/Content"]
+[node name="Divider" type="Panel" parent="Screen/Graph/HoverCard/Content" unique_id=1598188537]
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_divider")
 
-[node name="Footer" type="HBoxContainer" parent="Screen/Graph/HoverCard/Content"]
+[node name="Footer" type="HBoxContainer" parent="Screen/Graph/HoverCard/Content" unique_id=1641939361]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="LevelLabel" type="Label" parent="Screen/Graph/HoverCard/Content/Footer"]
+[node name="LevelLabel" type="Label" parent="Screen/Graph/HoverCard/Content/Footer" unique_id=16091427]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"StrongLabel"
 
-[node name="CostRow" type="HBoxContainer" parent="Screen/Graph/HoverCard/Content/Footer"]
+[node name="CostRow" type="HBoxContainer" parent="Screen/Graph/HoverCard/Content/Footer" unique_id=1098604045]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="CostIcon" type="TextureRect" parent="Screen/Graph/HoverCard/Content/Footer/CostRow"]
+[node name="CostIcon" type="TextureRect" parent="Screen/Graph/HoverCard/Content/Footer/CostRow" unique_id=392362533]
 custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 size_flags_vertical = 4
@@ -194,11 +202,11 @@ texture = ExtResource("8_soul")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="CostLabel" type="Label" parent="Screen/Graph/HoverCard/Content/Footer/CostRow"]
+[node name="CostLabel" type="Label" parent="Screen/Graph/HoverCard/Content/Footer/CostRow" unique_id=306548706]
 layout_mode = 2
 theme_type_variation = &"StrongLabel"
 
-[node name="Header" type="PanelContainer" parent="Screen"]
+[node name="Header" type="PanelContainer" parent="Screen" unique_id=1835245720]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -206,27 +214,26 @@ offset_bottom = 88.0
 grow_horizontal = 2
 theme_type_variation = &"HeaderBar"
 
-[node name="Row" type="HBoxContainer" parent="Screen/Header"]
+[node name="Row" type="HBoxContainer" parent="Screen/Header" unique_id=519387531]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Title" type="Label" parent="Screen/Header/Row"]
+[node name="Title" type="Label" parent="Screen/Header/Row" unique_id=1792864101]
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
 text = "Upgrades"
 
-[node name="Hint" type="Label" parent="Screen/Header/Row"]
+[node name="Hint" type="Label" parent="Screen/Header/Row" unique_id=1865842103]
 layout_mode = 2
-size_flags_vertical = 4
 theme_type_variation = &"SoftLabel"
 text = "Drag to look around"
 
-[node name="Spacer" type="Control" parent="Screen/Header/Row"]
+[node name="Spacer" type="Control" parent="Screen/Header/Row" unique_id=723310909]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="SoulIcon" type="TextureRect" parent="Screen/Header/Row"]
+[node name="SoulIcon" type="TextureRect" parent="Screen/Header/Row" unique_id=1652575526]
 custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
 size_flags_vertical = 4
@@ -234,18 +241,18 @@ texture = ExtResource("8_soul")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="SoulLabel" type="Label" parent="Screen/Header/Row"]
+[node name="SoulLabel" type="Label" parent="Screen/Header/Row" unique_id=129518464]
 layout_mode = 2
 theme_type_variation = &"StrongLabel"
 theme_override_font_sizes/font_size = 21
 text = "0"
 
-[node name="SoulWord" type="Label" parent="Screen/Header/Row"]
+[node name="SoulWord" type="Label" parent="Screen/Header/Row" unique_id=301793847]
 layout_mode = 2
 theme_type_variation = &"SoftLabel"
 text = "soul"
 
-[node name="CloseButton" type="Button" parent="Screen/Header/Row"]
+[node name="CloseButton" type="Button" parent="Screen/Header/Row" unique_id=764353054]
 layout_mode = 2
 size_flags_vertical = 4
 text = "Close"

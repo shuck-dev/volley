@@ -1,19 +1,95 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" format=3 uid="uid://drdkx1tyfocn0"]
 
 [ext_resource type="FontFile" uid="uid://47b5x3nwr3u4" path="res://assets/fonts/nunito.ttf" id="1_nunito"]
 [ext_resource type="FontFile" uid="uid://dlsmhy2vnvy7x" path="res://assets/fonts/fraunces.ttf" id="2_fraunces"]
 
-[sub_resource type="FontVariation" id="FontVariation_body"]
-base_font = ExtResource("1_nunito")
-variation_opentype = {2003265652: 500}
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_accent_hover"]
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+bg_color = Color(0.945, 0.737, 0.408, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.71, 0.475, 0.122, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_accent_normal"]
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+bg_color = Color(0.906, 0.663, 0.282, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.71, 0.475, 0.122, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_accent_pressed"]
+content_margin_left = 18.0
+content_margin_top = 9.0
+content_margin_right = 18.0
+content_margin_bottom = 7.0
+bg_color = Color(0.82, 0.58, 0.22, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.71, 0.475, 0.122, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
 [sub_resource type="FontVariation" id="FontVariation_body_bold"]
 base_font = ExtResource("1_nunito")
-variation_opentype = {2003265652: 700}
+variation_opentype = {
+2003265652: 700
+}
 
-[sub_resource type="FontVariation" id="FontVariation_display"]
-base_font = ExtResource("2_fraunces")
-variation_opentype = {2003265652: 600}
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_quiet_hover"]
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+bg_color = Color(0.965, 0.937, 0.875, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.373, 0.447, 0.439, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_quiet_normal"]
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+bg_color = Color(1, 0.984, 0.949, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.867, 0.824, 0.733, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
 content_margin_left = 16.0
@@ -42,117 +118,47 @@ bg_color = Color(0.965, 0.937, 0.875, 0.94)
 border_width_bottom = 2
 border_color = Color(0.886, 0.843, 0.749, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_accent_normal"]
-content_margin_left = 18.0
-content_margin_top = 8.0
-content_margin_right = 18.0
-content_margin_bottom = 8.0
-bg_color = Color(0.906, 0.663, 0.282, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.71, 0.475, 0.122, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+[sub_resource type="FontVariation" id="FontVariation_display"]
+base_font = ExtResource("2_fraunces")
+variation_opentype = {
+2003265652: 600
+}
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_accent_hover"]
-content_margin_left = 18.0
-content_margin_top = 8.0
-content_margin_right = 18.0
-content_margin_bottom = 8.0
-bg_color = Color(0.945, 0.737, 0.408, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.71, 0.475, 0.122, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_accent_pressed"]
-content_margin_left = 18.0
-content_margin_top = 9.0
-content_margin_right = 18.0
-content_margin_bottom = 7.0
-bg_color = Color(0.82, 0.58, 0.22, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.71, 0.475, 0.122, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_quiet_normal"]
-content_margin_left = 18.0
-content_margin_top = 8.0
-content_margin_right = 18.0
-content_margin_bottom = 8.0
-bg_color = Color(1, 0.984, 0.949, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.867, 0.824, 0.733, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_quiet_hover"]
-content_margin_left = 18.0
-content_margin_top = 8.0
-content_margin_right = 18.0
-content_margin_bottom = 8.0
-bg_color = Color(0.965, 0.937, 0.875, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.373, 0.447, 0.439, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
+[sub_resource type="FontVariation" id="FontVariation_body"]
+base_font = ExtResource("1_nunito")
+variation_opentype = {
+2003265652: 500
+}
 
 [resource]
 default_font = SubResource("FontVariation_body")
 default_font_size = 16
-Label/colors/font_color = Color(0.133, 0.227, 0.224, 1)
+AccentButton/base_type = &"Button"
+AccentButton/styles/hover = SubResource("StyleBoxFlat_accent_hover")
+AccentButton/styles/normal = SubResource("StyleBoxFlat_accent_normal")
+AccentButton/styles/pressed = SubResource("StyleBoxFlat_accent_pressed")
 Button/colors/font_color = Color(0.133, 0.227, 0.224, 1)
+Button/colors/font_focus_color = Color(0.133, 0.227, 0.224, 1)
 Button/colors/font_hover_color = Color(0.133, 0.227, 0.224, 1)
 Button/colors/font_pressed_color = Color(0.133, 0.227, 0.224, 1)
-Button/colors/font_focus_color = Color(0.133, 0.227, 0.224, 1)
 Button/fonts/font = SubResource("FontVariation_body_bold")
-Button/styles/normal = SubResource("StyleBoxFlat_quiet_normal")
-Button/styles/hover = SubResource("StyleBoxFlat_quiet_hover")
-Button/styles/pressed = SubResource("StyleBoxFlat_quiet_hover")
 Button/styles/focus = SubResource("StyleBoxEmpty_focus")
-AccentButton/base_type = &"Button"
-AccentButton/styles/normal = SubResource("StyleBoxFlat_accent_normal")
-AccentButton/styles/hover = SubResource("StyleBoxFlat_accent_hover")
-AccentButton/styles/pressed = SubResource("StyleBoxFlat_accent_pressed")
+Button/styles/hover = SubResource("StyleBoxFlat_quiet_hover")
+Button/styles/normal = SubResource("StyleBoxFlat_quiet_normal")
+Button/styles/pressed = SubResource("StyleBoxFlat_quiet_hover")
 CardPanel/base_type = &"PanelContainer"
 CardPanel/styles/panel = SubResource("StyleBoxFlat_card")
 HeaderBar/base_type = &"PanelContainer"
 HeaderBar/styles/panel = SubResource("StyleBoxFlat_header")
-TitleLabel/base_type = &"Label"
-TitleLabel/font_sizes/font_size = 32
-TitleLabel/fonts/font = SubResource("FontVariation_display")
 HeadingLabel/base_type = &"Label"
 HeadingLabel/font_sizes/font_size = 19
 HeadingLabel/fonts/font = SubResource("FontVariation_display")
+Label/colors/font_color = Color(0.133, 0.227, 0.224, 1)
 SoftLabel/base_type = &"Label"
 SoftLabel/colors/font_color = Color(0.373, 0.447, 0.439, 1)
 SoftLabel/font_sizes/font_size = 14
 StrongLabel/base_type = &"Label"
 StrongLabel/fonts/font = SubResource("FontVariation_body_bold")
+TitleLabel/base_type = &"Label"
+TitleLabel/font_sizes/font_size = 32
+TitleLabel/fonts/font = SubResource("FontVariation_display")
