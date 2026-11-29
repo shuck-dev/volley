@@ -14,7 +14,7 @@ One page per thing. If you want to know how the ball works, read [Ball](ball/IND
 
 Each page runs from the outside in: what the thing is in the fiction, then how it is designed to play, then how it is built. Read as far down as you need and stop.
 
-**These docs describe the game that exists.** Construction is what is built, so Construction is what is written down. Acts past it are not documented until they are real, and a feature nobody has built does not get a page. When something is cut from the game it is cut from here too.
+**These docs describe the game that exists.** Construction is what is built, so Construction is what is written down. Acts past it are not documented until they are real. A feature being prototyped gets a [design page](process/design-docs.md) that says so at the top, and once built that page is rewritten to describe what exists. When something is cut from the game it is cut from here too.
 
 ## The game
 

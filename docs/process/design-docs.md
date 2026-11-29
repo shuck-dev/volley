@@ -22,7 +22,7 @@ A page or less is the right length. If it runs longer, part of it is a spec.
 
 ## Where it lives
 
-The design doc belongs to the `spec` or `spike` ticket that asks the question, as a linked document. It does not get a wiki page. [The wiki describes the game that exists](../INDEX.md), so the page for a feature is written once the feature is built, and it describes what was built rather than what was planned.
+In the wiki, as the page for the thing it designs, linked from the `spec` or `spike` ticket that asks the question. The page opens by saying it is a design being prototyped. Once the feature is built, the page is rewritten to describe what was built rather than what was planned.
 
 A choice worth remembering after the build becomes a decision record in [Spikes](../spikes/INDEX.md).
 
@@ -32,6 +32,6 @@ A choice worth remembering after the build becomes a decision record in [Spikes]
 2. File build tickets for the first slice only.
 3. Build it and play it.
 4. Answer the questions from play. Change the design to match what the build showed.
-5. Repeat until the feature feels right, then write its wiki page.
+5. Repeat until the feature feels right, then rewrite the page to describe what was built.
 
 A design that changes on first play has done its job. The doc is a starting point, and the prototype has the final say.
