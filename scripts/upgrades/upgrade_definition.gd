@@ -3,6 +3,7 @@ extends Resource
 
 @export var key: StringName
 @export var display_name: String
+@export var icon: Texture2D
 
 ## Soul price of each level in order; the number of entries is the upgrade's max level.
 @export var level_costs: Array[int] = []
