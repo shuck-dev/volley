@@ -41,11 +41,11 @@ A player-facing capability or a refactor whose blast radius crosses multiple fil
 **Shape.** Four phases:
 
 1. **Frame.** Name the player-visible outcome.
-2. **Design pass.** The end state goes on the page for the thing it changes, fiction first, then design, then how it is built. A decision with options worth recording gets a spike. Decisions land in the doc, not in chat.
-3. **Plan.** A sequenced plan with blast-radius analysis, scoped per PR. Open design calls surface for Josh to decide, then fold back into the plan.
-4. **Build.** Each plan step lands as its own challenge, stacked when steps depend on each other. Every challenge ships as a draft, runs static checks and GUT, and is reviewed before it merges. When the stack is ready, it folds into the parent feature branch; Josh validates player-feel at runtime.
+2. **Sketch.** A short [design doc](design-docs.md) on the ticket: the idea, the shape, the questions play has to answer, and the first slice. Open design calls surface for Josh to decide.
+3. **Plan.** A sequenced plan for the first slice only, with blast-radius analysis, scoped per PR.
+4. **Build and play.** Each plan step lands as its own challenge, stacked when steps depend on each other. Every challenge ships as a draft, runs static checks and GUT, and is reviewed before it merges. When the stack is ready, it folds into the parent feature branch and Josh plays it. What play shows reshapes the design, and the next slice starts from there.
 
-**Deliverable.** The capability shipped end-to-end, the tech doc reflecting the landed system, sub-tickets closed, playtest passed.
+**Deliverable.** The capability shipped end-to-end, the wiki page written from what was built, sub-tickets closed, playtest passed.
 
 **Done when.** The player can use the capability in real gameplay. The playtest confirms feel, not just function.
 
