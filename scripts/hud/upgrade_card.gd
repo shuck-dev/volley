@@ -3,8 +3,9 @@ extends Control
 
 @export var upgrade: UpgradeDefinition
 
-## The round node the player clicks to buy the next level; shows the upgrade's icon.
-@export var buy_button: Button
+## The round node the player clicks to buy the next level.
+@export var buy_button: TextureButton
+@export var icon_rect: TextureRect
 
 @export var name_label: Label
 @export var level_label: Label
@@ -25,7 +26,7 @@ func _ready() -> void:
 	_ball_manager.soul_balance_changed.connect(_refresh.unbind(1))
 	buy_button.pressed.connect(_on_buy_pressed)
 
-	buy_button.icon = upgrade.icon
+	icon_rect.texture = upgrade.icon
 	name_label.text = upgrade.display_name
 	_refresh()
 
