@@ -11,6 +11,7 @@ var _paddles: Array[Paddle] = []
 func _ready() -> void:
 	if not OS.is_debug_build():
 		queue_free()
+
 		return
 
 	mouse_filter = Control.MOUSE_FILTER_PASS
@@ -32,6 +33,7 @@ func _input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	if not visible:
 		return
+
 	_refresh_readout()
 
 
@@ -64,6 +66,7 @@ func _add_checkbox(text: String, apply: Callable) -> void:
 func _refresh_readout() -> void:
 	if _readout_label == null:
 		return
+
 	_readout_label.text = "%.0f x %.0f px" % [_get_sprite_width(), _get_sprite_height()]
 
 
@@ -74,16 +77,19 @@ func set_paddles(paddles: Array[Paddle]) -> void:
 func _sprite_frame_size() -> Vector2:
 	for paddle in _paddles:
 		var sprite: Variant = paddle.get("sprite")
+
 		if sprite != null and sprite is AnimatedSprite2D:
 			if (
 				sprite.sprite_frames != null
 				and sprite.sprite_frames.get_frame_count(sprite.animation) > 0
 			):
 				var frame: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, 0)
+
 				if frame != null:
 					return Vector2(
 						frame.get_width() * sprite.scale.x, frame.get_height() * sprite.scale.y
 					)
+
 	return Vector2.ZERO
 
 
@@ -98,8 +104,10 @@ func _get_sprite_height() -> float:
 func _for_each_overlay(method: StringName, value: Variant) -> void:
 	for paddle in _paddles:
 		var overlay: DevOverlay = _find_overlay(paddle)
+
 		if overlay == null or not overlay.has_method(method):
 			continue
+
 		overlay.call(method, value)
 
 
@@ -107,6 +115,7 @@ func _find_overlay(paddle: Node) -> DevOverlay:
 	for child in paddle.get_children():
 		if child is DevOverlay:
 			return child
+
 	return null
 
 

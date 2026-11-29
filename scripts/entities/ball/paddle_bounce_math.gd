@@ -14,6 +14,7 @@ static func bounce_direction(
 	return_angle_max_degrees: float,
 ) -> Variant:
 	var horizontal_sign: float = reverse_incoming_direction(ball_velocity)
+
 	if horizontal_sign == 0.0:
 		return null
 
@@ -67,6 +68,7 @@ static func clamp_to_legal_bounce_range(
 		direction_sign = 1.0
 
 	var magnitude: float = clampf(absf(angle), floor_angle, ceiling_angle)
+
 	return direction_sign * magnitude
 
 

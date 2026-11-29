@@ -10,6 +10,7 @@ var _labels: Dictionary = {}
 func _ready() -> void:
 	if not OS.is_debug_build():
 		queue_free()
+
 		return
 
 	z_index = 4095
@@ -27,6 +28,7 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if BallTracker.ball_added.is_connected(_on_ball_added):
 		BallTracker.ball_added.disconnect(_on_ball_added)
+
 	if BallTracker.ball_removed.is_connected(_on_ball_removed):
 		BallTracker.ball_removed.disconnect(_on_ball_removed)
 
@@ -54,6 +56,7 @@ func _on_ball_removed(ball: Ball) -> void:
 		return
 
 	var label: Label = _labels[ball]
+
 	if is_instance_valid(label):
 		label.queue_free()
 

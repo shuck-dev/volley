@@ -13,9 +13,11 @@ func test_no_shipped_scene_references_an_export_excluded_resource() -> void:
 	)
 
 	var violations: Array[String] = []
+
 	for scene_path in _find_files("res://scenes", "tscn"):
 		if _matches_any(scene_path.trim_prefix("res://"), excluded_patterns):
 			continue
+
 		for referenced_path in _referenced_resource_paths(scene_path):
 			if _matches_any(referenced_path, excluded_patterns):
 				violations.append(
@@ -43,14 +45,18 @@ func test_all_shipping_presets_share_the_same_exclude_filter() -> void:
 
 func _read_exclude_patterns() -> Array[String]:
 	var filters := _read_shipping_exclude_filters()
+
 	if filters.is_empty():
 		return []
 
 	var patterns: Array[String] = []
+
 	for raw_pattern in filters[0].split(","):
 		var pattern := raw_pattern.strip_edges()
+
 		if pattern != "":
 			patterns.append(pattern)
+
 	return patterns
 
 
@@ -60,11 +66,15 @@ func _read_shipping_exclude_filters() -> Array[String]:
 	preset_regex.compile('name="([^"]*)"[^\\[]*exclude_filter="([^"]*)"')
 
 	var filters: Array[String] = []
+
 	for regex_match in preset_regex.search_all(text):
 		var preset_name := regex_match.get_string(1)
+
 		if preset_name in DEV_PRESET_NAMES:
 			continue
+
 		filters.append(regex_match.get_string(2))
+
 	return filters
 
 
@@ -75,28 +85,36 @@ func _matches_any(path: String, patterns: Array[String]) -> bool:
 				return true
 		elif path == pattern:
 			return true
+
 	return false
 
 
 func _find_files(dir_path: String, extension: String) -> Array[String]:
 	var results: Array[String] = []
 	var dir := DirAccess.open(dir_path)
+
 	if dir == null:
 		return results
 
 	dir.list_dir_begin()
 	var entry := dir.get_next()
+
 	while entry != "":
 		if entry in [".", ".."]:
 			entry = dir.get_next()
 			continue
+
 		var full_path := dir_path.path_join(entry)
+
 		if dir.current_is_dir():
 			results.append_array(_find_files(full_path, extension))
 		elif entry.get_extension() == extension:
 			results.append(full_path)
+
 		entry = dir.get_next()
+
 	dir.list_dir_end()
+
 	return results
 
 
@@ -106,6 +124,8 @@ func _referenced_resource_paths(scene_path: String) -> Array[String]:
 	regex.compile('path="res://([^"]+)"')
 
 	var paths: Array[String] = []
+
 	for regex_match in regex.search_all(text):
 		paths.append(regex_match.get_string(1))
+
 	return paths

@@ -20,6 +20,7 @@ func on_tier_advanced(ball: Ball, _new_tier: int) -> void:
 	ball.reset_accumulated_soul()
 
 	await get_tree().create_timer(burst_delay).timeout
+
 	if not is_instance_valid(ball) or not is_instance_valid(soul_burst_handler):
 		return
 

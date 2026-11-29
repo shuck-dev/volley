@@ -29,6 +29,7 @@ func _wobble(delta: float) -> void:
 		return
 
 	_time_since_wobble += delta
+
 	if _time_since_wobble < _wobble_interval:
 		return
 

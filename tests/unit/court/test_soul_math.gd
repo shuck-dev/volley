@@ -74,8 +74,10 @@ func test_split_sum_always_equals_payout(
 ) -> void:
 	var parts: Array[int] = SoulMath.split(p)
 	var total := 0
+
 	for value in parts:
 		total += value
+
 	assert_eq(total, p)
 
 

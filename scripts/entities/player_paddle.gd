@@ -24,10 +24,14 @@ func _ready() -> void:
 func _physics_move(_delta: float) -> void:
 	if input_blocked:
 		return
+
 	var direction := Input.get_axis("paddle_up", "paddle_down")
+
 	if direction > 0.0 and is_grounded():
 		velocity = Vector2.ZERO
+
 		return
+
 	velocity = Vector2(0.0, direction * _paddle_speed)
 	move_and_slide()
 	position.x = _lane_x
@@ -49,6 +53,8 @@ func _on_animation_state_changed(state: StringName) -> void:
 func _is_crouching() -> bool:
 	if not is_grounded():
 		return false
+
 	if input_blocked:
 		return wants_low_stance
+
 	return Input.is_action_pressed("paddle_down")

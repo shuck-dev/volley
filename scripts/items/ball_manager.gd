@@ -36,12 +36,14 @@ func _ready() -> void:
 		economy = SaveManager.economy
 
 	_register_existing_items()
+
 	state_changed.emit()
 
 
 ## Default launch velocity for a ball that lacks a player-supplied gesture.
 func get_default_ball_launch_velocity() -> Vector2:
 	var min_speed: float = GameRules.base.ball_speed_min
+
 	return Vector2(min_speed, min_speed * 0.5).normalized() * min_speed
 
 
@@ -61,6 +63,7 @@ func get_level(ball_key: String) -> int:
 		return 0
 
 	var max_level := 0
+
 	for key in _state.ball_levels:
 		if BallKey.is_instance(ball_key, key):
 			max_level = max(max_level, _state.ball_levels[key])
@@ -73,6 +76,7 @@ func _get_placement(ball_key: String) -> int:
 	assert(
 		_state.ball_placement.has(ball_key), "BallManager: no placement recorded for %s" % ball_key
 	)
+
 	return _state.ball_placement.get(ball_key, Placement.LOOSE_IN_VENUE)
 
 
@@ -90,7 +94,9 @@ func is_loose_in_venue(ball_key: String) -> bool:
 func mark_loose_in_venue(ball_key: String, position: Vector2 = Vector2.ZERO) -> void:
 	if is_loose_in_venue(ball_key):
 		_state.ball_venue_position[ball_key] = position
+
 		return
+
 	_set_item_placement(ball_key, Placement.LOOSE_IN_VENUE, position)
 
 
@@ -98,6 +104,7 @@ func mark_loose_in_venue(ball_key: String, position: Vector2 = Vector2.ZERO) -> 
 func clear_loose_in_venue(ball_key: String) -> void:
 	if not is_loose_in_venue(ball_key):
 		return
+
 	_set_item_placement(ball_key, Placement.STORED)
 
 
@@ -132,8 +139,10 @@ func _items_with_placement(placement: int) -> Array[String]:
 	for key in _state.ball_levels:
 		if _state.ball_levels[key] <= 0:
 			continue
+
 		if _get_placement(key) != placement:
 			continue
+
 		if _get_item(key) != null:
 			result.append(key)
 
@@ -145,6 +154,7 @@ func get_ball_in_kit_slot(slot_index: int) -> String:
 	for key: String in get_kit_items():
 		if _state.ball_slot.get(key, -1) == slot_index:
 			return key
+
 	return ""
 
 
@@ -162,7 +172,9 @@ func activate(ball_key: String) -> bool:
 func add_to_kit(ball_key: String, slot_index: int) -> bool:
 	if get_level(ball_key) <= 0:
 		return false
+
 	var occupant: String = get_ball_in_kit_slot(slot_index)
+
 	if occupant != "" and occupant != ball_key:
 		return false
 
@@ -183,12 +195,14 @@ func remove_from_kit(ball_key: String) -> bool:
 
 func calculate_for_purchase(ball_key: String) -> int:
 	var item := get_item(ball_key)
+
 	return int(item.base_cost * pow(2.0, get_owned_count(item.key)))
 
 
 ## Returns total cost of an item at its current level
 func calculate_cost(ball_key: String) -> int:
 	var item := get_item(ball_key)
+
 	return int(item.base_cost * pow(item.cost_scaling, get_level(ball_key)))
 
 
@@ -200,6 +214,7 @@ func can_acquire(ball_key: String) -> bool:
 ## Returns whether the player can afford and has not maxed an item
 func can_purchase(ball_key: String) -> bool:
 	var item := get_item(ball_key)
+
 	return economy.soul_balance >= calculate_cost(ball_key) and get_level(ball_key) < item.max_level
 
 
@@ -214,6 +229,7 @@ func purchase(ball_key: String) -> bool:
 
 	item_level_changed.emit(ball_key)
 	state_changed.emit()
+
 	SaveManager.save()
 
 	return true
@@ -228,18 +244,21 @@ func get_soul_balance() -> int:
 func add_soul(points: int) -> void:
 	economy.soul_balance += points
 	economy.total_soul_earned += points
+
 	soul_balance_changed.emit(economy.soul_balance)
 
 
 ## Returns spent soul without crediting total soul earned, so a refund doesn't affect progression.
 func refund_soul(points: int) -> void:
 	economy.soul_balance += points
+
 	soul_balance_changed.emit(economy.soul_balance)
 
 
 ## Subtracts soul (clamped to zero).
 func subtract_soul(points: int) -> void:
 	economy.soul_balance = max(0, economy.soul_balance - points)
+
 	soul_balance_changed.emit(economy.soul_balance)
 
 
@@ -247,9 +266,12 @@ func _register_existing_items() -> void:
 	for key in _state.ball_levels:
 		if _state.ball_levels[key] <= 0:
 			continue
+
 		var item := _get_item(key)
+
 		if item == null:
 			continue
+
 		if not _state.ball_placement.has(key):
 			mark_loose_in_venue(key)
 
@@ -271,6 +293,7 @@ func take(ball_key: String) -> String:
 
 func _set_level(ball_key: String, level: int) -> void:
 	_state.ball_levels[ball_key] = level
+
 	item_level_changed.emit(ball_key)
 
 
@@ -299,21 +322,26 @@ func _set_item_placement(
 
 func _base_key(ball_key: String) -> String:
 	var base := BallKey.base_key(ball_key)
+
 	if base == ball_key:
 		return ball_key
+
 	for item: BallDefinition in items:
 		if item.key == base:
 			return base
+
 	return ball_key
 
 
 func get_owned_count(base_key: String) -> int:
 	var count := 0
+
 	for key in _state.ball_levels:
 		if BallKey.is_instance(base_key, key) and _state.ball_levels[key] > 0:
 			count += 1
 		elif key == base_key and _state.ball_levels[key] > 0:
 			count += 1
+
 	return count
 
 
@@ -324,6 +352,7 @@ func generate_instance_key(base_key: String, reserved: Dictionary = {}) -> Strin
 
 	var issued: Dictionary = _state.ball_levels.duplicate()
 	issued.merge(reserved)
+
 	return BallKey.generate(base_key, issued)
 
 
@@ -336,9 +365,11 @@ func register_instance(ball_key: String) -> void:
 ## Looks up a definition, null if not found.
 func _get_item(ball_key: String) -> BallDefinition:
 	var base_key := _base_key(ball_key)
+
 	for item: BallDefinition in items:
 		if item.key == base_key:
 			return item
+
 	return null
 
 
@@ -346,4 +377,5 @@ func _get_item(ball_key: String) -> BallDefinition:
 func get_item(ball_key: String) -> BallDefinition:
 	var item := _get_item(ball_key)
 	assert(item != null, "BallManager: expected a known item for key: %s" % ball_key)
+
 	return item

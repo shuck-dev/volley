@@ -5,6 +5,7 @@ extends RefCounted
 static func is_instance(item_type: String, key: String) -> bool:
 	var regex := RegEx.new()
 	regex.compile("^%s_\\d+$" % item_type)
+
 	return regex.search(key) != null
 
 

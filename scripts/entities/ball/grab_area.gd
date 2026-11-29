@@ -10,12 +10,14 @@ static var debug_visible: bool = false
 
 static func set_debug_visible(value: bool, tree: SceneTree) -> void:
 	debug_visible = value
+
 	if tree != null:
 		tree.call_group(&"grab_areas", "queue_redraw")
 
 
 func _ready() -> void:
 	add_to_group(&"grab_areas")
+
 	if not input_event.is_connected(_on_input_event):
 		input_event.connect(_on_input_event)
 
@@ -23,10 +25,12 @@ func _ready() -> void:
 # Duplicate the authored sub-resource so per-instance inflation does not mutate the shared shape.
 func inflate_to(authored_radius: float) -> void:
 	var press_shape: CollisionShape2D = _find_collision_shape()
+
 	if press_shape == null:
 		return
 
 	var circle: CircleShape2D = press_shape.shape as CircleShape2D
+
 	if circle == null or authored_radius <= 0.0:
 		return
 
@@ -40,10 +44,12 @@ func _draw() -> void:
 		return
 
 	var col: CollisionShape2D = _find_collision_shape()
+
 	if col == null:
 		return
 
 	var circle: CircleShape2D = col.shape as CircleShape2D
+
 	if circle == null:
 		return
 
@@ -54,6 +60,7 @@ func _find_collision_shape() -> CollisionShape2D:
 	for child in get_children():
 		if child is CollisionShape2D:
 			return child
+
 	return null
 
 
@@ -62,8 +69,10 @@ func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> voi
 		return
 
 	var mouse_button: InputEventMouseButton = event
+
 	if mouse_button.button_index != MOUSE_BUTTON_LEFT:
 		return
+
 	if not mouse_button.pressed:
 		return
 

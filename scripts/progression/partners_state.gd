@@ -35,6 +35,7 @@ static func _to_typed_string_name_array(raw: Array) -> Array[StringName]:
 
 	for value: Variant in raw:
 		typed.append(StringName(str(value)))
+
 	return typed
 
 
@@ -43,4 +44,5 @@ static func _to_typed_string_name_dict(raw: Dictionary) -> Dictionary[StringName
 
 	for key: Variant in raw:
 		typed[StringName(str(key))] = int(raw[key])
+
 	return typed

@@ -10,6 +10,7 @@ var _drag := DraggableBehavior.new()
 func _ready() -> void:
 	if not OS.is_debug_build():
 		queue_free()
+
 		return
 
 	mouse_filter = Control.MOUSE_FILTER_PASS
@@ -28,6 +29,7 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if BallTracker.ball_added.is_connected(_on_ball_added):
 		BallTracker.ball_added.disconnect(_on_ball_added)
+
 	if BallTracker.ball_removed.is_connected(_on_ball_removed):
 		BallTracker.ball_removed.disconnect(_on_ball_removed)
 
@@ -101,6 +103,7 @@ func _add_overlay_toggle() -> void:
 func _connect_overlay_toggle() -> void:
 	if not is_instance_valid(BallDropOverlay.instance):
 		return
+
 	var checkbox := CheckBox.new()
 	checkbox.text = "Show drop ring"
 	checkbox.button_pressed = false
@@ -125,6 +128,7 @@ func _on_ball_state_changed(_state: int, ball: Ball) -> void:
 func _format_row(ball: Ball) -> String:
 	var key: String = ball.ball_key if ball.ball_key != "" else "ball"
 	var state_name: String = Ball.PlayState.find_key(ball.play_state)
+
 	return (
 		"%s  %s  T%d[%.0f-%.0f]  spd=%.0f  pos=(%d, %d)"
 		% [

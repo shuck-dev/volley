@@ -43,6 +43,7 @@ func _advance_mode(delta: float) -> void:
 		return
 
 	_time_in_mode += delta
+
 	if _time_in_mode < _hold_duration:
 		return
 
@@ -57,5 +58,6 @@ func _advance_mode(delta: float) -> void:
 func _fire_shift_cue() -> void:
 	if shift_cue == null:
 		return
+
 	shift_cue.restart()
 	shift_cue.emitting = true

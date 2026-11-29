@@ -14,6 +14,7 @@ var _hidden_key: String = ""
 func _ready() -> void:
 	if _ball_manager == null:
 		_ball_manager = BallManager
+
 	_ball_manager.state_changed.connect(_on_state_changed, CONNECT_DEFERRED)
 	_build_slots()
 	_refresh()
@@ -23,6 +24,7 @@ func _ready() -> void:
 func connect_drag_controller(controller: ItemDragController) -> void:
 	controller.pickup_started.connect(_on_pickup_started)
 	controller.drop_completed.connect(_on_drop_completed)
+
 	for slot: KitSlot in _slots:
 		slot.pressed.connect(controller.grab)
 
@@ -39,6 +41,7 @@ func _on_drop_completed(ball_key: String, _release_position: Vector2) -> void:
 	# Loose-in-venue items have no home slot to show again.
 	if _ball_manager.is_loose_in_venue(ball_key):
 		return
+
 	_show_slot_ball(ball_key)
 
 
@@ -63,6 +66,7 @@ func _hide_slot_ball(ball_key: String) -> void:
 func _show_slot_ball(ball_key: String) -> void:
 	if _hidden_key != ball_key:
 		return
+
 	_hidden_key = ""
 	_refresh()
 

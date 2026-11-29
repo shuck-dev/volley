@@ -7,9 +7,12 @@ var _drag := DraggableBehavior.new()
 func _ready() -> void:
 	if not OS.is_debug_build():
 		queue_free()
+
 		return
+
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	_add_header()
+
 	for item in BallManager.items:
 		var container := VBoxContainer.new()
 		add_child(container)
@@ -44,6 +47,7 @@ func _refresh_buttons() -> void:
 	for item in BallManager.items:
 		if not _buttons.has(item.key):
 			continue
+
 		var button: Button = _buttons[item.key]
 		var level := BallManager.get_level(item.key)
 		var cost := BallManager.calculate_cost(item.key)

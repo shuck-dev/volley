@@ -11,6 +11,7 @@ var dev_visible: bool = false
 func _ready() -> void:
 	if not OS.is_debug_build():
 		queue_free()
+
 		return
 
 	z_index = 4095
@@ -34,11 +35,14 @@ func _process(_delta: float) -> void:
 
 func _find_court() -> Court:
 	var root := get_tree().current_scene
+
 	if root == null:
 		return null
+
 	for child in root.get_children():
 		if child is Court:
 			return child
+
 	return null
 
 

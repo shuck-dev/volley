@@ -25,6 +25,7 @@ func update(grounded: bool, vertical_motion: float, crouching: bool = false) -> 
 		return
 
 	_current_state = new_state
+
 	state_changed.emit(_current_state)
 
 
@@ -69,4 +70,5 @@ static func _resolve_state(
 static func resolve_swing_state(grounded: bool, crouching: bool = false) -> StringName:
 	if grounded:
 		return &"swing_grounded_low" if crouching else &"swing_grounded"
+
 	return &"swing_flying"

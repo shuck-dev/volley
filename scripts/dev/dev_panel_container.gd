@@ -32,6 +32,7 @@ var _collapsed: bool = false
 func _ready() -> void:
 	if not OS.is_debug_build():
 		queue_free()
+
 		return
 
 	mouse_filter = Control.MOUSE_FILTER_PASS
@@ -64,6 +65,7 @@ func _collect_panels() -> void:
 		if child is Control and child.name != "DevMenu":
 			_panels.append(child)
 			child.visible = false
+
 			if child is PanelContainer:
 				child.add_theme_constant_override("content_margin_left", 0)
 				child.add_theme_constant_override("content_margin_right", 0)
@@ -73,6 +75,7 @@ func _build_tab_row() -> void:
 	for child in _tab_row.get_children():
 		_tab_row.remove_child(child)
 		child.queue_free()
+
 	_tab_buttons.clear()
 
 	_toggle_button = Button.new()
@@ -122,10 +125,12 @@ func _on_tab_pressed(index: int) -> void:
 
 func _rebuild_tabs() -> void:
 	_build_tab_row()
+
 	if _panels.size() > 0:
 		_switch_tab(0)
 	else:
 		_active_panel = null
+
 		if not _collapsed:
 			_content_area.visible = false
 			offset_bottom = offset_top + _tab_row.size.y + 4
@@ -157,6 +162,7 @@ func _on_pop_out_pressed() -> void:
 		return
 
 	var dev_hud := get_parent()
+
 	if dev_hud == null:
 		return
 
@@ -164,6 +170,7 @@ func _on_pop_out_pressed() -> void:
 	_panels.erase(panel)
 	_rebuild_tabs()
 	_detach_panel(panel, dev_hud)
+
 	panel_popped_out.emit(panel)
 
 
@@ -174,10 +181,12 @@ func _detach_panel(panel: Control, dev_hud: Node) -> void:
 	var wrapper := pop_scene.instantiate() as PanelContainer
 
 	var label := wrapper.get_node_or_null("InnerBox/PopBar/PopLabel") as Label
+
 	if label != null:
 		label.text = DISPLAY_NAMES.get(panel.name, str(panel.name))
 
 	var dock := wrapper.get_node_or_null("InnerBox/PopBar/PopDockButton") as Button
+
 	if dock != null:
 		dock.pressed.connect(_on_dock_pressed.bind(panel))
 
@@ -193,14 +202,17 @@ func _detach_panel(panel: Control, dev_hud: Node) -> void:
 
 func _on_dock_pressed(panel: Control) -> void:
 	var wrapper := panel.get_parent().get_parent() as Control
+
 	if not wrapper is PanelContainer:
 		return
 
 	var inner := panel.get_parent()
+
 	if inner:
 		inner.remove_child(panel)
 
 	var dev_hud := wrapper.get_parent()
+
 	if dev_hud == null:
 		return
 
@@ -216,6 +228,7 @@ func _on_dock_pressed(panel: Control) -> void:
 	panel.anchors_preset = Control.PRESET_TOP_LEFT
 
 	_rebuild_tabs()
+
 	if _panels.has(panel):
 		_switch_tab(_panels.find(panel))
 
@@ -234,6 +247,7 @@ func _on_toggle_pressed() -> void:
 func _collapse_container() -> void:
 	for i in _tab_row.get_child_count():
 		_tab_row.get_child(i).visible = (i == 0)
+
 	_content_area.visible = false
 	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	offset_bottom = offset_top + _toggle_button.size.y + 4
@@ -242,6 +256,7 @@ func _collapse_container() -> void:
 func _expand_container() -> void:
 	for child in _tab_row.get_children():
 		child.visible = true
+
 	_content_area.visible = true
 	remove_theme_stylebox_override("panel")
 	_fit_to_content()
@@ -266,6 +281,7 @@ func get_panel_by_name(name_str: String) -> Control:
 	for panel in _panels:
 		if panel.name == name_str:
 			return panel
+
 	return null
 
 
@@ -273,4 +289,5 @@ func switch_tab_by_name(name_str: String) -> void:
 	for i in _panels.size():
 		if _panels[i].name == name_str:
 			_switch_tab(i)
+
 			return

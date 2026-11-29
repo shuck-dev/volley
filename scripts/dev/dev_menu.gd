@@ -11,6 +11,7 @@ var _drag := DraggableBehavior.new()
 func _ready() -> void:
 	if not OS.is_debug_build():
 		queue_free()
+
 		return
 
 	mouse_filter = Control.MOUSE_FILTER_PASS
@@ -22,6 +23,7 @@ func _ready() -> void:
 
 	for path in managed_panels:
 		var panel: Control = get_node_or_null(path)
+
 		if panel != null:
 			_add_toggle(panel)
 

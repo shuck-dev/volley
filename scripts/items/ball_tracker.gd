@@ -60,6 +60,7 @@ func set_court(court: Court) -> void:
 func get_player_paddle_position() -> Variant:
 	if _player_paddle == null:
 		return null
+
 	return _player_paddle.global_position
 
 
@@ -87,12 +88,14 @@ func get_ball_for_key(ball_key: String) -> Ball:
 ## Ensures a registry Ball at `position`, in OUT_REST, carrying `velocity`.
 func release_into_rest(ball_key: String, position: Vector2, velocity: Vector2) -> Ball:
 	var ball: Ball = get_ball_for_key(ball_key)
+
 	if ball == null:
 		ball = _create_ball(ball_key, position, velocity)
 
 	ball.global_position = position
 	ball.enter_out_rest()
 	ball.linear_velocity = velocity
+
 	return ball
 
 
@@ -103,6 +106,7 @@ func spawn_at_rest(template_key: String, position: Vector2, velocity: Vector2) -
 	ball.global_position = position
 	ball.enter_out_rest()
 	ball.linear_velocity = velocity
+
 	return ball
 
 
@@ -110,18 +114,23 @@ func spawn_at_rest(template_key: String, position: Vector2, velocity: Vector2) -
 func bring_into_play(ball_key: String, spawn_position: Vector2, initial_velocity: Vector2) -> Ball:
 	if not _ball_manager.is_on_court(ball_key):
 		_ball_manager.activate(ball_key)
+
 	var ball: Ball = get_ball_for_key(ball_key)
+
 	if ball != null:
 		ball.enter_play()
 		ball.global_position = spawn_position
 		ball.linear_velocity = initial_velocity
+
 		return ball
+
 	return _create_ball(ball_key, spawn_position, initial_velocity)
 
 
 ## Detaches and frees the tracked ball for `ball_key`, e.g. when it becomes a Kit's static icon.
 func release_ball(ball_key: String) -> void:
 	var ball: Ball = get_ball_for_key(ball_key)
+
 	if ball == null:
 		return
 
@@ -140,6 +149,7 @@ func get_closest_approaching_ball(paddle_x: float, lane_sign: float) -> Ball:
 
 	for candidate in _balls:
 		var state: Ball.PlayState = candidate.play_state
+
 		if state != Ball.PlayState.PLAY_NORMAL and state != Ball.PlayState.PLAY_ARC:
 			continue
 
@@ -150,6 +160,7 @@ func get_closest_approaching_ball(paddle_x: float, lane_sign: float) -> Ball:
 			continue
 
 		var speed_x: float = absf(candidate.linear_velocity.x)
+
 		if speed_x < 1.0:
 			continue
 
@@ -165,7 +176,9 @@ func get_closest_approaching_ball(paddle_x: float, lane_sign: float) -> Ball:
 func register_miss_zone(zone: MissZone) -> void:
 	if zone == null or _miss_zones.has(zone):
 		return
+
 	_miss_zones.append(zone)
+
 	for tracked in _balls:
 		tracked.register_miss_zone(zone)
 
@@ -193,6 +206,7 @@ func spawn_temporary(scene: PackedScene, spawn_position: Vector2, velocity: Vect
 	ball.linear_velocity = velocity
 
 	_register_ball(ball)
+
 	return ball
 
 
@@ -200,6 +214,7 @@ func spawn_temporary(scene: PackedScene, spawn_position: Vector2, velocity: Vect
 func free_temporary(ball: Ball) -> void:
 	if ball == null or not is_instance_valid(ball) or not ball.is_temporary:
 		return
+
 	_temporary_keys.erase(ball.ball_key)
 	_detach(ball)
 	ball.queue_free()
@@ -260,6 +275,7 @@ func _spawn_resting_ball(ball_key: String, position: Vector2) -> void:
 func _detach(old_ball: Ball) -> void:
 	if old_ball == null:
 		return
+
 	var was_tracked: bool = _balls.has(old_ball)
 	_balls.erase(old_ball)
 
@@ -287,11 +303,13 @@ func _register_ball(ball: Ball) -> void:
 
 	for zone in _miss_zones:
 		ball.register_miss_zone(zone)
+
 	ball_added.emit(ball)
 
 
 func _on_ball_missed(ball: Ball) -> void:
 	ball_missed.emit(ball)
+
 	free_temporary.call_deferred(ball)
 
 
@@ -299,6 +317,7 @@ func _on_ball_missed(ball: Ball) -> void:
 func _on_save_cleared() -> void:
 	for ball in _balls:
 		ball.queue_free()
+
 	_balls.clear()
 
 

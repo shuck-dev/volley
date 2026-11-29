@@ -96,6 +96,8 @@ func _remove_all() -> void:
 
 func _read_raw(path: String) -> String:
 	var file := FileAccess.open(path, FileAccess.READ)
+
 	if file == null:
 		return ""
+
 	return file.get_as_text()

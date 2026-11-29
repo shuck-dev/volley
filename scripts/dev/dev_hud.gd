@@ -27,6 +27,7 @@ func _exit_tree() -> void:
 		ProgressionManager.shop_unlocked_changed.disconnect(_on_shop_unlocked_changed)
 
 	var venue: Venue = get_parent()
+
 	if venue != null and venue.court.partner_changed.is_connected(_on_partner_changed):
 		venue.court.partner_changed.disconnect(_on_partner_changed)
 
@@ -44,6 +45,7 @@ func _on_partner_changed() -> void:
 
 	if is_instance_valid(_partner_overlay):
 		_partner_overlay.queue_free()
+
 	_partner_overlay = null
 
 	if venue.court.partner_paddle != null:
@@ -61,18 +63,22 @@ func _attach_overlay(paddle: Paddle) -> Node2D:
 	ray_overlay.ground_ray = paddle.ground_ray
 	state_label.sprite = paddle.sprite
 	paddle.add_child(overlay)
+
 	return overlay
 
 
 func _push_paddles() -> void:
 	var venue: Venue = get_parent()
 	var paddles: Array[Paddle] = []
+
 	if venue.court.player_paddle != null:
 		paddles.append(venue.court.player_paddle)
+
 	if venue.court.partner_paddle != null:
 		paddles.append(venue.court.partner_paddle)
 
 	if dev_bounce_overlay != null:
 		dev_bounce_overlay.set_paddles(paddles)
+
 	if player_sprite != null:
 		player_sprite.set_paddles(paddles)

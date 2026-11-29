@@ -22,6 +22,7 @@ var _drag_controller: ItemDragController
 ## Held for items built by a later restock, and applied to those already on the shelf.
 func set_drag_controller(controller: ItemDragController) -> void:
 	_drag_controller = controller
+
 	for item: ShopItem in _items:
 		item.drag_controller = controller
 

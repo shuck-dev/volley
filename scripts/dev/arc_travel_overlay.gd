@@ -17,6 +17,7 @@ var _ball_arcs: Dictionary = {}  # instance_id keys
 func _ready() -> void:
 	if not OS.is_debug_build():
 		queue_free()
+
 		return
 
 	z_index = 4095
@@ -28,6 +29,7 @@ func _ready() -> void:
 func set_dev_visible(value: bool) -> void:
 	dev_visible = value
 	visible = value
+
 	if value:
 		queue_redraw()
 
@@ -37,9 +39,11 @@ func _process(_delta: float) -> void:
 		return
 
 	var live_ids: Array[int] = []
+
 	for ball: Ball in BallTracker.get_balls():
 		if not is_instance_valid(ball):
 			continue
+
 		var id := ball.get_instance_id()
 		live_ids.append(id)
 
@@ -50,13 +54,16 @@ func _process(_delta: float) -> void:
 			var cur: Array = entry.get("current", [])
 			cur.append(ball.global_position)
 			entry["current"] = cur
+
 			if not entry.has("completed"):
 				entry["completed"] = []
 		elif entry.has("current") and not entry["current"].is_empty():
 			var completed: Array = entry.get("completed", [])
 			completed.append(entry["current"])
+
 			if completed.size() > MAX_ARCS:
 				completed.pop_front()
+
 			entry["completed"] = completed
 			entry["current"] = []
 
@@ -72,16 +79,20 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	for entry: Dictionary in _ball_arcs.values():
 		var completed: Array = entry.get("completed", [])
+
 		for arc_idx: int in range(completed.size()):
 			var arc: Array = completed[arc_idx]
+
 			if arc.size() < 2:
 				continue
+
 			var alpha: float = (
 				ARC_ALPHAS[arc_idx]
 				if arc_idx < ARC_ALPHAS.size()
 				else ARC_ALPHAS[ARC_ALPHAS.size() - 1]
 			)
 			var color := Color(0.4, 0.9, 0.4, alpha)
+
 			for i in range(arc.size() - 1):
 				var a: Vector2 = _project_to_canvas(arc[i])
 				var b: Vector2 = _project_to_canvas(arc[i + 1])
@@ -89,6 +100,7 @@ func _draw() -> void:
 
 		var current: Array = entry.get("current", [])
 		var curr_sz: int = current.size()
+
 		if curr_sz >= 2:
 			for i in range(curr_sz - 1):
 				var a: Vector2 = _project_to_canvas(current[i])
@@ -98,10 +110,12 @@ func _draw() -> void:
 				draw_line(a, b, color, LINE_WIDTH)
 
 	var all_positions: Array[Vector2] = []
+
 	for entry: Dictionary in _ball_arcs.values():
 		for arc: Array in entry.get("completed", []):
 			for p: Vector2 in arc:
 				all_positions.append(p)
+
 		for p: Vector2 in entry.get("current", []):
 			all_positions.append(p)
 
@@ -109,6 +123,7 @@ func _draw() -> void:
 		return
 
 	var live_ball: Ball = null
+
 	for ball: Ball in BallTracker.get_balls():
 		if is_instance_valid(ball):
 			live_ball = ball
@@ -120,9 +135,11 @@ func _draw() -> void:
 	var apex_y: float = live_ball.bound_y - live_ball.arc_height_max
 	var min_x: float = all_positions[0].x
 	var max_x: float = all_positions[0].x
+
 	for p: Vector2 in all_positions:
 		if p.x < min_x:
 			min_x = p.x
+
 		if p.x > max_x:
 			max_x = p.x
 
@@ -136,10 +153,13 @@ func _draw() -> void:
 
 	while absf(d - ex) > DASH_LENGTH * 0.5:
 		var dash_end: float = d + direction * DASH_LENGTH
+
 		if (direction > 0 and dash_end > ex) or (direction < 0 and dash_end < ex):
 			dash_end = ex
+
 		draw_line(Vector2(d, y), Vector2(dash_end, y), ENVELOPE_COLOR, 1.0)
 		d = dash_end + direction * DASH_GAP
+
 		if (direction > 0 and d > ex) or (direction < 0 and d < ex):
 			break
 

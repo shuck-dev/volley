@@ -74,6 +74,7 @@ func _physics_move(_delta: float) -> void:
 func drive(velocity_y: float) -> void:
 	if velocity_y > 0.0 and is_grounded():
 		velocity = Vector2.ZERO
+
 		return
 
 	velocity = Vector2(0.0, velocity_y)
@@ -105,6 +106,7 @@ func _resolved_paddle_speed() -> float:
 func _bind_stat_updates() -> void:
 	if _ball_manager == null:
 		_ball_manager = BallManager
+
 	_ball_manager.item_level_changed.connect(_refresh_from_stats.unbind(1))
 	_ball_manager.item_placement_changed.connect(_refresh_from_stats.unbind(2))
 
@@ -123,6 +125,7 @@ func hit(ball: Ball) -> void:
 
 	if tracker.try_hit():
 		hit_sound.play()
+
 		paddle_hit.emit(ball)
 
 		ball.hit()
@@ -133,8 +136,10 @@ func hit(ball: Ball) -> void:
 func _on_racket_body_entered(body: Node) -> void:
 	if body is Ball:
 		var ball := body as Ball
+
 		if _lane_x * ball.linear_velocity.x <= 0:
 			return
+
 		hit(ball)
 
 
@@ -194,6 +199,7 @@ func _on_swing_zone_entered(body: Node) -> void:
 		return
 
 	var ball := body as Ball
+
 	if _lane_x * ball.linear_velocity.x <= 0:
 		return
 
@@ -207,6 +213,7 @@ func _on_swing_zone_entered(body: Node) -> void:
 			_is_crouching(),
 		)
 	)
+
 	if speed_scale < 0.0:
 		return
 

@@ -22,6 +22,7 @@ func _draw() -> void:
 		return
 
 	var rectangle: RectangleShape2D = collision_shape.shape as RectangleShape2D
+
 	if rectangle == null:
 		return
 

@@ -14,6 +14,7 @@ static func predict_intercept(
 	paddle_travel_bound: float,
 ) -> float:
 	var horizontal_speed: float = abs(ball_velocity.x)
+
 	if horizontal_speed < 1.0:
 		return ball_position.y
 
@@ -21,6 +22,7 @@ static func predict_intercept(
 	var intercept_y: float = _simulate_intercept_y(
 		ball_position.y, ball_velocity.y, bound_y, gravity, time_to_reach
 	)
+
 	return clampf(intercept_y, -paddle_travel_bound, paddle_travel_bound)
 
 
@@ -39,6 +41,7 @@ static func _simulate_intercept_y(
 	for _step in range(step_count):
 		if current_y < bound_y:
 			vertical_velocity += gravity * step_seconds
+
 		current_y += vertical_velocity * step_seconds
 
 	return current_y
@@ -49,8 +52,10 @@ static func _simulate_intercept_y(
 static func random_offset(noise_range: float) -> float:
 	if noise_range <= 0.0:
 		return 0.0
+
 	# Box-Muller: normal distribution clamped at 2 sigma
 	var u1: float = randf_range(0.001, 1.0)
 	var u2: float = randf_range(0.0, 1.0)
 	var normal: float = sqrt(-2.0 * log(u1)) * cos(TAU * u2)
+
 	return clampf(normal * noise_range, -noise_range * 2.0, noise_range * 2.0)

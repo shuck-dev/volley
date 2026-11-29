@@ -24,6 +24,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if _held == null:
 		_set_cursor_state(CursorStateScript.State.DEFAULT, _cursor_position())
+
 		return
 
 	var cursor_target: Vector2 = _cursor_position()
@@ -40,10 +41,12 @@ func _input(event: InputEvent) -> void:
 		return
 
 	var mouse_button: InputEventMouseButton = event
+
 	if mouse_button.button_index != MOUSE_BUTTON_LEFT:
 		return
 
 	_mouse_button_down = mouse_button.pressed
+
 	if mouse_button.pressed or _held == null:
 		return
 
@@ -55,10 +58,12 @@ func _input(event: InputEvent) -> void:
 func grab(ball_key: String) -> bool:
 	if _held != null:
 		return false
+
 	if BallManager.get_level(ball_key) <= 0:
 		return false
 
 	var definition: BallDefinition = BallManager.get_item(ball_key)
+
 	if definition == null or definition.scene == null:
 		return false
 
@@ -66,6 +71,7 @@ func grab(ball_key: String) -> bool:
 	BallManager.clear_loose_in_venue(ball_key)
 
 	_adopt(HeldBall.new(ball_key, _build_proxy(definition, ball_key), false))
+
 	return true
 
 
@@ -76,6 +82,7 @@ func grab_temporary(ball: Ball) -> bool:
 
 	ball.enter_out_held()
 	_adopt(HeldBall.new(ball.ball_key, ball, true))
+
 	return true
 
 
@@ -89,14 +96,17 @@ func attempt_release(release_position: Vector2, screen_position: Vector2 = Vecto
 	)
 
 	var target: Node = find_accepting_target(release_position, resolved_screen_position)
+
 	if target == null:
 		return false
 
 	var ball_key: String = _held.key
+
 	if not target.accept(_held, release_position, _compute_release_velocity()):
 		return false
 
 	_finalise_gesture(ball_key, release_position)
+
 	return true
 
 
@@ -108,11 +118,14 @@ func find_accepting_target(world_position: Vector2, screen_position: Vector2 = V
 		screen_position if screen_position != Vector2.INF else _screen_position()
 	)
 	var winner: Node = null
+
 	for target: Node in get_tree().get_nodes_in_group(&"drop_targets"):
 		if not target.can_accept(_held, world_position, resolved_screen_position):
 			continue
+
 		if winner == null or target.drop_priority < winner.drop_priority:
 			winner = target
+
 	return winner
 
 
@@ -126,11 +139,14 @@ func _build_proxy(definition: BallDefinition, ball_key: String) -> Node2D:
 	ball_instance.enter_stored()
 
 	var current_scene: Node = get_tree().current_scene
+
 	if current_scene != null:
 		current_scene.add_child(proxy)
 	else:
 		add_child(proxy)
+
 	proxy.global_position = _cursor_position()
+
 	return proxy
 
 
@@ -139,6 +155,7 @@ func _adopt(item: HeldBall) -> void:
 	_cursor_samples.clear()
 	_track_cursor_motion(_cursor_position())
 	_mouse_button_down = true
+
 	pickup_started.emit(item.key)
 
 
@@ -146,6 +163,7 @@ func _finalise_gesture(ball_key: String, release_position: Vector2) -> void:
 	_held = null
 	_cursor_samples.clear()
 	_set_cursor_state(CursorStateScript.State.DEFAULT, release_position)
+
 	drop_completed.emit(ball_key, release_position)
 
 
@@ -155,6 +173,7 @@ func _track_cursor_motion(sample_position: Vector2) -> void:
 
 	while _cursor_samples.size() > 1:
 		var oldest: Dictionary = _cursor_samples[0]
+
 		if now_ms - float(oldest["time"]) > CURSOR_SAMPLE_WINDOW:
 			_cursor_samples.remove_at(0)
 		else:
@@ -168,33 +187,41 @@ func _compute_release_velocity() -> Vector2:
 	var first: Dictionary = _cursor_samples[0]
 	var last: Dictionary = _cursor_samples[_cursor_samples.size() - 1]
 	var time_delta: float = float(last["time"]) - float(first["time"])
+
 	if time_delta <= 0.0:
 		return BallManager.get_default_ball_launch_velocity()
 
 	var pos_delta: Vector2 = Vector2(last["position"]) - Vector2(first["position"])
 	var velocity: Vector2 = pos_delta / time_delta
+
 	if velocity.length() < 1.0:
 		return BallManager.get_default_ball_launch_velocity()
+
 	return velocity
 
 
 func _cursor_position() -> Vector2:
 	var viewport: Viewport = get_viewport()
+
 	if viewport == null:
 		return global_position
+
 	return get_global_mouse_position()
 
 
 func _event_world_position(event: InputEventMouseButton) -> Vector2:
 	var canvas_transform: Transform2D = get_canvas_transform()
+
 	return canvas_transform.affine_inverse() * event.position
 
 
 ## Raw viewport position; the Kit lives in a CanvasLayer and hit-tests in screen space.
 func _screen_position() -> Vector2:
 	var viewport: Viewport = get_viewport()
+
 	if viewport == null:
 		return Vector2.ZERO
+
 	return viewport.get_mouse_position()
 
 
@@ -206,8 +233,10 @@ func _update_cursor_state(world_position: Vector2) -> void:
 func _derive_cursor_state(world_position: Vector2) -> int:
 	if _held == null:
 		return CursorStateScript.State.DEFAULT
+
 	if find_accepting_target(world_position) != null:
 		return CursorStateScript.State.CAN_DROP
+
 	return CursorStateScript.State.FORBIDDEN
 
 

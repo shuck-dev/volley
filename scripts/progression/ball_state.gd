@@ -41,6 +41,7 @@ static func _to_typed_int_dict(raw: Dictionary) -> Dictionary[String, int]:
 
 	for key: String in raw:
 		typed[key] = int(raw[key])
+
 	return typed
 
 
@@ -51,6 +52,7 @@ static func _serialize_positions(positions: Dictionary[String, Vector2]) -> Dict
 	for key: String in positions:
 		var v: Vector2 = positions[key]
 		raw[key] = {"x": v.x, "y": v.y}
+
 	return raw
 
 
@@ -62,6 +64,8 @@ static func _parse_positions(raw: Dictionary) -> Dictionary[String, Vector2]:
 
 		if not entry is Dictionary:
 			continue
+
 		var dict: Dictionary = entry
 		typed[key] = Vector2(float(dict.get("x", 0.0)), float(dict.get("y", 0.0)))
+
 	return typed

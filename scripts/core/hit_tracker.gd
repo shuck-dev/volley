@@ -14,7 +14,9 @@ func _process(delta: float) -> void:
 func try_hit() -> bool:
 	if _cooldown > 0.0:
 		return false
+
 	_cooldown = COOLDOWN
+
 	return true
 
 

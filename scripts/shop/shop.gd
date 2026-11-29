@@ -41,6 +41,7 @@ func _ready() -> void:
 
 	if restock_button != null:
 		restock_button.focus_mode = Control.FOCUS_NONE
+
 		if not restock_button.pressed.is_connected(_on_restock_pressed):
 			restock_button.pressed.connect(_on_restock_pressed)
 
@@ -52,9 +53,11 @@ func restock() -> void:
 		return
 
 	var cost: int = _calculate_restock_cost()
+
 	if cost > 0:
 		if _ball_manager.get_soul_balance() < cost:
 			return
+
 		_ball_manager.subtract_soul(cost)
 
 	shelf.restock()

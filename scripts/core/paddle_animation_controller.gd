@@ -55,6 +55,7 @@ func compute_zone_entry_speed_scale(
 	var contact_time: float = PaddleSwingMathScript.time_to_contact(
 		racket_position, ball_position, ball_velocity
 	)
+
 	if contact_time < 0.0:
 		return -1.0
 

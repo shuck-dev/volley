@@ -50,7 +50,9 @@ func test_second_purchase_released_on_court_spawns_a_second_distinct_ball() -> v
 	)
 
 	var balls_on_court: int = 0
+
 	for ball: Ball in BallTracker.get_balls():
 		if BallManager.is_on_court(ball.ball_key):
 			balls_on_court += 1
+
 	assert_eq(balls_on_court, 2, "both purchased balls should be distinct and both on the court")

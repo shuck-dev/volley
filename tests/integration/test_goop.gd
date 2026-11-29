@@ -27,8 +27,11 @@ func after_each() -> void:
 
 func _split() -> Ball:
 	watch_signals(BallTracker)
+
 	_goop.tier_advanced.emit(_goop, 2)
+
 	await wait_for_signal(BallTracker.ball_added, 1.0)
+
 	return get_signal_parameters(BallTracker, "ball_added")[0]
 
 
@@ -46,7 +49,9 @@ func test_goop_contact_after_grace_frees_temporary_child() -> void:
 	child._physics_process(GoopBall.MERGE_GRACE_SECONDS + 0.1)
 
 	child.body_entered.emit(_goop)
+
 	await get_tree().process_frame
+
 	await get_tree().process_frame
 
 	assert_false(is_instance_valid(child), "temporary child freed on merge")
@@ -57,6 +62,7 @@ func test_goop_contact_during_grace_keeps_child() -> void:
 	var child: Ball = await _split()
 
 	child.body_entered.emit(_goop)
+
 	await get_tree().process_frame
 
 	assert_true(is_instance_valid(child), "grace window blocks the merge")
@@ -68,6 +74,7 @@ func test_releasing_split_child_off_court_frees() -> void:
 
 	var venue_point := Vector2(-1000, 0)
 	assert_true(_drag.attempt_release(venue_point))
+
 	await get_tree().process_frame
 
 	assert_false(is_instance_valid(child), "release off-court frees the temporary child")

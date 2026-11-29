@@ -7,6 +7,7 @@ signal autoplay_toggled(autoplay: bool)
 func toggle() -> void:
 	set_enabled(not _enabled)
 	paddle.input_blocked = _enabled
+
 	autoplay_toggled.emit(_enabled)
 
 
@@ -14,6 +15,7 @@ func toggle() -> void:
 func set_enabled(value: bool) -> void:
 	if value and ball == null:
 		return
+
 	_enabled = value
 
 	if not _enabled:

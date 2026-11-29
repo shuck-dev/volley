@@ -14,4 +14,5 @@ func _ready() -> void:
 func get_half_height() -> float:
 	if _shape != null:
 		return _shape.size.y * 0.5
+
 	return 0.0

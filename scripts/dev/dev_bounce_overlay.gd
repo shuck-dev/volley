@@ -22,6 +22,7 @@ var _last_hits: Dictionary = {}
 func _ready() -> void:
 	if not OS.is_debug_build():
 		queue_free()
+
 		return
 
 	z_index = 4095
@@ -34,14 +35,18 @@ func _ready() -> void:
 func set_paddles(paddles: Array[Paddle]) -> void:
 	for paddle in _paddle_subscriptions.keys():
 		var callable: Callable = _paddle_subscriptions[paddle]
+
 		if is_instance_valid(paddle) and paddle.paddle_hit.is_connected(callable):
 			paddle.paddle_hit.disconnect(callable)
+
 	_paddle_subscriptions.clear()
 
 	_paddles = paddles
+
 	for paddle in paddles:
 		if paddle == null or _paddle_subscriptions.has(paddle):
 			continue
+
 		var callable := _on_paddle_hit.bind(paddle)
 		paddle.paddle_hit.connect(callable)
 		_paddle_subscriptions[paddle] = callable
@@ -64,6 +69,7 @@ func _draw() -> void:
 	for paddle in _paddles:
 		if not is_instance_valid(paddle):
 			continue
+
 		_draw_cone(paddle)
 		_draw_last_hit(paddle)
 
@@ -104,6 +110,7 @@ func _draw_cone(paddle: Paddle) -> void:
 		var hit: Dictionary = _last_hits[paddle]
 		var offset_norm: float = hit["offset_norm"]
 		origin_world.y += offset_norm * half_height
+
 	var origin: Vector2 = _project_to_canvas(origin_world)
 	var upper := Vector2(return_sign * cos(reachable), -sin(reachable)) * CONE_LENGTH
 	var lower := Vector2(return_sign * cos(reachable), sin(reachable)) * CONE_LENGTH
@@ -120,6 +127,7 @@ func _draw_cone(paddle: Paddle) -> void:
 func _draw_last_hit(paddle: Paddle) -> void:
 	if not _last_hits.has(paddle):
 		return
+
 	var hit: Dictionary = _last_hits[paddle]
 	# Recompute contact world position fresh each frame so the marker stays glued to the paddle.
 	var offset_norm: float = hit["offset_norm"]
@@ -146,6 +154,7 @@ func _on_paddle_hit(ball: Ball, struck_paddle: Paddle) -> void:
 		return
 
 	var horizontal_sign: float = PaddleBounceMath.reverse_incoming_direction(ball.linear_velocity)
+
 	if horizontal_sign == 0.0:
 		return
 

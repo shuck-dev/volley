@@ -13,14 +13,17 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var direction: float = Input.get_axis(&"camera_left", &"camera_right")
+
 	if direction != 0.0:
 		global_position.x += direction * pan_speed * delta
+
 	_clamp_to_anchors()
 
 
 func _clamp_to_anchors() -> void:
 	if left_anchor == null or right_anchor == null:
 		return
+
 	var half_width: float = get_viewport_rect().size.x * 0.5 / zoom.x
 	var left_edge: float = left_anchor.global_position.x + half_width
 	var right_edge: float = right_anchor.global_position.x - half_width

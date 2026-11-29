@@ -41,6 +41,7 @@ func put_into_play(position: Vector2, velocity: Vector2) -> void:
 		_body.global_position = position
 		_body.enter_play()
 		_body.linear_velocity = velocity
+
 		return
 
 	_discard_body()
@@ -68,16 +69,19 @@ func discard() -> void:
 static func _make_collision_shape() -> CircleShape2D:
 	var shape := CircleShape2D.new()
 	shape.radius = COLLISION_RADIUS
+
 	return shape
 
 
 func _discard_body() -> void:
 	if not is_instance_valid(_body):
 		_body = null
+
 		return
 
 	if _is_temporary:
 		BallTracker.free_temporary(_body)
 	else:
 		_body.queue_free()
+
 	_body = null
