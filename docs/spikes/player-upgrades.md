@@ -13,13 +13,11 @@ The player spends soul to get better at the rally. Each upgrade is felt on the n
 - Upgrades apply to the player only. The partner stays on base stats.
 - Upgrades cost soul, so they compete with balls at Zach's stall.
 
-| Upgrade | Raises | Felt as |
-|---|---|---|
-| Movement Speed (root) | `paddle_speed` | Reaching balls that used to get past. |
-| Return Angle | `paddle_return_angle_max_degrees` | Sharper returns off the racket's edge. |
-| Bend | `paddle_english_coefficient` | Moving while hitting bends the return. Off at base. |
-
-All three are fields on `PaddleConfig` (`resources/paddle_stats.tres`). An upgrade adds to the base value per level.
+| Upgrade | Felt as |
+|---|---|
+| Movement Speed (root) | Reaching balls that used to get past. |
+| Return Angle | Sharper returns off the racket's edge. |
+| Bend | Moving while hitting bends the return. Off until bought. |
 
 ## Questions
 
