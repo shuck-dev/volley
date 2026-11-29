@@ -1,0 +1,68 @@
+[gd_scene format=3 uid="uid://8io0ud3icrww"]
+
+[ext_resource type="Script" uid="uid://pextg4nl7gc0" path="res://scripts/hud/upgrade_menu.gd" id="1_menu"]
+[ext_resource type="Script" uid="uid://doc5lo0vj4mb5" path="res://scripts/hud/upgrade_tree.gd" id="2_tree"]
+[ext_resource type="PackedScene" path="res://scenes/hud/upgrade_card.tscn" id="3_card"]
+[ext_resource type="Resource" uid="uid://b7m2upgmvspd1" path="res://resources/upgrades/movement_speed.tres" id="4_speed"]
+
+[node name="UpgradeMenu" type="Control" unique_id=780363125 node_paths=PackedStringArray("open_button", "close_button", "panel")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_menu")
+open_button = NodePath("OpenButton")
+close_button = NodePath("Panel/Content/CloseButton")
+panel = NodePath("Panel")
+
+[node name="OpenButton" type="Button" parent="." unique_id=700554870]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -148.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 56.0
+grow_horizontal = 0
+text = "Upgrades"
+
+[node name="Panel" type="PanelContainer" parent="." unique_id=1922885032]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -320.0
+offset_top = -220.0
+offset_right = 320.0
+offset_bottom = 220.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Content" type="VBoxContainer" parent="Panel" unique_id=1482377560]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Panel/Content" unique_id=343779731]
+layout_mode = 2
+text = "Upgrades"
+horizontal_alignment = 1
+
+[node name="Tree" type="Control" parent="Panel/Content" unique_id=422724823]
+custom_minimum_size = Vector2(600, 360)
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("2_tree")
+
+[node name="MovementSpeedCard" parent="Panel/Content/Tree" unique_id=1701793600 instance=ExtResource("3_card")]
+layout_mode = 0
+upgrade = ExtResource("4_speed")
+
+[node name="CloseButton" type="Button" parent="Panel/Content" unique_id=571587817]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Close"

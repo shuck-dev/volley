@@ -9,6 +9,7 @@ const _SLICE_SCRIPTS := {
 	"records": preload("res://scripts/progression/records_state.gd"),
 	"unlocks": preload("res://scripts/progression/unlocks_state.gd"),
 	"partners": preload("res://scripts/progression/partners_state.gd"),
+	"upgrades": preload("res://scripts/progression/upgrades_state.gd"),
 }
 
 var economy: EconomyState
@@ -16,6 +17,7 @@ var items: BallState
 var records: RecordsState
 var unlocks: UnlocksState
 var partners: PartnersState
+var upgrades: UpgradesState
 
 var _slices: Dictionary = {}
 var _storage: SaveStorage
@@ -81,12 +83,14 @@ func unlock_save() -> void:
 func load_from_disk() -> bool:
 	if _apply_loaded_content(_storage.read()):
 		return true
+
 	var fallbacks: Variant = _storage.read_fallbacks()
 
 	if fallbacks is Array:
 		for content: Variant in fallbacks:
 			if content is String and _apply_loaded_content(content):
 				return true
+
 	return false
 
 
@@ -97,25 +101,31 @@ func _write_to_disk() -> bool:
 func _apply_loaded_content(content: String) -> bool:
 	if content == "":
 		return false
+
 	var parsed: Variant = JSON.parse_string(content)
 
 	if not parsed is Dictionary:
 		return false
+
 	var data: Dictionary = parsed
 	_dispatch_save_dict(data)
+
 	return true
 
 
 func _assemble_save_dict() -> Dictionary:
 	var assembled: Dictionary = {}
+
 	for key: String in _slices:
 		assembled[key] = _slices[key].to_save_dict()
+
 	return assembled
 
 
 func _dispatch_save_dict(data: Dictionary) -> void:
 	for key: String in _slices:
 		var slice_data: Variant = data.get(key, {})
+
 		if slice_data is Dictionary:
 			_slices[key].apply_save_dict(slice_data)
 		else:
@@ -125,17 +135,22 @@ func _dispatch_save_dict(data: Dictionary) -> void:
 ## Clears progression and blocks writes until unblock_writes(); call_deferred after reload_current_scene.
 func clear_save() -> void:
 	_write_blocked = true
+
 	if _autosave_timer != null:
 		_autosave_timer.stop()
+
 	for key: String in _slices:
 		_slices[key].clear()
+
 	_write_to_disk()
+
 	save_cleared.emit()
 
 
 ## Resumes normal save behaviour after clear_save().
 func unblock_writes() -> void:
 	_write_blocked = false
+
 	if _autosave_timer != null:
 		_autosave_timer.start()
 
@@ -162,10 +177,14 @@ func _ensure_slices() -> void:
 	if partners == null:
 		partners = _SLICE_SCRIPTS["partners"].new()
 
+	if upgrades == null:
+		upgrades = _SLICE_SCRIPTS["upgrades"].new()
+
 	_slices = {
 		"economy": economy,
 		"items": items,
 		"records": records,
 		"unlocks": unlocks,
 		"partners": partners,
+		"upgrades": upgrades,
 	}
