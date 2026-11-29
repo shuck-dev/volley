@@ -2,9 +2,13 @@ class_name UpgradeCard
 extends Control
 
 @export var upgrade: UpgradeDefinition
+
+## The round node the player clicks to buy the next level; shows the upgrade's icon.
+@export var buy_button: Button
+
 @export var name_label: Label
 @export var level_label: Label
-@export var buy_button: Button
+@export var cost_label: Label
 
 var _upgrade_manager: UpgradeManager
 var _ball_manager: BallManager
@@ -21,25 +25,32 @@ func _ready() -> void:
 	_ball_manager.soul_balance_changed.connect(_refresh.unbind(1))
 	buy_button.pressed.connect(_on_buy_pressed)
 
+	buy_button.icon = upgrade.icon
 	name_label.text = upgrade.display_name
 	_refresh()
 
 
+## The round node's rect in this card's space, so connecting lines meet its edge.
+func get_node_rect() -> Rect2:
+	return buy_button.get_rect()
+
+
 func _refresh() -> void:
 	var level: int = _upgrade_manager.get_level(upgrade.key)
+
 	level_label.text = "%d / %d" % [level, upgrade.get_max_level()]
-	buy_button.text = _buy_button_text()
+	cost_label.text = _cost_text()
 	buy_button.disabled = not _upgrade_manager.can_buy(upgrade.key)
 
 
-func _buy_button_text() -> String:
+func _cost_text() -> String:
 	if _upgrade_manager.is_maxed(upgrade.key):
 		return "Max"
 
 	if not _upgrade_manager.is_unlocked(upgrade.key):
 		return "Locked"
 
-	return "Buy %d" % _upgrade_manager.get_next_cost(upgrade.key)
+	return "%d soul" % _upgrade_manager.get_next_cost(upgrade.key)
 
 
 func _on_buy_pressed() -> void:

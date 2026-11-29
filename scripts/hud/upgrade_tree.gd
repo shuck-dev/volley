@@ -13,6 +13,10 @@ extends Control
 
 func _ready() -> void:
 	resized.connect(arrange)
+
+	for card in _cards_by_key().values():
+		card.sort_children.connect(queue_redraw)
+
 	arrange.call_deferred()
 
 
@@ -26,8 +30,11 @@ func _draw() -> void:
 			continue
 
 		var parent_card: UpgradeCard = cards_by_key[required]
-		var from := parent_card.position + Vector2(parent_card.size.x / 2.0, parent_card.size.y)
-		var to: Vector2 = card.position + Vector2(card.size.x / 2.0, 0.0)
+		var parent_rect := parent_card.get_node_rect()
+		var child_rect: Rect2 = card.get_node_rect()
+		var from := parent_card.position + Vector2(parent_rect.get_center().x, parent_rect.end.y)
+		var to: Vector2 = card.position + Vector2(child_rect.get_center().x, child_rect.position.y)
+
 		draw_line(from, to, line_color, line_width, true)
 
 
