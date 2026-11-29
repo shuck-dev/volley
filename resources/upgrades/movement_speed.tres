@@ -7,6 +7,7 @@
 script = ExtResource("1_upgdef")
 key = &"movement_speed"
 display_name = "Movement Speed"
+description = "Reach balls that used to get past."
 icon = ExtResource("2_icon")
 level_costs = Array[int]([20, 60, 150])
 value_per_level = 80.0

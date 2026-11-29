@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeDefinition" format=3]
+
+[ext_resource type="Script" uid="uid://co8js53j400t4" path="res://scripts/upgrades/upgrade_definition.gd" id="1_upgdef"]
+[ext_resource type="Texture2D" uid="uid://m11noe2vpam" path="res://assets/ui/upgrades/bend.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_upgdef")
+key = &"bend"
+display_name = "Bend"
+description = "Move as you hit and the return curves."
+icon = ExtResource("2_icon")
+level_costs = Array[int]([40, 100, 220])
+required_upgrade = &"movement_speed"
+placeholder = true

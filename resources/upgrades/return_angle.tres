@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeDefinition" format=3]
+
+[ext_resource type="Script" uid="uid://co8js53j400t4" path="res://scripts/upgrades/upgrade_definition.gd" id="1_upgdef"]
+[ext_resource type="Texture2D" uid="uid://djkisxpftjxgp" path="res://assets/ui/upgrades/return_angle.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_upgdef")
+key = &"return_angle"
+display_name = "Return Angle"
+description = "Sharper returns off the edge of the racquet."
+icon = ExtResource("2_icon")
+level_costs = Array[int]([40, 100, 220])
+required_upgrade = &"movement_speed"
+placeholder = true
