@@ -32,7 +32,7 @@ content_margin_top = 1.0
 content_margin_bottom = 1.0
 bg_color = Color(0.906, 0.863, 0.776, 1)
 
-[node name="UpgradeMenu" type="Control" unique_id=410774462 node_paths=PackedStringArray("open_button", "close_button", "screen", "soul_label")]
+[node name="UpgradeMenu" type="Control" unique_id=410774462 node_paths=PackedStringArray("open_button", "close_button", "screen", "soul_label", "soul_mote")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -46,6 +46,7 @@ open_button = NodePath("OpenButton")
 close_button = NodePath("Screen/Header/Row/CloseButton")
 screen = NodePath("Screen")
 soul_label = NodePath("Screen/Header/Row/SoulLabel")
+soul_mote = NodePath("Screen/Header/Row/SoulMote")
 
 [node name="OpenButton" type="Button" parent="." unique_id=112404934]
 layout_mode = 1
@@ -144,7 +145,7 @@ upgrade = ExtResource("u7_placeholder_5")
 layout_mode = 0
 upgrade = ExtResource("u8_placeholder_6")
 
-[node name="HoverCard" type="PanelContainer" parent="Screen/Graph" unique_id=429122785 node_paths=PackedStringArray("name_label", "description_label", "level_label", "cost_row", "cost_label")]
+[node name="HoverCard" type="PanelContainer" parent="Screen/Graph" unique_id=429122785 node_paths=PackedStringArray("name_label", "description_label", "level_label", "cost_row", "cost_label", "cost_mote")]
 visible = false
 layout_mode = 0
 offset_right = 240.0
@@ -157,6 +158,7 @@ description_label = NodePath("Content/DescriptionLabel")
 level_label = NodePath("Content/Footer/LevelLabel")
 cost_row = NodePath("Content/Footer/CostRow")
 cost_label = NodePath("Content/Footer/CostRow/CostLabel")
+cost_mote = NodePath("Content/Footer/CostRow/CostMote")
 
 [node name="Content" type="VBoxContainer" parent="Screen/Graph/HoverCard" unique_id=1321820792]
 layout_mode = 2
@@ -238,11 +240,6 @@ layout_mode = 2
 theme_type_variation = &"StrongLabel"
 theme_override_font_sizes/font_size = 21
 text = "0"
-
-[node name="SoulWord" type="Label" parent="Screen/Header/Row" unique_id=301793847]
-layout_mode = 2
-theme_type_variation = &"SoftLabel"
-text = "soul"
 
 [node name="CloseButton" type="Button" parent="Screen/Header/Row" unique_id=764353054]
 layout_mode = 2

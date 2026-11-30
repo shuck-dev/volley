@@ -15,7 +15,7 @@ point_count = 2
 offsets = PackedFloat32Array(0, 1)
 colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1)
 
-[node name="UiSoulMote" type="Control" node_paths=PackedStringArray("mote", "glow", "trail")]
+[node name="UiSoulMote" type="Control" node_paths=PackedStringArray("mote", "core", "glow", "trail", "trail_shadow")]
 custom_minimum_size = Vector2(20, 20)
 layout_mode = 3
 anchors_preset = 0
@@ -24,12 +24,19 @@ offset_bottom = 20.0
 mouse_filter = 2
 script = ExtResource("1_mote")
 mote = NodePath("Mote")
+core = NodePath("Mote/Core")
 glow = NodePath("Mote/Glow")
 trail = NodePath("Trail")
+trail_shadow = NodePath("TrailShadow")
+
+[node name="TrailShadow" type="Line2D" parent="." unique_id=1689880540]
+modulate = Color(0.24, 0.17, 0.1, 0.6)
+width = 12.0
+width_curve = SubResource("Curve_trail_width")
+gradient = SubResource("Gradient_trail")
 
 [node name="Trail" type="Line2D" parent="." unique_id=684393449]
-modulate = Color(0.78, 0.47, 0.12, 1)
-width = 6.0
+width = 8.0
 width_curve = SubResource("Curve_trail_width")
 gradient = SubResource("Gradient_trail")
 
@@ -47,6 +54,5 @@ scale = Vector2(0.33, 0.33)
 texture = ExtResource("2_glow")
 
 [node name="Core" type="Sprite2D" parent="Mote" unique_id=651857384]
-modulate = Color(1, 0.65, 0.15, 1)
 scale = Vector2(0.024, 0.024)
 texture = ExtResource("3_ball")

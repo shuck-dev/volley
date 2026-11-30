@@ -6,6 +6,7 @@ extends PanelContainer
 @export var level_label: Label
 @export var cost_row: Control
 @export var cost_label: Label
+@export var cost_mote: UiSoulMote
 
 ## Space between the node and the card.
 @export var gap := 14.0
@@ -88,6 +89,7 @@ func _fill_cost(upgrade: UpgradeDefinition) -> void:
 	var cost := UpgradeManager.get_next_cost(upgrade.key)
 
 	cost_label.text = str(cost)
+	cost_mote.show_amount(cost)
 
 	if cost > BallManager.get_soul_balance():
 		cost_label.add_theme_color_override("font_color", short_cost_color)
