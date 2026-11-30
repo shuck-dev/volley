@@ -26,7 +26,7 @@ const _SHAKE_SWINGS: Array[float] = [-1.0, 1.0, -0.5, 0.0]
 @export var light_ink := Color(1.0, 0.98, 0.94)
 @export var locked_ink := Color(0.71, 0.667, 0.573)
 ## Laid over the whole node while its next level costs more soul than the player has.
-@export var unaffordable_tint := Color(0.62, 0.62, 0.62, 0.7)
+@export var unaffordable_tint := Color(0.62, 0.62, 0.62)
 
 ## Radius of the drawn circle as a share of the node width; matches the face art.
 @export var face_radius_ratio := 0.43
