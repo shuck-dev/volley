@@ -21,12 +21,12 @@ const _SHAKE_SWINGS: Array[float] = [-1.0, 1.0, -0.5, 0.0]
 @export_group("Looks")
 @export var owned_face: Texture2D
 @export var open_face: Texture2D
+## Shown while the next level costs more soul than the player has, owned or not.
+@export var unaffordable_face: Texture2D
 @export var locked_face: Texture2D
 @export var lock_icon: Texture2D
 @export var light_ink := Color(1.0, 0.98, 0.94)
 @export var locked_ink := Color(0.71, 0.667, 0.573)
-## Laid over the whole node while its next level costs more soul than the player has.
-@export var unaffordable_tint := Color(0.62, 0.62, 0.62)
 
 ## Radius of the drawn circle as a share of the node width; matches the face art.
 @export var face_radius_ratio := 0.43
@@ -81,11 +81,10 @@ func _refresh() -> void:
 	var look := get_look()
 	var ink := _ink_for(look)
 
-	face.texture_normal = _face_for(look)
+	face.texture_normal = unaffordable_face if _is_unaffordable() else _face_for(look)
 	icon_rect.texture = lock_icon if look == Look.LOCKED else _load_icon()
 	icon_rect.modulate = ink
 	halo.visible = UpgradeManager.can_buy(upgrade.key)
-	modulate = unaffordable_tint if _is_unaffordable() else Color.WHITE
 
 	pips.show_levels(UpgradeManager.get_level(upgrade.key), upgrade.get_max_level(), ink)
 
