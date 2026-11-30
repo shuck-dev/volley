@@ -31,20 +31,12 @@ signal partner_changed
 var player_paddle: PlayerPaddle
 var partner_paddle: PartnerPaddle
 
-var _records: RecordsState
-var _partners: PartnersState
 var _volley_streak_tracker: VolleyStreakTracker
 
 
 func _ready() -> void:
 	_volley_streak_tracker = VolleyStreakTracker.new()
 	_volley_streak_tracker.volley_count_changed.connect(volley_count_changed.emit)
-
-	if _records == null:
-		_records = SaveManager.records
-
-	if _partners == null:
-		_partners = SaveManager.partners
 
 	if player_paddle == null:
 		player_paddle = player_paddle_scene.instantiate()
@@ -59,14 +51,14 @@ func _ready() -> void:
 	BallTracker.ball_missed.connect(_on_ball_missed)
 	BallTracker.ball_tier_advanced.connect(_on_ball_tier_advanced)
 
-	if ProgressionManager.is_partner_unlocked(_partners.active_partner):
+	if ProgressionManager.is_partner_unlocked(SaveManager.partners.active_partner):
 		_activate_partner()
 
 	ProgressionManager.partner_recruited.connect(_on_partner_recruited)
 
 	autoplay_controller.autoplay_toggled.connect(_on_auto_play_changed)
 
-	personal_volley_best_changed.emit(_records.personal_volley_best)
+	personal_volley_best_changed.emit(SaveManager.records.personal_volley_best)
 
 	BallTracker.ball_tier_advanced.connect(tier_reward_handler.on_tier_advanced)
 
@@ -85,10 +77,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_paddle_hit(_hitting_ball: Ball) -> void:
 	_volley_streak_tracker.record_hit()
 
-	if _volley_streak_tracker.count > _records.personal_volley_best:
-		_records.personal_volley_best = _volley_streak_tracker.count
+	if _volley_streak_tracker.count > SaveManager.records.personal_volley_best:
+		SaveManager.records.personal_volley_best = _volley_streak_tracker.count
 
-		personal_volley_best_changed.emit(_records.personal_volley_best)
+		personal_volley_best_changed.emit(SaveManager.records.personal_volley_best)
 
 
 func _on_ball_tier_advanced(_ball: Ball, new_tier: int) -> void:
@@ -114,7 +106,9 @@ func _activate_partner() -> void:
 	if partner_paddle != null:
 		_deactivate_partner()
 
-	var partner_definition: Resource = ProgressionManager.get_partner(_partners.active_partner)
+	var partner_definition: Resource = ProgressionManager.get_partner(
+		SaveManager.partners.active_partner
+	)
 
 	if partner_definition == null or partner_definition.paddle_scene == null:
 		return
@@ -124,6 +118,7 @@ func _activate_partner() -> void:
 	add_child(partner_paddle)
 
 	partner_paddle.paddle_hit.connect(_on_paddle_hit)
+	player_paddle.bend_target = partner_paddle
 
 	BallTracker.ball_added.connect(_on_partner_ball_added)
 
@@ -143,6 +138,7 @@ func _deactivate_partner() -> void:
 
 	partner_paddle.queue_free()
 	partner_paddle = null
+	player_paddle.bend_target = null
 
 	if right_wall != null:
 		right_wall.process_mode = Node.PROCESS_MODE_INHERIT

@@ -42,6 +42,13 @@ func _resolved_paddle_speed() -> float:
 	return super() + UpgradeManager.get_bonus(&"movement_speed")
 
 
+func get_bend_turn_rate() -> float:
+	if _paddle_speed <= 0.0:
+		return 0.0
+
+	return UpgradeManager.get_bonus(&"bend") * minf(absf(velocity.y) / _paddle_speed, 1.0)
+
+
 func get_return_angle_floor_degrees() -> float:
 	return maxf(super() - UpgradeManager.get_bonus(&"return_angle"), 0.0)
 

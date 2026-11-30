@@ -23,6 +23,8 @@ signal paddle_hit(ball: Ball)
 @export var ground_ray: RayCast2D
 
 ## Suppresses input for auto-play.
+## Where this paddle's returns curve toward; the court points the player's at the partner.
+var bend_target: Node2D
 var input_blocked: bool = false
 
 ## Whether autoplay wants the paddle to use the low stance
@@ -157,11 +159,17 @@ func _hit_ball(ball: Ball) -> void:
 		return
 
 	ball.linear_velocity = (direction as Vector2) * ball.scaled_speed
+	ball.bend_toward(bend_target, get_bend_turn_rate())
 
 
 ## The normalised denominator for contact-offset return angle.
 func get_half_height() -> float:
 	return racket_hitbox.get_half_height()
+
+
+## Turn rate a hit puts on the ball toward bend_target, in radians a second.
+func get_bend_turn_rate() -> float:
+	return 0.0
 
 
 func get_return_angle_max_degrees() -> float:

@@ -6,8 +6,8 @@
 script = ExtResource("1_upgdef")
 key = &"bend"
 display_name = "Bend"
-description = "Move as you hit and the return curves."
+description = "Move as you hit and the return curves toward your partner."
 icon_path = "res://assets/ui/upgrades/temp/bend.png"
 level_costs = Array[int]([40, 100, 220])
+value_per_level = 0.6
 required_upgrade = &"movement_speed"
-placeholder = true

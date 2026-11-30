@@ -24,6 +24,9 @@ const STORED_CONFIG: BallStateConfig = preload("res://resources/ball/states/stor
 const PLAY_ACTIVE_CONFIG: BallStateConfig = preload("res://resources/ball/states/play_active.tres")
 const OUT_REST_CONFIG: BallStateConfig = preload("res://resources/ball/states/out_rest.tres")
 
+## How long a bend takes to fade to about a third of its strength.
+const BEND_FADE_SECONDS := 0.5
+
 ## Item key this ball represents; the system reads this on adoption to find the matching BallDefinition.
 @export var ball_key: String = ""
 
@@ -89,6 +92,8 @@ var _last_max := 0.0
 
 # Zero below the bound; set at the up-cross from the entry speed and the court's arc rule.
 var _arc_acceleration: float = 0.0
+var _bend_target: Node2D
+var _bend_turn_rate := 0.0
 
 # HELD suppresses miss-zone routing; cleared on any non-HELD enter_X.
 var _suppress_miss_detection: bool = false
@@ -131,6 +136,7 @@ func _physics_process(delta: float) -> void:
 
 	# Renormalise in ARC as well as NORMAL: the bend turns direction, the magnitude stays at speed.
 	if play_state == PlayState.PLAY_NORMAL or play_state == PlayState.PLAY_ARC:
+		_bend(delta)
 		linear_velocity = linear_velocity.normalized() * scaled_speed
 
 
@@ -165,6 +171,32 @@ func _emit_speed_changed() -> void:
 	_last_max = tier_ceiling
 
 	speed_changed.emit(speed, tier_floor, tier_ceiling)
+
+
+## Every paddle hit calls this, so each hit replaces the last curve; a turn_rate of 0 flies straight.
+func bend_toward(target: Node2D, turn_rate: float) -> void:
+	_bend_target = target
+	_bend_turn_rate = turn_rate
+
+
+func _bend(delta: float) -> void:
+	if _bend_turn_rate <= 0.0 or not is_instance_valid(_bend_target):
+		return
+
+	var to_target := _bend_target.global_position - global_position
+
+	if to_target.x * linear_velocity.x <= 0.0:
+		_bend_turn_rate = 0.0
+
+		return
+
+	var max_turn := _bend_turn_rate * delta
+	var turn := clampf(
+		angle_difference(linear_velocity.angle(), to_target.angle()), -max_turn, max_turn
+	)
+
+	linear_velocity = linear_velocity.rotated(turn)
+	_bend_turn_rate *= exp(-delta / BEND_FADE_SECONDS)
 
 
 ## Bumps speed and accumulates soul.
