@@ -96,7 +96,7 @@ func _level_text(upgrade: UpgradeDefinition) -> String:
 	if UpgradeManager.is_maxed(upgrade.key):
 		return "Maxed"
 
-	return "Level %d of %d" % [UpgradeManager.get_level(upgrade.key) + 1, upgrade.get_max_level()]
+	return "Level %d of %d" % [UpgradeManager.get_level(upgrade.key), upgrade.get_max_level()]
 
 
 func _requirement_text(upgrade: UpgradeDefinition) -> String:
