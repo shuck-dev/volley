@@ -6,6 +6,9 @@ signal unhovered(upgrade_node: UpgradeNode)
 
 enum Look { OWNED, OPEN, PALE, LOCKED }
 
+## Each swing of the shake as a share of shake_distance, ending back at rest.
+const _SHAKE_SWINGS: Array[float] = [-1.0, 1.0, -0.5, 0.0]
+
 @export var upgrade: UpgradeDefinition
 
 ## The clickable face; clicking buys the next level.
@@ -29,16 +32,18 @@ enum Look { OWNED, OPEN, PALE, LOCKED }
 @export var face_radius_ratio := 0.43
 
 @export_group("Refusal")
-## How far the face swings each way when a click cannot buy.
+## How far the node swings each way when a click cannot buy.
 @export var shake_distance := 6.0
+## Length of the whole shake, in seconds.
 @export var shake_duration := 0.24
 
-var _face_rest_x: float
+var _rest_x_by_visual: Dictionary[Control, float] = {}
 var _shake_tween: Tween
 
 
 func _ready() -> void:
-	_face_rest_x = face.position.x
+	for visual: Control in [halo, face, icon_rect, pips]:
+		_rest_x_by_visual[visual] = visual.position.x
 
 	UpgradeManager.upgrade_level_changed.connect(_refresh.unbind(2))
 	BallManager.soul_balance_changed.connect(_refresh.unbind(1))
@@ -128,11 +133,19 @@ func _shake() -> void:
 	if _shake_tween != null:
 		_shake_tween.kill()
 
-	var rest_x := _face_rest_x
-	var step := shake_duration / 4.0
+	_offset_visuals(0.0)
+
+	var step := shake_duration / _SHAKE_SWINGS.size()
+	var from := 0.0
 
 	_shake_tween = create_tween()
-	_shake_tween.tween_property(face, "position:x", rest_x - shake_distance, step)
-	_shake_tween.tween_property(face, "position:x", rest_x + shake_distance, step)
-	_shake_tween.tween_property(face, "position:x", rest_x - shake_distance / 2.0, step)
-	_shake_tween.tween_property(face, "position:x", rest_x, step)
+
+	for swing in _SHAKE_SWINGS:
+		var to := swing * shake_distance
+		_shake_tween.tween_method(_offset_visuals, from, to, step)
+		from = to
+
+
+func _offset_visuals(offset: float) -> void:
+	for visual: Control in _rest_x_by_visual:
+		visual.position.x = _rest_x_by_visual[visual] + offset
