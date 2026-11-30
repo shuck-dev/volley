@@ -84,7 +84,7 @@ func _add_item(definition: BallDefinition, slot: Vector2) -> void:
 	add_child(item)
 	_items.append(item)
 
-	item.configure(BallManager, definition)
+	item.configure(definition)
 	item.bind_shop_area(shop_area)
 	item.drag_controller = _drag_controller
 

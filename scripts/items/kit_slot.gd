@@ -14,7 +14,6 @@ const KIT_DROP_PRIORITY: int = 10
 ## Set by BallKit when it instances this slot; this slot's own independent destination index.
 var slot_index: int = 0
 
-var _ball_manager: BallManager
 var _ball_key: String = ""
 var _icon_hidden: bool = false
 
@@ -23,9 +22,6 @@ func _ready() -> void:
 	super._ready()
 	# Below the world targets, so a release over the Kit lands here, not on the court behind it.
 	drop_priority = KIT_DROP_PRIORITY
-
-	if _ball_manager == null:
-		_ball_manager = BallManager
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -40,24 +36,19 @@ func _gui_input(event: InputEvent) -> void:
 	pressed.emit(_ball_key)
 
 
-## Injects a non-autoload BallManager for tests. Must be called before adding to tree.
-func configure(ball_manager: Node) -> void:
-	_ball_manager = ball_manager
-
-
 ## True when the cursor is over this slot and it is empty, or already holds that exact ball.
 func can_accept(item: HeldBall, _world_position: Vector2, screen_position: Vector2) -> bool:
 	if item.is_temporary() or not contains_screen_point(screen_position):
 		return false
 
-	var occupant: String = _ball_manager.get_ball_in_kit_slot(slot_index)
+	var occupant: String = BallManager.get_ball_in_kit_slot(slot_index)
 
 	return occupant == "" or occupant == item.key
 
 
 func accept(item: HeldBall, _world_position: Vector2, _gesture_velocity: Vector2) -> bool:
 	item.store()
-	_ball_manager.add_to_kit(item.key, slot_index)
+	BallManager.add_to_kit(item.key, slot_index)
 
 	return true
 

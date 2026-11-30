@@ -28,8 +28,6 @@ var input_blocked: bool = false
 ## Whether autoplay wants the paddle to use the low stance
 var wants_low_stance: bool = false
 
-var _ball_manager: BallManager
-
 var _lane_x: float = 0.0
 var _paddle_speed: float = 0.0
 
@@ -104,11 +102,8 @@ func _resolved_paddle_speed() -> float:
 
 
 func _bind_stat_updates() -> void:
-	if _ball_manager == null:
-		_ball_manager = BallManager
-
-	_ball_manager.item_level_changed.connect(_refresh_from_stats.unbind(1))
-	_ball_manager.item_placement_changed.connect(_refresh_from_stats.unbind(2))
+	BallManager.item_level_changed.connect(_refresh_from_stats.unbind(1))
+	BallManager.item_placement_changed.connect(_refresh_from_stats.unbind(2))
 
 
 func _refresh_from_stats() -> void:

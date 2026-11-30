@@ -11,7 +11,7 @@ var _kit: BallKit
 func before_each() -> void:
 	BallTestHelpers.use_autoloads(self, [BallTestHelpers.make_ball_item("ball_alpha")])
 
-	_kit = BallTestHelpers.make_kit(BallManager, self, 1)
+	_kit = BallTestHelpers.make_kit(self, 1)
 
 	await get_tree().process_frame
 

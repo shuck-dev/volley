@@ -17,10 +17,9 @@ func before_each() -> void:
 	BallTestHelpers.make_drop_targets(self)
 
 	_item = ShopItemScene.instantiate()
-	_item._ball_manager = BallManager
 	_item.drag_controller = _drag
 	add_child_autofree(_item)
-	_item.configure(BallManager, StandardBall)
+	_item.configure(StandardBall)
 
 
 func after_each() -> void:

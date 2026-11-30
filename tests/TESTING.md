@@ -32,7 +32,7 @@ Don't access private variables (`_streak`, `_volley_count`). Test what the playe
 
 ### New code reads autoloads directly
 
-Older nodes take `BallManager` through a `configure()` seam, falling back to the autoload when nothing injected one; these can be removed when encountered. This allows nodes to call autoloads directly without having to use a wiring abstraction.
+Nodes call autoloads by name (`BallManager.get_soul_balance()`), with no field holding the autoload, no fallback for when nothing injected one, and no `configure()` method to pass it in. A test that needs clean manager state clears the autoload, as below.
 
 ### Name a test by what it tests
 
