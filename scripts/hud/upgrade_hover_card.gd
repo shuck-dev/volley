@@ -10,42 +10,86 @@ extends PanelContainer
 ## Space between the node and the card.
 @export var gap := 14.0
 
+## Cost colour when the player has too little soul for the next level.
+@export var short_cost_color := Color(0.718, 0.373, 0.282)
+
+var _upgrade: UpgradeDefinition
+var _node_rect: Rect2
+var _window_size: Vector2
+
 
 func _ready() -> void:
+	UpgradeManager.upgrade_level_changed.connect(_refill.unbind(2))
+	BallManager.soul_balance_changed.connect(_refill.unbind(1))
 	hide()
 
 
 ## Shows the card beside node_rect, on the right unless that would leave the window.
 func show_for(upgrade: UpgradeDefinition, node_rect: Rect2, window_size: Vector2) -> void:
+	_upgrade = upgrade
+	_node_rect = node_rect
+	_window_size = window_size
 	_fill(upgrade)
 	show()
+	_place()
+
+
+func _refill() -> void:
+	if visible and _upgrade != null:
+		_fill(_upgrade)
+		_place()
+
+
+func _place() -> void:
 	reset_size()
 
-	var right_x := node_rect.end.x + gap
-	var left_x := node_rect.position.x - gap - size.x
-	var top := node_rect.get_center().y - size.y / 2.0
+	var right_x := _node_rect.end.x + gap
+	var left_x := _node_rect.position.x - gap - size.x
+	var top := _node_rect.get_center().y - size.y / 2.0
 
-	position.x = right_x if right_x + size.x <= window_size.x else left_x
-	position.y = clampf(top, 0.0, maxf(window_size.y - size.y, 0.0))
+	position.x = right_x if right_x + size.x <= _window_size.x else left_x
+	position.y = clampf(top, 0.0, maxf(_window_size.y - size.y, 0.0))
 
 
 func _fill(upgrade: UpgradeDefinition) -> void:
-	var level := UpgradeManager.get_level(upgrade.key)
-	var max_level := upgrade.get_max_level()
-	var buyable := not upgrade.placeholder and level < max_level
+	var buyable := (
+		UpgradeManager.is_unlocked(upgrade.key) and not UpgradeManager.is_maxed(upgrade.key)
+	)
 
-	name_label.text = upgrade.display_name if upgrade.display_name else "Undiscovered"
+	name_label.text = _name_of(upgrade)
 	description_label.text = (
 		upgrade.description if upgrade.description else "Something grows here later."
 	)
+	level_label.text = _level_text(upgrade)
 	cost_row.visible = buyable
 
-	if upgrade.placeholder:
-		level_label.text = "Not yet available"
-	elif level >= max_level:
-		level_label.text = "Maxed"
-	else:
-		level_label.text = "Level %d of %d" % [level + 1, max_level]
-
 	if buyable:
-		cost_label.text = str(UpgradeManager.get_next_cost(upgrade.key))
+		_fill_cost(upgrade)
+
+
+func _name_of(upgrade: UpgradeDefinition) -> String:
+	return upgrade.display_name if upgrade.display_name else "Undiscovered"
+
+
+func _level_text(upgrade: UpgradeDefinition) -> String:
+	if upgrade.placeholder:
+		return "Not yet available"
+
+	if not UpgradeManager.is_unlocked(upgrade.key):
+		return "Requires %s" % _name_of(UpgradeManager.definitions[upgrade.required_upgrade])
+
+	if UpgradeManager.is_maxed(upgrade.key):
+		return "Maxed"
+
+	return "Level %d of %d" % [UpgradeManager.get_level(upgrade.key) + 1, upgrade.get_max_level()]
+
+
+func _fill_cost(upgrade: UpgradeDefinition) -> void:
+	var cost := UpgradeManager.get_next_cost(upgrade.key)
+
+	cost_label.text = str(cost)
+
+	if cost > BallManager.get_soul_balance():
+		cost_label.add_theme_color_override("font_color", short_cost_color)
+	else:
+		cost_label.remove_theme_color_override("font_color")
