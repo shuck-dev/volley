@@ -196,7 +196,7 @@ mouse_filter = 2
 theme_override_constants/separation = 6
 
 [node name="CostMote" parent="Screen/Graph/HoverCard/Content/Footer/CostRow" unique_id=392362533 instance=ExtResource("8_mote")]
-custom_minimum_size = Vector2(16, 16)
+custom_minimum_size = Vector2(22, 22)
 layout_mode = 2
 size_flags_vertical = 4
 
