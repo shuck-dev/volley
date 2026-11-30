@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Check or fix Volley's blank-line rules in GDScript: inside function bodies, and above
-a documented member at the top level.
+"""Check or fix Volley's blank-line rules in GDScript: inside function bodies (including above
+a full-line comment), and above a documented member at the top level.
 
 Usage: check_gd_spacing.py [--fix] FILE...
 Exit 1 when any file breaks a rule (without --fix).
@@ -65,11 +65,23 @@ def needs_blank_above_doc(line, previous):
     return not GROUP.match(previous)
 
 
+def opens_block(line):
+    return STRINGS.sub("", line).split("#", 1)[0].rstrip().endswith(":")
+
+
+def needs_blank_above_comment(line, previous):
+    if previous is None or opens_block(previous):
+        return False
+
+    return indent_of(previous) >= indent_of(line)
+
+
 def find_inserts(lines):
-    inserts = []
+    inserts = set()
     depth = 0
     previous_code = None
     comment_start = None
+    comment_pending = False
 
     for index, line in enumerate(lines):
         stripped = line.strip()
@@ -77,16 +89,24 @@ def find_inserts(lines):
         depth += bracket_delta(line)
 
         if not stripped:
+            if comment_pending:
+                inserts.add(comment_start)
+
             previous_code = None
             comment_start = None
+            comment_pending = False
             continue
 
         if indent_of(line) == 0 and needs_blank_above_doc(line, lines[index - 1] if index else None):
-            inserts.append(index)
+            inserts.add(index)
 
         if indent_of(line) == 0 or FUNCTION.match(line):
+            if comment_pending:
+                inserts.add(comment_start)
+
             previous_code = None
             comment_start = None
+            comment_pending = False
             continue
 
         if inside_expression:
@@ -98,18 +118,26 @@ def find_inserts(lines):
         if stripped.startswith("#"):
             if comment_start is None:
                 comment_start = index
+                comment_pending = needs_blank_above_comment(line, previous_code)
 
             continue
 
         anchor = index if comment_start is None else comment_start
 
-        if needs_blank(line, previous_code):
-            inserts.append(anchor)
+        if CONTINUATION.match(line):
+            comment_pending = False
+
+        if comment_pending or needs_blank(line, previous_code):
+            inserts.add(anchor)
 
         previous_code = line
         comment_start = None
+        comment_pending = False
 
-    return inserts
+    if comment_pending:
+        inserts.add(comment_start)
+
+    return sorted(inserts)
 
 
 def main(arguments):

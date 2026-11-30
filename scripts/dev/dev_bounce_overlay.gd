@@ -98,6 +98,7 @@ func _draw_cone(paddle: Paddle) -> void:
 	var floor_rad: float = deg_to_rad(paddle.get_return_angle_floor_degrees())
 	var ceil_rad: float = deg_to_rad(PaddleBounceMath.BOUNCE_MAX_ANGLE_DEGREES)
 	var requested_rad: float = deg_to_rad(max_degrees)
+
 	# Reachable cone half-angle is the requested max, clamped by the global floor/ceiling.
 	var reachable: float = clampf(requested_rad, floor_rad, ceil_rad)
 
@@ -127,6 +128,7 @@ func _draw_last_hit(paddle: Paddle) -> void:
 		return
 
 	var hit: Dictionary = _last_hits[paddle]
+
 	# Recompute contact world position fresh each frame so the marker stays glued to the paddle.
 	var offset_norm: float = hit["offset_norm"]
 	var contact_y_world: float = paddle.global_position.y + offset_norm * paddle.get_half_height()
@@ -139,6 +141,7 @@ func _draw_last_hit(paddle: Paddle) -> void:
 
 	draw_circle(contact, 4.0, MARKER_DOT_COLOR)
 	draw_line(contact, tip, MARKER_ARROW_COLOR, 2.0)
+
 	# Two short barbs forming the arrowhead.
 	var back: Vector2 = -direction
 	var perp := Vector2(-direction.y, direction.x)

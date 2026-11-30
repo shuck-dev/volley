@@ -4,9 +4,6 @@ extends CharacterBody2D
 ## Emits the ball that triggered the hit.
 signal paddle_hit(ball: Ball)
 
-## Steepest a kicked return may fly, so a banana never goes straight up or down.
-const MAX_KICKED_ANGLE_DEGREES := 80.0
-
 ## Top of the paddle's vertical travel.
 @export var top_y: float = -540.0
 
@@ -164,7 +161,7 @@ func _hit_ball(ball: Ball) -> void:
 		)
 	)
 
-	ball.curve_toward(curve_target, get_curve_turn_rate())
+	ball.curve_toward(curve_target, get_curve_turn_rate(), get_curve_fade_seconds())
 
 	if direction == null:
 		return
@@ -181,7 +178,7 @@ func _kicked(velocity_out: Vector2) -> Vector2:
 
 	var horizontal_sign := signf(velocity_out.x)
 	var angle := atan2(velocity_out.y, absf(velocity_out.x)) + kick
-	var limit := deg_to_rad(MAX_KICKED_ANGLE_DEGREES)
+	var limit := deg_to_rad(GameRules.paddle.paddle_kick_max_angle_degrees)
 
 	angle = clampf(angle, -limit, limit)
 
@@ -196,6 +193,10 @@ func get_half_height() -> float:
 ## Turn rate a hit puts on the ball toward curve_target, in radians a second.
 func get_curve_turn_rate() -> float:
 	return 0.0
+
+
+func get_curve_fade_seconds() -> float:
+	return 1.0
 
 
 ## Swings a return toward the way the paddle was moving, so a curve back to curve_target shows as a banana.

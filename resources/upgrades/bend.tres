@@ -1,6 +1,22 @@
 [gd_resource type="Resource" script_class="UpgradeDefinition" format=3 uid="uid://dpjkmv65714un"]
 
 [ext_resource type="Script" uid="uid://co8js53j400t4" path="res://scripts/upgrades/upgrade_definition.gd" id="1_upgdef"]
+[ext_resource type="Script" uid="uid://2sjjkrvh261l" path="res://scripts/upgrades/bend_level.gd" id="2_bendlvl"]
+
+[sub_resource type="Resource" id="BendLevel_bend1"]
+script = ExtResource("2_bendlvl")
+cost = 40
+value = 1.2
+
+[sub_resource type="Resource" id="BendLevel_bend2"]
+script = ExtResource("2_bendlvl")
+cost = 100
+value = 2.4
+
+[sub_resource type="Resource" id="BendLevel_bend3"]
+script = ExtResource("2_bendlvl")
+cost = 220
+value = 3.6
 
 [resource]
 script = ExtResource("1_upgdef")
@@ -8,7 +24,6 @@ key = &"bend"
 display_name = "Bend"
 description = "Move as you hit and the return curves toward your partner."
 icon_path = "res://assets/ui/upgrades/temp/bend.png"
-level_costs = Array[int]([40, 100, 220])
-value_per_level = 1.2
+levels = Array[ExtResource("2_bendlvl")]([SubResource("BendLevel_bend1"), SubResource("BendLevel_bend2"), SubResource("BendLevel_bend3")])
 required_upgrade = &"movement_speed"
 requires_partner = true

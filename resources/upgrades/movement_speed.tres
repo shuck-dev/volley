@@ -1,6 +1,22 @@
 [gd_resource type="Resource" script_class="UpgradeDefinition" format=3 uid="uid://b7m2upgmvspd1"]
 
 [ext_resource type="Script" uid="uid://co8js53j400t4" path="res://scripts/upgrades/upgrade_definition.gd" id="1_upgdef"]
+[ext_resource type="Script" uid="uid://2pjv5h4r2ls1" path="res://scripts/upgrades/upgrade_level.gd" id="2_upglvl"]
+
+[sub_resource type="Resource" id="UpgradeLevel_move1"]
+script = ExtResource("2_upglvl")
+cost = 20
+value = 80.0
+
+[sub_resource type="Resource" id="UpgradeLevel_move2"]
+script = ExtResource("2_upglvl")
+cost = 60
+value = 160.0
+
+[sub_resource type="Resource" id="UpgradeLevel_move3"]
+script = ExtResource("2_upglvl")
+cost = 150
+value = 240.0
 
 [resource]
 script = ExtResource("1_upgdef")
@@ -8,5 +24,4 @@ key = &"movement_speed"
 display_name = "Movement Speed"
 description = "Reach balls that used to get past."
 icon_path = "res://assets/ui/upgrades/temp/movement_speed.png"
-level_costs = Array[int]([20, 60, 150])
-value_per_level = 80.0
+levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_move1"), SubResource("UpgradeLevel_move2"), SubResource("UpgradeLevel_move3")])

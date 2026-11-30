@@ -6,11 +6,7 @@ extends Resource
 @export_multiline var description: String
 @export_file("*.png") var icon_path: String
 
-## Soul price of each level in order; the number of entries is the upgrade's max level.
-@export var level_costs: Array[int] = []
-
-## Added to the base stat for each level owned.
-@export var value_per_level: float
+@export var levels: Array[UpgradeLevel] = []
 
 ## Must be owned at level one or more before this upgrade can be bought; empty for the root.
 @export var required_upgrade: StringName
@@ -23,4 +19,4 @@ extends Resource
 
 
 func get_max_level() -> int:
-	return level_costs.size()
+	return levels.size()

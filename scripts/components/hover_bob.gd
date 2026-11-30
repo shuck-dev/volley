@@ -19,6 +19,9 @@ func _ready() -> void:
 	sprite.animation_changed.connect(_on_animation_changed)
 	set_process(false)
 
+	# A sprite already on ready_flying (loaded mid-air) never emits the signal.
+	_on_animation_changed()
+
 
 func _on_animation_changed() -> void:
 	var anim_name: StringName = sprite.get("animation")

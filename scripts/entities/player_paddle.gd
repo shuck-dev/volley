@@ -10,9 +10,6 @@ extends Paddle
 ## What soul motes land on to be collected by the player.
 @export var soul_catcher: SoulCatcher
 
-## How far a Bend return swings out toward the way the paddle moves, at full speed.
-@export var curve_kick_degrees := 50.0
-
 var _default_racket_position: Vector2
 var _low_states := [&"ready_grounded_low", &"swing_grounded_low"]
 var _mid_states := [&"ready_grounded", &"swing_grounded"]
@@ -50,10 +47,18 @@ func get_curve_turn_rate() -> float:
 
 
 func get_curve_kick_radians() -> float:
-	if _paddle_speed <= 0.0 or UpgradeManager.get_level(&"bend") == 0:
+	var bend := UpgradeManager.get_owned_level(&"bend") as BendLevel
+
+	if bend == null or _paddle_speed <= 0.0:
 		return 0.0
 
-	return deg_to_rad(curve_kick_degrees) * clampf(velocity.y / _paddle_speed, -1.0, 1.0)
+	return deg_to_rad(bend.kick_degrees) * clampf(velocity.y / _paddle_speed, -1.0, 1.0)
+
+
+func get_curve_fade_seconds() -> float:
+	var bend := UpgradeManager.get_owned_level(&"bend") as BendLevel
+
+	return bend.fade_seconds if bend != null else super()
 
 
 func get_return_angle_floor_degrees() -> float:
