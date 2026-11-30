@@ -31,6 +31,7 @@ func _build_checks() -> void:
 	_add_checkbox("Show Arc Travel", _on_arc_travel_toggled)
 	_add_checkbox("Show Ball Names", _on_ball_name_toggled)
 	_add_checkbox("Cone follows last hit", _on_cone_follow_toggled)
+	_add_checkbox("Show Bend Curve", _on_bend_curve_toggled)
 
 
 func _add_checkbox(text: String, handler: Callable) -> void:
@@ -71,6 +72,14 @@ func _on_cone_follow_toggled(pressed: bool) -> void:
 		if overlay is DevBounceOverlay:
 			overlay.follow_last_hit = pressed
 			overlay.queue_redraw()
+
+			return
+
+
+func _on_bend_curve_toggled(pressed: bool) -> void:
+	for overlay in get_tree().get_nodes_in_group(&"dev_overlays"):
+		if overlay is DevBounceOverlay:
+			overlay.set_curve_visible(pressed)
 
 			return
 

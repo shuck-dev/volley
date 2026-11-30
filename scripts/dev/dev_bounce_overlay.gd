@@ -13,6 +13,7 @@ const CURVE_TRAIL_MAX_POINTS := 240
 const READOUT_POSITION := Vector2(24.0, 120.0)
 
 var dev_visible: bool = false
+var curve_visible: bool = false
 var follow_last_hit: bool = false
 
 var _paddles: Array[Paddle] = []
@@ -59,17 +60,31 @@ func set_paddles(paddles: Array[Paddle]) -> void:
 
 func set_dev_visible(value: bool) -> void:
 	dev_visible = value
-	visible = value
+	_refresh_visibility()
 
-	if value:
+
+## Shows Bend on its own: the kicked direction, the ball's path since the hit, and the numbers.
+func set_curve_visible(value: bool) -> void:
+	curve_visible = value
+	_refresh_visibility()
+
+
+func _refresh_visibility() -> void:
+	visible = dev_visible or curve_visible
+
+	if visible:
 		queue_redraw()
 
 
 func _process(_delta: float) -> void:
-	if not dev_visible:
+	if not visible:
 		return
 
-	if is_instance_valid(_curve_ball) and _curve_trail.size() < CURVE_TRAIL_MAX_POINTS:
+	if (
+		curve_visible
+		and is_instance_valid(_curve_ball)
+		and _curve_trail.size() < CURVE_TRAIL_MAX_POINTS
+	):
 		_curve_trail.append(_curve_ball.global_position)
 
 	queue_redraw()
@@ -80,10 +95,15 @@ func _draw() -> void:
 		if not is_instance_valid(paddle):
 			continue
 
-		_draw_cone(paddle)
-		_draw_last_hit(paddle)
+		if dev_visible:
+			_draw_cone(paddle)
+			_draw_last_hit(paddle)
 
-	_draw_curve()
+		if curve_visible:
+			_draw_kick(paddle)
+
+	if curve_visible:
+		_draw_curve()
 
 
 # Map world to screen via the main canvas (camera applied); overlay's own canvas is the CanvasLayer's, not the world's.
@@ -162,11 +182,26 @@ func _draw_last_hit(paddle: Paddle) -> void:
 	draw_line(tip, tip + (back + perp) * MARKER_ARROW_HEAD * 0.5, MARKER_ARROW_COLOR, 2.0)
 	draw_line(tip, tip + (back - perp) * MARKER_ARROW_HEAD * 0.5, MARKER_ARROW_COLOR, 2.0)
 
+
+func _draw_kick(paddle: Paddle) -> void:
+	if not _last_hits.has(paddle):
+		return
+
+	var hit: Dictionary = _last_hits[paddle]
 	var kicked_angle: float = hit["kicked_angle"]
 
-	if not is_equal_approx(kicked_angle, target_angle):
-		var kicked := Vector2(horizontal_sign * cos(kicked_angle), sin(kicked_angle))
-		draw_line(contact, contact + kicked * MARKER_ARROW_LENGTH, KICK_ARROW_COLOR, 2.0)
+	if is_equal_approx(kicked_angle, hit["target_angle"]):
+		return
+
+	var offset_norm: float = hit["offset_norm"]
+	var world_contact := Vector2(
+		paddle.global_position.x, paddle.global_position.y + offset_norm * paddle.get_half_height()
+	)
+	var contact: Vector2 = _project_to_canvas(world_contact)
+	var horizontal_sign: float = hit["horizontal_sign"]
+	var kicked := Vector2(horizontal_sign * cos(kicked_angle), sin(kicked_angle))
+
+	draw_line(contact, contact + kicked * MARKER_ARROW_LENGTH, KICK_ARROW_COLOR, 2.0)
 
 
 ## The path the ball has flown since the last curving hit, and that hit's Bend numbers.
