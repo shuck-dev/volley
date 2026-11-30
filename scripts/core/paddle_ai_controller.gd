@@ -151,7 +151,7 @@ func _update_low_stance(predicted_y: float) -> void:
 
 		return
 
-	paddle.wants_low_stance = predicted_y >= paddle.position.y + paddle.mid_anchor.position.y
+	paddle.wants_low_stance = predicted_y >= paddle.position.y + paddle.low_stance_offset_y()
 
 
 func _drift_to_center() -> void:
