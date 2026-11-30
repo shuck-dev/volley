@@ -71,12 +71,15 @@ func buy(upgrade_key: StringName) -> bool:
 
 
 func get_owned_level(upgrade_key: StringName) -> UpgradeLevel:
-	var level := get_level(upgrade_key)
+	var levels := definitions[upgrade_key].levels
+
+	# A save can hold more levels than an upgrade has after a rebalance cuts some.
+	var level := mini(get_level(upgrade_key), levels.size())
 
 	if level == 0:
 		return null
 
-	return definitions[upgrade_key].levels[level - 1]
+	return levels[level - 1]
 
 
 ## The amount the upgrade adds to its base stat at the current level.
