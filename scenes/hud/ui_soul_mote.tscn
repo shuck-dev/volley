@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://oufjh3hs5t6f"]
+
+[ext_resource type="Script" uid="uid://bxof6ffnfbqma" path="res://scripts/hud/ui_soul_mote.gd" id="1_mote"]
+[ext_resource type="Texture2D" uid="uid://t2jmres1v5ti" path="res://assets/effects/glow.png" id="2_glow"]
+[ext_resource type="Texture2D" uid="uid://cwmjeugx3pay5" path="res://assets/sprites/ball.png" id="3_ball"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
+blend_mode = 1
+
+[sub_resource type="Curve" id="Curve_trail_width"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_trail"]
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.9)
+
+[node name="UiSoulMote" type="Control" node_paths=PackedStringArray("mote", "glow", "trail")]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+script = ExtResource("1_mote")
+mote = NodePath("Mote")
+glow = NodePath("Mote/Glow")
+trail = NodePath("Trail")
+
+[node name="Trail" type="Line2D" parent="."]
+width = 3.0
+width_curve = SubResource("Curve_trail_width")
+gradient = SubResource("Gradient_trail")
+modulate = Color(0.32, 0.24, 0.16, 1)
+
+[node name="Mote" type="Node2D" parent="."]
+position = Vector2(10, 10)
+
+[node name="Shadow" type="Sprite2D" parent="Mote"]
+modulate = Color(0.24, 0.17, 0.1, 0.55)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("2_glow")
+
+[node name="Glow" type="Sprite2D" parent="Mote"]
+material = SubResource("CanvasItemMaterial_add")
+scale = Vector2(0.22, 0.22)
+texture = ExtResource("2_glow")
+
+[node name="Core" type="Sprite2D" parent="Mote"]
+scale = Vector2(0.012, 0.012)
+texture = ExtResource("3_ball")

@@ -7,7 +7,7 @@
 [ext_resource type="Script" uid="uid://c5hnlr1s4bh6p" path="res://scripts/hud/upgrade_hover_card.gd" id="5_card"]
 [ext_resource type="PackedScene" uid="uid://4jy78pw3ocbn" path="res://scenes/hud/upgrade_node.tscn" id="6_node"]
 [ext_resource type="Texture2D" uid="uid://d0verd7ol3mw1" path="res://assets/ui/upgrades/temp/dot_grid.png" id="7_dots"]
-[ext_resource type="Texture2D" uid="uid://dx6o38qginrha" path="res://assets/ui/upgrades/temp/soul.png" id="8_soul"]
+[ext_resource type="PackedScene" uid="uid://oufjh3hs5t6f" path="res://scenes/hud/ui_soul_mote.tscn" id="8_mote"]
 [ext_resource type="Resource" uid="uid://b7m2upgmvspd1" path="res://resources/upgrades/movement_speed.tres" id="u0_movement_speed"]
 [ext_resource type="Resource" uid="uid://damkwpknll5y0" path="res://resources/upgrades/return_angle.tres" id="u1_return_angle"]
 [ext_resource type="Resource" uid="uid://dpjkmv65714un" path="res://resources/upgrades/bend.tres" id="u2_bend"]
@@ -111,38 +111,47 @@ stretch_mode = 1
 [node name="MovementSpeedNode" parent="Screen/Graph/Board" unique_id=1229851679 instance=ExtResource("6_node")]
 layout_mode = 0
 upgrade = ExtResource("u0_movement_speed")
+pale_face = null
 
 [node name="ReturnAngleNode" parent="Screen/Graph/Board" unique_id=1039437551 instance=ExtResource("6_node")]
 layout_mode = 0
 upgrade = ExtResource("u1_return_angle")
+pale_face = null
 
 [node name="BendNode" parent="Screen/Graph/Board" unique_id=2143368090 instance=ExtResource("6_node")]
 layout_mode = 0
 upgrade = ExtResource("u2_bend")
+pale_face = null
 
 [node name="Placeholder1Node" parent="Screen/Graph/Board" unique_id=1309772645 instance=ExtResource("6_node")]
 layout_mode = 0
 upgrade = ExtResource("u3_placeholder_1")
+pale_face = null
 
 [node name="Placeholder2Node" parent="Screen/Graph/Board" unique_id=495140105 instance=ExtResource("6_node")]
 layout_mode = 0
 upgrade = ExtResource("u4_placeholder_2")
+pale_face = null
 
 [node name="Placeholder3Node" parent="Screen/Graph/Board" unique_id=757309194 instance=ExtResource("6_node")]
 layout_mode = 0
 upgrade = ExtResource("u5_placeholder_3")
+pale_face = null
 
 [node name="Placeholder4Node" parent="Screen/Graph/Board" unique_id=886166978 instance=ExtResource("6_node")]
 layout_mode = 0
 upgrade = ExtResource("u6_placeholder_4")
+pale_face = null
 
 [node name="Placeholder5Node" parent="Screen/Graph/Board" unique_id=653436134 instance=ExtResource("6_node")]
 layout_mode = 0
 upgrade = ExtResource("u7_placeholder_5")
+pale_face = null
 
 [node name="Placeholder6Node" parent="Screen/Graph/Board" unique_id=532946216 instance=ExtResource("6_node")]
 layout_mode = 0
 upgrade = ExtResource("u8_placeholder_6")
+pale_face = null
 
 [node name="HoverCard" type="PanelContainer" parent="Screen/Graph" unique_id=429122785 node_paths=PackedStringArray("name_label", "description_label", "level_label", "cost_row", "cost_label")]
 visible = false
@@ -193,14 +202,10 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="CostIcon" type="TextureRect" parent="Screen/Graph/HoverCard/Content/Footer/CostRow" unique_id=392362533]
+[node name="CostMote" parent="Screen/Graph/HoverCard/Content/Footer/CostRow" unique_id=392362533 instance=ExtResource("8_mote")]
 custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("8_soul")
-expand_mode = 1
-stretch_mode = 5
 
 [node name="CostLabel" type="Label" parent="Screen/Graph/HoverCard/Content/Footer/CostRow" unique_id=306548706]
 layout_mode = 2
@@ -233,13 +238,9 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="SoulIcon" type="TextureRect" parent="Screen/Header/Row" unique_id=1652575526]
-custom_minimum_size = Vector2(20, 20)
+[node name="SoulMote" parent="Screen/Header/Row" unique_id=1652575526 instance=ExtResource("8_mote")]
 layout_mode = 2
 size_flags_vertical = 4
-texture = ExtResource("8_soul")
-expand_mode = 1
-stretch_mode = 5
 
 [node name="SoulLabel" type="Label" parent="Screen/Header/Row" unique_id=129518464]
 layout_mode = 2
