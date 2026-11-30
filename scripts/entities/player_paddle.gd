@@ -43,7 +43,9 @@ func _resolved_paddle_speed() -> float:
 
 
 func get_curve_turn_rate() -> float:
-	return UpgradeManager.get_bonus(&"bend")
+	var bend := UpgradeManager.get_owned_level(&"bend") as BendLevel
+
+	return bend.pull if bend != null else super()
 
 
 func get_curve_kick_radians() -> float:
