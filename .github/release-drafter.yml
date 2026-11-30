@@ -26,7 +26,8 @@ categories:
     labels:
       - "sfx"
 
-# Map Conventional Commit `feat:` / `fix:` prefixes onto the intent labels so
+# Map Conventional Commit prefixes (`feat:`, `fix:`, `art:`, `writing:`, `audio:`,
+# `tune:`, `refactor:`) onto the intent labels so
 # external contributors who write Conventional Commit titles still land in the
 # right category.
 autolabeler:
@@ -40,13 +41,38 @@ autolabeler:
       - "/^fix(\\(.+\\))?:/i"
       - "/^fix(\\(.+\\))?!:/i"
       - "/^SH-\\d+ fix(\\(.+\\))?:/i"
+  - label: "asset"
+    title:
+      - "/^art(\\(.+\\))?:/i"
+      - "/^art(\\(.+\\))?!:/i"
+      - "/^SH-\\d+ art(\\(.+\\))?:/i"
+  - label: "narrative"
+    title:
+      - "/^writing(\\(.+\\))?:/i"
+      - "/^writing(\\(.+\\))?!:/i"
+      - "/^SH-\\d+ writing(\\(.+\\))?:/i"
+  - label: "sfx"
+    title:
+      - "/^audio(\\(.+\\))?:/i"
+      - "/^audio(\\(.+\\))?!:/i"
+      - "/^SH-\\d+ audio(\\(.+\\))?:/i"
+  - label: "tune"
+    title:
+      - "/^tune(\\(.+\\))?:/i"
+      - "/^tune(\\(.+\\))?!:/i"
+      - "/^SH-\\d+ tune(\\(.+\\))?:/i"
+  - label: "refactor"
+    title:
+      - "/^refactor(\\(.+\\))?:/i"
+      - "/^refactor(\\(.+\\))?!:/i"
+      - "/^SH-\\d+ refactor(\\(.+\\))?:/i"
   # Conventional Commits ! suffix on a known type: lands the breaking label so
   # release-drafter groups it under Breaking Changes at the top. Explicit type
   # list avoids labelling `Merge!:` / `WIP!:` style titles as breaking.
   - label: "breaking"
     title:
-      - "/^(feat|fix|refactor|perf|chore|build|ci|docs|style|test|revert)(\\(.+\\))?!:/i"
-      - "/^SH-\\d+ (feat|fix|refactor|perf|chore|build|ci|docs|style|test|revert)(\\(.+\\))?!:/i"
+      - "/^(feat|fix|refactor|perf|chore|build|ci|docs|style|test|revert|art|writing|audio|tune)(\\(.+\\))?!:/i"
+      - "/^SH-\\d+ (feat|fix|refactor|perf|chore|build|ci|docs|style|test|revert|art|writing|audio|tune)(\\(.+\\))?!:/i"
 
 change-template: "- $TITLE (#$NUMBER) by @$AUTHOR"
 change-title-escapes: '\<*_&'
