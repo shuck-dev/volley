@@ -2,6 +2,7 @@ class_name DevBouncePanel
 extends VBoxContainer
 
 var _drag := DraggableBehavior.new()
+var _curve_readout: Label
 
 
 func _ready() -> void:
@@ -32,6 +33,11 @@ func _build_checks() -> void:
 	_add_checkbox("Show Ball Names", _on_ball_name_toggled)
 	_add_checkbox("Cone follows last hit", _on_cone_follow_toggled)
 	_add_checkbox("Show Bend Curve", _on_bend_curve_toggled)
+
+	_curve_readout = Label.new()
+	_curve_readout.text = "No Bend hit yet"
+	_curve_readout.visible = false
+	add_child(_curve_readout)
 
 
 func _add_checkbox(text: String, handler: Callable) -> void:
@@ -80,8 +86,16 @@ func _on_bend_curve_toggled(pressed: bool) -> void:
 	for overlay in get_tree().get_nodes_in_group(&"dev_overlays"):
 		if overlay is DevBounceOverlay:
 			overlay.set_curve_visible(pressed)
+			_curve_readout.visible = pressed
+
+			if not overlay.curve_readout_changed.is_connected(_show_curve_readout):
+				overlay.curve_readout_changed.connect(_show_curve_readout)
 
 			return
+
+
+func _show_curve_readout(text: String) -> void:
+	_curve_readout.text = text
 
 
 func _on_ball_name_toggled(pressed: bool) -> void:

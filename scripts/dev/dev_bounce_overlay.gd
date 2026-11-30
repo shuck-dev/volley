@@ -1,6 +1,9 @@
 class_name DevBounceOverlay
 extends Node2D
 
+## The last curving hit's Bend numbers, for the Bounce tab to show.
+signal curve_readout_changed(text: String)
+
 const MARKER_ARROW_LENGTH := 90.0
 const MARKER_ARROW_HEAD := 14.0
 const CONE_LENGTH := 140.0
@@ -10,7 +13,6 @@ const MARKER_ARROW_COLOR := Color(0.4, 1.0, 0.6, 0.9)
 const KICK_ARROW_COLOR := Color(1.0, 0.6, 0.2, 0.95)
 const CURVE_TRAIL_COLOR := Color(1.0, 0.6, 0.2, 0.8)
 const CURVE_TRAIL_MAX_POINTS := 240
-const READOUT_POSITION := Vector2(24.0, 120.0)
 
 var dev_visible: bool = false
 var curve_visible: bool = false
@@ -22,7 +24,6 @@ var _paddle_subscriptions: Dictionary = {}
 var _last_hits: Dictionary = {}
 var _curve_ball: Ball
 var _curve_trail: PackedVector2Array = []
-var _curve_readout := ""
 
 
 func _ready() -> void:
@@ -214,17 +215,6 @@ func _draw_curve() -> void:
 
 		draw_polyline(points, CURVE_TRAIL_COLOR, 2.0, true)
 
-	if not _curve_readout.is_empty():
-		draw_string(
-			ThemeDB.fallback_font,
-			READOUT_POSITION,
-			_curve_readout,
-			HORIZONTAL_ALIGNMENT_LEFT,
-			-1,
-			18,
-			KICK_ARROW_COLOR
-		)
-
 
 ## Independently recomputes the bounce Ball just resolved, rather than Ball reporting it back.
 func _on_paddle_hit(ball: Ball, struck_paddle: Paddle) -> void:
@@ -274,12 +264,17 @@ func _on_paddle_hit(ball: Ball, struck_paddle: Paddle) -> void:
 
 	_curve_ball = ball
 	_curve_trail.clear()
-	_curve_readout = (
-		"paddle vy %.0f   kick %.1f deg   pull %.2f   ramp %.2fs"
-		% [
-			struck_paddle.velocity.y,
-			rad_to_deg(kick),
-			pull,
-			struck_paddle.get_curve_ramp_seconds(),
-		]
+	(
+		curve_readout_changed
+		. emit(
+			(
+				"vy %.0f  kick %.1f°  pull %.2f  ramp %.2fs"
+				% [
+					struck_paddle.velocity.y,
+					rad_to_deg(kick),
+					pull,
+					struck_paddle.get_curve_ramp_seconds(),
+				]
+			)
+		)
 	)
