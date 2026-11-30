@@ -42,6 +42,7 @@ func test_gravity_pulls_ball_back_when_above_bound() -> void:
 		GRAVITY,
 		PADDLE_TRAVEL_BOUND
 	)
+
 	# Under gravity, ball comes back down; predicted y is larger (further down screen) than under no gravity.
 	assert_gt(with_gravity, no_gravity)
 
