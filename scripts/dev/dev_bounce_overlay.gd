@@ -1,29 +1,20 @@
 class_name DevBounceOverlay
 extends Node2D
 
-## The last curving hit's Bend numbers, for the Bounce tab to show.
-signal curve_readout_changed(text: String)
-
 const MARKER_ARROW_LENGTH := 90.0
 const MARKER_ARROW_HEAD := 14.0
 const CONE_LENGTH := 140.0
 const CONE_EDGE_COLOR := Color(1.0, 1.0, 0.4, 0.55)
 const MARKER_DOT_COLOR := Color(1.0, 0.4, 0.4, 0.9)
 const MARKER_ARROW_COLOR := Color(0.4, 1.0, 0.6, 0.9)
-const KICK_ARROW_COLOR := Color(1.0, 0.6, 0.2, 0.95)
-const CURVE_TRAIL_COLOR := Color(1.0, 0.6, 0.2, 0.8)
-const CURVE_TRAIL_MAX_POINTS := 240
 
 var dev_visible: bool = false
-var curve_visible: bool = false
 var follow_last_hit: bool = false
 
 var _paddles: Array[Paddle] = []
 var _paddle_subscriptions: Dictionary = {}
 # Paddle-relative offset_norm so the marker tracks the paddle: { offset_norm, target_angle, horizontal_sign }.
 var _last_hits: Dictionary = {}
-var _curve_ball: Ball
-var _curve_trail: PackedVector2Array = []
 
 
 func _ready() -> void:
@@ -61,34 +52,15 @@ func set_paddles(paddles: Array[Paddle]) -> void:
 
 func set_dev_visible(value: bool) -> void:
 	dev_visible = value
-	_refresh_visibility()
+	visible = value
 
-
-## Shows Bend on its own: the kicked direction, the ball's path since the hit, and the numbers.
-func set_curve_visible(value: bool) -> void:
-	curve_visible = value
-	_refresh_visibility()
-
-
-func _refresh_visibility() -> void:
-	visible = dev_visible or curve_visible
-
-	if visible:
+	if value:
 		queue_redraw()
 
 
 func _process(_delta: float) -> void:
-	if not visible:
-		return
-
-	if (
-		curve_visible
-		and is_instance_valid(_curve_ball)
-		and _curve_trail.size() < CURVE_TRAIL_MAX_POINTS
-	):
-		_curve_trail.append(_curve_ball.global_position)
-
-	queue_redraw()
+	if dev_visible:
+		queue_redraw()
 
 
 func _draw() -> void:
@@ -96,15 +68,8 @@ func _draw() -> void:
 		if not is_instance_valid(paddle):
 			continue
 
-		if dev_visible:
-			_draw_cone(paddle)
-			_draw_last_hit(paddle)
-
-		if curve_visible:
-			_draw_kick(paddle)
-
-	if curve_visible:
-		_draw_curve()
+		_draw_cone(paddle)
+		_draw_last_hit(paddle)
 
 
 # Map world to screen via the main canvas (camera applied); overlay's own canvas is the CanvasLayer's, not the world's.
@@ -184,38 +149,6 @@ func _draw_last_hit(paddle: Paddle) -> void:
 	draw_line(tip, tip + (back - perp) * MARKER_ARROW_HEAD * 0.5, MARKER_ARROW_COLOR, 2.0)
 
 
-func _draw_kick(paddle: Paddle) -> void:
-	if not _last_hits.has(paddle):
-		return
-
-	var hit: Dictionary = _last_hits[paddle]
-	var kicked_angle: float = hit["kicked_angle"]
-
-	if is_equal_approx(kicked_angle, hit["target_angle"]):
-		return
-
-	var offset_norm: float = hit["offset_norm"]
-	var world_contact := Vector2(
-		paddle.global_position.x, paddle.global_position.y + offset_norm * paddle.get_half_height()
-	)
-	var contact: Vector2 = _project_to_canvas(world_contact)
-	var horizontal_sign: float = hit["horizontal_sign"]
-	var kicked := Vector2(horizontal_sign * cos(kicked_angle), sin(kicked_angle))
-
-	draw_line(contact, contact + kicked * MARKER_ARROW_LENGTH, KICK_ARROW_COLOR, 2.0)
-
-
-## The path the ball has flown since the last curving hit, and that hit's Bend numbers.
-func _draw_curve() -> void:
-	if _curve_trail.size() >= 2:
-		var points := PackedVector2Array()
-
-		for world_point in _curve_trail:
-			points.append(_project_to_canvas(world_point))
-
-		draw_polyline(points, CURVE_TRAIL_COLOR, 2.0, true)
-
-
 ## Independently recomputes the bounce Ball just resolved, rather than Ball reporting it back.
 func _on_paddle_hit(ball: Ball, struck_paddle: Paddle) -> void:
 	if ball == null or not is_instance_valid(struck_paddle):
@@ -247,33 +180,8 @@ func _on_paddle_hit(ball: Ball, struck_paddle: Paddle) -> void:
 		)
 	)
 
-	var kick: float = struck_paddle.get_curve_kick_radians()
-
 	_last_hits[struck_paddle] = {
 		"offset_norm": offset_norm,
 		"target_angle": target_angle,
-		"kicked_angle": struck_paddle.get_kicked_angle(target_angle, ball.global_position),
 		"horizontal_sign": horizontal_sign,
 	}
-
-	var pull: float = struck_paddle.get_curve_turn_rate()
-
-	if kick == 0.0 and pull == 0.0:
-		return
-
-	_curve_ball = ball
-	_curve_trail.clear()
-	(
-		curve_readout_changed
-		. emit(
-			(
-				"vy %.0f  kick %.1f°  pull %.2f  ramp %.2fs"
-				% [
-					struck_paddle.velocity.y,
-					rad_to_deg(kick),
-					pull,
-					struck_paddle.get_curve_ramp_seconds(),
-				]
-			)
-		)
-	)

@@ -19,4 +19,3 @@ The player spends soul to get better at the rally. Each upgrade is felt on the n
 |---|---|
 | Movement Speed (root) | Reaching balls that used to get past. |
 | Return Angle | Returns go where you aim: centre hits come back flatter, until they go dead straight. |
-| Bend | Moving while hitting curves the return toward the partner, saving rallies. Locked until a partner is recruited. |

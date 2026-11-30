@@ -22,9 +22,6 @@ signal paddle_hit(ball: Ball)
 ## Detects the court floor; null falls back to CharacterBody2D.is_on_floor().
 @export var ground_ray: RayCast2D
 
-## Where this paddle's returns curve toward; the court points the player's at the partner.
-var curve_target: Node2D
-
 ## Suppresses input for auto-play.
 var input_blocked: bool = false
 
@@ -173,58 +170,15 @@ func _hit_ball(ball: Ball) -> void:
 		)
 	)
 
-	ball.curve_toward(curve_target, get_curve_turn_rate(), get_curve_ramp_seconds())
-
 	if direction == null:
 		return
 
 	ball.linear_velocity = (direction as Vector2) * ball.scaled_speed
-	ball.linear_velocity = _kicked(ball)
-
-
-func _kicked(ball: Ball) -> Vector2:
-	var velocity_out := ball.linear_velocity
-	var angle := atan2(velocity_out.y, absf(velocity_out.x))
-	var kicked_angle := get_kicked_angle(angle, ball.global_position)
-
-	return (
-		Vector2(signf(velocity_out.x) * cos(kicked_angle), sin(kicked_angle))
-		* velocity_out.length()
-	)
-
-
-## Swings a return angle away from curve_target by the kick, so the curve back always shows as a banana.
-func get_kicked_angle(angle: float, from_position: Vector2) -> float:
-	var kick := get_curve_kick_radians()
-
-	if kick == 0.0 or not is_instance_valid(curve_target):
-		return angle
-
-	var to_target := curve_target.global_position - from_position
-	var target_angle := atan2(to_target.y, absf(to_target.x))
-	var away := 1.0 if target_angle < angle else -1.0
-	var limit := deg_to_rad(GameRules.paddle.paddle_kick_max_angle_degrees)
-
-	return clampf(angle + away * kick, -limit, limit)
 
 
 ## The normalised denominator for contact-offset return angle.
 func get_half_height() -> float:
 	return racket_hitbox.get_half_height()
-
-
-## Turn rate a hit puts on the ball toward curve_target, in radians a second.
-func get_curve_turn_rate() -> float:
-	return 0.0
-
-
-func get_curve_ramp_seconds() -> float:
-	return 1.0
-
-
-## How far a return swings out, in radians; get_kicked_angle picks the side away from curve_target.
-func get_curve_kick_radians() -> float:
-	return 0.0
 
 
 func get_return_angle_max_degrees() -> float:

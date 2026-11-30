@@ -49,7 +49,6 @@ func _ready() -> void:
 
 	UpgradeManager.upgrade_level_changed.connect(_refresh.unbind(2))
 	BallManager.soul_balance_changed.connect(_refresh.unbind(1))
-	ProgressionManager.partner_recruited.connect(_refresh.unbind(1))
 
 	face.pressed.connect(_on_face_pressed)
 	face.mouse_entered.connect(hovered.emit.bind(self))

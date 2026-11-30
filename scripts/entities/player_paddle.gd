@@ -42,32 +42,6 @@ func _resolved_paddle_speed() -> float:
 	return super() + UpgradeManager.get_bonus(&"movement_speed")
 
 
-func get_curve_turn_rate() -> float:
-	var bend := UpgradeManager.get_owned_level(&"bend") as BendLevel
-
-	return bend.pull * _movement_share() if bend != null else super()
-
-
-func get_curve_kick_radians() -> float:
-	var bend := UpgradeManager.get_owned_level(&"bend") as BendLevel
-
-	return deg_to_rad(bend.kick_degrees) * _movement_share() if bend != null else super()
-
-
-# Bend rewards a committed hit: the faster the paddle moves at contact, the bigger the banana.
-func _movement_share() -> float:
-	if _paddle_speed <= 0.0:
-		return 0.0
-
-	return minf(absf(velocity.y) / _paddle_speed, 1.0)
-
-
-func get_curve_ramp_seconds() -> float:
-	var bend := UpgradeManager.get_owned_level(&"bend") as BendLevel
-
-	return bend.pull_ramp_seconds if bend != null else super()
-
-
 func get_return_angle_floor_degrees() -> float:
 	return maxf(super() - UpgradeManager.get_bonus(&"return_angle"), 0.0)
 

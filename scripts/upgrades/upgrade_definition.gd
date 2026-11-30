@@ -11,9 +11,6 @@ extends Resource
 ## Must be owned at level one or more before this upgrade can be bought; empty for the root.
 @export var required_upgrade: StringName
 
-## Locked until the player has recruited a partner, for upgrades that only work in a pair.
-@export var requires_partner: bool
-
 ## Shown in the graph but never buyable, for upgrades whose effect is not built yet.
 @export var placeholder: bool
 

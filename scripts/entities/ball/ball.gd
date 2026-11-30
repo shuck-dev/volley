@@ -89,10 +89,6 @@ var _last_max := 0.0
 
 # Zero below the bound; set at the up-cross from the entry speed and the court's arc rule.
 var _arc_acceleration: float = 0.0
-var _curve_target: Node2D
-var _curve_turn_rate := 0.0
-var _curve_ramp_seconds := 1.0
-var _curve_elapsed := 0.0
 
 # HELD suppresses miss-zone routing; cleared on any non-HELD enter_X.
 var _suppress_miss_detection: bool = false
@@ -133,9 +129,8 @@ func _physics_process(delta: float) -> void:
 	if play_state == PlayState.PLAY_ARC:
 		linear_velocity.y += _arc_acceleration * delta
 
-	# Renormalise in ARC as well as NORMAL: the arc and curve turn direction, the magnitude stays at speed.
+	# Renormalise in ARC as well as NORMAL: the bend turns direction, the magnitude stays at speed.
 	if play_state == PlayState.PLAY_NORMAL or play_state == PlayState.PLAY_ARC:
-		_curve(delta)
 		linear_velocity = linear_velocity.normalized() * scaled_speed
 
 
@@ -170,37 +165,6 @@ func _emit_speed_changed() -> void:
 	_last_max = tier_ceiling
 
 	speed_changed.emit(speed, tier_floor, tier_ceiling)
-
-
-## Every paddle hit calls this, so each hit replaces the last curve; a turn_rate of 0 flies straight.
-func curve_toward(target: Node2D, turn_rate: float, ramp_seconds: float) -> void:
-	_curve_target = target
-	_curve_turn_rate = turn_rate
-	_curve_ramp_seconds = ramp_seconds
-	_curve_elapsed = 0.0
-
-
-func _curve(delta: float) -> void:
-	if _curve_turn_rate <= 0.0 or not is_instance_valid(_curve_target):
-		return
-
-	var to_target := _curve_target.global_position - global_position
-
-	if to_target.x * linear_velocity.x <= 0.0:
-		_curve_turn_rate = 0.0
-
-		return
-
-	_curve_elapsed += delta
-
-	# The kicked line flies first; the pull only builds in to bring the ball home late.
-	var strength := smoothstep(0.0, _curve_ramp_seconds, _curve_elapsed)
-	var max_turn := _curve_turn_rate * strength * delta
-	var turn := clampf(
-		angle_difference(linear_velocity.angle(), to_target.angle()), -max_turn, max_turn
-	)
-
-	linear_velocity = linear_velocity.rotated(turn)
 
 
 ## Bumps speed and accumulates soul.
@@ -250,9 +214,6 @@ func set_play_state(new_state: PlayState) -> void:
 
 	play_state = new_state
 	_apply_grab_area_pickable()
-
-	if new_state != PlayState.PLAY_NORMAL and new_state != PlayState.PLAY_ARC:
-		curve_toward(null, 0.0, 1.0)
 
 	play_state_changed.emit(new_state)
 

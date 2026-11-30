@@ -13,8 +13,5 @@ extends Resource
 ## Dead-zone floor (degrees off horizontal); bounces never land closer than this to pure horizontal.
 @export_range(0.0, 30.0) var paddle_bounce_min_angle_degrees := 12.0
 
-## Steepest a kicked return may fly, so a Bend banana never goes straight up or down.
-@export_range(0.0, 89.0) var paddle_kick_max_angle_degrees := 80.0
-
 ## Ceiling (degrees off horizontal); bounces never land closer than this to pure vertical.
 @export_range(0.0, 90.0) var paddle_bounce_max_angle_degrees := 87.0
