@@ -1,9 +1,8 @@
 class_name UiSoulMote
 extends Control
 
-## A soul mote that hovers in place beside a soul amount, rising and falling with a slight sway.
-## It is white, the colour of a single soul, so the number beside it counts motes exactly.
-## The core and tail are drawn here, antialiased, so they stay smooth at any size.
+## White, the colour of a single soul, so the number beside it counts motes exactly.
+## Draws its own core and tail, antialiased, so they stay smooth at any size.
 
 ## Size the parts are drawn for; they scale with the control's height.
 const DESIGN_HEIGHT := 20.0
