@@ -31,6 +31,7 @@ var input_blocked: bool = false
 ## Whether autoplay wants the paddle to use the low stance
 var wants_low_stance: bool = false
 
+var _last_hit_ball_id := 0
 var _lane_x: float = 0.0
 var _paddle_speed: float = 0.0
 
@@ -43,6 +44,7 @@ func _ready() -> void:
 	_bind_stat_updates()
 
 	racket_hitbox.body_entered.connect(_on_racket_body_entered)
+	racket_hitbox.body_exited.connect(_on_racket_body_exited)
 
 	if swing_zone != null:
 		swing_zone.body_entered.connect(_on_swing_zone_entered)
@@ -143,7 +145,17 @@ func _on_racket_body_entered(body: Node) -> void:
 		if _lane_x * ball.linear_velocity.x <= 0:
 			return
 
+		# A ball still inside the racket from its last hit is not a new contact.
+		if ball.get_instance_id() == _last_hit_ball_id:
+			return
+
+		_last_hit_ball_id = ball.get_instance_id()
 		hit(ball)
+
+
+func _on_racket_body_exited(body: Node) -> void:
+	if body.get_instance_id() == _last_hit_ball_id:
+		_last_hit_ball_id = 0
 
 
 func _hit_ball(ball: Ball) -> void:
@@ -167,22 +179,33 @@ func _hit_ball(ball: Ball) -> void:
 		return
 
 	ball.linear_velocity = (direction as Vector2) * ball.scaled_speed
-	ball.linear_velocity = _kicked(ball.linear_velocity)
+	ball.linear_velocity = _kicked(ball)
 
 
-func _kicked(velocity_out: Vector2) -> Vector2:
+func _kicked(ball: Ball) -> Vector2:
+	var velocity_out := ball.linear_velocity
+	var angle := atan2(velocity_out.y, absf(velocity_out.x))
+	var kicked_angle := get_kicked_angle(angle, ball.global_position)
+
+	return (
+		Vector2(signf(velocity_out.x) * cos(kicked_angle), sin(kicked_angle))
+		* velocity_out.length()
+	)
+
+
+## Swings a return angle away from curve_target by the kick, so the curve back always shows as a banana.
+func get_kicked_angle(angle: float, from_position: Vector2) -> float:
 	var kick := get_curve_kick_radians()
 
-	if kick == 0.0:
-		return velocity_out
+	if kick == 0.0 or not is_instance_valid(curve_target):
+		return angle
 
-	var horizontal_sign := signf(velocity_out.x)
-	var angle := atan2(velocity_out.y, absf(velocity_out.x)) + kick
+	var to_target := curve_target.global_position - from_position
+	var target_angle := atan2(to_target.y, absf(to_target.x))
+	var away := 1.0 if target_angle < angle else -1.0
 	var limit := deg_to_rad(GameRules.paddle.paddle_kick_max_angle_degrees)
 
-	angle = clampf(angle, -limit, limit)
-
-	return Vector2(horizontal_sign * cos(angle), sin(angle)) * velocity_out.length()
+	return clampf(angle + away * kick, -limit, limit)
 
 
 ## The normalised denominator for contact-offset return angle.
@@ -199,7 +222,7 @@ func get_curve_ramp_seconds() -> float:
 	return 1.0
 
 
-## Swings a return toward the way the paddle was moving, so a curve back to curve_target shows as a banana.
+## How far a return swings out, in radians; get_kicked_angle picks the side away from curve_target.
 func get_curve_kick_radians() -> float:
 	return 0.0
 

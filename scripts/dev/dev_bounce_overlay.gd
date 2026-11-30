@@ -248,12 +248,11 @@ func _on_paddle_hit(ball: Ball, struck_paddle: Paddle) -> void:
 	)
 
 	var kick: float = struck_paddle.get_curve_kick_radians()
-	var kick_limit: float = deg_to_rad(GameRules.paddle.paddle_kick_max_angle_degrees)
 
 	_last_hits[struck_paddle] = {
 		"offset_norm": offset_norm,
 		"target_angle": target_angle,
-		"kicked_angle": clampf(target_angle + kick, -kick_limit, kick_limit),
+		"kicked_angle": struck_paddle.get_kicked_angle(target_angle, ball.global_position),
 		"horizontal_sign": horizontal_sign,
 	}
 

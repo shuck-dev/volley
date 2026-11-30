@@ -8,7 +8,7 @@ extends UpgradeLevel
 @export var kick_degrees := 50.0
 
 ## How long after the hit the pull takes to build to full strength, so the banana flies out first.
-@export var pull_ramp_seconds := 0.8
+@export var pull_ramp_seconds := 0.2
 
 
 func _validate_property(property: Dictionary) -> void:
