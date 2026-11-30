@@ -42,6 +42,10 @@ func _resolved_paddle_speed() -> float:
 	return super() + UpgradeManager.get_bonus(&"movement_speed")
 
 
+func get_return_angle_max_degrees() -> float:
+	return super() + UpgradeManager.get_bonus(&"return_angle")
+
+
 func _bind_stat_updates() -> void:
 	super()
 	UpgradeManager.upgrade_level_changed.connect(_refresh_from_stats.unbind(2))
