@@ -12,6 +12,7 @@ _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
 point_count = 2
 
 [sub_resource type="Gradient" id="Gradient_trail"]
+offsets = PackedFloat32Array(0, 1)
 colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.9)
 
 [node name="UiSoulMote" type="Control" node_paths=PackedStringArray("mote", "glow", "trail")]
@@ -26,25 +27,25 @@ mote = NodePath("Mote")
 glow = NodePath("Mote/Glow")
 trail = NodePath("Trail")
 
-[node name="Trail" type="Line2D" parent="."]
+[node name="Trail" type="Line2D" parent="." unique_id=684393449]
+modulate = Color(0.32, 0.24, 0.16, 1)
 width = 3.0
 width_curve = SubResource("Curve_trail_width")
 gradient = SubResource("Gradient_trail")
-modulate = Color(0.32, 0.24, 0.16, 1)
 
-[node name="Mote" type="Node2D" parent="."]
+[node name="Mote" type="Node2D" parent="." unique_id=1903678857]
 position = Vector2(10, 10)
 
-[node name="Shadow" type="Sprite2D" parent="Mote"]
+[node name="Shadow" type="Sprite2D" parent="Mote" unique_id=1944226791]
 modulate = Color(0.24, 0.17, 0.1, 0.55)
 scale = Vector2(0.3, 0.3)
 texture = ExtResource("2_glow")
 
-[node name="Glow" type="Sprite2D" parent="Mote"]
+[node name="Glow" type="Sprite2D" parent="Mote" unique_id=770620794]
 material = SubResource("CanvasItemMaterial_add")
 scale = Vector2(0.22, 0.22)
 texture = ExtResource("2_glow")
 
-[node name="Core" type="Sprite2D" parent="Mote"]
+[node name="Core" type="Sprite2D" parent="Mote" unique_id=651857384]
 scale = Vector2(0.012, 0.012)
 texture = ExtResource("3_ball")

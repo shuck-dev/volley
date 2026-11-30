@@ -6,8 +6,11 @@ extends Control
 ## Size the parts are drawn for; they scale with the control's height.
 const DESIGN_HEIGHT := 20.0
 
+## Seconds between trail points, so the trail's length is the same at any frame rate.
+const TRAIL_STEP := 1.0 / 30.0
+
 ## How many positions the trail keeps.
-const TRAIL_LENGTH := 10
+const TRAIL_LENGTH := 12
 
 @export var mote: Node2D
 @export var glow: Sprite2D
@@ -21,26 +24,48 @@ const TRAIL_LENGTH := 10
 @export var glow_pulse := 0.15
 
 var _time := 0.0
+var _since_trail_point := 0.0
+var _factor := 1.0
 var _glow_rest_scale: Vector2
+var _trail_rest_width: float
 
 
 func _ready() -> void:
 	_glow_rest_scale = glow.scale
+	_trail_rest_width = trail.width
+
+	resized.connect(_fit)
+	visibility_changed.connect(_on_visibility_changed)
+
+	_fit()
+	_on_visibility_changed()
 
 
 func _process(delta: float) -> void:
 	_time += delta
 
 	var phase := _time * loops_per_second * TAU
-	var factor := size.y / DESIGN_HEIGHT
-	var offset := Vector2(sin(phase) * path_extent.x, sin(phase * 2.0) * path_extent.y)
+	var double_wave := sin(phase * 2.0)
+	var offset := Vector2(sin(phase) * path_extent.x, double_wave * path_extent.y)
 
-	mote.scale = Vector2.ONE * factor
-	mote.position = size / 2.0 + offset * factor
-	glow.scale = _glow_rest_scale * (1.0 + glow_pulse * sin(phase * 2.0))
+	mote.position = size / 2.0 + offset * _factor
+	glow.scale = _glow_rest_scale * (1.0 + glow_pulse * double_wave)
 
-	trail.width = 3.0 * factor
-	trail.add_point(mote.position)
+	_since_trail_point += delta
 
-	while trail.get_point_count() > TRAIL_LENGTH:
-		trail.remove_point(0)
+	if _since_trail_point >= TRAIL_STEP:
+		_since_trail_point = 0.0
+		trail.add_point(mote.position)
+
+		while trail.get_point_count() > TRAIL_LENGTH:
+			trail.remove_point(0)
+
+
+func _fit() -> void:
+	_factor = size.y / DESIGN_HEIGHT
+	mote.scale = Vector2.ONE * _factor
+	trail.width = _trail_rest_width * _factor
+
+
+func _on_visibility_changed() -> void:
+	set_process(is_visible_in_tree())
