@@ -6,18 +6,18 @@
 
 [sub_resource type="Resource" id="BendLevel_bend1"]
 script = ExtResource("2_bendlvl")
-cost = 40
 pull = 1.2
+cost = 40
 
 [sub_resource type="Resource" id="BendLevel_bend2"]
 script = ExtResource("2_bendlvl")
-cost = 100
 pull = 2.4
+cost = 100
 
 [sub_resource type="Resource" id="BendLevel_bend3"]
 script = ExtResource("2_bendlvl")
-cost = 220
 pull = 3.6
+cost = 220
 
 [resource]
 script = ExtResource("1_upgdef")
