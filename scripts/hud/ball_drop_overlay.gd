@@ -1,8 +1,6 @@
 class_name BallDropOverlay
 extends Node2D
 
-## Placeholder visual for the grab cursor state machine; replaced by SH-298 textures.
-
 const CursorStateScript: GDScript = preload("res://scripts/items/cursor_state.gd")
 const DEFAULT_STYLE: CursorStyle = preload("res://resources/hud/cursor_style.tres")
 

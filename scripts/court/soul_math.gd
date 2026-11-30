@@ -1,8 +1,6 @@
 class_name SoulMath
 extends RefCounted
 
-## Math for breaking soul into motes.
-
 ## The maximum number of motes soul can be split into.
 const MOTE_CAP := 250
 

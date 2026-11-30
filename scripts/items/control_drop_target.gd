@@ -1,7 +1,7 @@
 class_name ControlDropTarget
 extends Control
 
-## A drop target in a UI tree, hit-tested in screen space; DropTarget's contract, which Control cannot inherit.
+## DropTarget's contract for a Control, which cannot inherit it.
 
 ## Lower wins when several targets accept the same release; see ItemDragController.find_accepting_target.
 @export var drop_priority: int = 0

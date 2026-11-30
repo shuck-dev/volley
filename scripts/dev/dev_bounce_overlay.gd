@@ -1,8 +1,6 @@
 class_name DevBounceOverlay
 extends Node2D
 
-## Debug overlay: paddle bounce cones and a resolved-direction marker per last hit.
-
 const MARKER_ARROW_LENGTH := 90.0
 const MARKER_ARROW_HEAD := 14.0
 const CONE_LENGTH := 140.0

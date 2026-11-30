@@ -1,8 +1,6 @@
 class_name ItemDragController
 extends Node2D
 
-## Carries a HeldBall on the cursor for the length of a gesture, then offers it to the drop targets.
-
 signal pickup_started(ball_key: String)
 signal drop_completed(ball_key: String, release_position: Vector2)
 const CursorStateScript: GDScript = preload("res://scripts/items/cursor_state.gd")

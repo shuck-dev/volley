@@ -1,9 +1,6 @@
 class_name SoulFlight
 extends Node2D
 
-## One stream of soul between the spawn point and a catcher.
-## Owns its motes and the state of a purchase.
-
 ## Raised once every mote of this flight has landed.
 signal settled(flight: SoulFlight)
 

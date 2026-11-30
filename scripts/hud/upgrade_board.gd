@@ -1,8 +1,6 @@
 class_name UpgradeBoard
 extends Control
 
-## Lays its UpgradeNode children out in rings around its origin, root at the centre, and draws the edges between them.
-
 ## Distance between one ring of the graph and the next.
 @export var ring_spacing := 170.0
 

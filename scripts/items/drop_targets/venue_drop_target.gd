@@ -1,8 +1,6 @@
 class_name VenueDropTarget
 extends DropTarget
 
-## The venue floor: a drop here leaves the ball loose, to be picked up again later.
-
 
 func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vector2) -> bool:
 	if not contains_point(world_position):

@@ -1,8 +1,6 @@
 class_name UpgradeGraph
 extends Control
 
-## The window onto the upgrade board: dragging empty space pans the board, and hovering a node shows its card.
-
 @export var board: UpgradeBoard
 @export var hover_card: UpgradeHoverCard
 

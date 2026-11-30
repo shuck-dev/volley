@@ -1,9 +1,6 @@
 class_name SoulMote
 extends Area2D
 
-## A single soul in flight. Subclasses own traveling behaviour.
-## Owns appearance and turning radius.
-
 ## Color per SoulMath denomination, smallest first.
 const DENOMINATION_COLORS: Array[Color] = [
 	Color(1.0, 1.0, 1.0),

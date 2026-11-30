@@ -1,8 +1,6 @@
 class_name TierRewardHandler
 extends Node
 
-## Handles the consolidation reward on every tier-up.
-
 @export var soul_burst_handler: SoulBurstHandler
 
 ## Delay between the shake cue and the motes actually spawning.

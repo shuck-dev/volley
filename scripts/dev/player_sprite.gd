@@ -1,8 +1,6 @@
 class_name PlayerSprite
 extends VBoxContainer
 
-## Dev panel to show collider overlays and animation state on the player paddle.
-
 var _drag: DraggableBehavior = DraggableBehavior.new()
 var _readout_label: Label
 var _paddles: Array[Paddle] = []

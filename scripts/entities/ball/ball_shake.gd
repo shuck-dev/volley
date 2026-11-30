@@ -1,8 +1,6 @@
 class_name BallShake
 extends Node
 
-## Sprite jitter on consolidation.
-
 @export var sprite: Sprite2D
 @export var amplitude := 8.0
 @export var duration := 0.15

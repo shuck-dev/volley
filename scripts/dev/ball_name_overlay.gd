@@ -1,8 +1,6 @@
 class_name BallNameOverlay
 extends Node2D
 
-## Each ball on court shows its display name as a label that follows the ball.
-
 var dev_visible: bool = false
 var _labels: Dictionary = {}
 

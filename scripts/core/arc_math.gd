@@ -1,8 +1,6 @@
 class_name ArcMath
 extends RefCounted
 
-## Pure math for the above-bound arc rule: downward bend so a ball crossing the soul bound arcs back down.
-
 ## Downward arc bend in px/s^2 (+y down); the apex emerges from it, so a faster entry arcs higher.
 const ARC_BEND: float = 600.0
 

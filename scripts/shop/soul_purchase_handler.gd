@@ -1,8 +1,6 @@
 class_name SoulPurchaseHandler
 extends Node
 
-## Handles the visualisation of soul motes when purchasing from the shop.
-
 signal purchase_completed
 
 ## Where motes enter from; placed off screen so they never pop into view.

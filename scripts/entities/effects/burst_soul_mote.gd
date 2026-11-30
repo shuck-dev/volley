@@ -1,8 +1,6 @@
 class_name BurstSoulMote
 extends SoulMote
 
-## Soul thrown out of a ball as a reward.
-
 ## Emitted on reaching its destination.
 signal landed(soul_value: int)
 

@@ -1,7 +1,7 @@
 class_name HeldBall
 extends RefCounted
 
-## The item in hand for a drag: a grab keeps only the key, so a drop spawns a fresh ball.
+## A grab keeps only the key, so a drop spawns a fresh ball.
 
 const COLLISION_RADIUS: float = 7.2
 
