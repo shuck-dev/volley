@@ -1,0 +1,113 @@
+class_name UpgradeNode
+extends Control
+
+signal hovered(upgrade_node: UpgradeNode)
+signal unhovered(upgrade_node: UpgradeNode)
+
+enum Look { OWNED, OPEN, PALE, LOCKED }
+
+@export var upgrade: UpgradeDefinition
+
+## The clickable face; clicking buys the next level.
+@export var face: TextureButton
+
+@export var icon_rect: TextureRect
+@export var halo: Control
+@export var pips: UpgradePips
+
+@export_group("Looks")
+@export var owned_face: Texture2D
+@export var open_face: Texture2D
+@export var pale_face: Texture2D
+@export var locked_face: Texture2D
+@export var lock_icon: Texture2D
+@export var light_ink := Color(1.0, 0.98, 0.94)
+@export var dark_ink := Color(0.373, 0.447, 0.439)
+@export var locked_ink := Color(0.71, 0.667, 0.573)
+
+## Radius of the drawn circle as a share of the node width; matches the face art.
+@export var face_radius_ratio := 0.43
+
+
+func _ready() -> void:
+	UpgradeManager.upgrade_level_changed.connect(_refresh.unbind(2))
+	BallManager.soul_balance_changed.connect(_refresh.unbind(1))
+
+	face.pressed.connect(_on_face_pressed)
+	face.mouse_entered.connect(hovered.emit.bind(self))
+	face.mouse_exited.connect(unhovered.emit.bind(self))
+
+	_refresh()
+
+
+func get_look() -> Look:
+	var level := UpgradeManager.get_level(upgrade.key)
+
+	if level > 0:
+		return Look.OWNED
+
+	if not UpgradeManager.is_unlocked(upgrade.key):
+		return Look.LOCKED
+
+	if UpgradeManager.can_buy(upgrade.key):
+		return Look.OPEN
+
+	return Look.PALE
+
+
+## Centre of the face in the parent's space, where graph edges meet.
+func get_centre() -> Vector2:
+	return position + size / 2.0
+
+
+## Radius of the drawn circle, so edges stop at its rim rather than its centre.
+func get_radius() -> float:
+	return size.x * face_radius_ratio
+
+
+func _refresh() -> void:
+	var look := get_look()
+	var ink := _ink_for(look)
+
+	face.texture_normal = _face_for(look)
+	icon_rect.texture = lock_icon if look == Look.LOCKED else _load_icon()
+	icon_rect.modulate = ink
+	halo.visible = UpgradeManager.can_buy(upgrade.key)
+
+	pips.show_levels(UpgradeManager.get_level(upgrade.key), upgrade.get_max_level(), ink)
+
+
+func _load_icon() -> Texture2D:
+	if upgrade.icon_path.is_empty():
+		return null
+
+	return load(upgrade.icon_path)
+
+
+func _face_for(look: Look) -> Texture2D:
+	match look:
+		Look.OWNED:
+			return owned_face
+
+		Look.OPEN:
+			return open_face
+
+		Look.LOCKED:
+			return locked_face
+
+	return pale_face
+
+
+func _ink_for(look: Look) -> Color:
+	match look:
+		Look.OWNED, Look.OPEN:
+			return light_ink
+
+		Look.LOCKED:
+			return locked_ink
+
+	return dark_ink
+
+
+func _on_face_pressed() -> void:
+	UpgradeManager.buy(upgrade.key)

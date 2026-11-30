@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="UpgradeDefinition" format=3 uid="uid://b7m2upgmvspd1"]
+
+[ext_resource type="Script" uid="uid://co8js53j400t4" path="res://scripts/upgrades/upgrade_definition.gd" id="1_upgdef"]
+
+[resource]
+script = ExtResource("1_upgdef")
+key = &"movement_speed"
+display_name = "Movement Speed"
+description = "Reach balls that used to get past."
+icon_path = "res://assets/ui/upgrades/temp/movement_speed.png"
+level_costs = Array[int]([20, 60, 150])
+value_per_level = 80.0

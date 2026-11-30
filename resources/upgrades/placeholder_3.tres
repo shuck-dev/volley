@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="UpgradeDefinition" format=3 uid="uid://b4cpdsga1l7py"]
+
+[ext_resource type="Script" uid="uid://co8js53j400t4" path="res://scripts/upgrades/upgrade_definition.gd" id="1_upgdef"]
+
+[resource]
+script = ExtResource("1_upgdef")
+key = &"placeholder_3"
+level_costs = Array[int]([1, 1, 1])
+required_upgrade = &"return_angle"
+placeholder = true

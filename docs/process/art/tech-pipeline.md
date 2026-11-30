@@ -43,6 +43,10 @@ Two authored scales ship alongside the @2x base:
 
 Default to @2x only. Add scales as the need shows up in review, not preemptively. The consistent rule is that artists author above target pixel density so the downscale path carries the weight, not the upscale path.
 
+### Temporary art
+
+Until drawn art exists, a feature uses temporary art so it can be built and played. Temporary art is simple and flat, and anyone on the project can make it, AI agents included. Draw it as SVG, then export it to PNG at @2x the logical size, the same as final art. The PNG lives in a `temp/` subfolder of where the final asset will go (`assets/ui/upgrades/temp/`), with a name that says what it is, so a search for `/temp/` lists every temporary asset left to replace. The SVG source is committed beside it in `temp/source/`, which holds a `.gdignore` so Godot never imports or ships it. The drawn PNG replaces the temporary one at the final path, with the same import settings. Temporary art is replaced before release: the bible's rule that no placeholder ships still holds.
+
 ### Import
 
 Each PNG has a sibling `.import` file committed to the repo. Import settings per sprite class:

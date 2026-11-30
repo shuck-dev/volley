@@ -38,6 +38,15 @@ func _physics_move(_delta: float) -> void:
 	clamp_to_arena()
 
 
+func _resolved_paddle_speed() -> float:
+	return super() + UpgradeManager.get_bonus(&"movement_speed")
+
+
+func _bind_stat_updates() -> void:
+	super()
+	UpgradeManager.upgrade_level_changed.connect(_refresh_from_stats.unbind(2))
+
+
 func _on_animation_state_changed(state: StringName) -> void:
 	super(state)
 
@@ -49,7 +58,7 @@ func _on_animation_state_changed(state: StringName) -> void:
 		racket_hitbox.position = _default_racket_position
 
 
-## Manual play uses down key; autoplay usus AI's predicted low-stance decision
+## Manual play uses down key; autoplay uses AI's predicted low-stance decision
 func _is_crouching() -> bool:
 	if not is_grounded():
 		return false

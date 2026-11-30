@@ -10,6 +10,8 @@ This includes, but is not limited to:
 - Audio: music, sound effects, voice recordings, stingers.
 - Narrative: character names, story beats, dialogue, barks, written in-game text, item descriptions, world lore.
 
+Fraunces and Nunito in `assets/fonts/` are third-party fonts under the SIL Open Font License 1.1. Their notices are in `assets/fonts/fraunces_license.txt` and `assets/fonts/nunito_license.txt` and ship with every build.
+
 These assets are made publicly visible so the game can be developed in the open, but they are **not licensed for reuse, redistribution, modification, or commercial use**. You may not extract, repackage, or ship these assets in any other project.
 
 The source code of this project is separately licensed under the MIT License; see [LICENSE](LICENSE). Forks of the code are welcome under MIT, but forks must remove or replace all assets covered by this notice before distribution.
