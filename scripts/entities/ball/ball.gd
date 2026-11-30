@@ -25,7 +25,7 @@ const PLAY_ACTIVE_CONFIG: BallStateConfig = preload("res://resources/ball/states
 const OUT_REST_CONFIG: BallStateConfig = preload("res://resources/ball/states/out_rest.tres")
 
 ## How long a curve takes to fade to about a third of its strength.
-const CURVE_FADE_SECONDS := 0.5
+const CURVE_FADE_SECONDS := 0.8
 
 ## Item key this ball represents; the system reads this on adoption to find the matching BallDefinition.
 @export var ball_key: String = ""

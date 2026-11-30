@@ -9,6 +9,6 @@ display_name = "Bend"
 description = "Move as you hit and the return curves toward your partner."
 icon_path = "res://assets/ui/upgrades/temp/bend.png"
 level_costs = Array[int]([40, 100, 220])
-value_per_level = 0.6
+value_per_level = 1.5
 required_upgrade = &"movement_speed"
 requires_partner = true
