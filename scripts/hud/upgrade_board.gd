@@ -29,7 +29,7 @@ func _ready() -> void:
 func _draw() -> void:
 	var nodes_by_key := _nodes_by_key()
 
-	for upgrade_node in nodes_by_key.values():
+	for upgrade_node: UpgradeNode in nodes_by_key.values():
 		var required: StringName = upgrade_node.upgrade.required_upgrade
 
 		if not nodes_by_key.has(required):
@@ -54,7 +54,7 @@ func arrange() -> void:
 	var nodes_by_key := _nodes_by_key()
 	var children_by_key := _children_by_key(nodes_by_key)
 
-	for upgrade_node in nodes_by_key.values():
+	for upgrade_node: UpgradeNode in nodes_by_key.values():
 		if nodes_by_key.has(upgrade_node.upgrade.required_upgrade):
 			continue
 
@@ -88,12 +88,12 @@ func _place(
 	var children: Array = children_by_key.get(upgrade_node.upgrade.key, [])
 	var total_leaves := 0
 
-	for child in children:
+	for child: UpgradeNode in children:
 		total_leaves += _leaf_count(child, children_by_key)
 
 	var child_start := start_angle
 
-	for child in children:
+	for child: UpgradeNode in children:
 		var span := (end_angle - start_angle) * _leaf_count(child, children_by_key) / total_leaves
 
 		_place(child, depth + 1, child_start, child_start + span, children_by_key)
@@ -108,7 +108,7 @@ func _leaf_count(upgrade_node: UpgradeNode, children_by_key: Dictionary[StringNa
 
 	var leaves := 0
 
-	for child in children:
+	for child: UpgradeNode in children:
 		leaves += _leaf_count(child, children_by_key)
 
 	return leaves
@@ -126,7 +126,7 @@ func _children_by_key(
 ) -> Dictionary[StringName, Array]:
 	var children_by_key: Dictionary[StringName, Array] = {}
 
-	for upgrade_node in nodes_by_key.values():
+	for upgrade_node: UpgradeNode in nodes_by_key.values():
 		var required: StringName = upgrade_node.upgrade.required_upgrade
 
 		if not nodes_by_key.has(required):
@@ -143,7 +143,7 @@ func _children_by_key(
 func _nodes_by_key() -> Dictionary[StringName, UpgradeNode]:
 	var nodes_by_key: Dictionary[StringName, UpgradeNode] = {}
 
-	for upgrade_node in get_nodes():
+	for upgrade_node: UpgradeNode in get_nodes():
 		nodes_by_key[upgrade_node.upgrade.key] = upgrade_node
 
 	return nodes_by_key
