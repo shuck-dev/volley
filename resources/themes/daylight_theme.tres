@@ -114,9 +114,9 @@ content_margin_left = 44.0
 content_margin_top = 22.0
 content_margin_right = 44.0
 content_margin_bottom = 22.0
-bg_color = Color(0.965, 0.937, 0.875, 0.94)
+bg_color = Color(0.133, 0.227, 0.224, 0.97)
 border_width_bottom = 2
-border_color = Color(0.886, 0.843, 0.749, 1)
+border_color = Color(0.09, 0.161, 0.157, 1)
 
 [sub_resource type="FontVariation" id="FontVariation_display"]
 base_font = ExtResource("2_fraunces")
