@@ -1,10 +1,21 @@
 [gd_resource type="Resource" script_class="UpgradeDefinition" format=3 uid="uid://be6bkapavpspo"]
 
 [ext_resource type="Script" uid="uid://co8js53j400t4" path="res://scripts/upgrades/upgrade_definition.gd" id="1_upgdef"]
+[ext_resource type="Script" uid="uid://2pjv5h4r2ls1" path="res://scripts/upgrades/upgrade_level.gd" id="2_upglvl"]
+
+[sub_resource type="Resource" id="UpgradeLevel_plac1"]
+script = ExtResource("2_upglvl")
+cost = 1
+value = 0.0
+
+[sub_resource type="Resource" id="UpgradeLevel_plac2"]
+script = ExtResource("2_upglvl")
+cost = 1
+value = 0.0
 
 [resource]
 script = ExtResource("1_upgdef")
 key = &"placeholder_4"
-level_costs = Array[int]([1, 1])
+levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_plac1"), SubResource("UpgradeLevel_plac2")])
 required_upgrade = &"return_angle"
 placeholder = true
