@@ -29,19 +29,19 @@ var _heading := Vector2.RIGHT
 
 
 func _ready() -> void:
-	var color: Color = _denomination_color()
+	var color: Color = color_for(soul_value)
 
 	sprite.modulate = color
 	glow.modulate = color
 	trail.modulate = color
 
 
-## The colour of the largest denomination this mote covers.
-func _denomination_color() -> Color:
+## The colour of the largest denomination an amount of soul covers.
+static func color_for(soul: int) -> Color:
 	var rung := 0
 	var denomination := 1
 
-	while denomination * SoulMath.DENOMINATION_STEP <= soul_value:
+	while denomination * SoulMath.DENOMINATION_STEP <= soul:
 		denomination *= SoulMath.DENOMINATION_STEP
 		rung += 1
 
