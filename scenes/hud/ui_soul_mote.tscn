@@ -29,7 +29,7 @@ trail = NodePath("Trail")
 
 [node name="Trail" type="Line2D" parent="." unique_id=684393449]
 modulate = Color(0.78, 0.47, 0.12, 1)
-width = 4.0
+width = 6.0
 width_curve = SubResource("Curve_trail_width")
 gradient = SubResource("Gradient_trail")
 
@@ -38,15 +38,15 @@ position = Vector2(10, 10)
 
 [node name="Shadow" type="Sprite2D" parent="Mote" unique_id=1944226791]
 modulate = Color(0.24, 0.17, 0.1, 0.7)
-scale = Vector2(0.34, 0.34)
+scale = Vector2(0.51, 0.51)
 texture = ExtResource("2_glow")
 
 [node name="Glow" type="Sprite2D" parent="Mote" unique_id=770620794]
 material = SubResource("CanvasItemMaterial_add")
-scale = Vector2(0.22, 0.22)
+scale = Vector2(0.33, 0.33)
 texture = ExtResource("2_glow")
 
 [node name="Core" type="Sprite2D" parent="Mote" unique_id=651857384]
 modulate = Color(1, 0.65, 0.15, 1)
-scale = Vector2(0.016, 0.016)
+scale = Vector2(0.024, 0.024)
 texture = ExtResource("3_ball")
