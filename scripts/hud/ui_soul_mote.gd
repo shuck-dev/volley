@@ -2,7 +2,7 @@ class_name UiSoulMote
 extends Control
 
 ## A soul mote that hovers in place beside a soul amount, rising and falling with a slight sway.
-## It takes the court's colour for that amount, so the colour still says how much soul it is.
+## It is white, the colour of a single soul, so the number beside it counts motes exactly.
 ## The core and tail are drawn here, antialiased, so they stay smooth at any size.
 
 ## Size the parts are drawn for; they scale with the control's height.
@@ -15,6 +15,7 @@ const TRAIL_STEP := 1.0 / 40.0
 const TRAIL_LENGTH := 20
 
 @export var glow: Sprite2D
+@export var color := Color.WHITE
 
 ## Half the sway and half the rise of the flight, at DESIGN_HEIGHT.
 @export var path_extent := Vector2(1.5, 7.0)
@@ -32,7 +33,6 @@ const TRAIL_LENGTH := 20
 var _time := 0.0
 var _since_trail_point := 0.0
 var _factor := 1.0
-var _color := Color.WHITE
 var _position := Vector2.ZERO
 var _trail: Array[Vector2] = []
 var _glow_rest_scale: Vector2
@@ -40,6 +40,7 @@ var _glow_rest_scale: Vector2
 
 func _ready() -> void:
 	_glow_rest_scale = glow.scale
+	glow.modulate = color
 
 	resized.connect(_fit)
 	visibility_changed.connect(_on_visibility_changed)
@@ -77,19 +78,12 @@ func _draw() -> void:
 
 	for index in range(1, points.size()):
 		var share := float(index) / (points.size() - 1)
-		var color := Color(_color, lerpf(0.15, 1.0, share))
+		var color := Color(color, lerpf(0.15, 1.0, share))
 		var width := trail_width * _factor * lerpf(trail_end_share, 1.0, share)
 
 		draw_line(points[index - 1], points[index], color, width, true)
 
-	draw_circle(_position, core_radius * _factor, _color, true, -1.0, true)
-
-
-## Colours the mote for an amount of soul, the same way the court colours its motes.
-func show_amount(soul: int) -> void:
-	_color = SoulMote.color_for(soul)
-	glow.modulate = _color
-	queue_redraw()
+	draw_circle(_position, core_radius * _factor, color, true, -1.0, true)
 
 
 func _fit() -> void:

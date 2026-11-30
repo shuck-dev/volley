@@ -8,7 +8,6 @@ extends Control
 @export var screen: Control
 
 @export var soul_label: Label
-@export var soul_mote: UiSoulMote
 
 
 func _ready() -> void:
@@ -23,7 +22,6 @@ func _ready() -> void:
 
 func _show_soul(balance: int) -> void:
 	soul_label.text = str(balance)
-	soul_mote.show_amount(balance)
 
 
 func _on_open_pressed() -> void:
