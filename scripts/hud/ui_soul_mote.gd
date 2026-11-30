@@ -1,9 +1,6 @@
 class_name UiSoulMote
 extends Control
 
-## White, the colour of a single soul, so the number beside it counts motes exactly.
-## Draws its own core and tail, antialiased, so they stay smooth at any size.
-
 ## Size the parts are drawn for; they scale with the control's height.
 const DESIGN_HEIGHT := 20.0
 
