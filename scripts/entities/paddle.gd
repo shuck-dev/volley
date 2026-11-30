@@ -69,6 +69,11 @@ func _physics_move(_delta: float) -> void:
 # --- movement and bounds ---
 
 
+## Height offset from the paddle, at or below which a ball needs the low stance; INF means never.
+func low_stance_offset_y() -> float:
+	return INF
+
+
 func drive(velocity_y: float) -> void:
 	if velocity_y > 0.0 and is_grounded():
 		velocity = Vector2.ZERO

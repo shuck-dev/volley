@@ -62,6 +62,10 @@ func _on_animation_state_changed(state: StringName) -> void:
 		racket_hitbox.position = _default_racket_position
 
 
+func low_stance_offset_y() -> float:
+	return mid_anchor.position.y
+
+
 ## Manual play uses down key; autoplay uses AI's predicted low-stance decision
 func _is_crouching() -> bool:
 	if not is_grounded():
