@@ -2,6 +2,7 @@ class_name Ball
 extends RigidBody2D
 
 signal missed(ball: Ball)
+
 ## Carries the current tier's floor and ceiling so a listener can render the active band.
 signal speed_changed(speed: float, tier_floor: float, tier_ceiling: float)
 

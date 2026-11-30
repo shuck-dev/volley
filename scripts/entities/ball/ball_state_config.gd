@@ -4,14 +4,19 @@ extends Resource
 
 ## True freezes the RigidBody2D in place: no physics integration, no collision response.
 @export var freeze: bool = false
+
 ## Bitmask of layers the body lives on. 0 means the body is on no layer and cannot be hit.
 @export var collision_layer: int = 1
+
 ## Bitmask of layers the body scans for collisions. 0 means the body sees nothing.
 @export var collision_mask: int = 1
+
 ## Multiplier on world gravity for this body. 0 disables gravity; 1 applies it normally.
 @export var gravity_scale: float = 0.0
+
 ## Friction / bounce profile for collisions. Null disables material-driven response.
 @export var physics_material_override: PhysicsMaterial
+
 ## Linear damping coefficient applied to the body; 0 leaves velocity unchanged per frame.
 @export var linear_damp: float = 0.0
 

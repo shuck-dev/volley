@@ -4,6 +4,7 @@ extends Node
 signal soul_balance_changed(balance: int)
 signal item_level_changed(ball_key: String)
 signal item_placement_changed(ball_key: String, placement: int)
+
 ## Emitted after any state mutation (level, placement, or initial load) so consumers derive from one signal.
 signal state_changed
 
