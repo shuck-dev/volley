@@ -28,19 +28,10 @@ enum Look { OWNED, OPEN, PALE, LOCKED }
 ## Radius of the drawn circle as a share of the node width; matches the face art.
 @export var face_radius_ratio := 0.43
 
-var _upgrade_manager: UpgradeManager
-var _ball_manager: BallManager
-
 
 func _ready() -> void:
-	if _upgrade_manager == null:
-		_upgrade_manager = UpgradeManager
-
-	if _ball_manager == null:
-		_ball_manager = BallManager
-
-	_upgrade_manager.upgrade_level_changed.connect(_refresh.unbind(2))
-	_ball_manager.soul_balance_changed.connect(_refresh.unbind(1))
+	UpgradeManager.upgrade_level_changed.connect(_refresh.unbind(2))
+	BallManager.soul_balance_changed.connect(_refresh.unbind(1))
 
 	face.pressed.connect(_on_face_pressed)
 	face.mouse_entered.connect(hovered.emit.bind(self))
@@ -50,15 +41,15 @@ func _ready() -> void:
 
 
 func get_look() -> Look:
-	var level := _upgrade_manager.get_level(upgrade.key)
+	var level := UpgradeManager.get_level(upgrade.key)
 
 	if level > 0:
 		return Look.OWNED
 
-	if not _upgrade_manager.is_unlocked(upgrade.key):
+	if not UpgradeManager.is_unlocked(upgrade.key):
 		return Look.LOCKED
 
-	if _upgrade_manager.can_buy(upgrade.key):
+	if UpgradeManager.can_buy(upgrade.key):
 		return Look.OPEN
 
 	return Look.PALE
@@ -81,9 +72,9 @@ func _refresh() -> void:
 	face.texture_normal = _face_for(look)
 	icon_rect.texture = lock_icon if look == Look.LOCKED else _load_icon()
 	icon_rect.modulate = ink
-	halo.visible = _upgrade_manager.can_buy(upgrade.key)
+	halo.visible = UpgradeManager.can_buy(upgrade.key)
 
-	pips.show_levels(_upgrade_manager.get_level(upgrade.key), upgrade.get_max_level(), ink)
+	pips.show_levels(UpgradeManager.get_level(upgrade.key), upgrade.get_max_level(), ink)
 
 
 func _load_icon() -> Texture2D:
@@ -119,4 +110,4 @@ func _ink_for(look: Look) -> Color:
 
 
 func _on_face_pressed() -> void:
-	_upgrade_manager.buy(upgrade.key)
+	UpgradeManager.buy(upgrade.key)

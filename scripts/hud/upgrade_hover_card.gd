@@ -10,13 +10,8 @@ extends PanelContainer
 ## Space between the node and the card.
 @export var gap := 14.0
 
-var _upgrade_manager: UpgradeManager
-
 
 func _ready() -> void:
-	if _upgrade_manager == null:
-		_upgrade_manager = UpgradeManager
-
 	hide()
 
 
@@ -35,7 +30,7 @@ func show_for(upgrade: UpgradeDefinition, node_rect: Rect2, window_size: Vector2
 
 
 func _fill(upgrade: UpgradeDefinition) -> void:
-	var level := _upgrade_manager.get_level(upgrade.key)
+	var level := UpgradeManager.get_level(upgrade.key)
 	var max_level := upgrade.get_max_level()
 	var buyable := not upgrade.placeholder and level < max_level
 
@@ -53,4 +48,4 @@ func _fill(upgrade: UpgradeDefinition) -> void:
 		level_label.text = "Level %d of %d" % [level + 1, max_level]
 
 	if buyable:
-		cost_label.text = str(_upgrade_manager.get_next_cost(upgrade.key))
+		cost_label.text = str(UpgradeManager.get_next_cost(upgrade.key))

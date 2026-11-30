@@ -15,14 +15,9 @@ extends Control
 ## Gap between a node's rim and the end of an edge.
 @export var edge_gap := 6.0
 
-var _upgrade_manager: UpgradeManager
-
 
 func _ready() -> void:
-	if _upgrade_manager == null:
-		_upgrade_manager = UpgradeManager
-
-	_upgrade_manager.upgrade_level_changed.connect(queue_redraw.unbind(2))
+	UpgradeManager.upgrade_level_changed.connect(queue_redraw.unbind(2))
 	arrange.call_deferred()
 
 
@@ -116,7 +111,7 @@ func _leaf_count(upgrade_node: UpgradeNode, children_by_key: Dictionary[StringNa
 
 func _is_live(parent_node: UpgradeNode, upgrade_node: UpgradeNode) -> bool:
 	return (
-		_upgrade_manager.get_level(parent_node.upgrade.key) > 0
+		UpgradeManager.get_level(parent_node.upgrade.key) > 0
 		and upgrade_node.get_look() != UpgradeNode.Look.LOCKED
 	)
 

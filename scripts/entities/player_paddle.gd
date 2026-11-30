@@ -10,7 +10,6 @@ extends Paddle
 ## What soul motes land on to be collected by the player.
 @export var soul_catcher: SoulCatcher
 
-var _upgrade_manager: UpgradeManager
 var _default_racket_position: Vector2
 var _low_states := [&"ready_grounded_low", &"swing_grounded_low"]
 var _mid_states := [&"ready_grounded", &"swing_grounded"]
@@ -40,19 +39,12 @@ func _physics_move(_delta: float) -> void:
 
 
 func _resolved_paddle_speed() -> float:
-	return super() + _get_upgrade_manager().get_bonus(&"movement_speed")
+	return super() + UpgradeManager.get_bonus(&"movement_speed")
 
 
 func _bind_stat_updates() -> void:
 	super()
-	_get_upgrade_manager().upgrade_level_changed.connect(_refresh_from_stats.unbind(2))
-
-
-func _get_upgrade_manager() -> UpgradeManager:
-	if _upgrade_manager == null:
-		_upgrade_manager = UpgradeManager
-
-	return _upgrade_manager
+	UpgradeManager.upgrade_level_changed.connect(_refresh_from_stats.unbind(2))
 
 
 func _on_animation_state_changed(state: StringName) -> void:

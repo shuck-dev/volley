@@ -16,24 +16,15 @@ const _DEFINITION_PATHS: Array[String] = [
 
 var definitions: Dictionary[StringName, UpgradeDefinition] = {}
 
-var _state: UpgradesState
-var _ball_manager: BallManager
-
 
 func _ready() -> void:
 	for path in _DEFINITION_PATHS:
 		var definition: UpgradeDefinition = load(path)
 		definitions[definition.key] = definition
 
-	if _state == null:
-		_state = SaveManager.upgrades
-
-	if _ball_manager == null:
-		_ball_manager = BallManager
-
 
 func get_level(upgrade_key: StringName) -> int:
-	return _state.levels.get(upgrade_key, 0)
+	return SaveManager.upgrades.levels.get(upgrade_key, 0)
 
 
 func is_maxed(upgrade_key: StringName) -> bool:
@@ -59,7 +50,7 @@ func can_buy(upgrade_key: StringName) -> bool:
 	if not is_unlocked(upgrade_key) or is_maxed(upgrade_key):
 		return false
 
-	return _ball_manager.get_soul_balance() >= get_next_cost(upgrade_key)
+	return BallManager.get_soul_balance() >= get_next_cost(upgrade_key)
 
 
 func buy(upgrade_key: StringName) -> bool:
@@ -69,8 +60,8 @@ func buy(upgrade_key: StringName) -> bool:
 	var cost := get_next_cost(upgrade_key)
 	var new_level := get_level(upgrade_key) + 1
 
-	_state.levels[upgrade_key] = new_level
-	_ball_manager.subtract_soul(cost)
+	SaveManager.upgrades.levels[upgrade_key] = new_level
+	BallManager.subtract_soul(cost)
 
 	upgrade_level_changed.emit(upgrade_key, new_level)
 
