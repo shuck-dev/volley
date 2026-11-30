@@ -76,11 +76,18 @@ func _refresh() -> void:
 	var ink := _ink_for(look)
 
 	face.texture_normal = _face_for(look)
-	icon_rect.texture = lock_icon if look == Look.LOCKED else upgrade.icon
+	icon_rect.texture = lock_icon if look == Look.LOCKED else _load_icon()
 	icon_rect.modulate = ink
 	halo.visible = _upgrade_manager.can_buy(upgrade.key)
 
 	pips.show_levels(_upgrade_manager.get_level(upgrade.key), upgrade.get_max_level(), ink)
+
+
+func _load_icon() -> Texture2D:
+	if upgrade.icon_path.is_empty():
+		return null
+
+	return load(upgrade.icon_path)
 
 
 func _face_for(look: Look) -> Texture2D:
