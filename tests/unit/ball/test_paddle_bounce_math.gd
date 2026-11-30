@@ -4,12 +4,12 @@ extends GutTest
 
 const PADDLE_HALF_HEIGHT := 27.0
 const MAX_DEGREES := 30.0
-const MIN_DEGREES := PaddleBounceMath.BOUNCE_MIN_ANGLE_DEGREES
+const MIN_DEGREES := 3.0
 
 
 func _resolve(ball_velocity: Vector2, ball_position: Vector2) -> Variant:
 	return PaddleBounceMath.bounce_direction(
-		ball_velocity, ball_position, Vector2.ZERO, PADDLE_HALF_HEIGHT, MAX_DEGREES
+		ball_velocity, ball_position, Vector2.ZERO, PADDLE_HALF_HEIGHT, MAX_DEGREES, MIN_DEGREES
 	)
 
 
@@ -76,7 +76,7 @@ func test_horizontal_incoming_centre_hit_defaults_downward() -> void:
 
 func test_no_horizontal_motion_returns_null() -> void:
 	var direction: Variant = PaddleBounceMath.bounce_direction(
-		Vector2(0, 60), Vector2(0, 0), Vector2.ZERO, PADDLE_HALF_HEIGHT, MAX_DEGREES
+		Vector2(0, 60), Vector2(0, 0), Vector2.ZERO, PADDLE_HALF_HEIGHT, MAX_DEGREES, MIN_DEGREES
 	)
 
 	assert_null(direction, "A ball with no horizontal velocity has no direction to reverse")

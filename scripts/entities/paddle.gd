@@ -149,6 +149,7 @@ func _hit_ball(ball: Ball) -> void:
 			global_position,
 			get_half_height(),
 			get_return_angle_max_degrees(),
+			get_return_angle_floor_degrees(),
 		)
 	)
 
@@ -165,6 +166,11 @@ func get_half_height() -> float:
 
 func get_return_angle_max_degrees() -> float:
 	return GameRules.paddle.paddle_return_angle_max_degrees
+
+
+## The smallest angle off horizontal a return can take, so centre hits never come back dead flat.
+func get_return_angle_floor_degrees() -> float:
+	return GameRules.paddle.paddle_bounce_min_angle_degrees
 
 
 # --- animation ---

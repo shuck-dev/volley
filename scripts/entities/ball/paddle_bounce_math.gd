@@ -1,7 +1,6 @@
 class_name PaddleBounceMath
 extends RefCounted
 
-const BOUNCE_MIN_ANGLE_DEGREES := 3.0
 const BOUNCE_MAX_ANGLE_DEGREES := 87.0
 
 
@@ -12,6 +11,7 @@ static func bounce_direction(
 	paddle_position: Vector2,
 	paddle_half_height: float,
 	return_angle_max_degrees: float,
+	return_angle_floor_degrees: float,
 ) -> Variant:
 	var horizontal_sign: float = reverse_incoming_direction(ball_velocity)
 
@@ -27,7 +27,7 @@ static func bounce_direction(
 	var target_angle: float = clamp_to_legal_bounce_range(
 		placement_angle,
 		signf(ball_velocity.y),
-		BOUNCE_MIN_ANGLE_DEGREES,
+		return_angle_floor_degrees,
 		BOUNCE_MAX_ANGLE_DEGREES,
 	)
 

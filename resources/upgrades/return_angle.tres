@@ -9,5 +9,5 @@ display_name = "Return Angle"
 description = "Sharper returns off the edge of the racquet."
 icon_path = "res://assets/ui/upgrades/temp/return_angle.png"
 level_costs = Array[int]([40, 100, 220])
-value_per_level = 8.0
+value_per_level = 4.0
 required_upgrade = &"movement_speed"

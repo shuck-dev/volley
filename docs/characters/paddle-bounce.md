@@ -57,9 +57,9 @@ ball.linear_velocity = direction * ball.speed
 
 All four live on `PaddleConfig` and resolve through `Stats.resolve`, so items can modify them:
 
-- `paddle_return_angle_max_degrees`: maximum angle off horizontal an extreme edge hit produces. The player paddle adds the Return Angle upgrade on top, 8 degrees per level; the partner keeps the base.
+- `paddle_return_angle_max_degrees`: maximum angle off horizontal an extreme edge hit produces.
 - `paddle_english_coefficient`: multiplier on paddle vertical velocity when computing the english bias (radians per pixel/sec).
-- `paddle_bounce_min_angle_degrees`: dead-zone floor; default 3°.
+- `paddle_bounce_min_angle_degrees`: floor on the return angle, so a centre hit never comes back dead flat; 12°. The player paddle's Return Angle upgrade lowers it by 4° a level, down to 0° at level 3, letting the player return the ball flat; the partner keeps the base.
 - `paddle_bounce_max_angle_degrees`: dead-zone ceiling; default 87°.
 
 Default min/max read as safety guards rather than gameplay levers, but they go through the same resolve path as the others; an item could legitimately push them.
