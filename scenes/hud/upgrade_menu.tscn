@@ -61,7 +61,6 @@ theme_type_variation = &"AccentButton"
 text = "Upgrades"
 
 [node name="Screen" type="Control" parent="." unique_id=556589642]
-visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
