@@ -30,7 +30,7 @@ fill_to = Vector2(1.1, 1.1)
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_divider"]
 content_margin_top = 1.0
 content_margin_bottom = 1.0
-bg_color = Color(0.906, 0.863, 0.776, 1)
+bg_color = Color(0.369, 0.553, 0.545, 1)
 
 [node name="UpgradeMenu" type="Control" unique_id=410774462 node_paths=PackedStringArray("open_button", "close_button", "screen", "soul_label")]
 layout_mode = 3
@@ -165,11 +165,13 @@ theme_override_constants/separation = 6
 [node name="NameLabel" type="Label" parent="Screen/Graph/HoverCard/Content" unique_id=1629887207]
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
+theme_override_colors/font_color = Color(1, 0.984, 0.949, 1)
 
 [node name="DescriptionLabel" type="Label" parent="Screen/Graph/HoverCard/Content" unique_id=2140687647]
 custom_minimum_size = Vector2(208, 0)
 layout_mode = 2
 theme_type_variation = &"SoftLabel"
+theme_override_colors/font_color = Color(0.851, 0.902, 0.894, 1)
 autowrap_mode = 3
 
 [node name="Divider" type="Panel" parent="Screen/Graph/HoverCard/Content" unique_id=1598188537]
@@ -186,6 +188,7 @@ mouse_filter = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"StrongLabel"
+theme_override_colors/font_color = Color(1, 0.984, 0.949, 1)
 
 [node name="CostRow" type="HBoxContainer" parent="Screen/Graph/HoverCard/Content/Footer" unique_id=1098604045]
 layout_mode = 2
@@ -200,6 +203,7 @@ size_flags_vertical = 4
 [node name="CostLabel" type="Label" parent="Screen/Graph/HoverCard/Content/Footer/CostRow" unique_id=306548706]
 layout_mode = 2
 theme_type_variation = &"StrongLabel"
+theme_override_colors/font_color = Color(1, 0.984, 0.949, 1)
 
 [node name="Header" type="PanelContainer" parent="Screen" unique_id=1835245720]
 layout_mode = 1

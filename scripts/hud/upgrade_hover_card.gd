@@ -11,7 +11,7 @@ extends PanelContainer
 @export var gap := 14.0
 
 ## Cost colour when the player has too little soul for the next level.
-@export var short_cost_color := Color(0.718, 0.373, 0.282)
+@export var short_cost_color := Color(1.0, 0.663, 0.561)
 
 var _upgrade: UpgradeDefinition
 var _node_rect: Rect2
