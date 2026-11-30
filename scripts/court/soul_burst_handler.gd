@@ -1,8 +1,6 @@
 class_name SoulBurstHandler
 extends Node
 
-## Spawns and delivers the consolidation payout as denomination motes that travel to the player.
-
 const MOTE_SCENE: PackedScene = preload("res://scenes/effects/burst_soul_mote.tscn")
 
 ## Delay between each mote's spawn, so the burst streams out rather than popping all at once.

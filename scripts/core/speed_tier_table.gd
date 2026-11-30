@@ -1,8 +1,6 @@
 class_name SpeedTierTable
 extends Resource
 
-## The ball-speed ladder; entry bounds are fractions of the derived world max and the tier count is data.
-
 @export var tiers: Array[SpeedTier] = []
 
 

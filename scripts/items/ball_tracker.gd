@@ -1,7 +1,5 @@
 extends Node
 
-## Live-ball lifecycle owner.
-
 ## Ball was moved into play.
 signal ball_added(ball: Ball)
 

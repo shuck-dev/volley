@@ -1,8 +1,6 @@
 class_name KitSlot
 extends ControlDropTarget
 
-## A single Ball Kit staging slot, and the drop target for the one destination index it owns.
-
 signal pressed(ball_key: String)
 
 ## Icon art is not part of BallDefinition (BallManager's boot path loads that eagerly for every

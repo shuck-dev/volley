@@ -1,8 +1,6 @@
 class_name ShopConfig
 extends Resource
 
-## Tuning for the stall; the values live in resources/shop_config.tres.
-
 ## How many balls are laid out at once.
 @export var display_slots: int
 

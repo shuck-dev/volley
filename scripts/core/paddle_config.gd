@@ -1,8 +1,6 @@
 class_name PaddleConfig
 extends Resource
 
-## Paddle tunables: travel speed, height range, and bounce-direction stats.
-
 ## Maximum paddle travel speed in pixels per second.
 @export var paddle_speed := 560.0
 

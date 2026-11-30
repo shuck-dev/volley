@@ -1,8 +1,6 @@
 class_name PaddleAIMath
 extends RefCounted
 
-## Pure math functions for paddle AI: ball intercept prediction and noise sampling.
-
 
 ## Predicts ball intercept y at target_x under PLAY-ARC physics, clamped to the paddle's travel range.
 static func predict_intercept(

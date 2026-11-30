@@ -1,7 +1,7 @@
 class_name SpeedTier
 extends Resource
 
-## One rung of the speed ladder. Bounds are fractions of the derived world max so widening the court rescales the whole ladder.
+## Bounds are fractions of the derived world max so widening the court rescales the whole ladder.
 
 ## Stable identifier for this tier; used by get_tier_by_key. Reserved for future event routing; not yet read in production.
 @export var key: StringName = &""

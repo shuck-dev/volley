@@ -1,7 +1,5 @@
 extends PanelContainer
 
-## Floating dev menu: checkbox per managed overlay. Debug builds only.
-
 @export var managed_panels: Array[NodePath] = []
 
 var _content: VBoxContainer

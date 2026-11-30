@@ -1,8 +1,6 @@
 class_name DevBallStatePanel
 extends VBoxContainer
 
-## Live per-ball play_state readout. Debug builds only.
-
 var _rows: Dictionary = {}
 var _drag := DraggableBehavior.new()
 

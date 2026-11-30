@@ -1,8 +1,6 @@
 class_name DevPanelContainer
 extends PanelContainer
 
-## Tabbed dev panel dock with pop-out and collapse.
-
 signal panel_popped_out(panel: Control)
 signal panel_docked(panel: Control)
 

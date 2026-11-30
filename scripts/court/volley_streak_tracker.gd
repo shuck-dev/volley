@@ -1,9 +1,6 @@
 class_name VolleyStreakTracker
 extends RefCounted
 
-## Owns the shared volley-count streak: increments on every hit, resets on a miss
-## that leaves no ball in play.
-
 signal volley_count_changed(count: int)
 
 var count := 0

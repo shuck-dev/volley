@@ -1,8 +1,6 @@
 class_name ShopSoulMote
 extends SoulMote
 
-## Souls motes for the shop purchase path.
-
 ## Emitted on reaching its destination.
 signal landed(soul_value: int)
 

@@ -1,9 +1,8 @@
 class_name ColliderOverlay
 extends Node2D
 
-## Dev-only overlay that paints the paddle's collision rectangles ABOVE the sprite. Drawn from a
-## dedicated child with a raised z_index because a CharacterBody2D's own _draw renders under its
-## sprite child. Body and racket draw independently so each can be shown alone while tuning.
+## Drawn from a child with a raised z_index because a CharacterBody2D's own _draw renders
+## under its sprite child.
 
 var _body_active: bool = false
 var _racket_active: bool = false

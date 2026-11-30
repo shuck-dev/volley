@@ -1,8 +1,6 @@
 class_name SoulBoundOverlay
 extends Node2D
 
-## Debug overlay: horizontal line at the soul bound marker.
-
 const BOUND_LINE_COLOR := Color(1.0, 0.7, 0.2, 0.4)
 
 var dev_visible: bool = false

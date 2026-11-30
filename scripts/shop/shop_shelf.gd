@@ -1,8 +1,6 @@
 class_name ShopShelf
 extends Node2D
 
-## The row of balls laid out on the stall.
-
 signal item_grabbed(item: ShopItem)
 signal item_dropped(item: ShopItem)
 signal item_refund_owed(item: ShopItem)

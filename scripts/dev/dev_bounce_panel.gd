@@ -1,8 +1,6 @@
 class_name DevBouncePanel
 extends VBoxContainer
 
-## Checkboxes toggling other dev overlays (bounce cone, soul bound, arc travel, ball names).
-
 var _drag := DraggableBehavior.new()
 
 

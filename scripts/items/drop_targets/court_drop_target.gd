@@ -1,8 +1,6 @@
 class_name CourtDropTarget
 extends DropTarget
 
-## The playfield: a drop here puts the ball into play, if it fits.
-
 
 func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vector2) -> bool:
 	if not contains_point(world_position):
