@@ -130,6 +130,27 @@ variation_opentype = {
 2003265652: 500
 }
 
+[sub_resource type="FontVariation" id="FontVariation_body_on_dark"]
+base_font = ExtResource("1_nunito")
+variation_opentype = {
+2003265652: 500
+}
+variation_embolden = 0.4
+
+[sub_resource type="FontVariation" id="FontVariation_body_bold_on_dark"]
+base_font = ExtResource("1_nunito")
+variation_opentype = {
+2003265652: 700
+}
+variation_embolden = 0.4
+
+[sub_resource type="FontVariation" id="FontVariation_display_on_dark"]
+base_font = ExtResource("2_fraunces")
+variation_opentype = {
+2003265652: 600
+}
+variation_embolden = 0.3
+
 [resource]
 default_font = SubResource("FontVariation_body")
 default_font_size = 16
@@ -148,6 +169,22 @@ Button/styles/normal = SubResource("StyleBoxFlat_quiet_normal")
 Button/styles/pressed = SubResource("StyleBoxFlat_quiet_hover")
 CardPanel/base_type = &"PanelContainer"
 CardPanel/styles/panel = SubResource("StyleBoxFlat_card")
+DarkHeadingLabel/base_type = &"Label"
+DarkHeadingLabel/colors/font_color = Color(1, 0.984, 0.949, 1)
+DarkHeadingLabel/font_sizes/font_size = 21
+DarkHeadingLabel/fonts/font = SubResource("FontVariation_display_on_dark")
+DarkSoftLabel/base_type = &"Label"
+DarkSoftLabel/colors/font_color = Color(0.851, 0.902, 0.894, 1)
+DarkSoftLabel/font_sizes/font_size = 16
+DarkSoftLabel/fonts/font = SubResource("FontVariation_body_on_dark")
+DarkStrongLabel/base_type = &"Label"
+DarkStrongLabel/colors/font_color = Color(1, 0.984, 0.949, 1)
+DarkStrongLabel/font_sizes/font_size = 18
+DarkStrongLabel/fonts/font = SubResource("FontVariation_body_bold_on_dark")
+DarkTitleLabel/base_type = &"Label"
+DarkTitleLabel/colors/font_color = Color(1, 0.984, 0.949, 1)
+DarkTitleLabel/font_sizes/font_size = 32
+DarkTitleLabel/fonts/font = SubResource("FontVariation_display_on_dark")
 HeaderBar/base_type = &"PanelContainer"
 HeaderBar/styles/panel = SubResource("StyleBoxFlat_header")
 HeadingLabel/base_type = &"Label"

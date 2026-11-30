@@ -164,14 +164,12 @@ theme_override_constants/separation = 6
 
 [node name="NameLabel" type="Label" parent="Screen/Graph/HoverCard/Content" unique_id=1629887207]
 layout_mode = 2
-theme_type_variation = &"HeadingLabel"
-theme_override_colors/font_color = Color(1, 0.984, 0.949, 1)
+theme_type_variation = &"DarkHeadingLabel"
 
 [node name="DescriptionLabel" type="Label" parent="Screen/Graph/HoverCard/Content" unique_id=2140687647]
 custom_minimum_size = Vector2(208, 0)
 layout_mode = 2
-theme_type_variation = &"SoftLabel"
-theme_override_colors/font_color = Color(0.851, 0.902, 0.894, 1)
+theme_type_variation = &"DarkSoftLabel"
 autowrap_mode = 3
 
 [node name="Divider" type="Panel" parent="Screen/Graph/HoverCard/Content" unique_id=1598188537]
@@ -187,8 +185,7 @@ mouse_filter = 2
 [node name="LevelLabel" type="Label" parent="Screen/Graph/HoverCard/Content/Footer" unique_id=16091427]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"StrongLabel"
-theme_override_colors/font_color = Color(1, 0.984, 0.949, 1)
+theme_type_variation = &"DarkStrongLabel"
 
 [node name="CostRow" type="HBoxContainer" parent="Screen/Graph/HoverCard/Content/Footer" unique_id=1098604045]
 layout_mode = 2
@@ -202,8 +199,7 @@ size_flags_vertical = 4
 
 [node name="CostLabel" type="Label" parent="Screen/Graph/HoverCard/Content/Footer/CostRow" unique_id=306548706]
 layout_mode = 2
-theme_type_variation = &"StrongLabel"
-theme_override_colors/font_color = Color(1, 0.984, 0.949, 1)
+theme_type_variation = &"DarkStrongLabel"
 
 [node name="Header" type="PanelContainer" parent="Screen" unique_id=1835245720]
 layout_mode = 1
@@ -219,14 +215,12 @@ theme_override_constants/separation = 14
 
 [node name="Title" type="Label" parent="Screen/Header/Row" unique_id=1792864101]
 layout_mode = 2
-theme_type_variation = &"TitleLabel"
-theme_override_colors/font_color = Color(1, 0.984, 0.949, 1)
+theme_type_variation = &"DarkTitleLabel"
 text = "Upgrades"
 
 [node name="Hint" type="Label" parent="Screen/Header/Row" unique_id=1865842103]
 layout_mode = 2
-theme_type_variation = &"SoftLabel"
-theme_override_colors/font_color = Color(0.749, 0.808, 0.796, 1)
+theme_type_variation = &"DarkSoftLabel"
 text = "Drag to look around"
 
 [node name="Spacer" type="Control" parent="Screen/Header/Row" unique_id=723310909]
@@ -240,8 +234,7 @@ size_flags_vertical = 4
 
 [node name="SoulLabel" type="Label" parent="Screen/Header/Row" unique_id=129518464]
 layout_mode = 2
-theme_type_variation = &"StrongLabel"
-theme_override_colors/font_color = Color(1, 0.984, 0.949, 1)
+theme_type_variation = &"DarkStrongLabel"
 theme_override_font_sizes/font_size = 21
 text = "0"
 
