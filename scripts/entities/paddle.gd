@@ -148,7 +148,8 @@ func _hit_ball(ball: Ball) -> void:
 			ball.global_position,
 			global_position,
 			get_half_height(),
-			GameRules.paddle.paddle_return_angle_max_degrees,
+			get_return_angle_max_degrees(),
+			get_return_angle_floor_degrees(),
 		)
 	)
 
@@ -161,6 +162,15 @@ func _hit_ball(ball: Ball) -> void:
 ## The normalised denominator for contact-offset return angle.
 func get_half_height() -> float:
 	return racket_hitbox.get_half_height()
+
+
+func get_return_angle_max_degrees() -> float:
+	return GameRules.paddle.paddle_return_angle_max_degrees
+
+
+## The smallest angle off horizontal a return can take, so centre hits never come back dead flat.
+func get_return_angle_floor_degrees() -> float:
+	return GameRules.paddle.paddle_bounce_min_angle_degrees
 
 
 # --- animation ---

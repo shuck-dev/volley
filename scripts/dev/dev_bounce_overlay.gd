@@ -78,7 +78,7 @@ func _project_to_canvas(world_pos: Vector2) -> Vector2:
 
 
 func _draw_cone(paddle: Paddle) -> void:
-	var max_degrees: float = GameRules.paddle.paddle_return_angle_max_degrees
+	var max_degrees: float = paddle.get_return_angle_max_degrees()
 
 	if max_degrees <= 0.0:
 		return
@@ -95,7 +95,7 @@ func _draw_cone(paddle: Paddle) -> void:
 	if return_sign == 0.0:
 		return_sign = -1.0
 
-	var floor_rad: float = deg_to_rad(PaddleBounceMath.BOUNCE_MIN_ANGLE_DEGREES)
+	var floor_rad: float = deg_to_rad(paddle.get_return_angle_floor_degrees())
 	var ceil_rad: float = deg_to_rad(PaddleBounceMath.BOUNCE_MAX_ANGLE_DEGREES)
 	var requested_rad: float = deg_to_rad(max_degrees)
 	# Reachable cone half-angle is the requested max, clamped by the global floor/ceiling.
@@ -156,7 +156,7 @@ func _on_paddle_hit(ball: Ball, struck_paddle: Paddle) -> void:
 	if horizontal_sign == 0.0:
 		return
 
-	var return_angle_max_degrees: float = GameRules.paddle.paddle_return_angle_max_degrees
+	var return_angle_max_degrees: float = struck_paddle.get_return_angle_max_degrees()
 	var offset_norm: float = (
 		PaddleBounceMath
 		. contact_placement(
@@ -172,7 +172,7 @@ func _on_paddle_hit(ball: Ball, struck_paddle: Paddle) -> void:
 		. clamp_to_legal_bounce_range(
 			placement_angle,
 			signf(ball.linear_velocity.y),
-			PaddleBounceMath.BOUNCE_MIN_ANGLE_DEGREES,
+			struck_paddle.get_return_angle_floor_degrees(),
 			PaddleBounceMath.BOUNCE_MAX_ANGLE_DEGREES,
 		)
 	)

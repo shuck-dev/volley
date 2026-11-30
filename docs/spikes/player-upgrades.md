@@ -18,5 +18,5 @@ The player spends soul to get better at the rally. Each upgrade is felt on the n
 | Upgrade | Felt as |
 |---|---|
 | Movement Speed (root) | Reaching balls that used to get past. |
-| Return Angle | Sharper returns off the edge of the racquet. |
+| Return Angle | Returns go where you aim: centre hits come back flatter, until they go dead straight. |
 | Bend | Moving while hitting bends the return. |
