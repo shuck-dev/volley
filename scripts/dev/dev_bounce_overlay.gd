@@ -7,6 +7,10 @@ const CONE_LENGTH := 140.0
 const CONE_EDGE_COLOR := Color(1.0, 1.0, 0.4, 0.55)
 const MARKER_DOT_COLOR := Color(1.0, 0.4, 0.4, 0.9)
 const MARKER_ARROW_COLOR := Color(0.4, 1.0, 0.6, 0.9)
+const KICK_ARROW_COLOR := Color(1.0, 0.6, 0.2, 0.95)
+const CURVE_TRAIL_COLOR := Color(1.0, 0.6, 0.2, 0.8)
+const CURVE_TRAIL_MAX_POINTS := 240
+const READOUT_POSITION := Vector2(24.0, 120.0)
 
 var dev_visible: bool = false
 var follow_last_hit: bool = false
@@ -15,6 +19,9 @@ var _paddles: Array[Paddle] = []
 var _paddle_subscriptions: Dictionary = {}
 # Paddle-relative offset_norm so the marker tracks the paddle: { offset_norm, target_angle, horizontal_sign }.
 var _last_hits: Dictionary = {}
+var _curve_ball: Ball
+var _curve_trail: PackedVector2Array = []
+var _curve_readout := ""
 
 
 func _ready() -> void:
@@ -59,8 +66,13 @@ func set_dev_visible(value: bool) -> void:
 
 
 func _process(_delta: float) -> void:
-	if dev_visible:
-		queue_redraw()
+	if not dev_visible:
+		return
+
+	if is_instance_valid(_curve_ball) and _curve_trail.size() < CURVE_TRAIL_MAX_POINTS:
+		_curve_trail.append(_curve_ball.global_position)
+
+	queue_redraw()
 
 
 func _draw() -> void:
@@ -70,6 +82,8 @@ func _draw() -> void:
 
 		_draw_cone(paddle)
 		_draw_last_hit(paddle)
+
+	_draw_curve()
 
 
 # Map world to screen via the main canvas (camera applied); overlay's own canvas is the CanvasLayer's, not the world's.
@@ -148,6 +162,34 @@ func _draw_last_hit(paddle: Paddle) -> void:
 	draw_line(tip, tip + (back + perp) * MARKER_ARROW_HEAD * 0.5, MARKER_ARROW_COLOR, 2.0)
 	draw_line(tip, tip + (back - perp) * MARKER_ARROW_HEAD * 0.5, MARKER_ARROW_COLOR, 2.0)
 
+	var kicked_angle: float = hit["kicked_angle"]
+
+	if not is_equal_approx(kicked_angle, target_angle):
+		var kicked := Vector2(horizontal_sign * cos(kicked_angle), sin(kicked_angle))
+		draw_line(contact, contact + kicked * MARKER_ARROW_LENGTH, KICK_ARROW_COLOR, 2.0)
+
+
+## The path the ball has flown since the last curving hit, and that hit's Bend numbers.
+func _draw_curve() -> void:
+	if _curve_trail.size() >= 2:
+		var points := PackedVector2Array()
+
+		for world_point in _curve_trail:
+			points.append(_project_to_canvas(world_point))
+
+		draw_polyline(points, CURVE_TRAIL_COLOR, 2.0, true)
+
+	if not _curve_readout.is_empty():
+		draw_string(
+			ThemeDB.fallback_font,
+			READOUT_POSITION,
+			_curve_readout,
+			HORIZONTAL_ALIGNMENT_LEFT,
+			-1,
+			18,
+			KICK_ARROW_COLOR
+		)
+
 
 ## Independently recomputes the bounce Ball just resolved, rather than Ball reporting it back.
 func _on_paddle_hit(ball: Ball, struck_paddle: Paddle) -> void:
@@ -180,8 +222,29 @@ func _on_paddle_hit(ball: Ball, struck_paddle: Paddle) -> void:
 		)
 	)
 
+	var kick: float = struck_paddle.get_curve_kick_radians()
+	var kick_limit: float = deg_to_rad(GameRules.paddle.paddle_kick_max_angle_degrees)
+
 	_last_hits[struck_paddle] = {
 		"offset_norm": offset_norm,
 		"target_angle": target_angle,
+		"kicked_angle": clampf(target_angle + kick, -kick_limit, kick_limit),
 		"horizontal_sign": horizontal_sign,
 	}
+
+	var pull: float = struck_paddle.get_curve_turn_rate()
+
+	if kick == 0.0 and pull == 0.0:
+		return
+
+	_curve_ball = ball
+	_curve_trail.clear()
+	_curve_readout = (
+		"paddle vy %.0f   kick %.1f deg   pull %.2f   ramp %.2fs"
+		% [
+			struck_paddle.velocity.y,
+			rad_to_deg(kick),
+			pull,
+			struck_paddle.get_curve_ramp_seconds(),
+		]
+	)
