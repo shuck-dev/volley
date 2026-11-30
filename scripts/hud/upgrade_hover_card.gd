@@ -41,12 +41,11 @@ func _refill() -> void:
 		_place_after_layout()
 
 
-## A wrapping label's height follows its width, which only settles on the next layout pass,
-## so the card is sized again a frame later and stays hidden until then.
 func _place_after_layout() -> void:
 	modulate.a = 0.0
 	_place()
 
+	# The description re-wraps to the new width only on the next layout pass.
 	await get_tree().process_frame
 
 	if not visible:
