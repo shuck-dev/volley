@@ -11,7 +11,7 @@ extends Paddle
 @export var soul_catcher: SoulCatcher
 
 ## How far a Bend return swings out toward the way the paddle moves, at full speed.
-@export var curve_kick_degrees := 25.0
+@export var curve_kick_degrees := 50.0
 
 var _default_racket_position: Vector2
 var _low_states := [&"ready_grounded_low", &"swing_grounded_low"]

@@ -4,6 +4,9 @@ extends CharacterBody2D
 ## Emits the ball that triggered the hit.
 signal paddle_hit(ball: Ball)
 
+## Steepest a kicked return may fly, so a banana never goes straight up or down.
+const MAX_KICKED_ANGLE_DEGREES := 80.0
+
 ## Top of the paddle's vertical travel.
 @export var top_y: float = -540.0
 
@@ -167,9 +170,22 @@ func _hit_ball(ball: Ball) -> void:
 		return
 
 	ball.linear_velocity = (direction as Vector2) * ball.scaled_speed
-	ball.linear_velocity = ball.linear_velocity.rotated(
-		get_curve_kick_radians() * signf(ball.linear_velocity.x)
-	)
+	ball.linear_velocity = _kicked(ball.linear_velocity)
+
+
+func _kicked(velocity_out: Vector2) -> Vector2:
+	var kick := get_curve_kick_radians()
+
+	if kick == 0.0:
+		return velocity_out
+
+	var horizontal_sign := signf(velocity_out.x)
+	var angle := atan2(velocity_out.y, absf(velocity_out.x)) + kick
+	var limit := deg_to_rad(MAX_KICKED_ANGLE_DEGREES)
+
+	angle = clampf(angle, -limit, limit)
+
+	return Vector2(horizontal_sign * cos(angle), sin(angle)) * velocity_out.length()
 
 
 ## The normalised denominator for contact-offset return angle.
