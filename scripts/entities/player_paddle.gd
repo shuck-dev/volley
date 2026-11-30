@@ -42,7 +42,7 @@ func _resolved_paddle_speed() -> float:
 	return super() + UpgradeManager.get_bonus(&"movement_speed")
 
 
-func get_bend_turn_rate() -> float:
+func get_curve_turn_rate() -> float:
 	if _paddle_speed <= 0.0:
 		return 0.0
 

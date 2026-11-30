@@ -118,7 +118,7 @@ func _activate_partner() -> void:
 	add_child(partner_paddle)
 
 	partner_paddle.paddle_hit.connect(_on_paddle_hit)
-	player_paddle.bend_target = partner_paddle
+	player_paddle.curve_target = partner_paddle
 
 	BallTracker.ball_added.connect(_on_partner_ball_added)
 
@@ -138,7 +138,7 @@ func _deactivate_partner() -> void:
 
 	partner_paddle.queue_free()
 	partner_paddle = null
-	player_paddle.bend_target = null
+	player_paddle.curve_target = null
 
 	if right_wall != null:
 		right_wall.process_mode = Node.PROCESS_MODE_INHERIT

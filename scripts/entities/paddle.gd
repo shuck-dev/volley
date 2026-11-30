@@ -22,9 +22,10 @@ signal paddle_hit(ball: Ball)
 ## Detects the court floor; null falls back to CharacterBody2D.is_on_floor().
 @export var ground_ray: RayCast2D
 
-## Suppresses input for auto-play.
 ## Where this paddle's returns curve toward; the court points the player's at the partner.
-var bend_target: Node2D
+var curve_target: Node2D
+
+## Suppresses input for auto-play.
 var input_blocked: bool = false
 
 ## Whether autoplay wants the paddle to use the low stance
@@ -155,11 +156,12 @@ func _hit_ball(ball: Ball) -> void:
 		)
 	)
 
+	ball.curve_toward(curve_target, get_curve_turn_rate())
+
 	if direction == null:
 		return
 
 	ball.linear_velocity = (direction as Vector2) * ball.scaled_speed
-	ball.bend_toward(bend_target, get_bend_turn_rate())
 
 
 ## The normalised denominator for contact-offset return angle.
@@ -167,8 +169,8 @@ func get_half_height() -> float:
 	return racket_hitbox.get_half_height()
 
 
-## Turn rate a hit puts on the ball toward bend_target, in radians a second.
-func get_bend_turn_rate() -> float:
+## Turn rate a hit puts on the ball toward curve_target, in radians a second.
+func get_curve_turn_rate() -> float:
 	return 0.0
 
 
