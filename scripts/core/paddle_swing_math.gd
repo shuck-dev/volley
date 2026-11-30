@@ -23,4 +23,5 @@ static func speed_scale_for_contact_time(
 		return max_speed_scale
 
 	var natural_seconds: float = contact_frame_index / base_fps
+
 	return clampf(natural_seconds / time_to_contact_seconds, 0.0, max_speed_scale)

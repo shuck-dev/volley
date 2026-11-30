@@ -19,6 +19,7 @@ func release_burst(ball: Ball, payout: int) -> void:
 		return
 
 	var values: Array[int] = SoulMath.split(payout)
+
 	if values.is_empty():
 		return
 

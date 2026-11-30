@@ -9,6 +9,7 @@ var _drag := DraggableBehavior.new()
 func _ready() -> void:
 	if not OS.is_debug_build():
 		queue_free()
+
 		return
 
 	mouse_filter = Control.MOUSE_FILTER_PASS
@@ -47,6 +48,7 @@ func _on_cone_toggled(pressed: bool) -> void:
 	for overlay in get_tree().get_nodes_in_group(&"dev_overlays"):
 		if overlay is DevBounceOverlay:
 			overlay.set_dev_visible(pressed)
+
 			return
 
 
@@ -54,6 +56,7 @@ func _on_soul_bound_toggled(pressed: bool) -> void:
 	for overlay in get_tree().get_nodes_in_group(&"dev_overlays"):
 		if overlay is SoulBoundOverlay:
 			overlay.set_dev_visible(pressed)
+
 			return
 
 
@@ -61,6 +64,7 @@ func _on_arc_travel_toggled(pressed: bool) -> void:
 	for overlay in get_tree().get_nodes_in_group(&"dev_overlays"):
 		if overlay is ArcTravelOverlay:
 			overlay.set_dev_visible(pressed)
+
 			return
 
 
@@ -69,6 +73,7 @@ func _on_cone_follow_toggled(pressed: bool) -> void:
 		if overlay is DevBounceOverlay:
 			overlay.follow_last_hit = pressed
 			overlay.queue_redraw()
+
 			return
 
 
@@ -76,4 +81,5 @@ func _on_ball_name_toggled(pressed: bool) -> void:
 	for overlay in get_tree().get_nodes_in_group(&"dev_overlays"):
 		if overlay is BallNameOverlay:
 			overlay.set_dev_visible(pressed)
+
 			return

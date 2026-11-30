@@ -87,6 +87,7 @@ func _on_paddle_hit(_hitting_ball: Ball) -> void:
 
 	if _volley_streak_tracker.count > _records.personal_volley_best:
 		_records.personal_volley_best = _volley_streak_tracker.count
+
 		personal_volley_best_changed.emit(_records.personal_volley_best)
 
 
@@ -109,10 +110,12 @@ func _on_partner_recruited(_partner_key: StringName) -> void:
 func _activate_partner() -> void:
 	if partner_spawn == null:
 		return
+
 	if partner_paddle != null:
 		_deactivate_partner()
 
 	var partner_definition: Resource = ProgressionManager.get_partner(_partners.active_partner)
+
 	if partner_definition == null or partner_definition.paddle_scene == null:
 		return
 

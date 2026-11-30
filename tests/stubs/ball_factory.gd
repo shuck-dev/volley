@@ -11,6 +11,7 @@ static func create_manager(gut_test: GutTest, ball_key: String = "test_speed") -
 	manager.economy = EconomyState.new()
 	manager.items.assign([item])
 	gut_test.add_child_autofree(manager)
+
 	return manager
 
 
@@ -28,4 +29,5 @@ static func create(ball_key: String) -> BallDefinition:
 	item.cost_scaling = 2.0
 	item.max_level = 3
 	item.scene = load("res://scenes/balls/ball.tscn")
+
 	return item

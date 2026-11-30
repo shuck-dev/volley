@@ -17,8 +17,10 @@ var _state: int = CursorStateScript.State.DEFAULT
 
 func _ready() -> void:
 	instance = self
+
 	if style == null:
 		style = DEFAULT_STYLE
+
 	z_index = 4096
 	visible = false
 
@@ -30,8 +32,10 @@ func _exit_tree() -> void:
 
 func set_state(state: int, world_position: Vector2) -> void:
 	global_position = get_viewport().get_canvas_transform() * world_position
+
 	if state == _state:
 		return
+
 	_state = state
 	visible = dev_visible and state != CursorStateScript.State.DEFAULT
 	queue_redraw()
@@ -54,6 +58,7 @@ static func update_state(state: int, world_position: Vector2) -> void:
 func _draw() -> void:
 	if _state == CursorStateScript.State.DEFAULT:
 		return
+
 	var ring_color: Color = _color_for_state(_state)
 	draw_arc(
 		Vector2.ZERO, style.cursor_radius_px, 0.0, TAU, 32, ring_color, style.ring_width_px, true
@@ -66,9 +71,12 @@ func _color_for_state(state: int) -> Color:
 	match state:
 		CursorStateScript.State.DRAGGING:
 			return style.color_dragging
+
 		CursorStateScript.State.CAN_DROP:
 			return style.color_can_drop
+
 		CursorStateScript.State.FORBIDDEN:
 			return style.color_forbidden
+
 		_:
 			return style.color_default

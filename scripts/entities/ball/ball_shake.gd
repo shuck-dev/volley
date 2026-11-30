@@ -26,9 +26,11 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_elapsed += delta
+
 	if _elapsed >= duration:
 		_elapsed = -1.0
 		sprite.position = Vector2.ZERO
+
 		return
 
 	var buildup := _elapsed / duration

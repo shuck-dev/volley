@@ -4,24 +4,37 @@ Welcome. This is the short list of GDScript conventions we follow in Volley!. `g
 
 These patterns exist because they have repeatedly made the code easier to read, easier to refactor, and easier to onboard new contributors onto. If one feels wrong for your situation, open the PR and we will work it out.
 
-## Blank line before every `if`
+## Blank lines inside functions
 
-Leave a blank line above an `if` statement. It gives the predicate room to breathe and keeps dense bodies readable.
+When in doubt, add the blank line. A function body reads as a few short steps, not one dense block.
+
+Leave a blank line:
+
+- above `if`, `for`, `while`, `match`, `return`, and `await`;
+- after an indented block ends, before the next statement at the outer level;
+- around a signal emit, so emits form their own group apart from other calls.
+
+Two exceptions: the first line inside a block needs no blank line above it, and `elif` / `else` follow their block directly. Consecutive `var` declarations stay together as one group.
 
 ```gdscript
-var remaining := target - current
+func buy(upgrade_key: StringName) -> bool:
+    if not can_buy(upgrade_key):
+        return false
 
-if remaining <= step:
-    return
+    var cost := get_next_cost(upgrade_key)
+    var new_level := get_level(upgrade_key) + 1
+
+    _state.levels[upgrade_key] = new_level
+    _ball_manager.subtract_soul(cost)
+
+    upgrade_level_changed.emit(upgrade_key, new_level)
+
+    SaveManager.save()
+
+    return true
 ```
 
-rather than:
-
-```gdscript
-var remaining := target - current
-if remaining <= step:
-    return
-```
+`.ci/check_gd_spacing.py` checks these on commit; run it with `--fix` to insert the missing lines.
 
 ## `@export` for child nodes, not `@onready`
 

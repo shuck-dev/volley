@@ -14,12 +14,14 @@ func _ready() -> void:
 
 func can_accept(_item: HeldBall, _world_position: Vector2, _screen_position: Vector2) -> bool:
 	assert(false, "DropTarget.can_accept() must be overridden by subclass")
+
 	return false
 
 
 ## Returns true when the target actually took the item, so a refusal leaves it on the cursor.
 func accept(_item: HeldBall, _world_position: Vector2, _gesture_velocity: Vector2) -> bool:
 	assert(false, "DropTarget.accept() must be overridden by subclass")
+
 	return false
 
 
@@ -43,11 +45,15 @@ func contains_point(world_position: Vector2) -> bool:
 func _projection_clear(world_position: Vector2, collision_shape: Shape2D) -> bool:
 	if _world == null:
 		return true
+
 	var space: PhysicsDirectSpaceState2D = _world.direct_space_state
+
 	if space == null:
 		return true
+
 	if collision_shape == null:
 		return true
+
 	var params: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
 	params.shape = collision_shape
 	params.transform = Transform2D(0.0, world_position)
@@ -57,8 +63,10 @@ func _projection_clear(world_position: Vector2, collision_shape: Shape2D) -> boo
 	# A body freed earlier this frame is still in the space, so a drop must not collide with it.
 	for hit: Dictionary in space.intersect_shape(params, 8):
 		var collider: Node = hit.get("collider") as Node
+
 		if collider != null and not collider.is_queued_for_deletion():
 			return false
+
 	return true
 
 
@@ -66,4 +74,5 @@ func _get_collision_shape() -> CollisionShape2D:
 	for child in get_children():
 		if child is CollisionShape2D:
 			return child as CollisionShape2D
+
 	return null

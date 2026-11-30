@@ -11,6 +11,7 @@ var count := 0
 
 func record_hit() -> void:
 	count += 1
+
 	volley_count_changed.emit(count)
 
 
@@ -21,4 +22,5 @@ func record_miss(has_ball_in_play: bool) -> void:
 		return
 
 	count = 0
+
 	volley_count_changed.emit(count)

@@ -57,6 +57,7 @@ func _ready() -> void:
 	for partner in partners_roster:
 		if partner.key in partners.unlocked_partners:
 			continue
+
 		if partner.key in partners.recruit_offered_partners:
 			partner_recruit_available.emit.call_deferred(partner)
 
@@ -67,6 +68,7 @@ func _force_shop_unlocked() -> void:
 		return
 
 	unlocks.shop_unlocked = true
+
 	shop_unlocked_changed.emit(true)
 
 
@@ -82,8 +84,10 @@ func is_shop_unlocked() -> bool:
 func unlock_shop() -> void:
 	if unlocks.shop_unlocked:
 		return
+
 	unlocks.shop_unlocked = true
 	_save_manager.save()
+
 	shop_unlocked_changed.emit(true)
 
 
@@ -91,6 +95,7 @@ func get_partner(partner_key: StringName) -> PartnerDefinition:
 	for partner in partners_roster:
 		if partner.key == partner_key:
 			return partner
+
 	return null
 
 
@@ -100,8 +105,10 @@ func is_partner_unlocked(partner_key: StringName) -> bool:
 
 func can_recruit_partner(partner_key: StringName) -> bool:
 	var partner: PartnerDefinition = get_partner(partner_key)
+
 	if partner == null:
 		return false
+
 	return (
 		not is_partner_unlocked(partner_key)
 		and economy.total_soul_earned >= partner.unlock_threshold
@@ -112,12 +119,15 @@ func can_recruit_partner(partner_key: StringName) -> bool:
 func recruit_partner(partner_key: StringName) -> bool:
 	if not can_recruit_partner(partner_key):
 		return false
+
 	var partner: PartnerDefinition = get_partner(partner_key)
 	_ball_manager.subtract_soul(partner.unlock_cost)
 	partners.unlocked_partners.append(partner_key)
 	partners.active_partner = partner_key
 	_save_manager.save()
+
 	partner_recruited.emit(partner_key)
+
 	return true
 
 
@@ -129,22 +139,29 @@ func _on_soul_balance_changed(_balance: int) -> void:
 func _check_shop_unlock() -> void:
 	if unlocks.shop_unlocked:
 		return
+
 	if economy.total_soul_earned >= _config.shop_unlock_threshold:
 		unlocks.shop_unlocked = true
 		_save_manager.save()
+
 		shop_unlocked_changed.emit(true)
 
 
 func _check_partner_unlocks() -> void:
 	var newly_offered := false
+
 	for partner in partners_roster:
 		if partner.key in partners.unlocked_partners:
 			continue
+
 		if partner.key in partners.recruit_offered_partners:
 			continue
+
 		if economy.total_soul_earned >= partner.unlock_threshold:
 			partners.recruit_offered_partners.append(partner.key)
 			newly_offered = true
+
 			partner_recruit_available.emit(partner)
+
 	if newly_offered:
 		_save_manager.save()

@@ -106,6 +106,7 @@ func bind_shop_area(area: Area2D) -> void:
 func can_be_owned() -> bool:
 	if ball_definition == null or _ball_manager == null:
 		return false
+
 	return _ball_manager.can_acquire(ball_definition.key)
 
 
@@ -142,12 +143,14 @@ func attempt_release(release_position: Vector2, screen_position: Vector2 = Vecto
 		return false
 
 	var inside_shop: bool = _is_position_inside_shop(release_position)
+
 	if not inside_shop:
 		# The hold already took the soul, so affordability is settled; re-checking
 		# it here would refuse the ball to a player who spent their last soul on it.
 		if not _is_paid and not can_be_owned():
 			_finalise_gesture(release_position, false)
 			visible = true
+
 			return true
 
 		var resolved_screen_position: Vector2 = (
@@ -178,12 +181,14 @@ func attempt_release(release_position: Vector2, screen_position: Vector2 = Vecto
 
 	_finalise_gesture(release_position, false)
 	visible = true
+
 	return true
 
 
 ## Buys the item, then releases it through the drag controller like any other held ball.
 func _purchase_and_spawn(world_position: Vector2, screen_position: Vector2) -> bool:
 	var instance_key: String = _ball_manager.take(ball_definition.key)
+
 	if instance_key.is_empty():
 		return false
 
@@ -210,6 +215,7 @@ func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> voi
 		return
 
 	var mouse_button: InputEventMouseButton = event
+
 	if mouse_button.button_index != MOUSE_BUTTON_LEFT:
 		return
 
@@ -229,6 +235,7 @@ func _release_velocity() -> Vector2:
 func _finalise_gesture(release_position: Vector2, purchased: bool) -> void:
 	if _held_token != null:
 		_held_token.queue_free()
+
 	_held_token = null
 
 	drop_completed.emit(ball_definition.key, release_position, purchased)
@@ -259,6 +266,7 @@ func _start_drag() -> void:
 	# Parent at scene root so the held visual follows the cursor without being
 	# tied to the shop item's transform.
 	var current_scene: Node = get_tree().current_scene
+
 	if current_scene != null:
 		current_scene.add_child(token)
 	else:
@@ -270,6 +278,7 @@ func _start_drag() -> void:
 
 	# Hide the source slot during the drag so the player sees one item, not two (SH-251).
 	visible = false
+
 	pickup_started.emit(ball_definition.key)
 
 
@@ -310,6 +319,7 @@ func _cursor_position() -> Vector2:
 ## Raw viewport mouse position; Kit hit-tests in this space, unlike the world-space release_position.
 func _screen_position() -> Vector2:
 	var viewport: Viewport = get_viewport()
+
 	if viewport == null:
 		return Vector2.ZERO
 

@@ -60,10 +60,13 @@ func _audio_default(key: String) -> Variant:
 	match key:
 		"master_volume":
 			return _defaults.default_master_volume
+
 		"music_volume":
 			return _defaults.default_music_volume
+
 		"sfx_volume":
 			return _defaults.default_sfx_volume
+
 	return null
 
 
@@ -71,12 +74,16 @@ func _display_default(key: String) -> Variant:
 	match key:
 		"window_mode":
 			return _defaults.default_window_mode
+
 		"vsync":
 			return _defaults.default_vsync
+
 		"fps_cap":
 			return _defaults.default_fps_cap
+
 		"resolution":
 			return _defaults.default_resolution
+
 	return null
 
 
@@ -84,6 +91,7 @@ func _apply(section: String, key: String, value: Variant) -> void:
 	match section:
 		_SECTION_AUDIO:
 			_apply_audio_key(key, value)
+
 		_SECTION_DISPLAY:
 			_apply_display_key(key, value)
 
@@ -92,8 +100,10 @@ func _apply_audio_key(key: String, value: Variant) -> void:
 	match key:
 		"master_volume":
 			_set_bus_volume("Master", value)
+
 		"music_volume":
 			_set_bus_volume("Music", value)
+
 		"sfx_volume":
 			_set_bus_volume("SFX", value)
 
@@ -102,12 +112,15 @@ func _apply_display_key(key: String, value: Variant) -> void:
 	match key:
 		"window_mode":
 			DisplayServer.window_set_mode(value as DisplayServer.WindowMode)
+
 		"vsync":
 			DisplayServer.window_set_vsync_mode(
 				DisplayServer.VSYNC_ENABLED if value else DisplayServer.VSYNC_DISABLED
 			)
+
 		"fps_cap":
 			Engine.max_fps = value
+
 		"resolution":
 			if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
 				DisplayServer.window_set_size(value)

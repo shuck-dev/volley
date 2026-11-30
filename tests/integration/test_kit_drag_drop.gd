@@ -12,6 +12,7 @@ func before_each() -> void:
 	BallTestHelpers.use_autoloads(self, [BallTestHelpers.make_ball_item("ball_alpha")])
 
 	_kit = BallTestHelpers.make_kit(BallManager, self, 1)
+
 	await get_tree().process_frame
 
 	_drag = ItemDragControllerScript.new()
@@ -27,6 +28,7 @@ func after_each() -> void:
 
 func _kit_slot_screen_position() -> Vector2:
 	var slot: KitSlot = _kit.slot_container.get_child(0)
+
 	return slot.get_global_rect().get_center()
 
 

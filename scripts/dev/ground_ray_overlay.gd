@@ -7,6 +7,7 @@ extends Node2D
 func _ready() -> void:
 	if not OS.is_debug_build():
 		queue_free()
+
 	visible = false
 
 
@@ -17,6 +18,7 @@ func _physics_process(_delta: float) -> void:
 func _draw() -> void:
 	if ground_ray == null or not is_instance_valid(ground_ray):
 		return
+
 	var colliding: bool = ground_ray.is_colliding()
 	var colour := Color.GREEN if colliding else Color.RED
 	var origin := ground_ray.position

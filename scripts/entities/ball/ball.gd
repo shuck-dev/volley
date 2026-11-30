@@ -62,6 +62,7 @@ var accumulated_soul: float = 0.0
 var tier_floor: float:
 	get:
 		var base_floor: float = _tier_fraction("floor_fraction") * ball_world_max_speed
+
 		if current_tier == 0:
 			return base_floor
 
@@ -104,6 +105,7 @@ func _ready() -> void:
 	_configure_physics_body()
 	_connect_ball_signals()
 	_wire_grab_area()
+
 	# A caller that stored the ball before it entered the tree keeps that state; only a
 	# ball that is still at its default serves itself on ready.
 	if play_state != PlayState.STORED:
@@ -160,6 +162,7 @@ func _emit_speed_changed() -> void:
 	_last_speed = speed
 	_last_min = tier_floor
 	_last_max = tier_ceiling
+
 	speed_changed.emit(speed, tier_floor, tier_ceiling)
 
 
@@ -177,6 +180,7 @@ func register_miss_zone(zone: MissZone) -> void:
 func _on_miss_zone_body_entered(body: Node) -> void:
 	if _suppress_miss_detection:
 		return
+
 	if body == self:
 		missed.emit(self)
 
@@ -209,6 +213,7 @@ func set_play_state(new_state: PlayState) -> void:
 
 	play_state = new_state
 	_apply_grab_area_pickable()
+
 	play_state_changed.emit(new_state)
 
 
@@ -270,6 +275,7 @@ func enter_out_held() -> void:
 func increase_speed() -> void:
 	if speed + speed_increment >= tier_ceiling:
 		advance_tier()
+
 		return
 
 	speed = speed + speed_increment
@@ -291,6 +297,7 @@ func advance_tier() -> void:
 
 func _tier_fraction(field: String) -> float:
 	var tier: SpeedTier = get_speed_tiers().get_tier(current_tier)
+
 	if tier == null:
 		return 0.0
 
@@ -300,9 +307,11 @@ func _tier_fraction(field: String) -> float:
 func _apply_speed() -> void:
 	refresh_scaled_speed()
 	linear_velocity = linear_velocity.normalized() * scaled_speed
+
 	# A mid-arc speed change reshapes the rest of the bend so the apex still honours the new speed.
 	if play_state == PlayState.PLAY_ARC:
 		_arc_acceleration = ArcMath.arc_acceleration(-linear_velocity.y, arc_height_max)
+
 	_emit_speed_changed()
 
 
@@ -313,7 +322,9 @@ func refresh_scaled_speed() -> void:
 func _wire_grab_area() -> void:
 	if grab_area == null:
 		return
+
 	grab_area.inflate_to(_baseline_collision_radius())
+
 	if not grab_area.grabbed.is_connected(_on_grab_area_grabbed):
 		grab_area.grabbed.connect(_on_grab_area_grabbed)
 
@@ -321,11 +332,14 @@ func _wire_grab_area() -> void:
 # Reads the visible sprite so the grab area tracks what the player sees, not the physics shape.
 func _baseline_collision_radius() -> float:
 	var sprite: Sprite2D = get_node_or_null("Sprite") as Sprite2D
+
 	if sprite == null or sprite.texture == null:
 		return 0.0
+
 	var texture_size: Vector2 = sprite.texture.get_size()
 	var max_axis: float = maxf(texture_size.x, texture_size.y)
 	var max_scale: float = maxf(absf(sprite.scale.x), absf(sprite.scale.y))
+
 	return (max_axis * 0.5) * maxf(max_scale, 0.001)
 
 
@@ -351,6 +365,7 @@ func _serve() -> void:
 func _on_grab_area_grabbed(_area: GrabArea) -> void:
 	if freeze:
 		return
+
 	grabbed.emit(self)
 
 

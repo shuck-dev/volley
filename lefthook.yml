@@ -43,6 +43,11 @@ pre-commit:
       exclude:
         - "addons/**"
       run: gdlint {staged_files}
+    gd-spacing:
+      glob: "*.gd"
+      exclude:
+        - "addons/**"
+      run: python3 .ci/check_gd_spacing.py {staged_files}
     gut:
       glob: "*.gd"
       exclude:

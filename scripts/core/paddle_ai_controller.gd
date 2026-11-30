@@ -42,6 +42,7 @@ func _physics_process(_delta: float) -> void:
 
 	if not _ball_in_play(ball):
 		_drift_to_center()
+
 		return
 
 	if _ball_approaches(ball):
@@ -70,17 +71,20 @@ func _select_tracked_ball() -> Ball:
 	var best: Ball = BallTracker.get_closest_approaching_ball(
 		paddle.position.x, -_court_side_sign()
 	)
+
 	return best if best != null else ball
 
 
 func _ball_in_play(target: Ball) -> bool:
 	var state: Ball.PlayState = target.play_state
+
 	return state == Ball.PlayState.PLAY_NORMAL or state == Ball.PlayState.PLAY_ARC
 
 
 ## Whether the given ball is moving toward the paddle and hasn't passed it yet.
 func _ball_approaches(target: Ball) -> bool:
 	var direction: float = _court_side_sign()
+
 	return (
 		direction * target.linear_velocity.x > 0.0
 		and direction * target.position.x < direction * paddle.position.x
@@ -90,12 +94,14 @@ func _ball_approaches(target: Ball) -> bool:
 ## Sign of the court side the paddle occupies
 func _court_side_sign() -> float:
 	assert(false, "PaddleAIController._court_side_sign() is abstract")
+
 	return 0.0
 
 
 ## The paddle's base movement speed, before config.speed_scale is applied.
 func _get_paddle_speed() -> float:
 	assert(false, "PaddleAIController._get_paddle_speed() is abstract")
+
 	return 0.0
 
 
@@ -142,7 +148,9 @@ func _track() -> void:
 func _update_low_stance(predicted_y: float) -> void:
 	if not paddle.is_grounded():
 		paddle.wants_low_stance = false
+
 		return
+
 	paddle.wants_low_stance = predicted_y >= paddle.position.y + paddle.mid_anchor.position.y
 
 

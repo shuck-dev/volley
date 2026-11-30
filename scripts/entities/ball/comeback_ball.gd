@@ -25,6 +25,7 @@ var _rescue := RescueState.new()
 func _ready() -> void:
 	super._ready()
 	_ball_tracker = get_parent()
+
 	if not tier_advanced.is_connected(_on_tier_advanced):
 		tier_advanced.connect(_on_tier_advanced)
 
@@ -32,6 +33,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if _rescue.active:
 		rescuing(delta)
+
 		return
 
 	if linear_velocity == Vector2.ZERO:
@@ -49,14 +51,17 @@ func _on_tier_advanced(_ball: Ball, _new_tier: int) -> void:
 
 func _attract(delta: float) -> void:
 	var paddle_position: Variant = _ball_tracker.get_player_paddle_position()
+
 	if paddle_position == null:
 		return
 
 	var to_paddle: Vector2 = paddle_position - global_position
+
 	if to_paddle.length() > attract_range:
 		return
 
 	var current_direction: Vector2 = linear_velocity.normalized()
+
 	if current_direction.dot(to_paddle.normalized()) <= 0.0:
 		return
 
@@ -96,10 +101,12 @@ func rescue() -> bool:
 ## Sweeping toward the paddle's side means curving down if it's below, up if it's above.
 func _rescue_sweep_sign() -> float:
 	var paddle_position: Variant = _ball_tracker.get_player_paddle_position()
+
 	if paddle_position == null:
 		return 1.0
 
 	var sweep_sign: float = signf(global_position.y - paddle_position.y)
+
 	return sweep_sign if sweep_sign != 0.0 else 1.0
 
 

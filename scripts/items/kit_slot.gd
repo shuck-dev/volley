@@ -23,16 +23,20 @@ func _ready() -> void:
 	super._ready()
 	# Below the world targets, so a release over the Kit lands here, not on the court behind it.
 	drop_priority = KIT_DROP_PRIORITY
+
 	if _ball_manager == null:
 		_ball_manager = BallManager
 
 
 func _gui_input(event: InputEvent) -> void:
 	var mouse_button: InputEventMouseButton = event as InputEventMouseButton
+
 	if mouse_button == null or not mouse_button.pressed:
 		return
+
 	if mouse_button.button_index != MOUSE_BUTTON_LEFT or _ball_key.is_empty():
 		return
+
 	pressed.emit(_ball_key)
 
 
@@ -45,13 +49,16 @@ func configure(ball_manager: Node) -> void:
 func can_accept(item: HeldBall, _world_position: Vector2, screen_position: Vector2) -> bool:
 	if item.is_temporary() or not contains_screen_point(screen_position):
 		return false
+
 	var occupant: String = _ball_manager.get_ball_in_kit_slot(slot_index)
+
 	return occupant == "" or occupant == item.key
 
 
 func accept(item: HeldBall, _world_position: Vector2, _gesture_velocity: Vector2) -> bool:
 	item.store()
 	_ball_manager.add_to_kit(item.key, slot_index)
+
 	return true
 
 
@@ -70,6 +77,8 @@ func set_icon_hidden(hid: bool) -> void:
 func _apply_icon() -> void:
 	if _ball_key == "" or _icon_hidden:
 		icon.texture = null
+
 		return
+
 	var path: String = ICON_DIR + BallKey.base_key(_ball_key) + ".png"
 	icon.texture = load(path) if ResourceLoader.exists(path) else null

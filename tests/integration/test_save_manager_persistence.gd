@@ -38,6 +38,7 @@ func test_save_persists_slice_state_to_disk() -> void:
 
 func test_autosave_timer_persists_state_without_manual_save() -> void:
 	_save_manager.economy.soul_balance = 150
+
 	_save_manager._autosave_timer.timeout.emit()
 
 	var reloaded: Node = SaveManagerScript.new(0.05)

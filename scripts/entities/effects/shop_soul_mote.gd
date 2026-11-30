@@ -38,4 +38,5 @@ func _fly(delta: float) -> void:
 
 	if global_position.distance_to(_destination) <= step:
 		landed.emit(soul_value)
+
 		queue_free()

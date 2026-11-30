@@ -12,7 +12,9 @@ var _drag := DraggableBehavior.new()
 func _ready() -> void:
 	if not OS.is_debug_build():
 		queue_free()
+
 		return
+
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	_build_shell()
 	BallManager.soul_balance_changed.connect(
@@ -37,6 +39,7 @@ func _input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	if not visible:
 		return
+
 	_refresh()
 
 
@@ -59,27 +62,35 @@ func _build_shell() -> void:
 
 func _rebuild() -> void:
 	var stale_keys: Array = []
+
 	for key in _cells:
 		var found := false
+
 		for item in BallManager.items:
 			if item.key == key:
 				found = true
 				break
+
 		if not found:
 			stale_keys.append(key)
+
 	for key in stale_keys:
 		for cell: Label in _cells[key]:
 			cell.queue_free()
+
 		_cells.erase(key)
 
 	for item in BallManager.items:
 		if not _cells.has(item.key):
 			var row_cells: Array[Label] = []
+
 			for _column in COLUMN_COUNT:
 				var cell := _make_cell("", Color(0.85, 0.85, 0.85))
 				_grid.add_child(cell)
 				row_cells.append(cell)
+
 			_cells[item.key] = row_cells
+
 	_refresh()
 
 
@@ -87,6 +98,7 @@ func _refresh() -> void:
 	for item in BallManager.items:
 		if not _cells.has(item.key):
 			continue
+
 		_set_row(_cells[item.key], _row_values(item))
 
 
@@ -94,6 +106,7 @@ func _row_values(item_def: BallDefinition) -> PackedStringArray:
 	var level: int = BallManager.get_level(item_def.key)
 	var cost: int = BallManager.calculate_cost(item_def.key)
 	var balance: int = BallManager.get_soul_balance()
+
 	return PackedStringArray(
 		[
 			item_def.key,
@@ -117,12 +130,15 @@ func _make_cell(text: String, color: Color) -> Label:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_color_override("font_color", color)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
 	return label
 
 
 func _status_for(item_def: BallDefinition, level: int, cost: int, balance: int) -> String:
 	if level >= item_def.max_level:
 		return "maxed"
+
 	if balance < cost:
 		return "unaffordable"
+
 	return "available"

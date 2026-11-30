@@ -45,6 +45,7 @@ static func use_autoloads(test: GutTest, items: Array[BallDefinition]) -> void:
 		for child in BallTracker.get_children():
 			BallTracker.remove_child(child)
 			child.free()
+
 		BallTracker._balls.clear()
 		BallTracker._temporary_keys.clear()
 		BallManager._state = previous_state
@@ -79,6 +80,7 @@ static func make_ball_item(key: String) -> BallDefinition:
 	item.cost_scaling = 2.0
 	item.max_level = 3
 	item.scene = stub_ball_scene()
+
 	return item
 
 
@@ -91,6 +93,7 @@ static func make_kit(manager: Node, test: Node, capacity: int = 3) -> BallKit:
 	kit.capacity = capacity
 	kit.configure(manager)
 	test.add_child_autofree(kit)
+
 	return kit
 
 
@@ -112,4 +115,5 @@ static func attach_rect_shape(size: Vector2) -> CollisionShape2D:
 	var rectangle := RectangleShape2D.new()
 	rectangle.size = size
 	collision.shape = rectangle
+
 	return collision

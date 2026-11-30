@@ -28,6 +28,8 @@ func _on_recruit_pressed() -> void:
 
 func _on_partner_recruited(_partner_key: StringName) -> void:
 	visible = false
+
 	if recruit_sound != null and recruit_sound.stream != null:
 		recruit_sound.play()
+
 	_pending_partner_key = &""

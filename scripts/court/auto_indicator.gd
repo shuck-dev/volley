@@ -10,5 +10,6 @@ func _ready() -> void:
 
 func _on_auto_play_changed(is_active: bool) -> void:
 	visible = is_active
+
 	if is_active:
 		text = "AUTO"
