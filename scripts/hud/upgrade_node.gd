@@ -28,8 +28,18 @@ enum Look { OWNED, OPEN, PALE, LOCKED }
 ## Radius of the drawn circle as a share of the node width; matches the face art.
 @export var face_radius_ratio := 0.43
 
+@export_group("Refusal")
+## How far the face swings each way when a click cannot buy.
+@export var shake_distance := 6.0
+@export var shake_duration := 0.24
+
+var _face_rest_x: float
+var _shake_tween: Tween
+
 
 func _ready() -> void:
+	_face_rest_x = face.position.x
+
 	UpgradeManager.upgrade_level_changed.connect(_refresh.unbind(2))
 	BallManager.soul_balance_changed.connect(_refresh.unbind(1))
 
@@ -110,4 +120,19 @@ func _ink_for(look: Look) -> Color:
 
 
 func _on_face_pressed() -> void:
-	UpgradeManager.buy(upgrade.key)
+	if not UpgradeManager.buy(upgrade.key):
+		_shake()
+
+
+func _shake() -> void:
+	if _shake_tween != null:
+		_shake_tween.kill()
+
+	var rest_x := _face_rest_x
+	var step := shake_duration / 4.0
+
+	_shake_tween = create_tween()
+	_shake_tween.tween_property(face, "position:x", rest_x - shake_distance, step)
+	_shake_tween.tween_property(face, "position:x", rest_x + shake_distance, step)
+	_shake_tween.tween_property(face, "position:x", rest_x - shake_distance / 2.0, step)
+	_shake_tween.tween_property(face, "position:x", rest_x, step)
