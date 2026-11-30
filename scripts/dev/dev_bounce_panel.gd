@@ -43,7 +43,6 @@ func _build_checks() -> void:
 	_curve_readout.visible = false
 
 
-## Adds a row of checkbox and detail; returns the detail label, blank until a row fills it.
 func _add_checkbox(text: String, handler: Callable) -> Label:
 	var checkbox := CheckBox.new()
 	checkbox.text = text
