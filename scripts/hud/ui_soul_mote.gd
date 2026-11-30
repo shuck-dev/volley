@@ -24,8 +24,10 @@ const TRAIL_LENGTH := 20
 @export var glow_pulse := 0.15
 ## Radius of the core, at DESIGN_HEIGHT.
 @export var core_radius := 3.5
-## Width of the tail where it meets the core, at DESIGN_HEIGHT.
-@export var trail_width := 5.0
+## Width of the tail where it meets the core, at DESIGN_HEIGHT; matching the core's width reads as a comet.
+@export var trail_width := 7.0
+## The tail's width at its far end, as a share of trail_width.
+@export var trail_end_share := 0.35
 
 var _time := 0.0
 var _since_trail_point := 0.0
@@ -75,9 +77,10 @@ func _draw() -> void:
 
 	for index in range(1, points.size()):
 		var share := float(index) / (points.size() - 1)
-		var color := Color(_color, share)
+		var color := Color(_color, lerpf(0.15, 1.0, share))
+		var width := trail_width * _factor * lerpf(trail_end_share, 1.0, share)
 
-		draw_line(points[index - 1], points[index], color, trail_width * _factor * share, true)
+		draw_line(points[index - 1], points[index], color, width, true)
 
 	draw_circle(_position, core_radius * _factor, _color, true, -1.0, true)
 
