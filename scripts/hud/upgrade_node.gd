@@ -25,6 +25,9 @@ enum Look { OWNED, OPEN, PALE, LOCKED }
 @export var dark_ink := Color(0.373, 0.447, 0.439)
 @export var locked_ink := Color(0.71, 0.667, 0.573)
 
+## Radius of the drawn circle as a share of the node width; matches the face art.
+@export var face_radius_ratio := 0.43
+
 var _upgrade_manager: UpgradeManager
 var _ball_manager: BallManager
 
@@ -68,7 +71,7 @@ func get_centre() -> Vector2:
 
 ## Radius of the drawn circle, so edges stop at its rim rather than its centre.
 func get_radius() -> float:
-	return size.x * 0.43
+	return size.x * face_radius_ratio
 
 
 func _refresh() -> void:
