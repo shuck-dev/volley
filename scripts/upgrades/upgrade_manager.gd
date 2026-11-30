@@ -22,17 +22,6 @@ func _ready() -> void:
 		var definition: UpgradeDefinition = load(path)
 		definitions[definition.key] = definition
 
-		if (
-			not definition.placeholder
-			and definition.level_values.size() != definition.get_max_level()
-		):
-			push_error(
-				(
-					"Upgrade %s has %d level_values for %d levels"
-					% [definition.key, definition.level_values.size(), definition.get_max_level()]
-				)
-			)
-
 
 func get_level(upgrade_key: StringName) -> int:
 	return SaveManager.upgrades.levels.get(upgrade_key, 0)
@@ -54,7 +43,7 @@ func is_unlocked(upgrade_key: StringName) -> bool:
 
 
 func get_next_cost(upgrade_key: StringName) -> int:
-	return definitions[upgrade_key].level_costs[get_level(upgrade_key)]
+	return definitions[upgrade_key].levels[get_level(upgrade_key)].cost
 
 
 func can_buy(upgrade_key: StringName) -> bool:
@@ -81,16 +70,20 @@ func buy(upgrade_key: StringName) -> bool:
 	return true
 
 
-## The amount the upgrade adds to its base stat at the current level.
-func get_bonus(upgrade_key: StringName) -> float:
+func get_owned_level(upgrade_key: StringName) -> UpgradeLevel:
 	var level := get_level(upgrade_key)
 
 	if level == 0:
+		return null
+
+	return definitions[upgrade_key].levels[level - 1]
+
+
+## The amount the upgrade adds to its base stat at the current level.
+func get_bonus(upgrade_key: StringName) -> float:
+	var owned_level := get_owned_level(upgrade_key)
+
+	if owned_level == null:
 		return 0.0
 
-	var values := definitions[upgrade_key].level_values
-
-	if level > values.size():
-		return 0.0
-
-	return values[level - 1]
+	return owned_level.value

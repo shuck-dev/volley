@@ -1,6 +1,22 @@
 [gd_resource type="Resource" script_class="UpgradeDefinition" format=3 uid="uid://damkwpknll5y0"]
 
 [ext_resource type="Script" uid="uid://co8js53j400t4" path="res://scripts/upgrades/upgrade_definition.gd" id="1_upgdef"]
+[ext_resource type="Script" uid="uid://2pjv5h4r2ls1" path="res://scripts/upgrades/upgrade_level.gd" id="2_upglvl"]
+
+[sub_resource type="Resource" id="UpgradeLevel_retu1"]
+script = ExtResource("2_upglvl")
+cost = 40
+value = 4.0
+
+[sub_resource type="Resource" id="UpgradeLevel_retu2"]
+script = ExtResource("2_upglvl")
+cost = 100
+value = 8.0
+
+[sub_resource type="Resource" id="UpgradeLevel_retu3"]
+script = ExtResource("2_upglvl")
+cost = 220
+value = 12.0
 
 [resource]
 script = ExtResource("1_upgdef")
@@ -8,6 +24,5 @@ key = &"return_angle"
 display_name = "Return Angle"
 description = "Centre hits come back flatter, until they go dead straight."
 icon_path = "res://assets/ui/upgrades/temp/return_angle.png"
-level_costs = Array[int]([40, 100, 220])
-level_values = Array[float]([4.0, 8.0, 12.0])
+levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_retu1"), SubResource("UpgradeLevel_retu2"), SubResource("UpgradeLevel_retu3")])
 required_upgrade = &"movement_speed"
