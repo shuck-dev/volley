@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dsgfnhs6unnmv"
-path="res://.godot/imported/lock.png-b2ca78844ebd2f74eeb42ec5a38ea3bc.ctex"
+uid="uid://d0verd7ol3mw1"
+path="res://.godot/imported/dot_grid.png-e25b71eeee5fec389fdba020b442322d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/upgrades/lock.png"
-dest_files=["res://.godot/imported/lock.png-b2ca78844ebd2f74eeb42ec5a38ea3bc.ctex"]
+source_file="res://assets/ui/upgrades/temp/dot_grid.png"
+dest_files=["res://.godot/imported/dot_grid.png-e25b71eeee5fec389fdba020b442322d.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://m11noe2vpam"
-path="res://.godot/imported/bend.png-546c91810dd140a39eff9d60c80a88c1.ctex"
+uid="uid://dx6o38qginrha"
+path="res://.godot/imported/soul.png-4bcd520a0632faa91c62741f6a0b340d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/upgrades/bend.png"
-dest_files=["res://.godot/imported/bend.png-546c91810dd140a39eff9d60c80a88c1.ctex"]
+source_file="res://assets/ui/upgrades/temp/soul.png"
+dest_files=["res://.godot/imported/soul.png-4bcd520a0632faa91c62741f6a0b340d.ctex"]
 
 [params]
 

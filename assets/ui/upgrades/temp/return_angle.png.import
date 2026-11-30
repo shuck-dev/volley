@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dvh85fw758uf2"
-path="res://.godot/imported/node_open.png-aca92225ef5d9a18ba04f3a9456c2f5a.ctex"
+uid="uid://djkisxpftjxgp"
+path="res://.godot/imported/return_angle.png-fe041ed8de08374590ca74ad797dcc96.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/upgrades/node_open.png"
-dest_files=["res://.godot/imported/node_open.png-aca92225ef5d9a18ba04f3a9456c2f5a.ctex"]
+source_file="res://assets/ui/upgrades/temp/return_angle.png"
+dest_files=["res://.godot/imported/return_angle.png-fe041ed8de08374590ca74ad797dcc96.ctex"]
 
 [params]
 

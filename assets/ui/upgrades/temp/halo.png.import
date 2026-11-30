@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dnl0sxktawyss"
-path="res://.godot/imported/node_locked.png-72a83c5eabc4a7904d244928d5df1c69.ctex"
+uid="uid://c8waiigtpn371"
+path="res://.godot/imported/halo.png-8445186861eecadf3c5f948797beb1ad.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/upgrades/node_locked.png"
-dest_files=["res://.godot/imported/node_locked.png-72a83c5eabc4a7904d244928d5df1c69.ctex"]
+source_file="res://assets/ui/upgrades/temp/halo.png"
+dest_files=["res://.godot/imported/halo.png-8445186861eecadf3c5f948797beb1ad.ctex"]
 
 [params]
 

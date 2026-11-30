@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c8waiigtpn371"
-path="res://.godot/imported/halo.png-27b1a719baef6e15fed8675324d88aa9.ctex"
+uid="uid://do7t4pjbjka4a"
+path="res://.godot/imported/movement_speed.png-5bd5b7c8c59b223626513c19386856c9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/upgrades/halo.png"
-dest_files=["res://.godot/imported/halo.png-27b1a719baef6e15fed8675324d88aa9.ctex"]
+source_file="res://assets/ui/upgrades/temp/movement_speed.png"
+dest_files=["res://.godot/imported/movement_speed.png-5bd5b7c8c59b223626513c19386856c9.ctex"]
 
 [params]
 
