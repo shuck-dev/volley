@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Check or fix Volley's blank-line rules inside GDScript function bodies.
+"""Check or fix Volley's blank-line rules in GDScript: inside function bodies, and above
+a documented member at the top level.
 
 Usage: check_gd_spacing.py [--fix] FILE...
 Exit 1 when any file breaks a rule (without --fix).
@@ -12,6 +13,7 @@ SPACED = re.compile(r"^\s+(if|for|while|match|return|await)\b")
 EMIT = re.compile(r"^\s+[\w.\[\]]*\.emit\(")
 CONTINUATION = re.compile(r"^\s+(elif\b|else\s*:)")
 FUNCTION = re.compile(r"^\s*(static\s+)?func\s")
+GROUP = re.compile(r"^@export_(group|subgroup|category)\b")
 STRINGS = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
 
 
@@ -51,6 +53,18 @@ def needs_blank(line, previous):
     return indent_of(previous) > indent_of(line)
 
 
+def needs_blank_above_doc(line, previous):
+    if not line.startswith("##") or previous is None:
+        return False
+
+    previous = previous.strip()
+
+    if not previous or previous.startswith("#"):
+        return False
+
+    return not GROUP.match(previous)
+
+
 def find_inserts(lines):
     inserts = []
     depth = 0
@@ -66,6 +80,9 @@ def find_inserts(lines):
             previous_code = None
             comment_start = None
             continue
+
+        if indent_of(line) == 0 and needs_blank_above_doc(line, lines[index - 1] if index else None):
+            inserts.append(index)
 
         if indent_of(line) == 0 or FUNCTION.match(line):
             previous_code = None

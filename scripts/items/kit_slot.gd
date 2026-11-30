@@ -11,6 +11,7 @@ const ICON_DIR: String = "res://assets/balls/"
 const KIT_DROP_PRIORITY: int = 10
 
 @export var icon: TextureRect
+
 ## Set by BallKit when it instances this slot; this slot's own independent destination index.
 var slot_index: int = 0
 

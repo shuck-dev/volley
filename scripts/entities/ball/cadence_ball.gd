@@ -8,6 +8,7 @@ const MODE_MULTIPLIER := {
 	Mode.NORMAL: 1.0,
 	Mode.DOUBLE: 2.0,
 }
+
 ## Cycle order starting from the initial mode: normal -> double -> half -> normal...
 const MODE_ORDER: Array[Mode] = [Mode.NORMAL, Mode.DOUBLE, Mode.HALF]
 

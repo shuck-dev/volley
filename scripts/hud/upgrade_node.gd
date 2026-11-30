@@ -21,6 +21,7 @@ const _SHAKE_SWINGS: Array[float] = [-1.0, 1.0, -0.5, 0.0]
 @export_group("Looks")
 @export var owned_face: Texture2D
 @export var open_face: Texture2D
+
 ## Shown while the next level costs more soul than the player has, owned or not.
 @export var unaffordable_face: Texture2D
 @export var locked_face: Texture2D
@@ -34,6 +35,7 @@ const _SHAKE_SWINGS: Array[float] = [-1.0, 1.0, -0.5, 0.0]
 @export_group("Refusal")
 ## How far the node swings each way when a click cannot buy.
 @export var shake_distance := 6.0
+
 ## Length of the whole shake, in seconds.
 @export var shake_duration := 0.24
 
