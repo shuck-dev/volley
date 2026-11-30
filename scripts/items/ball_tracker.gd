@@ -22,8 +22,6 @@ var _bound_y: float
 ## Apex arc ceiling above the soul bound.
 var _arc_height_max: float
 
-var _ball_manager: BallManager
-
 var _balls: Array[Ball] = []
 
 ## Temporary keys for this session; held outside BallManager's state so they never reach the save.
@@ -35,14 +33,7 @@ var _court_ball_spawn: Vector2
 
 
 func _ready() -> void:
-	if _ball_manager == null:
-		_ball_manager = BallManager
-
 	SaveManager.save_cleared.connect(_on_save_cleared)
-
-
-func configure(ball_manager: Node) -> void:
-	_ball_manager = ball_manager
 
 
 ## Pulls the scene-derived facts a Court owns: spawn position, apex height, bound, player paddle.
@@ -101,7 +92,7 @@ func release_into_rest(ball_key: String, position: Vector2, velocity: Vector2) -
 
 ## Spawns a ball onto the venue floor.
 func spawn_at_rest(template_key: String, position: Vector2, velocity: Vector2) -> Ball:
-	var key := _ball_manager.generate_instance_key(template_key)
+	var key := BallManager.generate_instance_key(template_key)
 	var ball := _create_ball(key, position, velocity)
 	ball.global_position = position
 	ball.enter_out_rest()
@@ -112,8 +103,8 @@ func spawn_at_rest(template_key: String, position: Vector2, velocity: Vector2) -
 
 ## Puts a ball into active play on the court.
 func bring_into_play(ball_key: String, spawn_position: Vector2, initial_velocity: Vector2) -> Ball:
-	if not _ball_manager.is_on_court(ball_key):
-		_ball_manager.activate(ball_key)
+	if not BallManager.is_on_court(ball_key):
+		BallManager.activate(ball_key)
 
 	var ball: Ball = get_ball_for_key(ball_key)
 
@@ -195,7 +186,7 @@ func spawn_temporary(scene: PackedScene, spawn_position: Vector2, velocity: Vect
 	ball.is_temporary = true
 
 	# Addressable like any other ball, but never registered, so never saved.
-	ball.ball_key = _ball_manager.generate_instance_key(
+	ball.ball_key = BallManager.generate_instance_key(
 		scene.resource_path.get_file().get_basename(), _temporary_keys
 	)
 	_temporary_keys[ball.ball_key] = true
@@ -222,7 +213,7 @@ func free_temporary(ball: Ball) -> void:
 
 ## Internal: spawns a Ball node without key generation.
 func _create_ball(ball_key: String, spawn_position: Vector2, initial_velocity: Vector2) -> Ball:
-	var definition: BallDefinition = _ball_manager.get_item(ball_key)
+	var definition: BallDefinition = BallManager.get_item(ball_key)
 	var ball: Ball = definition.scene.instantiate()
 
 	ball.arc_height_max = _arc_height_max
@@ -244,8 +235,8 @@ func _create_ball(ball_key: String, spawn_position: Vector2, initial_velocity: V
 
 ## Spawns every live ball.
 func _load_resting_balls() -> void:
-	var court_keys: Array[String] = _ball_manager.get_court_balls()
-	var loose_keys: Array[String] = _ball_manager.get_loose_balls()
+	var court_keys: Array[String] = BallManager.get_court_balls()
+	var loose_keys: Array[String] = BallManager.get_loose_balls()
 
 	_load_court_balls(court_keys)
 	_load_loose_balls(loose_keys)
@@ -258,13 +249,13 @@ func _load_court_balls(keys: Array[String]) -> void:
 		var position: Vector2 = (
 			_court_ball_spawn + Vector2(0.0, -_COURT_BALL_SPAWN_STACK_OFFSET * stack_index)
 		)
-		_ball_manager.mark_loose_in_venue(key, position)
+		BallManager.mark_loose_in_venue(key, position)
 		_spawn_resting_ball(key, position)
 
 
 func _load_loose_balls(keys: Array[String]) -> void:
 	for key in keys:
-		_spawn_resting_ball(key, _ball_manager.get_venue_position(key, _court_ball_spawn))
+		_spawn_resting_ball(key, BallManager.get_venue_position(key, _court_ball_spawn))
 
 
 func _spawn_resting_ball(ball_key: String, position: Vector2) -> void:

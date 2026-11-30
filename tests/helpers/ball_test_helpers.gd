@@ -84,14 +84,13 @@ static func make_ball_item(key: String) -> BallDefinition:
 	return item
 
 
-static func make_kit(manager: Node, test: Node, capacity: int = 3) -> BallKit:
+static func make_kit(test: Node, capacity: int = 3) -> BallKit:
 	var kit: BallKit = BallKitScript.new()
 	var slot_container := HBoxContainer.new()
 	slot_container.name = "SlotContainer"
 	kit.add_child(slot_container)
 	kit.slot_container = slot_container
 	kit.capacity = capacity
-	kit.configure(manager)
 	test.add_child_autofree(kit)
 
 	return kit

@@ -14,7 +14,6 @@ const DEFAULT_CONFIG: ShopConfig = preload("res://resources/shop_config.tres")
 ## Handles prices tick down and soul mote spawning.
 @export var purchase_handler: SoulPurchaseHandler
 
-var _ball_manager: BallManager
 var _refresh_count: int = 0
 var _purchasing_item: ShopItem = null
 
@@ -25,10 +24,7 @@ func connect_drag_controller(controller: ItemDragController) -> void:
 
 
 func _ready() -> void:
-	if _ball_manager == null:
-		_ball_manager = BallManager
-
-	_ball_manager.soul_balance_changed.connect(_on_soul_balance_changed)
+	BallManager.soul_balance_changed.connect(_on_soul_balance_changed)
 	purchase_handler.purchase_completed.connect(_on_purchase_completed)
 
 	shelf.item_grabbed.connect(_on_item_grabbed)
@@ -36,7 +32,7 @@ func _ready() -> void:
 	shelf.item_refund_owed.connect(_on_item_refund_owed)
 	shelf.item_drop_completed.connect(_on_item_drop_completed)
 
-	_update_soul_label(_ball_manager.get_soul_balance())
+	_update_soul_label(BallManager.get_soul_balance())
 	shelf.restock()
 
 	if restock_button != null:
@@ -55,10 +51,10 @@ func restock() -> void:
 	var cost: int = _calculate_restock_cost()
 
 	if cost > 0:
-		if _ball_manager.get_soul_balance() < cost:
+		if BallManager.get_soul_balance() < cost:
 			return
 
-		_ball_manager.subtract_soul(cost)
+		BallManager.subtract_soul(cost)
 
 	shelf.restock()
 
@@ -141,7 +137,7 @@ func _update_restock_button() -> void:
 	else:
 		restock_button.text = "Restock (%d Soul)" % cost
 
-	restock_button.disabled = _ball_manager.get_soul_balance() < cost or _purchasing_item != null
+	restock_button.disabled = BallManager.get_soul_balance() < cost or _purchasing_item != null
 
 
 func _update_soul_label(balance: int) -> void:

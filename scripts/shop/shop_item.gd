@@ -22,7 +22,6 @@ var ball_definition: BallDefinition
 ## Set by ShopShelf; a purchase is released through the same controller as any other drag.
 var drag_controller: ItemDragController
 
-var _ball_manager: BallManager
 var _ball_instance: Ball
 var _shop_area: Area2D
 var _held_token: Node2D = null
@@ -36,14 +35,11 @@ var _is_refunding: bool = false
 
 
 func _ready() -> void:
-	if _ball_manager == null:
-		_ball_manager = BallManager
-
 	if pickup_area != null and not pickup_area.input_event.is_connected(_on_input_event):
 		pickup_area.input_event.connect(_on_input_event)
 
-	_ball_manager.soul_balance_changed.connect(_on_balance_changed)
-	_ball_manager.item_level_changed.connect(_on_item_level_changed)
+	BallManager.soul_balance_changed.connect(_on_balance_changed)
+	BallManager.item_level_changed.connect(_on_item_level_changed)
 
 	_refresh_case_overlay()
 
@@ -91,8 +87,7 @@ func _input(event: InputEvent) -> void:
 	attempt_release(release_position, mouse_button.position)
 
 
-func configure(ball_manager: Node, definition: BallDefinition) -> void:
-	_ball_manager = ball_manager
+func configure(definition: BallDefinition) -> void:
 	ball_definition = definition
 	_build_ball()
 	_refresh_case_overlay()
@@ -104,15 +99,15 @@ func bind_shop_area(area: Area2D) -> void:
 
 
 func can_be_owned() -> bool:
-	if ball_definition == null or _ball_manager == null:
+	if ball_definition == null:
 		return false
 
-	return _ball_manager.can_acquire(ball_definition.key)
+	return BallManager.can_acquire(ball_definition.key)
 
 
 ## What this ball costs the player right now.
 func purchase_price() -> int:
-	return _ball_manager.calculate_for_purchase(ball_definition.key)
+	return BallManager.calculate_for_purchase(ball_definition.key)
 
 
 ## The Shop calls this once the price has finished streaming in: the ball is
@@ -187,7 +182,7 @@ func attempt_release(release_position: Vector2, screen_position: Vector2 = Vecto
 
 ## Buys the item, then releases it through the drag controller like any other held ball.
 func _purchase_and_spawn(world_position: Vector2, screen_position: Vector2) -> bool:
-	var instance_key: String = _ball_manager.take(ball_definition.key)
+	var instance_key: String = BallManager.take(ball_definition.key)
 
 	if instance_key.is_empty():
 		return false
