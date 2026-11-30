@@ -22,6 +22,17 @@ func _ready() -> void:
 		var definition: UpgradeDefinition = load(path)
 		definitions[definition.key] = definition
 
+		if (
+			not definition.placeholder
+			and definition.level_values.size() != definition.get_max_level()
+		):
+			push_error(
+				(
+					"Upgrade %s has %d level_values for %d levels"
+					% [definition.key, definition.level_values.size(), definition.get_max_level()]
+				)
+			)
+
 
 func get_level(upgrade_key: StringName) -> int:
 	return SaveManager.upgrades.levels.get(upgrade_key, 0)
@@ -80,10 +91,6 @@ func get_bonus(upgrade_key: StringName) -> float:
 	var values := definitions[upgrade_key].level_values
 
 	if level > values.size():
-		push_error(
-			"Upgrade %s has %d level_values for level %d" % [upgrade_key, values.size(), level]
-		)
-
 		return 0.0
 
 	return values[level - 1]

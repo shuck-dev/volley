@@ -9,7 +9,7 @@ extends Resource
 ## Soul price of each level in order; the number of entries is the upgrade's max level.
 @export var level_costs: Array[int] = []
 
-## The stat added at each level, one entry per level, matching level_costs.
+## Total bonus at each level, one entry per level, matching level_costs.
 @export var level_values: Array[float] = []
 
 ## Must be owned at level one or more before this upgrade can be bought; empty for the root.
