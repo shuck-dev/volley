@@ -19,6 +19,7 @@ var _icon_hidden: bool = false
 
 func _ready() -> void:
 	super._ready()
+
 	# Below the world targets, so a release over the Kit lands here, not on the court behind it.
 	drop_priority = KIT_DROP_PRIORITY
 
