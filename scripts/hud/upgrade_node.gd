@@ -4,7 +4,7 @@ extends Control
 signal hovered(upgrade_node: UpgradeNode)
 signal unhovered(upgrade_node: UpgradeNode)
 
-enum Look { OWNED, OPEN, PALE, LOCKED }
+enum Look { OWNED, OPEN, LOCKED }
 
 ## Each swing of the shake as a share of shake_distance, ending back at rest.
 const _SHAKE_SWINGS: Array[float] = [-1.0, 1.0, -0.5, 0.0]
@@ -21,12 +21,12 @@ const _SHAKE_SWINGS: Array[float] = [-1.0, 1.0, -0.5, 0.0]
 @export_group("Looks")
 @export var owned_face: Texture2D
 @export var open_face: Texture2D
-@export var pale_face: Texture2D
 @export var locked_face: Texture2D
 @export var lock_icon: Texture2D
 @export var light_ink := Color(1.0, 0.98, 0.94)
-@export var dark_ink := Color(0.373, 0.447, 0.439)
 @export var locked_ink := Color(0.71, 0.667, 0.573)
+## Laid over the whole node while its next level costs more soul than the player has.
+@export var unaffordable_tint := Color(0.62, 0.62, 0.62, 0.7)
 
 ## Radius of the drawn circle as a share of the node width; matches the face art.
 @export var face_radius_ratio := 0.43
@@ -64,10 +64,7 @@ func get_look() -> Look:
 	if not UpgradeManager.is_unlocked(upgrade.key):
 		return Look.LOCKED
 
-	if UpgradeManager.can_buy(upgrade.key):
-		return Look.OPEN
-
-	return Look.PALE
+	return Look.OPEN
 
 
 ## Centre of the face in the parent's space, where graph edges meet.
@@ -88,8 +85,17 @@ func _refresh() -> void:
 	icon_rect.texture = lock_icon if look == Look.LOCKED else _load_icon()
 	icon_rect.modulate = ink
 	halo.visible = UpgradeManager.can_buy(upgrade.key)
+	modulate = unaffordable_tint if _is_unaffordable() else Color.WHITE
 
 	pips.show_levels(UpgradeManager.get_level(upgrade.key), upgrade.get_max_level(), ink)
+
+
+func _is_unaffordable() -> bool:
+	return (
+		UpgradeManager.is_unlocked(upgrade.key)
+		and not UpgradeManager.is_maxed(upgrade.key)
+		and not UpgradeManager.can_buy(upgrade.key)
+	)
 
 
 func _load_icon() -> Texture2D:
@@ -107,21 +113,14 @@ func _face_for(look: Look) -> Texture2D:
 		Look.OPEN:
 			return open_face
 
-		Look.LOCKED:
-			return locked_face
-
-	return pale_face
+	return locked_face
 
 
 func _ink_for(look: Look) -> Color:
-	match look:
-		Look.OWNED, Look.OPEN:
-			return light_ink
+	if look == Look.LOCKED:
+		return locked_ink
 
-		Look.LOCKED:
-			return locked_ink
-
-	return dark_ink
+	return light_ink
 
 
 func _on_face_pressed() -> void:

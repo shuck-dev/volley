@@ -4,7 +4,6 @@
 [ext_resource type="Script" uid="uid://bbki8fo6u4rle" path="res://scripts/hud/upgrade_pips.gd" id="2_pips"]
 [ext_resource type="Texture2D" uid="uid://bwgx1qq7i5hfu" path="res://assets/ui/upgrades/temp/node_owned.png" id="3_owned"]
 [ext_resource type="Texture2D" uid="uid://dvh85fw758uf2" path="res://assets/ui/upgrades/temp/node_open.png" id="4_open"]
-[ext_resource type="Texture2D" uid="uid://m8cw8825thff" path="res://assets/ui/upgrades/temp/node_pale.png" id="5_pale"]
 [ext_resource type="Texture2D" uid="uid://dnl0sxktawyss" path="res://assets/ui/upgrades/temp/node_locked.png" id="6_locked"]
 [ext_resource type="Texture2D" uid="uid://dsgfnhs6unnmv" path="res://assets/ui/upgrades/temp/lock.png" id="7_lock"]
 [ext_resource type="Texture2D" uid="uid://c8waiigtpn371" path="res://assets/ui/upgrades/temp/halo.png" id="8_halo"]
@@ -23,7 +22,6 @@ halo = NodePath("Halo")
 pips = NodePath("Pips")
 owned_face = ExtResource("3_owned")
 open_face = ExtResource("4_open")
-pale_face = ExtResource("5_pale")
 locked_face = ExtResource("6_locked")
 lock_icon = ExtResource("7_lock")
 
@@ -42,7 +40,7 @@ stretch_mode = 5
 layout_mode = 0
 offset_right = 80.0
 offset_bottom = 80.0
-texture_normal = ExtResource("5_pale")
+texture_normal = ExtResource("4_open")
 ignore_texture_size = true
 stretch_mode = 5
 
