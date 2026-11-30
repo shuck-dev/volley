@@ -167,6 +167,9 @@ func _hit_ball(ball: Ball) -> void:
 		return
 
 	ball.linear_velocity = (direction as Vector2) * ball.scaled_speed
+	ball.linear_velocity = ball.linear_velocity.rotated(
+		get_curve_kick_radians() * signf(ball.linear_velocity.x)
+	)
 
 
 ## The normalised denominator for contact-offset return angle.
@@ -176,6 +179,11 @@ func get_half_height() -> float:
 
 ## Turn rate a hit puts on the ball toward curve_target, in radians a second.
 func get_curve_turn_rate() -> float:
+	return 0.0
+
+
+## Swings a return toward the way the paddle was moving, so a curve back to curve_target shows as a banana.
+func get_curve_kick_radians() -> float:
 	return 0.0
 
 
