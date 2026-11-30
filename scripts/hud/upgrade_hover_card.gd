@@ -32,13 +32,28 @@ func show_for(upgrade: UpgradeDefinition, node_rect: Rect2, window_size: Vector2
 	_window_size = window_size
 	_fill(upgrade)
 	show()
-	_place()
+	_place_after_layout()
 
 
 func _refill() -> void:
 	if visible and _upgrade != null:
 		_fill(_upgrade)
-		_place()
+		_place_after_layout()
+
+
+## A wrapping label's height follows its width, which only settles on the next layout pass,
+## so the card is sized again a frame later and stays hidden until then.
+func _place_after_layout() -> void:
+	modulate.a = 0.0
+	_place()
+
+	await get_tree().process_frame
+
+	if not visible:
+		return
+
+	_place()
+	modulate.a = 1.0
 
 
 func _place() -> void:
