@@ -1,25 +1,25 @@
 class_name UiSoulMote
 extends Control
 
-## A soul mote that hovers in place beside a soul amount, flying a small figure of eight.
+## A soul mote that hovers in place beside a soul amount, rising and falling with a slight sway.
 
 ## Size the parts are drawn for; they scale with the control's height.
 const DESIGN_HEIGHT := 20.0
 
 ## Seconds between trail points, so the trail's length is the same at any frame rate.
-const TRAIL_STEP := 1.0 / 30.0
+const TRAIL_STEP := 1.0 / 40.0
 
 ## How many positions the trail keeps.
-const TRAIL_LENGTH := 12
+const TRAIL_LENGTH := 16
 
 @export var mote: Node2D
 @export var glow: Sprite2D
 @export var trail: Line2D
 
-## Half the width and height of the figure of eight, at DESIGN_HEIGHT.
-@export var path_extent := Vector2(4.0, 2.0)
-## Full loops of the figure of eight per second.
-@export var loops_per_second := 0.6
+## Half the sway and half the rise of the flight, at DESIGN_HEIGHT.
+@export var path_extent := Vector2(1.5, 6.0)
+## Full rise-and-fall loops per second.
+@export var loops_per_second := 0.8
 ## How much the glow swells at the top of its pulse, as a share of its size.
 @export var glow_pulse := 0.15
 
@@ -46,7 +46,7 @@ func _process(delta: float) -> void:
 
 	var phase := _time * loops_per_second * TAU
 	var double_wave := sin(phase * 2.0)
-	var offset := Vector2(sin(phase) * path_extent.x, double_wave * path_extent.y)
+	var offset := Vector2(double_wave * path_extent.x, sin(phase) * path_extent.y)
 
 	mote.position = size / 2.0 + offset * _factor
 	glow.scale = _glow_rest_scale * (1.0 + glow_pulse * double_wave)
