@@ -18,7 +18,7 @@ extends Control
 
 func _ready() -> void:
 	UpgradeManager.upgrade_level_changed.connect(queue_redraw.unbind(2))
-	arrange.call_deferred()
+	arrange()
 
 
 func _draw() -> void:
