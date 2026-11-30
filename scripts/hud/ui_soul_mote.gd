@@ -19,14 +19,19 @@ const TRAIL_LENGTH := 20
 
 ## Half the sway and half the rise of the flight, at DESIGN_HEIGHT.
 @export var path_extent := Vector2(1.5, 7.0)
+
 ## Full rise-and-fall loops per second.
 @export var loops_per_second := 1.0
+
 ## How much the glow swells at the top of its pulse, as a share of its size.
 @export var glow_pulse := 0.15
+
 ## Radius of the core, at DESIGN_HEIGHT.
 @export var core_radius := 3.5
+
 ## Width of the tail where it meets the core, at DESIGN_HEIGHT; matching the core's width reads as a comet.
 @export var trail_width := 7.0
+
 ## The tail's width at its far end, as a share of trail_width.
 @export var trail_end_share := 0.35
 
