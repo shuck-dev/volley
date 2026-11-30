@@ -72,4 +72,18 @@ func buy(upgrade_key: StringName) -> bool:
 
 ## The amount the upgrade adds to its base stat at the current level.
 func get_bonus(upgrade_key: StringName) -> float:
-	return get_level(upgrade_key) * definitions[upgrade_key].value_per_level
+	var level := get_level(upgrade_key)
+
+	if level == 0:
+		return 0.0
+
+	var values := definitions[upgrade_key].level_values
+
+	if level > values.size():
+		push_error(
+			"Upgrade %s has %d level_values for level %d" % [upgrade_key, values.size(), level]
+		)
+
+		return 0.0
+
+	return values[level - 1]

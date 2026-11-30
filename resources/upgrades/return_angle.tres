@@ -9,5 +9,5 @@ display_name = "Return Angle"
 description = "Centre hits come back flatter, until they go dead straight."
 icon_path = "res://assets/ui/upgrades/temp/return_angle.png"
 level_costs = Array[int]([40, 100, 220])
-value_per_level = 4.0
+level_values = Array[float]([4.0, 8.0, 12.0])
 required_upgrade = &"movement_speed"
