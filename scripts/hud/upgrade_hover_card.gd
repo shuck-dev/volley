@@ -21,6 +21,7 @@ var _window_size: Vector2
 func _ready() -> void:
 	UpgradeManager.upgrade_level_changed.connect(_refill.unbind(2))
 	BallManager.soul_balance_changed.connect(_refill.unbind(1))
+	ProgressionManager.partner_recruited.connect(_refill.unbind(1))
 	hide()
 
 
@@ -76,12 +77,21 @@ func _level_text(upgrade: UpgradeDefinition) -> String:
 		return "Not yet available"
 
 	if not UpgradeManager.is_unlocked(upgrade.key):
-		return "Requires %s" % _name_of(UpgradeManager.definitions[upgrade.required_upgrade])
+		return _requirement_text(upgrade)
 
 	if UpgradeManager.is_maxed(upgrade.key):
 		return "Maxed"
 
 	return "Level %d of %d" % [UpgradeManager.get_level(upgrade.key) + 1, upgrade.get_max_level()]
+
+
+func _requirement_text(upgrade: UpgradeDefinition) -> String:
+	var required := upgrade.required_upgrade
+
+	if required != &"" and UpgradeManager.get_level(required) == 0:
+		return "Requires %s" % _name_of(UpgradeManager.definitions[required])
+
+	return "Requires a partner"
 
 
 func _fill_cost(upgrade: UpgradeDefinition) -> void:

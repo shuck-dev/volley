@@ -11,3 +11,4 @@ icon_path = "res://assets/ui/upgrades/temp/bend.png"
 level_costs = Array[int]([40, 100, 220])
 value_per_level = 0.6
 required_upgrade = &"movement_speed"
+requires_partner = true

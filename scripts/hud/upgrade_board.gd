@@ -16,6 +16,7 @@ extends Control
 
 func _ready() -> void:
 	UpgradeManager.upgrade_level_changed.connect(queue_redraw.unbind(2))
+	ProgressionManager.partner_recruited.connect(queue_redraw.unbind(1))
 	arrange()
 
 

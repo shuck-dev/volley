@@ -39,7 +39,14 @@ func is_unlocked(upgrade_key: StringName) -> bool:
 
 	var required := definition.required_upgrade
 
-	return required == &"" or get_level(required) > 0
+	if required != &"" and get_level(required) == 0:
+		return false
+
+	return not definition.requires_partner or has_partner()
+
+
+func has_partner() -> bool:
+	return ProgressionManager.is_partner_unlocked(SaveManager.partners.active_partner)
 
 
 func get_next_cost(upgrade_key: StringName) -> int:
