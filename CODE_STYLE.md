@@ -24,14 +24,27 @@ func buy(upgrade_key: StringName) -> bool:
     var cost := get_next_cost(upgrade_key)
     var new_level := get_level(upgrade_key) + 1
 
-    _state.levels[upgrade_key] = new_level
-    _ball_manager.subtract_soul(cost)
+    SaveManager.upgrades.levels[upgrade_key] = new_level
+    BallManager.subtract_soul(cost)
 
     upgrade_level_changed.emit(upgrade_key, new_level)
 
     SaveManager.save()
 
     return true
+```
+
+A documented member starts its own block: leave a blank line above its `##` doc comment, so each export or variable reads with its note. An undocumented run of exports stays together, and the first member under an `@export_group` needs no blank line.
+
+```gdscript
+@export var glow: Sprite2D
+@export var color := Color.WHITE
+
+## Full rise-and-fall loops per second.
+@export var loops_per_second := 1.0
+
+## How much the glow swells at the top of its pulse.
+@export var glow_pulse := 0.15
 ```
 
 `.ci/check_gd_spacing.py` checks these on commit; run it with `--fix` to insert the missing lines.
