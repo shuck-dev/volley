@@ -161,7 +161,7 @@ func _hit_ball(ball: Ball) -> void:
 		)
 	)
 
-	ball.curve_toward(curve_target, get_curve_turn_rate(), get_curve_fade_seconds())
+	ball.curve_toward(curve_target, get_curve_turn_rate(), get_curve_ramp_seconds())
 
 	if direction == null:
 		return
@@ -195,7 +195,7 @@ func get_curve_turn_rate() -> float:
 	return 0.0
 
 
-func get_curve_fade_seconds() -> float:
+func get_curve_ramp_seconds() -> float:
 	return 1.0
 
 

@@ -57,10 +57,10 @@ func get_curve_kick_radians() -> float:
 	return deg_to_rad(bend.kick_degrees) * clampf(velocity.y / _paddle_speed, -1.0, 1.0)
 
 
-func get_curve_fade_seconds() -> float:
+func get_curve_ramp_seconds() -> float:
 	var bend := UpgradeManager.get_owned_level(&"bend") as BendLevel
 
-	return bend.fade_seconds if bend != null else super()
+	return bend.pull_ramp_seconds if bend != null else super()
 
 
 func get_return_angle_floor_degrees() -> float:

@@ -7,8 +7,8 @@ extends UpgradeLevel
 ## How far a return swings out toward the way the paddle moves, at full speed.
 @export var kick_degrees := 50.0
 
-## How long the pull takes to fade to about a third of its strength.
-@export var fade_seconds := 1.0
+## How long after the hit the pull takes to build to full strength, so the banana flies out first.
+@export var pull_ramp_seconds := 0.8
 
 
 func _validate_property(property: Dictionary) -> void:

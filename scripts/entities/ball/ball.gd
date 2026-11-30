@@ -91,7 +91,8 @@ var _last_max := 0.0
 var _arc_acceleration: float = 0.0
 var _curve_target: Node2D
 var _curve_turn_rate := 0.0
-var _curve_fade_seconds := 1.0
+var _curve_ramp_seconds := 1.0
+var _curve_elapsed := 0.0
 
 # HELD suppresses miss-zone routing; cleared on any non-HELD enter_X.
 var _suppress_miss_detection: bool = false
@@ -172,10 +173,11 @@ func _emit_speed_changed() -> void:
 
 
 ## Every paddle hit calls this, so each hit replaces the last curve; a turn_rate of 0 flies straight.
-func curve_toward(target: Node2D, turn_rate: float, fade_seconds: float) -> void:
+func curve_toward(target: Node2D, turn_rate: float, ramp_seconds: float) -> void:
 	_curve_target = target
 	_curve_turn_rate = turn_rate
-	_curve_fade_seconds = fade_seconds
+	_curve_ramp_seconds = ramp_seconds
+	_curve_elapsed = 0.0
 
 
 func _curve(delta: float) -> void:
@@ -189,13 +191,16 @@ func _curve(delta: float) -> void:
 
 		return
 
-	var max_turn := _curve_turn_rate * delta
+	_curve_elapsed += delta
+
+	# The kicked line flies first; the pull only builds in to bring the ball home late.
+	var strength := smoothstep(0.0, _curve_ramp_seconds, _curve_elapsed)
+	var max_turn := _curve_turn_rate * strength * delta
 	var turn := clampf(
 		angle_difference(linear_velocity.angle(), to_target.angle()), -max_turn, max_turn
 	)
 
 	linear_velocity = linear_velocity.rotated(turn)
-	_curve_turn_rate *= exp(-delta / _curve_fade_seconds)
 
 
 ## Bumps speed and accumulates soul.
