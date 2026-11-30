@@ -12,7 +12,15 @@ Leave a blank line:
 
 - above `if`, `for`, `while`, `match`, `return`, and `await`;
 - after an indented block ends, before the next statement at the outer level;
-- around a signal emit, so emits form their own group apart from other calls.
+- around a signal emit, so emits form their own group apart from other calls;
+- above a full-line `#` comment, which starts its own step with the line below it (no blank line when the comment is first in its block or sits above `elif` / `else`):
+
+```gdscript
+	total += 1
+
+	# the shop closes at zero
+	if total == 0:
+```
 
 Two exceptions: the first line inside a block needs no blank line above it, and `elif` / `else` follow their block directly. Consecutive `var` declarations stay together as one group.
 
