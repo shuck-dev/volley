@@ -48,6 +48,9 @@ func _ready() -> void:
 	if _panels.size() > 0:
 		_switch_tab(0)
 
+	_toggle_button.button_pressed = true
+	_on_toggle_pressed()
+
 
 func _gui_input(event: InputEvent) -> void:
 	if _drag.try_start(self, event):
@@ -186,7 +189,7 @@ func _detach_panel(panel: Control, dev_hud: Node) -> void:
 	inner.add_child(panel)
 
 	dev_hud.add_child(wrapper)
-	wrapper.position = Vector2(position.x - panel.size.x - 20, position.y)
+	wrapper.position = Vector2(position.x + size.x + 20, position.y)
 	panel.visible = true
 	wrapper.visible = true
 
