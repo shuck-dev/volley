@@ -41,7 +41,7 @@ centered = false
 z_index = -100
 
 [node name="Lawn" type="Sprite2D" parent="ParallaxGarden" unique_id=119926916]
-position = Vector2(-1527.0001, -1.7500097)
+position = Vector2(-1151.0001, 30.249998)
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("5_lawn")
 centered = false
@@ -53,7 +53,7 @@ texture = ExtResource("4_tree")
 centered = false
 
 [node name="House" type="Sprite2D" parent="ParallaxGarden" unique_id=1019624119]
-position = Vector2(-963, -492)
+position = Vector2(-1042, -492.00003)
 scale = Vector2(0.7, 0.7)
 texture = ExtResource("7_house")
 centered = false
