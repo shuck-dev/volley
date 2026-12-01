@@ -9,6 +9,8 @@
 [ext_resource type="Texture2D" uid="uid://brqgajx8pag7u" path="res://assets/backgrounds/garden/house.png" id="7_house"]
 [ext_resource type="Texture2D" uid="uid://bp1daelc8xw86" path="res://assets/backgrounds/garden/hedge_left.png" id="8_hedge_left"]
 [ext_resource type="Texture2D" uid="uid://60147kaoiw5d" path="res://assets/backgrounds/garden/hedge_right.png" id="9_hedge_right"]
+[ext_resource type="Script" uid="uid://b1v7pgch82mcf" path="res://scripts/core/perspective_guide.gd" id="10_perspective"]
+[ext_resource type="Texture2D" uid="uid://kgoqq34jr3af" path="res://assets/backgrounds/garden/reference/sketch.png" id="11_sketch"]
 
 [node name="GardenBackground" type="Node2D" unique_id=1764201431]
 
@@ -83,3 +85,17 @@ position = Vector2(891.5, 325.375)
 scale = Vector2(0.9375, 0.9375)
 texture = ExtResource("9_hedge_right")
 centered = false
+
+[node name="SketchReference" type="Sprite2D" parent="." unique_id=1873402219]
+modulate = Color(1, 1, 1, 0.9)
+z_index = 4000
+z_as_relative = false
+position = Vector2(-1731, -1144)
+texture = ExtResource("11_sketch")
+centered = false
+
+[node name="PerspectiveGuide" type="Node2D" parent="." unique_id=1204836571]
+z_index = 4095
+z_as_relative = false
+position = Vector2(200, -170)
+script = ExtResource("10_perspective")
