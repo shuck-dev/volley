@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" uid="uid://8io0ud3icrww" path="res://scenes/hud/upgrade_menu.tscn" id="10_upgrades"]
 [ext_resource type="PackedScene" uid="uid://ufqy57eqguc1" path="res://scenes/backgrounds/garden.tscn" id="11_garden"]
 [ext_resource type="Script" uid="uid://b1v7pgch82mcf" path="res://scripts/core/perspective_guide.gd" id="12_perspective"]
+[ext_resource type="Texture2D" uid="uid://kgoqq34jr3af" path="res://assets/backgrounds/garden/reference/sketch.png" id="13_sketch"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_j16ra"]
 size = Vector2(40, 4000)
@@ -93,6 +94,14 @@ physics_material_override = ExtResource("8_qo0oe")
 [node name="CollisionShape" type="CollisionShape2D" parent="VenueFloor/FloorCollision" unique_id=1701255113]
 position = Vector2(0, 162.5)
 shape = SubResource("RectangleShape2D_o1mbd")
+
+[node name="SketchReference" type="Sprite2D" parent="." unique_id=1873402219]
+modulate = Color(1, 1, 1, 0.9)
+z_index = 4000
+z_as_relative = false
+position = Vector2(-1731, -1144)
+texture = ExtResource("13_sketch")
+centered = false
 
 [node name="PerspectiveGuide" type="Node2D" parent="." unique_id=1204836571]
 z_index = 4095
