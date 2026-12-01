@@ -16,6 +16,9 @@
 
 [node name="ParallaxSky" type="Parallax2D" parent="." unique_id=1359575071]
 z_index = -1000
+scroll_scale = Vector2(0.4, 1)
+scroll_offset = Vector2(576, 0)
+screen_offset = Vector2(-960, -540)
 
 [node name="SkySea" type="Sprite2D" parent="ParallaxSky" unique_id=1430270920]
 position = Vector2(-1687, -868)
@@ -24,6 +27,9 @@ centered = false
 
 [node name="ParallaxVillage" type="Parallax2D" parent="." unique_id=1359575073]
 z_index = -900
+scroll_scale = Vector2(0.6, 1)
+scroll_offset = Vector2(384, 0)
+screen_offset = Vector2(-960, -540)
 
 [node name="VillageFar" type="Sprite2D" parent="ParallaxVillage" unique_id=582599674]
 position = Vector2(-810.99994, -38.999996)
@@ -66,6 +72,9 @@ centered = false
 
 [node name="ParallaxHedges" type="Parallax2D" parent="." unique_id=1359575077]
 z_index = 50
+scroll_scale = Vector2(1.4, 1)
+scroll_offset = Vector2(-384, 0)
+screen_offset = Vector2(-960, -540)
 
 [node name="HedgeLeft" type="Sprite2D" parent="ParallaxHedges" unique_id=1688511063]
 position = Vector2(-960, 410.75)

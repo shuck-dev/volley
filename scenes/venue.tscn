@@ -64,7 +64,7 @@ visible = false
 position = Vector2(-1500, 0)
 
 [node name="VenueLeftBound" type="StaticBody2D" parent="." unique_id=1925147373 node_paths=PackedStringArray("collision_shape")]
-position = Vector2(-960, 0)
+position = Vector2(-1140, 0)
 script = ExtResource("7_bound")
 collision_shape = NodePath("VenueLeftBoundShape")
 
