@@ -16,19 +16,19 @@
 
 [node name="ParallaxSky" type="Parallax2D" parent="." unique_id=1359575071]
 z_index = -1000
-scroll_scale = Vector2(0.4, 1)
-scroll_offset = Vector2(576, 0)
+scroll_scale = Vector2(0.15, 1)
+scroll_offset = Vector2(816, 0)
 screen_offset = Vector2(-960, -540)
 
 [node name="SkySea" type="Sprite2D" parent="ParallaxSky" unique_id=1430270920]
-position = Vector2(-1687, -868)
+position = Vector2(-1433, -868)
 texture = ExtResource("1_sky_sea")
 centered = false
 
 [node name="ParallaxVillage" type="Parallax2D" parent="." unique_id=1359575073]
 z_index = -900
-scroll_scale = Vector2(0.6, 1)
-scroll_offset = Vector2(384, 0)
+scroll_scale = Vector2(0.45, 1)
+scroll_offset = Vector2(528, 0)
 screen_offset = Vector2(-960, -540)
 
 [node name="VillageFar" type="Sprite2D" parent="ParallaxVillage" unique_id=582599674]
@@ -59,7 +59,7 @@ texture = ExtResource("4_tree")
 centered = false
 
 [node name="House" type="Sprite2D" parent="ParallaxGarden" unique_id=1019624119]
-position = Vector2(-1042, -492.00003)
+position = Vector2(-1188.0001, -492.00003)
 scale = Vector2(0.7, 0.7)
 texture = ExtResource("7_house")
 centered = false
@@ -77,7 +77,7 @@ scroll_offset = Vector2(-384, 0)
 screen_offset = Vector2(-960, -540)
 
 [node name="HedgeLeft" type="Sprite2D" parent="ParallaxHedges" unique_id=1688511063]
-position = Vector2(-960, 410.75)
+position = Vector2(-1533, 357.00003)
 scale = Vector2(1.25, 1.25)
 texture = ExtResource("8_hedge_left")
 centered = false

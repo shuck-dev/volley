@@ -55,9 +55,8 @@ grow_horizontal = 1
 [node name="UpgradeMenu" parent="InterfaceLayer" unique_id=1718889559 instance=ExtResource("10_upgrades")]
 
 [node name="Shop" parent="." unique_id=1688593906 instance=ExtResource("3_shop")]
-visible = false
 z_index = -50
-position = Vector2(-1199, 227)
+position = Vector2(-451, 155)
 
 [node name="Workshop" parent="." unique_id=1830461434 instance=ExtResource("6_s1xkn")]
 visible = false
