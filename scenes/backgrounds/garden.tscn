@@ -1,0 +1,85 @@
+[gd_scene format=3 uid="uid://ufqy57eqguc1"]
+
+[ext_resource type="Texture2D" uid="uid://bhtx2e2ubrs38" path="res://assets/backgrounds/garden/sky_sea.png" id="1_sky_sea"]
+[ext_resource type="Texture2D" uid="uid://bj1knox6sp7uf" path="res://assets/backgrounds/garden/village_far.png" id="2_village_far"]
+[ext_resource type="Texture2D" uid="uid://b86gmlywfeqah" path="res://assets/backgrounds/garden/village_near.png" id="3_village_near"]
+[ext_resource type="Texture2D" uid="uid://ngls65266ffa" path="res://assets/backgrounds/garden/tree.png" id="4_tree"]
+[ext_resource type="Texture2D" uid="uid://cg2ug2lqh8uso" path="res://assets/backgrounds/garden/lawn.png" id="5_lawn"]
+[ext_resource type="Texture2D" uid="uid://dbulxk3bfubwj" path="res://assets/backgrounds/garden/wall.png" id="6_wall"]
+[ext_resource type="Texture2D" uid="uid://brqgajx8pag7u" path="res://assets/backgrounds/garden/house.png" id="7_house"]
+[ext_resource type="Texture2D" uid="uid://bp1daelc8xw86" path="res://assets/backgrounds/garden/hedge_left.png" id="8_hedge_left"]
+[ext_resource type="Texture2D" uid="uid://60147kaoiw5d" path="res://assets/backgrounds/garden/hedge_right.png" id="9_hedge_right"]
+
+[node name="GardenBackground" type="Node2D" unique_id=1764201431]
+
+[node name="ParallaxSky" type="Parallax2D" parent="." unique_id=1359575071]
+z_index = -1000
+scroll_scale = Vector2(0.85, 1)
+scroll_offset = Vector2(144, 0)
+
+[node name="SkySea" type="Sprite2D" parent="ParallaxSky" unique_id=1430270920]
+position = Vector2(-1876, -1207.5)
+scale = Vector2(1.25, 1.25)
+texture = ExtResource("1_sky_sea")
+centered = false
+
+[node name="ParallaxVillage" type="Parallax2D" parent="." unique_id=1359575073]
+z_index = -900
+scroll_scale = Vector2(0.9, 1)
+scroll_offset = Vector2(96, 0)
+
+[node name="VillageFar" type="Sprite2D" parent="ParallaxVillage" unique_id=582599674]
+position = Vector2(-1309.75, -200)
+scale = Vector2(1.25, 1.25)
+texture = ExtResource("2_village_far")
+centered = false
+
+[node name="VillageNear" type="Sprite2D" parent="ParallaxVillage" unique_id=1368310536]
+position = Vector2(-1388.5, -190)
+scale = Vector2(1.25, 1.25)
+texture = ExtResource("3_village_near")
+centered = false
+
+[node name="ParallaxGarden" type="Parallax2D" parent="." unique_id=1539877502]
+z_index = -100
+
+[node name="Tree" type="Sprite2D" parent="ParallaxGarden" unique_id=1404771460]
+position = Vector2(-1574.125, -892.5)
+scale = Vector2(0.9375, 0.9375)
+texture = ExtResource("4_tree")
+centered = false
+
+[node name="Lawn" type="Sprite2D" parent="ParallaxGarden" unique_id=119926916]
+position = Vector2(-1901, -3.75)
+scale = Vector2(1.25, 1.25)
+texture = ExtResource("5_lawn")
+centered = false
+
+[node name="Wall" type="Sprite2D" parent="ParallaxGarden" unique_id=463387081]
+position = Vector2(-1819.75, -647.5)
+scale = Vector2(1.25, 1.25)
+texture = ExtResource("6_wall")
+centered = false
+
+[node name="House" type="Sprite2D" parent="ParallaxGarden" unique_id=1019624119]
+position = Vector2(-1908.5, -1010)
+scale = Vector2(1.25, 1.25)
+texture = ExtResource("7_house")
+centered = false
+
+[node name="ParallaxHedges" type="Parallax2D" parent="." unique_id=1359575077]
+z_index = 50
+scroll_scale = Vector2(1.1, 1)
+scroll_offset = Vector2(-96, 0)
+
+[node name="HedgeLeft" type="Sprite2D" parent="ParallaxHedges" unique_id=1688511063]
+position = Vector2(-1921, 558.75)
+scale = Vector2(1.25, 1.25)
+texture = ExtResource("8_hedge_left")
+centered = false
+
+[node name="HedgeRight" type="Sprite2D" parent="ParallaxHedges" unique_id=1057514598]
+position = Vector2(891.5, 414.375)
+scale = Vector2(0.9375, 0.9375)
+texture = ExtResource("9_hedge_right")
+centered = false

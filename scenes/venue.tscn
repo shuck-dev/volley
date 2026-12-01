@@ -8,8 +8,8 @@
 [ext_resource type="Script" uid="uid://dqv0f22hkxsa2" path="res://scripts/core/venue_bound_debug_draw.gd" id="7_bound"]
 [ext_resource type="PhysicsMaterial" uid="uid://bldc0c7o5o2o4" path="res://resources/ball/play.tres" id="8_qo0oe"]
 [ext_resource type="PackedScene" uid="uid://dqk1c8m7lwrvj" path="res://scenes/ball_kit.tscn" id="9_ballkit"]
-[ext_resource type="Texture2D" uid="uid://b8pn6t0yj3ql7" path="res://assets/garden/garden-2.png" id="9_o1mbd"]
 [ext_resource type="PackedScene" uid="uid://8io0ud3icrww" path="res://scenes/hud/upgrade_menu.tscn" id="10_upgrades"]
+[ext_resource type="PackedScene" uid="uid://ufqy57eqguc1" path="res://scenes/backgrounds/garden.tscn" id="11_garden"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_j16ra"]
 size = Vector2(40, 4000)
@@ -30,48 +30,7 @@ shop = NodePath("Shop")
 court = NodePath("Court")
 ball_kit = NodePath("InterfaceLayer/BallKit")
 
-[node name="ParallaxDeepBack" type="Parallax2D" parent="." unique_id=1359575071]
-visible = false
-z_index = -1000
-scroll_scale = Vector2(0.05, 0.05)
-repeat_size = Vector2(4000, 0)
-repeat_times = 4
-
-[node name="ColorRect" type="ColorRect" parent="ParallaxDeepBack" unique_id=1359575072]
-offset_left = -2000.0
-offset_top = -1500.0
-offset_right = 2000.0
-offset_bottom = 1500.0
-color = Color(0.05, 0.05, 0.3, 1)
-
-[node name="ParallaxBackground" type="Parallax2D" parent="." unique_id=1359575073]
-visible = false
-z_index = -900
-scroll_scale = Vector2(0.2, 0.2)
-repeat_size = Vector2(4000, 0)
-repeat_times = 4
-
-[node name="ColorRect" type="ColorRect" parent="ParallaxBackground" unique_id=1359575074]
-offset_left = -2500.0
-offset_top = -1200.0
-offset_right = -500.0
-offset_bottom = 1200.0
-color = Color(0.05, 0.2, 0.05, 0.7)
-
-[node name="ParallaxForeground" type="Parallax2D" parent="." unique_id=1359575077]
-visible = false
-z_index = -800
-scroll_scale = Vector2(1.8, 1.8)
-scroll_offset = Vector2(-1, 0)
-repeat_size = Vector2(4000, 0)
-repeat_times = 4
-
-[node name="ColorRect" type="ColorRect" parent="ParallaxForeground" unique_id=1359575078]
-offset_left = -800.0
-offset_top = -400.0
-offset_right = 800.0
-offset_bottom = 1500.0
-color = Color(0.3, 0.15, 0.05, 0.7)
+[node name="GardenBackground" parent="." unique_id=1764201431 instance=ExtResource("11_garden")]
 
 [node name="Court" parent="." unique_id=1153872822 instance=ExtResource("2_01afa")]
 
@@ -81,6 +40,7 @@ left_anchor = NodePath("../VenueLeftBound")
 right_anchor = NodePath("../VenueRightBound")
 
 [node name="InterfaceLayer" type="CanvasLayer" parent="." unique_id=2057578900]
+visible = false
 
 [node name="BallKit" parent="InterfaceLayer" unique_id=1543240164 instance=ExtResource("9_ballkit")]
 anchors_preset = 2
@@ -119,12 +79,6 @@ collision_shape = NodePath("VenueRightBoundShape")
 shape = SubResource("RectangleShape2D_j16ra")
 
 [node name="VenueFloor" type="Node2D" parent="." unique_id=529474721]
-z_index = -850
-
-[node name="FloorPolygon" type="Polygon2D" parent="VenueFloor" unique_id=1386414696]
-position = Vector2(0, 159)
-color = Color(0.15, 0.1, 0.08, 1)
-polygon = PackedVector2Array(-2920, 405, 2920, 405, 1297.7778, -50, -1297.7778, -50)
 
 [node name="FloorCollision" type="StaticBody2D" parent="VenueFloor" unique_id=935009470]
 position = Vector2(0, 400)
@@ -133,13 +87,3 @@ physics_material_override = ExtResource("8_qo0oe")
 [node name="CollisionShape" type="CollisionShape2D" parent="VenueFloor/FloorCollision" unique_id=1701255113]
 position = Vector2(0, 162.5)
 shape = SubResource("RectangleShape2D_o1mbd")
-
-[node name="TextureRect" type="TextureRect" parent="." unique_id=1245905831]
-z_index = -100
-layout_mode = 0
-offset_left = -1731.0
-offset_top = -1144.0
-offset_right = 1887.0
-offset_bottom = 1016.0
-mouse_filter = 2
-texture = ExtResource("9_o1mbd")
