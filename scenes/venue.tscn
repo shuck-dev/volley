@@ -92,4 +92,5 @@ shape = SubResource("RectangleShape2D_o1mbd")
 [node name="PerspectiveGuide" type="Node2D" parent="." unique_id=1204836571]
 z_index = 4095
 z_as_relative = false
+position = Vector2(0, -255)
 script = ExtResource("12_perspective")
