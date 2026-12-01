@@ -57,25 +57,22 @@ grow_horizontal = 1
 [node name="Shop" parent="." unique_id=1688593906 instance=ExtResource("3_shop")]
 visible = false
 z_index = -50
-position = Vector2(1075, 3.13)
+position = Vector2(-1199, 227)
 
 [node name="Workshop" parent="." unique_id=1830461434 instance=ExtResource("6_s1xkn")]
 visible = false
 position = Vector2(-1500, 0)
 
 [node name="VenueLeftBound" type="StaticBody2D" parent="." unique_id=1925147373 node_paths=PackedStringArray("collision_shape")]
-visible = false
-position = Vector2(-1920, 0)
+position = Vector2(-1550, -11)
 script = ExtResource("7_bound")
 collision_shape = NodePath("VenueLeftBoundShape")
 
 [node name="VenueLeftBoundShape" type="CollisionShape2D" parent="VenueLeftBound" unique_id=324592534]
-visible = false
 shape = SubResource("RectangleShape2D_j16ra")
 
 [node name="VenueRightBound" type="StaticBody2D" parent="." unique_id=1541086575 node_paths=PackedStringArray("collision_shape")]
-visible = false
-position = Vector2(1920, 0)
+position = Vector2(1004, -8)
 script = ExtResource("7_bound")
 collision_shape = NodePath("VenueRightBoundShape")
 
@@ -83,7 +80,6 @@ collision_shape = NodePath("VenueRightBoundShape")
 shape = SubResource("RectangleShape2D_j16ra")
 
 [node name="VenueFloor" type="Node2D" parent="." unique_id=529474721]
-visible = false
 
 [node name="FloorCollision" type="StaticBody2D" parent="VenueFloor" unique_id=935009470]
 position = Vector2(0, 400)
