@@ -17,7 +17,7 @@
 [node name="ParallaxSky" type="Parallax2D" parent="." unique_id=1359575071]
 z_index = -1000
 scroll_scale = Vector2(0.85, 1)
-scroll_offset = Vector2(144, 0)
+scroll_offset = Vector2(144, 41)
 
 [node name="SkySea" type="Sprite2D" parent="ParallaxSky" unique_id=1430270920]
 position = Vector2(-1876, -1296.5)
@@ -58,14 +58,14 @@ texture = ExtResource("5_lawn")
 centered = false
 
 [node name="Wall" type="Sprite2D" parent="ParallaxGarden" unique_id=463387081]
-position = Vector2(-1819.75, -736.5)
-scale = Vector2(1.25, 1.25)
+position = Vector2(-324.55, -736.5)
+scale = Vector2(0.8, 0.8)
 texture = ExtResource("6_wall")
 centered = false
 
 [node name="House" type="Sprite2D" parent="ParallaxGarden" unique_id=1019624119]
-position = Vector2(-1908.5, -1099)
-scale = Vector2(1.25, 1.25)
+position = Vector2(-1908.5001, -569.00006)
+scale = Vector2(0.8, 0.8)
 texture = ExtResource("7_house")
 centered = false
 
