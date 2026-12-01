@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://dqk1c8m7lwrvj" path="res://scenes/ball_kit.tscn" id="9_ballkit"]
 [ext_resource type="PackedScene" uid="uid://8io0ud3icrww" path="res://scenes/hud/upgrade_menu.tscn" id="10_upgrades"]
 [ext_resource type="PackedScene" uid="uid://ufqy57eqguc1" path="res://scenes/backgrounds/garden.tscn" id="11_garden"]
+[ext_resource type="Script" uid="uid://b1v7pgch82mcf" path="res://scripts/core/perspective_guide.gd" id="12_perspective"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_j16ra"]
 size = Vector2(40, 4000)
@@ -87,3 +88,8 @@ physics_material_override = ExtResource("8_qo0oe")
 [node name="CollisionShape" type="CollisionShape2D" parent="VenueFloor/FloorCollision" unique_id=1701255113]
 position = Vector2(0, 162.5)
 shape = SubResource("RectangleShape2D_o1mbd")
+
+[node name="PerspectiveGuide" type="Node2D" parent="." unique_id=1204836571]
+z_index = 4095
+z_as_relative = false
+script = ExtResource("12_perspective")
