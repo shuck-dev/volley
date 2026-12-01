@@ -56,6 +56,7 @@ grow_horizontal = 1
 [node name="UpgradeMenu" parent="InterfaceLayer" unique_id=1718889559 instance=ExtResource("10_upgrades")]
 
 [node name="Shop" parent="." unique_id=1688593906 instance=ExtResource("3_shop")]
+visible = false
 z_index = -50
 position = Vector2(1075, 3.13)
 
@@ -64,14 +65,17 @@ visible = false
 position = Vector2(-1500, 0)
 
 [node name="VenueLeftBound" type="StaticBody2D" parent="." unique_id=1925147373 node_paths=PackedStringArray("collision_shape")]
+visible = false
 position = Vector2(-1920, 0)
 script = ExtResource("7_bound")
 collision_shape = NodePath("VenueLeftBoundShape")
 
 [node name="VenueLeftBoundShape" type="CollisionShape2D" parent="VenueLeftBound" unique_id=324592534]
+visible = false
 shape = SubResource("RectangleShape2D_j16ra")
 
 [node name="VenueRightBound" type="StaticBody2D" parent="." unique_id=1541086575 node_paths=PackedStringArray("collision_shape")]
+visible = false
 position = Vector2(1920, 0)
 script = ExtResource("7_bound")
 collision_shape = NodePath("VenueRightBoundShape")
@@ -80,6 +84,7 @@ collision_shape = NodePath("VenueRightBoundShape")
 shape = SubResource("RectangleShape2D_j16ra")
 
 [node name="VenueFloor" type="Node2D" parent="." unique_id=529474721]
+visible = false
 
 [node name="FloorCollision" type="StaticBody2D" parent="VenueFloor" unique_id=935009470]
 position = Vector2(0, 400)
@@ -92,5 +97,5 @@ shape = SubResource("RectangleShape2D_o1mbd")
 [node name="PerspectiveGuide" type="Node2D" parent="." unique_id=1204836571]
 z_index = 4095
 z_as_relative = false
-position = Vector2(0, -255)
+position = Vector2(200, -170)
 script = ExtResource("12_perspective")
