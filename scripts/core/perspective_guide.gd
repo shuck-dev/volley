@@ -3,6 +3,17 @@ extends Node2D
 
 ## Drag this node to place the vanishing point; the horizon runs through it.
 
+## When on, dragging only slides the vanishing point along the horizon at horizon_y.
+@export var lock_horizon: bool = true:
+	set(value):
+		lock_horizon = value
+		_snap_to_horizon()
+
+@export var horizon_y: float = -170.0:
+	set(value):
+		horizon_y = value
+		_snap_to_horizon()
+
 ## The line the players stand on, drawn in its own colour as the scale reference.
 @export var ground_y: float = 390.0:
 	set(value):
@@ -41,6 +52,7 @@ extends Node2D
 
 func _ready() -> void:
 	set_notify_transform(true)
+	_snap_to_horizon()
 
 	if Engine.is_editor_hint():
 		return
@@ -56,7 +68,13 @@ func _ready() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSFORM_CHANGED:
+		_snap_to_horizon()
 		queue_redraw()
+
+
+func _snap_to_horizon() -> void:
+	if lock_horizon and is_inside_tree() and not is_equal_approx(global_position.y, horizon_y):
+		global_position.y = horizon_y
 
 
 func _draw() -> void:

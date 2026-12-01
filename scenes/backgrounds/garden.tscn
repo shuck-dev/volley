@@ -58,7 +58,7 @@ texture = ExtResource("4_tree")
 centered = false
 
 [node name="House" type="Sprite2D" parent="ParallaxGarden" unique_id=1019624119]
-position = Vector2(-1809.5001, -727)
+position = Vector2(-1737.5001, -538)
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("7_house")
 centered = false
@@ -87,6 +87,7 @@ texture = ExtResource("9_hedge_right")
 centered = false
 
 [node name="SketchReference" type="Sprite2D" parent="." unique_id=1873402219]
+visible = false
 modulate = Color(1, 1, 1, 0.9)
 z_index = 4000
 z_as_relative = false
@@ -97,5 +98,5 @@ centered = false
 [node name="PerspectiveGuide" type="Node2D" parent="." unique_id=1204836571]
 z_index = 4095
 z_as_relative = false
-position = Vector2(361, -170)
+position = Vector2(-1171, -170)
 script = ExtResource("10_perspective")
