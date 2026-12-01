@@ -14,12 +14,17 @@ extends Node2D
 		half_width = value
 		queue_redraw()
 
+@export var top_y: float = -1400.0:
+	set(value):
+		top_y = value
+		queue_redraw()
+
 @export var bottom_y: float = 1100.0:
 	set(value):
 		bottom_y = value
 		queue_redraw()
 
-@export_range(2, 64) var ray_count: int = 24:
+@export_range(4, 180) var ray_count: int = 72:
 	set(value):
 		ray_count = value
 		queue_redraw()
@@ -55,28 +60,43 @@ func _notification(what: int) -> void:
 
 
 func _draw() -> void:
-	var left: float = -half_width - global_position.x
-	var right: float = half_width - global_position.x
+	var scene := Rect2(
+		Vector2(-half_width, top_y) - global_position, Vector2(half_width * 2.0, bottom_y - top_y)
+	)
 	var ground: float = ground_y - global_position.y
-	var bottom: float = bottom_y - global_position.y
 
-	draw_line(Vector2(left, 0), Vector2(right, 0), guide_color, 3.0)
-	_draw_rays(ground, bottom)
-	_draw_depth_lines(left, right, bottom)
-	draw_line(Vector2(left, ground), Vector2(right, ground), ground_color, 4.0)
+	draw_line(Vector2(scene.position.x, 0), Vector2(scene.end.x, 0), guide_color, 3.0)
+	_draw_rays(scene)
+	_draw_depth_lines(scene)
+	draw_line(Vector2(scene.position.x, ground), Vector2(scene.end.x, ground), ground_color, 4.0)
 	draw_circle(Vector2.ZERO, 12.0, ground_color)
 
 
-func _draw_rays(ground: float, bottom: float) -> void:
-	var spread: float = half_width * bottom / maxf(ground, 1.0)
+func _draw_rays(scene: Rect2) -> void:
+	for index in ray_count:
+		var direction := Vector2.RIGHT.rotated(TAU * index / ray_count)
+		draw_line(Vector2.ZERO, _ray_end(direction, scene), guide_color, 2.0)
 
-	for index in ray_count + 1:
-		var bottom_x: float = lerpf(-spread, spread, float(index) / ray_count)
-		draw_line(Vector2.ZERO, Vector2(bottom_x, bottom), guide_color, 2.0)
+
+func _ray_end(direction: Vector2, scene: Rect2) -> Vector2:
+	var reach_x: float = INF
+	var reach_y: float = INF
+
+	if direction.x > 0.0:
+		reach_x = scene.end.x / direction.x
+	elif direction.x < 0.0:
+		reach_x = scene.position.x / direction.x
+
+	if direction.y > 0.0:
+		reach_y = scene.end.y / direction.y
+	elif direction.y < 0.0:
+		reach_y = scene.position.y / direction.y
+
+	return direction * maxf(minf(reach_x, reach_y), 0.0)
 
 
 # Spaced as 1/k so equal steps on the ground plane read as equal steps in depth.
-func _draw_depth_lines(left: float, right: float, bottom: float) -> void:
+func _draw_depth_lines(scene: Rect2) -> void:
 	for k in range(1, depth_line_count + 1):
-		var line_y: float = bottom / k
-		draw_line(Vector2(left, line_y), Vector2(right, line_y), guide_color, 1.0)
+		var line_y: float = scene.end.y / k
+		draw_line(Vector2(scene.position.x, line_y), Vector2(scene.end.x, line_y), guide_color, 1.0)
