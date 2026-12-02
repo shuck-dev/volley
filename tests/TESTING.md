@@ -43,9 +43,11 @@ The function name is the whole title GUT shows, so it carries the meaning.
 
 Keep the name to the input and the outcome. `test_steep_entry_bends_harder` describes a feel; `test_apex_above_ceiling_exceeds_arc_bend` says the input and the result. And follow the names already in the file: a new test matches its siblings.
 
-### Only write tests when asked
+### Pure logic gets tests with the change
 
-Don't add test coverage proactively as part of an unrelated change. Write tests when the user asks for them, or when they're the explicit deliverable of the task.
+A change that adds or alters pure logic ships with its unit tests. Each piece of logic usually gets a normal case, an edge case, and an exceptional case.
+
+Everything else is covered only when the user asks for tests, or when they're the explicit deliverable of the task.
 
 ## GUT feature reference
 
