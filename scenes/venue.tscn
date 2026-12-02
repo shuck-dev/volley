@@ -40,7 +40,6 @@ left_anchor = NodePath("../VenueLeftBound")
 right_anchor = NodePath("../VenueRightBound")
 
 [node name="InterfaceLayer" type="CanvasLayer" parent="." unique_id=2057578900]
-visible = false
 
 [node name="BallKit" parent="InterfaceLayer" unique_id=1543240164 instance=ExtResource("9_ballkit")]
 anchors_preset = 2
