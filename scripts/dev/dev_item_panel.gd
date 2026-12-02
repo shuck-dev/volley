@@ -50,7 +50,7 @@ func _refresh_buttons() -> void:
 
 		var button: Button = _buttons[item.key]
 		var level := BallManager.get_level(item.key)
-		var cost := BallManager.calculate_cost(item.key)
+		var cost := ShopPricing.price_for(item)
 		button.text = "%s Lv%d [%d Soul]" % [item.display_name, level, cost]
 
 

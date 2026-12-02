@@ -18,4 +18,4 @@ Zach brings the stall over after the protagonist starts getting the hang of the 
 
 `scripts/shop/shop_item.gd` is the individual ball on the table.
 
-Prices come from `BallManager.calculate_for_purchase`, which doubles the base cost for each copy already owned.
+Prices come from `ShopPricing.price_for` in `scripts/shop/shop_pricing.gd`, which doubles the base cost for each copy already owned.

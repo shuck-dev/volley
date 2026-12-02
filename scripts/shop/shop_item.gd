@@ -102,12 +102,12 @@ func can_be_owned() -> bool:
 	if ball_definition == null:
 		return false
 
-	return BallManager.can_acquire(ball_definition.key)
+	return BallManager.get_soul_balance() >= purchase_price()
 
 
 ## What this ball costs the player right now.
 func purchase_price() -> int:
-	return BallManager.calculate_for_purchase(ball_definition.key)
+	return ShopPricing.price_for(ball_definition)
 
 
 ## The Shop calls this once the price has finished streaming in: the ball is
