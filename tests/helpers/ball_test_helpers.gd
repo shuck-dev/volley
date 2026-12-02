@@ -77,7 +77,6 @@ static func make_ball_item(key: String) -> BallDefinition:
 	var item := BallDefinition.new()
 	item.key = key
 	item.base_cost = 10
-	item.cost_scaling = 2.0
 	item.max_level = 3
 	item.scene = stub_ball_scene()
 

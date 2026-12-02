@@ -11,11 +11,3 @@ A ball the player already owns leaves the table when they buy it. Buying a secon
 ## Where it sits in the fiction
 
 Zach brings the stall over after the protagonist starts getting the hang of the rally, and fills it with things from his own home. See [Story](../story/INDEX.md).
-
-## How it is built
-
-`scripts/shop/shop.gd` holds the stall: it reads `ShopConfig` for the number of display slots and the restock multiplier, spawns a `ShopItem` per ball, and listens to `BallManager` for the soul balance and for purchases so a sold ball's tile leaves the table.
-
-`scripts/shop/shop_item.gd` is the individual ball on the table.
-
-Prices come from `BallManager.calculate_for_purchase`, which doubles the base cost for each copy already owned.

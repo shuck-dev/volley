@@ -194,48 +194,6 @@ func remove_from_kit(ball_key: String) -> bool:
 	return true
 
 
-func calculate_for_purchase(ball_key: String) -> int:
-	var item := get_item(ball_key)
-
-	return int(item.base_cost * pow(2.0, get_owned_count(item.key)))
-
-
-## Returns total cost of an item at its current level
-func calculate_cost(ball_key: String) -> int:
-	var item := get_item(ball_key)
-
-	return int(item.base_cost * pow(item.cost_scaling, get_level(ball_key)))
-
-
-## Returns true if the item is affordable. Used by drop targets.
-func can_acquire(ball_key: String) -> bool:
-	return economy.soul_balance >= calculate_for_purchase(ball_key)
-
-
-## Returns whether the player can afford and has not maxed an item
-func can_purchase(ball_key: String) -> bool:
-	var item := get_item(ball_key)
-
-	return economy.soul_balance >= calculate_cost(ball_key) and get_level(ball_key) < item.max_level
-
-
-## Purchases an item if affordable, returns true on success
-func purchase(ball_key: String) -> bool:
-	if not can_purchase(ball_key):
-		return false
-
-	subtract_soul(calculate_cost(ball_key))
-	var new_level := get_level(ball_key) + 1
-	_state.ball_levels[ball_key] = new_level
-
-	item_level_changed.emit(ball_key)
-	state_changed.emit()
-
-	SaveManager.save()
-
-	return true
-
-
 ## Returns current soul balance.
 func get_soul_balance() -> int:
 	return economy.soul_balance
@@ -279,7 +237,7 @@ func _register_existing_items() -> void:
 		SaveManager.save()
 
 
-## Purchases a ball.
+## Grants a ball.
 func take(ball_key: String) -> String:
 	var item := _get_item(ball_key)
 
@@ -290,12 +248,6 @@ func take(ball_key: String) -> String:
 	register_instance(instance_key)
 
 	return instance_key
-
-
-func _set_level(ball_key: String, level: int) -> void:
-	_state.ball_levels[ball_key] = level
-
-	item_level_changed.emit(ball_key)
 
 
 ## Sets `ball_key`'s placement, owning and clearing whichever payload field (slot/position) applies.
@@ -360,6 +312,9 @@ func generate_instance_key(base_key: String, reserved: Dictionary = {}) -> Strin
 func register_instance(ball_key: String) -> void:
 	_state.ball_levels[ball_key] = 1
 	mark_loose_in_venue(ball_key)
+
+	item_level_changed.emit(ball_key)
+
 	SaveManager.save()
 
 

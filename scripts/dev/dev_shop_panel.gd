@@ -104,7 +104,7 @@ func _refresh() -> void:
 
 func _row_values(item_def: BallDefinition) -> PackedStringArray:
 	var level: int = BallManager.get_level(item_def.key)
-	var cost: int = BallManager.calculate_cost(item_def.key)
+	var cost: int = ShopPricing.price_for(item_def)
 	var balance: int = BallManager.get_soul_balance()
 
 	return PackedStringArray(
