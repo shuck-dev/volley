@@ -8,28 +8,47 @@ version-resolver:
 
 categories:
   - title: "Breaking Changes"
-    labels:
-      - "breaking"
+    exclusive: true
+    when:
+      labels:
+        - "breaking"
   - title: "Features"
-    labels:
-      - "feature"
+    exclusive: true
+    when:
+      labels:
+        - "feature"
+  - title: "Tuning"
+    exclusive: true
+    when:
+      labels:
+        - "tune"
+        - "perf"
   - title: "Fixes"
-    labels:
-      - "bug"
-  - title: "Art"
-    labels:
-      - "asset"
-  - title: "Writing"
-    labels:
-      - "narrative"
-  - title: "Audio"
-    labels:
-      - "sfx"
+    exclusive: true
+    when:
+      labels:
+        - "bug"
+  - title: "Assets"
+    exclusive: true
+    when:
+      labels:
+        - "asset"
+        - "narrative"
+        - "sfx"
+  - title: "Under the hood"
+    exclusive: true
+    collapse-after: 5
+    when:
+      labels:
+        - "refactor"
+        - "docs"
+        - "maintenance"
+  - type: "pre-exclude"
+    when:
+      labels:
+        - "skip-changelog"
 
-# Map Conventional Commit prefixes (`feat:`, `fix:`, `asset:`, `writing:`, `audio:`,
-# `tune:`, `refactor:`) onto the intent labels so
-# external contributors who write Conventional Commit titles still land in the
-# right category.
+# Conventional Commit titles map onto labels, so a contributor's PR lands in the right category.
 autolabeler:
   - label: "feature"
     title:
@@ -66,6 +85,21 @@ autolabeler:
       - "/^refactor(\\(.+\\))?:/i"
       - "/^refactor(\\(.+\\))?!:/i"
       - "/^SH-\\d+ refactor(\\(.+\\))?:/i"
+  - label: "perf"
+    title:
+      - "/^perf(\\(.+\\))?:/i"
+      - "/^perf(\\(.+\\))?!:/i"
+      - "/^SH-\\d+ perf(\\(.+\\))?:/i"
+  - label: "docs"
+    title:
+      - "/^docs(\\(.+\\))?:/i"
+      - "/^docs(\\(.+\\))?!:/i"
+      - "/^SH-\\d+ docs(\\(.+\\))?:/i"
+  - label: "maintenance"
+    title:
+      - "/^(ci|build|chore|style|test)(\\(.+\\))?:/i"
+      - "/^(ci|build|chore|style|test)(\\(.+\\))?!:/i"
+      - "/^SH-\\d+ (ci|build|chore|style|test)(\\(.+\\))?:/i"
   # Conventional Commits ! suffix on a known type: lands the breaking label so
   # release-drafter groups it under Breaking Changes at the top. Explicit type
   # list avoids labelling `Merge!:` / `WIP!:` style titles as breaking.
@@ -76,9 +110,6 @@ autolabeler:
 
 change-template: "- $TITLE (#$NUMBER) by @$AUTHOR"
 change-title-escapes: '\<*_&'
-
-exclude-labels:
-  - "skip-changelog"
 
 template: |
   One-line opener goes here; Josh rewrites this at publish time to capture what the release represents.
