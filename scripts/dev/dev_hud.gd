@@ -23,6 +23,10 @@ func _ready() -> void:
 	venue.court.partner_changed.connect(_on_partner_changed)
 	_attach_overlay(venue.court.player_paddle)
 	_on_partner_changed()
+
+	for group in [PERSPECTIVE_GUIDE_GROUP, SKETCH_REFERENCE_GROUP]:
+		_on_group_toggled(false, group)
+
 	_add_group_toggle("Perspective guide", PERSPECTIVE_GUIDE_GROUP)
 	_add_group_toggle("Sketch reference", SKETCH_REFERENCE_GROUP)
 
@@ -38,16 +42,15 @@ func _exit_tree() -> void:
 
 
 func _add_group_toggle(label: String, group: StringName) -> void:
-	_set_group_visible(false, group)
 	var checkbox := CheckBox.new()
 	checkbox.text = label
 	checkbox.focus_mode = Control.FOCUS_NONE
-	checkbox.toggled.connect(_set_group_visible.bind(group))
+	checkbox.toggled.connect(_on_group_toggled.bind(group))
 	art_panel.add_child(checkbox)
 
 
-func _set_group_visible(shown: bool, group: StringName) -> void:
-	for node in get_tree().get_nodes_in_group(group):
+func _on_group_toggled(shown: bool, group: StringName) -> void:
+	for node: Node in get_tree().get_nodes_in_group(group):
 		if node is CanvasItem:
 			node.visible = shown
 
