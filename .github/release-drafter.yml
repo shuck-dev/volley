@@ -48,8 +48,7 @@ categories:
       labels:
         - "skip-changelog"
 
-# Conventional Commit titles map onto labels.
-# A contributor's PR then lands in the right category.
+# Conventional Commit titles map onto labels, so a contributor's PR lands in the right category.
 autolabeler:
   - label: "feature"
     title:
