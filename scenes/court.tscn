@@ -171,8 +171,13 @@ offset_top = -240.0
 offset_right = -529.0
 offset_bottom = -172.0
 
-[node name="ItemDragController" type="Node2D" parent="." unique_id=1902001002]
+[node name="ItemDragController" type="Node2D" parent="." unique_id=1902001002 node_paths=PackedStringArray("held_layer")]
 script = ExtResource("22_drag")
+held_layer = NodePath("HeldLayer")
+
+[node name="HeldLayer" type="CanvasLayer" parent="ItemDragController" unique_id=171716733]
+layer = 2
+follow_viewport_enabled = true
 
 [node name="CourtDropTarget" type="Area2D" parent="." unique_id=1902001003]
 collision_layer = 0
