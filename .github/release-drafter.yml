@@ -26,7 +26,7 @@ categories:
     labels:
       - "sfx"
 
-# Map Conventional Commit prefixes (`feat:`, `fix:`, `art:`, `writing:`, `audio:`,
+# Map Conventional Commit prefixes (`feat:`, `fix:`, `asset:`, `writing:`, `audio:`,
 # `tune:`, `refactor:`) onto the intent labels so
 # external contributors who write Conventional Commit titles still land in the
 # right category.
@@ -43,9 +43,9 @@ autolabeler:
       - "/^SH-\\d+ fix(\\(.+\\))?:/i"
   - label: "asset"
     title:
-      - "/^art(\\(.+\\))?:/i"
-      - "/^art(\\(.+\\))?!:/i"
-      - "/^SH-\\d+ art(\\(.+\\))?:/i"
+      - "/^asset(\\(.+\\))?:/i"
+      - "/^asset(\\(.+\\))?!:/i"
+      - "/^SH-\\d+ asset(\\(.+\\))?:/i"
   - label: "narrative"
     title:
       - "/^writing(\\(.+\\))?:/i"
@@ -71,8 +71,8 @@ autolabeler:
   # list avoids labelling `Merge!:` / `WIP!:` style titles as breaking.
   - label: "breaking"
     title:
-      - "/^(feat|fix|refactor|perf|chore|build|ci|docs|style|test|revert|art|writing|audio|tune)(\\(.+\\))?!:/i"
-      - "/^SH-\\d+ (feat|fix|refactor|perf|chore|build|ci|docs|style|test|revert|art|writing|audio|tune)(\\(.+\\))?!:/i"
+      - "/^(feat|fix|refactor|perf|chore|build|ci|docs|style|test|revert|asset|writing|audio|tune)(\\(.+\\))?!:/i"
+      - "/^SH-\\d+ (feat|fix|refactor|perf|chore|build|ci|docs|style|test|revert|asset|writing|audio|tune)(\\(.+\\))?!:/i"
 
 change-template: "- $TITLE (#$NUMBER) by @$AUTHOR"
 change-title-escapes: '\<*_&'
