@@ -1,5 +1,4 @@
-## SH-569 Ball Kit: verifies ItemDragController's screen-space Kit path alongside the existing
-## world-space drop_targets pipeline (court/venue).
+## SH-569 Ball Kit: verifies ItemDragController's screen-space Kit path alongside the world-space drop_targets pipeline (court/venue).
 extends GutTest
 
 const ItemDragControllerScript: GDScript = preload("res://scripts/items/item_drag_controller.gd")

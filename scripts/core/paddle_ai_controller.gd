@@ -144,8 +144,7 @@ func _track() -> void:
 	paddle.drive(smoothed_velocity)
 
 
-## Uses the predicted ball height to switch between grounded stance and
-## low stance based on the player's middle racket position.
+## Uses the predicted ball height to switch between grounded stance and low stance based on the player's middle racket position.
 func _update_low_stance(predicted_y: float) -> void:
 	if not paddle.is_grounded():
 		paddle.wants_low_stance = false
@@ -177,8 +176,8 @@ func _apply_reaction_delay(target_y: float) -> float:
 	return delayed
 
 
-## Noise is sampled once per ball flight (when ball changes x-direction),
-## not every frame. This makes the AI commit to a slightly wrong position.
+## Noise is sampled once per ball flight (when ball changes x-direction), not every frame.
+## This makes the AI commit to a slightly wrong position.
 func _maybe_offset_position() -> void:
 	var current_direction_x: float = ball.linear_velocity.x
 
