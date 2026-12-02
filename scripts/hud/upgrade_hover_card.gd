@@ -20,7 +20,7 @@ var _window_size: Vector2
 
 func _ready() -> void:
 	UpgradeManager.upgrade_level_changed.connect(_refill.unbind(2))
-	BallManager.soul_balance_changed.connect(_refill.unbind(1))
+	EconomyManager.soul_balance_changed.connect(_refill.unbind(1))
 	hide()
 
 
@@ -103,7 +103,7 @@ func _fill_cost(upgrade: UpgradeDefinition) -> void:
 
 	cost_label.text = str(cost)
 
-	if cost > BallManager.get_soul_balance():
+	if cost > EconomyManager.get_soul_balance():
 		cost_label.add_theme_color_override("font_color", short_cost_color)
 	else:
 		cost_label.remove_theme_color_override("font_color")

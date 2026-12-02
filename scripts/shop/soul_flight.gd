@@ -105,7 +105,7 @@ func _release_next() -> void:
 
 	leaving.fly_to(_item_position)
 
-	BallManager.subtract_soul(value)
+	EconomyManager.subtract_soul(value)
 	_spent += value
 
 
@@ -147,7 +147,7 @@ func _add_mote(soul_value: int, mote_position: Vector2) -> ShopSoulMote:
 
 func _on_mote_landed(soul_value: int) -> void:
 	if _state == State.REFUNDING:
-		BallManager.refund_soul(soul_value)
+		EconomyManager.refund_soul(soul_value)
 
 	_in_flight -= 1
 

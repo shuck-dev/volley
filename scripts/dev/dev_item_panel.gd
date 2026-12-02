@@ -30,7 +30,7 @@ func _ready() -> void:
 	_setup_soul_controls()
 
 	BallManager.item_level_changed.connect(_refresh_buttons.unbind(1))
-	BallManager.soul_balance_changed.connect(_refresh_buttons.unbind(1))
+	EconomyManager.soul_balance_changed.connect(_refresh_buttons.unbind(1))
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -81,11 +81,11 @@ func _setup_soul_controls() -> void:
 
 
 func _on_add_soul_pressed(input: SpinBox) -> void:
-	BallManager.add_soul(int(input.value))
+	EconomyManager.add_soul(int(input.value))
 
 
 func _on_remove_soul_pressed(input: SpinBox) -> void:
-	BallManager.subtract_soul(int(input.value))
+	EconomyManager.subtract_soul(int(input.value))
 
 
 func _draw() -> void:

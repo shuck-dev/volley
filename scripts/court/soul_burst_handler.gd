@@ -38,4 +38,4 @@ func release_burst(ball: Ball, payout: int) -> void:
 
 
 func _on_mote_landed(soul_value: int) -> void:
-	BallManager.add_soul(soul_value)
+	EconomyManager.add_soul(soul_value)

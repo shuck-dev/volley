@@ -33,7 +33,7 @@ func buy(upgrade_key: StringName) -> bool:
     var new_level := get_level(upgrade_key) + 1
 
     SaveManager.upgrades.levels[upgrade_key] = new_level
-    BallManager.subtract_soul(cost)
+    EconomyManager.subtract_soul(cost)
 
     upgrade_level_changed.emit(upgrade_key, new_level)
 

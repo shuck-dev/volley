@@ -17,7 +17,7 @@ func _ready() -> void:
 
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	_build_shell()
-	BallManager.soul_balance_changed.connect(
+	EconomyManager.soul_balance_changed.connect(
 		func(_a = null, _b = null, _c = null): _rebuild.call_deferred()
 	)
 	BallManager.item_level_changed.connect(
@@ -105,7 +105,7 @@ func _refresh() -> void:
 func _row_values(item_def: BallDefinition) -> PackedStringArray:
 	var level: int = BallManager.get_level(item_def.key)
 	var cost: int = ShopPricing.price_for(item_def)
-	var balance: int = BallManager.get_soul_balance()
+	var balance: int = EconomyManager.get_soul_balance()
 
 	return PackedStringArray(
 		[

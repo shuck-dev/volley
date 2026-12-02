@@ -28,16 +28,16 @@ static func _static_init() -> void:
 	collision_shape.radius = 7.2
 
 
-## Points the BallManager and BallTracker autoloads at empty state for one test, restoring both
-## afterwards. The drag code reads the autoloads directly, so a test must drive those, not a double.
+## Points BallManager, BallTracker and the SaveManager economy at empty state, restoring all three.
+## The drag code reads the autoloads directly, so a test must drive those, not a double.
 static func use_autoloads(test: GutTest, items: Array[BallDefinition]) -> void:
 	var previous_state: BallState = BallManager._state
-	var previous_economy: EconomyState = BallManager.economy
+	var previous_economy: EconomyState = SaveManager.economy
 	var previous_items: Array[BallDefinition] = BallManager.items.duplicate()
 
 	BallManager._state = BallState.new()
-	BallManager.economy = EconomyState.new()
-	BallManager.economy.soul_balance = 10000
+	SaveManager.economy = EconomyState.new()
+	SaveManager.economy.soul_balance = 10000
 	BallManager.items.assign(items)
 
 	var restore: Callable = func() -> void:
@@ -49,7 +49,7 @@ static func use_autoloads(test: GutTest, items: Array[BallDefinition]) -> void:
 		BallTracker._balls.clear()
 		BallTracker._temporary_keys.clear()
 		BallManager._state = previous_state
-		BallManager.economy = previous_economy
+		SaveManager.economy = previous_economy
 		BallManager.items.assign(previous_items)
 
 	test.add_child_autofree(_RestoreOnFree.new(restore))
