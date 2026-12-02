@@ -4,6 +4,38 @@ extends GutTest
 
 
 # --- EconomyState ---
+func test_earning_raises_the_balance_and_the_total_earned() -> void:
+	var economy := EconomyState.new()
+	economy.earn(30)
+	assert_eq(economy.soul_balance, 30)
+	assert_eq(economy.total_soul_earned, 30)
+
+
+func test_refund_raises_the_balance_and_leaves_the_total_earned() -> void:
+	var economy := EconomyState.new()
+	economy.earn(30)
+	economy.refund(5)
+	assert_gt(economy.soul_balance, 30)
+	assert_eq(economy.total_soul_earned, 30)
+
+
+func test_spending_part_lowers_the_balance_and_leaves_the_total_earned() -> void:
+	var economy := EconomyState.new()
+	economy.earn(30)
+	economy.spend(10)
+	assert_lt(economy.soul_balance, 30)
+	assert_eq(economy.total_soul_earned, 30)
+
+
+func test_spending_all_or_more_than_the_balance_leaves_zero(
+	points = use_parameters([30, 31, 500])
+) -> void:
+	var economy := EconomyState.new()
+	economy.earn(30)
+	economy.spend(points)
+	assert_eq(economy.soul_balance, 0)
+
+
 func test_economy_default_values() -> void:
 	var economy := EconomyState.new()
 	assert_eq(economy.soul_balance, 0)

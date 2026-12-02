@@ -1,7 +1,5 @@
-# gdlint:ignore = max-public-methods
 extends Node
 
-signal soul_balance_changed(balance: int)
 signal item_level_changed(ball_key: String)
 signal item_placement_changed(ball_key: String, placement: int)
 
@@ -20,8 +18,6 @@ const _ITEM_PATHS: Array[String] = [
 ## Populated in _ready via load() rather than a preload initializer, avoiding a parse-time cycle the web export can't tolerate.
 var items: Array[BallDefinition] = []
 
-var economy: EconomyState
-
 var _state: BallState
 
 
@@ -32,9 +28,6 @@ func _ready() -> void:
 
 	if _state == null:
 		_state = SaveManager.items
-
-	if economy == null:
-		economy = SaveManager.economy
 
 	_register_existing_items()
 
@@ -192,33 +185,6 @@ func remove_from_kit(ball_key: String) -> bool:
 	_set_item_placement(ball_key, Placement.STORED)
 
 	return true
-
-
-## Returns current soul balance.
-func get_soul_balance() -> int:
-	return economy.soul_balance
-
-
-## Only earning path, incrementing total_soul_earned so the shop unlock check stays correct.
-func add_soul(points: int) -> void:
-	economy.soul_balance += points
-	economy.total_soul_earned += points
-
-	soul_balance_changed.emit(economy.soul_balance)
-
-
-## Returns spent soul without crediting total soul earned, so a refund doesn't affect progression.
-func refund_soul(points: int) -> void:
-	economy.soul_balance += points
-
-	soul_balance_changed.emit(economy.soul_balance)
-
-
-## Subtracts soul (clamped to zero).
-func subtract_soul(points: int) -> void:
-	economy.soul_balance = max(0, economy.soul_balance - points)
-
-	soul_balance_changed.emit(economy.soul_balance)
 
 
 func _register_existing_items() -> void:
