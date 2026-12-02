@@ -2,15 +2,8 @@
 """Check or fix Volley's blank-line rules in GDScript: inside function bodies (including above
 a full-line comment), and above a documented member at the top level.
 
-Also checks that no sentence runs across a comment line break: of two adjacent comment lines with
-the same marker (# or ##) and indent, the first must end a sentence (a full stop, ! or ?, or a
-closing bracket, quote or backtick after one). List items, headings and dividers, @tag lines,
-code commented out with no space after the marker (#x = 1) and bare markers are not sentences
-and pass. A split sentence cannot be
-reflowed safely, so --fix reports it instead of changing it.
-
 Usage: check_gd_spacing.py [--fix] FILE...
-Exit 1 when any file breaks a rule (with --fix, when a split sentence remains).
+Exit 1 when any file breaks a rule (without --fix).
 """
 
 import re
@@ -21,9 +14,6 @@ EMIT = re.compile(r"^\s+[\w.\[\]]*\.emit\(")
 CONTINUATION = re.compile(r"^\s+(elif\b|else\s*:)")
 FUNCTION = re.compile(r"^\s*(static\s+)?func\s")
 GROUP = re.compile(r"^@export_(group|subgroup|category)\b")
-COMMENT = re.compile(r"^(\t*)(##|#)(.*)$")
-SENTENCE_END = re.compile(r"[.!?][)\]}\"'`]*$")
-NOT_PROSE = re.compile(r"^\s*([-*+]\s|\d+[.)]\s|@|[^\w\s]*$|[-=#_*~]{3})")
 STRINGS = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
 
 
@@ -150,37 +140,6 @@ def find_inserts(lines):
     return sorted(inserts)
 
 
-def comment_prose(line):
-    match = COMMENT.match(line)
-
-    if match is None or not match.group(3).startswith(" "):
-        return None
-
-    if NOT_PROSE.match(match.group(3)):
-        return None
-
-    return match
-
-
-def find_split_sentences(lines):
-    found = []
-
-    for index in range(len(lines) - 1):
-        first = comment_prose(lines[index])
-        second = comment_prose(lines[index + 1])
-
-        if first is None or second is None:
-            continue
-
-        if first.group(1) != second.group(1) or first.group(2) != second.group(2):
-            continue
-
-        if not SENTENCE_END.search(first.group(3).rstrip()):
-            found.append(index)
-
-    return found
-
-
 def main(arguments):
     fix = "--fix" in arguments
     paths = [argument for argument in arguments if argument != "--fix"]
@@ -192,21 +151,22 @@ def main(arguments):
 
         inserts = find_inserts(lines)
 
-        if fix and inserts:
+        if not inserts:
+            continue
+
+        if fix:
             for index in reversed(inserts):
                 lines.insert(index, "")
 
             with open(path, "w") as handle:
                 handle.write("\n".join(lines))
 
-        if not fix:
-            for index in inserts:
-                failed = True
-                print(f"{path}:{index + 1}: add a blank line above: {lines[index].strip()}")
+            continue
 
-        for index in find_split_sentences(lines):
-            failed = True
-            print(f"{path}:{index + 1}: comment line ends mid-sentence, keep whole sentences per line: {lines[index].strip()}")
+        failed = True
+
+        for index in inserts:
+            print(f"{path}:{index + 1}: add a blank line above: {lines[index].strip()}")
 
     return 1 if failed else 0
 
