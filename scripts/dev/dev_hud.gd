@@ -9,7 +9,7 @@ const SKETCH_REFERENCE_GROUP := &"sketch_references"
 @export var dev_panel_container: PanelContainer
 @export var dev_bounce_overlay: DevBounceOverlay
 @export var player_sprite: PlayerSprite
-@export var dev_menu: DevMenu
+@export var art_panel: VBoxContainer
 
 var _partner_overlay: Node2D
 
@@ -39,7 +39,11 @@ func _exit_tree() -> void:
 
 func _add_group_toggle(label: String, group: StringName) -> void:
 	_set_group_visible(false, group)
-	dev_menu.add_overlay_toggle(label, false, _set_group_visible.bind(group))
+	var checkbox := CheckBox.new()
+	checkbox.text = label
+	checkbox.focus_mode = Control.FOCUS_NONE
+	checkbox.toggled.connect(_set_group_visible.bind(group))
+	art_panel.add_child(checkbox)
 
 
 func _set_group_visible(shown: bool, group: StringName) -> void:
