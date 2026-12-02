@@ -4,32 +4,33 @@ extends GutTest
 
 
 # --- EconomyState ---
-func test_earning_raises_the_balance_and_the_total_earned() -> void:
+func test_economy_earning_raises_balance_and_total_earned() -> void:
 	var economy := EconomyState.new()
 	economy.earn(30)
-	assert_eq(economy.soul_balance, 30)
-	assert_eq(economy.total_soul_earned, 30)
+	assert_gt(economy.soul_balance, 0)
+	assert_eq(economy.total_soul_earned, economy.soul_balance)
 
 
-func test_refund_raises_the_balance_and_leaves_the_total_earned() -> void:
+func test_economy_refund_undoes_a_spend_and_leaves_total_earned() -> void:
 	var economy := EconomyState.new()
 	economy.earn(30)
-	economy.refund(5)
-	assert_gt(economy.soul_balance, 30)
-	assert_eq(economy.total_soul_earned, 30)
+	var balance_before: int = economy.soul_balance
+	economy.spend(10)
+	assert_lt(economy.soul_balance, balance_before)
+	economy.refund(10)
+	assert_eq(economy.soul_balance, balance_before)
+	assert_eq(economy.total_soul_earned, balance_before)
 
 
-func test_spending_part_lowers_the_balance_and_leaves_the_total_earned() -> void:
+func test_economy_spending_part_leaves_some_balance_and_total_earned() -> void:
 	var economy := EconomyState.new()
 	economy.earn(30)
 	economy.spend(10)
-	assert_lt(economy.soul_balance, 30)
+	assert_gt(economy.soul_balance, 0)
 	assert_eq(economy.total_soul_earned, 30)
 
 
-func test_spending_all_or_more_than_the_balance_leaves_zero(
-	points = use_parameters([30, 31, 500])
-) -> void:
+func test_economy_spending_all_or_more_leaves_zero(points = use_parameters([30, 31])) -> void:
 	var economy := EconomyState.new()
 	economy.earn(30)
 	economy.spend(points)

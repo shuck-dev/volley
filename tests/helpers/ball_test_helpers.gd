@@ -28,8 +28,8 @@ static func _static_init() -> void:
 	collision_shape.radius = 7.2
 
 
-## Points the BallManager, BallTracker and SaveManager economy at empty state for one test, restoring both
-## afterwards. The drag code reads the autoloads directly, so a test must drive those, not a double.
+## Points BallManager, BallTracker and the SaveManager economy at empty state for one test, restoring all
+## three afterwards. The drag code reads the autoloads directly, so a test must drive those, not a double.
 static func use_autoloads(test: GutTest, items: Array[BallDefinition]) -> void:
 	var previous_state: BallState = BallManager._state
 	var previous_economy: EconomyState = SaveManager.economy

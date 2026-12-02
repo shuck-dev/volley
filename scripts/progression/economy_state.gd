@@ -5,6 +5,7 @@ var soul_balance := 0
 var total_soul_earned := 0
 
 
+## Only earning path, incrementing total_soul_earned so the shop unlock check stays correct.
 func earn(points: int) -> void:
 	soul_balance += points
 	total_soul_earned += points
