@@ -40,7 +40,7 @@ var equipped_count := _count_equipped_from_state()
 
 A quick test: if removing the comment would not confuse a future reader, you do not need it.
 
-When a comment runs to two lines, each line holds whole sentences; a sentence is never split across the line break. A script or workflow file header may run longer, still with whole sentences on each line.
+When a comment runs to two lines, each line holds whole sentences; a sentence is never split across the line break. A comment block is two lines at most, and two is not usual. A file header, module docstring included, is two lines, or three only for a reason the code cannot show, such as a security constraint.
 
 ### Tunables are named
 

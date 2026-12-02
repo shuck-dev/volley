@@ -1,10 +1,5 @@
 #!/usr/bin/env bash
-# Validate commit message against Volley's DCO requirement.
-#
-# Rules enforced:
-#   - A `Signed-off-by:` trailer is present (DCO; commit with -s).
-#
-# Skips merge commits, revert commits, and fixup/squash commits.
+# Validate that the commit message carries a DCO `Signed-off-by:` trailer (commit with -s).
 
 set -euo pipefail
 

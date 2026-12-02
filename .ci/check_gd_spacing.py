@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Check or fix Volley's blank-line rules in GDScript: inside function bodies (including above
-a full-line comment), and above a documented member at the top level.
-
-Usage: check_gd_spacing.py [--fix] FILE...
-Exit 1 when any file breaks a rule (without --fix).
-"""
+"""Check or fix the blank-line rules in GDScript function bodies and above documented members."""
 
 import re
 import sys

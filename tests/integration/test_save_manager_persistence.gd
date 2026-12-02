@@ -1,6 +1,5 @@
 ## Drives a real SaveManager against real files in user:// through save, clear, and load.
-## This covers the orchestration layer that ties slice state to disk.
-## The pure FileSaveStorage rotation tests and the per-slice to_save_dict round-trips do not cover it.
+## The pure FileSaveStorage rotation and per-slice to_save_dict tests do not cover that layer.
 extends GutTest
 
 const SaveManagerScript: GDScript = preload("res://scripts/progression/save_manager.gd")

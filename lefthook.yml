@@ -1,7 +1,4 @@
-# Auto-sync re-runs installHooks() on every git command.
-# Lefthook 2.1.x refuses to write while core.hooksPath is set locally.
-# It prints "Skipping hook sync" on every invocation.
-# Disable it.
+# Lefthook 2.1.x refuses to auto-sync while core.hooksPath is set, printing "Skipping hook sync".
 # Run `lefthook install` manually after edits here.
 no_auto_install: true
 
