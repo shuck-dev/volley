@@ -9,6 +9,9 @@ const CURSOR_SAMPLE_WINDOW: float = 0.08
 
 @export var cursor_overlay: BallDropOverlay
 
+## Carries the held ball above the ball kit's layer; without it the ball stays in the world.
+@export var held_layer: CanvasLayer
+
 var _held: HeldBall = null
 var _cursor_samples: Array = []
 var _mouse_button_down: bool = false
@@ -79,7 +82,12 @@ func grab_temporary(ball: Ball) -> bool:
 		return false
 
 	ball.enter_out_held()
-	_adopt(HeldBall.new(ball.ball_key, ball, true))
+	var home: Node = ball.get_parent()
+
+	if held_layer != null:
+		ball.reparent(held_layer)
+
+	_adopt(HeldBall.new(ball.ball_key, ball, true, home))
 
 	return true
 
@@ -138,7 +146,9 @@ func _build_proxy(definition: BallDefinition, ball_key: String) -> Node2D:
 
 	var current_scene: Node = get_tree().current_scene
 
-	if current_scene != null:
+	if held_layer != null:
+		held_layer.add_child(proxy)
+	elif current_scene != null:
 		current_scene.add_child(proxy)
 	else:
 		add_child(proxy)

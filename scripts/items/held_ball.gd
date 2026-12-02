@@ -14,11 +14,15 @@ var key: String
 var _body: Node2D
 var _is_temporary: bool
 
+## Where a temporary lived before it was lifted onto the held layer; it returns there into play.
+var _home: Node
 
-func _init(ball_key: String, body: Node2D, temporary: bool) -> void:
+
+func _init(ball_key: String, body: Node2D, temporary: bool, home: Node = null) -> void:
 	key = ball_key
 	_body = body
 	_is_temporary = temporary
+	_home = home
 
 
 func is_temporary() -> bool:
@@ -38,6 +42,9 @@ func follow(position: Vector2) -> void:
 ## Puts the ball into play at `position`. A temporary rejoins as itself; a keyed item spawns anew.
 func put_into_play(position: Vector2, velocity: Vector2) -> void:
 	if _is_temporary:
+		if is_instance_valid(_home) and _body.get_parent() != _home:
+			_body.reparent(_home)
+
 		_body.global_position = position
 		_body.enter_play()
 		_body.linear_velocity = velocity
