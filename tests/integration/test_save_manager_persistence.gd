@@ -1,5 +1,5 @@
 ## Drives a real SaveManager against real files in user:// through save, clear, and load.
-## It is the orchestration layer that ties slice state to disk.
+## This covers the orchestration layer that ties slice state to disk.
 ## The pure FileSaveStorage rotation tests and the per-slice to_save_dict round-trips do not cover it.
 extends GutTest
 

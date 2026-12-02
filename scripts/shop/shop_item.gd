@@ -129,7 +129,7 @@ func settle_refund() -> void:
 	_refresh_case_overlay()
 
 
-## Tries to release item to a drop target
+## Tries to release item to a drop target.
 ## `screen_position` defaults to a live viewport lookup; direct/test callers may pin it.
 func attempt_release(release_position: Vector2, screen_position: Vector2 = Vector2.INF) -> bool:
 	if _held_token == null:
