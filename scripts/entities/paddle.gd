@@ -28,6 +28,7 @@ var input_blocked: bool = false
 ## Whether autoplay wants the paddle to use the low stance
 var wants_low_stance: bool = false
 
+var _last_hit_ball_id := 0
 var _lane_x: float = 0.0
 var _paddle_speed: float = 0.0
 
@@ -40,6 +41,7 @@ func _ready() -> void:
 	_bind_stat_updates()
 
 	racket_hitbox.body_entered.connect(_on_racket_body_entered)
+	racket_hitbox.body_exited.connect(_on_racket_body_exited)
 
 	if swing_zone != null:
 		swing_zone.body_entered.connect(_on_swing_zone_entered)
@@ -140,7 +142,17 @@ func _on_racket_body_entered(body: Node) -> void:
 		if _lane_x * ball.linear_velocity.x <= 0:
 			return
 
+		# A ball still inside the racket from its last hit is not a new contact.
+		if ball.get_instance_id() == _last_hit_ball_id:
+			return
+
+		_last_hit_ball_id = ball.get_instance_id()
 		hit(ball)
+
+
+func _on_racket_body_exited(body: Node) -> void:
+	if body.get_instance_id() == _last_hit_ball_id:
+		_last_hit_ball_id = 0
 
 
 func _hit_ball(ball: Ball) -> void:

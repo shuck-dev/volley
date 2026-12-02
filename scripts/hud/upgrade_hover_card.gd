@@ -31,13 +31,27 @@ func show_for(upgrade: UpgradeDefinition, node_rect: Rect2, window_size: Vector2
 	_window_size = window_size
 	_fill(upgrade)
 	show()
-	_place()
+	_place_after_layout()
 
 
 func _refill() -> void:
 	if visible and _upgrade != null:
 		_fill(_upgrade)
-		_place()
+		_place_after_layout()
+
+
+func _place_after_layout() -> void:
+	modulate.a = 0.0
+	_place()
+
+	# The description re-wraps to the new width only on the next layout pass.
+	await get_tree().process_frame
+
+	if not visible:
+		return
+
+	_place()
+	modulate.a = 1.0
 
 
 func _place() -> void:
@@ -81,7 +95,7 @@ func _level_text(upgrade: UpgradeDefinition) -> String:
 	if UpgradeManager.is_maxed(upgrade.key):
 		return "Maxed"
 
-	return "Level %d of %d" % [UpgradeManager.get_level(upgrade.key) + 1, upgrade.get_max_level()]
+	return "Level %d of %d" % [UpgradeManager.get_level(upgrade.key), upgrade.get_max_level()]
 
 
 func _fill_cost(upgrade: UpgradeDefinition) -> void:

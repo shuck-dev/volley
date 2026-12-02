@@ -2,6 +2,7 @@ class_name DevBouncePanel
 extends VBoxContainer
 
 var _drag := DraggableBehavior.new()
+var _rows: GridContainer
 
 
 func _ready() -> void:
@@ -26,6 +27,11 @@ func _input(event: InputEvent) -> void:
 
 
 func _build_checks() -> void:
+	_rows = GridContainer.new()
+	_rows.columns = 2
+	_rows.add_theme_constant_override("h_separation", 16)
+	add_child(_rows)
+
 	_add_checkbox("Show Cone Overlay", _on_cone_toggled)
 	_add_checkbox("Show Soul Bound", _on_soul_bound_toggled)
 	_add_checkbox("Show Arc Travel", _on_arc_travel_toggled)
@@ -33,13 +39,19 @@ func _build_checks() -> void:
 	_add_checkbox("Cone follows last hit", _on_cone_follow_toggled)
 
 
-func _add_checkbox(text: String, handler: Callable) -> void:
+func _add_checkbox(text: String, handler: Callable) -> Label:
 	var checkbox := CheckBox.new()
 	checkbox.text = text
 	checkbox.button_pressed = false
 	checkbox.focus_mode = Control.FOCUS_NONE
 	checkbox.toggled.connect(handler)
-	add_child(checkbox)
+	_rows.add_child(checkbox)
+
+	var detail := Label.new()
+	detail.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_rows.add_child(detail)
+
+	return detail
 
 
 func _on_cone_toggled(pressed: bool) -> void:
