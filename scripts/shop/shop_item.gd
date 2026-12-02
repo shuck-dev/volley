@@ -39,7 +39,6 @@ func _ready() -> void:
 		pickup_area.input_event.connect(_on_input_event)
 
 	BallManager.soul_balance_changed.connect(_on_balance_changed)
-	BallManager.item_level_changed.connect(_on_item_level_changed)
 
 	_refresh_case_overlay()
 
@@ -323,12 +322,6 @@ func _screen_position() -> Vector2:
 
 func _on_balance_changed(_balance: int) -> void:
 	_refresh_case_overlay()
-
-
-# Case overlay gates on ownership and affordability; neither changes on activate/deactivate.
-func _on_item_level_changed(ball_key: String) -> void:
-	if ball_definition != null and ball_key == ball_definition.key:
-		_refresh_case_overlay()
 
 
 func _refresh_case_overlay() -> void:
