@@ -48,11 +48,7 @@ categories:
       labels:
         - "skip-changelog"
 
-# Map Conventional Commit prefixes onto labels so external contributors who
-# write Conventional Commit titles still land in the right category. `feat`,
-# `fix`, `asset`, `writing`, `audio`, `tune` and `refactor` map to their own
-# label; `perf` and `docs` do too; `ci`, `build`, `chore`, `style` and `test`
-# share `maintenance`.
+# Conventional Commit titles map onto labels, so a contributor's PR lands in the right category.
 autolabeler:
   - label: "feature"
     title:

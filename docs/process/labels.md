@@ -93,13 +93,15 @@ Separate from intent labels, a small set of GitHub labels are applied automatica
 
 ### Release note labels
 
-The release labeler (`.github/release-drafter.yml`) sets a label on each PR from its title type, and the release draft groups merged PRs by that label. Three of the labels are PR labels set from the title, not ticket intent labels or branch prefixes:
+The release labeler (`.github/release-drafter.yml`) sets a label on each PR from its title type. The release draft groups merged PRs by that label. Three of the labels are PR labels set from the title, not ticket intent labels or branch prefixes:
 
 - **`perf`**: title type `perf`. Grouped under Tuning with `tune`.
 - **`docs`**: title type `docs`. Grouped under Under the hood.
 - **`maintenance`**: title types `ci`, `build`, `chore`, `style` and `test`. Grouped under Under the hood.
 
-The intent labels that also map from a title type (`feature`, `bug`, `refactor`, `tune`, `asset`, `narrative`, `sfx`) are described above. A PR lands in the first matching category only. Release categories, in order: Breaking Changes, Features, Tuning (`tune`, `perf`), Fixes, Assets (`asset`, `narrative`, `sfx`), Under the hood (`refactor`, `docs`, `maintenance`).
+The intent labels that also map from a title type (`feature`, `bug`, `refactor`, `tune`, `asset`, `narrative`, `sfx`) are described above.
+
+A PR lands in the first matching category only. Release categories, in order: Breaking Changes, Features, Tuning (`tune`, `perf`), Fixes, Assets (`asset`, `narrative`, `sfx`), Under the hood (`refactor`, `docs`, `maintenance`).
 
 ### AI review state
 
