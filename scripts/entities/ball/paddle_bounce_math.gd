@@ -52,8 +52,8 @@ static func contact_placement(
 	return clampf((ball_position.y - paddle_position.y) / paddle_half_height, -1.0, 1.0)
 
 
-## Returns the angle clamped off dead-horizontal and dead-vertical, breaking a
-## zero-magnitude tie toward the ball's incoming vertical direction.
+## Returns the angle clamped off dead-horizontal and dead-vertical.
+## A zero-magnitude tie breaks toward the ball's incoming vertical direction.
 static func clamp_to_legal_bounce_range(
 	angle: float, incoming_y_sign: float, min_degrees: float, max_degrees: float
 ) -> float:

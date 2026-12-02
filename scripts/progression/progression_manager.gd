@@ -1,7 +1,5 @@
 extends Node
 
-# todo: split this autoload by domain (PartnersManager); its slices do not share a concern.
-
 signal shop_unlocked_changed(is_unlocked: bool)
 signal partner_recruit_available(partner: PartnerDefinition)
 signal partner_recruited(partner_key: StringName)

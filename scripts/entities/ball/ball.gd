@@ -107,8 +107,8 @@ func _ready() -> void:
 	_connect_ball_signals()
 	_wire_grab_area()
 
-	# A caller that stored the ball before it entered the tree keeps that state; only a
-	# ball that is still at its default serves itself on ready.
+	# A caller that stored the ball before it entered the tree keeps that state.
+	# Only a ball that is still at its default serves itself on ready.
 	if play_state != PlayState.STORED:
 		_serve()
 

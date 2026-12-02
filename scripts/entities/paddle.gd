@@ -52,8 +52,8 @@ func _ready() -> void:
 	_animation_controller.state_changed.connect(_on_animation_state_changed)
 	sprite.animation_finished.connect(_on_swing_finished)
 
-	# Resolve and play the real state on the first frame, so the sprite matches grounded/flying
-	# from load rather than sitting on a default or the scene's authored animation.
+	# Resolve and play the real state on the first frame.
+	# The sprite then matches grounded/flying from load rather than sitting on a default or the scene's authored animation.
 	_update_animation_state()
 
 	paddle_hit.connect(_on_paddle_hit_for_swing)

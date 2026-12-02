@@ -34,14 +34,13 @@ func tick(current_y: float, grounded: bool, crouching: bool) -> void:
 	_state_machine.update(grounded, _vertical_motion, crouching)
 
 
-## Resolves the swing-start state, on contact or ahead of it; caller sets sprite.speed_scale first
-## for an anticipated swing.
+## Resolves the swing-start state, on contact or ahead of it; caller sets sprite.speed_scale first for an anticipated swing.
 func start_swing(grounded: bool, crouching: bool = false) -> void:
 	_state_machine.start_swing(grounded, _vertical_motion, crouching)
 
 
-## Playback speed so the swing's contact frame lands when the ball reaches `racket_position`, or
-## -1.0 if a swing is already pending or the ball's contact time can't be determined.
+## Playback speed so the swing's contact frame lands when the ball reaches `racket_position`.
+## Returns -1.0 if a swing is already pending or the ball's contact time can't be determined.
 func compute_zone_entry_speed_scale(
 	ball_position: Vector2,
 	ball_velocity: Vector2,

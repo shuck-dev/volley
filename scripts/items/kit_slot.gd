@@ -3,8 +3,8 @@ extends ControlDropTarget
 
 signal pressed(ball_key: String)
 
-## Icon art is not part of BallDefinition (BallManager's boot path loads that eagerly for every
-## owned item); the Kit looks it up lazily by convention, only when a slot actually renders one.
+## Icon art is not part of BallDefinition (BallManager's boot path loads that eagerly for every owned item).
+## The Kit looks it up lazily by convention, only when a slot actually renders one.
 const ICON_DIR: String = "res://assets/balls/"
 const KIT_DROP_PRIORITY: int = 10
 
