@@ -245,7 +245,7 @@ For open-source contributors, the standard view of a ticket is on GitHub. Here i
 
 **Milestones.** We use milestones to group tickets by release milestone: Prototype, Alpha, Beta, Polish, v1, Future Updates.
 
-**Linked pull requests.** The issue number lives in the branch name only; leave it out of the PR body and the commits. The branch name is what ties the PR to the issue and advances it on merge. A closing verb in front of a number (`closes`, `fixes`, `resolves`) triggers an auto-close that overshoots the tracked issue's state.
+**Linked pull requests.** The issue number lives in the branch name only; leave it out of the PR body and the commits. A closing verb in front of a number (`closes`, `fixes`, `resolves`) auto-closes the issue when the PR merges, which is earlier than it should close.
 
 **Task lists.** Acceptance criteria use Markdown task list syntax (`- [ ]`). GitHub renders these as checkboxes and tracks progress in the issue list.
 

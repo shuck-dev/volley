@@ -95,7 +95,7 @@ A pre-commit hook also enforces a **500 KB size gate** on staged files. Any bina
 
 Open the PR against `main`. Branch name format is `<intent>/<gh-issue>-<short-description>`, where `<intent>` matches the ticket's label and `<gh-issue>` is the GitHub issue number. See [`docs/process/labels.md`](docs/process/labels.md) for the full label set and examples.
 
-Keep the issue number in the branch name only; leave it out of the PR body and the commits. The branch name is what ties the PR to the issue and drives the issue's state on merge. Never put a closing verb (`closes`, `fixes`, `resolves`) in front of a number: it fires GitHub's auto-close, which moves the issue further than the merge should.
+Keep the issue number in the branch name only; leave it out of the PR body and the commits. Never put a closing verb (`closes`, `fixes`, `resolves`) in front of a number: it auto-closes the issue when the PR merges, which is earlier than it should close.
 
 **Write the PR description as a short explanation of the change.** Cover what the change does, why it is being made, and any tradeoffs worth flagging. A reader should come away understanding the reasoning behind the change.
 

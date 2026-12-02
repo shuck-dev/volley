@@ -6,13 +6,13 @@ Every ticket carries one intent label that names its discipline. Labels drive ti
 
 The label set is trimmed to the intents in real use. Each discipline group still exists in Linear; several now hold a single leaf or none.
 
-| Discipline   | Labels                       |
-| ------------ | ---------------------------- |
-| **tech**     | `spike`, `feature`, `bug`, `refactor` |
-| **art**      | `concept`, `asset`           |
-| **audio**    | `sfx`                        |
-| **writing**  | `narrative`                  |
-| **design**   | `spec`                       |
+| Discipline  | Labels                                |
+| ----------- | ------------------------------------- |
+| **tech**    | `spike`, `feature`, `bug`, `refactor` |
+| **art**     | `concept`, `asset`                    |
+| **audio**   | `sfx`                                 |
+| **writing** | `narrative`                           |
+| **design**  | `spec`                                |
 
 Pick the label whose discipline and intent best match the work.
 
