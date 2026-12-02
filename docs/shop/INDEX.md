@@ -17,5 +17,3 @@ Zach brings the stall over after the protagonist starts getting the hang of the 
 `scripts/shop/shop.gd` holds the stall: it reads `ShopConfig` for the number of display slots and the restock multiplier, spawns a `ShopItem` per ball, and listens to `BallManager` for the soul balance and for purchases so a sold ball's tile leaves the table.
 
 `scripts/shop/shop_item.gd` is the individual ball on the table.
-
-Prices come from `ShopPricing.price_for` in `scripts/shop/shop_pricing.gd`, which doubles the base cost for each copy already owned.
