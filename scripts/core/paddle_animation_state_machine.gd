@@ -64,9 +64,8 @@ static func _resolve_state(
 	return &"ready_flying"
 
 
-## The swing state a pending swing resolves to for `grounded`/`crouching`, independent of whether
-## a swing is currently pending; lets a caller look up per-state config (e.g. anticipation timing)
-## before actually starting one.
+## The swing state a pending swing resolves to for `grounded`/`crouching`, independent of whether a swing is currently pending.
+## Lets a caller look up per-state config (e.g. anticipation timing) before actually starting one.
 static func resolve_swing_state(grounded: bool, crouching: bool = false) -> StringName:
 	if grounded:
 		return &"swing_grounded_low" if crouching else &"swing_grounded"

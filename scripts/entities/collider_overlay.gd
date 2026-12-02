@@ -1,8 +1,7 @@
 class_name ColliderOverlay
 extends Node2D
 
-## Drawn from a child with a raised z_index because a CharacterBody2D's own _draw renders
-## under its sprite child.
+## Drawn from a child with a raised z_index because a CharacterBody2D's own _draw renders under its sprite child.
 
 var _body_active: bool = false
 var _racket_active: bool = false

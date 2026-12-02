@@ -109,8 +109,7 @@ func purchase_price() -> int:
 	return ShopPricing.price_for(ball_definition)
 
 
-## The Shop calls this once the price has finished streaming in: the ball is
-## bought, so the held-token drag begins.
+## The Shop calls this once the price has finished streaming in: the ball is bought, so the held-token drag begins.
 func accept_payment() -> void:
 	_held = false
 	_is_paid = true
@@ -130,7 +129,7 @@ func settle_refund() -> void:
 	_refresh_case_overlay()
 
 
-## Tries to release item to a drop target
+## Tries to release item to a drop target.
 ## `screen_position` defaults to a live viewport lookup; direct/test callers may pin it.
 func attempt_release(release_position: Vector2, screen_position: Vector2 = Vector2.INF) -> bool:
 	if _held_token == null:
@@ -139,8 +138,8 @@ func attempt_release(release_position: Vector2, screen_position: Vector2 = Vecto
 	var inside_shop: bool = _is_position_inside_shop(release_position)
 
 	if not inside_shop:
-		# The hold already took the soul, so affordability is settled; re-checking
-		# it here would refuse the ball to a player who spent their last soul on it.
+		# The hold already took the soul, so affordability is settled.
+		# Re-checking it here would refuse the ball to a player who spent their last soul on it.
 		if not _is_paid and not can_be_owned():
 			_finalise_gesture(release_position, false)
 			visible = true
@@ -257,8 +256,7 @@ func _start_drag() -> void:
 		token.add_child(ball_instance)
 		ball_instance.enter_stored()
 
-	# Parent at scene root so the held visual follows the cursor without being
-	# tied to the shop item's transform.
+	# Parent at scene root so the held visual follows the cursor without being tied to the shop item's transform.
 	var current_scene: Node = get_tree().current_scene
 
 	if current_scene != null:

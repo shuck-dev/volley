@@ -45,8 +45,8 @@ static func _simulate_intercept_y(
 	return current_y
 
 
-## Returns a random offset in pixels from a normal distribution,
-## clamped to twice noise_range. Returns 0 if noise_range is zero.
+## Returns a random offset in pixels from a normal distribution, clamped to twice noise_range.
+## Returns 0 if noise_range is zero.
 static func random_offset(noise_range: float) -> float:
 	if noise_range <= 0.0:
 		return 0.0
