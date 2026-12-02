@@ -5,7 +5,8 @@ a full-line comment), and above a documented member at the top level.
 Also checks that no sentence runs across a comment line break: of two adjacent comment lines with
 the same marker (# or ##) and indent, the first must end a sentence (a full stop, ! or ?, or a
 closing bracket, quote or backtick after one). List items, headings and dividers, @tag lines,
-commented-out code and bare markers are not sentences and pass. A split sentence cannot be
+code commented out with no space after the marker (#x = 1) and bare markers are not sentences
+and pass. A split sentence cannot be
 reflowed safely, so --fix reports it instead of changing it.
 
 Usage: check_gd_spacing.py [--fix] FILE...
