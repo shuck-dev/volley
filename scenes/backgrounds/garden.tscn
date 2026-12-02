@@ -21,7 +21,7 @@ scroll_offset = Vector2(816, 0)
 screen_offset = Vector2(-960, -540)
 
 [node name="SkySea" type="Sprite2D" parent="ParallaxSky" unique_id=1430270920]
-position = Vector2(-1433, -868)
+position = Vector2(-1391, -868)
 texture = ExtResource("1_sky_sea")
 centered = false
 
