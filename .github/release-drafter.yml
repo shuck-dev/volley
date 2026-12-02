@@ -9,34 +9,44 @@ version-resolver:
 categories:
   - title: "Breaking Changes"
     exclusive: true
-    labels:
-      - "breaking"
+    when:
+      labels:
+        - "breaking"
   - title: "Features"
     exclusive: true
-    labels:
-      - "feature"
+    when:
+      labels:
+        - "feature"
   - title: "Tuning"
     exclusive: true
-    labels:
-      - "tune"
-      - "perf"
+    when:
+      labels:
+        - "tune"
+        - "perf"
   - title: "Fixes"
     exclusive: true
-    labels:
-      - "bug"
+    when:
+      labels:
+        - "bug"
   - title: "Assets"
     exclusive: true
-    labels:
-      - "asset"
-      - "narrative"
-      - "sfx"
+    when:
+      labels:
+        - "asset"
+        - "narrative"
+        - "sfx"
   - title: "Under the hood"
     exclusive: true
     collapse-after: 5
-    labels:
-      - "refactor"
-      - "docs"
-      - "maintenance"
+    when:
+      labels:
+        - "refactor"
+        - "docs"
+        - "maintenance"
+  - type: "pre-exclude"
+    when:
+      labels:
+        - "skip-changelog"
 
 # Map Conventional Commit prefixes onto labels so external contributors who
 # write Conventional Commit titles still land in the right category. `feat`,
@@ -104,9 +114,6 @@ autolabeler:
 
 change-template: "- $TITLE (#$NUMBER) by @$AUTHOR"
 change-title-escapes: '\<*_&'
-
-exclude-labels:
-  - "skip-changelog"
 
 template: |
   One-line opener goes here; Josh rewrites this at publish time to capture what the release represents.
