@@ -104,6 +104,8 @@ A quick test: if removing the comment would not confuse a future reader, you do 
 
 A file doc (the `##` under `class_name` and `extends`) is at most two lines and exists only to explain a reason, constraint, or choice the class name and code do not show. If it restates what the code does or a value it already holds, it should not exist; most classes need none.
 
+When a comment runs to two lines, each line holds whole sentences; a sentence is never split across the line break.
+
 ## Tunables live in data
 
 Numbers, thresholds, durations, speeds. If a value might want tuning without a code edit, promote it to an `@export var`. When three or more related tunables move together (a movement profile: acceleration, top speed, decel, for instance), cluster them into a `Resource` subclass with its own `.tres` file so they can be edited from the inspector, shared across instances, and saved separately.
