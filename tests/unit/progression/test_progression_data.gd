@@ -7,8 +7,8 @@ extends GutTest
 func test_economy_earning_raises_balance_and_total_earned() -> void:
 	var economy := EconomyState.new()
 	economy.earn(30)
-	assert_gt(economy.soul_balance, 0)
-	assert_eq(economy.total_soul_earned, economy.soul_balance)
+	assert_eq(economy.soul_balance, 30)
+	assert_eq(economy.total_soul_earned, 30)
 
 
 func test_economy_refund_undoes_a_spend_and_leaves_total_earned() -> void:
@@ -22,7 +22,7 @@ func test_economy_refund_undoes_a_spend_and_leaves_total_earned() -> void:
 	assert_eq(economy.total_soul_earned, balance_before)
 
 
-func test_economy_spending_part_leaves_some_balance_and_total_earned() -> void:
+func test_economy_spending_part_keeps_total_earned() -> void:
 	var economy := EconomyState.new()
 	economy.earn(30)
 	economy.spend(10)
