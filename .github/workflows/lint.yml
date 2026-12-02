@@ -101,6 +101,9 @@ jobs:
           curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v${{ env.GITLEAKS_VERSION }}/gitleaks_${{ env.GITLEAKS_VERSION }}_linux_x64.tar.gz \
             | tar -xz -C ~/.local/bin gitleaks
 
+      - name: comment sentences
+        run: git ls-files -z '*.gd' '*.py' '*.sh' '*.yml' '*.yaml' ':(exclude)addons' ':(exclude)build' ':(exclude).github/release-drafter.yml' | xargs -0 python3 .ci/check_comments.py
+
       - name: codespell
         run: codespell
 

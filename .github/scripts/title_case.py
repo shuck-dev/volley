@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # Title Case a hyphen-separated name with a small-word filter.
 # "title-is-this" -> "Title-is-This"; "01-prototype" -> "01-Prototype".
-# First and last segments always capped (when the leading char is a lowercase
-# letter); middle small words stay lowercase.
+# First and last segments are always capped (when the leading char is a lowercase letter).
+# Middle small words stay lowercase.
 import sys
 
 SMALL = {"a","an","the","and","or","but","of","in","on","to","by","at","for",

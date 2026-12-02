@@ -3,20 +3,21 @@ name: DCO
 # Inline DCO check instead of the DCO GitHub App (https://github.com/apps/dco).
 # The app is the widely-used turnkey option, but bringing this in-tree:
 #
-# - Zero extra install surface. No GitHub App to authorise, no permissions
-#   to review, no external maintainer who can push an update that changes
-#   behaviour without a PR. Everything DCO does here is visible in the diff.
-# - Consistent with the SHA-pinned action strategy elsewhere in this repo;
-#   the app is a black box, the bash is auditable.
-# - We control the check-run name ("DCO"), the failure message, and the
-#   match rule. The app's error text is generic; this one points at the
-#   exact remediation command.
-# - One fewer third-party account in the trust chain if the upstream app
-#   ever stops being maintained.
+# - Zero extra install surface.
+#   No GitHub App to authorise and no permissions to review.
+#   No external maintainer can push an update that changes behaviour without a PR.
+#   Everything DCO does here is visible in the diff.
+# - Consistent with the SHA-pinned action strategy elsewhere in this repo.
+#   The app is a black box, the bash is auditable.
+# - We control the check-run name ("DCO"), the failure message, and the match rule.
+#   The app's error text is generic.
+#   This one points at the exact remediation command.
+# - One fewer third-party account in the trust chain if the app stops being maintained.
 #
-# Trade-off: we maintain the bash. It is ~15 lines and the spec is fixed
-# (match `Signed-off-by: <author-name> <author-email>` against commit
-# author). Low-churn.
+# Trade-off: we maintain the bash.
+# It is ~15 lines and the spec is fixed.
+# The rule matches `Signed-off-by: <author-name> <author-email>` against the commit author.
+# Low-churn.
 
 on:
   pull_request:
@@ -41,8 +42,7 @@ jobs:
       - name: Check out PR commits
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Need the full PR history so we can inspect every commit, not
-          # just the merge-head GitHub creates for pull_request events.
+          # Fetch full history: every commit is checked, not just GitHub's pull_request merge-head.
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha }}
 
@@ -52,10 +52,10 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          # `git log BASE..HEAD --no-merges` lists exactly the commits the PR
-          # adds to the base branch, skipping commits already on main AND
-          # skipping merge commits (merges aren't authored content; the
-          # upstream DCO app skips them too).
+          # `git log BASE..HEAD --no-merges` lists exactly the commits the PR adds to the base.
+          # It skips commits already on main and merge commits.
+          # Merges aren't authored content.
+          # The upstream DCO app skips them too.
           commits=$(git log --no-merges --format='%H' "${BASE_SHA}..${HEAD_SHA}")
           if [[ -z "$commits" ]]; then
               echo "No new commits in PR; nothing to check."
@@ -66,16 +66,15 @@ jobs:
               author_name=$(git log -1 --format='%an' "$sha")
               author_email=$(git log -1 --format='%ae' "$sha")
               # Skip bot authors (dependabot[bot], github-actions[bot], etc.).
-              # GitHub bots commit via API and don't add Signed-off-by; the
-              # DCO they're attesting to is implicit in their being a trusted
-              # automation account, not a human contribution.
+              # GitHub bots commit via API and don't add Signed-off-by.
+              # The DCO they attest to is implicit in being a trusted automation account.
+              # A bot is not a human contribution.
               if [[ "$author_name" == *"[bot]" ]]; then
                   printf '  skip  %s  %s  (bot author: %s)\n' "${sha:0:7}" "$(git log -1 --format='%s' "$sha")" "$author_name"
                   continue
               fi
               expected="Signed-off-by: ${author_name} <${author_email}>"
-              # Search the full commit message (subject + body) for the
-              # exact Signed-off-by line matching the commit's author.
+              # Match the author's exact Signed-off-by line anywhere in the subject or body.
               if git log -1 --format='%B' "$sha" | grep -Fxq "$expected"; then
                   printf '  ok    %s  %s\n' "${sha:0:7}" "$(git log -1 --format='%s' "$sha")"
               else

@@ -4,8 +4,8 @@ on:
   release:
     types: [published]
 
-# Releases are idempotent by tag; queue same-tag runs rather than cancelling a
-# build mid-flight.
+# Releases are idempotent by tag.
+# Queue same-tag runs rather than cancelling a build mid-flight.
 concurrency:
   group: release-${{ github.event.release.tag_name }}
   cancel-in-progress: false
