@@ -34,8 +34,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_ID: ${{ steps.draft.outputs.id }}
           RELEASE_BODY: ${{ steps.draft.outputs.body }}
-        # The drafter renders $CONTRIBUTORS as `@a, @b, @c` between marker comments.
-        # Convert to one bullet per author (bots included).
+        # The drafter renders $CONTRIBUTORS as `@a, @b, @c`, reshaped here to one bullet per author.
         # PATCH the release body so the published notes carry the reshaped section.
         run: |
           python3 <<'PY' > new_body.md

@@ -2,6 +2,7 @@ name: Bot Synthesis Review
 
 # Posts a single synthesis review on a PR under the shuck-volley-bot[bot] identity.
 # CI never runs Claude on PR events (prompt-injection surface), so this fires only on dispatch.
+# The App key stays in repo secrets and is never minted locally.
 
 on:
   workflow_dispatch:
