@@ -2,7 +2,8 @@ name: Release Labeler
 
 on:
   pull_request:
-    # synchronize omitted: PR titles do not change between pushes, and edited already covers title edits.
+    # synchronize omitted: PR titles do not change between pushes.
+    # The edited type already covers title edits.
     # Dropping synchronize saves a billed minute per extra commit on a PR.
     types: [opened, edited]
 
@@ -14,7 +15,8 @@ permissions:
   contents: read
 
 jobs:
-  # Maps Conventional Commit prefixes in the PR title onto category labels so the release-drafter workflow on main groups merges correctly.
+  # Maps Conventional Commit prefixes in the PR title onto category labels.
+  # The release-drafter workflow on main then groups merges correctly.
   # Split out of the drafter workflow so skipped-on-PR / skipped-on-push check noise is gone.
   autolabel:
     name: Apply release category labels from PR title

@@ -15,9 +15,10 @@ plain=$(printf '%s\n' "$output" | sed -E 's/\x1b\[[0-9;]*m//g')
 
 fail=0
 
-# Filter the cold-cache UID warning class (godot#101677, godot#115205, godot#109636), see ai/scratchpads/godot-ci-uid-cache.md.
+# Filter the cold-cache UID warning class (godot#101677, godot#115205, godot#109636).
+# See ai/scratchpads/godot-ci-uid-cache.md.
 # The WARNING pattern is unique enough to filter unconditionally.
-# Filter the paired Failed-loading-resource ERROR only when its path matches a UID warning seen earlier in the run.
+# Filter the paired Failed-loading-resource ERROR only when a UID warning named its path earlier.
 # Standalone Failed-loading ERRORs (broken .tres, missing scenes) still fail the gate.
 #
 # WARNING lines are printed for visibility but never fail the gate.

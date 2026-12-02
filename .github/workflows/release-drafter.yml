@@ -13,7 +13,8 @@ permissions:
   contents: read
 
 jobs:
-  # Maintains the draft release body so each merge lands in the "What changed" section without anyone rewriting it by hand.
+  # Maintains the draft release body.
+  # Each merge lands in the "What changed" section without a manual rewrite.
   update_release_draft:
     name: Update release draft
     runs-on: ubuntu-latest
@@ -34,7 +35,8 @@ jobs:
           RELEASE_ID: ${{ steps.draft.outputs.id }}
           RELEASE_BODY: ${{ steps.draft.outputs.body }}
         # The drafter renders $CONTRIBUTORS as `@a, @b, @c` between marker comments.
-        # Convert to one bullet per author (bots included) and PATCH the release body so the published notes carry the reshaped section.
+        # Convert to one bullet per author (bots included).
+        # PATCH the release body so the published notes carry the reshaped section.
         run: |
           python3 <<'PY' > new_body.md
           import os, re
