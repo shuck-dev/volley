@@ -1,8 +1,7 @@
 name-template: "$NEXT_PATCH_VERSION"
 tag-template: "$NEXT_PATCH_VERSION"
 
-# Josh picks the real tag and title at publish time; these templates only
-# exist because release-drafter requires them. The draft body is what matters.
+# Release-drafter requires these, but Josh picks the real tag and title at publish time.
 version-resolver:
   default: patch
 
@@ -100,9 +99,7 @@ autolabeler:
       - "/^(ci|build|chore|style|test)(\\(.+\\))?:/i"
       - "/^(ci|build|chore|style|test)(\\(.+\\))?!:/i"
       - "/^SH-\\d+ (ci|build|chore|style|test)(\\(.+\\))?:/i"
-  # Conventional Commits ! suffix on a known type: lands the breaking label so
-  # release-drafter groups it under Breaking Changes at the top. Explicit type
-  # list avoids labelling `Merge!:` / `WIP!:` style titles as breaking.
+  # The type list keeps titles like WIP!: from being labelled breaking.
   - label: "breaking"
     title:
       - "/^(feat|fix|refactor|perf|chore|build|ci|docs|style|test|revert|asset|writing|audio|tune)(\\(.+\\))?!:/i"

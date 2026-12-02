@@ -55,8 +55,6 @@ pre-commit:
       exclude:
         - "addons/**"
         - "build/**"
-        # Excluded until the pending edit to this file merges and its comments can be fixed.
-        - ".github/release-drafter.yml"
       run: python3 .ci/check_comments.py {staged_files}
     gut:
       glob: "*.gd"
