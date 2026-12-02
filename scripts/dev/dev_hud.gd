@@ -2,11 +2,14 @@ class_name DevHud
 extends CanvasLayer
 
 const PADDLE_DEV_OVERLAY_SCENE := "res://scenes/dev/paddle_dev_overlay.tscn"
+const PERSPECTIVE_GUIDE_GROUP := &"perspective_guides"
+const SKETCH_REFERENCE_GROUP := &"sketch_references"
 
 @export var clearance_button: Button
 @export var dev_panel_container: PanelContainer
 @export var dev_bounce_overlay: DevBounceOverlay
 @export var player_sprite: PlayerSprite
+@export var dev_menu: DevMenu
 
 var _partner_overlay: Node2D
 
@@ -20,6 +23,8 @@ func _ready() -> void:
 	venue.court.partner_changed.connect(_on_partner_changed)
 	_attach_overlay(venue.court.player_paddle)
 	_on_partner_changed()
+	_add_group_toggle("Perspective guide", PERSPECTIVE_GUIDE_GROUP)
+	_add_group_toggle("Sketch reference", SKETCH_REFERENCE_GROUP)
 
 
 func _exit_tree() -> void:
@@ -30,6 +35,17 @@ func _exit_tree() -> void:
 
 	if venue != null and venue.court.partner_changed.is_connected(_on_partner_changed):
 		venue.court.partner_changed.disconnect(_on_partner_changed)
+
+
+func _add_group_toggle(label: String, group: StringName) -> void:
+	_set_group_visible(false, group)
+	dev_menu.add_overlay_toggle(label, false, _set_group_visible.bind(group))
+
+
+func _set_group_visible(shown: bool, group: StringName) -> void:
+	for node in get_tree().get_nodes_in_group(group):
+		if node is CanvasItem:
+			node.visible = shown
 
 
 func _on_clearance_button_pressed() -> void:

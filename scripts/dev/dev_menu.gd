@@ -1,3 +1,4 @@
+class_name DevMenu
 extends PanelContainer
 
 @export var managed_panels: Array[NodePath] = []

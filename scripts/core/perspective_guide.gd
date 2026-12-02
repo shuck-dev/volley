@@ -1,7 +1,9 @@
 @tool
 extends Node2D
 
-## Drag this node to place the vanishing point; the horizon runs through it.
+## Drag this node to place the vanishing point; the horizon runs through it. In game, drag its dot.
+
+const GRAB_RADIUS: float = 32.0
 
 ## When on, dragging only slides the vanishing point along the horizon at horizon_y.
 @export var lock_horizon: bool = true:
@@ -45,9 +47,10 @@ extends Node2D
 		depth_line_count = value
 		queue_redraw()
 
-@export var show_in_game: bool = true
 @export var guide_color: Color = Color(0.0, 1.0, 1.0, 0.5)
 @export var ground_color: Color = Color(1.0, 0.3, 0.3, 0.8)
+
+var _dragging: bool = false
 
 
 func _ready() -> void:
@@ -57,13 +60,31 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 
-	if not show_in_game or not OS.is_debug_build():
+	if not OS.is_debug_build():
 		queue_free()
 
 		return
 
 	z_index = 4095
 	z_as_relative = false
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if Engine.is_editor_hint() or not is_visible_in_tree():
+		return
+
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		var was_dragging: bool = _dragging
+		_dragging = (
+			event.pressed
+			and get_global_mouse_position().distance_to(global_position) <= GRAB_RADIUS
+		)
+
+		if _dragging or was_dragging:
+			get_viewport().set_input_as_handled()
+	elif event is InputEventMouseMotion and _dragging:
+		global_position = get_global_mouse_position()
+		get_viewport().set_input_as_handled()
 
 
 func _notification(what: int) -> void:
