@@ -1,23 +1,7 @@
 name: DCO
 
-# Inline DCO check instead of the DCO GitHub App (https://github.com/apps/dco).
-# The app is the widely-used turnkey option, but bringing this in-tree:
-#
-# - Zero extra install surface.
-#   No GitHub App to authorise and no permissions to review.
-#   No external maintainer can push an update that changes behaviour without a PR.
-#   Everything DCO does here is visible in the diff.
-# - Consistent with the SHA-pinned action strategy elsewhere in this repo.
-#   The app is a black box, the bash is auditable.
-# - We control the check-run name ("DCO"), the failure message, and the match rule.
-#   The app's error text is generic.
-#   This one points at the exact remediation command.
-# - One fewer third-party account in the trust chain if the app stops being maintained.
-#
-# Trade-off: we maintain the bash.
-# It is ~15 lines and the spec is fixed.
-# The rule matches `Signed-off-by: <author-name> <author-email>` against the commit author.
-# Low-churn.
+# Inline DCO check instead of the DCO GitHub App, so no outside update can change its behaviour.
+# We control the check-run name and the failure message, which names the exact remediation.
 
 on:
   pull_request:
@@ -52,9 +36,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          # `git log BASE..HEAD --no-merges` lists exactly the commits the PR adds to the base.
-          # It skips commits already on main and merge commits.
-          # Merges aren't authored content.
+          # Merge commits are skipped because they are not authored content.
           # The upstream DCO app skips them too.
           commits=$(git log --no-merges --format='%H' "${BASE_SHA}..${HEAD_SHA}")
           if [[ -z "$commits" ]]; then
@@ -67,8 +49,6 @@ jobs:
               author_email=$(git log -1 --format='%ae' "$sha")
               # Skip bot authors (dependabot[bot], github-actions[bot], etc.).
               # GitHub bots commit via API and don't add Signed-off-by.
-              # The DCO they attest to is implicit in being a trusted automation account.
-              # A bot is not a human contribution.
               if [[ "$author_name" == *"[bot]" ]]; then
                   printf '  skip  %s  %s  (bot author: %s)\n' "${sha:0:7}" "$(git log -1 --format='%s' "$sha")" "$author_name"
                   continue

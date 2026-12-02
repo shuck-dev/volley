@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
 # Fails non-zero when any staged (or diff-listed) binary file exceeds the threshold.
 # Called by the lefthook pre-commit command and the CI workflow.
-#
-# Pre-commit mode (no args) checks files staged in the git index.
-# CI mode (--diff BASE) checks files added or modified against the BASE commit.
 
 set -euo pipefail
 

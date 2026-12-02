@@ -1,21 +1,6 @@
 #!/usr/bin/env python3
-"""Check that no sentence runs across a comment line break.
-
-Covers .gd, .py, .sh and .yml/.yaml files.
+"""Check that no sentence runs across a comment line break in .gd, .py, .sh and .yml files.
 Of two adjacent full-line comments with the same marker and indent, the first must end a sentence.
-The marker is # in every language, and ## also in .gd.
-A sentence ends with a full stop, ! or ?, optionally then a closing bracket, quote or backtick.
-These are not sentences and pass: list items, headings and dividers, @tag lines, bare markers.
-Code commented out with no space after the marker (#x = 1) also passes.
-So do shebang lines and tool directives (shellcheck, noqa, type:, and the like).
-A trailing comment after code is not a full-line comment, so a "# v7" trailer is never checked.
-
-Lines inside a Python triple-quoted string are text, not comments, and are skipped.
-So are lines inside a shell heredoc: a << TAG on a non-comment line whose terminator appears later.
-A string that spans lines in any other form is not recognised.
-
-Usage: check_comments.py FILE...
-Exit 1 when any comment ends mid-sentence.
 """
 
 import re
