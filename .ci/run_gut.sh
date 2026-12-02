@@ -15,14 +15,13 @@ plain=$(printf '%s\n' "$output" | sed -E 's/\x1b\[[0-9;]*m//g')
 
 fail=0
 
-# Filter cold-cache UID warning class (godot#101677, godot#115205, godot#109636);
-# see ai/scratchpads/godot-ci-uid-cache.md. The WARNING pattern is unique enough to
-# filter unconditionally. Filter the paired Failed-loading-resource ERROR only when
-# its path matches a UID warning seen earlier in the run; standalone Failed-loading
-# ERRORs (broken .tres, missing scenes) still fail the gate.
+# Filter the cold-cache UID warning class (godot#101677, godot#115205, godot#109636), see ai/scratchpads/godot-ci-uid-cache.md.
+# The WARNING pattern is unique enough to filter unconditionally.
+# Filter the paired Failed-loading-resource ERROR only when its path matches a UID warning seen earlier in the run.
+# Standalone Failed-loading ERRORs (broken .tres, missing scenes) still fail the gate.
 #
-# WARNING lines are printed for visibility but never fail the gate; only
-# ERROR/SCRIPT ERROR/USER ERROR and actual test failures do.
+# WARNING lines are printed for visibility but never fail the gate.
+# Only ERROR/SCRIPT ERROR/USER ERROR and actual test failures do.
 warnings=$(printf '%s\n' "$plain" | awk '
 {
 	if (match($0, /^WARNING: .* ext_resource, invalid UID: .* using text path instead: (res:\/\/[^ ]+)/, m)) {

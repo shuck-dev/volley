@@ -1,14 +1,11 @@
 name: Bot Synthesis Review
 
-# Posts a single synthesis review on a PR under the shuck-volley-bot[bot]
-# identity. The organiser (main Claude session) resolves reviewer consensus
-# from the dispatched reviewers' reports, then triggers this workflow with the
-# resolved verdict. CI never runs Claude on PR events (prompt-injection
-# surface), so this is a mechanical poster fired by deliberate workflow_dispatch
-# only, never by a pull_request trigger.
+# Posts a single synthesis review on a PR under the shuck-volley-bot[bot] identity.
+# The organiser (main Claude session) resolves reviewer consensus from the dispatched reviewers' reports, then triggers this workflow with the resolved verdict.
+# CI never runs Claude on PR events (prompt-injection surface), so this is a mechanical poster fired by deliberate workflow_dispatch only, never by a pull_request trigger.
 #
-# The App private key stays in repo secrets; it is never minted locally. The
-# installation token is short-lived (five minutes) and scoped to this repo.
+# The App private key stays in repo secrets; it is never minted locally.
+# The installation token is short-lived (five minutes) and scoped to this repo.
 
 on:
   workflow_dispatch:

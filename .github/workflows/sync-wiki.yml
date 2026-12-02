@@ -22,9 +22,8 @@ jobs:
     name: Mirror docs to wiki
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # contents: write is what lets the github-actions bot push to the
-    # associated .wiki.git repo. Third-party GitHub Apps cannot request a
-    # Wikis permission; only the first-party bot token can reach the wiki.
+    # contents: write is what lets the github-actions bot push to the associated .wiki.git repo.
+    # Third-party GitHub Apps cannot request a Wikis permission; only the first-party bot token can reach the wiki.
     permissions:
       contents: write
     steps:
@@ -46,9 +45,8 @@ jobs:
             #   - prefix bare relative links with the source file's folder
             #   - apply Title Case (with small-word filter) to match flat filenames
             # [^):] in the character class excludes "://" so http URLs are untouched.
-            # Slurp mode (-0777) lets us also strip the file's leading H1 in one pass:
-            # the wiki publisher injects the page title from the filename, so leaving
-            # the source's first `# Heading` produces a duplicate title row.
+            # Slurp mode (-0777) lets us also strip the file's leading H1 in one pass.
+            # The wiki publisher injects the page title from the filename, so leaving the source's first `# Heading` produces a duplicate title row.
             DIR="$dir" perl -0777 -pe '
               BEGIN {
                 our %SMALL = map { $_ => 1 } qw(a an the and or but of in on to by at for with is as if vs from into);
@@ -86,17 +84,13 @@ jobs:
                 "]($target$a)"
               }ge;
               # Strip the very first leading H1 (and the blank line after it, if any).
-              # Anchored at start-of-file so navigation files like _Sidebar.md, whose
-              # first line is bold-link text rather than `# `, are untouched, and so
-              # subsequent `# Headings` deeper in the document survive.
+              # Anchored at start-of-file so navigation files like _Sidebar.md, whose first line is bold-link text rather than `# `, are untouched, and so subsequent `# Headings` deeper in the document survive.
               s{\A\# [^\n]*\n\n?}{};
             ' "$src" > "$dest"
           }
 
-          # Title-case helper extracted to .github/scripts/title_case.py because
-          # a multi-line python heredoc inside `run: |` breaks the YAML block
-          # scalar indent (python top-level needs column 0; YAML block scalar
-          # needs indent >= run-block).
+          # Title-case helper extracted to .github/scripts/title_case.py because a multi-line python heredoc inside `run: |` breaks the YAML block scalar indent.
+          # Python top-level needs column 0; a YAML block scalar needs indent >= the run block.
           title_case() {
             python3 "${GITHUB_WORKSPACE}/.github/scripts/title_case.py" "$1"
           }
@@ -107,8 +101,7 @@ jobs:
             dir="$(dirname "$rel")"
             base="$(basename "$rel")"
             if [ "$base" = "INDEX.md" ] && [ "$dir" != "." ]; then
-              # docs/<sub>/INDEX.md becomes wiki/<Sub>.md so the wiki page
-              # title is "Sub" instead of "sub-INDEX".
+              # docs/<sub>/INDEX.md becomes wiki/<Sub>.md so the wiki page title is "Sub" instead of "sub-INDEX".
               flat="$(title_case "${dir//\//-}").md"
             else
               flat_stem="$(title_case "${rel//\//-}")"
@@ -126,8 +119,6 @@ jobs:
         uses: Andrew-Chen-Wang/github-wiki-action@1bbb4280446f9630e8e21a18012cbacf3b0f992e # v5.0.6
         with:
           path: wiki
-          # Our bash already handled link rewriting and the INDEX.md rename,
-          # so we skip the action's built-in preprocess pass to avoid
-          # double-mangling the links we just produced.
+          # Our bash already handled link rewriting and the INDEX.md rename, so we skip the action's built-in preprocess pass to avoid double-mangling the links we just produced.
           preprocess: false
           disable-empty-commits: true
