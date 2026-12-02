@@ -13,23 +13,30 @@ categories:
   - title: "Features"
     labels:
       - "feature"
+  - title: "Improvements"
+    labels:
+      - "tune"
+      - "perf"
   - title: "Fixes"
     labels:
       - "bug"
-  - title: "Art"
+  - title: "Assets"
     labels:
       - "asset"
-  - title: "Writing"
-    labels:
       - "narrative"
-  - title: "Audio"
-    labels:
       - "sfx"
+  - title: "Under the hood"
+    collapse-after: 5
+    labels:
+      - "refactor"
+      - "docs"
+      - "maintenance"
 
-# Map Conventional Commit prefixes (`feat:`, `fix:`, `asset:`, `writing:`, `audio:`,
-# `tune:`, `refactor:`) onto the intent labels so
-# external contributors who write Conventional Commit titles still land in the
-# right category.
+# Map Conventional Commit prefixes onto labels so external contributors who
+# write Conventional Commit titles still land in the right category. `feat`,
+# `fix`, `asset`, `writing`, `audio`, `tune` and `refactor` map to their own
+# label; `perf` and `docs` do too; `ci`, `build`, `chore`, `style` and `test`
+# share `maintenance`.
 autolabeler:
   - label: "feature"
     title:
@@ -66,6 +73,21 @@ autolabeler:
       - "/^refactor(\\(.+\\))?:/i"
       - "/^refactor(\\(.+\\))?!:/i"
       - "/^SH-\\d+ refactor(\\(.+\\))?:/i"
+  - label: "perf"
+    title:
+      - "/^perf(\\(.+\\))?:/i"
+      - "/^perf(\\(.+\\))?!:/i"
+      - "/^SH-\\d+ perf(\\(.+\\))?:/i"
+  - label: "docs"
+    title:
+      - "/^docs(\\(.+\\))?:/i"
+      - "/^docs(\\(.+\\))?!:/i"
+      - "/^SH-\\d+ docs(\\(.+\\))?:/i"
+  - label: "maintenance"
+    title:
+      - "/^(ci|build|chore|style|test)(\\(.+\\))?:/i"
+      - "/^(ci|build|chore|style|test)(\\(.+\\))?!:/i"
+      - "/^SH-\\d+ (ci|build|chore|style|test)(\\(.+\\))?:/i"
   # Conventional Commits ! suffix on a known type: lands the breaking label so
   # release-drafter groups it under Breaking Changes at the top. Explicit type
   # list avoids labelling `Merge!:` / `WIP!:` style titles as breaking.

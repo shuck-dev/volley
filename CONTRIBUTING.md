@@ -128,7 +128,7 @@ The GitHub issue thread is the right place. Decisions live there, future contrib
 
 ## Commit messages
 
-We follow [Conventional Commits](https://www.conventionalcommits.org) so the history reads cleanly and the changelog can write itself. The first line is `<type>: <subject>`, in the present tense and lowercase. The types you will reach for most are `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `ci`, and `perf`. Work with no code home has its own types: `asset`, `writing`, `audio`, and `tune` (a balance or feel adjustment).
+We follow [Conventional Commits](https://www.conventionalcommits.org) so the history reads cleanly and the changelog can write itself. The first line is `<type>: <subject>`, in the present tense and lowercase. The types you will reach for most are `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `ci`, `perf`, `style`, and `build`. Work with no code home has its own types: `asset`, `writing`, `audio`, and `tune` (a balance or feel adjustment).
 
 ```
 feat: ascend back to the lane via physics after walking on
