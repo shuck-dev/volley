@@ -8,24 +8,30 @@ version-resolver:
 
 categories:
   - title: "Breaking Changes"
+    exclusive: true
     labels:
       - "breaking"
   - title: "Features"
+    exclusive: true
     labels:
       - "feature"
-  - title: "Improvements"
+  - title: "Tuning"
+    exclusive: true
     labels:
       - "tune"
       - "perf"
   - title: "Fixes"
+    exclusive: true
     labels:
       - "bug"
   - title: "Assets"
+    exclusive: true
     labels:
       - "asset"
       - "narrative"
       - "sfx"
   - title: "Under the hood"
+    exclusive: true
     collapse-after: 5
     labels:
       - "refactor"
