@@ -1,6 +1,6 @@
 extends Node
 
-# todo: split this autoload by domain (PartnersManager, EconomyManager); the four slices here do not share a concern.
+# todo: split this autoload by domain (PartnersManager); its slices do not share a concern.
 
 signal shop_unlocked_changed(is_unlocked: bool)
 signal partner_recruit_available(partner: PartnerDefinition)
@@ -24,7 +24,7 @@ func _ready() -> void:
 	if _config == null:
 		_config = load(_CONFIG_PATH)
 
-	BallManager.soul_balance_changed.connect(_on_soul_balance_changed)
+	EconomyManager.soul_balance_changed.connect(_on_soul_balance_changed)
 	SaveManager.save_cleared.connect(_force_shop_unlocked)
 
 	_force_shop_unlocked()
@@ -86,8 +86,8 @@ func can_recruit_partner(partner_key: StringName) -> bool:
 
 	return (
 		not is_partner_unlocked(partner_key)
-		and SaveManager.economy.total_soul_earned >= partner.unlock_threshold
-		and SaveManager.economy.soul_balance >= partner.unlock_cost
+		and EconomyManager.get_total_soul_earned() >= partner.unlock_threshold
+		and EconomyManager.get_soul_balance() >= partner.unlock_cost
 	)
 
 
@@ -96,7 +96,7 @@ func recruit_partner(partner_key: StringName) -> bool:
 		return false
 
 	var partner: PartnerDefinition = get_partner(partner_key)
-	BallManager.subtract_soul(partner.unlock_cost)
+	EconomyManager.subtract_soul(partner.unlock_cost)
 	SaveManager.partners.unlocked_partners.append(partner_key)
 	SaveManager.partners.active_partner = partner_key
 	SaveManager.save()
@@ -115,7 +115,7 @@ func _check_shop_unlock() -> void:
 	if SaveManager.unlocks.shop_unlocked:
 		return
 
-	if SaveManager.economy.total_soul_earned >= _config.shop_unlock_threshold:
+	if EconomyManager.get_total_soul_earned() >= _config.shop_unlock_threshold:
 		SaveManager.unlocks.shop_unlocked = true
 		SaveManager.save()
 
@@ -132,7 +132,7 @@ func _check_partner_unlocks() -> void:
 		if partner.key in SaveManager.partners.recruit_offered_partners:
 			continue
 
-		if SaveManager.economy.total_soul_earned >= partner.unlock_threshold:
+		if EconomyManager.get_total_soul_earned() >= partner.unlock_threshold:
 			SaveManager.partners.recruit_offered_partners.append(partner.key)
 			newly_offered = true
 

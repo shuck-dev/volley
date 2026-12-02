@@ -24,7 +24,7 @@ func connect_drag_controller(controller: ItemDragController) -> void:
 
 
 func _ready() -> void:
-	BallManager.soul_balance_changed.connect(_on_soul_balance_changed)
+	EconomyManager.soul_balance_changed.connect(_on_soul_balance_changed)
 	purchase_handler.purchase_completed.connect(_on_purchase_completed)
 
 	shelf.item_grabbed.connect(_on_item_grabbed)
@@ -32,7 +32,7 @@ func _ready() -> void:
 	shelf.item_refund_owed.connect(_on_item_refund_owed)
 	shelf.item_drop_completed.connect(_on_item_drop_completed)
 
-	_update_soul_label(BallManager.get_soul_balance())
+	_update_soul_label(EconomyManager.get_soul_balance())
 	shelf.restock()
 
 	if restock_button != null:
@@ -51,10 +51,10 @@ func restock() -> void:
 	var cost: int = _calculate_restock_cost()
 
 	if cost > 0:
-		if BallManager.get_soul_balance() < cost:
+		if EconomyManager.get_soul_balance() < cost:
 			return
 
-		BallManager.subtract_soul(cost)
+		EconomyManager.subtract_soul(cost)
 
 	shelf.restock()
 
@@ -137,7 +137,7 @@ func _update_restock_button() -> void:
 	else:
 		restock_button.text = "Restock (%d Soul)" % cost
 
-	restock_button.disabled = BallManager.get_soul_balance() < cost or _purchasing_item != null
+	restock_button.disabled = EconomyManager.get_soul_balance() < cost or _purchasing_item != null
 
 
 func _update_soul_label(balance: int) -> void:

@@ -38,7 +38,7 @@ func _ready() -> void:
 	if pickup_area != null and not pickup_area.input_event.is_connected(_on_input_event):
 		pickup_area.input_event.connect(_on_input_event)
 
-	BallManager.soul_balance_changed.connect(_on_balance_changed)
+	EconomyManager.soul_balance_changed.connect(_on_balance_changed)
 
 	_refresh_case_overlay()
 
@@ -101,7 +101,7 @@ func can_be_owned() -> bool:
 	if ball_definition == null:
 		return false
 
-	return BallManager.get_soul_balance() >= purchase_price()
+	return EconomyManager.get_soul_balance() >= purchase_price()
 
 
 ## What this ball costs the player right now.

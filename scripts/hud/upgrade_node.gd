@@ -48,7 +48,7 @@ func _ready() -> void:
 		_rest_x_by_visual[visual] = visual.position.x
 
 	UpgradeManager.upgrade_level_changed.connect(_refresh.unbind(2))
-	BallManager.soul_balance_changed.connect(_refresh.unbind(1))
+	EconomyManager.soul_balance_changed.connect(_refresh.unbind(1))
 
 	face.pressed.connect(_on_face_pressed)
 	face.mouse_entered.connect(hovered.emit.bind(self))

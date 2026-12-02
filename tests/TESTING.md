@@ -32,7 +32,7 @@ Don't access private variables (`_streak`, `_volley_count`). Test what the playe
 
 ### New code reads autoloads directly
 
-Nodes call autoloads by name (`BallManager.get_soul_balance()`), with no field holding the autoload, no fallback for when nothing injected one, and no `configure()` method to pass it in. A test that needs clean manager state clears the autoload, as below.
+Nodes call autoloads by name (`EconomyManager.get_soul_balance()`), with no field holding the autoload, no fallback for when nothing injected one, and no `configure()` method to pass it in. A test that needs clean manager state clears the autoload, as below.
 
 ### Name a test by what it tests
 

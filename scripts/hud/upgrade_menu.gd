@@ -15,9 +15,9 @@ func _ready() -> void:
 
 	open_button.pressed.connect(_on_open_pressed)
 	close_button.pressed.connect(_on_close_pressed)
-	BallManager.soul_balance_changed.connect(_show_soul)
+	EconomyManager.soul_balance_changed.connect(_show_soul)
 
-	_show_soul(BallManager.get_soul_balance())
+	_show_soul(EconomyManager.get_soul_balance())
 
 
 func _show_soul(balance: int) -> void:
