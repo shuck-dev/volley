@@ -55,7 +55,7 @@ Each PNG has a sibling `.import` file committed to the repo. Import settings per
 |---|---|---|---|---|
 | Characters | Linear | Off | On | The line must stay crisp; nearest-neighbour reads pixel-art, linear with mipmaps off reads drawn. The mipmaps-off bet is unverified at 1440p, where a character downscales a fractional 0.67x from the @2x master and may shimmer; check it against real art and flip mipmaps on for characters if it does. |
 | Surfaces (props, items, UI marks, signage) | Linear | Off | On | Same hand across world and HUD; render at roughly native scale, so mipmaps waste memory. |
-| Backgrounds | Linear | On | On | Parallax2D layers may render at fractional scales; mipmaps prevent shimmer on slow drift. |
+| Backgrounds | Linear | Off | On | Venue cameras sit at zoom 1, so layers draw at or above their size and mipmaps would only cost memory. A layer drawn well below its size needs mipmaps on and the node's Texture Filter set to Linear Mipmap; generating mipmaps without that filter changes nothing on screen. |
 
 Filter is **linear, never nearest**. Volley! is not pixel art, and nearest-neighbour hardens the drawn line into something mechanical the bible explicitly rejects.
 
@@ -67,7 +67,7 @@ The axis that matters is **how the asset behaves at runtime**, not who drew it o
 assets/
   characters/<name>/          sprites, animations, expressions for one character
   surfaces/                   props, items, UI marks, in-world signage (one PNG, reused across shop, kit, HUD, world)
-  backgrounds/<venue>/        parallax layers, named layer_01_back to layer_NN_front
+  backgrounds/<venue>/        background pieces, named for what they show (sky_sea, tree, lawn)
   vfx/                        hit sparks, miss reactions, streak glow
 ```
 
@@ -125,7 +125,7 @@ The bible permits style to bend at emotional peaks. Those frames ship as their o
 
 ### Layering
 
-Venues use **Parallax2D** (available since Godot 4.3; Volley! runs on 4.6.2, the version pinned in `project.godot`), already in use in `scenes/court.tscn`. Each venue has three to five layers, named by where they sit relative to the playing surface:
+Venues use **Parallax2D** (available since Godot 4.3; Volley! runs on 4.6.2, the version pinned in `project.godot`), already in use in `scenes/backgrounds/garden.tscn`, which `scenes/venue.tscn` instances. Each venue has three to five layers, named by where they sit relative to the playing surface:
 
 1. **Deep background.** Sky, distant silhouette. Slowest scroll.
 2. **Background.** Far walls, windows, distant props.
@@ -134,6 +134,10 @@ Venues use **Parallax2D** (available since Godot 4.3; Volley! runs on 4.6.2, the
 5. **Foreground.** Occasional foreground pass (a beam, a curtain edge) that sells depth. Optional.
 
 Scroll scales tune per venue. The court stays composed; The Break reveal uses a looser, slower parallax to mark the style shift.
+
+A layer is one `Parallax2D` node per scroll speed, holding the pieces that move together as `Sprite2D` children. Draw order lives in the scene: children draw back to front, and the layer's `z_index` places it against the court. A file is named for what it shows, not for its place in the stack, so adding a piece renames nothing. The garden has four layers: the sky and sea, the village, the garden itself at the court's speed (lawn, tree, house and wall), and the hedges in front of the court.
+
+`Parallax2D` measures from the screen's top-left corner, so a layer with a scroll scale other than 1 drifts away from its painted position. Each moving layer sets two values as a pair: `scroll_offset.x` to `960 × (1 − scroll_scale.x)`, which lines the composition up with the camera at its starting position (x 0), and `screen_offset` to (-960, -540), so the editor, which has no camera, previews that same starting view. A layer at scale 1 needs neither. Keep `scroll_scale.y` at 1 while the camera pans horizontally only.
 
 Layers are authored as **separate PNGs sized to the layer's visible range** (at the @2x authoring density from [Sprites](#sprites)), not full-resolution panoramas. A background layer the camera only sees 2000 logical pixels of is authored at 4000px, not at 8000px or the full world width. Repeat, if needed, is handled by `Parallax2D.repeat_size`.
 
@@ -268,7 +272,7 @@ Artists deliver with the target path baked into the filename so the integrator c
 
 ```
 characters_martha_idle_01.png
-backgrounds_kitchen_layer_02_mid.png
+backgrounds_kitchen_counter.png
 surfaces_grip_tape.png
 vfx_hit_spark_frames.png
 ```
@@ -306,7 +310,7 @@ Rendering-adjacent addons currently enabled: none. The pipeline above ships in c
 
 ## Prototyping
 
-The background layering approach described here is validated by `scenes/court.tscn`, which already uses `Parallax2D` with a `CourtBackground` root and a `BackgroundColor` `ColorRect`. Expanding that from one layer to a full three-to-five-layer venue is a scoped follow-up ticket; the pipeline does not wait on it.
+The background layering approach described here is validated by the painted garden, `scenes/backgrounds/garden.tscn`: four `Parallax2D` layers that `scenes/venue.tscn` instances.
 
 ---
 

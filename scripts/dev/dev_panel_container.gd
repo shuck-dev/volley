@@ -10,6 +10,7 @@ const DISPLAY_NAMES := {
 	"DevBallStatePanel": "Ball State",
 	"DevBouncePanel": "Bounce",
 	"PlayerSprite": "Sprite",
+	"DevArtPanel": "Art",
 }
 
 const TAB_MIN_WIDTH := 40
@@ -63,7 +64,7 @@ func _input(event: InputEvent) -> void:
 
 func _collect_panels() -> void:
 	for child in _content_area.get_children():
-		if child is Control and child.name != "DevMenu":
+		if child is Control:
 			_panels.append(child)
 			child.visible = false
 

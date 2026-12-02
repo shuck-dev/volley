@@ -60,7 +60,7 @@ color = Color(0.12, 0.15, 0.25, 1)
 [node name="Bounds" type="Node2D" parent="." unique_id=2106668171]
 
 [node name="Right Wall" type="StaticBody2D" parent="Bounds" unique_id=1091055427]
-position = Vector2(700, 139)
+position = Vector2(767, 139)
 physics_material_override = ExtResource("1_0wfyh")
 metadata/_edit_group_ = true
 
@@ -97,7 +97,7 @@ shape = SubResource("RectangleShape2D_court_floor")
 position = Vector2(-750, 0)
 
 [node name="RightMissZone" parent="Bounds/MissZones" unique_id=500636962 instance=ExtResource("10_miss_zone")]
-position = Vector2(750, 0)
+position = Vector2(785, 0)
 
 [node name="SoulBound" type="Marker2D" parent="Bounds" unique_id=630029583]
 position = Vector2(0, -400)

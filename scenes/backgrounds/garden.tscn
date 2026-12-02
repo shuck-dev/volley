@@ -1,0 +1,106 @@
+[gd_scene format=3 uid="uid://ufqy57eqguc1"]
+
+[ext_resource type="Texture2D" uid="uid://bhtx2e2ubrs38" path="res://assets/backgrounds/garden/sky_sea.png" id="1_sky_sea"]
+[ext_resource type="Texture2D" uid="uid://bj1knox6sp7uf" path="res://assets/backgrounds/garden/village_far.png" id="2_village_far"]
+[ext_resource type="Texture2D" uid="uid://b86gmlywfeqah" path="res://assets/backgrounds/garden/village_near.png" id="3_village_near"]
+[ext_resource type="Texture2D" uid="uid://ngls65266ffa" path="res://assets/backgrounds/garden/tree.png" id="4_tree"]
+[ext_resource type="Texture2D" uid="uid://cg2ug2lqh8uso" path="res://assets/backgrounds/garden/lawn.png" id="5_lawn"]
+[ext_resource type="Texture2D" uid="uid://dbulxk3bfubwj" path="res://assets/backgrounds/garden/wall.png" id="6_wall"]
+[ext_resource type="Texture2D" uid="uid://brqgajx8pag7u" path="res://assets/backgrounds/garden/house.png" id="7_house"]
+[ext_resource type="Texture2D" uid="uid://bp1daelc8xw86" path="res://assets/backgrounds/garden/hedge_left.png" id="8_hedge_left"]
+[ext_resource type="Texture2D" uid="uid://60147kaoiw5d" path="res://assets/backgrounds/garden/hedge_right.png" id="9_hedge_right"]
+[ext_resource type="Script" uid="uid://b1v7pgch82mcf" path="res://scripts/core/perspective_guide.gd" id="10_perspective"]
+[ext_resource type="Script" uid="uid://c4q16ieokwryh" path="res://scripts/core/reference_sketch.gd" id="12_reference_sketch"]
+
+[node name="GardenBackground" type="Node2D" unique_id=1764201431]
+
+[node name="ParallaxSky" type="Parallax2D" parent="." unique_id=1359575071]
+z_index = -1000
+scroll_scale = Vector2(0.15, 1)
+scroll_offset = Vector2(816, 0)
+screen_offset = Vector2(-960, -540)
+
+[node name="SkySea" type="Sprite2D" parent="ParallaxSky" unique_id=1430270920]
+position = Vector2(-1391, -868)
+texture = ExtResource("1_sky_sea")
+centered = false
+
+[node name="ParallaxVillage" type="Parallax2D" parent="." unique_id=1359575073]
+z_index = -900
+scroll_scale = Vector2(0.45, 1)
+scroll_offset = Vector2(528, 0)
+screen_offset = Vector2(-960, -540)
+
+[node name="VillageFar" type="Sprite2D" parent="ParallaxVillage" unique_id=582599674]
+position = Vector2(-810.99994, -38.999996)
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("2_village_far")
+centered = false
+
+[node name="VillageNear" type="Sprite2D" parent="ParallaxVillage" unique_id=1368310536]
+position = Vector2(-967, -83.99999)
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("3_village_near")
+centered = false
+
+[node name="ParallaxGarden" type="Parallax2D" parent="." unique_id=1539877502]
+z_index = -100
+
+[node name="Lawn" type="Sprite2D" parent="ParallaxGarden" unique_id=119926916]
+position = Vector2(-1151.0001, 30.249998)
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("5_lawn")
+centered = false
+
+[node name="Tree" type="Sprite2D" parent="ParallaxGarden" unique_id=1404771460]
+position = Vector2(-832, -425)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("4_tree")
+centered = false
+
+[node name="House" type="Sprite2D" parent="ParallaxGarden" unique_id=1019624119]
+position = Vector2(-1188.0001, -492.00003)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("7_house")
+centered = false
+
+[node name="Wall" type="Sprite2D" parent="ParallaxGarden" unique_id=463387081]
+position = Vector2(265, -334)
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("6_wall")
+centered = false
+
+[node name="ParallaxHedges" type="Parallax2D" parent="." unique_id=1359575077]
+z_index = 50
+scroll_scale = Vector2(1.4, 1)
+scroll_offset = Vector2(-384, 0)
+screen_offset = Vector2(-960, -540)
+
+[node name="HedgeLeft" type="Sprite2D" parent="ParallaxHedges" unique_id=1688511063]
+position = Vector2(-1533, 357.00003)
+scale = Vector2(1.25, 1.25)
+texture = ExtResource("8_hedge_left")
+centered = false
+
+[node name="HedgeRight" type="Sprite2D" parent="ParallaxHedges" unique_id=1057514598]
+position = Vector2(200, 406.37503)
+scale = Vector2(0.9375, 0.9375)
+texture = ExtResource("9_hedge_right")
+centered = false
+
+[node name="SketchReference" type="Node2D" parent="." unique_id=1873402219 groups=["sketch_references"]]
+visible = false
+modulate = Color(1, 1, 1, 0.9)
+z_index = 4000
+z_as_relative = false
+position = Vector2(-1731, -1144)
+script = ExtResource("12_reference_sketch")
+texture_path = "res://assets/backgrounds/garden/reference/sketch.png"
+
+[node name="PerspectiveGuide" type="Node2D" parent="." unique_id=1204836571 groups=["perspective_guides"]]
+visible = false
+z_index = 4095
+z_as_relative = false
+position = Vector2(203, -1)
+script = ExtResource("10_perspective")
+lock_horizon = false

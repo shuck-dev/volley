@@ -18,7 +18,7 @@ The screen-space layer is a separate `CanvasLayer` that ignores the camera. Only
 
 ## Parallax 2D
 
-Each venue is a `Parallax2D` rig: a stack of painted layers, each scrolling at its own rate as the camera moves. A deep background drifts. A near background sits behind the rally. The court itself, where the partners meet the ball, is a mid-ground plane. Forward of the rally sits a foreground layer: a feeder leg, a corner of an awning, a tabletop edge, a vine catching on the camera. The court already runs a single-layer version of this in `scenes/court.tscn`; the rest grows from that seed.
+Each venue is a `Parallax2D` rig: a stack of painted layers, each scrolling at its own rate as the camera moves. A deep background drifts. A near background sits behind the rally. The court itself, where the partners meet the ball, is a mid-ground plane. Forward of the rally sits a foreground layer: a feeder leg, a corner of an awning, a tabletop edge, a vine catching on the camera. The garden venue runs this with four layers in `scenes/backgrounds/garden.tscn`.
 
 Depth comes from the layering. A near layer carries the detail the eye lands on between rallies. A deep layer carries atmosphere: a wash of warm afternoon, submerged green, the suggestion of a tree behind a wall. The friend's stall sits forward; the row of distant rooftops sits back; what lies past the locked gate sits further back still.
 
