@@ -8,7 +8,7 @@ quote or backtick after one. These are not sentences and pass: list items, headi
 lines, and tool directives (shellcheck, noqa, type:, and the like). A trailing comment after code
 is not a full-line comment, so a "# v7" action-version trailer is never checked.
 
-Lines inside a Python triple-quoted string or a shell heredoc are text, not comments, and are
+Lines inside a Python triple-quoted string or a shell heredoc (a << TAG on a non-comment line whose terminator line appears later) are text, not comments, and are
 skipped. A string that spans lines in any other form is not recognised.
 
 Usage: check_comments.py FILE...
@@ -49,7 +49,7 @@ def comment_candidates(lines, path):
     in_triple_quote = False
     heredoc_end = None
 
-    for line in lines:
+    for index, line in enumerate(lines):
         if heredoc_end is not None:
             if line.strip() == heredoc_end:
                 heredoc_end = None
@@ -68,8 +68,9 @@ def comment_candidates(lines, path):
 
         started = HEREDOC_START.search(line)
 
-        if started is not None and not path.endswith((".gd", ".py")):
-            heredoc_end = started.group(1)
+        if started is not None and not line.lstrip().startswith("#") and not path.endswith((".gd", ".py")):
+            if any(later.strip() == started.group(1) for later in lines[index + 1 :]):
+                heredoc_end = started.group(1)
 
         candidates.append(comment_prose(line, pattern))
 
