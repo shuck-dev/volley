@@ -74,7 +74,7 @@ func _fill(upgrade: UpgradeDefinition) -> void:
 	cost_row.visible = buyable
 
 	if not unlocked:
-		level_label.text = _requirement_text(upgrade)
+		level_label.text = _locked_text(upgrade)
 
 		return
 
@@ -92,7 +92,7 @@ func _name_of(upgrade: UpgradeDefinition) -> String:
 	return upgrade.display_name if upgrade.display_name else "Undiscovered"
 
 
-func _requirement_text(upgrade: UpgradeDefinition) -> String:
+func _locked_text(upgrade: UpgradeDefinition) -> String:
 	if not UpgradeManager.is_requirement_met(upgrade.key):
 		var required := UpgradeManager.definitions[upgrade.required_upgrade]
 
