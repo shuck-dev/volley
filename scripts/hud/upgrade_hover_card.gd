@@ -66,16 +66,23 @@ func _place() -> void:
 
 
 func _fill(upgrade: UpgradeDefinition) -> void:
-	var buyable := (
-		UpgradeManager.is_unlocked(upgrade.key) and not UpgradeManager.is_maxed(upgrade.key)
-	)
+	var unlocked := UpgradeManager.is_unlocked(upgrade.key)
+	var buyable := unlocked and not UpgradeManager.is_maxed(upgrade.key)
+
+	name_label.visible = unlocked
+	description_label.visible = unlocked
+	cost_row.visible = buyable
+
+	if not unlocked:
+		level_label.text = _requirement_text(upgrade)
+
+		return
 
 	name_label.text = _name_of(upgrade)
 	description_label.text = (
 		upgrade.description if upgrade.description else "Something grows here later."
 	)
 	level_label.text = _level_text(upgrade)
-	cost_row.visible = buyable
 
 	if buyable:
 		_fill_cost(upgrade)
@@ -85,13 +92,16 @@ func _name_of(upgrade: UpgradeDefinition) -> String:
 	return upgrade.display_name if upgrade.display_name else "Undiscovered"
 
 
+func _requirement_text(upgrade: UpgradeDefinition) -> String:
+	var required := upgrade.required_upgrade
+
+	if required != &"" and UpgradeManager.get_level(required) == 0:
+		return "Requires %s" % _name_of(UpgradeManager.definitions[required])
+
+	return "Not yet available"
+
+
 func _level_text(upgrade: UpgradeDefinition) -> String:
-	if upgrade.placeholder:
-		return "Not yet available"
-
-	if not UpgradeManager.is_unlocked(upgrade.key):
-		return "Requires %s" % _name_of(UpgradeManager.definitions[upgrade.required_upgrade])
-
 	if UpgradeManager.is_maxed(upgrade.key):
 		return "Maxed"
 
