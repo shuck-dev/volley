@@ -32,12 +32,11 @@ func is_maxed(upgrade_key: StringName) -> bool:
 
 
 func is_unlocked(upgrade_key: StringName) -> bool:
-	var definition := definitions[upgrade_key]
+	return not definitions[upgrade_key].placeholder and is_requirement_met(upgrade_key)
 
-	if definition.placeholder:
-		return false
 
-	var required := definition.required_upgrade
+func is_requirement_met(upgrade_key: StringName) -> bool:
+	var required := definitions[upgrade_key].required_upgrade
 
 	return required == &"" or get_level(required) > 0
 

@@ -93,10 +93,10 @@ func _name_of(upgrade: UpgradeDefinition) -> String:
 
 
 func _requirement_text(upgrade: UpgradeDefinition) -> String:
-	var required := upgrade.required_upgrade
+	if not UpgradeManager.is_requirement_met(upgrade.key):
+		var required := UpgradeManager.definitions[upgrade.required_upgrade]
 
-	if required != &"" and UpgradeManager.get_level(required) == 0:
-		return "Requires %s" % _name_of(UpgradeManager.definitions[required])
+		return "Requires %s" % _name_of(required)
 
 	return "Not yet available"
 
