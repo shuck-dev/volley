@@ -48,7 +48,7 @@ Comments join their clauses with full stops and commas, so two thoughts become t
 
 `.ci/check_comments.py` flags a semicolon in comment prose on commit. One inside a code span is fine.
 
-When a comment runs to two lines, each line holds whole sentences; a sentence is never split across the line break. A comment block is two lines at most, and two is not usual. A file header, module docstring included, is two lines, or three only for a reason the code cannot show, such as a security constraint.
+When a comment runs to two lines, each line holds whole sentences. A sentence is never split across the line break. A comment block is two lines at most, and two is not usual. A file header, module docstring included, is two lines, or three only for a reason the code cannot show, such as a security constraint.
 
 ### Tunables are named
 

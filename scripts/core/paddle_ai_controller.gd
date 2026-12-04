@@ -66,7 +66,7 @@ func _on_tracker_ball_removed(_old_ball: Ball) -> void:
 	ball = remaining.back() if not remaining.is_empty() else null
 
 
-## Soonest-to-arrive in-play approaching ball. Signal-bound `ball` when none qualifies.
+## Soonest-to-arrive in-play approaching ball. Falls back to the signal-bound `ball` when none qualifies.
 func _select_tracked_ball() -> Ball:
 	var best: Ball = BallTracker.get_closest_approaching_ball(
 		paddle.position.x, -_court_side_sign()
