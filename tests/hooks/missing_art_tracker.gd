@@ -13,7 +13,6 @@ const _MISSING_ART := (
 var _missing_art_regex := RegEx.create_from_string(_MISSING_ART)
 
 
-## Flags a missing res://assets/ resource error as handled so it never fails a test.
 func add_error(
 	function: String,
 	file: String,
