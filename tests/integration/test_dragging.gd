@@ -178,8 +178,11 @@ class TestGoop:
 	const SPLIT_POSITION: Vector2 = Vector2(400, 300)
 	const OFF_COURT_SCREEN_POSITION: Vector2 = Vector2(-1000, 0)
 
+	var _split: Ball
+
 	func before_each() -> void:
 		BallTestHelpers.use_drag_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
+		_split = BallTracker.spawn_temporary(GoopBallScene, SPLIT_POSITION, Vector2.ZERO)
 
 		await get_tree().process_frame
 
@@ -187,8 +190,6 @@ class TestGoop:
 		await get_tree().process_frame
 
 	func test_a_goop_split_dragged_off_the_court_disappears() -> void:
-		var split: Ball = BallTracker.spawn_temporary(GoopBallScene, SPLIT_POSITION, Vector2.ZERO)
+		await InputTestHelpers.drag_ball(self, _split, OFF_COURT_SCREEN_POSITION)
 
-		await InputTestHelpers.drag_ball(self, split, OFF_COURT_SCREEN_POSITION)
-
-		assert_false(is_instance_valid(split))
+		assert_false(is_instance_valid(_split))
