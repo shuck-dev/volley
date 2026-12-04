@@ -1,6 +1,6 @@
 # Art Bible
 
-The art document for Volley!. Every concept study and production asset briefs against this doc.
+Every concept study and production asset for Volley! briefs against this art document.
 
 The bible holds the world the art has to render: what it is, who is in it, what happens, and the visual craft that serves the telling. The story drives; the craft sections name how the art carries the story.
 

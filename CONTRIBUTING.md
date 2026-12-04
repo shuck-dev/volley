@@ -1,6 +1,6 @@
 # Contributing to Volley!
 
-Welcome. Volley! is an idle pong game about a chase for the world volley record, built in the open so anyone who wants to can help shape it. If you are here to fix a bug, ship an animation, sketch a concept, write a piece of dialogue, or dig into a tricky system, thanks for stopping in.
+Volley! is an idle pong game about a chase for the world volley record, built in the open so anyone who wants to can help shape it. If you are here to fix a bug, ship an animation, sketch a concept, write a piece of dialogue, or dig into a tricky system, thanks for stopping in.
 
 This guide covers the practical parts: picking up a ticket, running the project, submitting a PR, and signing off. For how tickets are shaped and what the labels mean, see [`docs/process/ticket-writing.md`](docs/process/ticket-writing.md) and [`docs/process/labels.md`](docs/process/labels.md).
 
