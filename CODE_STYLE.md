@@ -68,8 +68,8 @@ Both kinds join their clauses with full stops and commas, so two thoughts become
 A comment line past 100 characters holds one sentence. When a comment needs two long sentences, give each its own line:
 
 ```gdscript
-## Semicircular trigger around the racket hitbox.
-## Starts the swing early so its contact frame lands on time.
+# A caller that stored the ball before it entered the tree keeps that state.
+# Only a ball that is still at its default serves itself on ready.
 ```
 
 `.ci/check_comments.py` flags both on commit: a semicolon in comment prose, and a long line holding several sentences. A semicolon inside a code span is fine.
