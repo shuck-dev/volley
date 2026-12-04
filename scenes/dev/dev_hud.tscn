@@ -15,6 +15,7 @@
 [ext_resource type="Script" uid="uid://1wacrtyp4x0b" path="res://scripts/dev/ball_name_overlay.gd" id="17_ballname"]
 
 [node name="DevHUD" type="CanvasLayer" unique_id=466042378 node_paths=PackedStringArray("clearance_button", "dev_panel_container", "dev_bounce_overlay", "player_sprite", "art_panel")]
+layer = 128
 script = ExtResource("1_ahhtf")
 clearance_button = NodePath("ClearanceButton")
 dev_panel_container = NodePath("DevPanelContainer")
