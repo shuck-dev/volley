@@ -1,4 +1,4 @@
-extends "res://addons/gut/error_tracker.gd"
+extends GutErrorTracker
 
 ## CI checks out without the LFS art, so loading a scene with a texture logs engine errors.
 ## GUT fails any test that raises one, though the art never affects what a test checks.
@@ -14,6 +14,7 @@ const _MISSING_ART := (
 var _missing_art_regex := RegEx.create_from_string(_MISSING_ART)
 
 
+## Tracks the error as usual, marking missing art as handled.
 func add_error(
 	function: String,
 	file: String,
