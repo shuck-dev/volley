@@ -314,6 +314,7 @@ func _get_item(ball_key: String) -> BallDefinition:
 ## Same as `_get_item` but asserts non-null.
 func get_item(ball_key: String) -> BallDefinition:
 	var item := _get_item(ball_key)
+
 	assert(item != null, "BallManager: expected a known item for key: %s" % ball_key)
 
 	return item
