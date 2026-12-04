@@ -117,11 +117,14 @@ func complete_purchase() -> void:
 
 ## The bought ball was released back over the shop: ownership and soul both go back.
 func take_back() -> void:
-	BallManager.give_back(carried_key)
+	var instance_key: String = carried_key
+
 	carried_key = ""
 	visible = true
 
+	# Refund first: its save lock holds the give-back's write until the soul is home, so both persist together.
 	refund()
+	BallManager.give_back(instance_key)
 
 
 ## The Shop calls this once the refunded soul has finished streaming home.
