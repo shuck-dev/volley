@@ -1,9 +1,8 @@
-## Drives a real SaveManager against real files in user://, restarting the game by building a fresh one.
 extends GutTest
 
 const SaveManagerScript: GDScript = preload("res://scripts/progression/save_manager.gd")
 
-const TEST_PATH := "user://test_saving.json"
+const TEST_PATH: String = "user://test_saving.json"
 const BACKUPS: Array[String] = [
 	"user://test_saving.1.json", "user://test_saving.2.json", "user://test_saving.3.json"
 ]
@@ -33,7 +32,7 @@ func test_progress_survives_a_restart_after_an_autosave() -> void:
 
 	assert_true(autosaved, "precondition: the autosave timer wrote the save")
 
-	var restarted: Node = _start_game()
+	var restarted: Node = _restart_game()
 
 	assert_eq(restarted.economy.soul_balance, 300)
 	assert_eq(restarted.items.ball_placement.get(KITTED_BALL_KEY), Placement.IN_KIT)
@@ -46,7 +45,7 @@ func test_a_restart_with_a_corrupt_save_loads_the_backup() -> void:
 	storage.write(blob)
 	_write_raw(TEST_PATH, "")
 
-	var restarted: Node = _start_game()
+	var restarted: Node = _restart_game()
 
 	assert_eq(restarted.economy.soul_balance, 100)
 
@@ -57,6 +56,12 @@ func _start_game() -> Node:
 	add_child_autofree(save_manager)
 
 	return save_manager
+
+
+func _restart_game() -> Node:
+	_save_manager.free()
+
+	return _start_game()
 
 
 func _remove_save_files() -> void:
