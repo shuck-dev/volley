@@ -2,7 +2,13 @@ extends "res://addons/gut/error_tracker.gd"
 
 ## Error tracker that flags missing res://assets/ resource errors as handled.
 
-const _MISSING_ART := "^(Failed loading resource: |.*\\[ext_resource\\] referenced non-existent resource at: )res://assets/"
+const _ART_EXTENSIONS := "png|webp|exr|hdr|gif|apng|wav|ogg|mp3|flac|mp4|webm|mov|ogv|psd|aseprite|ase|kra|svg"
+const _MISSING_ART := (
+	"^(Failed loading resource: |.*\\[ext_resource\\] referenced non-existent resource at: )"
+	+ "res://assets/\\S*\\.("
+	+ _ART_EXTENSIONS
+	+ ")\\b"
+)
 
 var _missing_art := RegEx.create_from_string(_MISSING_ART)
 
