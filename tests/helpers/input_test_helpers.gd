@@ -1,0 +1,104 @@
+class_name InputTestHelpers
+extends RefCounted
+
+## Drives real mouse input through Input, delivered once and in the order a player's mouse is.
+## Positions are in viewport space. Events carry window space, as an OS mouse's do.
+
+## In-window, and clear of every fixture, so a restored mouse leaves picking live.
+const PARK_POSITION: Vector2 = Vector2(1, 1)
+
+
+## Turns on physics picking and hides GUT's output panel, which otherwise takes the press.
+## Restores all input state when the test ends, so a failure cannot leave the button held.
+static func use_real_input(test: GutTest) -> void:
+	var viewport: Viewport = test.get_viewport()
+	var previous_picking: bool = viewport.physics_object_picking
+	var previous_canvas_transform: Transform2D = viewport.canvas_transform
+	var gut_layer: CanvasLayer = viewport.find_child("GutLayer", true, false)
+	viewport.physics_object_picking = true
+
+	if gut_layer != null:
+		gut_layer.visible = false
+
+	var restore: Callable = func() -> void:
+		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+			_send(_mouse_button_event(PARK_POSITION, false))
+
+		_send(_mouse_motion_event(PARK_POSITION))
+		viewport.canvas_transform = previous_canvas_transform
+		viewport.physics_object_picking = previous_picking
+
+		if gut_layer != null:
+			gut_layer.visible = true
+
+	test.add_child_autofree(BallTestHelpers.RestoreOnFree.new(restore))
+
+
+## Where a world point sits on screen, through the viewport's canvas transform.
+static func screen_position_of(test: GutTest, world_position: Vector2) -> Vector2:
+	return test.get_viewport().canvas_transform * world_position
+
+
+## Presses at a screen position and returns once picking has grabbed any ball under it.
+## The first physics frame lets a newly spawned ball's GrabArea register before the press.
+static func press_at(test: GutTest, screen_position: Vector2) -> void:
+	await test.get_tree().physics_frame
+
+	move_to(screen_position)
+	_send(_mouse_button_event(screen_position, true))
+
+	await test.get_tree().process_frame
+
+
+## Moves the mouse, so a held ball follows it.
+static func move_to(screen_position: Vector2) -> void:
+	_send(_mouse_motion_event(screen_position))
+
+
+## Releases at a screen position. The controller's input handler drops the held ball there.
+static func release_at(test: GutTest, screen_position: Vector2) -> void:
+	move_to(screen_position)
+	_send(_mouse_button_event(screen_position, false))
+
+	await test.get_tree().process_frame
+
+
+## A full gesture: press at `from`, carry to `to`, release there.
+static func drag(test: GutTest, from_screen: Vector2, to_screen: Vector2) -> void:
+	await press_at(test, from_screen)
+
+	await release_at(test, to_screen)
+
+
+## Grabs a live ball where it sits and releases it at a screen position.
+static func drag_ball(test: GutTest, ball: Ball, to_screen: Vector2) -> void:
+	await drag(test, screen_position_of(test, ball.global_position), to_screen)
+
+
+static func _send(event: InputEventMouse) -> void:
+	var window_transform: Transform2D = Engine.get_main_loop().root.get_final_transform()
+	event.position = window_transform * event.position
+	event.global_position = event.position
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+static func _mouse_motion_event(screen_position: Vector2) -> InputEventMouseMotion:
+	var motion := InputEventMouseMotion.new()
+	motion.position = screen_position
+	motion.global_position = screen_position
+
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+
+	return motion
+
+
+static func _mouse_button_event(screen_position: Vector2, pressed: bool) -> InputEventMouseButton:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = pressed
+	event.position = screen_position
+	event.global_position = screen_position
+
+	return event

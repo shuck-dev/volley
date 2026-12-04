@@ -3,18 +3,18 @@ extends GutTest
 
 const ItemDragControllerScript: GDScript = preload("res://scripts/items/item_drag_controller.gd")
 const GoopBallScene: PackedScene = preload("res://scenes/balls/goop_ball.tscn")
+const OFF_COURT_SCREEN_POSITION: Vector2 = Vector2(-1000, 0)
 
 var _goop: GoopBall
-var _drag: ItemDragController
 
 
 func before_each() -> void:
 	BallTestHelpers.use_autoloads(self, [BallTestHelpers.make_ball_item("ball_alpha")])
+	InputTestHelpers.use_real_input(self)
 
 	BallTestHelpers.make_drop_targets(self)
 
-	_drag = ItemDragControllerScript.new()
-	add_child_autofree(_drag)
+	add_child_autofree(ItemDragControllerScript.new())
 
 	_goop = GoopBallScene.instantiate()
 	BallTracker.add_child(_goop)
@@ -70,12 +70,8 @@ func test_goop_contact_during_grace_keeps_child() -> void:
 
 func test_releasing_split_child_off_court_frees() -> void:
 	var child: Ball = await _split()
-	_drag.grab_temporary(child)
+	child.global_position = Vector2(400, 300)
 
-	var venue_point := Vector2(-1000, 0)
-
-	assert_true(_drag.attempt_release(venue_point))
-
-	await get_tree().process_frame
+	await InputTestHelpers.drag_ball(self, child, OFF_COURT_SCREEN_POSITION)
 
 	assert_false(is_instance_valid(child), "release off-court frees the temporary child")
