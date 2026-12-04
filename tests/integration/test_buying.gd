@@ -1,0 +1,139 @@
+extends GutTest
+
+const ShopScene: PackedScene = preload("res://scenes/shop.tscn")
+const StandardBall: BallDefinition = preload("res://resources/items/standard_ball.tres")
+const SHOP_POSITION: Vector2 = Vector2(1100, 300)
+const FIRST_DROP_POSITION: Vector2 = Vector2(100, 50)
+const SECOND_DROP_POSITION: Vector2 = Vector2(200, 60)
+const STREAM_TIMEOUT_SECONDS: float = 10.0
+
+var _drag: ItemDragController
+var _shop: Shop
+var _starting_balance: int
+
+
+func before_each() -> void:
+	_drag = BallTestHelpers.use_drag_world(self, [StandardBall])
+	watch_signals(_drag)
+
+	_shop = ShopScene.instantiate()
+	_shop.drag_controller = _drag
+	_shop.position = SHOP_POSITION
+	add_child_autofree(_shop)
+
+	_starting_balance = EconomyManager.get_soul_balance()
+
+
+func after_each() -> void:
+	await get_tree().process_frame
+
+
+func test_a_ball_bought_and_dropped_on_the_court_is_owned_and_paid_for() -> void:
+	var price: int = _shelf_item().purchase_price()
+
+	var ball_key: String = await _buy_and_drop_at(FIRST_DROP_POSITION)
+
+	assert_eq(BallManager.get_owned_count(StandardBall.key), 1)
+	assert_true(BallManager.is_on_court(ball_key))
+	assert_eq(EconomyManager.get_soul_balance(), _starting_balance - price)
+
+
+func test_a_second_ball_bought_after_a_restock_joins_the_first_on_the_court() -> void:
+	var first_key: String = await _buy_and_drop_at(FIRST_DROP_POSITION)
+	var first_ball: Ball = BallTracker.get_ball_for_key(first_key)
+
+	await InputTestHelpers.click_at(
+		self,
+		InputTestHelpers.screen_position_of(
+			self, _shop.restock_button.get_global_rect().get_center()
+		)
+	)
+
+	var second_key: String = await _buy_and_drop_at(SECOND_DROP_POSITION)
+
+	assert_ne(second_key, first_key)
+	assert_true(BallManager.is_on_court(first_key))
+	assert_true(BallManager.is_on_court(second_key))
+	assert_same(BallTracker.get_ball_for_key(first_key), first_ball)
+	assert_ne(first_ball.global_position, SECOND_DROP_POSITION)
+
+
+func test_a_bought_ball_dropped_back_on_the_shop_is_refunded() -> void:
+	var item: ShopItem = _shelf_item()
+
+	await _press_and_hold_until_paid(item)
+
+	await InputTestHelpers.release_at(
+		self, InputTestHelpers.screen_position_of(self, SHOP_POSITION)
+	)
+
+	assert_true(await _wait_for_balance(_starting_balance), "the price streams back")
+	assert_eq(BallManager.get_owned_count(StandardBall.key), 0)
+	assert_true(item.visible, "the ball is back on the shelf")
+
+
+func test_letting_go_before_the_price_streams_in_calls_the_purchase_off() -> void:
+	var item: ShopItem = _shelf_item()
+
+	await _press_item(item)
+
+	var paying: bool = await wait_until(
+		func() -> bool: return EconomyManager.get_soul_balance() < _starting_balance,
+		STREAM_TIMEOUT_SECONDS
+	)
+
+	assert_true(paying, "precondition: part of the price has streamed out")
+
+	await InputTestHelpers.release_at(self, _screen_position_of_item(item))
+
+	assert_true(await _wait_for_balance(_starting_balance), "the part-streamed price comes back")
+	assert_signal_not_emitted(_drag, "pickup_started")
+	assert_eq(BallManager.get_owned_count(StandardBall.key), 0)
+	assert_true(item.visible, "the ball stays on the shelf")
+
+
+func _shelf_item() -> ShopItem:
+	for child: Node in _shop.shelf.get_children():
+		if child is ShopItem and not child.is_queued_for_deletion():
+			return child
+
+	return null
+
+
+func _screen_position_of_item(item: ShopItem) -> Vector2:
+	return InputTestHelpers.screen_position_of(self, item.global_position)
+
+
+func _press_item(item: ShopItem) -> void:
+	await InputTestHelpers.press_at(self, _screen_position_of_item(item))
+
+
+func _press_and_hold_until_paid(item: ShopItem) -> void:
+	var pickups_before: int = get_signal_emit_count(_drag, "pickup_started")
+
+	await _press_item(item)
+
+	var paid: bool = await wait_until(
+		func() -> bool: return get_signal_emit_count(_drag, "pickup_started") > pickups_before,
+		STREAM_TIMEOUT_SECONDS
+	)
+
+	assert_true(paid, "precondition: holding the shelf ball pays for it")
+
+
+func _buy_and_drop_at(court_position: Vector2) -> String:
+	await _press_and_hold_until_paid(_shelf_item())
+
+	var ball_key: String = get_signal_parameters(_drag, "pickup_started")[0]
+
+	await InputTestHelpers.release_at(
+		self, InputTestHelpers.screen_position_of(self, court_position)
+	)
+
+	return ball_key
+
+
+func _wait_for_balance(expected: int) -> bool:
+	return await wait_until(
+		func() -> bool: return EconomyManager.get_soul_balance() == expected, STREAM_TIMEOUT_SECONDS
+	)

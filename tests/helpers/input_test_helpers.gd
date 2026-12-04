@@ -63,6 +63,13 @@ static func release_at(test: GutTest, screen_position: Vector2) -> void:
 	await test.get_tree().process_frame
 
 
+## Presses and releases in place, as a click on a button or control.
+static func click_at(test: GutTest, screen_position: Vector2) -> void:
+	await press_at(test, screen_position)
+
+	await release_at(test, screen_position)
+
+
 ## A full gesture: press at `from`, carry to `to`, release there.
 static func drag(test: GutTest, from_screen: Vector2, to_screen: Vector2) -> void:
 	await press_at(test, from_screen)

@@ -4,6 +4,7 @@ extends RefCounted
 ## Shared fixtures for ball-drag and ball_tracker test suites.
 
 const BallKitScript: GDScript = preload("res://scripts/items/ball_kit.gd")
+const ItemDragControllerScript: GDScript = preload("res://scripts/items/item_drag_controller.gd")
 const CourtDropTargetScript: GDScript = preload(
 	"res://scripts/items/drop_targets/court_drop_target.gd"
 )
@@ -45,6 +46,26 @@ static func use_autoloads(test: GutTest, items: Array[BallDefinition]) -> void:
 		BallManager.items.assign(previous_items)
 
 	test.add_child_autofree(RestoreOnFree.new(restore))
+
+
+## The world a drag plays out in: the autoloads, real mouse input, a drag controller, and the court and venue.
+static func use_drag_world(test: GutTest, items: Array[BallDefinition]) -> ItemDragController:
+	use_autoloads(test, items)
+	InputTestHelpers.use_real_input(test)
+
+	var drag_controller: ItemDragController = ItemDragControllerScript.new()
+	test.add_child_autofree(drag_controller)
+	make_drop_targets(test)
+
+	return drag_controller
+
+
+## Takes an owned ball of this item and puts it into play at a world position.
+static func put_ball_in_play(item_key: String, world_position: Vector2) -> Ball:
+	var ball_key: String = BallManager.take(item_key)
+	BallManager.activate(ball_key)
+
+	return BallTracker.bring_into_play(ball_key, world_position, Vector2(200, 0))
 
 
 ## Runs a callable when GUT frees it at the end of a test.
