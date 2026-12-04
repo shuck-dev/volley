@@ -21,13 +21,16 @@ func after_each() -> void:
 func test_grab_live_ball_and_release_over_court_spawns_it_there() -> void:
 	var key: String = BallManager.take("ball_alpha")
 	BallManager.activate(key)
+
 	assert_not_null(BallTracker.bring_into_play(key, Vector2.ZERO, Vector2(200, 0)))
 
 	assert_true(_drag.grab(key))
 
 	var court_point := Vector2(50, -25)
+
 	assert_true(_drag.attempt_release(court_point))
 
 	var reinstated: Ball = BallTracker.get_ball_for_key(key)
+
 	assert_not_null(reinstated)
 	assert_eq(reinstated.global_position, court_point)

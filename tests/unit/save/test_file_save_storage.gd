@@ -33,6 +33,7 @@ func test_read_returns_empty_when_no_file() -> void:
 func test_second_write_moves_primary_to_backup_one() -> void:
 	_storage.write("one")
 	_storage.write("two")
+
 	assert_eq(_storage.read(), "two")
 	assert_eq(_read_raw(BACKUP_1), "one")
 
@@ -41,6 +42,7 @@ func test_third_write_shifts_backups() -> void:
 	_storage.write("one")
 	_storage.write("two")
 	_storage.write("three")
+
 	assert_eq(_storage.read(), "three")
 	assert_eq(_read_raw(BACKUP_1), "two")
 	assert_eq(_read_raw(BACKUP_2), "one")
@@ -51,6 +53,7 @@ func test_fourth_write_fills_all_three_backup_slots() -> void:
 	_storage.write("two")
 	_storage.write("three")
 	_storage.write("four")
+
 	assert_eq(_storage.read(), "four")
 	assert_eq(_read_raw(BACKUP_1), "three")
 	assert_eq(_read_raw(BACKUP_2), "two")
@@ -63,6 +66,7 @@ func test_fifth_write_drops_oldest_backup() -> void:
 	_storage.write("three")
 	_storage.write("four")
 	_storage.write("five")
+
 	assert_eq(_storage.read(), "five")
 	assert_eq(_read_raw(BACKUP_1), "four")
 	assert_eq(_read_raw(BACKUP_2), "three")
@@ -84,6 +88,7 @@ func test_read_fallbacks_returns_backups_newest_first() -> void:
 	_storage.write("one")
 	_storage.write("two")
 	_storage.write("three")
+
 	assert_eq(_storage.read_fallbacks(), ["two", "one"] as Array[String])
 
 

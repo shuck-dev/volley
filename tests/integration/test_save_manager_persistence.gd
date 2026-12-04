@@ -112,6 +112,7 @@ func test_load_from_disk_mutates_slices_in_place_preserving_cached_references() 
 	_save_manager.save()
 
 	_save_manager.economy.soul_balance = 0
+
 	assert_true(_save_manager.load_from_disk())
 
 	assert_same(
@@ -119,6 +120,7 @@ func test_load_from_disk_mutates_slices_in_place_preserving_cached_references() 
 		cached_economy,
 		"slice identity must survive a reload for other systems' cached refs"
 	)
+
 	assert_eq(cached_economy.soul_balance, 700)
 
 

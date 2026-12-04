@@ -23,6 +23,7 @@ func test_regrab_replaces_the_instance() -> void:
 	var key: String = BallManager.take("ball_alpha")
 	BallManager.activate(key)
 	var live: Ball = BallTracker.bring_into_play(key, Vector2.ZERO, Vector2(200, 0))
+
 	assert_not_null(live, "precondition: an in-play Ball exists")
 	var live_id: int = live.get_instance_id()
 
@@ -30,6 +31,7 @@ func test_regrab_replaces_the_instance() -> void:
 	assert_true(_drag.attempt_release(Vector2(50, 25)))
 
 	var first_release: Ball = BallTracker.get_ball_for_key(key)
+
 	assert_not_null(first_release)
 	assert_ne(first_release.get_instance_id(), live_id)
 
