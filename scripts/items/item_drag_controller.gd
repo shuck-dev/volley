@@ -3,11 +3,8 @@ extends Node2D
 
 signal pickup_started(ball_key: String)
 signal drop_completed(ball_key: String, release_position: Vector2)
-const CursorStateScript: GDScript = preload("res://scripts/items/cursor_state.gd")
 
 const CURSOR_SAMPLE_WINDOW: float = 0.08
-
-@export var cursor_overlay: BallDropOverlay
 
 ## Carries the held ball above the ball kit's layer; without it the ball stays in the world.
 @export var held_layer: CanvasLayer
@@ -24,7 +21,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	if _held == null:
-		_set_cursor_state(CursorStateScript.State.DEFAULT, _cursor_position())
+		_set_cursor_state(CursorState.State.DEFAULT, _cursor_position())
 
 		return
 
@@ -170,7 +167,7 @@ func _adopt(item: HeldBall) -> void:
 func _finalise_gesture(ball_key: String, release_position: Vector2) -> void:
 	_held = null
 	_cursor_samples.clear()
-	_set_cursor_state(CursorStateScript.State.DEFAULT, release_position)
+	_set_cursor_state(CursorState.State.DEFAULT, release_position)
 
 	drop_completed.emit(ball_key, release_position)
 
@@ -240,12 +237,12 @@ func _update_cursor_state(world_position: Vector2) -> void:
 
 func _derive_cursor_state(world_position: Vector2) -> int:
 	if _held == null:
-		return CursorStateScript.State.DEFAULT
+		return CursorState.State.DEFAULT
 
 	if find_accepting_target(world_position) != null:
-		return CursorStateScript.State.CAN_DROP
+		return CursorState.State.CAN_DROP
 
-	return CursorStateScript.State.FORBIDDEN
+	return CursorState.State.FORBIDDEN
 
 
 func _set_cursor_state(state: int, world_position: Vector2) -> void:
