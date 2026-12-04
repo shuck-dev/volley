@@ -12,7 +12,7 @@ var _item: ShopItem
 
 func before_each() -> void:
 	BallTestHelpers.use_autoloads(self, [StandardBall])
-	DragTestHelpers.use_real_input(self)
+	InputTestHelpers.use_real_input(self)
 
 	_drag = ItemDragController.new()
 	add_child_autofree(_drag)
@@ -30,11 +30,13 @@ func after_each() -> void:
 
 
 func _buy_while_held_and_release_at(court_position: Vector2) -> void:
-	await DragTestHelpers.press_at(self, SHOP_PRESS_POSITION)
+	await InputTestHelpers.press_at(self, SHOP_PRESS_POSITION)
 
 	assert_true(_item.accept_payment(), "a paid-for ball should be handed to the drag controller")
 
-	await DragTestHelpers.release_at(self, DragTestHelpers.screen_position_of(self, court_position))
+	await InputTestHelpers.release_at(
+		self, InputTestHelpers.screen_position_of(self, court_position)
+	)
 
 	_item.complete_purchase()
 

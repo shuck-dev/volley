@@ -54,7 +54,7 @@ func test_grab_live_ball_and_release_over_court() -> void:
 
 	var live_ball: Ball = BallTracker.bring_into_play(key, Vector2.ZERO, Vector2(200, 0))
 
-	await DragTestHelpers.drag_ball(self, live_ball, court_point)
+	await InputTestHelpers.drag_ball(self, live_ball, court_point)
 
 	var reinstated: Ball = BallTracker.get_ball_for_key(key)
 

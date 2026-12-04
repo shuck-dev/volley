@@ -15,7 +15,7 @@ var _kit: BallKit
 
 func before_each() -> void:
 	BallTestHelpers.use_autoloads(self, [BallTestHelpers.make_ball_item("ball_alpha")])
-	DragTestHelpers.use_real_input(self)
+	InputTestHelpers.use_real_input(self)
 
 	_drag = ItemDragControllerScript.new()
 	add_child_autofree(_drag)
@@ -64,7 +64,7 @@ func test_releasing_over_a_kit_slot_moves_the_ball_into_the_kit() -> void:
 		"precondition: no world drop target sits under the Kit slot",
 	)
 
-	await DragTestHelpers.drag_ball(self, live_ball, _kit_slot_screen_position())
+	await InputTestHelpers.drag_ball(self, live_ball, _kit_slot_screen_position())
 
 	assert_eq(BallManager.get_placement(key), Placement.IN_KIT)
 
@@ -78,7 +78,7 @@ func test_kit_slot_hit_takes_priority_over_an_overlapping_world_drop_target() ->
 		"precondition: the venue drop target also sits under the Kit slot",
 	)
 
-	await DragTestHelpers.drag_ball(self, live_ball, _kit_slot_screen_position())
+	await InputTestHelpers.drag_ball(self, live_ball, _kit_slot_screen_position())
 
 	assert_eq(BallManager.get_placement(key), Placement.IN_KIT)
 
@@ -87,7 +87,7 @@ func test_release_over_venue_leaves_the_ball_loose() -> void:
 	var key: String = BallManager.take("ball_alpha")
 	var live_ball: Ball = _bring_into_play_on_screen_at(key, BALL_START_POSITION)
 
-	await DragTestHelpers.drag_ball(self, live_ball, VENUE_SCREEN_POSITION)
+	await InputTestHelpers.drag_ball(self, live_ball, VENUE_SCREEN_POSITION)
 
 	assert_true(BallManager.is_loose_in_venue(key))
 
@@ -97,11 +97,11 @@ func test_kit_release_denied_everywhere_keeps_the_ball_in_the_kit() -> void:
 	BallManager.add_to_kit(key, 0)
 	watch_signals(_drag)
 
-	await DragTestHelpers.press_at(self, _kit_slot_screen_position())
+	await InputTestHelpers.press_at(self, _kit_slot_screen_position())
 
 	assert_signal_emitted(_drag, "pickup_started", "precondition: the press grabs the kitted ball")
 
-	await DragTestHelpers.release_at(self, NOWHERE_SCREEN_POSITION)
+	await InputTestHelpers.release_at(self, NOWHERE_SCREEN_POSITION)
 
 	assert_signal_not_emitted(_drag, "drop_completed", "no target anywhere accepts this release")
 	assert_eq(BallManager.get_placement(key), Placement.IN_KIT)
@@ -119,7 +119,7 @@ func test_full_kit_rejects_a_different_ball_and_falls_through() -> void:
 
 	assert_eq(BallManager.get_kit_items().size(), 1, "precondition: the single Kit slot is full")
 
-	await DragTestHelpers.drag_ball(self, live_ball, _kit_slot_screen_position())
+	await InputTestHelpers.drag_ball(self, live_ball, _kit_slot_screen_position())
 
 	assert_true(
 		BallManager.is_loose_in_venue(beta_key),

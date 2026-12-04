@@ -5,7 +5,7 @@ const ItemDragControllerScript: GDScript = preload("res://scripts/items/item_dra
 
 func before_each() -> void:
 	BallTestHelpers.use_autoloads(self, [BallTestHelpers.make_ball_item("ball_alpha")])
-	DragTestHelpers.use_real_input(self)
+	InputTestHelpers.use_real_input(self)
 
 	add_child_autofree(ItemDragControllerScript.new())
 
@@ -27,8 +27,8 @@ func test_grab_live_ball_and_release_over_court_spawns_it_there() -> void:
 
 	assert_not_null(live_ball)
 
-	await DragTestHelpers.drag_ball(
-		self, live_ball, DragTestHelpers.screen_position_of(self, court_point)
+	await InputTestHelpers.drag_ball(
+		self, live_ball, InputTestHelpers.screen_position_of(self, court_point)
 	)
 
 	var reinstated: Ball = BallTracker.get_ball_for_key(key)

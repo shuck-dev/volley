@@ -10,7 +10,7 @@ var _goop: GoopBall
 
 func before_each() -> void:
 	BallTestHelpers.use_autoloads(self, [BallTestHelpers.make_ball_item("ball_alpha")])
-	DragTestHelpers.use_real_input(self)
+	InputTestHelpers.use_real_input(self)
 
 	BallTestHelpers.make_drop_targets(self)
 
@@ -72,6 +72,6 @@ func test_releasing_split_child_off_court_frees() -> void:
 	var child: Ball = await _split()
 	child.global_position = Vector2(400, 300)
 
-	await DragTestHelpers.drag_ball(self, child, OFF_COURT_SCREEN_POSITION)
+	await InputTestHelpers.drag_ball(self, child, OFF_COURT_SCREEN_POSITION)
 
 	assert_false(is_instance_valid(child), "release off-court frees the temporary child")

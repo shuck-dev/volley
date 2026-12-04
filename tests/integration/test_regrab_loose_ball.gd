@@ -6,7 +6,7 @@ const ItemDragControllerScript: GDScript = preload("res://scripts/items/item_dra
 
 func before_each() -> void:
 	BallTestHelpers.use_autoloads(self, [BallTestHelpers.make_ball_item("ball_alpha")])
-	DragTestHelpers.use_real_input(self)
+	InputTestHelpers.use_real_input(self)
 
 	add_child_autofree(ItemDragControllerScript.new())
 
@@ -30,8 +30,8 @@ func test_regrab_replaces_the_instance() -> void:
 
 	var live_id: int = live.get_instance_id()
 
-	await DragTestHelpers.drag_ball(
-		self, live, DragTestHelpers.screen_position_of(self, court_point)
+	await InputTestHelpers.drag_ball(
+		self, live, InputTestHelpers.screen_position_of(self, court_point)
 	)
 
 	var reinstated: Ball = BallTracker.get_ball_for_key(key)
@@ -47,14 +47,14 @@ func test_regrab_leaves_one_ball_for_the_key() -> void:
 	var live: Ball = BallTracker.bring_into_play(key, Vector2.ZERO, Vector2(200, 0))
 	var court_point := Vector2(50, 25)
 
-	await DragTestHelpers.drag_ball(
-		self, live, DragTestHelpers.screen_position_of(self, court_point)
+	await InputTestHelpers.drag_ball(
+		self, live, InputTestHelpers.screen_position_of(self, court_point)
 	)
 
 	var first_release: Ball = BallTracker.get_ball_for_key(key)
 
-	await DragTestHelpers.drag_ball(
-		self, first_release, DragTestHelpers.screen_position_of(self, court_point)
+	await InputTestHelpers.drag_ball(
+		self, first_release, InputTestHelpers.screen_position_of(self, court_point)
 	)
 
 	assert_not_null(BallTracker.get_ball_for_key(key))

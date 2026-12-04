@@ -1,7 +1,7 @@
-class_name DragTestHelpers
+class_name InputTestHelpers
 extends RefCounted
 
-## Drives a real mouse gesture through Input, delivered once and in the order a player's mouse is.
+## Drives real mouse input through Input, delivered once and in the order a player's mouse is.
 ## Positions are in viewport space. Events carry window space, as an OS mouse's do.
 
 ## In-window, and clear of every fixture, so a restored mouse leaves picking live.
