@@ -74,3 +74,182 @@ Why a direct reference wins:
 - **The dependency is visible.** An `@export` shows in the inspector and in the scene file, and a `setup` call shows at the call site, so the dependency is explicit and easy to search for. A group is visible to the whole tree, so any script can reach into it, and the lookup hides the dependency inside a function body until it breaks.
 - **It fails at the source.** An asserted reference stops a debug run the moment it is missing. A group lookup that finds nothing hands back an empty array or a null with no error, so a renamed group, a typo in the name, or a node that has not entered the tree yet fails silently, somewhere later.
 - **It says what it is.** A group with one member reads like a set, and invites code that loops over it or takes the first match.
+
+### Cast once with `as` and a null guard
+
+`as` returns `null` when the object is not that type, so one cast does the type check and the conversion together. Checking with `is` and then casting names the type twice and runs two checks. `as` works on object types; a `Variant` that holds a `Vector2` converts with a constructor or a typed declaration instead.
+
+Before, from `scripts/entities/paddle.gd`:
+
+```gdscript
+func _on_racket_body_entered(body: Node) -> void:
+	if body is Ball:
+		var ball := body as Ball
+
+		if _lane_x * ball.linear_velocity.x <= 0:
+			return
+		# ...
+```
+
+After:
+
+```gdscript
+func _on_racket_body_entered(body: Node) -> void:
+	var ball := body as Ball
+
+	if ball == null:
+		return
+
+	if _lane_x * ball.linear_velocity.x <= 0:
+		return
+	# ...
+```
+
+The guard returns early, so the rest of the function reads at one indent level.
+
+### `@abstract` for methods every subclass must provide
+
+An `@abstract` method fails when the script parses, so a subclass that skips it is caught before the game runs. An `assert(false, "...must be overridden")` stub only complains when something calls it in a debug build, and it needs a dummy return value to satisfy the signature.
+
+Before, from `scripts/items/drop_target.gd`:
+
+```gdscript
+class_name DropTarget
+extends Area2D
+
+func can_accept(_item: HeldBall, _world_position: Vector2, _screen_position: Vector2) -> bool:
+	assert(false, "DropTarget.can_accept() must be overridden by subclass")
+
+	return false
+```
+
+After:
+
+```gdscript
+@abstract
+class_name DropTarget
+extends Area2D
+
+@abstract func can_accept(_item: HeldBall, _world_position: Vector2, _screen_position: Vector2) -> bool
+```
+
+An abstract class cannot be attached to a node, so check that no scene uses the base script directly before you mark a class `@abstract`.
+
+### Typed maths: `absf`, `signf`, `minf`, `maxf`, `clampf`, `maxi`
+
+The typed functions take and return a concrete type, so the result keeps its type and the analyser can check the call. The plain `abs`, `min`, `max` and `clamp` take and return a `Variant`, and each one weakens the line around it.
+
+Before, from `scripts/core/venue_camera.gd`:
+
+```gdscript
+var clamp_min: float = min(left_edge, right_edge)
+var clamp_max: float = max(left_edge, right_edge)
+global_position.x = clamp(global_position.x, clamp_min, clamp_max)
+```
+
+After:
+
+```gdscript
+var clamp_min: float = minf(left_edge, right_edge)
+var clamp_max: float = maxf(left_edge, right_edge)
+global_position.x = clampf(global_position.x, clamp_min, clamp_max)
+```
+
+Use the `i` forms (`maxi`, `mini`, `clampi`) for integers.
+
+### A small class or named enum for a record or a state
+
+A dictionary keyed by strings turns a typo in a key into a quiet `null` at runtime, and every read needs a cast. A small inner class gives each field a name and a type, so the same typo is a parse error. When the data is a state, a named enum does the same job that a bare `int` cannot.
+
+Before, from `scripts/items/item_drag_controller.gd`:
+
+```gdscript
+_cursor_samples.append({"time": now_ms, "position": sample_position})
+
+# ...
+var oldest: Dictionary = _cursor_samples[0]
+
+if now_ms - float(oldest["time"]) > CURSOR_SAMPLE_WINDOW:
+```
+
+After, in the style of `RescueState` in `scripts/entities/ball/comeback_ball.gd`:
+
+```gdscript
+class CursorSample:
+	var time := 0.0
+	var position := Vector2.ZERO
+
+var _cursor_samples: Array[CursorSample] = []
+
+# ...
+var oldest: CursorSample = _cursor_samples[0]
+
+if now_ms - oldest.time > CURSOR_SAMPLE_WINDOW:
+```
+
+For a state, the same file passes `int` where `CursorState.State` already exists:
+
+```gdscript
+func _derive_cursor_state(world_position: Vector2) -> int:
+```
+
+```gdscript
+func _derive_cursor_state(world_position: Vector2) -> CursorState.State:
+```
+
+Keep the explicit values on any enum that is saved to disk, since those numbers are the save format.
+
+### Let the engine drop connections when a node is freed
+
+Godot removes a freed object's signal connections on its own. A node that connects to an autoload signal in `_ready` needs no `_exit_tree` to disconnect, because the node is the object that goes away, and the autoload carries on without it.
+
+Before, from `scripts/core/paddle_ai_controller.gd`:
+
+```gdscript
+func _ready() -> void:
+	_init_position_buffer()
+
+	BallTracker.ball_added.connect(_on_tracker_ball_added)
+	BallTracker.ball_removed.connect(_on_tracker_ball_removed)
+
+
+func _exit_tree() -> void:
+	BallTracker.ball_added.disconnect(_on_tracker_ball_added)
+	BallTracker.ball_removed.disconnect(_on_tracker_ball_removed)
+```
+
+After:
+
+```gdscript
+func _ready() -> void:
+	_init_position_buffer()
+
+	BallTracker.ball_added.connect(_on_tracker_ball_added)
+	BallTracker.ball_removed.connect(_on_tracker_ball_removed)
+```
+
+Reparenting a node fires `_exit_tree` again without a second `_ready`, so a manual disconnect there drops a subscription the node still wants.
+
+Keep an explicit disconnect for a node you track but do not own, such as a ball you watch through `tree_exiting`. That node's lifetime is separate from yours, so you release the connection when you stop watching it.
+
+### `&"..."` literals for actions and groups on per-frame paths
+
+A `StringName` literal is built once and compared by pointer. A plain `String` is converted to a `StringName` on every call, which is wasted work in `_process`, `_physics_process` and anything they call. Input actions and group names take a `StringName` anyway, so the `&` prefix is the form they expect.
+
+`scripts/core/venue_camera.gd` already does this:
+
+```gdscript
+var direction: float = Input.get_axis(&"camera_left", &"camera_right")
+```
+
+Before, from `scripts/entities/player_paddle.gd`:
+
+```gdscript
+var direction := Input.get_axis("paddle_up", "paddle_down")
+```
+
+After:
+
+```gdscript
+var direction := Input.get_axis(&"paddle_up", &"paddle_down")
+```
