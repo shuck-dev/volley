@@ -42,7 +42,7 @@ var equipped_count := _count_equipped_from_state()
 
 A quick test: if removing the comment would not confuse a future reader, you do not need it.
 
-**A `##` doc comment describes the public surface.** In GDScript, every class, public method, signal, and exported or public variable gets one. Doc comments render as tooltips in the Godot editor and feed the generated class reference, so they say what a thing is for the caller, not how it works inside. The class doc is the first `##` block in the file, before any member, in a line or two saying what the class is for (Godot's parser takes the first `##` block before the first member, so above `class_name` works, as `ball_state_config.gd` shows).
+**A `##` doc comment describes the public surface.** In GDScript, every class, public method, signal, and exported or public variable gets one. Doc comments render as tooltips in the Godot editor and feed the generated class reference, so they say what a thing is for the caller, not how it works inside. A variable's docstring is one line. The class doc is the first `##` block in the file, before any member, in a line or two saying what the class is for (Godot's parser takes the first `##` block before the first member, so above `class_name` works, as `ball_state_config.gd` shows).
 
 ```gdscript
 ## Per-PlayState physics and collision config.
