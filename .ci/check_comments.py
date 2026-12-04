@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that no sentence runs across a comment line break in .gd, .py, .sh and .yml files.
+"""Check comment prose in .gd, .py, .sh and .yml files: no sentence runs across a line break, and no semicolons.
 Of two adjacent full-line comments with the same marker and indent, the first must end a sentence.
 """
 
@@ -9,6 +9,7 @@ import sys
 SENTENCE_END = re.compile(r"[.!?][)\]}\"'`]*$")
 NOT_PROSE = re.compile(r"^\s*([-*+]\s|\d+[.)]\s|@|[^\w\s]*$|[-=#_*~]{3})")
 DIRECTIVE = re.compile(r"^\s*(shellcheck|noqa|type:|pylint:|mypy:|pyright:|ruff:|yamllint|nosec|pragma)\b")
+CODE_SPAN = re.compile(r"`[^`]*`")
 HEREDOC_START = re.compile(r"(?<!<)<<-?\s*[\"']?(\w+)[\"']?")
 
 
@@ -85,6 +86,16 @@ def find_split_sentences(lines, path):
     return found
 
 
+def find_semicolons(lines, path):
+    found = []
+
+    for index, candidate in enumerate(comment_candidates(lines, path)):
+        if candidate is not None and ";" in CODE_SPAN.sub("", candidate.group(3)):
+            found.append(index)
+
+    return found
+
+
 def main(arguments):
     failed = False
 
@@ -95,6 +106,10 @@ def main(arguments):
         for index in find_split_sentences(lines, path):
             failed = True
             print(f"{path}:{index + 1}: comment line ends mid-sentence, keep whole sentences per line: {lines[index].strip()}")
+
+        for index in find_semicolons(lines, path):
+            failed = True
+            print(f"{path}:{index + 1}: comment uses a semicolon, split it into sentences: {lines[index].strip()}")
 
     return 1 if failed else 0
 

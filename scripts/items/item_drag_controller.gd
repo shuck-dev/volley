@@ -6,7 +6,7 @@ signal drop_completed(ball_key: String, release_position: Vector2)
 
 const CURSOR_SAMPLE_WINDOW: float = 0.08
 
-## Carries the held ball above the ball kit's layer; without it the ball stays in the world.
+## Carries the held ball above the ball kit's layer. Without it the ball stays in the world.
 @export var held_layer: CanvasLayer
 
 var _held: HeldBall = null
@@ -222,7 +222,7 @@ func _event_world_position(event: InputEventMouseButton) -> Vector2:
 	return canvas_transform.affine_inverse() * event.position
 
 
-## Raw viewport position; the Kit lives in a CanvasLayer and hit-tests in screen space.
+## Raw viewport position. The Kit lives in a CanvasLayer and hit-tests in screen space.
 func _screen_position() -> Vector2:
 	var viewport: Viewport = get_viewport()
 

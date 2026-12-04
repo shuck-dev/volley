@@ -2,7 +2,7 @@
 class_name VenueBoundDebugDraw
 extends StaticBody2D
 
-## Editor-and-debug-only outline of a venue bound; never drawn in a release build.
+## Editor-and-debug-only outline of a venue bound. Never drawn in a release build.
 @export var debug_color: Color = Color(1.0, 0.2, 0.2, 0.5)
 @export var collision_shape: CollisionShape2D
 

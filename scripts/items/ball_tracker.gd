@@ -22,7 +22,7 @@ var _arc_height_max: float
 
 var _balls: Array[Ball] = []
 
-## Temporary keys for this session; held outside BallManager's state so they never reach the save.
+## Temporary keys for this session. Held outside BallManager's state so they never reach the save.
 var _temporary_keys: Dictionary = {}
 
 var _miss_zones: Array[MissZone] = []

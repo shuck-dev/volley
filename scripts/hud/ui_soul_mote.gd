@@ -1,7 +1,7 @@
 class_name UiSoulMote
 extends Control
 
-## Size the parts are drawn for; they scale with the control's height.
+## Size the parts are drawn for. They scale with the control's height.
 const DESIGN_HEIGHT := 20.0
 
 ## Seconds between trail points, so the trail's length is the same at any frame rate.
@@ -25,7 +25,7 @@ const TRAIL_LENGTH := 20
 ## Radius of the core, at DESIGN_HEIGHT.
 @export var core_radius := 3.5
 
-## Width of the tail where it meets the core, at DESIGN_HEIGHT; matching the core's width reads as a comet.
+## Width of the tail where it meets the core, at DESIGN_HEIGHT. Matching the core's width reads as a comet.
 @export var trail_width := 7.0
 
 ## The tail's width at its far end, as a share of trail_width.

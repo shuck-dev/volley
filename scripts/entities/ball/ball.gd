@@ -24,16 +24,16 @@ const STORED_CONFIG: BallStateConfig = preload("res://resources/ball/states/stor
 const PLAY_ACTIVE_CONFIG: BallStateConfig = preload("res://resources/ball/states/play_active.tres")
 const OUT_REST_CONFIG: BallStateConfig = preload("res://resources/ball/states/out_rest.tres")
 
-## Item key this ball represents; the system reads this on adoption to find the matching BallDefinition.
+## Item key this ball represents. The system reads this on adoption to find the matching BallDefinition.
 @export var ball_key: String = ""
 
-## Authored Area2D that routes pointer presses to the grab hit-box; wired from the scene so the grab hit-box stays scene-based.
+## Authored Area2D that routes pointer presses to the grab hit-box. Wired from the scene so the grab hit-box stays scene-based.
 @export var grab_area: GrabArea
 
-## Apex ceiling in pixels above the soul bound; BallTracker injects at attach time from Court.
+## Apex ceiling in pixels above the soul bound. BallTracker injects at attach time from Court.
 var arc_height_max: float
 
-## Apex-arc threshold y; BallTracker injects at attach time from the SoulBound marker.
+## Apex-arc threshold y. BallTracker injects at attach time from the SoulBound marker.
 var bound_y: float
 
 var speed := 0.0
@@ -47,13 +47,13 @@ var scaled_speed := 0.0
 ## A temporary ball is untracked by BallManager and the save file.
 var is_temporary := false
 
-## Hard speed ceiling no item, effect, or final-consolidation climb may exceed; derived from the court at ready.
+## Hard speed ceiling no item, effect, or final-consolidation climb may exceed. Derived from the court at ready.
 var ball_world_max_speed: float
 
-## Current rung of the speed ladder; 0 at rally start, stepped up on each tier completion.
+## Current rung of the speed ladder. 0 at rally start, stepped up on each tier completion.
 var current_tier := 0
 
-## Accumulated soul multiplier for this ball; incremented by each consolidation event, reset on miss.
+## Accumulated soul multiplier for this ball. Incremented by each consolidation event, reset on miss.
 var soul_multiplier: float = 1.0
 
 ## Soul counter for this ball, released on consolidation, reset on miss.
@@ -76,21 +76,21 @@ var tier_ceiling: float:
 
 var play_state: PlayState = PlayState.PLAY_NORMAL
 
-## Stats snapshot from the BallDefinition the tracker spawned this ball from; unset for a keyless ball.
+## Stats snapshot from the BallDefinition the tracker spawned this ball from. Unset for a keyless ball.
 var stats: BaseBallStats
 
 ## Speed-tier ladder defining the ball's speed progression
 var speed_tiers: SpeedTierTable
 
-# Throttle state for speed_changed emission; inlined from the deleted BallSpeedEmitTracker.
+# Throttle state for speed_changed emission. Inlined from the deleted BallSpeedEmitTracker.
 var _last_speed := 0.0
 var _last_min := 0.0
 var _last_max := 0.0
 
-# Zero below the bound; set at the up-cross from the entry speed and the court's arc rule.
+# Zero below the bound. Set at the up-cross from the entry speed and the court's arc rule.
 var _arc_acceleration: float = 0.0
 
-# HELD suppresses miss-zone routing; cleared on any non-HELD enter_X.
+# HELD suppresses miss-zone routing. Cleared on any non-HELD enter_X.
 var _suppress_miss_detection: bool = false
 
 
@@ -148,7 +148,7 @@ func _update_play_state() -> void:
 
 
 func _enter_arc() -> void:
-	# No engine gravity above the bound; the court's arc rule supplies the downward bend instead.
+	# No engine gravity above the bound. The court's arc rule supplies the downward bend instead.
 	gravity_scale = 0.0
 	_arc_acceleration = ArcMath.arc_acceleration(-linear_velocity.y, arc_height_max)
 	set_play_state(PlayState.PLAY_ARC)
@@ -218,7 +218,7 @@ func set_play_state(new_state: PlayState) -> void:
 	play_state_changed.emit(new_state)
 
 
-# Grab area swallows clicks even while frozen; disable it when the ball isn't grabbable so the slot below stays reachable.
+# Grab area swallows clicks even while frozen. Disable it when the ball isn't grabbable so the slot below stays reachable.
 func _apply_grab_area_pickable() -> void:
 	if grab_area == null:
 		return
@@ -239,7 +239,7 @@ func enter_stored() -> void:
 	set_play_state(PlayState.STORED)
 
 
-# Both PLAY states run gravity-free; ARC adds the bend (see _enter_arc), NORMAL flies straight.
+# Both PLAY states run gravity-free. ARC adds the bend (see _enter_arc), NORMAL flies straight.
 func enter_play() -> void:
 	_suppress_miss_detection = false
 	PLAY_ACTIVE_CONFIG.apply(self)

@@ -23,7 +23,7 @@ func get_tier_by_key(key: StringName) -> SpeedTier:
 	return null
 
 
-## True when tier is the last rung; used to avoid index-arithmetic at call sites.
+## True when tier is the last rung. Used to avoid index-arithmetic at call sites.
 func is_top_tier(tier: SpeedTier) -> bool:
 	return tier == tiers.back()
 

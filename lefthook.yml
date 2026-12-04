@@ -27,7 +27,7 @@ pre-commit:
       glob: "*.json"
       exclude:
         - "addons/**"
-        # JSONC with // comments; jq cannot parse it.
+        # JSONC with // comments, which jq cannot parse.
         - "opencode.json"
       run: for f in {staged_files}; do jq --indent 2 . "$f" > "$f.tmp" && mv "$f.tmp" "$f"; done
       stage_fixed: true

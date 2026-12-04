@@ -72,7 +72,7 @@ func _draw() -> void:
 		_draw_last_hit(paddle)
 
 
-# Map world to screen via the main canvas (camera applied); overlay's own canvas is the CanvasLayer's, not the world's.
+# Map world to screen via the main canvas (camera applied). Overlay's own canvas is the CanvasLayer's, not the world's.
 func _project_to_canvas(world_pos: Vector2) -> Vector2:
 	return get_viewport().get_canvas_transform() * world_pos
 
@@ -89,7 +89,7 @@ func _draw_cone(paddle: Paddle) -> void:
 		return
 
 	# Cone direction: away from the paddle's lane, toward the centre of the court.
-	# Player paddle sits to the right (x>0), bounces left; partner mirrors. Pick by global_position.x sign.
+	# Player paddle sits to the right (x>0), bounces left. Partner mirrors. Pick by global_position.x sign.
 	var return_sign: float = -signf(paddle.global_position.x)
 
 	if return_sign == 0.0:
@@ -102,7 +102,7 @@ func _draw_cone(paddle: Paddle) -> void:
 	# Reachable cone half-angle is the requested max, clamped by the global floor/ceiling.
 	var reachable: float = clampf(requested_rad, floor_rad, ceil_rad)
 
-	# In follow mode the cone slides along the paddle to the last contact offset; falls back to absolute if no hit recorded yet.
+	# In follow mode the cone slides along the paddle to the last contact offset. Falls back to absolute if no hit recorded yet.
 	var origin_world: Vector2 = paddle.global_position
 
 	if follow_last_hit and _last_hits.has(paddle):
@@ -116,7 +116,7 @@ func _draw_cone(paddle: Paddle) -> void:
 	var floor_upper := Vector2(return_sign * cos(floor_rad), -sin(floor_rad)) * CONE_LENGTH
 	var floor_lower := Vector2(return_sign * cos(floor_rad), sin(floor_rad)) * CONE_LENGTH
 
-	# Edge lines mark the ceiling; thin secondary lines mark the floor.
+	# Edge lines mark the ceiling. Thin secondary lines mark the floor.
 	draw_line(origin, origin + upper, CONE_EDGE_COLOR, 1.5)
 	draw_line(origin, origin + lower, CONE_EDGE_COLOR, 1.5)
 	draw_line(origin, origin + floor_upper, CONE_EDGE_COLOR * Color(1, 1, 1, 0.5), 1.0)

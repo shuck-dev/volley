@@ -1,10 +1,10 @@
 class_name PlayerPaddle
 extends Paddle
 
-## Racket position while grounded-low; swapped in for crouch/low-hit animation states.
+## Racket position while grounded-low. Swapped in for crouch/low-hit animation states.
 @export var low_anchor: Marker2D
 
-## Racket position while grounded, upright; swapped in for the standing ready/swing animations.
+## Racket position while grounded, upright. Swapped in for the standing ready/swing animations.
 @export var mid_anchor: Marker2D
 
 ## What soul motes land on to be collected by the player.
@@ -66,7 +66,7 @@ func low_stance_offset_y() -> float:
 	return mid_anchor.position.y
 
 
-## Manual play uses down key; autoplay uses AI's predicted low-stance decision
+## Manual play uses down key. Autoplay uses AI's predicted low-stance decision
 func _is_crouching() -> bool:
 	if not is_grounded():
 		return false

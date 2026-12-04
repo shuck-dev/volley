@@ -6,7 +6,7 @@ signal personal_volley_best_changed(best: int)
 signal auto_play_changed(is_active: bool)
 signal partner_changed
 
-## Apex ceiling in pixels above the soul bound; passed to every ball this court spawns.
+## Apex ceiling in pixels above the soul bound. Passed to every ball this court spawns.
 @export var arc_height_max: float = 220.0
 
 @export_group("Controllers")
