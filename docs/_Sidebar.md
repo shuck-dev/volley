@@ -29,6 +29,8 @@
 - [Process](Process)
 - [Ticket Writing](Process-Ticket-Writing)
 - [Labels](Process-Labels)
+- [Code Style](https://github.com/shuck-dev/volley/blob/main/CODE_STYLE.md)
+- [Best Practices](https://github.com/shuck-dev/volley/blob/main/BEST_PRACTICES.md)
 - [Art](Process-Art)
 - [Art Bible](Process-Art-Bible)
 - [Artist Brief](Process-Art-Brief)
