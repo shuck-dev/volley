@@ -14,7 +14,21 @@ In GDScript the named value lives in data. Numbers, thresholds, durations, speed
 @export var walk_speed := 200.0
 ```
 
-When you reach for the third related `@export` on a node, the values clearly belong together: a movement profile, a visual style block, an item definition. Promote them to a `Resource` subclass with its own `.tres` file, so they can be edited from the inspector, shared across instances, and saved separately. Loose exports work for one or two values; once a cluster forms, they tend to scatter what should travel together.
+When you reach for the third related `@export` on a node, the values clearly belong together: a movement profile, a visual style block, an item definition. Loose exports work for one or two values; once a cluster forms, they tend to scatter what should travel together. Gather them one of two ways:
+
+- **`@export_group`** when the values belong to this node alone. They sit together in the inspector and stay in the scene.
+- **A `Resource` subclass** with its own `.tres` file when the values are shared across instances, swapped as a set, or saved separately.
+
+```gdscript
+@export_group("Refusal")
+## How far the node swings each way when a click cannot buy.
+@export var shake_distance := 6.0
+
+## Length of the whole shake, in seconds.
+@export var shake_duration := 0.24
+```
+
+For a shared set:
 
 ```gdscript
 class_name TimeoutConfig
@@ -27,7 +41,7 @@ extends Resource
 
 The script holds the defaults; the `.tres` holds whatever values are in play. Designers and contributors can tune values without touching the source.
 
-A useful diagnostic: count the degrees of freedom. If most of the resource's fields are exercised by the live use cases, it earns its `Resource`. If only one or two ever vary, the cluster is premature, and keeping them as loose exports is the kinder call.
+A useful diagnostic: count the degrees of freedom. If most of the resource's fields are exercised by the live use cases, it earns its `Resource`. If only one or two ever vary, the `Resource` is premature, and a group or loose exports is the kinder call.
 
 ## GDScript
 
