@@ -3,6 +3,12 @@ extends GutTest
 
 const ItemDragControllerScript: GDScript = preload("res://scripts/items/item_drag_controller.gd")
 
+const BALL_START_POSITION: Vector2 = Vector2(400, 300)
+const KIT_POSITION: Vector2 = Vector2(1500, 300)
+const CAMERA_PAN: Vector2 = Vector2(10000, 0)
+const VENUE_SCREEN_POSITION: Vector2 = Vector2(-1500, 0)
+const NOWHERE_SCREEN_POSITION: Vector2 = Vector2(-99999, -99999)
+
 var _drag: ItemDragController
 var _kit: BallKit
 
@@ -15,7 +21,7 @@ func before_each() -> void:
 	add_child_autofree(_drag)
 
 	_kit = BallTestHelpers.make_kit(self, _drag, 1)
-	_kit.position = Vector2(1500, 300)
+	_kit.position = KIT_POSITION
 
 	await get_tree().process_frame
 
@@ -32,68 +38,74 @@ func _kit_slot_screen_position() -> Vector2:
 	return slot.get_global_rect().get_center()
 
 
-func test_releasing_over_a_kit_slot_moves_the_ball_into_the_kit() -> void:
-	var key: String = BallManager.take("ball_alpha")
+func _kit_slot_world_position() -> Vector2:
+	return get_viewport().canvas_transform.affine_inverse() * _kit_slot_screen_position()
 
-	var live_ball: Ball = BallTracker.bring_into_play(key, Vector2(400, 300), Vector2(200, 0))
+
+func _venue_covers(world_position: Vector2) -> bool:
+	var venue_size: Vector2 = BallTestHelpers.VENUE_SIZE
+
+	return Rect2(-venue_size / 2, venue_size).has_point(world_position)
+
+
+func _bring_into_play_on_screen_at(key: String, screen_position: Vector2) -> Ball:
+	var world_position: Vector2 = get_viewport().canvas_transform.affine_inverse() * screen_position
+
+	return BallTracker.bring_into_play(key, world_position, Vector2(200, 0))
+
+
+func test_releasing_over_a_kit_slot_moves_the_ball_into_the_kit() -> void:
+	get_viewport().canvas_transform = Transform2D(0.0, -CAMERA_PAN)
+	var key: String = BallManager.take("ball_alpha")
+	var live_ball: Ball = _bring_into_play_on_screen_at(key, BALL_START_POSITION)
+
+	assert_false(
+		_venue_covers(_kit_slot_world_position()),
+		"precondition: no world drop target sits under the Kit slot",
+	)
 
 	await DragTestHelpers.drag_ball(self, live_ball, _kit_slot_screen_position())
 
-	assert_eq(
-		BallManager.get_placement(key),
-		Placement.IN_KIT,
-		"a release over a Kit slot should be accepted"
-	)
+	assert_eq(BallManager.get_placement(key), Placement.IN_KIT)
 
 
 func test_kit_slot_hit_takes_priority_over_an_overlapping_world_drop_target() -> void:
 	var key: String = BallManager.take("ball_alpha")
+	var live_ball: Ball = _bring_into_play_on_screen_at(key, BALL_START_POSITION)
 
-	var live_ball: Ball = BallTracker.bring_into_play(key, Vector2(400, 300), Vector2(200, 0))
-
-	await get_tree().physics_frame
-
-	# The venue drop target also covers this point; the screen-space Kit hit must win.
-	await DragTestHelpers.drag(self, live_ball.global_position, _kit_slot_screen_position())
-
-	assert_eq(
-		BallManager.get_placement(key),
-		Placement.IN_KIT,
-		"the Kit outranks the venue under the same point"
+	assert_true(
+		_venue_covers(_kit_slot_world_position()),
+		"precondition: the venue drop target also sits under the Kit slot",
 	)
+
+	await DragTestHelpers.drag_ball(self, live_ball, _kit_slot_screen_position())
+
+	assert_eq(BallManager.get_placement(key), Placement.IN_KIT)
 
 
 func test_release_over_venue_leaves_the_ball_loose() -> void:
 	var key: String = BallManager.take("ball_alpha")
+	var live_ball: Ball = _bring_into_play_on_screen_at(key, BALL_START_POSITION)
 
-	var live_ball: Ball = BallTracker.bring_into_play(key, Vector2(400, 300), Vector2(200, 0))
+	await DragTestHelpers.drag_ball(self, live_ball, VENUE_SCREEN_POSITION)
 
-	await DragTestHelpers.drag_ball(self, live_ball, Vector2(-1500, 0))
-
-	assert_true(
-		BallManager.is_loose_in_venue(key),
-		"the release lands loose in the venue when Kit is not hit"
-	)
+	assert_true(BallManager.is_loose_in_venue(key))
 
 
 func test_kit_release_denied_everywhere_keeps_the_ball_in_the_kit() -> void:
 	var key: String = BallManager.take("ball_alpha")
 	BallManager.add_to_kit(key, 0)
+	watch_signals(_drag)
 
 	await DragTestHelpers.press_at(self, _kit_slot_screen_position())
 
-	await DragTestHelpers.release_at(self, Vector2(-99999, -99999))
+	assert_signal_emitted(_drag, "pickup_started", "precondition: the press grabs the kitted ball")
 
-	assert_eq(
-		BallManager.get_placement(key),
-		Placement.IN_KIT,
-		"a denied release must not mutate placement away from the Kit",
-	)
+	await DragTestHelpers.release_at(self, NOWHERE_SCREEN_POSITION)
 
-	assert_null(
-		BallTracker.get_ball_for_key(key),
-		"no ghost ball should be spawned for a still-kitted item",
-	)
+	assert_signal_not_emitted(_drag, "drop_completed", "no target anywhere accepts this release")
+	assert_eq(BallManager.get_placement(key), Placement.IN_KIT)
+	assert_null(BallTracker.get_ball_for_key(key), "no ghost ball for a still-kitted item")
 
 
 func test_full_kit_rejects_a_different_ball_and_falls_through() -> void:
@@ -103,10 +115,9 @@ func test_full_kit_rejects_a_different_ball_and_falls_through() -> void:
 	var alpha_key: String = BallManager.take("ball_alpha")
 	var beta_key: String = BallManager.take("ball_beta")
 	BallManager.add_to_kit(alpha_key, 0)
+	var live_ball: Ball = _bring_into_play_on_screen_at(beta_key, BALL_START_POSITION)
 
 	assert_eq(BallManager.get_kit_items().size(), 1, "precondition: the single Kit slot is full")
-
-	var live_ball: Ball = BallTracker.bring_into_play(beta_key, Vector2(400, 300), Vector2(200, 0))
 
 	await DragTestHelpers.drag_ball(self, live_ball, _kit_slot_screen_position())
 
