@@ -41,7 +41,7 @@ extends Resource
 
 The script holds the defaults; the `.tres` holds whatever values are in play. Designers and contributors can tune values without touching the source.
 
-A useful diagnostic: count the degrees of freedom. If most of the resource's fields are exercised by the live use cases, it earns its `Resource`. If only one or two ever vary, the `Resource` is premature, and a group or loose exports is the kinder call.
+A useful diagnostic: count the degrees of freedom. If most of the resource's fields are exercised by the live use cases, it earns its `Resource`. If only one or two ever vary, the `Resource` is premature: use a group or loose exports.
 
 ## GDScript
 
