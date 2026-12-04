@@ -22,6 +22,6 @@ value = 240.0
 script = ExtResource("1_upgdef")
 key = &"movement_speed"
 display_name = "Movement Speed"
-description = "Reach balls that used to get past."
+description = "Paddle speed +80 per level, to +240 at the top."
 icon_path = "res://assets/ui/upgrades/temp/movement_speed.png"
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_move1"), SubResource("UpgradeLevel_move2"), SubResource("UpgradeLevel_move3")])
