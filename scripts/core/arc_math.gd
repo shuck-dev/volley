@@ -5,7 +5,8 @@ extends RefCounted
 const ARC_BEND: float = 600.0
 
 
-## Downward acceleration this arc visit. A no-upward entry still gets the full bend so it heads down.
+## Downward acceleration this arc visit.
+## A no-upward entry still gets the full bend so it heads down.
 static func arc_acceleration(entry_speed_up: float, arc_height_max: float) -> float:
 	if arc_height_max <= 0.0:
 		return 0.0

@@ -25,7 +25,7 @@ const TRAIL_LENGTH := 20
 ## Radius of the core, at DESIGN_HEIGHT.
 @export var core_radius := 3.5
 
-## Width of the tail where it meets the core, at DESIGN_HEIGHT. Matching the core's width reads as a comet.
+## Width of the tail where it meets the core, at DESIGN_HEIGHT.
 @export var trail_width := 7.0
 
 ## The tail's width at its far end, as a share of trail_width.

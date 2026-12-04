@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Check comment prose in .gd, .py, .sh and .yml files: no sentence runs across a line break, and no semicolons.
+"""Check comment prose in .gd, .py, .sh and .yml files: no mid-sentence line breaks, no semicolons, one sentence per line past 100 characters.
 Of two adjacent full-line comments with the same marker and indent, the first must end a sentence.
+In .gd files a variable's ## docstring is one line.
 """
 
 import re
@@ -10,6 +11,10 @@ SENTENCE_END = re.compile(r"[.!?][)\]}\"'`]*$")
 NOT_PROSE = re.compile(r"^\s*([-*+]\s|\d+[.)]\s|@|[^\w\s]*$|[-=#_*~]{3})")
 DIRECTIVE = re.compile(r"^\s*(shellcheck|noqa|type:|pylint:|mypy:|pyright:|ruff:|yamllint|nosec|pragma)\b")
 CODE_SPAN = re.compile(r"`[^`]*`")
+SENTENCE_BREAK = re.compile(r"(?<!\be\.g)(?<!\bi\.e)(?<!\bvs)(?<!\betc)[.!?]\s+(?=[A-Z(\"'])")
+LONG_LINE = 100
+VAR_DECLARATION = re.compile(r"^\s*(@\w+(\([^)]*\))?\s+)*(static\s+)?var\s")
+DOC_LINE = re.compile(r"^\s*##")
 HEREDOC_START = re.compile(r"(?<!<)<<-?\s*[\"']?(\w+)[\"']?")
 
 
@@ -96,6 +101,35 @@ def find_semicolons(lines, path):
     return found
 
 
+def find_long_multi_sentence(lines, path):
+    found = []
+
+    for index, candidate in enumerate(comment_candidates(lines, path)):
+        if candidate is None or len(lines[index].rstrip()) <= LONG_LINE:
+            continue
+
+        if SENTENCE_BREAK.search(CODE_SPAN.sub("Code", candidate.group(3))):
+            found.append(index)
+
+    return found
+
+
+def find_multiline_var_docs(lines, path):
+    found = []
+
+    if not path.endswith(".gd"):
+        return found
+
+    for index, line in enumerate(lines):
+        if not VAR_DECLARATION.match(line):
+            continue
+
+        if index >= 2 and DOC_LINE.match(lines[index - 1]) and DOC_LINE.match(lines[index - 2]):
+            found.append(index)
+
+    return found
+
+
 def main(arguments):
     failed = False
 
@@ -110,6 +144,14 @@ def main(arguments):
         for index in find_semicolons(lines, path):
             failed = True
             print(f"{path}:{index + 1}: comment uses a semicolon, split it into sentences: {lines[index].strip()}")
+
+        for index in find_long_multi_sentence(lines, path):
+            failed = True
+            print(f"{path}:{index + 1}: long comment holds several sentences, give each its own line: {lines[index].strip()}")
+
+        for index in find_multiline_var_docs(lines, path):
+            failed = True
+            print(f"{path}:{index + 1}: a variable's docstring is one line: {lines[index].strip()}")
 
     return 1 if failed else 0
 

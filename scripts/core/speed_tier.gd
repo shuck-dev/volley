@@ -3,7 +3,7 @@ extends Resource
 
 ## Bounds are fractions of the derived world max so widening the court rescales the whole ladder.
 
-## Stable identifier for this tier. Used by get_tier_by_key. Reserved for future event routing. Not yet read in production.
+## Stable identifier for this tier, used by get_tier_by_key.
 @export var key: StringName = &""
 
 ## Tier entry speed as a fraction of BALL_WORLD_MAX_SPEED.

@@ -162,7 +162,8 @@ func activate(ball_key: String) -> bool:
 	return true
 
 
-## Moves an owned item into a specific Kit slot. False if unowned or the slot holds a different item.
+## Moves an owned item into a specific Kit slot.
+## False if unowned or the slot holds a different item.
 func add_to_kit(ball_key: String, slot_index: int) -> bool:
 	if get_level(ball_key) <= 0:
 		return false

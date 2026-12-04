@@ -20,9 +20,11 @@ Name variables for what they represent in the system. `spawned_ball`, `elapsed_s
 
 Loop counters in a five-line block where the iteration variable is obvious (`for i in range(...)`) are fine as is. Longer or nested loops earn a real name.
 
-### Comments: one line, WHY only
+### Comments
 
-If a comment is needed at all, it is one line and it explains *why* the code looks the way it does. The reader can already see *what* it does from the code itself. Multi-line block comments and narrative explanations are wonderful in design docs; in code they tend to rot.
+Two kinds of comment do two jobs.
+
+**A `#` comment explains why.** If one is needed at all, it is one line and it explains *why* the code looks the way it does. The reader can already see *what* it does from the code itself. Multi-line block comments and narrative explanations are wonderful in design docs; in code they tend to rot.
 
 ```gdscript
 # Read placement state directly so a mid-drag overlay does not skew capacity.
@@ -40,27 +42,47 @@ var equipped_count := _count_equipped_from_state()
 
 A quick test: if removing the comment would not confuse a future reader, you do not need it.
 
-Comments join their clauses with full stops and commas, so two thoughts become two short sentences:
+**A `##` doc comment describes the public surface.** In GDScript, every class, public method, signal, and exported or public variable gets one. Doc comments render as tooltips in the Godot editor and feed the generated class reference, so they say what a thing is for the caller, not how it works inside. A variable's docstring is one line. The class doc is the first `##` block in the file, before any member, in a line or two saying what the class is for (Godot's parser takes the first `##` block before the first member, so above `class_name` works, as `ball_state_config.gd` shows).
+
+```gdscript
+## Per-PlayState physics and collision config.
+## Ordering-sensitive steps stay imperative around apply().
+class_name BallStateConfig
+extends Resource
+```
+
+```gdscript
+## Emitted on reaching its destination.
+signal landed(soul_value: int)
+
+## How long the mote drifts on its opening heading before it starts homing.
+@export var attract_delay := 2.0
+```
+
+The tags worth reaching for are `@deprecated`, `@experimental`, `@tutorial`, and the `[member x]`, `[method x]`, `[signal x]` cross-references that link one symbol to another. New code gets `##` on its public surface, and edited code gains it on the parts you touch. There is no need to retrofit the tree at once.
+
+Both kinds join their clauses with full stops and commas, so two thoughts become two short sentences:
 
 ```gdscript
 ## Dead-zone floor (degrees off horizontal). Bounces never land closer than this to pure horizontal.
 ```
 
-`.ci/check_comments.py` flags a semicolon in comment prose on commit. One inside a code span is fine.
+A comment line past 100 characters holds one sentence. When a comment needs two long sentences, give each its own line:
+
+```gdscript
+## Semicircular trigger around the racket hitbox.
+## Starts the swing early so its contact frame lands on time.
+```
+
+`.ci/check_comments.py` flags both on commit: a semicolon in comment prose, and a long line holding several sentences. A semicolon inside a code span is fine.
 
 When a comment runs to two lines, each line holds whole sentences. A sentence is never split across the line break. A comment block is two lines at most, and two is not usual. A file header, module docstring included, is two lines, or three only for a reason the code cannot show, such as a security constraint.
 
-### Blank lines above control flow
+### Blank lines
 
-In Python, as in GDScript, a blank line above `if`, `for`, `while`, and `return` keeps a function body reading as short steps. Nothing enforces it there.
+When in doubt, add the blank line. A function body reads as a few short steps, not one dense block. In every language, a blank line goes above `if`, `for`, `while`, and `return`.
 
-## GDScript
-
-### Blank lines inside functions
-
-When in doubt, add the blank line. A function body reads as a few short steps, not one dense block.
-
-Leave a blank line:
+GDScript carries the fuller rule. Leave a blank line:
 
 - above `if`, `for`, `while`, `match`, `return`, and `await`;
 - after an indented block ends, before the next statement at the outer level;
@@ -109,9 +131,7 @@ A documented member starts its own block: leave a blank line above its `##` doc 
 
 `.ci/check_gd_spacing.py` checks these on commit; run it with `--fix` to insert the missing lines.
 
-### File docs
-
-A file doc (the `##` under `class_name` and `extends`) is at most two lines and exists only to explain a reason, constraint, or choice the class name and code do not show. If it restates what the code does or a value it already holds, it should not exist; most classes need none.
+## GDScript
 
 ### Method order: system, public, private
 
