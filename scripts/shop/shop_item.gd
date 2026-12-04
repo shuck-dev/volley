@@ -41,10 +41,16 @@ func _ready() -> void:
 	_refresh_case_overlay()
 
 
-## A restock can free the item mid-gesture; paid soul goes back rather than vanishing.
+## Freed mid-purchase, as the venue closes, the purchase is undone rather than half kept.
 func _exit_tree() -> void:
-	if _is_paid:
-		refund()
+	if not _is_paid:
+		return
+
+	if not carried_key.is_empty():
+		BallManager.give_back(carried_key)
+		carried_key = ""
+
+	refund()
 
 
 func _input(event: InputEvent) -> void:
