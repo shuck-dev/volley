@@ -5,7 +5,7 @@ signal upgrade_level_changed(upgrade_key: StringName, level: int)
 const _DEFINITION_PATHS: Array[String] = [
 	"res://resources/upgrades/movement_speed.tres",
 	"res://resources/upgrades/return_angle.tres",
-	"res://resources/upgrades/bend.tres",
+	"res://resources/upgrades/placeholder_7.tres",
 	"res://resources/upgrades/placeholder_1.tres",
 	"res://resources/upgrades/placeholder_2.tres",
 	"res://resources/upgrades/placeholder_3.tres",
