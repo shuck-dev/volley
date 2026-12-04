@@ -2,8 +2,6 @@ class_name DevHud
 extends CanvasLayer
 
 const PADDLE_DEV_OVERLAY_SCENE := "res://scenes/dev/paddle_dev_overlay.tscn"
-const PERSPECTIVE_GUIDE_GROUP := &"perspective_guides"
-const SKETCH_REFERENCE_GROUP := &"sketch_references"
 
 @export var clearance_button: Button
 @export var dev_panel_container: PanelContainer
@@ -21,11 +19,8 @@ func _ready() -> void:
 	clearance_button.pressed.connect(_on_clearance_button_pressed)
 	ProgressionManager.shop_unlocked_changed.connect(_on_shop_unlocked_changed)
 
-	for group in [PERSPECTIVE_GUIDE_GROUP, SKETCH_REFERENCE_GROUP]:
-		_on_group_toggled(false, group)
-
-	_add_group_toggle("Perspective guide", PERSPECTIVE_GUIDE_GROUP)
-	_add_group_toggle("Sketch reference", SKETCH_REFERENCE_GROUP)
+	_add_art_toggle("Perspective guide", _on_perspective_guide_toggled)
+	_add_art_toggle("Sketch reference", _on_sketch_reference_toggled)
 
 	get_tree().node_added.connect(_on_node_added)
 
@@ -92,18 +87,28 @@ func _release_court() -> void:
 	_push_paddles()
 
 
-func _add_group_toggle(label: String, group: StringName) -> void:
+func _add_art_toggle(label: String, handler: Callable) -> void:
 	var checkbox := CheckBox.new()
 	checkbox.text = label
 	checkbox.focus_mode = Control.FOCUS_NONE
-	checkbox.toggled.connect(_on_group_toggled.bind(group))
+	checkbox.toggled.connect(handler)
 	art_panel.add_child(checkbox)
 
 
-func _on_group_toggled(shown: bool, group: StringName) -> void:
-	for node: Node in get_tree().get_nodes_in_group(group):
-		if node is CanvasItem:
-			node.visible = shown
+func _on_perspective_guide_toggled(pressed: bool) -> void:
+	for overlay in get_tree().get_nodes_in_group(&"dev_overlays"):
+		if overlay is PerspectiveGuide:
+			overlay.set_dev_visible(pressed)
+
+			return
+
+
+func _on_sketch_reference_toggled(pressed: bool) -> void:
+	for overlay in get_tree().get_nodes_in_group(&"dev_overlays"):
+		if overlay is ReferenceSketch:
+			overlay.set_dev_visible(pressed)
+
+			return
 
 
 func _on_clearance_button_pressed() -> void:

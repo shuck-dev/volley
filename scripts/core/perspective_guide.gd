@@ -1,4 +1,5 @@
 @tool
+class_name PerspectiveGuide
 extends Node2D
 
 ## Drag this node to place the vanishing point; the horizon runs through it. In game, drag its dot.
@@ -62,6 +63,14 @@ func _ready() -> void:
 
 	if not OS.is_debug_build():
 		queue_free()
+
+		return
+
+	add_to_group(&"dev_overlays")
+
+
+func set_dev_visible(value: bool) -> void:
+	visible = value
 
 
 func _unhandled_input(event: InputEvent) -> void:
