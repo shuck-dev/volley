@@ -11,5 +11,5 @@ cost = 1
 script = ExtResource("1_upgdef")
 key = &"placeholder_5"
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_plac1")])
-required_upgrade = &"bend"
+required_upgrade = &"placeholder_7"
 placeholder = true

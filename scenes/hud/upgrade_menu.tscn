@@ -10,7 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://oufjh3hs5t6f" path="res://scenes/hud/ui_soul_mote.tscn" id="8_mote"]
 [ext_resource type="Resource" uid="uid://b7m2upgmvspd1" path="res://resources/upgrades/movement_speed.tres" id="u0_movement_speed"]
 [ext_resource type="Resource" uid="uid://damkwpknll5y0" path="res://resources/upgrades/return_angle.tres" id="u1_return_angle"]
-[ext_resource type="Resource" uid="uid://dpjkmv65714un" path="res://resources/upgrades/bend.tres" id="u2_bend"]
+[ext_resource type="Resource" uid="uid://dpjkmv65714un" path="res://resources/upgrades/placeholder_7.tres" id="u2_placeholder_7"]
 [ext_resource type="Resource" uid="uid://bmoeq32qd7aee" path="res://resources/upgrades/placeholder_1.tres" id="u3_placeholder_1"]
 [ext_resource type="Resource" uid="uid://cn4ipt1wjfq6w" path="res://resources/upgrades/placeholder_2.tres" id="u4_placeholder_2"]
 [ext_resource type="Resource" uid="uid://b4cpdsga1l7py" path="res://resources/upgrades/placeholder_3.tres" id="u5_placeholder_3"]
@@ -115,9 +115,9 @@ upgrade = ExtResource("u0_movement_speed")
 layout_mode = 0
 upgrade = ExtResource("u1_return_angle")
 
-[node name="BendNode" parent="Screen/Graph/Board" unique_id=2143368090 instance=ExtResource("6_node")]
+[node name="Placeholder7Node" parent="Screen/Graph/Board" unique_id=2143368090 instance=ExtResource("6_node")]
 layout_mode = 0
-upgrade = ExtResource("u2_bend")
+upgrade = ExtResource("u2_placeholder_7")
 
 [node name="Placeholder1Node" parent="Screen/Graph/Board" unique_id=1309772645 instance=ExtResource("6_node")]
 layout_mode = 0

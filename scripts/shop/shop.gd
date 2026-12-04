@@ -6,6 +6,7 @@ const DEFAULT_CONFIG: ShopConfig = preload("res://resources/shop_config.tres")
 @export var config: ShopConfig = DEFAULT_CONFIG
 @export var soul_label: Label
 @export var restock_button: Button
+@export var drag_controller: ItemDragController
 
 ## Ball row layout.
 @export var shelf: ShopShelf
@@ -17,11 +18,6 @@ var _refresh_count: int = 0
 var _purchasing_item: ShopItem = null
 
 
-## Venue wires this: the controller lives on the Court, which no NodePath from here can reach.
-func connect_drag_controller(controller: ItemDragController) -> void:
-	shelf.set_drag_controller(controller)
-
-
 func _ready() -> void:
 	EconomyManager.soul_balance_changed.connect(_on_soul_balance_changed)
 	purchase_handler.purchase_completed.connect(_on_purchase_completed)
@@ -29,9 +25,10 @@ func _ready() -> void:
 	shelf.item_grabbed.connect(_on_item_grabbed)
 	shelf.item_dropped.connect(_on_item_dropped)
 	shelf.item_refund_owed.connect(_on_item_refund_owed)
-	shelf.item_drop_completed.connect(_on_item_drop_completed)
+	drag_controller.drop_completed.connect(_on_drop_completed)
 
 	_update_soul_label(EconomyManager.get_soul_balance())
+	shelf.drag_controller = drag_controller
 	shelf.restock()
 
 	if restock_button != null:
@@ -41,6 +38,20 @@ func _ready() -> void:
 			restock_button.pressed.connect(_on_restock_pressed)
 
 	_update_restock_button()
+
+
+## True while `ball_key` is the ball being bought, carried by the drag controller.
+func is_carrying(ball_key: String) -> bool:
+	return _purchasing_item != null and _purchasing_item.carried_key == ball_key
+
+
+## The ball being bought was released back over the shop.
+func take_back_purchase() -> void:
+	var item: ShopItem = _purchasing_item
+
+	_purchasing_item = null
+
+	item.take_back()
 
 
 func restock() -> void:
@@ -93,21 +104,22 @@ func _on_purchase_completed() -> void:
 	if _purchasing_item == null:
 		return
 
+	if not _purchasing_item.accept_payment():
+		_purchasing_item = null
+
+
+# A bought ball landing anywhere but back on the shop completes the purchase.
+func _on_drop_completed(ball_key: String, _release_position: Vector2) -> void:
+	if not is_carrying(ball_key):
+		return
+
 	var item: ShopItem = _purchasing_item
 
 	_purchasing_item = null
 
-	item.accept_payment()
-
-
-func _on_item_drop_completed(ball_key: String, _position: Vector2, purchased: bool) -> void:
-	if purchased:
-		purchase_handler.settle_purchase()
-
-		var item: ShopItem = shelf.find_item(ball_key)
-
-		if item != null:
-			shelf.remove_item(item)
+	item.complete_purchase()
+	purchase_handler.settle_purchase()
+	shelf.remove_item(item)
 
 	_update_restock_button()
 

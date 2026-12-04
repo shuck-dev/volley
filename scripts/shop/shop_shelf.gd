@@ -4,25 +4,15 @@ extends Node2D
 signal item_grabbed(item: ShopItem)
 signal item_dropped(item: ShopItem)
 signal item_refund_owed(item: ShopItem)
-signal item_drop_completed(ball_key: String, release_position: Vector2, purchased: bool)
 
 const ShopItemScene: PackedScene = preload("res://scenes/shop_item.tscn")
 
 @export var config: ShopConfig
 
-## Bound into each item so it can hit-test its release against the stall.
-@export var shop_area: Area2D
+## Set by the Shop before the first restock and handed to every item it lays out.
+var drag_controller: ItemDragController
 
 var _items: Array[ShopItem] = []
-var _drag_controller: ItemDragController
-
-
-## Held for items built by a later restock, and applied to those already on the shelf.
-func set_drag_controller(controller: ItemDragController) -> void:
-	_drag_controller = controller
-
-	for item: ShopItem in _items:
-		item.drag_controller = controller
 
 
 ## Clears the table and rolls a fresh offering onto it.
@@ -54,15 +44,6 @@ func remove_item(item: ShopItem) -> void:
 	item.queue_free()
 
 
-## The item offering `ball_key`, or null once it has left the table.
-func find_item(ball_key: String) -> ShopItem:
-	for item: ShopItem in _items:
-		if item.ball_definition != null and item.ball_definition.key == ball_key:
-			return item
-
-	return null
-
-
 ## What the balls currently laid out are worth at their base price.
 func total_base_cost() -> int:
 	var total: int = 0
@@ -83,13 +64,11 @@ func _add_item(definition: BallDefinition, slot: Vector2) -> void:
 	_items.append(item)
 
 	item.configure(definition)
-	item.bind_shop_area(shop_area)
-	item.drag_controller = _drag_controller
+	item.drag_controller = drag_controller
 
 	item.grabbed.connect(item_grabbed.emit)
 	item.dropped.connect(item_dropped.emit)
 	item.refund_owed.connect(item_refund_owed.emit)
-	item.drop_completed.connect(item_drop_completed.emit)
 
 
 func _roll_offering() -> Array[BallDefinition]:
