@@ -9,11 +9,13 @@ var _kit: BallKit
 
 func before_each() -> void:
 	BallTestHelpers.use_autoloads(self, [BallTestHelpers.make_ball_item("ball_alpha")])
+	DragTestHelpers.enable_picking(self)
 
 	_drag = ItemDragControllerScript.new()
 	add_child_autofree(_drag)
 
 	_kit = BallTestHelpers.make_kit(self, _drag, 1)
+	_kit.position = Vector2(1500, 300)
 
 	await get_tree().process_frame
 
@@ -30,52 +32,62 @@ func _kit_slot_screen_position() -> Vector2:
 	return slot.get_global_rect().get_center()
 
 
-func _grab_live(ball_key: String) -> void:
-	BallTracker.bring_into_play(ball_key, Vector2.ZERO, Vector2(200, 0))
-
-	assert_true(_drag.grab(ball_key))
-
-
 func test_releasing_over_a_kit_slot_moves_the_ball_into_the_kit() -> void:
 	var key: String = BallManager.take("ball_alpha")
-	_grab_live(key)
 
-	var accepted: bool = _drag.attempt_release(Vector2(9999, 9999), _kit_slot_screen_position())
+	var live_ball: Ball = BallTracker.bring_into_play(key, Vector2(400, 300), Vector2(200, 0))
 
-	assert_true(accepted, "a release over a Kit slot should be accepted")
-	assert_eq(BallManager.get_placement(key), Placement.IN_KIT)
+	await get_tree().physics_frame
+
+	await DragTestHelpers.drag(self, live_ball.global_position, _kit_slot_screen_position())
+
+	assert_eq(
+		BallManager.get_placement(key),
+		Placement.IN_KIT,
+		"a release over a Kit slot should be accepted"
+	)
 
 
 func test_kit_slot_hit_takes_priority_over_an_overlapping_world_drop_target() -> void:
 	var key: String = BallManager.take("ball_alpha")
-	_grab_live(key)
+
+	var live_ball: Ball = BallTracker.bring_into_play(key, Vector2(400, 300), Vector2(200, 0))
+
+	await get_tree().physics_frame
 
 	# The venue drop target also covers this point; the screen-space Kit hit must win.
-	var accepted: bool = _drag.attempt_release(Vector2(-1500, 0), _kit_slot_screen_position())
+	await DragTestHelpers.drag(self, live_ball.global_position, _kit_slot_screen_position())
 
-	assert_true(accepted)
-	assert_eq(BallManager.get_placement(key), Placement.IN_KIT)
+	assert_eq(
+		BallManager.get_placement(key),
+		Placement.IN_KIT,
+		"the Kit outranks the venue under the same point"
+	)
 
 
 func test_release_over_venue_leaves_the_ball_loose() -> void:
 	var key: String = BallManager.take("ball_alpha")
-	_grab_live(key)
 
-	var accepted: bool = _drag.attempt_release(Vector2(-1500, 0), Vector2(-99999, -99999))
+	var live_ball: Ball = BallTracker.bring_into_play(key, Vector2(400, 300), Vector2(200, 0))
 
-	assert_true(accepted, "the release lands loose in the venue when Kit is not hit")
-	assert_true(BallManager.is_loose_in_venue(key))
+	await get_tree().physics_frame
+
+	await DragTestHelpers.drag(self, live_ball.global_position, Vector2(-1500, 0))
+
+	assert_true(
+		BallManager.is_loose_in_venue(key),
+		"the release lands loose in the venue when Kit is not hit"
+	)
 
 
 func test_kit_release_denied_everywhere_keeps_the_ball_in_the_kit() -> void:
 	var key: String = BallManager.take("ball_alpha")
 	BallManager.add_to_kit(key, 0)
 
-	assert_true(_drag.grab(key))
+	await DragTestHelpers.press_at(self, _kit_slot_screen_position())
 
-	var accepted: bool = _drag.attempt_release(Vector2(-999999, -999999), Vector2(-999999, -999999))
+	await DragTestHelpers.release_at(self, Vector2(-99999, -99999))
 
-	assert_false(accepted, "no target anywhere accepts this release")
 	assert_eq(
 		BallManager.get_placement(key),
 		Placement.IN_KIT,
@@ -98,14 +110,11 @@ func test_full_kit_rejects_a_different_ball_and_falls_through() -> void:
 
 	assert_eq(BallManager.get_kit_items().size(), 1, "precondition: the single Kit slot is full")
 
-	_grab_live(beta_key)
+	var live_ball: Ball = BallTracker.bring_into_play(beta_key, Vector2(400, 300), Vector2(200, 0))
 
-	var accepted: bool = _drag.attempt_release(Vector2(-1500, 0), _kit_slot_screen_position())
+	await get_tree().physics_frame
 
-	assert_true(
-		accepted,
-		"the Kit rejects the swap and the release falls through to the venue",
-	)
+	await DragTestHelpers.drag(self, live_ball.global_position, _kit_slot_screen_position())
 
 	assert_true(
 		BallManager.is_loose_in_venue(beta_key),

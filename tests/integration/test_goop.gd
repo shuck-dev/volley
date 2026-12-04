@@ -10,6 +10,7 @@ var _drag: ItemDragController
 
 func before_each() -> void:
 	BallTestHelpers.use_autoloads(self, [BallTestHelpers.make_ball_item("ball_alpha")])
+	DragTestHelpers.enable_picking(self)
 
 	BallTestHelpers.make_drop_targets(self)
 
@@ -70,11 +71,13 @@ func test_goop_contact_during_grace_keeps_child() -> void:
 
 func test_releasing_split_child_off_court_frees() -> void:
 	var child: Ball = await _split()
-	_drag.grab_temporary(child)
+	child.global_position = Vector2(400, 300)
 
-	var venue_point := Vector2(-1000, 0)
+	await get_tree().physics_frame
 
-	assert_true(_drag.attempt_release(venue_point))
+	await DragTestHelpers.press_at(self, child.global_position)
+
+	await DragTestHelpers.release_at(self, Vector2(-1000, 0))
 
 	await get_tree().process_frame
 

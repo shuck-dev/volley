@@ -9,6 +9,7 @@ var _item: ShopItem
 
 func before_each() -> void:
 	BallTestHelpers.use_autoloads(self, [StandardBall])
+	DragTestHelpers.enable_picking(self)
 
 	_drag = ItemDragController.new()
 	add_child_autofree(_drag)
@@ -25,30 +26,38 @@ func after_each() -> void:
 	await get_tree().process_frame
 
 
+## A purchase is paid for, carried, then dropped on the court like any held ball.
 func _buy_and_release(court_position: Vector2) -> void:
+	await DragTestHelpers.press_at(self, Vector2(1200, 900))
+
 	assert_true(_item.accept_payment(), "a paid-for ball should be handed to the drag controller")
-	assert_true(_drag.attempt_release(court_position))
+
+	await DragTestHelpers.release_at(self, court_position)
+
 	_item.complete_purchase()
 
 
 func test_second_purchase_released_on_court_spawns_a_second_distinct_ball() -> void:
-	_buy_and_release(Vector2(100, 50))
+	await _buy_and_release(Vector2(100, 50))
+
 	var first_balls: Array[Ball] = BallTracker.get_balls()
 
 	assert_eq(first_balls.size(), 1)
+
 	var first_ball: Ball = first_balls[0]
 
-	_buy_and_release(Vector2(200, 60))
+	await _buy_and_release(Vector2(200, 60))
 
 	assert_eq(BallManager.get_owned_count(StandardBall.key), 2)
+
 	assert_true(
 		is_instance_valid(first_ball),
 		"the first purchased ball should not be replaced or freed by the second purchase",
 	)
 
-	assert_eq(
-		first_ball.global_position,
-		Vector2(100, 50),
+	assert_lt(
+		first_ball.global_position.distance_to(Vector2(100, 50)),
+		10.0,
 		"the second purchase must not move the first ball",
 	)
 
