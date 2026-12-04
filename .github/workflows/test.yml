@@ -57,7 +57,8 @@ jobs:
         run: |
           mkdir -p logs
           set -o pipefail
-          godot --headless --path . -s addons/gut/gut_cmdln.gd -gconfig=.gutconfig.json -gexit 2>&1 | tee test_output.txt
+          physics_ticks=$(sed -n 's/^common\/physics_ticks_per_second=//p' project.godot)
+          godot --headless --fixed-fps "$physics_ticks" --path . -s addons/gut/gut_cmdln.gd -gconfig=.gutconfig.json -gexit 2>&1 | tee test_output.txt
 
       - name: Leak gate
         run: |

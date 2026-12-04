@@ -4,7 +4,9 @@
 
 set -eu
 
-output=$(godot --headless -s addons/gut/gut_cmdln.gd 2>&1) && status=0 || status=$?
+# One frame per physics tick, run flat out: game time is exact and waits cost no wall-clock time.
+physics_ticks=$(sed -n 's/^common\/physics_ticks_per_second=//p' project.godot)
+output=$(godot --headless --fixed-fps "$physics_ticks" -s addons/gut/gut_cmdln.gd 2>&1) && status=0 || status=$?
 
 if [ $status -ne 0 ]; then
 	printf '%s\n' "$output"
