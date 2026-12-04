@@ -50,17 +50,13 @@ Comments join their clauses with full stops and commas, so two thoughts become t
 
 When a comment runs to two lines, each line holds whole sentences. A sentence is never split across the line break. A comment block is two lines at most, and two is not usual. A file header, module docstring included, is two lines, or three only for a reason the code cannot show, such as a security constraint.
 
-### Blank lines above control flow
+In GDScript the file doc is the `##` under `class_name` and `extends`. It exists only to explain a reason, constraint, or choice the class name and code do not show. If it restates what the code does or a value it already holds, it should not exist; most classes need none.
 
-In Python, as in GDScript, a blank line above `if`, `for`, `while`, and `return` keeps a function body reading as short steps. Nothing enforces it there.
+### Blank lines
 
-## GDScript
+When in doubt, add the blank line. A function body reads as a few short steps, not one dense block. In every language, a blank line goes above `if`, `for`, `while`, and `return`.
 
-### Blank lines inside functions
-
-When in doubt, add the blank line. A function body reads as a few short steps, not one dense block.
-
-Leave a blank line:
+GDScript carries the fuller rule. Leave a blank line:
 
 - above `if`, `for`, `while`, `match`, `return`, and `await`;
 - after an indented block ends, before the next statement at the outer level;
@@ -109,9 +105,7 @@ A documented member starts its own block: leave a blank line above its `##` doc 
 
 `.ci/check_gd_spacing.py` checks these on commit; run it with `--fix` to insert the missing lines.
 
-### File docs
-
-A file doc (the `##` under `class_name` and `extends`) is at most two lines and exists only to explain a reason, constraint, or choice the class name and code do not show. If it restates what the code does or a value it already holds, it should not exist; most classes need none.
+## GDScript
 
 ### Method order: system, public, private
 

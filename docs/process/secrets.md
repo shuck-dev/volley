@@ -6,7 +6,7 @@ The rule in one line: a secret belongs in a manager that prompts for unlock, not
 
 ## What a "secret" might look like
 
-Concretely, the sort of credential that benefits from this treatment is any long-lived token that calls a third-party service on your behalf. Examples a contributor might have lying around (none of these are required to work on Volley!):
+Concretely, the sort of credential that benefits from this treatment is any long-lived token that calls a third-party service on your behalf. Examples a contributor might have lying around, none of them required to work on Volley! itself:
 
 - API keys for any AI or LLM provider you use while coding.
 - API keys for project-management services (for example: Linear, Jira, GitHub tokens used outside `gh auth`).

@@ -137,4 +137,4 @@ Steam release volume 2024-25 via SteamDB. Zukowski's marketing realism on wishli
 4. Transparency as an Indie Advantage
 5. How a New Indie Is Found
 
-**Recommendation:** Title 2 carries the central image cleanly. Title 1 is most descriptive. Title 3 is the quietest and most Volley!-register; pairs best with Closing Option B.
+**Recommendation:** Title 2 carries the central image cleanly. Title 1 is most descriptive. Title 3 is the quietest and the closest to the Volley! register; pairs best with Closing Option B.

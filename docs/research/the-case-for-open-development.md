@@ -68,7 +68,7 @@ Across the three, feedback is design input, not promotional output. Barone redre
 
 The cost is not magical. A Friday post written every Friday is hours that did not go into the build, comments to read, expectations to hold. The overhead is not free. The alternative, silent work followed by a marketing push at launch, costs more in the long run for most under-resourced developers, because the marketing pipeline that closed-development assumes does not work for them. Chris Zukowski's wishlist-conversion figure is a diagnosis of that pipeline, not a prescription for any one fix; he treats devlogs as one channel among several, and the case for the cadence rests on what it builds over years, not on his number alone.
 
-The devlog is not content alongside the work. It is the work, shown. I'm learning the same cadence on Volley!, one post at a time.
+The devlog is not content alongside the work. It is the work, shown. I'm learning the same cadence one post at a time on Volley! itself.
 ## The Author's Apology
 
 Lucas Pope started a thread on the TIGSource forums on 14 November 2012, opened it with a screenshot of a passport and a desk lamp, and noted that he had made a bunch of games but had never kept a devlog before [\[136\]](#ref-136). The thread became *Papers, Please*. Thirty-two posts went up in November alone; eighty-one followed in December [\[137\]](#ref-137). The posts were not announcements. They were the work, mid-build, with the screenshots and the dead ends in front of strangers.
@@ -290,7 +290,7 @@ The hardest thing for a new indie to do is be recognised. Open development is ho
 
 ---
 
-*Shuck is currently one person, Josh Hartley. The game, Volley!, is being built openly at shuck.dev. Thanks to the writers cited for arguments earned over decades, and to the developers named in the cases for showing what the practice looks like at work.*
+*Shuck is currently one person, Josh Hartley. Its game Volley! is being built openly at shuck.dev. Thanks to the writers cited for arguments earned over decades, and to the developers named in the cases for showing what the practice looks like at work.*
 
 ## Sources
 
