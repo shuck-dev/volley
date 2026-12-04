@@ -11,9 +11,8 @@ size = Vector2(500, 287)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_table"]
 size = Vector2(400, 20)
 
-[node name="Shop" type="Node2D" unique_id=177934000 node_paths=PackedStringArray("shop_area", "soul_label", "restock_button", "shelf", "purchase_handler")]
+[node name="Shop" type="Node2D" unique_id=177934000 node_paths=PackedStringArray("soul_label", "restock_button", "shelf", "purchase_handler")]
 script = ExtResource("1_shop")
-shop_area = NodePath("ShopArea")
 soul_label = NodePath("SoulLabel")
 restock_button = NodePath("RefreshButton")
 shelf = NodePath("Shelf")

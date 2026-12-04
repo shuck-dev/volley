@@ -4,7 +4,6 @@ extends Node2D
 const DEFAULT_CONFIG: ShopConfig = preload("res://resources/shop_config.tres")
 
 @export var config: ShopConfig = DEFAULT_CONFIG
-@export var shop_area: Area2D
 @export var soul_label: Label
 @export var restock_button: Button
 
