@@ -75,10 +75,10 @@ committing.
 
 ## Tests and lint
 
-Tests use [GUT (Godot Unit Test)](https://github.com/bitwes/Gut), vendored under `addons/gut/`. Run the suite headlessly:
+Tests use [GUT (Godot Unit Test)](https://github.com/bitwes/Gut), vendored under `addons/gut/`. Run the suite headlessly, one fixed frame per physics tick, as CI does:
 
 ```sh
-godot --headless -s addons/gut/gut_cmdln.gd
+./.ci/run_gut.sh
 ```
 
 Lint runs through [lefthook](https://github.com/evilmartians/lefthook) git hooks, which keep `gdformat`, `gdlint`, `codespell`, `gitleaks`, and the GUT suite green on every commit. Install hooks once:
