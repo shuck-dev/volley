@@ -96,7 +96,7 @@ func _add_art_toggle(label: String, handler: Callable) -> void:
 
 
 func _on_perspective_guide_toggled(pressed: bool) -> void:
-	for overlay in get_tree().get_nodes_in_group(&"dev_overlays"):
+	for overlay: Node in get_tree().get_nodes_in_group(&"dev_overlays"):
 		if overlay is PerspectiveGuide:
 			overlay.set_dev_visible(pressed)
 
@@ -104,7 +104,7 @@ func _on_perspective_guide_toggled(pressed: bool) -> void:
 
 
 func _on_sketch_reference_toggled(pressed: bool) -> void:
-	for overlay in get_tree().get_nodes_in_group(&"dev_overlays"):
+	for overlay: Node in get_tree().get_nodes_in_group(&"dev_overlays"):
 		if overlay is ReferenceSketch:
 			overlay.set_dev_visible(pressed)
 
