@@ -84,7 +84,7 @@ func purchase_price() -> int:
 	return ShopPricing.price_for(ball_definition)
 
 
-## The Shop calls this once the price has streamed in: the ball is bought and handed to the drag controller.
+## The Shop calls this once the price has streamed in; the ball is handed to the drag controller.
 ## Returns false when the hand-over fails, after sending the soul back.
 func accept_payment() -> bool:
 	_held = false
@@ -122,7 +122,7 @@ func take_back() -> void:
 	carried_key = ""
 	visible = true
 
-	# Refund first: its save lock holds the give-back's write until the soul is home, so both persist together.
+	# Refund first, so its save lock holds the give-back until both persist together.
 	refund()
 	BallManager.give_back(instance_key)
 

@@ -1,8 +1,6 @@
 class_name ShopReturnTarget
 extends DropTarget
 
-## A ball being bought, released back over the shop, is handed back for a refund.
-
 @export var shop: Shop
 
 
