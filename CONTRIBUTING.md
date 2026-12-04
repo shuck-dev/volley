@@ -103,7 +103,7 @@ Keep the issue number in the branch name only; leave it out of the PR body and t
 
 **Tone.** Plain descriptive prose, positive framing. Lead with what a thing is and does. Applies to PR descriptions, commit messages, and code comments.
 
-**Code style.** Inline comments explain why; `##` doc-comments describe the public API. The conventions live in [`docs/process/code-style.md`](docs/process/code-style.md).
+**Code style.** [`CODE_STYLE.md`](CODE_STYLE.md) holds how code reads and [`BEST_PRACTICES.md`](BEST_PRACTICES.md) holds how it is built. Inline comments explain why; `##` doc-comments describe the public API, as [`docs/process/code-style.md`](docs/process/code-style.md) sets out.
 
 **What a reviewer looks at:**
 
