@@ -1,6 +1,6 @@
 # Contributing to Volley!
 
-Welcome. Volley! is an idle pong game about a chase for the world volley record, built in the open so anyone who wants to can help shape it. If you are here to fix a bug, ship an animation, sketch a concept, write a piece of dialogue, or dig into a tricky system, thanks for stopping in.
+Volley! is an idle pong game about a chase for the world volley record, built in the open so anyone who wants to can help shape it. If you are here to fix a bug, ship an animation, sketch a concept, write a piece of dialogue, or dig into a tricky system, thanks for stopping in.
 
 This guide covers the practical parts: picking up a ticket, running the project, submitting a PR, and signing off. For how tickets are shaped and what the labels mean, see [`docs/process/ticket-writing.md`](docs/process/ticket-writing.md) and [`docs/process/labels.md`](docs/process/labels.md).
 
@@ -103,7 +103,7 @@ Keep the issue number in the branch name only; leave it out of the PR body and t
 
 **Tone.** Plain descriptive prose, positive framing. Lead with what a thing is and does. Applies to PR descriptions, commit messages, and code comments.
 
-**Code style.** Inline comments explain why; `##` doc-comments describe the public API. The conventions live in [`docs/process/code-style.md`](docs/process/code-style.md).
+**Code style.** [`CODE_STYLE.md`](CODE_STYLE.md) holds how code reads and [`BEST_PRACTICES.md`](BEST_PRACTICES.md) holds how it is built. Inline comments explain why; `##` doc-comments describe the public API, as [`docs/process/code-style.md`](docs/process/code-style.md) sets out.
 
 **What a reviewer looks at:**
 
