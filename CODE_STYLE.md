@@ -22,7 +22,7 @@ Loop counters in a five-line block where the iteration variable is obvious (`for
 
 ### Comments
 
-**A `#` comment explains why.** If one is needed at all, it is one line and it explains *why* the code looks the way it does. The reader can already see *what* it does from the code itself. Multi-line block comments and narrative explanations are wonderful in design docs; in code they tend to rot.
+**A `#` comment explains why.** If one is needed at all, it is one line, or two when a second sentence earns it, and it explains *why* the code looks the way it does. The reader can already see *what* it does from the code itself. Multi-line block comments and narrative explanations are wonderful in design docs. In code they tend to rot.
 
 ```gdscript
 # Read placement state directly so a mid-drag overlay does not skew capacity.
@@ -59,13 +59,13 @@ signal landed(soul_value: int)
 
 The tags worth reaching for are `@deprecated`, `@experimental`, `@tutorial`, and the `[member x]`, `[method x]`, `[signal x]` cross-references that link one symbol to another. New code gets `##` on its public surface, and edited code gains it on the parts you touch. There is no need to retrofit the tree at once.
 
-Both kinds join their clauses with full stops and commas, so two thoughts become two short sentences:
+Both comment kinds join their clauses with full stops and commas, so two thoughts become two short sentences:
 
 ```gdscript
 ## Dead-zone floor (degrees off horizontal). Bounces never land closer than this to pure horizontal.
 ```
 
-A comment line past 100 characters holds one sentence. When a comment needs two long sentences, give each its own line:
+A comment line past 100 characters holds one sentence. When two sentences would run past 100 characters on one line, give each its own line:
 
 ```gdscript
 # A caller that stored the ball before it entered the tree keeps that state.
