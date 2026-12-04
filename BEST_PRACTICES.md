@@ -1,14 +1,14 @@
 # Best Practices
 
-How we build things in Volley!: the design calls that keep the code easy to change. [`CODE_STYLE.md`](CODE_STYLE.md) covers how the code reads; this file covers how it is put together. No tool checks these, so reviewers do.
+How we build things in Volley!: the design calls that keep the code easy to change. [`CODE_STYLE.md`](CODE_STYLE.md) covers how the code reads; this file covers how it is put together. Reviewers check these, since no tool can.
 
-If one feels wrong for your situation, open the PR and we will work it out.
+If a practice here feels wrong for your situation, open the PR and we will work it out.
 
 ## All code
 
 ### Tunables are named
 
-A number or string that might want tuning is named rather than buried in an expression: a named constant in a script, a workflow variable (`env:`) in a workflow. In GDScript the named value lives in data, as the GDScript section describes.
+A number or string that might want tuning is named rather than buried in an expression: a named constant in a script, a workflow variable (`env:`) in a workflow. In GDScript the named value lives in data, as "Tunables live in data" describes.
 
 ## GDScript
 
@@ -27,16 +27,20 @@ The project has no `@onready` in production code today, including the deferred-c
 
 ### No singleton groups
 
-A node group holds a set: nodes that code acts on together. `drop_targets` is one. Every drop target joins it, and the drag controller asks each member whether it accepts a release and picks the winner.
+A node group holds a set: nodes that code acts on together. `drop_targets` is one. Every drop target joins it, and the drag controller asks each member whether it accepts a release, then picks the winner.
 
-A singleton group is a group with exactly one member, used as a way to find that one node from anywhere in the tree. We do not use them. A single node is reached through a direct reference instead: an `@export` wired in the scene, or the autoload that owns it.
+A singleton group is a group with exactly one member, used to find that node from anywhere in the tree. Reach a single node through a direct reference instead:
+
+- **In the same scene,** wire an `@export` and check it with `assert(node != null)` in `_ready`, so a broken wire stops a debug run at the source.
+- **Across scenes, or for a node created at runtime,** the parent that instances the node passes the reference down, through a call such as `setup(court)`.
+- **To tell a distant node that something happened,** emit a signal and let it listen. Signals travel up the tree, calls travel down.
 
 Why a direct reference wins:
 
-- **The dependency is visible.** An `@export` shows in the inspector and in the scene file. A group lookup hides the dependency inside a function body, so nobody sees it until it breaks.
-- **It fails loudly.** An unwired `@export` is a null the first time it is used. A group lookup that finds nothing hands back an empty array or a null with no error, so a renamed group, a typo in the name, or a node that has not entered the tree yet fails silently.
-- **It keeps reach local.** A group is visible to the whole tree, so any script can reach the node and grow a dependency on it. A reference goes only where it is wired.
-- **It says what it is.** A group with one member reads like a set, and invites code that loops over it or takes the first match. That shape hides the fact that there is only ever one.
+- **The dependency is visible.** An `@export` shows in the inspector and in the scene file, and a `setup` call shows at the call site. A group lookup hides the dependency inside a function body, so nobody sees it until it breaks.
+- **It fails at the source.** An asserted reference stops a debug run the moment it is missing. A group lookup that finds nothing hands back an empty array or a null with no error, so a renamed group, a typo in the name, or a node that has not entered the tree yet fails silently, somewhere later.
+- **It keeps reach local.** A group is visible to the whole tree, so any script can reach the node and grow a dependency on it. A reference goes only where it is passed.
+- **It says what it is.** A group with one member reads like a set, and invites code that loops over it or takes the first match.
 
 ### Tunables live in data
 
