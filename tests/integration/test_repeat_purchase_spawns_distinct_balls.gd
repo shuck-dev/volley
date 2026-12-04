@@ -1,7 +1,6 @@
 extends GutTest
 
 const ShopItemScene: PackedScene = preload("res://scenes/shop_item.tscn")
-const ItemDragControllerScript: GDScript = preload("res://scripts/items/item_drag_controller.gd")
 const StandardBall: BallDefinition = preload("res://resources/items/standard_ball.tres")
 
 var _drag: ItemDragController
@@ -11,7 +10,7 @@ var _item: ShopItem
 func before_each() -> void:
 	BallTestHelpers.use_autoloads(self, [StandardBall])
 
-	_drag = ItemDragControllerScript.new()
+	_drag = ItemDragController.new()
 	add_child_autofree(_drag)
 
 	BallTestHelpers.make_drop_targets(self)
@@ -26,16 +25,19 @@ func after_each() -> void:
 	await get_tree().process_frame
 
 
+func _buy_and_release(court_position: Vector2) -> void:
+	assert_true(_item.accept_payment(), "a paid-for ball should be handed to the drag controller")
+	assert_true(_drag.attempt_release(court_position))
+	_item.complete_purchase()
+
+
 func test_second_purchase_released_on_court_spawns_a_second_distinct_ball() -> void:
-	_item.accept_payment()
-	assert_true(_item.attempt_release(Vector2(100, 50)))
+	_buy_and_release(Vector2(100, 50))
 	var first_balls: Array[Ball] = BallTracker.get_balls()
 	assert_eq(first_balls.size(), 1)
 	var first_ball: Ball = first_balls[0]
 
-	_item.visible = true
-	_item.accept_payment()
-	assert_true(_item.attempt_release(Vector2(200, 60)))
+	_buy_and_release(Vector2(200, 60))
 
 	assert_eq(BallManager.get_owned_count(StandardBall.key), 2)
 	assert_true(
@@ -55,3 +57,13 @@ func test_second_purchase_released_on_court_spawns_a_second_distinct_ball() -> v
 			balls_on_court += 1
 
 	assert_eq(balls_on_court, 2, "both purchased balls should be distinct and both on the court")
+
+
+func test_taking_a_purchase_back_leaves_the_ball_unowned() -> void:
+	assert_true(_item.accept_payment())
+	assert_eq(BallManager.get_owned_count(StandardBall.key), 1)
+
+	_item.take_back()
+
+	assert_eq(BallManager.get_owned_count(StandardBall.key), 0)
+	assert_true(_item.visible, "a ball handed back returns to the shelf")

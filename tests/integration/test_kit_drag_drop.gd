@@ -10,13 +10,12 @@ var _kit: BallKit
 func before_each() -> void:
 	BallTestHelpers.use_autoloads(self, [BallTestHelpers.make_ball_item("ball_alpha")])
 
-	_kit = BallTestHelpers.make_kit(self, 1)
-
-	await get_tree().process_frame
-
 	_drag = ItemDragControllerScript.new()
 	add_child_autofree(_drag)
-	_kit.connect_drag_controller(_drag)
+
+	_kit = BallTestHelpers.make_kit(self, _drag, 1)
+
+	await get_tree().process_frame
 
 	BallTestHelpers.make_drop_targets(self)
 

@@ -15,7 +15,6 @@
 [ext_resource type="Script" uid="uid://ulwn26l028yy" path="res://scripts/court/tier_reward_handler.gd" id="18_trh"]
 [ext_resource type="Script" uid="uid://hlcqu17hse14" path="res://scripts/court/soul_burst_handler.gd" id="19_sbh"]
 [ext_resource type="Texture2D" uid="uid://dv1gp0gevfo0a" path="res://assets/ball_box.png" id="20_revm4"]
-[ext_resource type="Script" uid="uid://ddo3h77danynw" path="res://scripts/items/item_drag_controller.gd" id="22_drag"]
 [ext_resource type="Script" uid="uid://cbjvktojqsqqd" path="res://scripts/items/drop_targets/court_drop_target.gd" id="26_cdt"]
 [ext_resource type="Script" uid="uid://clyfa8heojc04" path="res://scripts/items/drop_targets/venue_drop_target.gd" id="27_vdt"]
 
@@ -31,11 +30,10 @@ size = Vector2(1600, 720)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_venue_drop"]
 size = Vector2(3800, 1440)
 
-[node name="Court" type="Node2D" unique_id=75800363 node_paths=PackedStringArray("autoplay_controller", "drag_controller", "tier_reward_handler", "soul_burst_handler", "right_wall", "soul_bound", "player_spawn", "partner_spawn", "court_ball_spawn")]
+[node name="Court" type="Node2D" unique_id=75800363 node_paths=PackedStringArray("autoplay_controller", "tier_reward_handler", "soul_burst_handler", "right_wall", "soul_bound", "player_spawn", "partner_spawn", "court_ball_spawn")]
 script = ExtResource("1_tbgi4")
 arc_height_max = 120.0
 autoplay_controller = NodePath("AutoplayController")
-drag_controller = NodePath("ItemDragController")
 tier_reward_handler = NodePath("TierRewardHandler")
 soul_burst_handler = NodePath("SoulBurstHandler")
 right_wall = NodePath("Bounds/Right Wall")
@@ -170,14 +168,6 @@ offset_left = -599.0
 offset_top = -240.0
 offset_right = -529.0
 offset_bottom = -172.0
-
-[node name="ItemDragController" type="Node2D" parent="." unique_id=1902001002 node_paths=PackedStringArray("held_layer")]
-script = ExtResource("22_drag")
-held_layer = NodePath("HeldLayer")
-
-[node name="HeldLayer" type="CanvasLayer" parent="ItemDragController" unique_id=171716733]
-layer = 2
-follow_viewport_enabled = true
 
 [node name="CourtDropTarget" type="Area2D" parent="." unique_id=1902001003]
 collision_layer = 0

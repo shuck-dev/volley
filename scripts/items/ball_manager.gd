@@ -211,9 +211,25 @@ func take(ball_key: String) -> String:
 		return ""
 
 	var instance_key: String = generate_instance_key(ball_key)
-	register_instance(instance_key)
+	_register_instance(instance_key)
 
 	return instance_key
+
+
+## Undoes a `take`, for a purchase handed back to the shop.
+func give_back(instance_key: String) -> void:
+	if not _state.ball_levels.has(instance_key):
+		return
+
+	_state.ball_levels.erase(instance_key)
+	_state.ball_placement.erase(instance_key)
+	_state.ball_slot.erase(instance_key)
+	_state.ball_venue_position.erase(instance_key)
+
+	item_level_changed.emit(instance_key)
+	state_changed.emit()
+
+	SaveManager.save()
 
 
 ## Sets `ball_key`'s placement, owning and clearing whichever payload field (slot/position) applies.
@@ -275,7 +291,7 @@ func generate_instance_key(base_key: String, reserved: Dictionary = {}) -> Strin
 	return BallKey.generate(base_key, issued)
 
 
-func register_instance(ball_key: String) -> void:
+func _register_instance(ball_key: String) -> void:
 	_state.ball_levels[ball_key] = 1
 	mark_loose_in_venue(ball_key)
 

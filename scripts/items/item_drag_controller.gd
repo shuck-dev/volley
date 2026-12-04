@@ -159,7 +159,9 @@ func _adopt(item: HeldBall) -> void:
 	_held = item
 	_cursor_samples.clear()
 	_track_cursor_motion(_cursor_position())
-	_mouse_button_down = true
+
+	# A shop purchase is adopted once its price streams in, by which time the button may be up.
+	_mouse_button_down = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 
 	pickup_started.emit(item.key)
 
