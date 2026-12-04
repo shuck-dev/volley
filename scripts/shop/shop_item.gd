@@ -1,8 +1,6 @@
 class_name ShopItem
 extends Node2D
 
-signal drop_completed(ball_key: String, position: Vector2, purchased: bool)
-
 ## Raised when the player goes to purchase an item.
 signal grabbed(item: ShopItem)
 signal dropped(item: ShopItem)
@@ -18,15 +16,16 @@ signal refund_owed(item: ShopItem)
 
 var ball_definition: BallDefinition
 
-## Set by ShopShelf; a purchase is released through the same controller as any other drag.
+## Set by ShopShelf; a paid-for ball is carried by the same controller as any other.
 var drag_controller: ItemDragController
 
+## The bought ball's key while the drag controller carries it, empty otherwise.
+var carried_key: String = ""
+
 var _ball_instance: Ball
-var _shop_area: Area2D
-var _held_token: Node2D = null
 var _held: bool = false
 
-## Set once the price has streamed in, until the ball is dropped or refunded.
+## Set once the price has streamed in, until the ball lands or comes back.
 var _is_paid: bool = false
 
 ## Set while this item's soul is streaming back to the counter.
@@ -48,52 +47,23 @@ func _exit_tree() -> void:
 		refund()
 
 
-func _process(_delta: float) -> void:
-	if _held_token == null:
-		return
-
-	var cursor: Vector2 = _cursor_position()
-	_held_token.global_position = cursor
-
-	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-		attempt_release(cursor, _screen_position())
-
-
 func _input(event: InputEvent) -> void:
-	if not (event is InputEventMouseButton):
+	var mouse_button: InputEventMouseButton = event as InputEventMouseButton
+
+	if mouse_button == null or mouse_button.button_index != MOUSE_BUTTON_LEFT:
 		return
 
-	var mouse_button: InputEventMouseButton = event
-
-	if mouse_button.button_index != MOUSE_BUTTON_LEFT:
-		return
-
+	# Letting go before the price has streamed in calls the purchase off.
 	if not mouse_button.pressed and _held:
 		_held = false
 
 		dropped.emit(self)
-
-		return
-
-	if mouse_button.pressed or _held_token == null:
-		return
-
-	# Use the event's own position so canvas transforms don't break the inside-shop hit-test.
-	var canvas_transform: Transform2D = get_canvas_transform()
-	var release_position: Vector2 = canvas_transform.affine_inverse() * mouse_button.position
-
-	attempt_release(release_position, mouse_button.position)
 
 
 func configure(definition: BallDefinition) -> void:
 	ball_definition = definition
 	_build_ball()
 	_refresh_case_overlay()
-
-
-## The Shop scene injects its own ShopArea so release detection can hit-test against it.
-func bind_shop_area(area: Area2D) -> void:
-	_shop_area = area
 
 
 func can_be_owned() -> bool:
@@ -108,17 +78,44 @@ func purchase_price() -> int:
 	return ShopPricing.price_for(ball_definition)
 
 
-## The Shop calls this once the price has finished streaming in: the ball is bought, so the held-token drag begins.
-func accept_payment() -> void:
+## The Shop calls this once the price has streamed in: the ball is bought and handed to the drag controller.
+## Returns false when the hand-over fails, after sending the soul back.
+func accept_payment() -> bool:
 	_held = false
+
+	var instance_key: String = BallManager.take(ball_definition.key)
+
+	if instance_key.is_empty():
+		refund()
+
+		return false
+
+	if not drag_controller.grab(instance_key):
+		BallManager.give_back(instance_key)
+		refund()
+
+		return false
+
+	carried_key = instance_key
 	_is_paid = true
+	visible = false
 
-	_start_drag()
+	return true
 
 
-## Whether soul is tied up in this item, either held, paid for, or streaming back.
-func _is_settling() -> bool:
-	return _held or _is_paid or _is_refunding
+## The bought ball came to rest somewhere outside the shop, so the purchase stands.
+func complete_purchase() -> void:
+	carried_key = ""
+	_is_paid = false
+
+
+## The bought ball was released back over the shop: ownership and soul both go back.
+func take_back() -> void:
+	BallManager.give_back(carried_key)
+	carried_key = ""
+	visible = true
+
+	refund()
 
 
 ## The Shop calls this once the refunded soul has finished streaming home.
@@ -126,107 +123,6 @@ func settle_refund() -> void:
 	_is_refunding = false
 
 	_refresh_case_overlay()
-
-
-## Tries to release item to a drop target.
-## `screen_position` defaults to a live viewport lookup; direct/test callers may pin it.
-func attempt_release(release_position: Vector2, screen_position: Vector2 = Vector2.INF) -> bool:
-	if _held_token == null:
-		return false
-
-	var inside_shop: bool = _is_position_inside_shop(release_position)
-
-	if not inside_shop:
-		# The hold already took the soul, so affordability is settled.
-		# Re-checking it here would refuse the ball to a player who spent their last soul on it.
-		if not _is_paid and not can_be_owned():
-			_finalise_gesture(release_position, false)
-			visible = true
-
-			return true
-
-		var resolved_screen_position: Vector2 = (
-			screen_position if screen_position != Vector2.INF else _screen_position()
-		)
-		var spawned: bool = _purchase_and_spawn(release_position, resolved_screen_position)
-
-		# Nothing accepted the ball, so the gesture is over and the soul goes back.
-		if not spawned:
-			if _is_paid:
-				refund()
-
-			_finalise_gesture(release_position, false)
-			visible = true
-
-			return true
-
-		_is_paid = false
-
-		_finalise_gesture(release_position, true)
-
-		visible = false
-
-		return true
-
-	if _is_paid:
-		refund()
-
-	_finalise_gesture(release_position, false)
-	visible = true
-
-	return true
-
-
-## Buys the item, then releases it through the drag controller like any other held ball.
-func _purchase_and_spawn(world_position: Vector2, screen_position: Vector2) -> bool:
-	var instance_key: String = BallManager.take(ball_definition.key)
-
-	if instance_key.is_empty():
-		return false
-
-	if not drag_controller.grab(instance_key):
-		return false
-
-	return drag_controller.attempt_release(world_position, screen_position)
-
-
-func _build_ball() -> void:
-	if ball_definition == null or ball_definition.scene == null:
-		return
-
-	if _ball_instance != null and is_instance_valid(_ball_instance):
-		_ball_instance.queue_free()
-
-	_ball_instance = ball_definition.scene.instantiate()
-	add_child(_ball_instance)
-	_ball_instance.enter_stored()
-
-
-func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> void:
-	if not (event is InputEventMouseButton):
-		return
-
-	var mouse_button: InputEventMouseButton = event
-
-	if mouse_button.button_index != MOUSE_BUTTON_LEFT:
-		return
-
-	if _is_settling():
-		return
-
-	if mouse_button.pressed and can_be_owned() and _held_token == null:
-		_held = true
-
-		grabbed.emit(self)
-
-
-func _finalise_gesture(release_position: Vector2, purchased: bool) -> void:
-	if _held_token != null:
-		_held_token.queue_free()
-
-	_held_token = null
-
-	drop_completed.emit(ball_definition.key, release_position, purchased)
 
 
 ## Sends this item's soul back, whether it was fully paid or still streaming in.
@@ -242,73 +138,36 @@ func refund() -> void:
 	refund_owed.emit(self)
 
 
-func _start_drag() -> void:
-	var token: Node2D = Node2D.new()
-	token.name = "HeldToken_%s" % ball_definition.key
-
-	if ball_definition != null and ball_definition.scene != null:
-		var ball_instance: Ball = ball_definition.scene.instantiate()
-		token.add_child(ball_instance)
-		ball_instance.enter_stored()
-
-	# Parent at scene root so the held visual follows the cursor without being tied to the shop item's transform.
-	var current_scene: Node = get_tree().current_scene
-
-	if current_scene != null:
-		current_scene.add_child(token)
-	else:
-		add_child(token)
-
-	var cursor: Vector2 = _cursor_position()
-	token.global_position = cursor
-	_held_token = token
-
-	# Hide the source slot during the drag so the player sees one item, not two (SH-251).
-	visible = false
+## Whether soul is tied up in this item, either held, paid for, or streaming back.
+func _is_settling() -> bool:
+	return _held or _is_paid or _is_refunding
 
 
-func _is_position_inside_shop(world_position: Vector2) -> bool:
-	if _shop_area == null:
-		return false
+func _build_ball() -> void:
+	if ball_definition == null or ball_definition.scene == null:
+		return
 
-	var shape_node: CollisionShape2D = null
+	if _ball_instance != null and is_instance_valid(_ball_instance):
+		_ball_instance.queue_free()
 
-	for child in _shop_area.get_children():
-		if child is CollisionShape2D:
-			shape_node = child
-			break
-
-	if shape_node == null:
-		return false
-
-	var rectangle: RectangleShape2D = shape_node.shape as RectangleShape2D
-
-	if rectangle == null:
-		return false
-
-	var half: Vector2 = rectangle.size * 0.5
-	var center: Vector2 = _shop_area.global_position + shape_node.position
-
-	return Rect2(center - half, rectangle.size).has_point(world_position)
+	_ball_instance = ball_definition.scene.instantiate()
+	add_child(_ball_instance)
+	_ball_instance.enter_stored()
 
 
-func _cursor_position() -> Vector2:
-	var viewport: Viewport = get_viewport()
+func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> void:
+	var mouse_button: InputEventMouseButton = event as InputEventMouseButton
 
-	if viewport == null:
-		return global_position
+	if mouse_button == null or mouse_button.button_index != MOUSE_BUTTON_LEFT:
+		return
 
-	return get_global_mouse_position()
+	if _is_settling():
+		return
 
+	if mouse_button.pressed and can_be_owned():
+		_held = true
 
-## Raw viewport mouse position; Kit hit-tests in this space, unlike the world-space release_position.
-func _screen_position() -> Vector2:
-	var viewport: Viewport = get_viewport()
-
-	if viewport == null:
-		return Vector2.ZERO
-
-	return viewport.get_mouse_position()
+		grabbed.emit(self)
 
 
 func _on_balance_changed(_balance: int) -> void:

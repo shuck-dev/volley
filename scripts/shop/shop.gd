@@ -25,7 +25,7 @@ func _ready() -> void:
 	shelf.item_grabbed.connect(_on_item_grabbed)
 	shelf.item_dropped.connect(_on_item_dropped)
 	shelf.item_refund_owed.connect(_on_item_refund_owed)
-	shelf.item_drop_completed.connect(_on_item_drop_completed)
+	drag_controller.drop_completed.connect(_on_drop_completed)
 
 	_update_soul_label(EconomyManager.get_soul_balance())
 	shelf.drag_controller = drag_controller
@@ -38,6 +38,20 @@ func _ready() -> void:
 			restock_button.pressed.connect(_on_restock_pressed)
 
 	_update_restock_button()
+
+
+## True while `ball_key` is the ball being bought, carried by the drag controller.
+func is_carrying(ball_key: String) -> bool:
+	return _purchasing_item != null and _purchasing_item.carried_key == ball_key
+
+
+## The ball being bought was released back over the shop.
+func take_back_purchase() -> void:
+	var item: ShopItem = _purchasing_item
+
+	_purchasing_item = null
+
+	item.take_back()
 
 
 func restock() -> void:
@@ -90,21 +104,22 @@ func _on_purchase_completed() -> void:
 	if _purchasing_item == null:
 		return
 
+	if not _purchasing_item.accept_payment():
+		_purchasing_item = null
+
+
+## A bought ball landing anywhere but back on the shop completes the purchase.
+func _on_drop_completed(ball_key: String, _release_position: Vector2) -> void:
+	if not is_carrying(ball_key):
+		return
+
 	var item: ShopItem = _purchasing_item
 
 	_purchasing_item = null
 
-	item.accept_payment()
-
-
-func _on_item_drop_completed(ball_key: String, _position: Vector2, purchased: bool) -> void:
-	if purchased:
-		purchase_handler.settle_purchase()
-
-		var item: ShopItem = shelf.find_item(ball_key)
-
-		if item != null:
-			shelf.remove_item(item)
+	item.complete_purchase()
+	purchase_handler.settle_purchase()
+	shelf.remove_item(item)
 
 	_update_restock_button()
 
