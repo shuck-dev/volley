@@ -77,7 +77,7 @@ Why a direct reference wins:
 
 ### Cast once with `as` and a null guard
 
-`as` returns `null` when the object is not that type, so one cast does the type check and the conversion together. Checking with `is` and then casting names the type twice and runs two checks. `as` works on object types; a `Variant` that holds a `Vector2` converts with a constructor or a typed declaration instead.
+`as` returns `null` when an object is not that type, so one cast does the type check and the conversion together. Checking with `is` and then casting names the type twice and runs two checks. A built-in type behaves differently: a failed `as` cast raises an error rather than returning `null`, so when a `Variant`'s type is not guaranteed, convert it with a constructor or a typed declaration instead.
 
 Before, from `scripts/entities/paddle.gd`:
 
@@ -91,7 +91,7 @@ func _on_racket_body_entered(body: Node) -> void:
 		# ...
 ```
 
-After:
+Preferred:
 
 ```gdscript
 func _on_racket_body_entered(body: Node) -> void:
@@ -123,7 +123,7 @@ func can_accept(_item: HeldBall, _world_position: Vector2, _screen_position: Vec
 	return false
 ```
 
-After:
+Preferred:
 
 ```gdscript
 @abstract
@@ -147,7 +147,7 @@ var clamp_max: float = max(left_edge, right_edge)
 global_position.x = clamp(global_position.x, clamp_min, clamp_max)
 ```
 
-After:
+Preferred:
 
 ```gdscript
 var clamp_min: float = minf(left_edge, right_edge)
@@ -166,13 +166,14 @@ Before, from `scripts/items/item_drag_controller.gd`:
 ```gdscript
 _cursor_samples.append({"time": now_ms, "position": sample_position})
 
-# ...
-var oldest: Dictionary = _cursor_samples[0]
+while _cursor_samples.size() > 1:
+	var oldest: Dictionary = _cursor_samples[0]
 
-if now_ms - float(oldest["time"]) > CURSOR_SAMPLE_WINDOW:
+	if now_ms - float(oldest["time"]) > CURSOR_SAMPLE_WINDOW:
+		_cursor_samples.remove_at(0)
 ```
 
-After, in the style of `RescueState` in `scripts/entities/ball/comeback_ball.gd`:
+Preferred, in the style of `RescueState` in `scripts/entities/ball/comeback_ball.gd`:
 
 ```gdscript
 class CursorSample:
@@ -182,9 +183,11 @@ class CursorSample:
 var _cursor_samples: Array[CursorSample] = []
 
 # ...
-var oldest: CursorSample = _cursor_samples[0]
+while _cursor_samples.size() > 1:
+	var oldest: CursorSample = _cursor_samples[0]
 
-if now_ms - oldest.time > CURSOR_SAMPLE_WINDOW:
+	if now_ms - oldest.time > CURSOR_SAMPLE_WINDOW:
+		_cursor_samples.remove_at(0)
 ```
 
 For a state, the same file passes `int` where `CursorState.State` already exists:
@@ -218,7 +221,7 @@ func _exit_tree() -> void:
 	BallTracker.ball_removed.disconnect(_on_tracker_ball_removed)
 ```
 
-After:
+Preferred:
 
 ```gdscript
 func _ready() -> void:
@@ -248,7 +251,7 @@ Before, from `scripts/entities/player_paddle.gd`:
 var direction := Input.get_axis("paddle_up", "paddle_down")
 ```
 
-After:
+Preferred:
 
 ```gdscript
 var direction := Input.get_axis(&"paddle_up", &"paddle_down")
