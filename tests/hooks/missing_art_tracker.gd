@@ -10,7 +10,7 @@ const _MISSING_ART := (
 	+ ")\\b"
 )
 
-var _missing_art := RegEx.create_from_string(_MISSING_ART)
+var _missing_art_regex := RegEx.create_from_string(_MISSING_ART)
 
 
 ## Flags a missing res://assets/ resource error as handled so it never fails a test.
@@ -35,4 +35,4 @@ func add_error(
 
 
 func _is_missing_art(code: String, rationale: String) -> bool:
-	return _missing_art.search(code) != null or _missing_art.search(rationale) != null
+	return _missing_art_regex.search(code) != null or _missing_art_regex.search(rationale) != null
