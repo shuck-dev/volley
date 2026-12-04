@@ -4,6 +4,7 @@ extends Control
 const KitSlotScene: PackedScene = preload("res://scenes/kit_slot.tscn")
 
 @export var slot_container: HBoxContainer
+@export var drag_controller: ItemDragController
 @export var capacity: int = 3
 
 var _slots: Array[KitSlot] = []
@@ -15,14 +16,11 @@ func _ready() -> void:
 	_build_slots()
 	_refresh()
 
-
-## Venue wires this: the controller is in another scene, so no editor connection can reach it.
-func connect_drag_controller(controller: ItemDragController) -> void:
-	controller.pickup_started.connect(_on_pickup_started)
-	controller.drop_completed.connect(_on_drop_completed)
+	drag_controller.pickup_started.connect(_on_pickup_started)
+	drag_controller.drop_completed.connect(_on_drop_completed)
 
 	for slot: KitSlot in _slots:
-		slot.pressed.connect(controller.grab)
+		slot.pressed.connect(drag_controller.grab)
 
 
 func _on_pickup_started(ball_key: String) -> void:

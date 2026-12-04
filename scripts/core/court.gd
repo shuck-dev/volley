@@ -11,7 +11,6 @@ signal partner_changed
 
 @export_group("Controllers")
 @export var autoplay_controller: AutoplayController
-@export var drag_controller: ItemDragController
 @export var tier_reward_handler: TierRewardHandler
 @export var soul_burst_handler: SoulBurstHandler
 
@@ -31,6 +30,9 @@ var player_paddle: PlayerPaddle
 var partner_paddle: PartnerPaddle
 
 var _volley_streak_tracker: VolleyStreakTracker
+
+## Unused: loads the drag scripts with the autoloads, or GUT leaks at exit (godot#122022, godot#123883).
+var _load_order_anchor: ItemDragController
 
 
 func _ready() -> void:

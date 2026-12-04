@@ -6,6 +6,7 @@ const DEFAULT_CONFIG: ShopConfig = preload("res://resources/shop_config.tres")
 @export var config: ShopConfig = DEFAULT_CONFIG
 @export var soul_label: Label
 @export var restock_button: Button
+@export var drag_controller: ItemDragController
 
 ## Ball row layout.
 @export var shelf: ShopShelf
@@ -15,11 +16,6 @@ const DEFAULT_CONFIG: ShopConfig = preload("res://resources/shop_config.tres")
 
 var _refresh_count: int = 0
 var _purchasing_item: ShopItem = null
-
-
-## Venue wires this: the controller lives on the Court, which no NodePath from here can reach.
-func connect_drag_controller(controller: ItemDragController) -> void:
-	shelf.set_drag_controller(controller)
 
 
 func _ready() -> void:
@@ -32,6 +28,7 @@ func _ready() -> void:
 	shelf.item_drop_completed.connect(_on_item_drop_completed)
 
 	_update_soul_label(EconomyManager.get_soul_balance())
+	shelf.drag_controller = drag_controller
 	shelf.restock()
 
 	if restock_button != null:
