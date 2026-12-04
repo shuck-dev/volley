@@ -20,9 +20,11 @@ Name variables for what they represent in the system. `spawned_ball`, `elapsed_s
 
 Loop counters in a five-line block where the iteration variable is obvious (`for i in range(...)`) are fine as is. Longer or nested loops earn a real name.
 
-### Comments: one line, WHY only
+### Comments
 
-If a comment is needed at all, it is one line and it explains *why* the code looks the way it does. The reader can already see *what* it does from the code itself. Multi-line block comments and narrative explanations are wonderful in design docs; in code they tend to rot.
+Two kinds of comment do two jobs.
+
+**A `#` comment explains why.** If one is needed at all, it is one line and it explains *why* the code looks the way it does. The reader can already see *what* it does from the code itself. Multi-line block comments and narrative explanations are wonderful in design docs; in code they tend to rot.
 
 ```gdscript
 # Read placement state directly so a mid-drag overlay does not skew capacity.
@@ -40,6 +42,18 @@ var equipped_count := _count_equipped_from_state()
 
 A quick test: if removing the comment would not confuse a future reader, you do not need it.
 
+**A `##` doc comment describes the public surface.** In GDScript, every class, public method, signal, and exported or public variable gets one. Doc comments render as tooltips in the Godot editor and feed the generated class reference, so they say what a thing is for the caller, not how it works inside. The class doc sits under `class_name` and `extends`.
+
+```gdscript
+## Emitted on reaching its destination.
+signal landed(soul_value: int)
+
+## How long the mote drifts on its opening heading before it starts homing.
+@export var attract_delay := 2.0
+```
+
+The tags worth reaching for are `@deprecated`, `@experimental`, `@tutorial`, and the `[member x]`, `[method x]`, `[signal x]` cross-references that link one symbol to another. New code gets `##` on its public surface, and edited code gains it on the parts you touch, so coverage grows with the work.
+
 Comments join their clauses with full stops and commas, so two thoughts become two short sentences:
 
 ```gdscript
@@ -56,8 +70,6 @@ A comment line past 100 characters holds one sentence. When a comment needs two 
 `.ci/check_comments.py` flags both on commit: a semicolon in comment prose, and a long line holding several sentences. A semicolon inside a code span is fine.
 
 When a comment runs to two lines, each line holds whole sentences. A sentence is never split across the line break. A comment block is two lines at most, and two is not usual. A file header, module docstring included, is two lines, or three only for a reason the code cannot show, such as a security constraint.
-
-In GDScript the file doc is the `##` under `class_name` and `extends`. It exists only to explain a reason, constraint, or choice the class name and code do not show. If it restates what the code does or a value it already holds, it should not exist; most classes need none.
 
 ### Blank lines
 
