@@ -7,7 +7,7 @@ lint:
     find scripts tests -name '*.gd' -not -path 'addons/*' | xargs gdlint
 
 test:
-    godot --headless -s addons/gut/gut_cmdln.gd
+    ./.ci/run_gut.sh
 
 check: format lint test
 

@@ -4,7 +4,7 @@
 
 set -eu
 
-output=$(godot --headless -s addons/gut/gut_cmdln.gd 2>&1) && status=0 || status=$?
+output=$(./.ci/gut.sh "$@") && status=0 || status=$?
 
 if [ $status -ne 0 ]; then
 	printf '%s\n' "$output"

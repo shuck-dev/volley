@@ -7,9 +7,11 @@ extends RefCounted
 ## In-window, and clear of every fixture, so a restored mouse leaves picking live.
 const PARK_POSITION: Vector2 = Vector2(1, 1)
 
+static var _held_keys: Array[Key] = []
+
 
 ## Turns on physics picking and hides GUT's output panel, which otherwise takes the press.
-## Restores all input state when the test ends, so a failure cannot leave the button held.
+## Restores all input state when the test ends, so a failure cannot leave a button or key held.
 static func use_real_input(test: GutTest) -> void:
 	var viewport: Viewport = test.get_viewport()
 	var previous_picking: bool = viewport.physics_object_picking
@@ -21,6 +23,9 @@ static func use_real_input(test: GutTest) -> void:
 		gut_layer.visible = false
 
 	var restore: Callable = func() -> void:
+		for held_key: Key in _held_keys.duplicate():
+			release_key(held_key)
+
 		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 			_send(_mouse_button_event(PARK_POSITION, false))
 
@@ -80,6 +85,36 @@ static func drag(test: GutTest, from_screen: Vector2, to_screen: Vector2) -> voi
 ## Grabs a live ball where it sits and releases it at a screen position.
 static func drag_ball(test: GutTest, ball: Ball, to_screen: Vector2) -> void:
 	await drag(test, screen_position_of(test, ball.global_position), to_screen)
+
+
+## Holds a key down, by its physical position on the keyboard, as the input map binds it.
+static func press_key(physical_keycode: Key) -> void:
+	_held_keys.append(physical_keycode)
+	_send_key(physical_keycode, true)
+
+
+## Lets a held key go.
+static func release_key(physical_keycode: Key) -> void:
+	_held_keys.erase(physical_keycode)
+	_send_key(physical_keycode, false)
+
+
+## Holds a key for a span of physics frames, then lets it go.
+static func hold_key(test: GutTest, physical_keycode: Key, physics_frames: int) -> void:
+	press_key(physical_keycode)
+
+	for frame in physics_frames:
+		await test.get_tree().physics_frame
+
+	release_key(physical_keycode)
+
+
+static func _send_key(physical_keycode: Key, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = physical_keycode
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
 
 
 static func _send(event: InputEventMouse) -> void:

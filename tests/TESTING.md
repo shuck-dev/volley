@@ -21,7 +21,7 @@ Node-based tests found few real regressions relative to their maintenance cost: 
 
 ### Integration tests drive core loops through simulated user input
 
-An integration test exercises a real player-facing loop (drag a ball, press a paddle key, load a save) by simulating the actual input the player produces, an `InputEventMouseButton`/`InputEventMouseMotion` pushed through `Input.parse_input_event` or the viewport.
+An integration test exercises a real player-facing loop (drag a ball, press a paddle key, load a save) by simulating the actual input the player produces, sent through `Input` with `InputTestHelpers`: `press_at`, `release_at`, `drag` and `drag_ball` for the mouse, `press_key`, `release_key` and `hold_key` for the keyboard. The act step is always real input. Arranging the starting state directly (a ball put in play, a ball in the Kit) is fine.
 
 Build these around a real scene (or the smallest slice of one that reproduces the loop).
 
@@ -101,19 +101,7 @@ This is the GUT-native answer to fragmented input-table suites; collapse those r
 
 ### Driving and waiting (integration)
 
-`simulate(obj, times, delta)` calls `_process`/`_physics_process` a number of times with a fixed delta. For real-frame waits there are `wait_frames`, `wait_physics_frames`, `wait_seconds`, `wait_for_signal`, `wait_until`/`wait_while`. Prefer deterministic stepping over real-time waits, see Test budget below.
-
-### Step tweens deterministically instead of awaiting real time
-
-When a system under test runs a `Tween` to drive state, awaiting the tween's real-time duration multiplies wall-clock cost across every test that touches it. Pause the tween and advance it manually with `custom_step`, then yield one frame so chained `finished` callbacks settle before assertions.
-
-```gdscript
-var tween: Tween = _controller._walk_tween
-if tween != null and tween.is_valid():
-	tween.pause()
-	tween.custom_step(_walk_duration + 0.001)
-await get_tree().process_frame
-```
+Wait on what the player would see: `wait_until`, `wait_for_signal`, `wait_physics_frames`, `await get_tree().physics_frame`. The suite runs one fixed frame per physics tick (see How the suite runs), so these waits count game time and cost almost no wall-clock time. Leave `simulate(obj, times, delta)` to unit tests: it calls `_process`/`_physics_process` directly and never steps the physics server, so nothing collides.
 
 ### Physics nodes need the scene tree
 
@@ -125,7 +113,7 @@ Nodes read autoloads directly, meaning they are carried between tests. Clear the
 
 ### How the suite runs
 
-`.gutconfig.json` drives it: all of `res://tests/`, subdirs included, exit on failure. Filter a run with `-gdir` plus `-gprefix`, e.g. `-gdir=res://tests/unit/ball -gprefix=test_ball_apex`.
+Run it with `./.ci/run_gut.sh`, which CI matches. It passes `--fixed-fps` set to the project's physics tick rate, so each frame advances exactly one physics tick and runs as fast as the machine allows: physics behaves as in play, timers and tweens keep game time, and real-time play costs no wall-clock time. `.gutconfig.json` drives the rest: all of `res://tests/`, subdirs included, exit on failure. Filter a run with `-gdir` plus `-gprefix`, e.g. `-gdir=res://tests/unit/ball -gprefix=test_ball_apex`.
 
 ### A green GUT run is the authority for "does it compile", not `--check-only`
 
@@ -141,7 +129,7 @@ Visual rendering, sprites, and animations are not unit tested. CI does not pull 
 
 The full GUT suite is fast, and we like it that way. The rule of thumb: a new case should not push the per-case average up. Run the suite, note the wall time, add your case, run it again; if the average per test got slower, the fixture is doing too much real-time work.
 
-The usual culprit is waiting for real frames. Swap `await get_tree().physics_frame` loops for deterministic stepping: call the controller's `_physics_process(virtual_delta)` directly with a chosen delta, advance tweens with `tween.custom_step(...)`, step the physics server with `PhysicsServer2D.step`. The production code is unchanged; the test just stops paying the wall-clock cost of waiting for real frames.
+Waiting on frames is cheap under fixed frames, so a slow test is usually doing too much game: building more scene than its flow needs, or playing a long stretch where the arrange step could start the ball closer to the moment under test.
 
 ## CI
 

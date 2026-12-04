@@ -13,13 +13,18 @@ var _held: HeldBall = null
 var _cursor_samples: Array = []
 var _mouse_button_down: bool = false
 
+# Game time, so a fling reads the same whether frames run paced or flat out under tests.
+var _elapsed_seconds: float = 0.0
+
 
 func _ready() -> void:
 	if not BallTracker.ball_added.is_connected(_on_tracker_ball_added):
 		BallTracker.ball_added.connect(_on_tracker_ball_added)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_elapsed_seconds += delta
+
 	if _held == null:
 		_set_cursor_state(CursorState.State.DEFAULT, _cursor_position())
 
@@ -175,13 +180,12 @@ func _finalise_gesture(ball_key: String, release_position: Vector2) -> void:
 
 
 func _track_cursor_motion(sample_position: Vector2) -> void:
-	var now_ms: float = float(Time.get_ticks_msec()) / 1000.0
-	_cursor_samples.append({"time": now_ms, "position": sample_position})
+	_cursor_samples.append({"time": _elapsed_seconds, "position": sample_position})
 
 	while _cursor_samples.size() > 1:
 		var oldest: Dictionary = _cursor_samples[0]
 
-		if now_ms - float(oldest["time"]) > CURSOR_SAMPLE_WINDOW:
+		if _elapsed_seconds - float(oldest["time"]) > CURSOR_SAMPLE_WINDOW:
 			_cursor_samples.remove_at(0)
 		else:
 			break
