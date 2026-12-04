@@ -1,6 +1,7 @@
 extends "res://addons/gut/error_tracker.gd"
 
-## Error tracker that flags missing res://assets/ resource errors as handled.
+## CI checks out without the LFS art, so loading a scene with a texture logs engine errors.
+## GUT fails any test that raises one, though the art never affects what a test checks.
 
 const _ART_EXTENSIONS := "png|webp|exr|hdr|gif|apng|wav|ogg|mp3|flac|mp4|webm|mov|ogv|psd|aseprite|ase|kra|svg"
 const _MISSING_ART := (

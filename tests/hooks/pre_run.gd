@@ -1,6 +1,6 @@
 extends GutHookScript
 
-## Swaps in the error tracker that treats missing art as handled.
+## Swaps in the tracker so tests do not fail on art that CI checks out without.
 
 const MissingArtTracker := preload("res://tests/hooks/missing_art_tracker.gd")
 
