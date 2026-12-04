@@ -1,7 +1,6 @@
 class_name BallDropOverlay
 extends Node2D
 
-const CursorStateScript: GDScript = preload("res://scripts/items/cursor_state.gd")
 const DEFAULT_STYLE: CursorStyle = preload("res://resources/hud/cursor_style.tres")
 
 static var instance: BallDropOverlay
@@ -10,7 +9,7 @@ static var instance: BallDropOverlay
 @export var style: CursorStyle = DEFAULT_STYLE
 
 var dev_visible: bool = false
-var _state: int = CursorStateScript.State.DEFAULT
+var _state: int = CursorState.State.DEFAULT
 
 
 func _ready() -> void:
@@ -35,17 +34,8 @@ func set_state(state: int, world_position: Vector2) -> void:
 		return
 
 	_state = state
-	visible = dev_visible and state != CursorStateScript.State.DEFAULT
+	visible = dev_visible and state != CursorState.State.DEFAULT
 	queue_redraw()
-
-
-func set_dev_visible(value: bool) -> void:
-	dev_visible = value
-	visible = dev_visible and _state != CursorStateScript.State.DEFAULT
-
-
-func get_state() -> int:
-	return _state
 
 
 static func update_state(state: int, world_position: Vector2) -> void:
@@ -54,7 +44,7 @@ static func update_state(state: int, world_position: Vector2) -> void:
 
 
 func _draw() -> void:
-	if _state == CursorStateScript.State.DEFAULT:
+	if _state == CursorState.State.DEFAULT:
 		return
 
 	var ring_color: Color = _color_for_state(_state)
@@ -68,13 +58,10 @@ func _draw() -> void:
 
 func _color_for_state(state: int) -> Color:
 	match state:
-		CursorStateScript.State.DRAGGING:
-			return style.color_dragging
-
-		CursorStateScript.State.CAN_DROP:
+		CursorState.State.CAN_DROP:
 			return style.color_can_drop
 
-		CursorStateScript.State.FORBIDDEN:
+		CursorState.State.FORBIDDEN:
 			return style.color_forbidden
 
 		_:

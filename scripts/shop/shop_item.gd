@@ -1,7 +1,6 @@
 class_name ShopItem
 extends Node2D
 
-signal pickup_started(ball_key: String)
 signal drop_completed(ball_key: String, position: Vector2, purchased: bool)
 
 ## Raised when the player goes to purchase an item.
@@ -221,10 +220,6 @@ func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> voi
 		grabbed.emit(self)
 
 
-func _release_velocity() -> Vector2:
-	return BallManager.get_default_ball_launch_velocity()
-
-
 func _finalise_gesture(release_position: Vector2, purchased: bool) -> void:
 	if _held_token != null:
 		_held_token.queue_free()
@@ -270,8 +265,6 @@ func _start_drag() -> void:
 
 	# Hide the source slot during the drag so the player sees one item, not two (SH-251).
 	visible = false
-
-	pickup_started.emit(ball_definition.key)
 
 
 func _is_position_inside_shop(world_position: Vector2) -> bool:

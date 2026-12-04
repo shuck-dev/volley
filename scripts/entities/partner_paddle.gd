@@ -7,7 +7,3 @@ extends Paddle
 # Partners use unmodified base values; BallManager modifiers belong to the player paddle.
 func _bind_stat_updates() -> void:
 	pass
-
-
-func set_ball(_value: RigidBody2D) -> void:
-	pass
