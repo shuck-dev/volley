@@ -1,6 +1,6 @@
 # Best Practices
 
-How we build things in Volley!: the design calls that keep the code easy to change. [`CODE_STYLE.md`](CODE_STYLE.md) covers how the code reads; this file covers how it is put together. Reviewers check these, since no tool can.
+These are the design calls that keep Volley! code easy to change. [`CODE_STYLE.md`](CODE_STYLE.md) covers how the code reads; this file covers how it is put together. Reviewers check these, since no tool can.
 
 If a practice here feels wrong for your situation, open the PR and we will work it out.
 
@@ -32,14 +32,14 @@ A node group holds a set: nodes that code acts on together. `drop_targets` is on
 A singleton group is a group with exactly one member, used to find that node from anywhere in the tree. Reach a single node through a direct reference instead:
 
 - **In the same scene,** wire an `@export` and check it with `assert(node != null)` in `_ready`, so a broken wire stops a debug run at the source.
-- **Across scenes, or for a node created at runtime,** the parent that instances the node passes the reference down, through a call such as `setup(court)`.
-- **To tell a distant node that something happened,** emit a signal and let it listen. Signals travel up the tree, calls travel down.
+- **Across scenes, or for a node created at runtime,** the parent that instances the node passes the reference down, through a call such as `setup(court)` that asserts its argument.
+- **To tell a distant node that something happened,** emit a signal, and the parent that holds both ends connects them. Signals travel up the tree, calls travel down.
+- **For a tool that outlives scenes,** such as the dev HUD, watch `node_added` for the type it needs, and drop the reference on that node's `tree_exiting`.
 
 Why a direct reference wins:
 
-- **The dependency is visible.** An `@export` shows in the inspector and in the scene file, and a `setup` call shows at the call site. A group lookup hides the dependency inside a function body, so nobody sees it until it breaks.
+- **The dependency is visible.** An `@export` shows in the inspector and in the scene file, and a `setup` call shows at the call site, so the dependency is explicit and easy to search for. A group is visible to the whole tree, so any script can reach into it, and the lookup hides the dependency inside a function body until it breaks.
 - **It fails at the source.** An asserted reference stops a debug run the moment it is missing. A group lookup that finds nothing hands back an empty array or a null with no error, so a renamed group, a typo in the name, or a node that has not entered the tree yet fails silently, somewhere later.
-- **It keeps reach local.** A group is visible to the whole tree, so any script can reach the node and grow a dependency on it. A reference goes only where it is passed.
 - **It says what it is.** A group with one member reads like a set, and invites code that loops over it or takes the first match.
 
 ### Tunables live in data
