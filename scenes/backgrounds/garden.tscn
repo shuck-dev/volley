@@ -88,7 +88,7 @@ scale = Vector2(0.9375, 0.9375)
 texture = ExtResource("9_hedge_right")
 centered = false
 
-[node name="SketchReference" type="Node2D" parent="." unique_id=1873402219 groups=["sketch_references"]]
+[node name="SketchReference" type="Node2D" parent="." unique_id=1873402219]
 visible = false
 modulate = Color(1, 1, 1, 0.9)
 z_index = 4000
@@ -97,7 +97,7 @@ position = Vector2(-1731, -1144)
 script = ExtResource("12_reference_sketch")
 texture_path = "res://assets/backgrounds/garden/reference/sketch.png"
 
-[node name="PerspectiveGuide" type="Node2D" parent="." unique_id=1204836571 groups=["perspective_guides"]]
+[node name="PerspectiveGuide" type="Node2D" parent="." unique_id=1204836571]
 visible = false
 z_index = 4095
 z_as_relative = false
