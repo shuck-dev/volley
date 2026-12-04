@@ -61,11 +61,13 @@ static func use_drag_world(test: GutTest, items: Array[BallDefinition]) -> ItemD
 
 
 ## Takes an owned ball of this item and puts it into play at a world position.
-static func put_ball_in_play(item_key: String, world_position: Vector2) -> Ball:
+static func put_ball_in_play(
+	item_key: String, world_position: Vector2, velocity: Vector2 = Vector2(200, 0)
+) -> Ball:
 	var ball_key: String = BallManager.take(item_key)
 	BallManager.activate(ball_key)
 
-	return BallTracker.bring_into_play(ball_key, world_position, Vector2(200, 0))
+	return BallTracker.bring_into_play(ball_key, world_position, velocity)
 
 
 ## Runs a callable when GUT frees it at the end of a test.

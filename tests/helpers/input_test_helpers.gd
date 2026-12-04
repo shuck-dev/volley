@@ -82,6 +82,34 @@ static func drag_ball(test: GutTest, ball: Ball, to_screen: Vector2) -> void:
 	await drag(test, screen_position_of(test, ball.global_position), to_screen)
 
 
+## Holds a key down, by its physical position on the keyboard, as the input map binds it.
+static func press_key(physical_keycode: Key) -> void:
+	_send_key(physical_keycode, true)
+
+
+## Lets a held key go.
+static func release_key(physical_keycode: Key) -> void:
+	_send_key(physical_keycode, false)
+
+
+## Holds a key for a span of physics frames, then lets it go.
+static func hold_key(test: GutTest, physical_keycode: Key, physics_frames: int) -> void:
+	press_key(physical_keycode)
+
+	for frame in physics_frames:
+		await test.get_tree().physics_frame
+
+	release_key(physical_keycode)
+
+
+static func _send_key(physical_keycode: Key, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = physical_keycode
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
 static func _send(event: InputEventMouse) -> void:
 	var window_transform: Transform2D = Engine.get_main_loop().root.get_final_transform()
 	event.position = window_transform * event.position
