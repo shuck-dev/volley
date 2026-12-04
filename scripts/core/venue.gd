@@ -2,7 +2,6 @@ class_name Venue
 extends Control
 
 @export var shop: Shop
-@export var court: Court
 
 
 func _ready() -> void:
