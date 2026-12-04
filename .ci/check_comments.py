@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check comment prose in .gd, .py, .sh and .yml files: whole sentences per line, no semicolons, one sentence per long line.
+"""Check comment prose in .gd, .py, .sh and .yml files: no mid-sentence line breaks, no semicolons, one sentence per line past 100 characters.
 Of two adjacent full-line comments with the same marker and indent, the first must end a sentence.
 """
 
@@ -10,7 +10,7 @@ SENTENCE_END = re.compile(r"[.!?][)\]}\"'`]*$")
 NOT_PROSE = re.compile(r"^\s*([-*+]\s|\d+[.)]\s|@|[^\w\s]*$|[-=#_*~]{3})")
 DIRECTIVE = re.compile(r"^\s*(shellcheck|noqa|type:|pylint:|mypy:|pyright:|ruff:|yamllint|nosec|pragma)\b")
 CODE_SPAN = re.compile(r"`[^`]*`")
-SENTENCE_BREAK = re.compile(r"[.!?]\s+(?=[A-Z`(\"'])")
+SENTENCE_BREAK = re.compile(r"(?<!\be\.g)(?<!\bi\.e)(?<!\bvs)(?<!\betc)[.!?]\s+(?=[A-Z(\"'])")
 LONG_LINE = 100
 HEREDOC_START = re.compile(r"(?<!<)<<-?\s*[\"']?(\w+)[\"']?")
 
@@ -105,7 +105,7 @@ def find_long_multi_sentence(lines, path):
         if candidate is None or len(lines[index].rstrip()) <= LONG_LINE:
             continue
 
-        if SENTENCE_BREAK.search(CODE_SPAN.sub("code", candidate.group(3))):
+        if SENTENCE_BREAK.search(CODE_SPAN.sub("Code", candidate.group(3))):
             found.append(index)
 
     return found
