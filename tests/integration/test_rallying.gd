@@ -17,9 +17,6 @@ func before_each() -> void:
 	_court = CourtScene.instantiate()
 	add_child_autofree(_court)
 	_paddle = _court.player_paddle
-	watch_signals(_court)
-	watch_signals(_paddle)
-	watch_signals(BallTracker)
 
 	await get_tree().physics_frame
 
@@ -47,10 +44,12 @@ func test_the_down_key_moves_the_paddle_down() -> void:
 
 
 func test_a_ball_the_paddle_meets_comes_back_and_counts_a_volley() -> void:
+	watch_signals(_court)
 	var ball: Ball = _serve_at_paddle()
 
 	var returned: bool = await wait_until(
-		func() -> bool: return ball.linear_velocity.x > 0.0, RALLY_TIMEOUT_SECONDS
+		func() -> bool: return is_instance_valid(ball) and ball.linear_velocity.x > 0.0,
+		RALLY_TIMEOUT_SECONDS
 	)
 
 	assert_true(returned, "the paddle sends the ball back across the court")
@@ -58,6 +57,8 @@ func test_a_ball_the_paddle_meets_comes_back_and_counts_a_volley() -> void:
 
 
 func test_a_ball_the_paddle_dodges_is_missed() -> void:
+	watch_signals(_paddle)
+	watch_signals(BallTracker)
 	_serve_at_paddle()
 
 	InputTestHelpers.press_key(KEY_UP)

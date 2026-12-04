@@ -7,9 +7,11 @@ extends RefCounted
 ## In-window, and clear of every fixture, so a restored mouse leaves picking live.
 const PARK_POSITION: Vector2 = Vector2(1, 1)
 
+static var _held_keys: Array[Key] = []
+
 
 ## Turns on physics picking and hides GUT's output panel, which otherwise takes the press.
-## Restores all input state when the test ends, so a failure cannot leave the button held.
+## Restores all input state when the test ends, so a failure cannot leave a button or key held.
 static func use_real_input(test: GutTest) -> void:
 	var viewport: Viewport = test.get_viewport()
 	var previous_picking: bool = viewport.physics_object_picking
@@ -21,6 +23,9 @@ static func use_real_input(test: GutTest) -> void:
 		gut_layer.visible = false
 
 	var restore: Callable = func() -> void:
+		for held_key: Key in _held_keys.duplicate():
+			release_key(held_key)
+
 		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 			_send(_mouse_button_event(PARK_POSITION, false))
 
@@ -84,11 +89,13 @@ static func drag_ball(test: GutTest, ball: Ball, to_screen: Vector2) -> void:
 
 ## Holds a key down, by its physical position on the keyboard, as the input map binds it.
 static func press_key(physical_keycode: Key) -> void:
+	_held_keys.append(physical_keycode)
 	_send_key(physical_keycode, true)
 
 
 ## Lets a held key go.
 static func release_key(physical_keycode: Key) -> void:
+	_held_keys.erase(physical_keycode)
 	_send_key(physical_keycode, false)
 
 
