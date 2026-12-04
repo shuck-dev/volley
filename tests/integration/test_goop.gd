@@ -73,6 +73,7 @@ func test_releasing_split_child_off_court_frees() -> void:
 	_drag.grab_temporary(child)
 
 	var venue_point := Vector2(-1000, 0)
+
 	assert_true(_drag.attempt_release(venue_point))
 
 	await get_tree().process_frame

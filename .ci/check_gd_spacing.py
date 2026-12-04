@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Check or fix the blank-line rules in GDScript function bodies and above documented members."""
+"""Check or fix the blank-line rules in GDScript function bodies, above documented members, and before assert blocks."""
 
 import re
 import sys
 
 SPACED = re.compile(r"^\s+(if|for|while|match|return|await)\b")
 EMIT = re.compile(r"^\s+[\w.\[\]]*\.emit\(")
+ASSERT = re.compile(r"^\s+assert\w*\(")
 CONTINUATION = re.compile(r"^\s+(elif\b|else\s*:)")
 FUNCTION = re.compile(r"^\s*(static\s+)?func\s")
 GROUP = re.compile(r"^@export_(group|subgroup|category)\b")
@@ -35,6 +36,9 @@ def needs_blank(line, previous):
 
     if CONTINUATION.match(line):
         return False
+
+    if ASSERT.match(line):
+        return not ASSERT.match(previous)
 
     if EMIT.match(line):
         return not EMIT.match(previous)

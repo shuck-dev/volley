@@ -32,6 +32,7 @@ func _kit_slot_screen_position() -> Vector2:
 
 func _grab_live(ball_key: String) -> void:
 	BallTracker.bring_into_play(ball_key, Vector2.ZERO, Vector2(200, 0))
+
 	assert_true(_drag.grab(ball_key))
 
 
@@ -69,6 +70,7 @@ func test_release_over_venue_leaves_the_ball_loose() -> void:
 func test_kit_release_denied_everywhere_keeps_the_ball_in_the_kit() -> void:
 	var key: String = BallManager.take("ball_alpha")
 	BallManager.add_to_kit(key, 0)
+
 	assert_true(_drag.grab(key))
 
 	var accepted: bool = _drag.attempt_release(Vector2(-999999, -999999), Vector2(-999999, -999999))
@@ -79,6 +81,7 @@ func test_kit_release_denied_everywhere_keeps_the_ball_in_the_kit() -> void:
 		Placement.IN_KIT,
 		"a denied release must not mutate placement away from the Kit",
 	)
+
 	assert_null(
 		BallTracker.get_ball_for_key(key),
 		"no ghost ball should be spawned for a still-kitted item",
@@ -92,6 +95,7 @@ func test_full_kit_rejects_a_different_ball_and_falls_through() -> void:
 	var alpha_key: String = BallManager.take("ball_alpha")
 	var beta_key: String = BallManager.take("ball_beta")
 	BallManager.add_to_kit(alpha_key, 0)
+
 	assert_eq(BallManager.get_kit_items().size(), 1, "precondition: the single Kit slot is full")
 
 	_grab_live(beta_key)
@@ -102,6 +106,7 @@ func test_full_kit_rejects_a_different_ball_and_falls_through() -> void:
 		accepted,
 		"the Kit rejects the swap and the release falls through to the venue",
 	)
+
 	assert_true(
 		BallManager.is_loose_in_venue(beta_key),
 		"a full Kit slot must reject a different ball rather than swap it in",

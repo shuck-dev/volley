@@ -43,6 +43,26 @@ The function name is the whole title GUT shows, so it carries the meaning.
 
 Keep the name to the input and the outcome. `test_steep_entry_bends_harder` describes a feel; `test_apex_above_ceiling_exceeds_arc_bend` says the input and the result. And follow the names already in the file: a new test matches its siblings.
 
+### Format the body as arrange / act / assert
+
+Split the test body into its testing-lifecycle chunks, one blank line between them: arrange (fixtures and preconditions), act (the single action under test), assert (the checks). A block of asserts starts on its own line, separated from the step above it.
+
+```gdscript
+func test_grab_live_ball_and_release_over_court() -> void:
+	var key: String = BallManager.take("ball_alpha")
+
+	var live_ball: Ball = BallTracker.bring_into_play(key, Vector2.ZERO, Vector2(200, 0))
+	_drag.grab(key)
+
+	var reinstated: Ball = BallTracker.get_ball_for_key(key)
+
+	assert_not_null(live_ball)
+	assert_not_null(reinstated)
+	assert_eq(reinstated.global_position, court_point)
+```
+
+The `gd-spacing` commit hook (`.ci/check_gd_spacing.py`) inserts the assert-block blank line for you.
+
 ### Pure logic gets tests with the change
 
 A change that adds or alters pure logic ships with its unit tests. Each piece of logic usually gets a normal case, an edge case, and an exceptional case.

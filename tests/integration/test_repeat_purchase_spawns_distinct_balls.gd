@@ -34,6 +34,7 @@ func _buy_and_release(court_position: Vector2) -> void:
 func test_second_purchase_released_on_court_spawns_a_second_distinct_ball() -> void:
 	_buy_and_release(Vector2(100, 50))
 	var first_balls: Array[Ball] = BallTracker.get_balls()
+
 	assert_eq(first_balls.size(), 1)
 	var first_ball: Ball = first_balls[0]
 
@@ -44,6 +45,7 @@ func test_second_purchase_released_on_court_spawns_a_second_distinct_ball() -> v
 		is_instance_valid(first_ball),
 		"the first purchased ball should not be replaced or freed by the second purchase",
 	)
+
 	assert_eq(
 		first_ball.global_position,
 		Vector2(100, 50),

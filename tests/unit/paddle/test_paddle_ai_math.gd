@@ -12,6 +12,7 @@ func test_predicts_ball_y_when_travelling_straight() -> void:
 	var intercept: float = PaddleAIMath.predict_intercept(
 		Vector2(100.0, 200.0), Vector2(-200.0, 0.0), 0.0, BOUND_Y, GRAVITY, PADDLE_TRAVEL_BOUND
 	)
+
 	assert_almost_eq(intercept, 200.0, 0.1)
 
 
@@ -20,6 +21,7 @@ func test_predicts_ball_y_with_vertical_component_below_bound() -> void:
 	var intercept: float = PaddleAIMath.predict_intercept(
 		Vector2(200.0, 0.0), Vector2(-200.0, 100.0), 0.0, BOUND_Y, GRAVITY, PADDLE_TRAVEL_BOUND
 	)
+
 	assert_almost_eq(intercept, 100.0, 1.0)
 
 
@@ -51,6 +53,7 @@ func test_prediction_clamped_within_paddle_travel_range() -> void:
 	var intercept: float = PaddleAIMath.predict_intercept(
 		Vector2(200.0, 0.0), Vector2(-1.0, 9999.0), 0.0, BOUND_Y, GRAVITY, PADDLE_TRAVEL_BOUND
 	)
+
 	assert_true(
 		intercept >= -PADDLE_TRAVEL_BOUND and intercept <= PADDLE_TRAVEL_BOUND,
 		"prediction should always be within the paddle's travel range, got %.1f" % intercept,
@@ -61,6 +64,7 @@ func test_returns_ball_y_when_barely_moving_horizontally() -> void:
 	var intercept: float = PaddleAIMath.predict_intercept(
 		Vector2(100.0, 300.0), Vector2(0.5, 200.0), 0.0, BOUND_Y, GRAVITY, PADDLE_TRAVEL_BOUND
 	)
+
 	assert_almost_eq(intercept, 300.0, 0.1)
 
 

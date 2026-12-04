@@ -14,6 +14,7 @@ func test_apex_above_ceiling_exceeds_arc_bend() -> void:
 func test_clamped_apex_equals_height_max() -> void:
 	var accel: float = ArcMath.arc_acceleration(600.0, ARC_HEIGHT_MAX)
 	var apex: float = (600.0 * 600.0) / (2.0 * accel)
+
 	assert_almost_eq(apex, ARC_HEIGHT_MAX, 0.5)
 
 
