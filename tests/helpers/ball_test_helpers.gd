@@ -19,14 +19,6 @@ const VENUE_SIZE: Vector2 = Vector2(4000, 2400)
 const COURT_PRIORITY: int = 30
 const VENUE_PRIORITY: int = 50
 
-## Mirrors ItemDragController's shared collision shape for tests exercising can_accept/make_for directly.
-static var collision_shape: CircleShape2D
-
-
-static func _static_init() -> void:
-	collision_shape = CircleShape2D.new()
-	collision_shape.radius = 7.2
-
 
 ## Points BallManager, BallTracker and the SaveManager economy at empty state, restoring all three.
 ## The drag code reads the autoloads directly, so a test must drive those, not a double.
