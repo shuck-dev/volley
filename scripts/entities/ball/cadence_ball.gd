@@ -12,7 +12,7 @@ const MODE_MULTIPLIER := {
 ## Cycle order starting from the initial mode: normal -> double -> half -> normal...
 const MODE_ORDER: Array[Mode] = [Mode.NORMAL, Mode.DOUBLE, Mode.HALF]
 
-## Particle cue fired on every speed-mode shift; authored in the inherited scene.
+## Particle cue fired on every speed-mode shift. Authored in the inherited scene.
 @export var shift_cue: CPUParticles2D
 @export var min_interval_seconds: float = 2.0
 @export var max_interval_seconds: float = 5.0

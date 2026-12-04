@@ -1,4 +1,4 @@
-## Per-PlayState physics and collision config; ordering-sensitive steps stay imperative around apply().
+## Per-PlayState physics and collision config. Ordering-sensitive steps stay imperative around apply().
 class_name BallStateConfig
 extends Resource
 
@@ -11,13 +11,13 @@ extends Resource
 ## Bitmask of layers the body scans for collisions. 0 means the body sees nothing.
 @export var collision_mask: int = 1
 
-## Multiplier on world gravity for this body. 0 disables gravity; 1 applies it normally.
+## Multiplier on world gravity for this body. 0 disables gravity. 1 applies it normally.
 @export var gravity_scale: float = 0.0
 
 ## Friction / bounce profile for collisions. Null disables material-driven response.
 @export var physics_material_override: PhysicsMaterial
 
-## Linear damping coefficient applied to the body; 0 leaves velocity unchanged per frame.
+## Linear damping coefficient applied to the body. 0 leaves velocity unchanged per frame.
 @export var linear_damp: float = 0.0
 
 

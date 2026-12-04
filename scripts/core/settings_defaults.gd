@@ -7,7 +7,7 @@ extends Resource
 ## Default VSync enabled (true = on, false = off). Compatibility renderer only supports on/off.
 @export var default_vsync: bool = true
 
-## Default FPS cap; 0 means uncapped.
+## Default FPS cap. 0 means uncapped.
 @export var default_fps_cap: int = 0
 
 ## Ordered list of available FPS cap choices (0 = uncapped).

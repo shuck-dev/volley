@@ -1,7 +1,7 @@
 class_name DraggableBehavior
 extends RefCounted
 
-## Drag mixin; `update` must run from `_input` so release tracks beyond control bounds.
+## Drag mixin. `update` must run from `_input` so release tracks beyond control bounds.
 
 var _dragging: bool = false
 var _drag_offset: Vector2 = Vector2.ZERO

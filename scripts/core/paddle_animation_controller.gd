@@ -12,7 +12,7 @@ const SWING_TIMING_BY_STATE: Dictionary[StringName, Dictionary] = {
 	&"swing_grounded_low": {"contact_frames": 1, "base_fps": 2.0},
 }
 
-## Physical ceiling on swing playback speed; not a designer tunable.
+## Physical ceiling on swing playback speed. Not a designer tunable.
 const MAX_SWING_SPEED_SCALE: float = 3.0
 
 var _state_machine: PaddleAnimationStateMachine
@@ -34,7 +34,7 @@ func tick(current_y: float, grounded: bool, crouching: bool) -> void:
 	_state_machine.update(grounded, _vertical_motion, crouching)
 
 
-## Resolves the swing-start state, on contact or ahead of it; caller sets sprite.speed_scale first for an anticipated swing.
+## Resolves the swing-start state, on contact or ahead of it. Caller sets sprite.speed_scale first for an anticipated swing.
 func start_swing(grounded: bool, crouching: bool = false) -> void:
 	_state_machine.start_swing(grounded, _vertical_motion, crouching)
 

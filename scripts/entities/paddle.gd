@@ -16,10 +16,10 @@ signal paddle_hit(ball: Ball)
 ## Hitbox to trigger ball bounce.
 @export var racket_hitbox: RacketHitbox
 
-## Semicircular trigger around the racket hitbox; starts the swing early so its contact frame lands on time.
+## Semicircular trigger around the racket hitbox. Starts the swing early so its contact frame lands on time.
 @export var swing_zone: Area2D
 
-## Detects the court floor; null falls back to CharacterBody2D.is_on_floor().
+## Detects the court floor. Null falls back to CharacterBody2D.is_on_floor().
 @export var ground_ray: RayCast2D
 
 ## Suppresses input for auto-play.
@@ -71,7 +71,7 @@ func _physics_move(_delta: float) -> void:
 # --- movement and bounds ---
 
 
-## Height offset from the paddle, at or below which a ball needs the low stance; INF means never.
+## Height offset from the paddle, at or below which a ball needs the low stance. INF means never.
 func low_stance_offset_y() -> float:
 	return INF
 
@@ -209,7 +209,7 @@ func _is_crouching() -> bool:
 	return false
 
 
-## Wired to the animation controller's state_changed signal; plays the animation when it changes.
+## Wired to the animation controller's state_changed signal. Plays the animation when it changes.
 func _on_animation_state_changed(state: StringName) -> void:
 	if sprite.sprite_frames != null and sprite.sprite_frames.has_animation(state):
 		sprite.play(state)

@@ -11,7 +11,7 @@ const _SHAKE_SWINGS: Array[float] = [-1.0, 1.0, -0.5, 0.0]
 
 @export var upgrade: UpgradeDefinition
 
-## The clickable face; clicking buys the next level.
+## The clickable face. Clicking buys the next level.
 @export var face: TextureButton
 
 @export var icon_rect: TextureRect
@@ -29,7 +29,7 @@ const _SHAKE_SWINGS: Array[float] = [-1.0, 1.0, -0.5, 0.0]
 @export var light_ink := Color(1.0, 0.98, 0.94)
 @export var locked_ink := Color(0.71, 0.667, 0.573)
 
-## Radius of the drawn circle as a share of the node width; matches the face art.
+## Radius of the drawn circle as a share of the node width. Matches the face art.
 @export var face_radius_ratio := 0.43
 
 @export_group("Refusal")

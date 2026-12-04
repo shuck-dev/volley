@@ -132,7 +132,7 @@ func _dispatch_save_dict(data: Dictionary) -> void:
 			_slices[key].apply_save_dict({})
 
 
-## Clears progression and blocks writes until unblock_writes(); call_deferred after reload_current_scene.
+## Clears progression and blocks writes until unblock_writes(). Call it with `call_deferred` after reload_current_scene.
 func clear_save() -> void:
 	_write_blocked = true
 

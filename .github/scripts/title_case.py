@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Title Case a hyphen-separated name with a small-word filter.
-# "title-is-this" -> "Title-is-This"; "01-prototype" -> "01-Prototype".
+# "title-is-this" -> "Title-is-This". "01-prototype" -> "01-Prototype".
 import sys
 
 SMALL = {"a","an","the","and","or","but","of","in","on","to","by","at","for",

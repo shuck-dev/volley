@@ -69,7 +69,7 @@ func test_ascending_ball_centre_hit_returns_upward() -> void:
 
 
 func test_horizontal_incoming_centre_hit_defaults_downward() -> void:
-	# Degenerate case: both target angle and incoming y are zero; default to +min_angle.
+	# Degenerate case: both target angle and incoming y are zero. Default to +min_angle.
 	var direction: Vector2 = _resolve(Vector2(100, 0), Vector2(0, 0))
 
 	assert_gt(direction.y, 0.0, "Default tiebreaker should send bounce below horizontal")

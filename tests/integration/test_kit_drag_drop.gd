@@ -50,7 +50,7 @@ func test_kit_slot_hit_takes_priority_over_an_overlapping_world_drop_target() ->
 	var key: String = BallManager.take("ball_alpha")
 	_grab_live(key)
 
-	# The venue drop target also covers this point; the screen-space Kit hit must win.
+	# The venue drop target also covers this point. The screen-space Kit hit must win.
 	var accepted: bool = _drag.attempt_release(Vector2(-1500, 0), _kit_slot_screen_position())
 
 	assert_true(accepted)

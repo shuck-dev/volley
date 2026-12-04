@@ -5,7 +5,7 @@ const DEFAULT_STYLE: CursorStyle = preload("res://resources/hud/cursor_style.tre
 
 static var instance: BallDropOverlay
 
-## Colour-per-state plus ring metrics; tunable per-scene by swapping the style resource.
+## Colour-per-state plus ring metrics. Tunable per-scene by swapping the style resource.
 @export var style: CursorStyle = DEFAULT_STYLE
 
 var dev_visible: bool = false

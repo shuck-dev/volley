@@ -74,7 +74,7 @@ func _get_placement(ball_key: String) -> int:
 	return _state.ball_placement.get(ball_key, Placement.LOOSE_IN_VENUE)
 
 
-## Returns the current placement; STORED, ON_COURT, LOOSE_IN_VENUE, or IN_KIT.
+## Returns the current placement. STORED, ON_COURT, LOOSE_IN_VENUE, or IN_KIT.
 func get_placement(ball_key: String) -> int:
 	return _get_placement(ball_key)
 
@@ -162,7 +162,7 @@ func activate(ball_key: String) -> bool:
 	return true
 
 
-## Moves an owned item into a specific Kit slot; false if unowned or the slot holds a different item.
+## Moves an owned item into a specific Kit slot. False if unowned or the slot holds a different item.
 func add_to_kit(ball_key: String, slot_index: int) -> bool:
 	if get_level(ball_key) <= 0:
 		return false
@@ -177,7 +177,7 @@ func add_to_kit(ball_key: String, slot_index: int) -> bool:
 	return true
 
 
-## Moves an owned item from the Ball Kit back to STORED; false if unowned.
+## Moves an owned item from the Ball Kit back to STORED. False if unowned.
 func remove_from_kit(ball_key: String) -> bool:
 	if get_level(ball_key) <= 0:
 		return false
@@ -280,7 +280,7 @@ func get_owned_count(base_key: String) -> int:
 	return count
 
 
-## Mints a key without recording it; `reserved` holds issued-but-unregistered keys to avoid.
+## Mints a key without recording it. `reserved` holds issued-but-unregistered keys to avoid.
 func generate_instance_key(base_key: String, reserved: Dictionary = {}) -> String:
 	if reserved.is_empty():
 		return BallKey.generate(base_key, _state.ball_levels)
