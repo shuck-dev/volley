@@ -1,4 +1,5 @@
-## Per-PlayState physics and collision config. Ordering-sensitive steps stay imperative around apply().
+## Per-PlayState physics and collision config.
+## Ordering-sensitive steps stay imperative around apply().
 class_name BallStateConfig
 extends Resource
 

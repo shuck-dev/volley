@@ -34,7 +34,8 @@ func tick(current_y: float, grounded: bool, crouching: bool) -> void:
 	_state_machine.update(grounded, _vertical_motion, crouching)
 
 
-## Resolves the swing-start state, on contact or ahead of it. Caller sets sprite.speed_scale first for an anticipated swing.
+## Resolves the swing-start state, on contact or ahead of it.
+## Caller sets sprite.speed_scale first for an anticipated swing.
 func start_swing(grounded: bool, crouching: bool = false) -> void:
 	_state_machine.start_swing(grounded, _vertical_motion, crouching)
 

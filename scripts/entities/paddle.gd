@@ -16,7 +16,8 @@ signal paddle_hit(ball: Ball)
 ## Hitbox to trigger ball bounce.
 @export var racket_hitbox: RacketHitbox
 
-## Semicircular trigger around the racket hitbox. Starts the swing early so its contact frame lands on time.
+## Semicircular trigger around the racket hitbox.
+## Starts the swing early so its contact frame lands on time.
 @export var swing_zone: Area2D
 
 ## Detects the court floor. Null falls back to CharacterBody2D.is_on_floor().

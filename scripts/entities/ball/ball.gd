@@ -24,10 +24,12 @@ const STORED_CONFIG: BallStateConfig = preload("res://resources/ball/states/stor
 const PLAY_ACTIVE_CONFIG: BallStateConfig = preload("res://resources/ball/states/play_active.tres")
 const OUT_REST_CONFIG: BallStateConfig = preload("res://resources/ball/states/out_rest.tres")
 
-## Item key this ball represents. The system reads this on adoption to find the matching BallDefinition.
+## Item key this ball represents.
+## The system reads this on adoption to find the matching BallDefinition.
 @export var ball_key: String = ""
 
-## Authored Area2D that routes pointer presses to the grab hit-box. Wired from the scene so the grab hit-box stays scene-based.
+## Authored Area2D that routes pointer presses to the grab hit-box.
+## Wired from the scene so the grab hit-box stays scene-based.
 @export var grab_area: GrabArea
 
 ## Apex ceiling in pixels above the soul bound. BallTracker injects at attach time from Court.
@@ -47,13 +49,15 @@ var scaled_speed := 0.0
 ## A temporary ball is untracked by BallManager and the save file.
 var is_temporary := false
 
-## Hard speed ceiling no item, effect, or final-consolidation climb may exceed. Derived from the court at ready.
+## Hard speed ceiling no item, effect, or final-consolidation climb may exceed.
+## Derived from the court at ready.
 var ball_world_max_speed: float
 
 ## Current rung of the speed ladder. 0 at rally start, stepped up on each tier completion.
 var current_tier := 0
 
-## Accumulated soul multiplier for this ball. Incremented by each consolidation event, reset on miss.
+## Accumulated soul multiplier for this ball.
+## Incremented by each consolidation event, reset on miss.
 var soul_multiplier: float = 1.0
 
 ## Soul counter for this ball, released on consolidation, reset on miss.
@@ -76,7 +80,8 @@ var tier_ceiling: float:
 
 var play_state: PlayState = PlayState.PLAY_NORMAL
 
-## Stats snapshot from the BallDefinition the tracker spawned this ball from. Unset for a keyless ball.
+## Stats snapshot from the BallDefinition the tracker spawned this ball from.
+## Unset for a keyless ball.
 var stats: BaseBallStats
 
 ## Speed-tier ladder defining the ball's speed progression
@@ -218,7 +223,8 @@ func set_play_state(new_state: PlayState) -> void:
 	play_state_changed.emit(new_state)
 
 
-# Grab area swallows clicks even while frozen. Disable it when the ball isn't grabbable so the slot below stays reachable.
+# Grab area swallows clicks even while frozen.
+# Disable it when the ball isn't grabbable so the slot below stays reachable.
 func _apply_grab_area_pickable() -> void:
 	if grab_area == null:
 		return

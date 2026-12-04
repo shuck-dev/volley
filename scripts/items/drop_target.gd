@@ -1,7 +1,8 @@
 class_name DropTarget
 extends Area2D
 
-## Lower wins when several targets accept the same release. See ItemDragController.find_accepting_target.
+## Lower wins when several targets accept the same release.
+## See ItemDragController.find_accepting_target.
 @export var drop_priority: int = 0
 
 var _world: World2D
