@@ -5,7 +5,13 @@ const DEV_HUD_PATH := "res://scenes/dev/dev_hud.tscn"
 
 
 func _ready() -> void:
-	if not OS.is_debug_build():
+	if OS.is_debug_build():
+		_add_dev_hud.call_deferred()
+
+
+func _add_dev_hud() -> void:
+	# Test runners and tools run a script with no main scene.
+	if get_tree().current_scene == null:
 		return
 
 	if not ResourceLoader.exists(DEV_HUD_PATH):
@@ -13,4 +19,4 @@ func _ready() -> void:
 
 		return
 
-	get_tree().root.add_child.call_deferred(load(DEV_HUD_PATH).instantiate())
+	get_tree().root.add_child(load(DEV_HUD_PATH).instantiate())
