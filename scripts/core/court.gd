@@ -3,7 +3,6 @@ extends Node2D
 
 signal volley_count_changed(count: int)
 signal personal_volley_best_changed(best: int)
-signal ball_tier_advanced(new_tier: int)
 signal auto_play_changed(is_active: bool)
 signal partner_changed
 
@@ -49,7 +48,6 @@ func _ready() -> void:
 
 	BallTracker.set_court(self)
 	BallTracker.ball_missed.connect(_on_ball_missed)
-	BallTracker.ball_tier_advanced.connect(_on_ball_tier_advanced)
 
 	if ProgressionManager.is_partner_unlocked(SaveManager.partners.active_partner):
 		_activate_partner()
@@ -65,7 +63,6 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	BallTracker.ball_missed.disconnect(_on_ball_missed)
-	BallTracker.ball_tier_advanced.disconnect(_on_ball_tier_advanced)
 	BallTracker.ball_tier_advanced.disconnect(tier_reward_handler.on_tier_advanced)
 
 
@@ -81,10 +78,6 @@ func _on_paddle_hit(_hitting_ball: Ball) -> void:
 		SaveManager.records.personal_volley_best = _volley_streak_tracker.count
 
 		personal_volley_best_changed.emit(SaveManager.records.personal_volley_best)
-
-
-func _on_ball_tier_advanced(_ball: Ball, new_tier: int) -> void:
-	ball_tier_advanced.emit(new_tier)
 
 
 func _on_ball_missed(_missed_ball: Ball) -> void:
@@ -119,8 +112,6 @@ func _activate_partner() -> void:
 
 	partner_paddle.paddle_hit.connect(_on_paddle_hit)
 
-	BallTracker.ball_added.connect(_on_partner_ball_added)
-
 	if right_wall != null:
 		right_wall.process_mode = Node.PROCESS_MODE_DISABLED
 		right_wall.visible = false
@@ -133,7 +124,6 @@ func _deactivate_partner() -> void:
 		return
 
 	partner_paddle.paddle_hit.disconnect(_on_paddle_hit)
-	BallTracker.ball_added.disconnect(_on_partner_ball_added)
 
 	partner_paddle.queue_free()
 	partner_paddle = null
@@ -143,11 +133,3 @@ func _deactivate_partner() -> void:
 		right_wall.visible = true
 
 	partner_changed.emit()
-
-
-func _on_partner_ball_added(incoming_ball: Ball) -> void:
-	if partner_paddle == null:
-		return
-
-	if partner_paddle.has_method("set_ball"):
-		partner_paddle.set_ball(incoming_ball)
