@@ -67,9 +67,6 @@ func _draw() -> void:
 
 func _color_for_state(state: int) -> Color:
 	match state:
-		CursorState.State.DRAGGING:
-			return style.color_dragging
-
 		CursorState.State.CAN_DROP:
 			return style.color_can_drop
 
