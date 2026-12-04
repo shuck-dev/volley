@@ -3,11 +3,9 @@ extends GutTest
 const COURT_POINT: Vector2 = Vector2(50, -25)
 const VENUE_SCREEN_POSITION: Vector2 = Vector2(-1500, 0)
 
-var _drag: ItemDragController
-
 
 func before_each() -> void:
-	_drag = BallTestHelpers.use_drag_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
+	BallTestHelpers.use_drag_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
 
 	await get_tree().process_frame
 
@@ -63,7 +61,6 @@ class TestKit:
 	const BALL_SCREEN_POSITION: Vector2 = Vector2(400, 300)
 	const KIT_POSITION: Vector2 = Vector2(1500, 300)
 	const CAMERA_PAN: Vector2 = Vector2(10000, 0)
-	const COURT_POINT: Vector2 = Vector2(50, -25)
 	const NOWHERE_SCREEN_POSITION: Vector2 = Vector2(-99999, -99999)
 
 	var _drag: ItemDragController
@@ -73,8 +70,6 @@ class TestKit:
 		_drag = BallTestHelpers.use_drag_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
 		_kit = BallTestHelpers.make_kit(self, _drag, 1)
 		_kit.position = KIT_POSITION
-
-		await get_tree().process_frame
 
 	func after_each() -> void:
 		await get_tree().process_frame
@@ -110,7 +105,8 @@ class TestKit:
 		var alpha: BallDefinition = BallTestHelpers.make_ball_item("ball_alpha")
 		var beta: BallDefinition = BallTestHelpers.make_ball_item("ball_beta")
 		BallManager.items.assign([alpha, beta] as Array[BallDefinition])
-		BallManager.add_to_kit(BallManager.take("ball_alpha"), 0)
+		var kitted_key: String = BallManager.take("ball_alpha")
+		BallManager.add_to_kit(kitted_key, 0)
 		var live_ball: Ball = _put_ball_in_play_on_screen("ball_beta")
 		var ball_key: String = live_ball.ball_key
 
@@ -121,6 +117,7 @@ class TestKit:
 		await InputTestHelpers.drag_ball(self, live_ball, _slot_screen_position())
 
 		assert_true(BallManager.is_loose_in_venue(ball_key))
+		assert_eq(BallManager.get_placement(kitted_key), Placement.IN_KIT)
 
 	func test_a_ball_taken_from_the_kit_and_dropped_on_the_court_comes_into_play() -> void:
 		var ball_key: String = BallManager.take("ball_alpha")
@@ -175,16 +172,22 @@ class TestGoop:
 	extends GutTest
 
 	const GoopBallScene: PackedScene = preload("res://scenes/balls/goop_ball.tscn")
-	const SPLIT_POSITION: Vector2 = Vector2(400, 300)
+	const GOOP_POSITION: Vector2 = Vector2(250, 300)
+	const SPLIT_POSITION: Vector2 = Vector2(550, 300)
+	const CLOSING_SPEED: Vector2 = Vector2(300, 0)
 	const OFF_COURT_SCREEN_POSITION: Vector2 = Vector2(-1000, 0)
+	const MERGE_TIMEOUT_SECONDS: float = 3.0
 
+	var _goop: GoopBall
 	var _split: Ball
 
 	func before_each() -> void:
 		BallTestHelpers.use_drag_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
-		_split = BallTracker.spawn_temporary(GoopBallScene, SPLIT_POSITION, Vector2.ZERO)
 
-		await get_tree().process_frame
+		_goop = GoopBallScene.instantiate()
+		BallTracker.add_child(_goop)
+		_goop.global_position = GOOP_POSITION
+		_split = BallTracker.spawn_temporary(GoopBallScene, SPLIT_POSITION, Vector2.ZERO)
 
 	func after_each() -> void:
 		await get_tree().process_frame
@@ -193,3 +196,14 @@ class TestGoop:
 		await InputTestHelpers.drag_ball(self, _split, OFF_COURT_SCREEN_POSITION)
 
 		assert_false(is_instance_valid(_split))
+
+	func test_a_goop_split_that_meets_its_goop_merges_back() -> void:
+		_goop.linear_velocity = CLOSING_SPEED
+		_split.linear_velocity = -CLOSING_SPEED
+
+		var merged: bool = await wait_until(
+			func() -> bool: return not is_instance_valid(_split), MERGE_TIMEOUT_SECONDS
+		)
+
+		assert_true(merged, "the split merges into the goop it touches")
+		assert_true(is_instance_valid(_goop))
