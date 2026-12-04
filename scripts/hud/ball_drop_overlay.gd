@@ -38,15 +38,6 @@ func set_state(state: int, world_position: Vector2) -> void:
 	queue_redraw()
 
 
-func set_dev_visible(value: bool) -> void:
-	dev_visible = value
-	visible = dev_visible and _state != CursorState.State.DEFAULT
-
-
-func get_state() -> int:
-	return _state
-
-
 static func update_state(state: int, world_position: Vector2) -> void:
 	if is_instance_valid(instance):
 		instance.set_state(state, world_position)
