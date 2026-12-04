@@ -50,13 +50,14 @@ Split the test body into its testing-lifecycle chunks, one blank line between th
 ```gdscript
 func test_grab_live_ball_and_release_over_court() -> void:
 	var key: String = BallManager.take("ball_alpha")
+	var court_point := Vector2(50, -25)
 
 	var live_ball: Ball = BallTracker.bring_into_play(key, Vector2.ZERO, Vector2(200, 0))
-	_drag.grab(key)
+
+	await DragTestHelpers.drag_ball(self, live_ball, court_point)
 
 	var reinstated: Ball = BallTracker.get_ball_for_key(key)
 
-	assert_not_null(live_ball)
 	assert_not_null(reinstated)
 	assert_eq(reinstated.global_position, court_point)
 ```
