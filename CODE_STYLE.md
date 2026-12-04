@@ -1,6 +1,6 @@
 # Code Style
 
-Welcome. This is the short list of conventions we follow in Volley!: the rules for all code first, then the ones specific to GDScript. `gdformat` and `gdlint` handle most of the mechanical stuff for GDScript; this file is for the project-specific calls those tools cannot make.
+Welcome. This is the short list of conventions for how code reads in Volley!: the rules for all code first, then the ones specific to GDScript. `gdformat` and `gdlint` handle most of the mechanical stuff for GDScript; this file is for the project-specific calls those tools cannot make. How the code is put together lives in [`BEST_PRACTICES.md`](BEST_PRACTICES.md).
 
 These patterns exist because they have repeatedly made the code easier to read, easier to refactor, and easier to onboard new contributors onto. If one feels wrong for your situation, open the PR and we will work it out.
 
@@ -41,10 +41,6 @@ var equipped_count := _count_equipped_from_state()
 A quick test: if removing the comment would not confuse a future reader, you do not need it.
 
 When a comment runs to two lines, each line holds whole sentences; a sentence is never split across the line break. A comment block is two lines at most, and two is not usual. A file header, module docstring included, is two lines, or three only for a reason the code cannot show, such as a security constraint.
-
-### Tunables are named
-
-A number or string that might want tuning is named rather than buried in an expression: a named constant in a script, a workflow variable (`env:`) in a workflow. In GDScript the named value lives in data, as the GDScript section describes.
 
 ### Blank lines above control flow
 
@@ -105,45 +101,9 @@ A documented member starts its own block: leave a blank line above its `##` doc 
 
 `.ci/check_gd_spacing.py` checks these on commit; run it with `--fix` to insert the missing lines.
 
-### `@export` for child nodes, not `@onready`
-
-Wire child node references through `@export var name: NodeType` (or `@export var name: NodePath`) rather than `@onready var name = $Path`. Exports survive scene renames, fail loudly when the wire breaks, and show the dependency in the inspector, all of which save time the next time someone reorganises a scene.
-
-```gdscript
-@export var hit_sound: AudioStreamPlayer
-@export var collision: CollisionShape2D
-```
-
-`@onready` exists in GDScript for deferring evaluation of an arbitrary expression until the node enters the tree, beyond simply caching child references. Something like `@onready var damage = base_damage * difficulty_multiplier` waits for dependencies to populate. That use case is what `@onready` was designed for, and `@export` cannot replace it.
-
-The project has no `@onready` in production code today, including the deferred-computation case, so you should not need to add one. If you find a case where `@export` genuinely cannot cover the dependency, flag it in the PR thread and we will sort it out together.
-
 ### File docs
 
 A file doc (the `##` under `class_name` and `extends`) is at most two lines and exists only to explain a reason, constraint, or choice the class name and code do not show. If it restates what the code does or a value it already holds, it should not exist; most classes need none.
-
-### Tunables live in data
-
-Numbers, thresholds, durations, speeds. If a value might want tuning without a code edit, promote it to an `@export var`. When three or more related tunables move together (a movement profile: acceleration, top speed, decel, for instance), cluster them into a `Resource` subclass with its own `.tres` file so they can be edited from the inspector, shared across instances, and saved separately.
-
-Use `:=` on an `@export` the same as any other var when the default value's type is unambiguous; Godot infers the export type from the literal.
-
-```gdscript
-@export var walk_speed := 200.0
-```
-
-For clusters:
-
-```gdscript
-class_name TimeoutConfig
-extends Resource
-
-@export var descent_speed := 1200.0
-@export var walk_duration_seconds := 0.6
-@export var equip_pose_offset_x := -192.0
-```
-
-The script holds the defaults; the `.tres` holds whatever values are in play. Designers and contributors can tune values without touching the source.
 
 ### Method order: system, public, private
 
@@ -171,9 +131,3 @@ func is_enabled() -> bool:
 func _select_tracked_ball() -> Ball:
     ...
 ```
-
-### `Resource` subclass when a cluster forms
-
-You will notice when you are reaching for the third related `@export` on a node that the values clearly belong together: a movement profile, a visual style block, an item definition. That is the moment to promote them to a `Resource` subclass and store the values in a `.tres`. Loose exports work for one or two values; once a cluster forms, they tend to scatter what should travel together.
-
-A useful diagnostic: count the degrees of freedom. If most of the resource's fields are exercised by the live use cases, it earns its `Resource`. If only one or two ever vary, the cluster is premature, and keeping them as loose exports is the kinder call.
