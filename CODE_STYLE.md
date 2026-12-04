@@ -40,6 +40,14 @@ var equipped_count := _count_equipped_from_state()
 
 A quick test: if removing the comment would not confuse a future reader, you do not need it.
 
+Comments join their clauses with full stops and commas, so two thoughts become two short sentences:
+
+```gdscript
+## Dead-zone floor (degrees off horizontal). Bounces never land closer than this to pure horizontal.
+```
+
+`.ci/check_comments.py` flags a semicolon in comment prose on commit. One inside a code span is fine.
+
 When a comment runs to two lines, each line holds whole sentences; a sentence is never split across the line break. A comment block is two lines at most, and two is not usual. A file header, module docstring included, is two lines, or three only for a reason the code cannot show, such as a security constraint.
 
 ### Tunables are named
