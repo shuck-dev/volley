@@ -9,8 +9,7 @@ extends Resource
 @export var speed_scale: float = 0.75
 
 @export_group("Prediction")
-## Standard deviation (pixels) of noise on the predicted intercept.
-## 0 = perfect aim. Sampled once per ball flight, not every frame.
+## Standard deviation (pixels) of noise on the predicted intercept, sampled once per ball flight.
 @export_range(0.0, 120.0) var noise: float = 0.0
 
 @export_group("Feel")

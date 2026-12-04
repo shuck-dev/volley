@@ -3,8 +3,7 @@ extends Control
 
 ## DropTarget's contract for a Control, which cannot inherit it.
 
-## Lower wins when several targets accept the same release.
-## See ItemDragController.find_accepting_target.
+## Lower wins when several targets accept the same release, see ItemDragController.
 @export var drop_priority: int = 0
 
 

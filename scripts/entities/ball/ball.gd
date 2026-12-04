@@ -24,12 +24,10 @@ const STORED_CONFIG: BallStateConfig = preload("res://resources/ball/states/stor
 const PLAY_ACTIVE_CONFIG: BallStateConfig = preload("res://resources/ball/states/play_active.tres")
 const OUT_REST_CONFIG: BallStateConfig = preload("res://resources/ball/states/out_rest.tres")
 
-## Item key this ball represents.
-## The system reads this on adoption to find the matching BallDefinition.
+## Item key this ball represents, read on adoption to find its BallDefinition.
 @export var ball_key: String = ""
 
-## Authored Area2D that routes pointer presses to the grab hit-box.
-## Wired from the scene so the grab hit-box stays scene-based.
+## Authored Area2D, wired from the scene, that routes pointer presses to the grab hit-box.
 @export var grab_area: GrabArea
 
 ## Apex ceiling in pixels above the soul bound. BallTracker injects at attach time from Court.
@@ -50,14 +48,12 @@ var scaled_speed := 0.0
 var is_temporary := false
 
 ## Hard speed ceiling no item, effect, or final-consolidation climb may exceed.
-## Derived from the court at ready.
 var ball_world_max_speed: float
 
 ## Current rung of the speed ladder. 0 at rally start, stepped up on each tier completion.
 var current_tier := 0
 
-## Accumulated soul multiplier for this ball.
-## Incremented by each consolidation event, reset on miss.
+## Accumulated soul multiplier for this ball, raised by each consolidation and reset on miss.
 var soul_multiplier: float = 1.0
 
 ## Soul counter for this ball, released on consolidation, reset on miss.
@@ -80,8 +76,7 @@ var tier_ceiling: float:
 
 var play_state: PlayState = PlayState.PLAY_NORMAL
 
-## Stats snapshot from the BallDefinition the tracker spawned this ball from.
-## Unset for a keyless ball.
+## Stats snapshot from the BallDefinition the tracker spawned this ball from, unset if keyless.
 var stats: BaseBallStats
 
 ## Speed-tier ladder defining the ball's speed progression
