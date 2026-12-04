@@ -1,6 +1,6 @@
 # Code Style
 
-Welcome. This is the short list of conventions for how code reads in Volley!: the rules for all code first, then the ones specific to GDScript. `gdformat` and `gdlint` handle most of the mechanical stuff for GDScript; this file is for the project-specific calls those tools cannot make. How the code is put together lives in [`BEST_PRACTICES.md`](BEST_PRACTICES.md).
+Welcome. This is the short list of conventions for how Volley! code reads, with the rules for all code first and then the ones specific to GDScript. `gdformat` and `gdlint` handle most of the mechanical stuff for GDScript; this file is for the project-specific calls those tools cannot make. How the code is put together lives in [`BEST_PRACTICES.md`](BEST_PRACTICES.md).
 
 These patterns exist because they have repeatedly made the code easier to read, easier to refactor, and easier to onboard new contributors onto. If one feels wrong for your situation, open the PR and we will work it out.
 
