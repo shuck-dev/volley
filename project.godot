@@ -24,6 +24,7 @@ BallManager="*res://scripts/items/ball_manager.gd"
 UpgradeManager="*res://scripts/upgrades/upgrade_manager.gd"
 ProgressionManager="*res://scripts/progression/progression_manager.gd"
 BallTracker="*res://scripts/items/ball_tracker.gd"
+DevTools="*res://scripts/core/dev_tools.gd"
 
 [debug]
 

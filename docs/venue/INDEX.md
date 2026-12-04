@@ -30,7 +30,7 @@ venue.tscn
 │   ├── DoneTray
 │   └── DropOffBasket
 ├── Roles                      (court-fixture markers; see tech/06-roles.md)
-├── DevHUD                     (CanvasLayer; screen-space dev overlay only)
+├── DevHUD                     (CanvasLayer 128; added at the root by the DevTools autoload in debug builds)
 └── Camera                     (single framing for the whole diorama)
 ```
 
@@ -56,7 +56,7 @@ New-arrival cues (a shipment landing, a commission finishing, a character unlock
 
 ## Dev HUD
 
-`DevHUD` is a `CanvasLayer` child of `venue.tscn`. Screen-space. Only the developer overlay (FPS counter, state inspection, dev-panel toggles) lives here. Player-facing game state does not.
+`DevHUD` is a `CanvasLayer` (layer 128) that the `DevTools` autoload adds at the root in debug builds, and it finds the court itself. Screen-space. Only the developer overlay (FPS counter, state inspection, dev-panel toggles) lives here. Player-facing game state does not.
 
 Stretch: `canvas_items` with `keep` aspect ratio. Steam Deck and desktop receive the same root scene at their native aspect; the stretch handles letterboxing.
 
