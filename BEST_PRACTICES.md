@@ -4,11 +4,30 @@ These are the design calls that keep Volley! code easy to change. [`CODE_STYLE.m
 
 If a practice here feels wrong for your situation, open the PR and we will work it out.
 
-## All code
+## Tunables
 
-### Tunables are named
+A number or string that might want tuning is named rather than buried in an expression: a named constant in a script, a workflow variable (`env:`) in a workflow.
 
-A number or string that might want tuning is named rather than buried in an expression: a named constant in a script, a workflow variable (`env:`) in a workflow. In GDScript the named value lives in data, as "Tunables live in data" describes.
+In GDScript the named value lives in data. Numbers, thresholds, durations, speeds: if a value might want tuning without a code edit, promote it to an `@export var`. Use `:=` on an `@export` the same as any other var when the default value's type is unambiguous; Godot infers the export type from the literal.
+
+```gdscript
+@export var walk_speed := 200.0
+```
+
+When you reach for the third related `@export` on a node, the values clearly belong together: a movement profile, a visual style block, an item definition. Promote them to a `Resource` subclass with its own `.tres` file, so they can be edited from the inspector, shared across instances, and saved separately. Loose exports work for one or two values; once a cluster forms, they tend to scatter what should travel together.
+
+```gdscript
+class_name TimeoutConfig
+extends Resource
+
+@export var descent_speed := 1200.0
+@export var walk_duration_seconds := 0.6
+@export var equip_pose_offset_x := -192.0
+```
+
+The script holds the defaults; the `.tres` holds whatever values are in play. Designers and contributors can tune values without touching the source.
+
+A useful diagnostic: count the degrees of freedom. If most of the resource's fields are exercised by the live use cases, it earns its `Resource`. If only one or two ever vary, the cluster is premature, and keeping them as loose exports is the kinder call.
 
 ## GDScript
 
@@ -41,32 +60,3 @@ Why a direct reference wins:
 - **The dependency is visible.** An `@export` shows in the inspector and in the scene file, and a `setup` call shows at the call site, so the dependency is explicit and easy to search for. A group is visible to the whole tree, so any script can reach into it, and the lookup hides the dependency inside a function body until it breaks.
 - **It fails at the source.** An asserted reference stops a debug run the moment it is missing. A group lookup that finds nothing hands back an empty array or a null with no error, so a renamed group, a typo in the name, or a node that has not entered the tree yet fails silently, somewhere later.
 - **It says what it is.** A group with one member reads like a set, and invites code that loops over it or takes the first match.
-
-### Tunables live in data
-
-Numbers, thresholds, durations, speeds. If a value might want tuning without a code edit, promote it to an `@export var`. When three or more related tunables move together (a movement profile: acceleration, top speed, decel, for instance), cluster them into a `Resource` subclass with its own `.tres` file so they can be edited from the inspector, shared across instances, and saved separately.
-
-Use `:=` on an `@export` the same as any other var when the default value's type is unambiguous; Godot infers the export type from the literal.
-
-```gdscript
-@export var walk_speed := 200.0
-```
-
-For clusters:
-
-```gdscript
-class_name TimeoutConfig
-extends Resource
-
-@export var descent_speed := 1200.0
-@export var walk_duration_seconds := 0.6
-@export var equip_pose_offset_x := -192.0
-```
-
-The script holds the defaults; the `.tres` holds whatever values are in play. Designers and contributors can tune values without touching the source.
-
-### `Resource` subclass when a cluster forms
-
-You will notice when you are reaching for the third related `@export` on a node that the values clearly belong together: a movement profile, a visual style block, an item definition. That is the moment to promote them to a `Resource` subclass and store the values in a `.tres`. Loose exports work for one or two values; once a cluster forms, they tend to scatter what should travel together.
-
-A useful diagnostic: count the degrees of freedom. If most of the resource's fields are exercised by the live use cases, it earns its `Resource`. If only one or two ever vary, the cluster is premature, and keeping them as loose exports is the kinder call.
