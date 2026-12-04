@@ -25,6 +25,19 @@ Wire child node references through `@export var name: NodeType` (or `@export var
 
 The project has no `@onready` in production code today, including the deferred-computation case, so you should not need to add one. If you find a case where `@export` genuinely cannot cover the dependency, flag it in the PR thread and we will sort it out together.
 
+### No singleton groups
+
+A node group holds a set: nodes that code acts on together. `drop_targets` is one. Every drop target joins it, and the drag controller asks each member whether it accepts a release and picks the winner.
+
+A singleton group is a group with exactly one member, used as a way to find that one node from anywhere in the tree. We do not use them. A single node is reached through a direct reference instead: an `@export` wired in the scene, or the autoload that owns it.
+
+Why a direct reference wins:
+
+- **The dependency is visible.** An `@export` shows in the inspector and in the scene file. A group lookup hides the dependency inside a function body, so nobody sees it until it breaks.
+- **It fails loudly.** An unwired `@export` is a null the first time it is used. A group lookup that finds nothing hands back an empty array or a null with no error, so a renamed group, a typo in the name, or a node that has not entered the tree yet fails silently.
+- **It keeps reach local.** A group is visible to the whole tree, so any script can reach the node and grow a dependency on it. A reference goes only where it is wired.
+- **It says what it is.** A group with one member reads like a set, and invites code that loops over it or takes the first match. That shape hides the fact that there is only ever one.
+
 ### Tunables live in data
 
 Numbers, thresholds, durations, speeds. If a value might want tuning without a code edit, promote it to an `@export var`. When three or more related tunables move together (a movement profile: acceleration, top speed, decel, for instance), cluster them into a `Resource` subclass with its own `.tres` file so they can be edited from the inspector, shared across instances, and saved separately.
