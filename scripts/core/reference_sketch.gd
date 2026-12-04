@@ -14,13 +14,15 @@ var _texture: Texture2D
 
 
 func _ready() -> void:
-	if not Engine.is_editor_hint() and not OS.is_debug_build():
+	if Engine.is_editor_hint():
+		return
+
+	if not OS.is_debug_build():
 		queue_free()
 
 		return
 
-	if not Engine.is_editor_hint():
-		add_to_group(&"dev_overlays")
+	add_to_group(&"dev_overlays")
 
 
 func set_dev_visible(value: bool) -> void:
