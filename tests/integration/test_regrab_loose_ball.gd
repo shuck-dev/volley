@@ -3,15 +3,12 @@ extends GutTest
 
 const ItemDragControllerScript: GDScript = preload("res://scripts/items/item_drag_controller.gd")
 
-var _drag: ItemDragController
-
 
 func before_each() -> void:
 	BallTestHelpers.use_autoloads(self, [BallTestHelpers.make_ball_item("ball_alpha")])
-	DragTestHelpers.enable_picking(self)
+	DragTestHelpers.use_real_input(self)
 
-	_drag = ItemDragControllerScript.new()
-	add_child_autofree(_drag)
+	add_child_autofree(ItemDragControllerScript.new())
 
 	BallTestHelpers.make_drop_targets(self)
 
@@ -33,9 +30,9 @@ func test_regrab_replaces_the_instance() -> void:
 
 	var live_id: int = live.get_instance_id()
 
-	await get_tree().physics_frame
-
-	await DragTestHelpers.drag(self, live.global_position, court_point)
+	await DragTestHelpers.drag_ball(
+		self, live, DragTestHelpers.screen_position_of(self, court_point)
+	)
 
 	var reinstated: Ball = BallTracker.get_ball_for_key(key)
 
@@ -50,14 +47,14 @@ func test_regrab_leaves_one_ball_for_the_key() -> void:
 	var live: Ball = BallTracker.bring_into_play(key, Vector2.ZERO, Vector2(200, 0))
 	var court_point := Vector2(50, 25)
 
-	await get_tree().physics_frame
-
-	await DragTestHelpers.drag(self, live.global_position, court_point)
+	await DragTestHelpers.drag_ball(
+		self, live, DragTestHelpers.screen_position_of(self, court_point)
+	)
 
 	var first_release: Ball = BallTracker.get_ball_for_key(key)
 
-	await get_tree().physics_frame
-
-	await DragTestHelpers.drag(self, first_release.global_position, court_point)
+	await DragTestHelpers.drag_ball(
+		self, first_release, DragTestHelpers.screen_position_of(self, court_point)
+	)
 
 	assert_not_null(BallTracker.get_ball_for_key(key))

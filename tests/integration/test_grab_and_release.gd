@@ -2,15 +2,12 @@ extends GutTest
 
 const ItemDragControllerScript: GDScript = preload("res://scripts/items/item_drag_controller.gd")
 
-var _drag: ItemDragController
-
 
 func before_each() -> void:
 	BallTestHelpers.use_autoloads(self, [BallTestHelpers.make_ball_item("ball_alpha")])
-	DragTestHelpers.enable_picking(self)
+	DragTestHelpers.use_real_input(self)
 
-	_drag = ItemDragControllerScript.new()
-	add_child_autofree(_drag)
+	add_child_autofree(ItemDragControllerScript.new())
 
 	BallTestHelpers.make_drop_targets(self)
 
@@ -30,9 +27,9 @@ func test_grab_live_ball_and_release_over_court_spawns_it_there() -> void:
 
 	assert_not_null(live_ball)
 
-	await get_tree().physics_frame
-
-	await DragTestHelpers.drag(self, live_ball.global_position, court_point)
+	await DragTestHelpers.drag_ball(
+		self, live_ball, DragTestHelpers.screen_position_of(self, court_point)
+	)
 
 	var reinstated: Ball = BallTracker.get_ball_for_key(key)
 

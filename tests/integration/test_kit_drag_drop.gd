@@ -9,7 +9,7 @@ var _kit: BallKit
 
 func before_each() -> void:
 	BallTestHelpers.use_autoloads(self, [BallTestHelpers.make_ball_item("ball_alpha")])
-	DragTestHelpers.enable_picking(self)
+	DragTestHelpers.use_real_input(self)
 
 	_drag = ItemDragControllerScript.new()
 	add_child_autofree(_drag)
@@ -37,9 +37,7 @@ func test_releasing_over_a_kit_slot_moves_the_ball_into_the_kit() -> void:
 
 	var live_ball: Ball = BallTracker.bring_into_play(key, Vector2(400, 300), Vector2(200, 0))
 
-	await get_tree().physics_frame
-
-	await DragTestHelpers.drag(self, live_ball.global_position, _kit_slot_screen_position())
+	await DragTestHelpers.drag_ball(self, live_ball, _kit_slot_screen_position())
 
 	assert_eq(
 		BallManager.get_placement(key),
@@ -70,9 +68,7 @@ func test_release_over_venue_leaves_the_ball_loose() -> void:
 
 	var live_ball: Ball = BallTracker.bring_into_play(key, Vector2(400, 300), Vector2(200, 0))
 
-	await get_tree().physics_frame
-
-	await DragTestHelpers.drag(self, live_ball.global_position, Vector2(-1500, 0))
+	await DragTestHelpers.drag_ball(self, live_ball, Vector2(-1500, 0))
 
 	assert_true(
 		BallManager.is_loose_in_venue(key),
@@ -112,9 +108,7 @@ func test_full_kit_rejects_a_different_ball_and_falls_through() -> void:
 
 	var live_ball: Ball = BallTracker.bring_into_play(beta_key, Vector2(400, 300), Vector2(200, 0))
 
-	await get_tree().physics_frame
-
-	await DragTestHelpers.drag(self, live_ball.global_position, _kit_slot_screen_position())
+	await DragTestHelpers.drag_ball(self, live_ball, _kit_slot_screen_position())
 
 	assert_true(
 		BallManager.is_loose_in_venue(beta_key),

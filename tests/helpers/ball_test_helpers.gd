@@ -44,11 +44,11 @@ static func use_autoloads(test: GutTest, items: Array[BallDefinition]) -> void:
 		SaveManager.economy = previous_economy
 		BallManager.items.assign(previous_items)
 
-	test.add_child_autofree(_RestoreOnFree.new(restore))
+	test.add_child_autofree(RestoreOnFree.new(restore))
 
 
 ## Runs a callable when GUT frees it at the end of a test.
-class _RestoreOnFree:
+class RestoreOnFree:
 	extends Node
 
 	var _on_free: Callable

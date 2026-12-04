@@ -9,7 +9,7 @@ var _item: ShopItem
 
 func before_each() -> void:
 	BallTestHelpers.use_autoloads(self, [StandardBall])
-	DragTestHelpers.enable_picking(self)
+	DragTestHelpers.use_real_input(self)
 
 	_drag = ItemDragController.new()
 	add_child_autofree(_drag)
