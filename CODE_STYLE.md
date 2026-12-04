@@ -22,8 +22,6 @@ Loop counters in a five-line block where the iteration variable is obvious (`for
 
 ### Comments
 
-Two kinds of comment do two jobs.
-
 **A `#` comment explains why.** If one is needed at all, it is one line and it explains *why* the code looks the way it does. The reader can already see *what* it does from the code itself. Multi-line block comments and narrative explanations are wonderful in design docs; in code they tend to rot.
 
 ```gdscript
