@@ -29,7 +29,6 @@
 - [Process](Process)
 - [Ticket Writing](Process-Ticket-Writing)
 - [Labels](Process-Labels)
-- [Code Style](Process-Code-Style)
 - [Art](Process-Art)
 - [Art Bible](Process-Art-Bible)
 - [Artist Brief](Process-Art-Brief)

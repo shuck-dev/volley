@@ -42,7 +42,14 @@ var equipped_count := _count_equipped_from_state()
 
 A quick test: if removing the comment would not confuse a future reader, you do not need it.
 
-**A `##` doc comment describes the public surface.** In GDScript, every class, public method, signal, and exported or public variable gets one. Doc comments render as tooltips in the Godot editor and feed the generated class reference, so they say what a thing is for the caller, not how it works inside. The class doc sits under `class_name` and `extends`.
+**A `##` doc comment describes the public surface.** In GDScript, every class, public method, signal, and exported or public variable gets one. Doc comments render as tooltips in the Godot editor and feed the generated class reference, so they say what a thing is for the caller, not how it works inside. The class doc is the first `##` block in the file, before any member, in a line or two saying what the class is for (Godot's parser takes the first `##` block before the first member, so above `class_name` works, as `ball_state_config.gd` shows).
+
+```gdscript
+## Per-PlayState physics and collision config.
+## Ordering-sensitive steps stay imperative around apply().
+class_name BallStateConfig
+extends Resource
+```
 
 ```gdscript
 ## Emitted on reaching its destination.
@@ -52,9 +59,9 @@ signal landed(soul_value: int)
 @export var attract_delay := 2.0
 ```
 
-The tags worth reaching for are `@deprecated`, `@experimental`, `@tutorial`, and the `[member x]`, `[method x]`, `[signal x]` cross-references that link one symbol to another. New code gets `##` on its public surface, and edited code gains it on the parts you touch, so coverage grows with the work.
+The tags worth reaching for are `@deprecated`, `@experimental`, `@tutorial`, and the `[member x]`, `[method x]`, `[signal x]` cross-references that link one symbol to another. New code gets `##` on its public surface, and edited code gains it on the parts you touch. There is no need to retrofit the tree at once.
 
-Comments join their clauses with full stops and commas, so two thoughts become two short sentences:
+Both kinds join their clauses with full stops and commas, so two thoughts become two short sentences:
 
 ```gdscript
 ## Dead-zone floor (degrees off horizontal). Bounces never land closer than this to pure horizontal.
