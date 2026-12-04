@@ -77,7 +77,7 @@ Why a direct reference wins:
 
 ### Cast once with `as` and a null guard
 
-`as` returns `null` when an object is not that type, so one cast does the type check and the conversion together. Checking with `is` and then casting names the type twice and runs two checks. A built-in type behaves differently: a failed `as` cast raises an error rather than returning `null`, so when a `Variant`'s type is not guaranteed, convert it with a constructor or a typed declaration instead.
+`as` returns `null` when an object is not that type, so one cast does the type check and the conversion together. Checking with `is` and then casting names the type twice and runs two checks. A built-in type behaves differently: a failed `as` cast raises an error rather than returning `null`, so when a `Variant`'s type is not guaranteed, convert it with a constructor or a typed declaration instead ([Godot docs: static typing](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/static_typing.html)).
 
 Before, from `scripts/entities/paddle.gd`:
 
@@ -171,6 +171,8 @@ while _cursor_samples.size() > 1:
 
 	if now_ms - float(oldest["time"]) > CURSOR_SAMPLE_WINDOW:
 		_cursor_samples.remove_at(0)
+	else:
+		break
 ```
 
 Preferred, in the style of `RescueState` in `scripts/entities/ball/comeback_ball.gd`:
@@ -188,6 +190,8 @@ while _cursor_samples.size() > 1:
 
 	if now_ms - oldest.time > CURSOR_SAMPLE_WINDOW:
 		_cursor_samples.remove_at(0)
+	else:
+		break
 ```
 
 For a state, the same file passes `int` where `CursorState.State` already exists:
