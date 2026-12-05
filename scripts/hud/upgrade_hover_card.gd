@@ -1,4 +1,5 @@
 ## The upgrade detail card that follows the hovered node.
+
 class_name UpgradeHoverCard
 extends PanelContainer
 
