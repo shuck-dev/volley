@@ -1,7 +1,8 @@
 class_name RacketColliderOverlay
 extends Node2D
 
-@export var racket_hitbox: RacketHitbox
+## Hitbox to outline, assigned by the dev HUD when it attaches the overlay.
+var racket_hitbox: RacketHitbox
 
 
 func _ready() -> void:

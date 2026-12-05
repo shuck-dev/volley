@@ -4,6 +4,12 @@ extends Paddle
 @export var controller: PartnerAIController
 
 
+func _ready() -> void:
+	controller.paddle = self
+
+	super()
+
+
 # Partners use unmodified base values. BallManager modifiers belong to the player paddle.
 func _bind_stat_updates() -> void:
 	pass

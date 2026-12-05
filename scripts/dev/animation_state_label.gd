@@ -3,7 +3,8 @@ extends Label
 
 const STATE_LABEL_GAP := 8.0
 
-@export var sprite: AnimatedSprite2D
+## Sprite whose animation is named, assigned by the dev HUD when it attaches the overlay.
+var sprite: AnimatedSprite2D
 
 
 func _ready() -> void:
