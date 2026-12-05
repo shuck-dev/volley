@@ -14,6 +14,7 @@ const REQUIRED_EXPORTS: Array[StringName] = [
 	&"soul_burst_handler",
 	&"soul_bound",
 	&"player_spawn",
+	&"partner_spawn",
 	&"court_ball_spawn",
 	&"player_paddle_scene",
 ]
@@ -31,10 +32,8 @@ const REQUIRED_EXPORTS: Array[StringName] = [
 
 @export_group("Spawns")
 @export var player_spawn: Marker2D
-@export var court_ball_spawn: Marker2D
-
-@export_group("Optional")
 @export var partner_spawn: Marker2D
+@export var court_ball_spawn: Marker2D
 
 @export_group("Scenes")
 @export var player_paddle_scene: PackedScene
@@ -140,9 +139,6 @@ func _on_partner_recruited(_partner_key: StringName) -> void:
 
 
 func _activate_partner() -> void:
-	if partner_spawn == null:
-		return
-
 	if partner_paddle != null:
 		_deactivate_partner()
 
