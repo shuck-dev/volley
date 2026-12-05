@@ -87,8 +87,6 @@ var _last_speed := 0.0
 var _last_min := 0.0
 var _last_max := 0.0
 
-# Zero below the bound. Set at the up-cross from the entry speed and the court's arc rule.
-
 # HELD suppresses miss-zone routing. Cleared on any non-HELD enter_X.
 var _suppress_miss_detection: bool = false
 
