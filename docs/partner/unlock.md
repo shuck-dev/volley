@@ -1,14 +1,14 @@
 # First Partner Unlock
 
 ## Goal
-Let the player spend friendship to recruit Martha, their first partner, adding a second paddle on the right side of the net. When Martha is active, the right wall becomes a miss zone instead of a bounce surface. This is the first moment the game's cast exists in the world.
+Let the player spend friendship to recruit Martha, their first partner, adding a second paddle on the right side of the net. The right wall stays a bounce surface behind her, so a ball that gets past Martha bounces back into play. This is the first moment the game's cast exists in the world.
 
 **Points:** Spike
 **Dependencies:** Progression System (friendship economy, save/load), Progression Manager (unlock tiers), Effect System (partner as effect source)
 
 ## Current state
 
-The right side of the arena is a `StaticBody2D` wall (`back_wall.gd`) that bounces the ball back. The player paddle is a `CharacterBody2D` on the left with input handling, item-driven speed/size, and hit tracking. Autoplay AI exists in `AutoplayController` and drives the player paddle during idle mode using a reaction-delay buffer and speed-capped tracking.
+The right side of the arena is a `Wall` scene (`scenes/wall.tscn`) that carries the painted garden wall and its collision, instanced by the court, and bounces the ball back. The player paddle is a `CharacterBody2D` on the left with input handling, item-driven speed/size, and hit tracking. Autoplay AI exists in `AutoplayController` and drives the player paddle during idle mode using a reaction-delay buffer and speed-capped tracking.
 
 The Progression Manager (SH-32) already handles the shop unlock: it listens to `ItemManager.soul_balance_changed`, checks a threshold from config, flips a flag in `ProgressionData`, persists, and emits a signal. The partner unlock is another tier in this same system.
 
@@ -35,7 +35,7 @@ Martha's effects reinforce the feeling that she is a good partner to have around
 ### In scope
 1. Partner data model and persistence
 2. Partner unlock tier in the Progression Manager (same system as shop unlock)
-3. Partner paddle (added in front of the right wall; right wall hit becomes a miss)
+3. Partner paddle (added in front of the right wall, which keeps bouncing the ball)
 4. Partner AI (dedicated processor, separate from autoplay)
 5. Partner effects (registered as an effect source via the effect system)
 6. Monologue barks (short, unprompted lines during play)
@@ -75,7 +75,7 @@ The partner unlock is a tier in the Progression Manager, the same system used fo
 
 ### 3. Partner paddle
 
-The partner paddle sits in front of the right wall. The right wall remains in the scene; when Martha is active, the ball hitting the right wall counts as a miss (Martha failed to return it) rather than bouncing back.
+The partner paddle sits in front of the right wall. The right wall remains in the scene and keeps bouncing the ball; a ball that gets past Martha returns into play. Only a ball past the player's racket is a miss.
 
 The partner paddle extends a shared paddle interface rather than reusing the player's `Paddle` class with input disabled. The player paddle has player input; the partner paddle has no input source at all. Both share the same physics behaviour (collision, bounce) and the same `paddle_hit` / `drive()` contract, but they are distinct types.
 
@@ -111,7 +111,7 @@ Effect 1
 
 **Effect 2: Half streak (on miss)**
 
-When either side misses, the streak drops to half (rounded down) instead of resetting to zero. Ball speed also halves proportionally instead of fully resetting. Martha doesn't prevent the miss. She makes it so you don't lose everything. This applies to both player misses and Martha misses: she softens the blow regardless of whose fault it was.
+When the player misses, the streak drops to half (rounded down) instead of resetting to zero. Ball speed also halves proportionally instead of fully resetting. Martha doesn't prevent the miss. She makes it so you don't lose everything. The partner's side has no miss, so this softens the player's misses.
 
 No item touches streak continuity. This is unique to Martha and changes how the game feels fundamentally. Before Martha, every miss is a full reset. After Martha, misses are setbacks, not catastrophes. The better you're doing, the more Martha matters: half of 10 is 5, half of 100 is 50.
 
@@ -431,9 +431,7 @@ Martha's paddle emits `paddle_hit` when she hits the ball. `game.gd` connects to
 
 **Miss behaviour:**
 
-When Martha is active, the right wall becomes a miss zone. The ball hitting the right wall means Martha failed to return it. Both left misses (player) and right misses (Martha) reset the streak.
-
-Other consequences of a partner miss are worth considering: does the partner's miss carry a different weight than the player's? Should Martha's miss feel more forgiving (smaller penalty, a consolation effect) or the same? For prototype, both sides reset the streak identically. This is a design question for refinement.
+The right wall stays a bounce surface when Martha is active. A ball that gets past her bounces back and stays in play, so the partner's side has no miss zone. Only a ball past the player's racket on the left is a miss and ends the streak.
 
 **Partner paddle visual:**
 
@@ -449,7 +447,7 @@ A single sound effect plays when Martha is recruited. This marks the moment. No 
 
 ### 10. Save/load
 
-`ProgressionData` gains `unlocked_partners` and `active_partner` fields. Both are included in `to_dict()` / `from_dict()`. On load, if a partner is active, the game initializes with the partner paddle and the right wall in miss-zone mode.
+`ProgressionData` gains `unlocked_partners` and `active_partner` fields. Both are included in `to_dict()` / `from_dict()`. On load, if a partner is active, the game initializes with the partner paddle in front of the right wall.
 
 ## Architecture
 
@@ -482,15 +480,17 @@ Martha's AI config starting values are tuning targets for the Make Fun pass. See
 
 When Martha becomes active, `EffectManager.register_source(martha_resource)` is called. When deactivated, `EffectManager.unregister_source(martha_resource)` cleans up. Same lifecycle as item equip/unequip.
 
-### Right wall miss zone
+### Right wall
 
-The right wall remains in the scene. When Martha is active, the ball hitting the right wall triggers a miss instead of bouncing. This can be handled by changing the right wall's behaviour (signal or callback) based on whether a partner is active, or by swapping the wall's physics material/layer so the ball passes through to a miss-detection area behind it.
+The right wall is a `Wall` scene (`scenes/wall.tscn`) carrying the painted garden wall and its collision, instanced by the court. It bounces the ball whether or not a partner is active, so the partner needs no wall-mode switch.
 
 ### Scene setup in `game.gd`
 
 `game.gd` checks `active_partner` on `_ready()`:
-- If empty: right wall bounces, no partner paddle.
-- If set: partner paddle instantiated and positioned, partner AI started, `paddle_hit` connected, partner registered as effect source, right wall set to miss-zone mode.
+- If empty: no partner paddle.
+- If set: partner paddle instantiated and positioned, partner AI started, `paddle_hit` connected, partner registered as effect source.
+
+The right wall bounces in both cases.
 
 The partner unlock flow (triggered from recruit HUD) calls a method on `game.gd` that performs the setup at runtime without reloading the scene.
 
@@ -500,8 +500,9 @@ The partner unlock flow (triggered from recruit HUD) calls a method on `game.gd`
 - Partner unlock is rejected when friendship is insufficient
 - Partner paddle returns the ball and increments the volley streak
 - Friendship accumulates on partner hits
-- Ball hitting the right wall is a miss when a partner is active
-- Ball hitting the right wall bounces when no partner is active
+- Ball hitting the right wall bounces back into play when a partner is active
+- Ball hitting the right wall bounces back into play when no partner is active
+- Only a ball past the player's racket is a miss
 - Partner effects apply to stat queries while active and are removed when not
 - Recruit prompt appears when friendship threshold is reached
 - Partner intro sound plays on recruit
@@ -520,4 +521,4 @@ Candidate authors for future partners (non-exhaustive): Le Guin, Jemisin, Tiptre
 
 ## Open questions
 
-- When the partner misses, should there be a consequence beyond streak reset? Could Martha's miss feel different from the player's miss? For prototype, Martha's `halve_streak` effect applies to both player and partner misses equally. Differentiated miss consequences are worth exploring in later phases.
+- Should a ball that gets past Martha carry a consequence, such as a different bounce or a bark? For prototype it bounces back into play with no further effect. Martha's `halve_streak` effect applies to the player's misses.
