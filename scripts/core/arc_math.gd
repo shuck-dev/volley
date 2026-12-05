@@ -1,7 +1,7 @@
 class_name ArcMath
 extends RefCounted
 
-## Downward arc bend in px/s^2 (+y down). The apex emerges from it, so a faster entry arcs higher.
+## Downward arc bend in px/s^2 (+y down), so a faster entry arcs higher.
 const ARC_BEND: float = 600.0
 
 

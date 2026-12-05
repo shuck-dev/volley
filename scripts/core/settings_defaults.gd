@@ -4,7 +4,7 @@ extends Resource
 ## Default window mode index into DisplayServer.WindowMode (0=windowed, 1=minimized, 2=maximized, 3=fullscreen, 4=exclusive_fullscreen).
 @export var default_window_mode: int = 0
 
-## Default VSync enabled (true = on, false = off). Compatibility renderer only supports on/off.
+## Default VSync enabled, as the compatibility renderer only supports on/off.
 @export var default_vsync: bool = true
 
 ## Default FPS cap. 0 means uncapped.

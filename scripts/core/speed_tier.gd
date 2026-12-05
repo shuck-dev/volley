@@ -9,5 +9,5 @@ extends Resource
 ## Tier entry speed as a fraction of BALL_WORLD_MAX_SPEED.
 @export_range(0.0, 1.0) var floor_fraction := 0.0
 
-## Tier ceiling speed as a fraction of BALL_WORLD_MAX_SPEED. Crossing it completes the tier.
+## Tier ceiling speed as a fraction of BALL_WORLD_MAX_SPEED, completing the tier when crossed.
 @export_range(0.0, 1.0) var ceiling_fraction := 0.0

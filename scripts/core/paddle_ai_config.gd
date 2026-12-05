@@ -5,7 +5,7 @@ extends Resource
 ## Frames of latency between seeing the ball and reacting.
 @export var reaction_delay_frames: int = 20
 
-## Movement speed as a multiplier of paddle speed. Below 1.0 = slower, above 1.0 = faster.
+## Movement speed as a multiplier of paddle speed, slower below 1.0 and faster above.
 @export var speed_scale: float = 0.75
 
 @export_group("Prediction")

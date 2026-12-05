@@ -12,7 +12,7 @@ const SWING_TIMING_BY_STATE: Dictionary[StringName, Dictionary] = {
 	&"swing_grounded_low": {"contact_frames": 1, "base_fps": 2.0},
 }
 
-## Physical ceiling on swing playback speed. Not a designer tunable.
+## Physical ceiling on swing playback speed, not a designer tunable.
 const MAX_SWING_SPEED_SCALE: float = 3.0
 
 var _state_machine: PaddleAnimationStateMachine

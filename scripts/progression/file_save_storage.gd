@@ -12,7 +12,7 @@ func _init(path: String = "user://save_data.json") -> void:
 	_path = path
 
 
-## Atomic write with rolling backups. Pre-commit failure leaves prior save and backups intact.
+## Atomic write with rolling backups, a pre-commit failure leaving prior save and backups intact.
 func write(content: String) -> bool:
 	var temp_path: String = _path + TEMP_SUFFIX
 	var file := FileAccess.open(temp_path, FileAccess.WRITE)
@@ -64,7 +64,7 @@ func read() -> String:
 	return _read_path(_path)
 
 
-## Newest-first backup contents. Empty entries omitted.
+## Newest-first backup contents with empty entries omitted.
 func read_fallbacks() -> Array[String]:
 	var contents: Array[String] = []
 

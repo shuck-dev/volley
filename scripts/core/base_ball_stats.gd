@@ -1,7 +1,7 @@
 class_name BaseBallStats
 extends Resource
 
-## Slowest a ball ever travels. Reset target on miss-to-rest and rally start.
+## Slowest a ball ever travels, the reset target on miss-to-rest and rally start.
 @export var ball_speed_min := 450.0
 
 ## Fastest a ball may travel.

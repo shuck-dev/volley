@@ -2,7 +2,7 @@ class_name InputTestHelpers
 extends RefCounted
 
 ## Drives real mouse input through Input, delivered once and in the order a player's mouse is.
-## Positions are in viewport space. Events carry window space, as an OS mouse's do.
+## Positions are in viewport space while events carry window space, as an OS mouse's do.
 
 ## In-window, and clear of every fixture, so a restored mouse leaves picking live.
 const PARK_POSITION: Vector2 = Vector2(1, 1)
@@ -60,7 +60,7 @@ static func move_to(screen_position: Vector2) -> void:
 	_send(_mouse_motion_event(screen_position))
 
 
-## Releases at a screen position. The controller's input handler drops the held ball there.
+## Releases at a screen position, where the controller's input handler drops the held ball.
 static func release_at(test: GutTest, screen_position: Vector2) -> void:
 	move_to(screen_position)
 	_send(_mouse_button_event(screen_position, false))

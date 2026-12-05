@@ -22,7 +22,7 @@ var _arc_height_max: float
 
 var _balls: Array[Ball] = []
 
-## Temporary keys for this session. Held outside BallManager's state so they never reach the save.
+## Temporary keys for this session, held outside BallManager's state so they never reach the save.
 var _temporary_keys: Dictionary = {}
 
 var _miss_zones: Array[MissZone] = []
@@ -131,7 +131,7 @@ func get_balls() -> Array[Ball]:
 	return _balls
 
 
-## Soonest-to-arrive in-play ball approaching a paddle at `paddle_x`. Null when none qualifies.
+## Soonest-to-arrive in-play ball approaching a paddle at `paddle_x`, null when none qualifies.
 func get_closest_approaching_ball(paddle_x: float, lane_sign: float) -> Ball:
 	var best: Ball = null
 	var best_time: float = INF
