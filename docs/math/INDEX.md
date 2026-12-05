@@ -1,25 +1,37 @@
 # Math
 
-The formulas the game runs on, one section each: what it is for, the equation, where it lives in code.
+The mathematical ideas the game's feel rests on, explained from scratch for designers, artists and new contributors. Each page takes one idea, starts from an everyday picture, works a number from the game, and ends on what else the idea lets you do. Pages are grouped by the field of mathematics they belong to, and later pages build on earlier ones.
 
-## Arc
+## Geometry
 
-Above the soul bound a ball flies without gravity at constant speed. The arc keeps its apex under a cap, so the ball's top edge stays inside the screen. The cap is 120 above the bound at y -400, and the screen top sits at y -540.
+The study of shapes, directions and angles.
 
-Each frame, `ArcMath.arc_step` adds a downward bend to the velocity, then re-normalises the result to the ball's speed. Held at constant speed `s`, the climb turns at `a * cos(phi) / s`, where `a` is the bend and `phi` is the angle of the velocity from horizontal. From entry angle `phi`, the climb levels off after:
+| Page | The idea | Where the game uses it |
+|---|---|---|
+| [Vectors](geometry/vectors.md) | A velocity is an arrow: a direction and a length. | The ball's velocity, and the speed lock that holds its length. |
+| [Angles and trigonometry](geometry/angles-and-trig.md) | Sine and cosine split an arrow into its up part and its across part. | Launch angles, and why a steep shot is mostly up. |
 
-```
-h = s^2 * ln(1 / cos(phi)) / a
-```
+## Calculus
 
-An arc whose natural apex (bend 600) stays under `arc_height_max` keeps the 600 bend. A capped arc gets the bend that puts its apex on the cap:
+The study of change: how fast things change, and what that adds up to.
 
-```
-a = s^2 * ln(1 / cos(phi)) / (cap - height already climbed)
-```
+| Page | The idea | Where the game uses it |
+|---|---|---|
+| [Rates of change](calculus/rates-of-change.md) | Velocity and acceleration are rates; a rate says how much changes per second. | The bend and the turn rate of the arc. |
+| [Adding up small pieces](calculus/adding-up-small-pieces.md) | Summing tiny slices gives a total, and sometimes a logarithm. | The apex height and airtime of the arc. |
 
-The bend is solved again every frame, one frame ahead, from the ball's current velocity and its height above the bound. Entry overshoot, speed changes and self-steering balls (cheater wobble, comeback pull) never pass the cap.
+## Motion
 
-A dead-vertical climb cannot be turned by holding speed, so it slows under the bend instead.
+The study of how things move, without asking what pushes them (kinematics).
 
-Code: `ArcMath.arc_acceleration` and `ArcMath.arc_step` in [`scripts/core/arc_math.gd`](https://github.com/shuck-dev/volley/blob/main/scripts/core/arc_math.gd), called from the PLAY_ARC branch of `Ball._physics_process` in [`scripts/entities/ball/ball.gd`](https://github.com/shuck-dev/volley/blob/main/scripts/entities/ball/ball.gd). The cap is `arc_height_max` on the court scene.
+| Page | The idea | Where the game uses it |
+|---|---|---|
+| [Turning at constant speed](motion/turning-at-constant-speed.md) | A sideways push turns a moving thing without speeding it up. | The arc above the friendship-bound and its height cap. |
+
+## Numerical methods
+
+The study of getting good answers from a computer that works in small, separate steps.
+
+| Page | The idea | Where the game uses it |
+|---|---|---|
+| [Time steps](numerical-methods/time-steps.md) | The game moves in 120 slices a second; stepping can overshoot, and looking one step ahead fixes it. | Solving the arc's bend every physics step. |
