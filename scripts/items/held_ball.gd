@@ -5,7 +5,7 @@ extends RefCounted
 
 const COLLISION_RADIUS: float = 7.2
 
-## Shared placement footprint. A static var stands in because consts cannot hold a Resource.
+## Shared placement footprint, a static var because consts cannot hold a Resource.
 static var _collision_shape: CircleShape2D = _make_collision_shape()
 
 var key: String
@@ -14,7 +14,7 @@ var key: String
 var _body: Node2D
 var _is_temporary: bool
 
-## Where a temporary lived before it was lifted onto the held layer. It returns there into play.
+## Where a temporary lived before it was lifted onto the held layer, to return there into play.
 var _home: Node
 
 
@@ -39,7 +39,7 @@ func follow(position: Vector2) -> void:
 		_body.global_position = position
 
 
-## Puts the ball into play at `position`. A temporary rejoins as itself. A keyed item spawns anew.
+## Puts the ball into play at `position`, a temporary rejoining as itself and a keyed item anew.
 func put_into_play(position: Vector2, velocity: Vector2) -> void:
 	if _is_temporary:
 		if is_instance_valid(_home) and _body.get_parent() != _home:

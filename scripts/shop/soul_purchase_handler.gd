@@ -3,20 +3,20 @@ extends Node
 
 signal purchase_completed
 
-## Where motes enter from. Placed off screen so they never pop into view.
+## Where motes enter from, placed off screen so they never pop into view.
 @export var spawn_point: Node2D
 
 ## Spread around the spawn point, so motes arrive as a stream rather than single file.
 @export var spawn_spread := 600.0
 
-## Speed purchase motes fly at. Faster than a burst, since they are not showing off.
+## Speed purchase motes fly at, faster than a burst since they are not showing off.
 @export var mote_speed := 1800.0
 
-## The flight carrying soul out to a catcher. Refunding ones live on as children.
+## The flight carrying soul out to a catcher, refunding ones living on as children.
 var _purchase: SoulFlight = null
 
 
-## Drains price from the counter into catcher. One mote per denomination.
+## Drains price from the counter into catcher, one mote per denomination.
 func drain_soul_purchase(catcher: SoulCatcher, price: int) -> void:
 	# One purchase at a time: a second drain would orphan the flight paying for the first.
 	if _purchase != null:

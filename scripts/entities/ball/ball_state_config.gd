@@ -15,7 +15,7 @@ extends Resource
 ## Multiplier on world gravity for this body. 0 disables gravity. 1 applies it normally.
 @export var gravity_scale: float = 0.0
 
-## Friction / bounce profile for collisions. Null disables material-driven response.
+## Friction and bounce profile for collisions, where null disables material-driven response.
 @export var physics_material_override: PhysicsMaterial
 
 ## Linear damping coefficient applied to the body. 0 leaves velocity unchanged per frame.

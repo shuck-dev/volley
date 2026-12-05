@@ -16,7 +16,7 @@ signal refund_owed(item: ShopItem)
 
 var ball_definition: BallDefinition
 
-## Set by ShopShelf. A paid-for ball is carried by the same controller as any other.
+## Set by ShopShelf, so a paid-for ball is carried by the same controller as any other.
 var drag_controller: ItemDragController
 
 ## The bought ball's key while the drag controller carries it, empty otherwise.
@@ -84,7 +84,7 @@ func purchase_price() -> int:
 	return ShopPricing.price_for(ball_definition)
 
 
-## The Shop calls this once the price has streamed in. The ball is handed to the drag controller.
+## The Shop calls this once the price has streamed in, handing the ball to the drag controller.
 ## Returns false when the hand-over fails, after sending the soul back.
 func accept_payment() -> bool:
 	_held = false

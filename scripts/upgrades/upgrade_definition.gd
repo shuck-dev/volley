@@ -14,7 +14,7 @@ extends Resource
 
 @export var levels: Array[UpgradeLevel] = []
 
-## Must be owned at level one or more before this upgrade can be bought. Empty for the root.
+## Must be owned at level one or more before this upgrade can be bought, empty for the root.
 @export var required_upgrade: StringName
 
 

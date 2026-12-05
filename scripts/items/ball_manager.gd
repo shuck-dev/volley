@@ -178,7 +178,7 @@ func add_to_kit(ball_key: String, slot_index: int) -> bool:
 	return true
 
 
-## Moves an owned item from the Ball Kit back to STORED. False if unowned.
+## Moves an owned item from the Ball Kit back to STORED, false if unowned.
 func remove_from_kit(ball_key: String) -> bool:
 	if get_level(ball_key) <= 0:
 		return false
@@ -281,7 +281,7 @@ func get_owned_count(base_key: String) -> int:
 	return count
 
 
-## Mints a key without recording it. `reserved` holds issued-but-unregistered keys to avoid.
+## Mints a key without recording it, avoiding the issued-but-unregistered `reserved` keys.
 func generate_instance_key(base_key: String, reserved: Dictionary = {}) -> String:
 	if reserved.is_empty():
 		return BallKey.generate(base_key, _state.ball_levels)

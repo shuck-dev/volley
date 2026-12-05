@@ -2,7 +2,7 @@
 class_name PerspectiveGuide
 extends Node2D
 
-## Drag this node to place the vanishing point. The horizon runs through it. In game, drag its dot.
+## Drag this node to place the vanishing point, or its dot in game.
 
 const GRAB_RADIUS: float = 32.0
 

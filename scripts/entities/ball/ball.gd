@@ -30,10 +30,10 @@ const OUT_REST_CONFIG: BallStateConfig = preload("res://resources/ball/states/ou
 ## Authored Area2D, wired from the scene, that routes pointer presses to the grab hit-box.
 @export var grab_area: GrabArea
 
-## Apex ceiling in pixels above the soul bound. BallTracker injects at attach time from Court.
+## Apex ceiling in pixels above the soul bound, injected by BallTracker at attach time.
 var arc_height_max: float
 
-## Apex-arc threshold y. BallTracker injects at attach time from the SoulBound marker.
+## Apex-arc threshold y, injected by BallTracker at attach time from the SoulBound marker.
 var bound_y: float
 
 var speed := 0.0

@@ -10,7 +10,7 @@ const KIT_DROP_PRIORITY: int = 10
 
 @export var icon: TextureRect
 
-## Set by BallKit when it instances this slot. This slot's own independent destination index.
+## This slot's own independent destination index, set by BallKit when it instances the slot.
 var slot_index: int = 0
 
 var _ball_key: String = ""
@@ -59,7 +59,7 @@ func set_displayed_key(ball_key: String) -> void:
 	_apply_icon()
 
 
-## Hides the icon while the ball is held elsewhere. The slot still reports itself as the occupant.
+## Hides the icon while the ball is held elsewhere, the slot still reporting itself as occupant.
 func set_icon_hidden(hid: bool) -> void:
 	_icon_hidden = hid
 	_apply_icon()
