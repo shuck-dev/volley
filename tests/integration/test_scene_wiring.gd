@@ -28,7 +28,11 @@ const COLD_MEDIA_EXTENSIONS: Array[String] = [
 	"aseprite",
 	"ase",
 	"kra",
-	"svg"
+	"svg",
+	"ttf",
+	"otf",
+	"woff",
+	"woff2"
 ]
 
 
