@@ -46,7 +46,7 @@ func can_buy_at(owned_level: int, required_level: int, soul_balance: int) -> boo
 
 
 ## The level resource for owned_level, or null when none is owned.
-func get_level_resource_at(owned_level: int) -> UpgradeLevel:
+func get_owned_level_at(owned_level: int) -> UpgradeLevel:
 	# A save can hold more levels than an upgrade has after a rebalance cuts some.
 	var capped_level := mini(owned_level, levels.size())
 

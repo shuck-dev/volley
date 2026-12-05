@@ -63,19 +63,19 @@ func test_upgrade_is_maxed_only_at_its_last_level() -> void:
 
 
 func test_owned_level_is_null_when_none_is_owned() -> void:
-	assert_null(_priced([20, 60], &"").get_level_resource_at(0))
+	assert_null(_priced([20, 60], &"").get_owned_level_at(0))
 
 
 func test_owned_level_is_the_level_resource_owned() -> void:
 	var definition := _priced([20, 60], &"")
 
-	assert_eq(definition.get_level_resource_at(2), definition.levels[1])
+	assert_eq(definition.get_owned_level_at(2), definition.levels[1])
 
 
 func test_owned_level_past_the_last_caps_at_the_last() -> void:
 	var definition := _priced([20, 60], &"")
 
-	assert_eq(definition.get_level_resource_at(5), definition.levels[1])
+	assert_eq(definition.get_owned_level_at(5), definition.levels[1])
 
 
 func test_buying_needs_the_whole_next_cost() -> void:

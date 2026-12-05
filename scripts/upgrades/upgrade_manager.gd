@@ -20,6 +20,7 @@ func get_level(upgrade_key: StringName) -> int:
 	return SaveManager.upgrades.levels.get(upgrade_key, 0)
 
 
+## Whether the upgrade is at its last level.
 func is_maxed(upgrade_key: StringName) -> bool:
 	return definitions[upgrade_key].is_maxed_at(get_level(upgrade_key))
 
@@ -31,10 +32,12 @@ func is_unlocked(upgrade_key: StringName) -> bool:
 	return definition.is_unlocked_by(get_level(definition.required_upgrade))
 
 
+## The soul cost of the upgrade's next level.
 func get_next_cost(upgrade_key: StringName) -> int:
 	return definitions[upgrade_key].get_next_cost_at(get_level(upgrade_key))
 
 
+## Whether the player can buy the upgrade's next level now.
 func can_buy(upgrade_key: StringName) -> bool:
 	var definition := definitions[upgrade_key]
 
@@ -62,8 +65,9 @@ func buy(upgrade_key: StringName) -> bool:
 	return true
 
 
+## The level the player owns, or null when none is owned.
 func get_owned_level(upgrade_key: StringName) -> UpgradeLevel:
-	return definitions[upgrade_key].get_level_resource_at(get_level(upgrade_key))
+	return definitions[upgrade_key].get_owned_level_at(get_level(upgrade_key))
 
 
 ## The amount the upgrade adds to its base stat at the current level.
