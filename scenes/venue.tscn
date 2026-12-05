@@ -4,7 +4,6 @@
 [ext_resource type="PackedScene" uid="uid://ctjs62ui6cpso" path="res://scenes/court.tscn" id="2_01afa"]
 [ext_resource type="PackedScene" uid="uid://hvh6q02lrntj" path="res://scenes/shop.tscn" id="3_shop"]
 [ext_resource type="Script" uid="uid://s5unp15ypwlr" path="res://scripts/core/venue_camera.gd" id="5_wttuf"]
-[ext_resource type="PackedScene" uid="uid://dnx2do12mtfyp" path="res://scenes/workshop.tscn" id="6_s1xkn"]
 [ext_resource type="Script" uid="uid://dqv0f22hkxsa2" path="res://scripts/core/venue_bound_debug_draw.gd" id="7_bound"]
 [ext_resource type="PhysicsMaterial" uid="uid://bldc0c7o5o2o4" path="res://resources/ball/play.tres" id="8_qo0oe"]
 [ext_resource type="PackedScene" uid="uid://dqk1c8m7lwrvj" path="res://scenes/ball_kit.tscn" id="9_ballkit"]
@@ -65,10 +64,6 @@ drag_controller = NodePath("../../ItemDragController")
 z_index = -50
 position = Vector2(-451, 155)
 drag_controller = NodePath("../ItemDragController")
-
-[node name="Workshop" parent="." unique_id=1830461434 instance=ExtResource("6_s1xkn")]
-visible = false
-position = Vector2(-1500, 0)
 
 [node name="VenueLeftBound" type="StaticBody2D" parent="." unique_id=1925147373 node_paths=PackedStringArray("collision_shape")]
 position = Vector2(-1140, 0)
