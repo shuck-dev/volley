@@ -1,7 +1,8 @@
 class_name GroundRayOverlay
 extends Node2D
 
-@export var ground_ray: RayCast2D
+## Ground ray to draw, assigned by the dev HUD when it attaches the overlay.
+var ground_ray: RayCast2D
 
 
 func _ready() -> void:
