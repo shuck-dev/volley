@@ -161,21 +161,16 @@ func _is_cold_media(resource_class: String) -> bool:
 ## A scene pulled in by a parent is judged through that parent.
 func _root_scene_paths() -> Array[String]:
 	var all: Array[String] = _all_scene_paths(SCENES_DIR)
+	var parts: PackedStringArray = []
 	var roots: Array[String] = []
 
 	for path in all:
-		var needle := 'path="%s"' % path
-		var referenced := false
+		parts.append(FileAccess.get_file_as_string(path))
 
-		for other in all:
-			if other == path:
-				continue
+	var combined := "".join(parts)
 
-			if FileAccess.get_file_as_string(other).contains(needle):
-				referenced = true
-				break
-
-		if not referenced:
+	for path in all:
+		if not combined.contains('path="%s"' % path):
 			roots.append(path)
 
 	return roots
