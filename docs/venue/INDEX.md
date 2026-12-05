@@ -1,6 +1,6 @@
 # The Venue
 
-The venue is the single scene the player lives in. The court (play area), the friend's shop, the tinkerer's workshop, the ball rack, the gear rack, the shipment mat, and any unlocked characters all live in `venue.tscn`. The camera moves within the scene to focus each interaction.
+The venue is the single scene the player lives in. The court (play area), the friend's shop, the ball rack, the gear rack, the shipment mat, and any unlocked characters all live in `venue.tscn`; the tinkerer's workshop joins them when it is built. The camera moves within the scene to focus each interaction.
 
 Other 08 docs are details of systems that live inside this venue.
 
@@ -24,7 +24,7 @@ venue.tscn
 │   ├── ShopTable
 │   ├── ShopCatalog
 │   └── ShippingCounter
-├── Workshop                   (see 08-tinkerer.md; hidden until tinkerer unlocked)
+├── Workshop                   (planned, not yet in the scene; see 08-tinkerer.md; hidden until tinkerer unlocked)
 │   ├── TinkererCharacter
 │   ├── Workbench
 │   ├── DoneTray
@@ -90,7 +90,7 @@ Migration redresses `venue.tscn` rather than relocating characters. Shipments an
 
 ## Two kinds of installed thing
 
-- **Character areas** (shop, workshop). Gated by `unlocked_characters`. Top-level child scenes, hidden until unlock.
+- **Character areas** (the shop; the workshop is planned). Gated by `unlocked_characters`. Top-level child scenes, hidden until unlock.
 - **Item fixtures** (bot dock, jukebox). Gated by court presence of an item with a fixture. Spawned and freed by `FixtureManager` (see `08-fixtures.md`).
 
 ---

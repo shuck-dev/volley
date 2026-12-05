@@ -86,7 +86,7 @@ The player drags items between the kit and the court. Gesture details (live drag
 
 ## Character areas vs item roles
 
-Character areas (shop, workshop) are child scenes of `venue.tscn` gated by `unlocked_characters`. Roles are authored under `Roles/`, gated by item occupancy. They can sit near each other but are never parented under each other.
+Character areas (the shop today, the planned workshop) are child scenes of `venue.tscn` gated by `unlocked_characters`. Roles are authored under `Roles/`, gated by item occupancy. They can sit near each other but are never parented under each other.
 
 ---
 

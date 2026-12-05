@@ -9,7 +9,7 @@ A character with a workbench. The player drops items off; the tinkerer works at 
 ## Scene
 
 ```
-Workshop (child of venue.tscn, hidden until tinkerer unlocked)
+Workshop (planned child of venue.tscn, not yet built; hidden until tinkerer unlocked)
 ├── TinkererCharacter      (root script runs the state machine)
 ├── Workbench              (current commission sits here while being worked on)
 ├── DoneTray               (finished commissions await pickup)
