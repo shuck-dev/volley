@@ -1,4 +1,4 @@
-# Angles and trigonometry
+# Trigonometry
 
 Sine and cosine answer one question: given an arrow's length and its angle, how much of it points up and how much points across? They let you move between "720 px/s at 70°" and "246 across, 677 up".
 
@@ -26,7 +26,7 @@ up     = s · sin φ
 
 Two relatives are handy. Tangent is up divided by across, the steepness: `tan φ = sin φ / cos φ`. Secant is one over cosine: `sec φ = 1 / cos φ`. Both are built from the [vectors](vectors.md) picture: they compare the two parts of the arrow.
 
-Secant has a plain reading. A straight slanted path at angle `φ` is `sec φ` times longer than the ground it covers. Flat, a metre of ground carries a metre of path, so sec is 1; at 70°, it carries 2.924. That reading returns in [Turning at constant speed](../motion/turning-at-constant-speed.md), where the ball's airtime is its path length divided by its speed.
+Secant has a plain reading. A straight slanted path at angle `φ` is `sec φ` times longer than the ground it covers. Flat, a metre of ground carries a metre of path, so sec is 1; at 70°, it carries 2.924. That reading returns in [Curvature](../motion/curvature.md), where the ball's airtime is its path length divided by its speed.
 
 ## Worked example: how steep is steep
 
@@ -46,4 +46,4 @@ A launch or a bounce sets a direction, which the physics reads as `(across, up)`
 
 ## Taking it further
 
-Anything described as "this fast at this angle" converts to arrows this way, and back. Aim assists, trajectory previews and paddle-angle bounces are this conversion plus vectors. To see what a steady pull does to a ball at angle `φ`, read [Rates of change](../calculus/rates-of-change.md) and then [Turning at constant speed](../motion/turning-at-constant-speed.md).
+Anything described as "this fast at this angle" converts to arrows this way, and back. Aim assists, trajectory previews and paddle-angle bounces are this conversion plus vectors. To see what a steady pull does to a ball at angle `φ`, read [Derivatives](../calculus/derivatives.md) and then [Curvature](../motion/curvature.md).

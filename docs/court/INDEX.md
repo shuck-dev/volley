@@ -8,9 +8,9 @@ Ball lifecycle and the per-state physics rules live in [`02-ball-lifecycle.md`](
 
 ## Friendship-bound apex return
 
-Both PLAY states run `gravity_scale = 0` with the speed locked: the magnitude is held at `speed` every tick, so the ball never gains or loses pace from the arc. PLAY-NORMAL (at or below the friendship-bound) flies straight. PLAY-ARC (above the bound) adds a computed downward acceleration to the velocity each tick; the speed-lock then re-asserts the magnitude, so the bend turns the direction without touching the speed. The path is a constant-speed arc, shaped, not integrated: there is no engine gravity above the bound.
+Both PLAY states run `gravity_scale = 0` with the speed locked: the magnitude is held at `speed` every tick, so the ball never gains or loses pace from the arc. PLAY-NORMAL (at or below the soul bound) flies straight. PLAY-ARC (above the bound) adds a computed downward acceleration to the velocity each tick; the speed-lock then re-asserts the magnitude, so the bend turns the direction without touching the speed. The path is a constant-speed arc, shaped, not integrated: there is no engine gravity above the bound.
 
-The bend is solved every frame from the ball's current velocity and its height above the bound, against the court's `arc_height_max` cap, so a hard entry cannot loft the ball off-screen. The equations live on the [Turning at constant speed](../math/motion/turning-at-constant-speed.md) page. The descent mirrors the climb, so the ball crosses back down through the bound at the mirrored angle with its speed intact. No entry register, no relock ramp: there is nothing to restore because the speed never left.
+The bend is solved every frame from the ball's current velocity and its height above the bound, against the court's `arc_height_max` cap, so a hard entry cannot loft the ball off-screen. The equations live on the [Curvature](../math/motion/curvature.md) page. The descent uses the base bend of 600 px/s², so a capped shot comes down wider and slower than it went up, at a shallower angle; an uncapped shot mirrors because both halves use the same bend. No entry register, no relock ramp: there is nothing to restore because the speed never left.
 
 The apex mechanism is a shaped bend, not a vertical-velocity flip. A flip reads as an invisible ceiling; the shaped form reads as a held arc. The ball stays in PLAY throughout; paddle hits register and the volley counter increments in ARC the same as in NORMAL. Loops are impossible by construction; no radial force acts on the ball.
 
@@ -34,7 +34,7 @@ The friendship-bound height lives on a `CourtConfig` Resource from day one. Per-
 
 ## Per-court physics seam
 
-The arc cap is the `arc_height_max` tunable on `Court`, handed to each ball when it spawns. While the ball is above the bound, `Ball` calls `ArcMath.arc_step` every physics frame with that cap; see [Turning at constant speed](../math/motion/turning-at-constant-speed.md) for the equations.
+The arc cap is the `arc_height_max` tunable on `Court`, handed to each ball when it spawns. While the ball is above the bound, `Ball` calls `ArcMath.arc_step` every physics frame with that cap; see [Curvature](../math/motion/curvature.md) for the equations.
 
 ## Drag-handoff frame window
 

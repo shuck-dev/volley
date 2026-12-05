@@ -1,6 +1,6 @@
-# Time steps
+# Numerical integration
 
-A computer cannot follow a smooth motion; it checks in at fixed moments and moves everything forward by one slice of time. The craft of doing that accurately is numerical methods. This page covers how the game steps, where stepping goes slightly wrong, and how it is corrected.
+A computer cannot follow a smooth motion; it checks in at fixed moments and moves everything forward by one slice of time. The craft of doing that accurately is numerical methods, and stepping a motion by adding its rates over slices is numerical integration. This page covers how the game steps, where stepping goes slightly wrong, and how it is corrected.
 
 ## The idea
 
@@ -8,7 +8,7 @@ A flip book. Each page is the scene a moment later, and the motion appears in th
 
 ## The notation
 
-The physics runs 120 times a second, so one step is `dt = 1/120` of a second, about 8.3 ms. Each step applies the [rates of change](../calculus/rates-of-change.md) for that slice:
+The physics runs 120 times a second, so one step is `dt = 1/120` of a second, about 8.3 ms ([Notation](../notation.md) names the symbols). Each step applies the [rates of change](../calculus/derivatives.md) for that slice:
 
 ```
 velocity += acceleration × dt
@@ -17,7 +17,7 @@ position += velocity × dt
 
 Read the two lines in order. The position uses the velocity this step has just produced, so the step's bend is already in the movement; the other order would lag the movement a step behind the force.
 
-In one step the base bend of 600 px/s² adds `600 / 120 = 5 px/s`, and a ball at 720 px/s moves `720 / 120 = 6 px`. This is the sum from [Adding up small pieces](../calculus/adding-up-small-pieces.md), done with slices of 1/120 s.
+In one step the base bend of 600 px/s² adds `600 / 120 = 5 px/s`, and a ball at 720 px/s moves `720 / 120 = 6 px`. This is the sum from [Integration](../calculus/integration.md), done with slices of 1/120 s.
 
 ## Worked example: overshoot, and looking ahead
 
@@ -32,7 +32,7 @@ The game runs 120 steps a second, and the tests step the arc at 60, the harsher 
 
 ## Where Volley uses it
 
-Above the bound, the bend is solved every physics step with the one-step look-ahead, so the apex lands on the court's height cap. See [Turning at constant speed](../motion/turning-at-constant-speed.md) for the formula being solved.
+Above the bound, the bend is solved every physics step with the one-step look-ahead, so the apex lands on the court's height cap. See [Curvature](../motion/curvature.md) for the formula being solved.
 
 ## Taking it further
 

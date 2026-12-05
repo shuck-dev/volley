@@ -8,7 +8,7 @@ Think of a walk across a field: three paces east, four paces north. You end up f
 
 ## The notation
 
-A vector is written as two numbers, across then up: `(x, y)`. The velocity `(300, 400)` means 300 pixels per second across and 400 up.
+A vector is written as two numbers, across then up: `(x, y)` ([Notation](../notation.md) names the symbols). The velocity `(300, 400)` means 300 pixels per second across and 400 up.
 
 ```
 length          |(x, y)| = square root of (x² + y²)
@@ -37,7 +37,7 @@ after the bend      (432, 571)      length 716.0, slightly too slow
 normalise to 720    (434.4, 574.2)  length 720, direction nudged
 ```
 
-The length is back at 720, and the direction has tipped from 53.13° to 52.89° above horizontal. The pull changed where the ball points, and normalising stopped it changing how fast. Repeat that every step and the ball turns without speeding up or slowing down; [Turning at constant speed](../motion/turning-at-constant-speed.md) follows where that leads.
+The length is back at 720, and the direction has tipped from 53.13° to 52.89° above horizontal. The pull changed where the ball points, and normalising stopped it changing how fast. Repeat that every step and the ball turns without speeding up or slowing down; [Curvature](../motion/curvature.md) follows where that leads.
 
 ## Where Volley uses it
 
@@ -45,4 +45,4 @@ Every ball carries a velocity vector. The speed lock holds its length at the bal
 
 ## Taking it further
 
-Vectors add, so any number of pushes combine into one: a bend, a paddle's English, a comeback pull toward the opponent. Each is an arrow added to the velocity, and one normalise afterwards keeps the speed honest. [Angles and trigonometry](angles-and-trig.md) moves between the arrow form `(x, y)` and the angle-and-length form.
+Vectors add, so any number of pushes combine into one: a bend, a paddle's English, a comeback pull toward the opponent. Each is an arrow added to the velocity, and one normalise afterwards keeps the speed honest. [Trigonometry](trigonometry.md) moves between the arrow form `(x, y)` and the angle-and-length form.

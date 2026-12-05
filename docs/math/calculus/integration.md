@@ -1,4 +1,4 @@
-# Adding up small pieces
+# Integration
 
 Integration is adding up a great many tiny pieces. If you know how fast something changes at every instant, adding the pieces tells you the total change. Sometimes the total is a logarithm, which this page also introduces.
 
@@ -36,13 +36,11 @@ The second fact is why the arc's sums land on logs. Each logarithm has a rate, a
 | `ln(cos φ)` | `-tan φ` |
 | `ln(sec φ + tan φ)` | `sec φ` |
 
-Adding `tan φ` over the turn from flat to `φ₀` gives `ln(sec φ₀)`: the first row read backwards, with the minus sign absorbed because `sec φ = 1 / cos φ`. Adding `sec φ` gives `ln(sec φ₀ + tan φ₀)`, the second row read backwards. Both totals are zero at a flat start, where `ln 1 = 0`.
-
-Read the table as a rule of thumb: a logarithm is what you get when the thing you add is a ratio. The arc adds rise over run for height and path over ground for airtime, so both totals are logs.
+Adding `tan φ` over the turn from flat to `φ₀` gives `ln(sec φ₀)`: the first row read backwards, with the minus absorbed because `ln cos φ₀ = −ln sec φ₀`. Adding `sec φ` gives `ln(sec φ₀ + tan φ₀)`, the second row read backwards. Both totals are zero at a flat start, where `ln 1 = 0`. That is the arc's case: it adds rise over run for height and path over ground for airtime, so both totals are logs.
 
 ## Worked example: the apex height
 
-A ball rises while its steepness slowly drops from the entry angle `φ₀` to flat. Each tiny turn lifts it by a slice proportional to `tan φ` (see [Angles and trigonometry](../geometry/angles-and-trig.md)). Adding the slices gives the apex height `(s²/a) · ln(sec φ₀)`. At speed 720 px/s and bend 600 px/s², `s²/a` is 864:
+A ball rises while its steepness slowly drops from the entry angle `φ₀` to flat. Each tiny turn lifts it by a slice proportional to `tan φ` (see [Trigonometry](../geometry/trigonometry.md)). Adding the slices gives the apex height `(s²/a) · ln(sec φ₀)`. At speed 720 px/s and bend 600 px/s², `s²/a` is 864:
 
 | Entry angle | sec φ | ln(sec φ) | Apex height (px) |
 |---|---|---|---|
@@ -55,8 +53,8 @@ The input `sec φ` runs from 1.06 to 57 while its logarithm moves from 0.06 to 4
 
 ## Where Volley uses it
 
-The apex height, the time to apex and the bend that holds the apex at the cap all come from sums of this kind. The results are laid out in [Turning at constant speed](../motion/turning-at-constant-speed.md).
+The apex height, the time to apex and the bend that holds the apex at the cap all come from sums of this kind. The results are laid out in [Curvature](../motion/curvature.md).
 
 ## Taking it further
 
-Summing a rate over time works for anything with a rate: soul gathered per second, idle income, a ramp to a tier speed. The slow growth of `ln` and its partner `e^x` build soft caps and diminishing returns: any value that should keep rising and flatten out. [Time steps](../numerical-methods/time-steps.md) shows how the game does the adding.
+Summing a rate over time works for anything with a rate: soul gathered per second, idle income, a ramp to a tier speed. The slow growth of `ln` and its partner `e^x` build soft caps and diminishing returns: any value that should keep rising and flatten out. [Numerical integration](../numerical-methods/numerical-integration.md) shows how the game does the adding.
