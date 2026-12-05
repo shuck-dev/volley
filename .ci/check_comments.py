@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Check comment prose in .gd, .py, .sh and .yml files: no mid-sentence line breaks, no semicolons, one sentence per line past 100 characters.
 Of two adjacent full-line comments with the same marker and indent, the first must end a sentence.
-In .gd files a variable's ## docstring is one line, and a ## docstring line holds one sentence.
+In .gd files a variable's ## docstring is one line, a ## docstring line holds one sentence,
+and a file header is two lines, or three with a justified: note.
 """
 
 import re
@@ -15,6 +16,8 @@ SENTENCE_BREAK = re.compile(r"(?<!\be\.g)(?<!\bi\.e)(?<!\bvs)(?<!\betc)[.!?]\s+(
 LONG_LINE = 100
 VAR_DECLARATION = re.compile(r"^\s*(@\w+(\([^)]*\))?\s+)*(static\s+)?var\s")
 DOC_LINE = re.compile(r"^\s*##")
+CLASS_HEADER = re.compile(r"^\s*(extends|class_name)\b")
+JUSTIFIED = "justified:"
 HEREDOC_START = re.compile(r"(?<!<)<<-?\s*[\"']?(\w+)[\"']?")
 
 
@@ -146,6 +149,52 @@ def find_multiline_var_docs(lines, path):
     return found
 
 
+def find_long_file_headers(lines, path):
+    found = []
+
+    if not path.endswith(".gd"):
+        return found
+
+    index = 0
+    seen_class_header = False
+
+    while index < len(lines):
+        if lines[index].strip() == "":
+            index += 1
+            continue
+
+        if CLASS_HEADER.match(lines[index]):
+            seen_class_header = True
+            index += 1
+            continue
+
+        break
+
+    if index >= len(lines) or not lines[index].lstrip().startswith("##"):
+        return found
+
+    start = index
+
+    while index < len(lines) and lines[index].lstrip().startswith("##"):
+        index += 1
+
+    count = index - start
+    followed_by_blank = index >= len(lines) or lines[index].strip() == ""
+
+    if seen_class_header and not followed_by_blank:
+        return found
+
+    if count <= 2:
+        return found
+
+    if count == 3 and any(JUSTIFIED in lines[i].lower() for i in range(start, index)):
+        return found
+
+    found.append((start, count))
+
+    return found
+
+
 def main(arguments):
     failed = False
 
@@ -172,6 +221,10 @@ def main(arguments):
         for index in find_multi_sentence_docstrings(lines, path):
             failed = True
             print(f"{path}:{index + 1}: a docstring holds one sentence: {lines[index].strip()}")
+
+        for start, count in find_long_file_headers(lines, path):
+            failed = True
+            print(f"{path}:{start + 1}: file header runs to {count} lines, keep it to two or justify a third with `justified:`")
 
     return 1 if failed else 0
 
