@@ -10,9 +10,9 @@ turn rate = a · cos φ / s
 
 A steep ball turns slowly and a level one at its fastest. So the arc is slow to bend at first, bends harder as it levels, and has a rounded top.
 
-## Adding up the turns
+## The arc's shape
 
-[Adding up all the little turns](../calculus/integration.md) from the entry angle `φ₀` to level flight gives three results. Here `s` is speed in px/s and `a` the bend in px/s²:
+[Integration](../calculus/integration.md) from the entry angle `φ₀` to level flight gives three results. Here `s` is speed in px/s and `a` the bend in px/s²:
 
 ```
 apex height      h = (s² / a) · ln(sec φ₀)
