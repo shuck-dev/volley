@@ -11,7 +11,7 @@ func toggle() -> void:
 	autoplay_toggled.emit(_enabled)
 
 
-## Silent no-op when no ball is bound.
+## Silent no-op when no ball is bound, so a dead-ball key press cannot lock out manual control.
 func set_enabled(value: bool) -> void:
 	if value and ball == null:
 		return
