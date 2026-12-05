@@ -116,7 +116,6 @@ func _activate_partner() -> void:
 
 	if right_wall != null:
 		right_wall.process_mode = Node.PROCESS_MODE_DISABLED
-		right_wall.visible = false
 
 	partner_changed.emit()
 
@@ -132,6 +131,5 @@ func _deactivate_partner() -> void:
 
 	if right_wall != null:
 		right_wall.process_mode = Node.PROCESS_MODE_INHERIT
-		right_wall.visible = true
 
 	partner_changed.emit()

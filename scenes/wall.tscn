@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PhysicsMaterial" uid="uid://bldc0c7o5o2o4" path="res://resources/ball/play.tres" id="1_play"]
+[ext_resource type="Texture2D" uid="uid://dbulxk3bfubwj" path="res://assets/backgrounds/garden/wall.png" id="2_wall"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
+size = Vector2(22, 1005.5)
+
+[node name="Wall" type="StaticBody2D"]
+physics_material_override = ExtResource("1_play")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+z_index = -100
+position = Vector2(-502, -473)
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("2_wall")
+centered = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -247.25)
+shape = SubResource("RectangleShape2D_wall")
