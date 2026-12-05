@@ -40,9 +40,8 @@ bus = &"SFX"
 [node name="HitTracker" type="Node" parent="." unique_id=494973318]
 script = ExtResource("3_tracker")
 
-[node name="PartnerAIController" type="Node" parent="." unique_id=1117076276 node_paths=PackedStringArray("paddle")]
+[node name="PartnerAIController" type="Node" parent="." unique_id=1117076276]
 script = ExtResource("4_ai")
-paddle = NodePath("..")
 config = ExtResource("5_config")
 
 [node name="RacketHitbox" type="Area2D" parent="." unique_id=1340017728 node_paths=PackedStringArray("collision")]

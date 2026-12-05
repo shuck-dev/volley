@@ -3,7 +3,7 @@ extends Node
 
 @export var config: PaddleAIConfig
 
-## The paddle this controller drives, assigned by the court when it spawns the paddle.
+## The paddle this controller drives, assigned at runtime by its owner.
 var paddle: Paddle
 
 var ball: Ball
