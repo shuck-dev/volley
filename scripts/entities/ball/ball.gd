@@ -87,9 +87,6 @@ var _last_speed := 0.0
 var _last_min := 0.0
 var _last_max := 0.0
 
-# Zero below the bound. Set at the up-cross from the entry speed and the court's arc rule.
-var _arc_acceleration: float = 0.0
-
 # HELD suppresses miss-zone routing. Cleared on any non-HELD enter_X.
 var _suppress_miss_detection: bool = false
 
@@ -127,10 +124,11 @@ func _physics_process(delta: float) -> void:
 		_emit_speed_changed()
 
 	if play_state == PlayState.PLAY_ARC:
-		linear_velocity.y += _arc_acceleration * delta
-
-	# Renormalise in ARC as well as NORMAL: the bend turns direction, the magnitude stays at speed.
-	if play_state == PlayState.PLAY_NORMAL or play_state == PlayState.PLAY_ARC:
+		# Solved every frame, so entry overshoot, speed changes and self-steering balls stay capped.
+		linear_velocity = ArcMath.arc_step(
+			linear_velocity, scaled_speed, arc_height_max, bound_y - global_position.y, delta
+		)
+	elif play_state == PlayState.PLAY_NORMAL:
 		linear_velocity = linear_velocity.normalized() * scaled_speed
 
 
@@ -150,12 +148,10 @@ func _update_play_state() -> void:
 func _enter_arc() -> void:
 	# No engine gravity above the bound. The court's arc rule supplies the downward bend instead.
 	gravity_scale = 0.0
-	_arc_acceleration = ArcMath.arc_acceleration(-linear_velocity.y, arc_height_max)
 	set_play_state(PlayState.PLAY_ARC)
 
 
 func _enter_normal() -> void:
-	_arc_acceleration = 0.0
 	set_play_state(PlayState.PLAY_NORMAL)
 
 
@@ -250,7 +246,6 @@ func enter_play() -> void:
 		_enter_arc()
 	else:
 		gravity_scale = 0.0
-		_arc_acceleration = 0.0
 		set_play_state(PlayState.PLAY_NORMAL)
 
 
@@ -309,10 +304,6 @@ func _tier_fraction(field: String) -> float:
 func _apply_speed() -> void:
 	refresh_scaled_speed()
 	linear_velocity = linear_velocity.normalized() * scaled_speed
-
-	# A mid-arc speed change reshapes the rest of the bend so the apex still honours the new speed.
-	if play_state == PlayState.PLAY_ARC:
-		_arc_acceleration = ArcMath.arc_acceleration(-linear_velocity.y, arc_height_max)
 
 	_emit_speed_changed()
 

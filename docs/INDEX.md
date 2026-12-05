@@ -26,6 +26,7 @@ Each page runs from the outside in: what the thing is in the fiction, then how i
 | [Shop](shop/INDEX.md) | Zach's stall. Buying balls, restocking. |
 | [Kit](kit/INDEX.md) | The staging area for balls not in play. |
 | [Court](court/INDEX.md) | The play surface, its bounds, the miss. |
+| [Math](math/INDEX.md) | The mathematical ideas the game's feel rests on, explained from scratch. |
 | [Venue](venue/INDEX.md) | The place it all sits in. |
 | [Partner](partner/INDEX.md) | The rally partner and the AI behind them. |
 | [Save](save/INDEX.md) | The save format and how it versions. |
