@@ -13,6 +13,28 @@ const COLD_MEDIA_CLASSES: Array[String] = [
 	"Texture2D", "AudioStream", "Font", "Image", "VideoStream"
 ]
 
+## Media file extensions that load cold in the headless suite.
+const COLD_MEDIA_EXTENSIONS: Array[String] = [
+	"png",
+	"webp",
+	"exr",
+	"hdr",
+	"gif",
+	"apng",
+	"wav",
+	"ogg",
+	"mp3",
+	"flac",
+	"mp4",
+	"webm",
+	"mov",
+	"psd",
+	"aseprite",
+	"ase",
+	"kra",
+	"svg"
+]
+
 
 func test_every_root_scene_has_its_exports_wired() -> void:
 	var missing: Array[String] = []
@@ -27,18 +49,50 @@ func test_every_root_scene_has_its_exports_wired() -> void:
 
 ## Cold art and audio log engine errors while their scenes instantiate.
 ## Mark those handled so only a real script error fails the test.
+## A stale UID is only forgiven in a cold run, where media UIDs cannot resolve.
 func _mark_cold_errors_handled() -> void:
-	for error: GutTrackedError in gut.error_tracker.get_errors_for_test():
-		if error.is_engine_error() and _is_cold_asset_error(error):
+	var errors: Array = gut.error_tracker.get_errors_for_test()
+	var assets_cold: bool = false
+
+	for error: GutTrackedError in errors:
+		if _is_cold_load_failure(error):
+			assets_cold = true
+			break
+
+	for error: GutTrackedError in errors:
+		if not error.is_engine_error():
+			continue
+
+		if _is_cold_load_failure(error):
+			error.handled = true
+		elif (
+			assets_cold
+			and error.contains_text("invalid UID")
+			and _mentions_media(_error_text(error))
+		):
 			error.handled = true
 
 
-func _is_cold_asset_error(error: GutTrackedError) -> bool:
-	return (
-		error.contains_text("Failed loading resource")
-		or error.contains_text("referenced non-existent resource")
-		or error.contains_text("invalid UID")
+func _is_cold_load_failure(error: GutTrackedError) -> bool:
+	var text := _error_text(error)
+	var failed_load := (
+		text.contains("failed loading resource")
+		or text.contains("referenced non-existent resource")
 	)
+
+	return failed_load and _mentions_media(text)
+
+
+func _error_text(error: GutTrackedError) -> String:
+	return (String(error.code) + " " + String(error.rationale)).to_lower()
+
+
+func _mentions_media(text: String) -> bool:
+	for extension: String in COLD_MEDIA_EXTENSIONS:
+		if text.contains("." + extension):
+			return true
+
+	return false
 
 
 func _missing_exports_in(path: String, missing: Array[String]) -> void:
