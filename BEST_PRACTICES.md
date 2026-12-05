@@ -56,9 +56,9 @@ func can_buy_at(owned_level: int, required_level: int, soul_balance: int) -> boo
 	return soul_balance >= get_next_cost_at(owned_level)
 ```
 
-Anything beyond that needs a real architecture: nodes, managers or `RefCounted` systems. Strategy objects, methods that act on the game, reads of autoloads or the scene tree, game signals and runtime state do not go on a `Resource`.
+Anything beyond pure methods needs a greater architecture. Nodes, managers or `RefCounted` systems own strategy objects, actions on the game, autoload and scene-tree reads, game signals and runtime state.
 
-Treat a loaded `Resource` as read-only. `load()` and `preload()` hand every holder the same cached instance, so a write reaches all of them ([Godot docs: Godot interfaces](https://docs.godotengine.org/en/stable/tutorials/best_practices/godot_interfaces.html)). Call `duplicate()` first when a copy needs its own state.
+Treat a loaded `Resource` as read-only. `load()` and `preload()` hand every holder the same cached instance, so a write reaches all of them ([Godot docs: Godot interfaces](https://docs.godotengine.org/en/4.6/tutorials/best_practices/godot_interfaces.html)). Call `duplicate()` first when a copy needs its own state.
 
 ## GDScript
 
