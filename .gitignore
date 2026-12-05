@@ -9,6 +9,7 @@ exports/
 
 # Temp files
 *.tmp
+__pycache__/
 
 # Generated at build time
 version.txt
