@@ -2,7 +2,7 @@
 """Check comment prose in .gd, .py, .sh and .yml files: no mid-sentence line breaks, no semicolons, one sentence per line past 100 characters.
 Of two adjacent full-line comments with the same marker and indent, the first must end a sentence.
 In .gd files a variable's ## docstring is one line, a ## docstring line holds one sentence,
-and a file header is two lines, or three with a justified: note.
+and a file header is two lines.
 """
 
 import re
@@ -17,7 +17,6 @@ LONG_LINE = 100
 VAR_DECLARATION = re.compile(r"^\s*(@\w+(\([^)]*\))?\s+)*(static\s+)?var\s")
 DOC_LINE = re.compile(r"^\s*##")
 CLASS_HEADER = re.compile(r"^\s*(extends|class_name)\b")
-JUSTIFIED = "justified:"
 HEREDOC_START = re.compile(r"(?<!<)<<-?\s*[\"']?(\w+)[\"']?")
 
 
@@ -187,9 +186,6 @@ def find_long_file_headers(lines, path):
     if count <= 2:
         return found
 
-    if count == 3 and any(JUSTIFIED in lines[i].lower() for i in range(start, index)):
-        return found
-
     found.append((start, count))
 
     return found
@@ -224,7 +220,7 @@ def main(arguments):
 
         for start, count in find_long_file_headers(lines, path):
             failed = True
-            print(f"{path}:{start + 1}: file header runs to {count} lines, keep it to two or justify a third with `justified:`")
+            print(f"{path}:{start + 1}: file header runs to {count} lines, keep it to two")
 
     return 1 if failed else 0
 

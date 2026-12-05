@@ -74,7 +74,7 @@ A comment line past 100 characters holds one sentence. When two sentences would 
 
 `.ci/check_comments.py` flags both on commit: a semicolon in comment prose, and a long line holding several sentences. A semicolon inside a code span is fine.
 
-When a comment runs to two lines, each line holds whole sentences. A sentence is never split across the line break. A comment block is two lines at most, and two is not usual. A file header, module docstring included, is two lines, or three only for a reason the code cannot show, such as a security constraint. A justified third line carries a `justified:` note, and `.ci/check_comments.py` enforces the cap.
+When a comment runs to two lines, each line holds whole sentences. A sentence is never split across the line break. A comment block is two lines at most, and two is not usual. A file header, module docstring included, is two lines, and `.ci/check_comments.py` enforces that.
 
 ### Blank lines
 
