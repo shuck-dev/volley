@@ -1,3 +1,4 @@
+## Owns the court scene: spawns the paddles, tracks the volley and wires the ball tracker.
 class_name Court
 extends Node2D
 
@@ -35,41 +36,55 @@ var _load_order_anchor: ItemDragController
 
 
 func _ready() -> void:
-	_volley_streak_tracker = VolleyStreakTracker.new()
-	_volley_streak_tracker.volley_count_changed.connect(volley_count_changed.emit)
-
-	if player_paddle == null:
-		player_paddle = player_paddle_scene.instantiate()
-		player_paddle.position = player_spawn.position
-		add_child(player_paddle)
-
-	autoplay_controller.paddle = player_paddle
-	soul_burst_handler.player_catcher = player_paddle.soul_catcher
-	player_paddle.paddle_hit.connect(_on_paddle_hit)
-
-	BallTracker.set_court(self)
-	BallTracker.ball_missed.connect(_on_ball_missed)
-
-	if ProgressionManager.is_partner_unlocked(SaveManager.partners.active_partner):
-		_activate_partner()
-
-	ProgressionManager.partner_recruited.connect(_on_partner_recruited)
-
-	autoplay_controller.autoplay_toggled.connect(_on_auto_play_changed)
+	_start_volley_tracking()
+	_spawn_player_paddle()
+	_wire_paddle()
+	_set_up_ball_tracker()
+	_restore_partner()
+	_connect_progression_signals()
 
 	personal_volley_best_changed.emit(SaveManager.records.personal_volley_best)
-
-	BallTracker.ball_tier_advanced.connect(tier_reward_handler.on_tier_advanced)
-
-
-func _exit_tree() -> void:
-	BallTracker.ball_missed.disconnect(_on_ball_missed)
-	BallTracker.ball_tier_advanced.disconnect(tier_reward_handler.on_tier_advanced)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_autoplay"):
 		autoplay_controller.toggle()
+
+
+func _start_volley_tracking() -> void:
+	_volley_streak_tracker = VolleyStreakTracker.new()
+	_volley_streak_tracker.volley_count_changed.connect(volley_count_changed.emit)
+
+
+func _spawn_player_paddle() -> void:
+	if player_paddle != null:
+		return
+
+	player_paddle = player_paddle_scene.instantiate()
+	player_paddle.position = player_spawn.position
+	add_child(player_paddle)
+
+
+func _wire_paddle() -> void:
+	autoplay_controller.paddle = player_paddle
+	soul_burst_handler.player_catcher = player_paddle.soul_catcher
+	player_paddle.paddle_hit.connect(_on_paddle_hit)
+
+
+func _set_up_ball_tracker() -> void:
+	BallTracker.set_court(self)
+	BallTracker.ball_missed.connect(_on_ball_missed)
+	BallTracker.ball_tier_advanced.connect(tier_reward_handler.on_tier_advanced)
+
+
+func _restore_partner() -> void:
+	if ProgressionManager.is_partner_unlocked(SaveManager.partners.active_partner):
+		_activate_partner()
+
+
+func _connect_progression_signals() -> void:
+	ProgressionManager.partner_recruited.connect(_on_partner_recruited)
+	autoplay_controller.autoplay_toggled.connect(_on_auto_play_changed)
 
 
 func _on_paddle_hit(_hitting_ball: Ball) -> void:
@@ -94,9 +109,6 @@ func _on_partner_recruited(_partner_key: StringName) -> void:
 
 
 func _activate_partner() -> void:
-	if partner_spawn == null:
-		return
-
 	if partner_paddle != null:
 		_deactivate_partner()
 
