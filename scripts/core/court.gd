@@ -1,4 +1,5 @@
 ## Owns the court scene: spawns the paddles, tracks the volley and wires the ball tracker.
+
 class_name Court
 extends Node2D
 
