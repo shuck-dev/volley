@@ -92,7 +92,7 @@ ascent reach = H · φ₀ / ln(sec φ₀)
 
 The ascent's reach depends on its angle alone. Speed still sets how long the ascent takes. A larger bend also packs the turn into less ground: at 70° the capped bend is 4635 px/s², so `c` falls to about 112 px and the ascent covers 137 px.
 
-The descent is not a mirror of the ascent. Once the ball is falling, the code uses the base bend of 600 px/s², so a capped shot comes down under a gentler bend than it went up. At 70° and 720 px/s the ascent covers 137 px in 0.27 s; the fall from 120 px covers 444 px in 0.65 s, so the whole shot is 582 px wide and lasts 0.92 s. At 300 px/s the ascent is the same and the fall is narrower but slower: 165 px in 0.72 s, a 302 px shot lasting 1.37 s.
+The descent is not a mirror of the ascent. Once the ball is falling, the code uses the base bend of 600 px/s², so a capped shot comes down under a gentler bend than it went up. At 70° and 720 px/s the ascent covers 137 px in 0.27 s; the fall from 120 px covers 445 px in 0.65 s, so the whole shot is 582 px wide and lasts 0.92 s. At 300 px/s the ascent covers the same width and the fall is narrower but slower: 165 px in 0.72 s, a 302 px shot lasting 1.37 s.
 
 ## Worked example
 

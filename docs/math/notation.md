@@ -24,6 +24,7 @@ Read it left to right: the turn rate is the bend's sideways share, divided by th
 | y, h | height above the bound; `h` is the highest point | the climb and its apex |
 | H | the court's cap on the apex | 120 px |
 | r | radius: the size of the circle a turn follows | 864 px when the arc is flat |
+| k | a steady number chosen for a variant | the ratio in `a = k · s` |
 | t | time in seconds | airtime |
 | dt | one physics step of time | 1/120 s |
 | dφ/dt | how fast the angle changes per second | the turn rate |
@@ -37,6 +38,7 @@ Read it left to right: the turn rate is the bend's sideways share, divided by th
 | ² | the number times itself | `s²` is `s × s` |
 | ^ | raise to a power | `2^3` is 2 × 2 × 2 |
 | ₀ | the value at the start | `φ₀`, the entry angle |
+| ₁, ₂ | labels that tell two of the same kind apart | `x₁` and `x₂` are two across values |
 
 `φ` is simply the letter physics uses for an angle. A shot has an angle at every instant, so the pages name it instead of saying "the angle" each time.
 
