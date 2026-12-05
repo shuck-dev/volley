@@ -1,3 +1,5 @@
+## Fails when a root scene leaves an exported node or resource unwired outside Optional.
+## A root scene is one no other scene instances.
 extends GutTest
 
 const SCENES_DIR := "res://scenes"
@@ -30,7 +32,6 @@ const COLD_MEDIA_EXTENSIONS: Array[String] = [
 ]
 
 
-## Fails when a root scene leaves an exported node or resource unwired outside Optional.
 func test_every_root_scene_has_its_exports_wired() -> void:
 	var missing: Array[String] = []
 
