@@ -43,6 +43,23 @@ The script holds the defaults; the `.tres` holds whatever values are in play. De
 
 A useful diagnostic: count the degrees of freedom. If most of the resource's fields are exercised by the live use cases, it earns its `Resource`. If only one or two ever vary, the `Resource` is premature: use a group or loose exports.
 
+### A `Resource` answers questions about its own fields
+
+A `Resource` may hold pure methods: they read its own fields, take any outside state as arguments, and return an answer. `UpgradeDefinition.can_buy_at` in `scripts/upgrades/upgrade_definition.gd` takes the owned level, the required level and the soul balance, so the definition never reaches for them.
+
+```gdscript
+## Whether the next level can be bought from owned_level with the given soul balance.
+func can_buy_at(owned_level: int, required_level: int, soul_balance: int) -> bool:
+	if not is_unlocked_by(required_level) or is_maxed_at(owned_level):
+		return false
+
+	return soul_balance >= get_next_cost_at(owned_level)
+```
+
+Anything beyond pure methods needs a greater architecture. Nodes, managers or `RefCounted` systems own strategy objects, actions on the game, autoload and scene-tree reads, game signals and runtime state.
+
+Treat a loaded `Resource` as read-only. `load()` and `preload()` hand every holder the same cached instance, so a write reaches all of them ([Godot docs: Godot interfaces](https://docs.godotengine.org/en/4.6/tutorials/best_practices/godot_interfaces.html)). Call `duplicate()` first when a copy needs its own state.
+
 ## GDScript
 
 ### `@export` for child nodes, not `@onready`
