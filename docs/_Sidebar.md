@@ -10,6 +10,7 @@
 - [Shop](Shop)
 - [Kit](Kit)
 - [Court](Court)
+- [Math](Math)
 - [Venue](Venue)
 - [Partner](Partner)
 - [Save](Save)
