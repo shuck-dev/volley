@@ -10,7 +10,6 @@ The player spends soul to get better at the rally. Each upgrade is felt on the n
 
 - Bought from a menu, opened with a button. The menu is a full-screen graph the player drags to pan, with the root at the centre.
 - A small tree. Buying the root opens the upgrades that branch from it, and the player can buy each of them.
-- Unnamed placeholder nodes fill out the graph so its layout and node look can be judged. They stay locked.
 - Each upgrade has several levels; each level costs more soul than the last.
 - Upgrades apply to the player only. The partner stays on base stats.
 - Upgrades cost soul, so they compete with balls at Zach's stall.

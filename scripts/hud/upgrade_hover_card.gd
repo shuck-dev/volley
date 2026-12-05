@@ -57,7 +57,7 @@ func _fill(upgrade: UpgradeDefinition) -> void:
 
 		return
 
-	name_label.text = _name_of(upgrade)
+	name_label.text = upgrade.display_name
 	description_label.text = description
 	level_label.text = _level_text(upgrade)
 
@@ -65,17 +65,10 @@ func _fill(upgrade: UpgradeDefinition) -> void:
 		_fill_cost(upgrade)
 
 
-func _name_of(upgrade: UpgradeDefinition) -> String:
-	return upgrade.display_name if upgrade.display_name else "Undiscovered"
-
-
 func _locked_text(upgrade: UpgradeDefinition) -> String:
-	if not UpgradeManager.is_requirement_met(upgrade.key):
-		var required := UpgradeManager.definitions[upgrade.required_upgrade]
+	var required := UpgradeManager.definitions[upgrade.required_upgrade]
 
-		return "Requires %s" % _name_of(required)
-
-	return "Not yet available"
+	return "Requires %s" % required.display_name
 
 
 func _level_text(upgrade: UpgradeDefinition) -> String:
