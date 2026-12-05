@@ -1,11 +1,5 @@
 extends GutTest
 
-## Every root scene is instantiated and checked, so a null exported node or resource fails the suite.
-## A scene counts as a root when no other scene instances it.
-## Parent-scene wiring is judged in place.
-## Optional exports opt out by sitting under `@export_group("Optional")`.
-## Art and audio load cold in the headless suite, so a null texture or sound is not a wiring fault.
-
 const SCENES_DIR := "res://scenes"
 
 ## Media resources the headless suite cannot load, so a null one says nothing about the wire.
@@ -36,6 +30,7 @@ const COLD_MEDIA_EXTENSIONS: Array[String] = [
 ]
 
 
+## Fails when a root scene leaves an exported node or resource unwired outside Optional.
 func test_every_root_scene_has_its_exports_wired() -> void:
 	var missing: Array[String] = []
 
