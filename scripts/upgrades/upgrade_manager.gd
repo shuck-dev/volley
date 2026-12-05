@@ -24,7 +24,7 @@ func is_maxed(upgrade_key: StringName) -> bool:
 	return get_level(upgrade_key) >= definitions[upgrade_key].get_max_level()
 
 
-## Whether the upgrade's requirement is owned. The root has none, so it is always unlocked.
+## Whether the upgrade's requirement is owned.
 func is_unlocked(upgrade_key: StringName) -> bool:
 	var required := definitions[upgrade_key].required_upgrade
 
