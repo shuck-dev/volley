@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
-"""Check comment prose in .gd, .py, .sh and .yml files: no mid-sentence line breaks, no semicolons, one sentence per line past 100 characters.
+"""Check comment prose in .gd, .py, .sh and .yml files: sentence structure, semicolons, and the GDScript file header cap.
 Of two adjacent full-line comments with the same marker and indent, the first must end a sentence.
-In .gd files a variable's ## docstring is one line, a ## docstring line holds one sentence,
-and a file header is two lines.
 """
 
 import re
@@ -17,6 +15,7 @@ LONG_LINE = 100
 VAR_DECLARATION = re.compile(r"^\s*(@\w+(\([^)]*\))?\s+)*(static\s+)?var\s")
 DOC_LINE = re.compile(r"^\s*##")
 CLASS_HEADER = re.compile(r"^\s*(extends|class_name)\b")
+CLASS_ANNOTATION = re.compile(r"^\s*@(tool|icon|abstract|static_unload)\b")
 HEREDOC_START = re.compile(r"(?<!<)<<-?\s*[\"']?(\w+)[\"']?")
 
 
@@ -167,14 +166,18 @@ def find_long_file_headers(lines, path):
             index += 1
             continue
 
+        if CLASS_ANNOTATION.match(lines[index]):
+            index += 1
+            continue
+
         break
 
-    if index >= len(lines) or not lines[index].lstrip().startswith("##"):
+    if index >= len(lines) or not DOC_LINE.match(lines[index]):
         return found
 
     start = index
 
-    while index < len(lines) and lines[index].lstrip().startswith("##"):
+    while index < len(lines) and DOC_LINE.match(lines[index]):
         index += 1
 
     count = index - start
