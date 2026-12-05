@@ -75,6 +75,23 @@ Wire child node references through `@export var name: NodeType` (or `@export var
 
 The project has no `@onready` in production code today, including the deferred-computation case, so you should not need to add one. If you find a case where `@export` genuinely cannot cover the dependency, flag it in the PR thread and we will sort it out together.
 
+### Every export is a scene wire
+
+An `@export` node or resource reference is a promise that the scene wires it. A null one means the wire is missing, and `tests/integration/test_scene_wiring.gd` fails on it: the test instantiates every root scene and reports each exported node or resource that is still null outside an optional group.
+
+When code assigns a reference at runtime instead of the scene, declare a plain `var`. The court gives its autoplay controller the paddle it spawns, and the dev HUD hands each overlay the sprite or hitbox it draws. Those are injections, not scene wires, so an `@export` on them would make a null export ambiguous.
+
+A reference the scene may legitimately leave empty goes in `@export_group("Optional")`. Put that group last in the export list so it needs no closing reset.
+
+```gdscript
+@export var racket_hitbox: RacketHitbox
+@export var ground_ray: RayCast2D
+
+## Absent on partner paddles, which have no early-swing zone.
+@export_group("Optional")
+@export var swing_zone: Area2D
+```
+
 ### No singleton groups
 
 A node group holds a set: nodes that code acts on together. `drop_targets` is one. Every drop target joins it, and the drag controller asks each member whether it accepts a release, then picks the winner.
