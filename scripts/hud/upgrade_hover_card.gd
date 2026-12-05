@@ -69,9 +69,10 @@ func _place() -> void:
 func _fill(upgrade: UpgradeDefinition) -> void:
 	var unlocked := UpgradeManager.is_unlocked(upgrade.key)
 	var buyable := unlocked and not UpgradeManager.is_maxed(upgrade.key)
+	var description := upgrade.format_description()
 
 	name_label.visible = unlocked
-	description_label.visible = unlocked and not upgrade.description.is_empty()
+	description_label.visible = unlocked and not description.is_empty()
 	divider.visible = description_label.visible
 	cost_row.visible = buyable
 
@@ -81,7 +82,7 @@ func _fill(upgrade: UpgradeDefinition) -> void:
 		return
 
 	name_label.text = _name_of(upgrade)
-	description_label.text = upgrade.description
+	description_label.text = description
 	level_label.text = _level_text(upgrade)
 
 	if buyable:
