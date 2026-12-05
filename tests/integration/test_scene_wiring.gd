@@ -1,5 +1,6 @@
 ## Fails when a root scene leaves an exported node or resource unwired outside Optional.
 ## A root scene is one no other scene instances.
+
 extends GutTest
 
 const SCENES_DIR := "res://scenes"

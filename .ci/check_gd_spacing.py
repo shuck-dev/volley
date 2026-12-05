@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check or fix the blank-line rules in GDScript function bodies, above documented members, and before assert blocks."""
+"""Check or fix the blank-line rules in GDScript function bodies, above documented members, before assert blocks, and after the file doc."""
 
 import re
 import sys
@@ -10,6 +10,11 @@ ASSERT = re.compile(r"^\s+assert\w*\(")
 CONTINUATION = re.compile(r"^\s+(elif\b|else\s*:)")
 FUNCTION = re.compile(r"^\s*(static\s+)?func\s")
 GROUP = re.compile(r"^@export_(group|subgroup|category)\b")
+CLASS_HEADER = re.compile(r"^\s*(extends|class_name)\b")
+CLASS_ANNOTATION = re.compile(r"^\s*@(tool|icon|abstract|static_unload)\b")
+MEMBER = re.compile(
+    r"^\s*(signal|enum|const|var|func|class|static|@export\w*|@rpc\w*|@warning_ignore\w*|@onready)\b"
+)
 STRINGS = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
 
 
@@ -73,6 +78,35 @@ def needs_blank_above_comment(line, previous):
         return False
 
     return indent_of(previous) >= indent_of(line)
+
+
+def find_file_doc_wedges(lines):
+    index = 0
+
+    while index < len(lines):
+        if lines[index].strip() == "":
+            index += 1
+            continue
+
+        if CLASS_HEADER.match(lines[index]) or CLASS_ANNOTATION.match(lines[index]):
+            index += 1
+            continue
+
+        break
+
+    if index >= len(lines) or not lines[index].startswith("##"):
+        return []
+
+    while index < len(lines) and lines[index].startswith("##"):
+        index += 1
+
+    if index >= len(lines) or lines[index].strip() == "":
+        return []
+
+    if MEMBER.match(lines[index]):
+        return []
+
+    return [index]
 
 
 def find_inserts(lines):
@@ -148,7 +182,7 @@ def main(arguments):
         with open(path) as handle:
             lines = handle.read().split("\n")
 
-        inserts = find_inserts(lines)
+        inserts = sorted(set(find_inserts(lines) + find_file_doc_wedges(lines)))
 
         if not inserts:
             continue
