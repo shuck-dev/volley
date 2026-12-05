@@ -2,6 +2,8 @@
 
 The mathematical ideas the game's feel rests on, explained from scratch for designers, artists and new contributors. Each page takes one idea, starts from an everyday picture, works a number from the game, and ends on what else the idea lets you do. Pages are grouped by the field of mathematics they belong to, and later pages build on earlier ones.
 
+If the symbols are new, read [Notation](notation.md) first. It lists the symbols that recur and shows how to read a formula.
+
 ## Geometry
 
 The study of shapes, directions and angles.
@@ -26,7 +28,7 @@ The study of how things move, without asking what pushes them (kinematics).
 
 | Page | The idea | Where the game uses it |
 |---|---|---|
-| [Turning at constant speed](motion/turning-at-constant-speed.md) | A sideways push turns a moving thing without speeding it up. | The arc above the friendship-bound and its height cap. |
+| [Turning at constant speed](motion/turning-at-constant-speed.md) | A sideways push turns a moving thing, and the angle unwinds at a steady rate across the court. | The arc above the soul bound and its height cap. |
 
 ## Numerical methods
 

@@ -30,7 +30,7 @@ scale to 720         (432, 576)      length 720, same direction
 
 ## Worked example: the speed lock
 
-Above the friendship-bound the ball flies at 720 px/s with velocity `(432, 576)`. The bend pulls it down; in one physics step that removes 5 px/s from the upward part:
+Above the soul bound the ball flies at 720 px/s with velocity `(432, 576)`. The bend pulls it down; in one physics step that removes 5 px/s from the upward part:
 
 ```
 after the bend      (432, 571)      length 716.0, slightly too slow

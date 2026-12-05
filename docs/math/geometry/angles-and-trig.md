@@ -6,6 +6,8 @@ Sine and cosine answer one question: given an arrow's length and its angle, how 
 
 Stand a ladder against a wall. The steeper the ladder, the more of its length goes up the wall and the less goes along the ground. Cosine is the share along the ground; sine is the share up the wall.
 
+The ladder is one picture of a right triangle. Put a point on a circle of radius 1 at angle `φ` and its coordinates are `(cos φ, sin φ)`: cosine again measures across, sine up. The ladder is that same triangle scaled to whatever length the arrow has.
+
 ## The notation
 
 Angles are measured from horizontal, in one of two units:
@@ -15,7 +17,7 @@ Angles are measured from horizontal, in one of two units:
 | Degrees | 90° | Friendly to read. |
 | Radians | 1.5708 | The unit the formulas want. 180° is 3.1416 radians, so 1 radian is about 57.3°. |
 
-For an arrow of length `s` at angle `φ` (the Greek letter phi) above horizontal:
+For an arrow of length `s` at angle `φ` above the flat (phi; every symbol is listed in [Notation](../notation.md)):
 
 ```
 across = s · cos φ
@@ -23,6 +25,8 @@ up     = s · sin φ
 ```
 
 Two relatives are handy. Tangent is up divided by across, the steepness: `tan φ = sin φ / cos φ`. Secant is one over cosine: `sec φ = 1 / cos φ`. Both are built from the [vectors](vectors.md) picture: they compare the two parts of the arrow.
+
+Secant has a plain reading. A straight slanted path at angle `φ` is `sec φ` times longer than the ground it covers. Flat, a metre of ground carries a metre of path, so sec is 1; at 70°, it carries 2.924. That reading returns in [Turning at constant speed](../motion/turning-at-constant-speed.md), where the ball's airtime is its path length divided by its speed.
 
 ## Worked example: how steep is steep
 
