@@ -20,26 +20,32 @@ func get_level(upgrade_key: StringName) -> int:
 	return SaveManager.upgrades.levels.get(upgrade_key, 0)
 
 
+## Whether the upgrade is at its last level.
 func is_maxed(upgrade_key: StringName) -> bool:
-	return get_level(upgrade_key) >= definitions[upgrade_key].get_max_level()
+	return definitions[upgrade_key].is_maxed_at(get_level(upgrade_key))
 
 
 ## Whether the upgrade's requirement is owned.
 func is_unlocked(upgrade_key: StringName) -> bool:
-	var required := definitions[upgrade_key].required_upgrade
+	var definition := definitions[upgrade_key]
 
-	return required == &"" or get_level(required) > 0
+	return definition.is_unlocked_by(get_level(definition.required_upgrade))
 
 
+## The soul cost of the upgrade's next level.
 func get_next_cost(upgrade_key: StringName) -> int:
-	return definitions[upgrade_key].levels[get_level(upgrade_key)].cost
+	return definitions[upgrade_key].get_next_cost_at(get_level(upgrade_key))
 
 
+## Whether the player can buy the upgrade's next level now.
 func can_buy(upgrade_key: StringName) -> bool:
-	if not is_unlocked(upgrade_key) or is_maxed(upgrade_key):
-		return false
+	var definition := definitions[upgrade_key]
 
-	return EconomyManager.get_soul_balance() >= get_next_cost(upgrade_key)
+	return definition.can_buy_at(
+		get_level(upgrade_key),
+		get_level(definition.required_upgrade),
+		EconomyManager.get_soul_balance()
+	)
 
 
 func buy(upgrade_key: StringName) -> bool:
@@ -59,16 +65,9 @@ func buy(upgrade_key: StringName) -> bool:
 	return true
 
 
+## The level the player owns, or null when none is owned.
 func get_owned_level(upgrade_key: StringName) -> UpgradeLevel:
-	var levels := definitions[upgrade_key].levels
-
-	# A save can hold more levels than an upgrade has after a rebalance cuts some.
-	var level := mini(get_level(upgrade_key), levels.size())
-
-	if level == 0:
-		return null
-
-	return levels[level - 1]
+	return definitions[upgrade_key].get_owned_level_at(get_level(upgrade_key))
 
 
 ## The amount the upgrade adds to its base stat at the current level.
