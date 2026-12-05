@@ -75,7 +75,4 @@ func _build_slots() -> void:
 
 
 func _fit_to_slots() -> void:
-	if slot_container == null:
-		return
-
 	size = slot_container.get_combined_minimum_size()
