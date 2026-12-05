@@ -17,9 +17,6 @@ extends Resource
 ## Must be owned at level one or more before this upgrade can be bought. Empty for the root.
 @export var required_upgrade: StringName
 
-## Shown in the graph but never buyable, for upgrades whose effect is not built yet.
-@export var placeholder: bool
-
 
 func get_max_level() -> int:
 	return levels.size()

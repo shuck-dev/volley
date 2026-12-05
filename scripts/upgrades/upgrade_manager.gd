@@ -5,13 +5,6 @@ signal upgrade_level_changed(upgrade_key: StringName, level: int)
 const _DEFINITION_PATHS: Array[String] = [
 	"res://resources/upgrades/movement_speed.tres",
 	"res://resources/upgrades/return_angle.tres",
-	"res://resources/upgrades/placeholder_7.tres",
-	"res://resources/upgrades/placeholder_1.tres",
-	"res://resources/upgrades/placeholder_2.tres",
-	"res://resources/upgrades/placeholder_3.tres",
-	"res://resources/upgrades/placeholder_4.tres",
-	"res://resources/upgrades/placeholder_5.tres",
-	"res://resources/upgrades/placeholder_6.tres",
 ]
 
 var definitions: Dictionary[StringName, UpgradeDefinition] = {}
@@ -31,11 +24,8 @@ func is_maxed(upgrade_key: StringName) -> bool:
 	return get_level(upgrade_key) >= definitions[upgrade_key].get_max_level()
 
 
+## Whether the upgrade's requirement is owned.
 func is_unlocked(upgrade_key: StringName) -> bool:
-	return not definitions[upgrade_key].placeholder and is_requirement_met(upgrade_key)
-
-
-func is_requirement_met(upgrade_key: StringName) -> bool:
 	var required := definitions[upgrade_key].required_upgrade
 
 	return required == &"" or get_level(required) > 0
