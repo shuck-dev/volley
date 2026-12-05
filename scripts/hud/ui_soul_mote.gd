@@ -79,10 +79,10 @@ func _draw() -> void:
 
 	for index in range(1, points.size()):
 		var share := float(index) / (points.size() - 1)
-		var color := Color(color, lerpf(0.15, 1.0, share))
+		var segment_color := Color(color, lerpf(0.15, 1.0, share))
 		var width := trail_width * _factor * lerpf(trail_end_share, 1.0, share)
 
-		draw_line(points[index - 1], points[index], color, width, true)
+		draw_line(points[index - 1], points[index], segment_color, width, true)
 
 	draw_circle(_position, core_radius * _factor, color, true, -1.0, true)
 
