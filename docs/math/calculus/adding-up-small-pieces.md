@@ -32,12 +32,12 @@ A ball rises while its steepness slowly drops from the entry angle `φ₀` to fl
 
 | Entry angle | sec φ | ln(sec φ) | Apex height (px) |
 |---|---|---|---|
-| 20° | 1.064 | 0.062 | 53.7 |
-| 45° | 1.414 | 0.347 | 299.4 |
-| 70° | 2.924 | 1.073 | 927.0 |
-| 89° | 57.30 | 4.048 | 3497.7 |
+| 20° | 1.064 | 0.06221 | 53.7 |
+| 45° | 1.414 | 0.34657 | 299.4 |
+| 70° | 2.924 | 1.07288 | 927.0 |
+| 89° | 57.30 | 4.04831 | 3497.7 |
 
-The input `sec φ` runs from 1.4 to 57 while its logarithm moves from 0.35 to 4.0. A near-vertical shot has a finite apex, but a very tall one, which is why the court needs a cap.
+The input `sec φ` runs from 1.06 to 57 while its logarithm moves from 0.06 to 4.05. A near-vertical shot has a finite apex, but a very tall one, which is why the court needs a cap.
 
 ## Where Volley uses it
 
