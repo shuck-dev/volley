@@ -28,7 +28,7 @@ Two facts carry the idea: `ln(a × b) = ln(a) + ln(b)`, so multiplying becomes a
 
 ## Worked example: the apex height
 
-A ball rises while its steepness slowly drops from the entry angle `φ₀` to flat. Each tiny turn lifts it by a slice proportional to `tan φ` (see [Trigonometry](../geometry/trigonometry.md)). Adding the slices gives the apex height `(s²/a) · ln(sec φ₀)`. At speed 720 px/s and bend 600 px/s², `s²/a` is 864:
+A ball rises while its steepness slowly drops from the entry angle `φ₀` to level flight. Each tiny turn lifts it by a slice proportional to `tan φ` (see [Trigonometry](../geometry/trigonometry.md)). Adding the slices gives the apex height `(s²/a) · ln(sec φ₀)`. At speed 720 px/s and bend 600 px/s², `s²/a` is 864:
 
 | Entry angle | sec φ | ln(sec φ) | Apex height (px) |
 |---|---|---|---|

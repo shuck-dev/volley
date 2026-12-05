@@ -16,7 +16,7 @@ Take a ball at speed `s`, pointing at angle `φ` above horizontal ([Trigonometry
 turn rate = a · cos φ / s       how fast the direction swings, in radians per second
 ```
 
-A steep ball turns slowly and a flat one turns at its fastest. So the arc is slow to bend at first, bends harder as it levels, and has a rounded top. Divided by the speed, the turn rate is the curvature: how sharply the path bends for each pixel travelled.
+A steep ball turns slowly and a level one turns at its fastest. So the arc is slow to bend at first, bends harder as it levels, and has a rounded top. Divided by the speed, the turn rate is the curvature: how sharply the path bends for each pixel travelled.
 
 ## Not a parabola
 
