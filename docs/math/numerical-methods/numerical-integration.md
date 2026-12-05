@@ -1,6 +1,6 @@
 # Numerical integration
 
-The physics runs 120 steps a second, and each step applies the rates for its slice:
+The physics runs 120 [numerical steps](https://tutorial.math.lamar.edu/Classes/DE/EulersMethod.aspx) a second, and each applies the rates for its slice:
 
 ```
 velocity += acceleration × dt
@@ -20,5 +20,3 @@ Above the bound, the bend is solved every physics step with the one-step look-ah
 ## Taking it further
 
 Any steady rule, such as a pull, a drag or a ramp to a tier speed, is "add a little each step".
-
-Background: [Euler's method](https://tutorial.math.lamar.edu/Classes/DE/EulersMethod.aspx).

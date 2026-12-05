@@ -1,6 +1,6 @@
 # Trigonometry
 
-Sine and cosine split an arrow into its across and up parts.
+[Sine and cosine](https://www.mathsisfun.com/sine-cosine-tangent.html) split an arrow into its across and up parts.
 
 ```
 across = s · cos φ
@@ -16,5 +16,3 @@ A launch or a bounce sets a direction, which the physics reads as `(across, up)`
 ## Taking it further
 
 Aim assists, trajectory previews and paddle-angle bounces are this conversion plus vectors.
-
-Background: [sine, cosine and tangent](https://www.mathsisfun.com/sine-cosine-tangent.html).

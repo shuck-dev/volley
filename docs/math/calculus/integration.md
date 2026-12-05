@@ -1,12 +1,12 @@
 # Integration
 
-Integration adds tiny pieces of a rate into a total. The climb is one: each tiny turn adds a slice of height, and the total is the apex.
+[Integration](https://www.mathsisfun.com/calculus/integration-introduction.html) adds tiny pieces of a rate into a total. The climb is one: each tiny turn adds a slice of height, and the total is the apex.
 
 ```
 ∫ from 0 to φ₀ of tan φ dφ  =  ln(sec φ₀)
 ```
 
-The total is a logarithm because the thing being added is a slope. At speed 720 px/s and bend 600 px/s², `s²/a` is 864:
+The total is a [logarithm](https://www.mathsisfun.com/algebra/logarithms.html) because the thing being added is a slope. At speed 720 px/s and bend 600 px/s², `s²/a` is 864:
 
 | Entry angle | sec φ | ln(sec φ) | Apex height (px) |
 |---|---|---|---|
@@ -24,5 +24,3 @@ The apex height, the time to apex and the bend that holds the apex at the cap al
 ## Taking it further
 
 Summing a rate over time works for anything with a rate: soul gathered per second, idle income, a ramp to a tier speed. The slow growth of `ln` builds soft caps and diminishing returns. [Numerical integration](../numerical-methods/numerical-integration.md) shows how the game does the adding.
-
-Background: [integration](https://www.mathsisfun.com/calculus/integration-introduction.html), [logarithms](https://www.mathsisfun.com/algebra/logarithms.html).

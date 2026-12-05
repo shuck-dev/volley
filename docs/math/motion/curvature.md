@@ -1,6 +1,6 @@
 # Curvature
 
-A push sideways to a moving thing turns it without changing its speed. The ball's arc above the soul bound is built from that one fact, applied over and over. Unlike a thrown ball, it keeps its speed on the way up.
+[A push sideways](https://www.khanacademy.org/science/physics/centripetal-force-and-gravitation/centripetal-acceleration-tut/a/what-is-centripetal-acceleration) to a moving thing turns it without changing its speed. The ball's arc above the soul bound is built from that one fact, applied over and over, and its [curvature](https://tutorial.math.lamar.edu/Classes/CalcIII/Curvature.aspx) is the tightness of the turn. Unlike a thrown ball, it keeps its speed on the way up.
 
 The ball moves at `s` and points at `φ`. Normalising each step removes the part of the bend along the motion, leaving the sideways part `a · cos φ`:
 
@@ -68,5 +68,3 @@ The ball turns this way above the soul bound, with the bend re-solved every phys
 - **Predicting the landing.** The ascent's reach and airtime come from the entry state alone. The fall from the apex is a base-bend piece, so the return point needs both halves.
 - **Other caps.** `H` is a number you choose: a different one per court, or a cap that rides above a moving bound, works with the same formulas.
 - **Other bends.** A bend toward a point works the same way: only the part of the pull sideways to the motion turns the ball.
-
-Background: [curvature](https://tutorial.math.lamar.edu/Classes/CalcIII/Curvature.aspx), [circular motion](https://www.khanacademy.org/science/physics/centripetal-force-and-gravitation/centripetal-acceleration-tut/a/what-is-centripetal-acceleration).
