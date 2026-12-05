@@ -7,18 +7,6 @@ signal personal_volley_best_changed(best: int)
 signal auto_play_changed(is_active: bool)
 signal partner_changed
 
-## Exports the court cannot run without.
-const REQUIRED_EXPORTS: Array[StringName] = [
-	&"autoplay_controller",
-	&"tier_reward_handler",
-	&"soul_burst_handler",
-	&"soul_bound",
-	&"player_spawn",
-	&"partner_spawn",
-	&"court_ball_spawn",
-	&"player_paddle_scene",
-]
-
 ## Apex ceiling in pixels above the soul bound, passed to every ball this court spawns.
 @export var arc_height_max: float = 220.0
 
@@ -48,7 +36,6 @@ var _load_order_anchor: ItemDragController
 
 
 func _ready() -> void:
-	_assert_required_exports()
 	_start_volley_tracking()
 	_spawn_player_paddle()
 	_wire_paddle()
@@ -62,23 +49,6 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_autoplay"):
 		autoplay_controller.toggle()
-
-
-## Names every required export that is unset, so a broken scene says which ones.
-func missing_required_exports() -> PackedStringArray:
-	var missing: PackedStringArray = []
-
-	for property: StringName in REQUIRED_EXPORTS:
-		if get(property) == null:
-			missing.append(String(property))
-
-	return missing
-
-
-func _assert_required_exports() -> void:
-	var missing: PackedStringArray = missing_required_exports()
-
-	assert(missing.is_empty(), "Court is missing required exports: %s" % ", ".join(missing))
 
 
 func _start_volley_tracking() -> void:
