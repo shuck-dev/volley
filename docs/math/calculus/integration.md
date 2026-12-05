@@ -14,29 +14,17 @@ The sum of tiny pieces is written with a stretched S: `∫`. The bounds say wher
 total change = ∫ (rate) dt
 ```
 
-Read `dt` as one tiny slice of time. The arc needs two sums (every symbol is in [Notation](../notation.md)): one adds the ball's slope to get its height, and one adds how much longer its slanted path is than its ground to get its airtime.
+Read `dt` as one tiny slice of time. The climb's height needs one sum: each tiny turn adds a slice of height, and the exact total is the apex. Many sums have neat answers. The one the arc needs:
 
 ```
-height       ∫ from 0 to φ₀ of tan φ dφ  =  ln(sec φ₀)
-airtime      ∫ from 0 to φ₀ of sec φ dφ  =  ln(sec φ₀ + tan φ₀)
+∫ from 0 to φ₀ of tan φ dφ  =  ln(sec φ₀)
 ```
-
-Both come out as logarithms. That is not a coincidence.
 
 ## Logarithms
 
 `ln` is the natural logarithm: it counts how many times you multiply. How many zeros does 1000 have? Three, because 10 × 10 × 10 = 1000; that is the base-10 logarithm. `ln` counts in a base of about 2.718 instead. Anchors: `ln(1) = 0`, `ln(2) = 0.693`.
 
-Two facts carry the idea. `ln(a × b) = ln(a) + ln(b)`, so multiplying becomes adding. And a logarithm is a sum of `1/x` slices: a 1% rise in a quantity adds about 0.01 to its logarithm.
-
-The second fact is why the arc's sums land on logs. Each logarithm has a rate, and that rate is exactly the thing being added:
-
-| Function | How fast it changes per radian of turn |
-|---|---|
-| `ln(cos φ)` | `-tan φ` |
-| `ln(sec φ + tan φ)` | `sec φ` |
-
-Adding `tan φ` over the turn from flat to `φ₀` gives `ln(sec φ₀)`: the first row read backwards, with the minus absorbed because `ln cos φ₀ = −ln sec φ₀`. Adding `sec φ` gives `ln(sec φ₀ + tan φ₀)`, the second row read backwards. Both totals are zero at a flat start, where `ln 1 = 0`. That is the arc's case: it adds rise over run for height and path over ground for airtime, so both totals are logs.
+Two facts carry the idea: `ln(a × b) = ln(a) + ln(b)`, so multiplying becomes adding, and `ln` grows slowly. The sum lands on a logarithm because a logarithm's rate is the thing being added: `ln(cos φ)` changes at `-tan φ`, so adding the slopes gives `ln(sec φ₀)`.
 
 ## Worked example: the apex height
 

@@ -1,6 +1,6 @@
 # Numerical integration
 
-A computer cannot follow a smooth motion; it checks in at fixed moments and moves everything forward by one slice of time. The craft of doing that accurately is numerical methods, and stepping a motion by adding its rates over slices is numerical integration. This page covers how the game steps, where stepping goes slightly wrong, and how it is corrected.
+A computer cannot follow a smooth motion; it checks in at fixed moments and moves everything forward by one slice of time. The craft of doing that accurately is numerical methods, and adding the rates over slices is numerical integration. This page covers how the game steps, where stepping goes slightly wrong, and how it is corrected.
 
 ## The idea
 
@@ -8,27 +8,25 @@ A flip book. Each page is the scene a moment later, and the motion appears in th
 
 ## The notation
 
-The physics runs 120 times a second, so one step is `dt = 1/120` of a second, about 8.3 ms ([Notation](../notation.md) names the symbols). Each step applies the [rates of change](../calculus/derivatives.md) for that slice:
+The physics runs 120 times a second, so one step is `dt = 1/120` of a second, about 8.3 ms ([Notation](../notation.md) names the symbols). Each step applies the [derivatives](../calculus/derivatives.md) for that slice:
 
 ```
 velocity += acceleration × dt
 position += velocity × dt
 ```
 
-Read the two lines in order. The position uses the velocity this step has just produced, so the step's bend is already in the movement; the other order would lag the movement a step behind the force.
+Read the two lines in order: the position uses the velocity this step has just produced, so the bend is already in the movement.
 
 In one step the base bend of 600 px/s² adds `600 / 120 = 5 px/s`, and a ball at 720 px/s moves `720 / 120 = 6 px`. This is the sum from [Integration](../calculus/integration.md), done with slices of 1/120 s.
 
 ## Worked example: overshoot, and looking ahead
 
-Suppose a rule says the ball must stop climbing exactly 120 px above the bound. The ball jumps from one position to the next, so a step can land just past the exact top. Near the apex the ball moves mostly sideways and climbs under a pixel a step, so the miss is small, but it always points the same way: past the cap.
+Suppose a rule says the ball must stop climbing exactly 120 px above the bound. The ball jumps from one position to the next, so a step can land just past the exact top. Near the apex the ball moves mostly sideways and climbs slowly, so the miss is a fraction of a pixel.
 
 Two habits remove the error:
 
 1. Solve from where the next step will leave the ball, one step ahead, so the rule is aimed at the position the ball will take next.
 2. Solve again every step from the ball's current velocity and height. If anything changed the ball in between (a paddle hit, a speed change, a wobble), the next solve starts from the truth.
-
-The game runs 120 steps a second, and the tests step the arc at 60, the harsher case with steps twice as long. The cap still holds.
 
 ## Where Volley uses it
 

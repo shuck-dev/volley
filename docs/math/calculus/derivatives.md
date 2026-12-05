@@ -13,15 +13,13 @@ new velocity = old velocity + acceleration × time
 new position = old position + velocity × time
 ```
 
-Acceleration is written `a`, in pixels per second per second, `px/s²`. A rate that changes continuously is written `dφ/dt`: a tiny change in `φ` divided by the tiny change in time. Read it as "how fast `φ` is changing right now"; [Notation](../notation.md) names every symbol.
+Acceleration is written `a`, in pixels per second per second, `px/s²`. A rate that changes continuously is written `dφ/dt`: the tiny change in `φ` divided by the tiny change in time ([Notation](../notation.md) names the symbols). Read it as "how fast `φ` is changing right now".
 
 ## Worked example: the bend
 
 The base bend above the soul bound is `a = 600 px/s²`. Every second of pulling changes the velocity by 600 px/s. A 120th of a second, which is one physics step, changes it by 5 px/s. That is the nudge in the [vectors](../geometry/vectors.md) speed-lock example.
 
-A rate can also be a turn rate. For a ball at 720 px/s pointing at 53.13°, the bend turns its direction at `600 · cos(53.13°) / 720 = 0.5 radians per second`, about 28.6° per second. One physics step is 1/120 s, so the angle moves about 0.24° a step.
-
-The cosine is the sideways share of a downward push: a bend barely turns a ball that is climbing straight up. The division by speed is the other half: the same sideways nudge bends a fast ball through a smaller angle than a slow one. [Curvature](../motion/curvature.md) follows both halves to the shape of the arc.
+A rate can also be a turn rate. For a ball at 720 px/s pointing at 53.13°, the bend turns its direction at `600 · cos(53.13°) / 720 = 0.5 radians per second`, about 28.6° per second. The cosine is the sideways share of a downward push, and the speed underneath is why a fast ball turns through a smaller angle than a slow one. [Curvature](../motion/curvature.md) follows that into the arc.
 
 ## Where Volley uses it
 

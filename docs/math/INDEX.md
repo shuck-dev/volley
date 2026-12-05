@@ -28,7 +28,7 @@ The study of how things move, without asking what pushes them (kinematics).
 
 | Page | The idea | Where the game uses it |
 |---|---|---|
-| [Curvature](motion/curvature.md) | A sideways push turns a moving thing, and the angle unwinds at a steady rate across the court. | The arc above the soul bound and its height cap. |
+| [Curvature](motion/curvature.md) | A sideways push turns a moving thing without speeding it up. | The arc above the soul bound and its height cap. |
 
 ## Numerical methods
 
