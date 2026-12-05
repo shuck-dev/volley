@@ -17,9 +17,7 @@
 [ext_resource type="Texture2D" uid="uid://dv1gp0gevfo0a" path="res://assets/ball_box.png" id="20_revm4"]
 [ext_resource type="Script" uid="uid://cbjvktojqsqqd" path="res://scripts/items/drop_targets/court_drop_target.gd" id="26_cdt"]
 [ext_resource type="Script" uid="uid://clyfa8heojc04" path="res://scripts/items/drop_targets/venue_drop_target.gd" id="27_vdt"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_vert"]
-size = Vector2(22, 1005.5)
+[ext_resource type="PackedScene" path="res://scenes/wall.tscn" id="28_wall"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_court_floor"]
 size = Vector2(1600, 20)
@@ -36,7 +34,7 @@ arc_height_max = 120.0
 autoplay_controller = NodePath("AutoplayController")
 tier_reward_handler = NodePath("TierRewardHandler")
 soul_burst_handler = NodePath("SoulBurstHandler")
-right_wall = NodePath("Bounds/Right Wall")
+right_wall = NodePath("Bounds/RightWall")
 soul_bound = NodePath("Bounds/SoulBound")
 player_spawn = NodePath("PlayerSpawn")
 partner_spawn = NodePath("PartnerSpawn")
@@ -57,30 +55,8 @@ color = Color(0.12, 0.15, 0.25, 1)
 
 [node name="Bounds" type="Node2D" parent="." unique_id=2106668171]
 
-[node name="Right Wall" type="StaticBody2D" parent="Bounds" unique_id=1091055427]
+[node name="RightWall" parent="Bounds" unique_id=1091055427 instance=ExtResource("28_wall")]
 position = Vector2(767, 139)
-physics_material_override = ExtResource("1_0wfyh")
-metadata/_edit_group_ = true
-
-[node name="ColorRect" type="ColorRect" parent="Bounds/Right Wall" unique_id=679820908]
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -11.0
-offset_top = -750.0
-offset_right = 11.0
-offset_bottom = 250.0
-grow_horizontal = 2
-grow_vertical = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-mouse_filter = 2
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Bounds/Right Wall" unique_id=2042401507]
-position = Vector2(0, -247.25)
-shape = SubResource("RectangleShape2D_vert")
 
 [node name="CourtFloor" type="StaticBody2D" parent="Bounds" unique_id=1779452318]
 position = Vector2(0, 400)

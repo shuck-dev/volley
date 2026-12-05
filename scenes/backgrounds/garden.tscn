@@ -5,7 +5,6 @@
 [ext_resource type="Texture2D" uid="uid://b86gmlywfeqah" path="res://assets/backgrounds/garden/village_near.png" id="3_village_near"]
 [ext_resource type="Texture2D" uid="uid://ngls65266ffa" path="res://assets/backgrounds/garden/tree.png" id="4_tree"]
 [ext_resource type="Texture2D" uid="uid://cg2ug2lqh8uso" path="res://assets/backgrounds/garden/lawn.png" id="5_lawn"]
-[ext_resource type="Texture2D" uid="uid://dbulxk3bfubwj" path="res://assets/backgrounds/garden/wall.png" id="6_wall"]
 [ext_resource type="Texture2D" uid="uid://brqgajx8pag7u" path="res://assets/backgrounds/garden/house.png" id="7_house"]
 [ext_resource type="Texture2D" uid="uid://bp1daelc8xw86" path="res://assets/backgrounds/garden/hedge_left.png" id="8_hedge_left"]
 [ext_resource type="Texture2D" uid="uid://60147kaoiw5d" path="res://assets/backgrounds/garden/hedge_right.png" id="9_hedge_right"]
@@ -62,12 +61,6 @@ centered = false
 position = Vector2(-1188.0001, -492.00003)
 scale = Vector2(0.7, 0.7)
 texture = ExtResource("7_house")
-centered = false
-
-[node name="Wall" type="Sprite2D" parent="ParallaxGarden" unique_id=463387081]
-position = Vector2(265, -334)
-scale = Vector2(0.8, 0.8)
-texture = ExtResource("6_wall")
 centered = false
 
 [node name="ParallaxHedges" type="Parallax2D" parent="." unique_id=1359575077]
