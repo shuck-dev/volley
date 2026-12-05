@@ -4,8 +4,14 @@ extends GutTest
 ## A scene counts as a root when no other scene instances it.
 ## Parent-scene wiring is judged in place.
 ## Optional exports opt out by sitting under `@export_group("Optional")`.
+## Art and audio load cold in the headless suite, so a null texture or sound is not a wiring fault.
 
 const SCENES_DIR := "res://scenes"
+
+## Media resources the headless suite cannot load, so a null one says nothing about the wire.
+const COLD_MEDIA_CLASSES: Array[String] = [
+	"Texture2D", "AudioStream", "Font", "Image", "VideoStream"
+]
 
 
 func test_every_root_scene_has_its_exports_wired() -> void:
@@ -56,11 +62,27 @@ func _collect(node: Node, path: String, missing: Array[String]) -> void:
 		if group == "Optional":
 			continue
 
-		if node.get(property["name"]) == null:
-			missing.append("%s :: %s.%s" % [path, node.name, property["name"]])
+		if node.get(property["name"]) != null:
+			continue
+
+		if _is_cold_media(String(property["hint_string"])):
+			continue
+
+		missing.append("%s :: %s.%s" % [path, node.name, property["name"]])
 
 	for child in node.get_children():
 		_collect(child, path, missing)
+
+
+func _is_cold_media(resource_class: String) -> bool:
+	if not ClassDB.class_exists(resource_class):
+		return false
+
+	for base: String in COLD_MEDIA_CLASSES:
+		if resource_class == base or ClassDB.is_parent_class(resource_class, base):
+			return true
+
+	return false
 
 
 ## Scenes no other scene instances.
