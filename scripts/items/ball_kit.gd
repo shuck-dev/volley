@@ -70,3 +70,12 @@ func _build_slots() -> void:
 		slot.slot_index = index
 		slot_container.add_child(slot)
 		_slots.append(slot)
+
+	_fit_to_slots()
+
+
+func _fit_to_slots() -> void:
+	if slot_container == null:
+		return
+
+	size = slot_container.get_combined_minimum_size()
