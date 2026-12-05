@@ -127,10 +127,8 @@ func _physics_process(delta: float) -> void:
 		_emit_speed_changed()
 
 	if play_state == PlayState.PLAY_ARC:
-		linear_velocity.y += _arc_acceleration * delta
-
-	# Renormalise in ARC as well as NORMAL: the bend turns direction, the magnitude stays at speed.
-	if play_state == PlayState.PLAY_NORMAL or play_state == PlayState.PLAY_ARC:
+		linear_velocity = ArcMath.arc_step(linear_velocity, _arc_acceleration, scaled_speed, delta)
+	elif play_state == PlayState.PLAY_NORMAL:
 		linear_velocity = linear_velocity.normalized() * scaled_speed
 
 
@@ -150,7 +148,7 @@ func _update_play_state() -> void:
 func _enter_arc() -> void:
 	# No engine gravity above the bound. The court's arc rule supplies the downward bend instead.
 	gravity_scale = 0.0
-	_arc_acceleration = ArcMath.arc_acceleration(-linear_velocity.y, arc_height_max)
+	_arc_acceleration = ArcMath.arc_acceleration(linear_velocity, arc_height_max)
 	set_play_state(PlayState.PLAY_ARC)
 
 
@@ -312,7 +310,9 @@ func _apply_speed() -> void:
 
 	# A mid-arc speed change reshapes the rest of the bend so the apex still honours the new speed.
 	if play_state == PlayState.PLAY_ARC:
-		_arc_acceleration = ArcMath.arc_acceleration(-linear_velocity.y, arc_height_max)
+		_arc_acceleration = ArcMath.arc_acceleration(
+			linear_velocity, arc_height_max, bound_y - global_position.y
+		)
 
 	_emit_speed_changed()
 
