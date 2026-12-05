@@ -1,0 +1,43 @@
+extends GutTest
+
+
+func test_save_round_trip_restores_every_level() -> void:
+	var saved := UpgradesState.new()
+	saved.levels = {&"movement_speed": 3, &"return_angle": 1}
+
+	var loaded := UpgradesState.new()
+	loaded.apply_save_dict(JSON.parse_string(JSON.stringify(saved.to_save_dict())))
+
+	assert_eq(loaded.levels, saved.levels)
+
+
+func test_missing_levels_load_as_an_empty_set() -> void:
+	var state := _state_with_a_level()
+	state.apply_save_dict({})
+
+	assert_true(state.levels.is_empty())
+
+
+func test_non_dictionary_levels_load_as_an_empty_set() -> void:
+	var state := _state_with_a_level()
+	state.apply_save_dict({"levels": [1, 2]})
+
+	assert_true(state.levels.is_empty())
+
+
+func test_plain_string_keys_load_as_string_names_with_integer_levels() -> void:
+	var state := UpgradesState.new()
+	state.apply_save_dict({"levels": {"movement_speed": 2.0}})
+
+	var key: Variant = state.levels.keys()[0]
+
+	assert_typeof(key, TYPE_STRING_NAME)
+	assert_typeof(state.levels[&"movement_speed"], TYPE_INT)
+	assert_eq(state.levels[&"movement_speed"], 2)
+
+
+func _state_with_a_level() -> UpgradesState:
+	var state := UpgradesState.new()
+	state.levels = {&"movement_speed": 1}
+
+	return state

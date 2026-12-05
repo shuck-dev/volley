@@ -39,6 +39,69 @@ func test_description_with_only_per_level_leaves_no_token() -> void:
 	assert_eq(definition.format_description(), "+14% movement speed")
 
 
+func test_root_is_unlocked_with_nothing_owned() -> void:
+	assert_true(_priced([20], &"").is_unlocked_by(0))
+
+
+func test_upgrade_is_locked_until_its_requirement_is_owned() -> void:
+	assert_false(_priced([20], &"movement_speed").is_unlocked_by(0))
+
+
+func test_upgrade_unlocks_once_its_requirement_is_owned() -> void:
+	assert_true(_priced([20], &"movement_speed").is_unlocked_by(1))
+
+
+func test_next_cost_is_the_level_after_the_owned_one() -> void:
+	assert_eq(_priced([20, 60, 150], &"").get_next_cost_at(1), 60)
+
+
+func test_upgrade_is_maxed_only_at_its_last_level() -> void:
+	var definition := _priced([20, 60], &"")
+
+	assert_false(definition.is_maxed_at(1), "one short of the last level")
+	assert_true(definition.is_maxed_at(2), "at the last level")
+
+
+func test_owned_level_is_null_when_none_is_owned() -> void:
+	assert_null(_priced([20, 60], &"").get_level_resource_at(0))
+
+
+func test_owned_level_is_the_level_resource_owned() -> void:
+	var definition := _priced([20, 60], &"")
+
+	assert_eq(definition.get_level_resource_at(2), definition.levels[1])
+
+
+func test_owned_level_past_the_last_caps_at_the_last() -> void:
+	var definition := _priced([20, 60], &"")
+
+	assert_eq(definition.get_level_resource_at(5), definition.levels[1])
+
+
+func test_buying_needs_the_whole_next_cost() -> void:
+	var definition := _priced([20, 60], &"")
+
+	assert_true(definition.can_buy_at(1, 0, 60), "exactly the cost")
+	assert_false(definition.can_buy_at(1, 0, 59), "one soul short")
+
+
+func test_buying_is_refused_when_maxed_or_locked_however_rich() -> void:
+	assert_false(_priced([20], &"").can_buy_at(1, 0, 1000), "maxed")
+	assert_false(_priced([20], &"movement_speed").can_buy_at(0, 0, 1000), "locked")
+
+
+func _priced(costs: Array[int], required: StringName) -> UpgradeDefinition:
+	var definition := UpgradeDefinition.new()
+	definition.required_upgrade = required
+
+	for cost in costs:
+		var level := UpgradeLevel.new()
+		level.cost = cost
+		definition.levels.append(level)
+
+	return definition
+
+
 func _definition(base: float, values: Array[float], text: String) -> UpgradeDefinition:
 	var definition := UpgradeDefinition.new()
 	definition.description = text

@@ -22,6 +22,40 @@ func get_max_level() -> int:
 	return levels.size()
 
 
+## Whether an owned level has reached the last one.
+func is_maxed_at(owned_level: int) -> bool:
+	return owned_level >= get_max_level()
+
+
+## Whether owning the required upgrade at required_level opens this one.
+func is_unlocked_by(required_level: int) -> bool:
+	return required_upgrade == &"" or required_level > 0
+
+
+## The soul cost of the level after owned_level.
+func get_next_cost_at(owned_level: int) -> int:
+	return levels[owned_level].cost
+
+
+## Whether the next level can be bought from owned_level with the given soul balance.
+func can_buy_at(owned_level: int, required_level: int, soul_balance: int) -> bool:
+	if not is_unlocked_by(required_level) or is_maxed_at(owned_level):
+		return false
+
+	return soul_balance >= get_next_cost_at(owned_level)
+
+
+## The level resource for owned_level, or null when none is owned.
+func get_level_resource_at(owned_level: int) -> UpgradeLevel:
+	# A save can hold more levels than an upgrade has after a rebalance cuts some.
+	var capped_level := mini(owned_level, levels.size())
+
+	if capped_level == 0:
+		return null
+
+	return levels[capped_level - 1]
+
+
 ## The card text with its percentages filled in, assuming the levels scale linearly.
 func format_description() -> String:
 	if not _uses_percentages():
