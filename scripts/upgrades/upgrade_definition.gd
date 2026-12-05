@@ -25,12 +25,38 @@ func get_max_level() -> int:
 	return levels.size()
 
 
-## The card text with its percentages filled in from the levels and stat_base_value.
+## The card text with its percentages filled in, assuming the levels scale linearly.
 func format_description() -> String:
-	if description.is_empty() or stat_base_value <= 0.0 or levels.is_empty():
+	if not _uses_percentages():
 		return description
 
-	var per_level := roundi(levels[0].value / stat_base_value * 100.0)
-	var top := roundi(levels[-1].value / stat_base_value * 100.0)
+	assert(
+		stat_base_value > 0.0 and not levels.is_empty(),
+		"%s needs stat_base_value and levels for a percentage description" % key
+	)
+
+	if stat_base_value <= 0.0 or levels.is_empty():
+		return description
+
+	var per_level := roundi(_percent_of(_first_step()))
+	var top := roundi(_percent_of(levels[-1].value))
 
 	return description.format({"per_level": per_level, "top": top})
+
+
+func _uses_percentages() -> bool:
+	return description.contains("{per_level}") or description.contains("{top}")
+
+
+func _first_step() -> float:
+	if levels.size() < 2:
+		return levels[0].value
+
+	var step := levels[1].value
+	step -= levels[0].value
+
+	return step
+
+
+func _percent_of(value: float) -> float:
+	return value / stat_base_value * 100.0

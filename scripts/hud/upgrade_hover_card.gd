@@ -1,3 +1,4 @@
+## The upgrade detail card that follows the hovered node.
 class_name UpgradeHoverCard
 extends PanelContainer
 
@@ -39,31 +40,6 @@ func _refill() -> void:
 	if visible and _upgrade != null:
 		_fill(_upgrade)
 		_place_after_layout()
-
-
-func _place_after_layout() -> void:
-	modulate.a = 0.0
-	_place()
-
-	# The description re-wraps to the new width only on the next layout pass.
-	await get_tree().process_frame
-
-	if not visible:
-		return
-
-	_place()
-	modulate.a = 1.0
-
-
-func _place() -> void:
-	reset_size()
-
-	var right_x := _node_rect.end.x + gap
-	var left_x := _node_rect.position.x - gap - size.x
-	var top := _node_rect.get_center().y - size.y / 2.0
-
-	position.x = right_x if right_x + size.x <= _window_size.x else left_x
-	position.y = clampf(top, 0.0, maxf(_window_size.y - size.y, 0.0))
 
 
 func _fill(upgrade: UpgradeDefinition) -> void:
@@ -118,3 +94,28 @@ func _fill_cost(upgrade: UpgradeDefinition) -> void:
 		cost_label.add_theme_color_override("font_color", short_cost_color)
 	else:
 		cost_label.remove_theme_color_override("font_color")
+
+
+func _place_after_layout() -> void:
+	modulate.a = 0.0
+	_place()
+
+	# The description re-wraps to the new width only on the next layout pass.
+	await get_tree().process_frame
+
+	if not visible:
+		return
+
+	_place()
+	modulate.a = 1.0
+
+
+func _place() -> void:
+	reset_size()
+
+	var right_x := _node_rect.end.x + gap
+	var left_x := _node_rect.position.x - gap - size.x
+	var top := _node_rect.get_center().y - size.y / 2.0
+
+	position.x = right_x if right_x + size.x <= _window_size.x else left_x
+	position.y = clampf(top, 0.0, maxf(_window_size.y - size.y, 0.0))
