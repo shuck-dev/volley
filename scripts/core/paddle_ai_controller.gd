@@ -1,8 +1,10 @@
 class_name PaddleAIController
 extends Node
 
-@export var paddle: Paddle
 @export var config: PaddleAIConfig
+
+## The paddle this controller drives, assigned at runtime by its owner.
+var paddle: Paddle
 
 var ball: Ball
 
