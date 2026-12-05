@@ -1,6 +1,6 @@
 # Math
 
-The mathematical ideas the game's feel rests on, explained from scratch for designers, artists and new contributors. Each page takes one idea, starts from an everyday picture, works a number from the game, and ends on what else the idea lets you do. Pages are grouped by the field of mathematics they belong to, and later pages build on earlier ones.
+The mathematical ideas the game's feel rests on, explained from scratch for designers, artists and new contributors. Each page takes one idea, works its numbers from the game, and links out for the maths. Pages are grouped by the field of mathematics they belong to, and later pages build on earlier ones.
 
 If the symbols are new, read [Notation](notation.md) first. It lists the symbols that recur and shows how to read a formula.
 

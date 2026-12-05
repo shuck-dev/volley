@@ -1,26 +1,14 @@
 # Curvature
 
-A push sideways to a moving thing turns it without speeding it up or slowing it down. The ball's arc above the soul bound is built from that one fact, applied over and over. Curvature names how tightly a path turns.
+A push sideways to a moving thing turns it without changing its speed. The ball's arc above the soul bound is built from that one fact, applied over and over. Unlike a thrown ball, it keeps its speed on the way up.
 
-## The idea
-
-Swing a ball on a string around your head. The string pulls sideways to the ball's motion, so the ball keeps its speed and its direction keeps changing. A push along the motion changes the speed; a push across it changes the direction.
-
-Gravity on a thrown ball does both at once, slowing it on the way up and speeding it on the way down. Above the bound, Volley keeps only the turning part. The ball flies at constant speed and curves over.
-
-## The notation
-
-Take a ball at speed `s`, pointing at angle `φ` above horizontal ([Trigonometry](../geometry/trigonometry.md); [Notation](../notation.md) names the symbols), with a downward bend `a` ([Derivatives](../calculus/derivatives.md)). Normalising each step ([Vectors](../geometry/vectors.md)) removes the part of the bend along the motion. What remains is the sideways part, `a · cos φ`: the full bend when the ball moves horizontally, none when it moves straight up.
+The ball moves at `s` and points at `φ`. Normalising each step removes the part of the bend along the motion, leaving the sideways part `a · cos φ`:
 
 ```
-turn rate = a · cos φ / s       how fast the direction swings, in radians per second
+turn rate = a · cos φ / s
 ```
 
-A steep ball turns slowly and a level one turns at its fastest. So the arc is slow to bend at first, bends harder as it levels, and has a rounded top. Divided by the speed, the turn rate is the curvature: how sharply the path bends for each pixel travelled.
-
-## Not a parabola
-
-A thrown ball under gravity traces a parabola, trading speed for height as it climbs. The arc keeps its speed, so from the same launch it climbs higher, stays up longer, and turns more gently at the top.
+A steep ball turns slowly and a level one at its fastest. So the arc is slow to bend at first, bends harder as it levels, and has a rounded top.
 
 ## Adding up the turns
 
@@ -80,3 +68,5 @@ The ball turns this way above the soul bound, with the bend re-solved every phys
 - **Predicting the landing.** The ascent's reach and airtime come from the entry state alone. The fall from the apex is a base-bend piece, so the return point needs both halves.
 - **Other caps.** `H` is a number you choose: a different one per court, or a cap that rides above a moving bound, works with the same formulas.
 - **Other bends.** A bend toward a point works the same way: only the part of the pull sideways to the motion turns the ball.
+
+Background: [curvature](https://tutorial.math.lamar.edu/Classes/CalcIII/Curvature.aspx), [circular motion](https://www.khanacademy.org/science/physics/centripetal-force-and-gravitation/centripetal-acceleration-tut/a/what-is-centripetal-acceleration).

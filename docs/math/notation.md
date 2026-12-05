@@ -8,6 +8,8 @@ The pages use a few symbols. Each is a short name for something the game already
 | φ₀ | the angle at the start | the entry angle of an arc |
 | s | speed, px/s | 720 px/s |
 | a | bend: downward acceleration, px/s² | 600 px/s² |
+| cos φ | the across share at angle `φ` | 0.342 at 70° |
+| sin φ | the up share at angle `φ` | 0.940 at 70° |
 | x | distance across | how far the ball has gone sideways |
 | y, h | height; `h` is the apex | the climb and its top |
 | H | the court's cap on the apex | 120 px |

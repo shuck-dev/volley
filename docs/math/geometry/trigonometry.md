@@ -1,40 +1,13 @@
 # Trigonometry
 
-Sine and cosine answer one question: given an arrow's length and its angle, how much of it points up and how much points across? They let you move between "720 px/s at 70°" and "246 across, 677 up".
-
-## The idea
-
-Stand a ladder against a wall. The steeper the ladder, the more of its length goes up the wall and the less goes along the ground. Cosine is the share along the ground; sine is the share up the wall.
-
-## The notation
-
-Angles are measured from horizontal, in one of two units:
-
-| Unit | A quarter turn | Notes |
-|---|---|---|
-| Degrees | 90° | Friendly to read. |
-| Radians | 1.5708 | The unit the formulas want. 180° is 3.1416 radians, so 1 radian is about 57.3°. |
-
-For an arrow of length `s` at angle `φ` above horizontal (every symbol is in [Notation](../notation.md)):
+Sine and cosine split an arrow into its across and up parts.
 
 ```
 across = s · cos φ
 up     = s · sin φ
 ```
 
-Two relatives are handy. Tangent is up divided by across, the steepness: `tan φ = sin φ / cos φ`. Secant is one over cosine: `sec φ = 1 / cos φ`. Both are built from the [vectors](vectors.md) picture: they compare the two parts of the arrow. Secant is also the path's stretch: a slanted path is `sec φ` times longer than the ground it covers.
-
-## Worked example: how steep is steep
-
-A ball at 720 px/s:
-
-| Angle | Radians | Across | Up | tan | sec |
-|---|---|---|---|---|---|
-| 20° | 0.349 | 676.6 | 246.3 | 0.364 | 1.064 |
-| 45° | 0.785 | 509.1 | 509.1 | 1.000 | 1.414 |
-| 70° | 1.222 | 246.3 | 676.6 | 2.747 | 2.924 |
-
-At 45° the two parts are equal. At 70° the shot is mostly up: the numbers for 20° and 70° swap places. As the angle nears 90°, the across part shrinks toward nothing while `tan` and `sec` grow without limit.
+Tangent is the slope, `sin φ / cos φ`. Secant is the path's stretch over its ground, `1 / cos φ`. At 720 px/s, 70° gives 246 across and 677 up; at 45° the two parts are equal.
 
 ## Where Volley uses it
 
@@ -42,4 +15,6 @@ A launch or a bounce sets a direction, which the physics reads as `(across, up)`
 
 ## Taking it further
 
-Anything described as "this fast at this angle" converts to arrows this way, and back. Aim assists, trajectory previews and paddle-angle bounces are this conversion plus vectors. To see what a steady pull does to a ball at angle `φ`, read [Derivatives](../calculus/derivatives.md) and then [Curvature](../motion/curvature.md).
+Aim assists, trajectory previews and paddle-angle bounces are this conversion plus vectors.
+
+Background: [sine, cosine and tangent](https://www.mathsisfun.com/sine-cosine-tangent.html).
