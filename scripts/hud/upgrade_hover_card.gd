@@ -1,8 +1,10 @@
+## The upgrade detail card that follows the hovered node.
 class_name UpgradeHoverCard
 extends PanelContainer
 
 @export var name_label: Label
 @export var description_label: Label
+@export var divider: Control
 @export var level_label: Label
 @export var cost_row: Control
 @export var cost_label: Label
@@ -40,37 +42,14 @@ func _refill() -> void:
 		_place_after_layout()
 
 
-func _place_after_layout() -> void:
-	modulate.a = 0.0
-	_place()
-
-	# The description re-wraps to the new width only on the next layout pass.
-	await get_tree().process_frame
-
-	if not visible:
-		return
-
-	_place()
-	modulate.a = 1.0
-
-
-func _place() -> void:
-	reset_size()
-
-	var right_x := _node_rect.end.x + gap
-	var left_x := _node_rect.position.x - gap - size.x
-	var top := _node_rect.get_center().y - size.y / 2.0
-
-	position.x = right_x if right_x + size.x <= _window_size.x else left_x
-	position.y = clampf(top, 0.0, maxf(_window_size.y - size.y, 0.0))
-
-
 func _fill(upgrade: UpgradeDefinition) -> void:
 	var unlocked := UpgradeManager.is_unlocked(upgrade.key)
 	var buyable := unlocked and not UpgradeManager.is_maxed(upgrade.key)
+	var description := upgrade.format_description()
 
 	name_label.visible = unlocked
-	description_label.visible = unlocked
+	description_label.visible = unlocked and not description.is_empty()
+	divider.visible = description_label.visible
 	cost_row.visible = buyable
 
 	if not unlocked:
@@ -79,9 +58,7 @@ func _fill(upgrade: UpgradeDefinition) -> void:
 		return
 
 	name_label.text = _name_of(upgrade)
-	description_label.text = (
-		upgrade.description if upgrade.description else "Something grows here later."
-	)
+	description_label.text = description
 	level_label.text = _level_text(upgrade)
 
 	if buyable:
@@ -117,3 +94,28 @@ func _fill_cost(upgrade: UpgradeDefinition) -> void:
 		cost_label.add_theme_color_override("font_color", short_cost_color)
 	else:
 		cost_label.remove_theme_color_override("font_color")
+
+
+func _place_after_layout() -> void:
+	modulate.a = 0.0
+	_place()
+
+	# The description re-wraps to the new width only on the next layout pass.
+	await get_tree().process_frame
+
+	if not visible:
+		return
+
+	_place()
+	modulate.a = 1.0
+
+
+func _place() -> void:
+	reset_size()
+
+	var right_x := _node_rect.end.x + gap
+	var left_x := _node_rect.position.x - gap - size.x
+	var top := _node_rect.get_center().y - size.y / 2.0
+
+	position.x = right_x if right_x + size.x <= _window_size.x else left_x
+	position.y = clampf(top, 0.0, maxf(_window_size.y - size.y, 0.0))

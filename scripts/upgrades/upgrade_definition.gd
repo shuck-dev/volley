@@ -3,7 +3,13 @@ extends Resource
 
 @export var key: StringName
 @export var display_name: String
+
+## Card text, with {per_level} and {top} filled from percentages of stat_base_value.
 @export_multiline var description: String
+
+## The stat the level values act on, where zero leaves the text as written.
+@export var stat_base_value := 0.0
+
 @export_file("*.png") var icon_path: String
 
 @export var levels: Array[UpgradeLevel] = []
@@ -17,3 +23,40 @@ extends Resource
 
 func get_max_level() -> int:
 	return levels.size()
+
+
+## The card text with its percentages filled in, assuming the levels scale linearly.
+func format_description() -> String:
+	if not _uses_percentages():
+		return description
+
+	assert(
+		stat_base_value > 0.0 and not levels.is_empty(),
+		"%s needs stat_base_value and levels for a percentage description" % key
+	)
+
+	if stat_base_value <= 0.0 or levels.is_empty():
+		return description
+
+	var per_level := roundi(_percent_of(_first_step()))
+	var top := roundi(_percent_of(levels[-1].value))
+
+	return description.format({"per_level": per_level, "top": top})
+
+
+func _uses_percentages() -> bool:
+	return description.contains("{per_level}") or description.contains("{top}")
+
+
+func _first_step() -> float:
+	if levels.size() < 2:
+		return levels[0].value
+
+	var step := levels[1].value
+	step -= levels[0].value
+
+	return step
+
+
+func _percent_of(value: float) -> float:
+	return value / stat_base_value * 100.0

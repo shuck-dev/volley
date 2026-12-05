@@ -143,7 +143,7 @@ upgrade = ExtResource("u7_placeholder_5")
 layout_mode = 0
 upgrade = ExtResource("u8_placeholder_6")
 
-[node name="HoverCard" type="PanelContainer" parent="Screen/Graph" unique_id=429122785 node_paths=PackedStringArray("name_label", "description_label", "level_label", "cost_row", "cost_label")]
+[node name="HoverCard" type="PanelContainer" parent="Screen/Graph" unique_id=429122785 node_paths=PackedStringArray("name_label", "description_label", "divider", "level_label", "cost_row", "cost_label")]
 visible = false
 layout_mode = 0
 offset_right = 240.0
@@ -153,6 +153,7 @@ theme_type_variation = &"CardPanel"
 script = ExtResource("5_card")
 name_label = NodePath("Content/NameLabel")
 description_label = NodePath("Content/DescriptionLabel")
+divider = NodePath("Content/Divider")
 level_label = NodePath("Content/Footer/LevelLabel")
 cost_row = NodePath("Content/Footer/CostRow")
 cost_label = NodePath("Content/Footer/CostRow/CostLabel")
