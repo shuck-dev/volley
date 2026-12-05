@@ -1,3 +1,4 @@
+## Owns the court scene: spawns the paddles, tracks the volley and wires the ball tracker.
 class_name Court
 extends Node2D
 
@@ -30,8 +31,10 @@ const REQUIRED_EXPORTS: Array[StringName] = [
 
 @export_group("Spawns")
 @export var player_spawn: Marker2D
-@export var partner_spawn: Marker2D
 @export var court_ball_spawn: Marker2D
+
+@export_group("Optional")
+@export var partner_spawn: Marker2D
 
 @export_group("Scenes")
 @export var player_paddle_scene: PackedScene
@@ -50,10 +53,16 @@ func _ready() -> void:
 	_start_volley_tracking()
 	_spawn_player_paddle()
 	_wire_paddle()
-	_register_with_ball_tracker()
+	_set_up_ball_tracker()
 	_restore_partner()
-	_connect_signals()
-	_emit_initial_state()
+	_connect_progression_signals()
+
+	personal_volley_best_changed.emit(SaveManager.records.personal_volley_best)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("toggle_autoplay"):
+		autoplay_controller.toggle()
 
 
 ## Names every required export that is unset, so a broken scene says which ones.
@@ -93,7 +102,7 @@ func _wire_paddle() -> void:
 	player_paddle.paddle_hit.connect(_on_paddle_hit)
 
 
-func _register_with_ball_tracker() -> void:
+func _set_up_ball_tracker() -> void:
 	BallTracker.set_court(self)
 	BallTracker.ball_missed.connect(_on_ball_missed)
 	BallTracker.ball_tier_advanced.connect(tier_reward_handler.on_tier_advanced)
@@ -104,23 +113,9 @@ func _restore_partner() -> void:
 		_activate_partner()
 
 
-func _connect_signals() -> void:
+func _connect_progression_signals() -> void:
 	ProgressionManager.partner_recruited.connect(_on_partner_recruited)
 	autoplay_controller.autoplay_toggled.connect(_on_auto_play_changed)
-
-
-func _emit_initial_state() -> void:
-	personal_volley_best_changed.emit(SaveManager.records.personal_volley_best)
-
-
-func _exit_tree() -> void:
-	BallTracker.ball_missed.disconnect(_on_ball_missed)
-	BallTracker.ball_tier_advanced.disconnect(tier_reward_handler.on_tier_advanced)
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("toggle_autoplay"):
-		autoplay_controller.toggle()
 
 
 func _on_paddle_hit(_hitting_ball: Ball) -> void:
