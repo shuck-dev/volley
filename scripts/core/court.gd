@@ -15,7 +15,6 @@ signal partner_changed
 @export var soul_burst_handler: SoulBurstHandler
 
 @export_group("Bounds")
-@export var right_wall: StaticBody2D
 @export var soul_bound: Marker2D
 
 @export_group("Spawns")
@@ -114,9 +113,6 @@ func _activate_partner() -> void:
 
 	partner_paddle.paddle_hit.connect(_on_paddle_hit)
 
-	if right_wall != null:
-		right_wall.process_mode = Node.PROCESS_MODE_DISABLED
-
 	partner_changed.emit()
 
 
@@ -128,8 +124,5 @@ func _deactivate_partner() -> void:
 
 	partner_paddle.queue_free()
 	partner_paddle = null
-
-	if right_wall != null:
-		right_wall.process_mode = Node.PROCESS_MODE_INHERIT
 
 	partner_changed.emit()

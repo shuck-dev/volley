@@ -28,13 +28,12 @@ size = Vector2(1600, 720)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_venue_drop"]
 size = Vector2(3800, 1440)
 
-[node name="Court" type="Node2D" unique_id=75800363 node_paths=PackedStringArray("autoplay_controller", "tier_reward_handler", "soul_burst_handler", "right_wall", "soul_bound", "player_spawn", "partner_spawn", "court_ball_spawn")]
+[node name="Court" type="Node2D" unique_id=75800363 node_paths=PackedStringArray("autoplay_controller", "tier_reward_handler", "soul_burst_handler", "soul_bound", "player_spawn", "partner_spawn", "court_ball_spawn")]
 script = ExtResource("1_tbgi4")
 arc_height_max = 120.0
 autoplay_controller = NodePath("AutoplayController")
 tier_reward_handler = NodePath("TierRewardHandler")
 soul_burst_handler = NodePath("SoulBurstHandler")
-right_wall = NodePath("Bounds/RightWall")
 soul_bound = NodePath("Bounds/SoulBound")
 player_spawn = NodePath("PlayerSpawn")
 partner_spawn = NodePath("PartnerSpawn")
@@ -68,10 +67,7 @@ shape = SubResource("RectangleShape2D_court_floor")
 [node name="MissZones" type="Node2D" parent="Bounds" unique_id=2106668172]
 
 [node name="LeftMissZone" parent="Bounds/MissZones" unique_id=1411673623 instance=ExtResource("10_miss_zone")]
-position = Vector2(-750, 0)
-
-[node name="RightMissZone" parent="Bounds/MissZones" unique_id=500636962 instance=ExtResource("10_miss_zone")]
-position = Vector2(785, 0)
+position = Vector2(-805, 0)
 
 [node name="SoulBound" type="Marker2D" parent="Bounds" unique_id=630029583]
 position = Vector2(0, -400)
