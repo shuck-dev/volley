@@ -15,7 +15,7 @@ Angles are measured from horizontal, in one of two units:
 | Degrees | 90° | Friendly to read. |
 | Radians | 1.5708 | The unit the formulas want. 180° is 3.1416 radians, so 1 radian is about 57.3°. |
 
-For an arrow of length `s` at angle `φ` above the flat (every symbol is in [Notation](../notation.md)):
+For an arrow of length `s` at angle `φ` above horizontal (every symbol is in [Notation](../notation.md)):
 
 ```
 across = s · cos φ

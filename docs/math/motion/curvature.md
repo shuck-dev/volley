@@ -10,7 +10,7 @@ Gravity on a thrown ball does both at once, slowing it on the way up and speedin
 
 ## The notation
 
-Take a ball at speed `s`, pointing at angle `φ` above the flat ([Trigonometry](../geometry/trigonometry.md); [Notation](../notation.md) names the symbols), with a downward bend `a` ([Derivatives](../calculus/derivatives.md)). Normalising each step ([Vectors](../geometry/vectors.md)) removes the part of the bend along the motion. What remains is the sideways part, `a · cos φ`: the full bend when the ball moves flat, none when it moves straight up.
+Take a ball at speed `s`, pointing at angle `φ` above horizontal ([Trigonometry](../geometry/trigonometry.md); [Notation](../notation.md) names the symbols), with a downward bend `a` ([Derivatives](../calculus/derivatives.md)). Normalising each step ([Vectors](../geometry/vectors.md)) removes the part of the bend along the motion. What remains is the sideways part, `a · cos φ`: the full bend when the ball moves horizontally, none when it moves straight up.
 
 ```
 turn rate = a · cos φ / s       how fast the direction swings, in radians per second

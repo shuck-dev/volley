@@ -4,7 +4,7 @@ The pages use a few symbols. Each is a short name for something the game already
 
 | Symbol | Means | In the game |
 |---|---|---|
-| φ | the angle above the flat | a shot leaving at 70° |
+| φ | the angle above horizontal | a shot leaving at 70° |
 | φ₀ | the angle at the start | the entry angle of an arc |
 | s | speed, px/s | 720 px/s |
 | a | bend: downward acceleration, px/s² | 600 px/s² |
