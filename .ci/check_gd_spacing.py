@@ -12,7 +12,9 @@ FUNCTION = re.compile(r"^\s*(static\s+)?func\s")
 GROUP = re.compile(r"^@export_(group|subgroup|category)\b")
 CLASS_HEADER = re.compile(r"^\s*(extends|class_name)\b")
 CLASS_ANNOTATION = re.compile(r"^\s*@(tool|icon|abstract|static_unload)\b")
-MEMBER = re.compile(r"^\s*(signal|enum|const|var|func|class|static|@export|@onready)\b")
+MEMBER = re.compile(
+    r"^\s*(signal|enum|const|var|func|class|static|@export\w*|@rpc\w*|@warning_ignore\w*|@onready)\b"
+)
 STRINGS = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
 
 
