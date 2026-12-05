@@ -6,6 +6,17 @@ signal personal_volley_best_changed(best: int)
 signal auto_play_changed(is_active: bool)
 signal partner_changed
 
+## Exports the court cannot run without.
+const REQUIRED_EXPORTS: Array[StringName] = [
+	&"autoplay_controller",
+	&"tier_reward_handler",
+	&"soul_burst_handler",
+	&"soul_bound",
+	&"player_spawn",
+	&"court_ball_spawn",
+	&"player_paddle_scene",
+]
+
 ## Apex ceiling in pixels above the soul bound, passed to every ball this court spawns.
 @export var arc_height_max: float = 220.0
 
@@ -35,31 +46,71 @@ var _load_order_anchor: ItemDragController
 
 
 func _ready() -> void:
+	_assert_required_exports()
+	_start_volley_tracking()
+	_spawn_player_paddle()
+	_wire_paddle()
+	_register_with_ball_tracker()
+	_restore_partner()
+	_connect_signals()
+	_emit_initial_state()
+
+
+## Names every required export that is unset, so a broken scene says which ones.
+func missing_required_exports() -> PackedStringArray:
+	var missing: PackedStringArray = []
+
+	for property: StringName in REQUIRED_EXPORTS:
+		if get(property) == null:
+			missing.append(String(property))
+
+	return missing
+
+
+func _assert_required_exports() -> void:
+	var missing: PackedStringArray = missing_required_exports()
+
+	assert(missing.is_empty(), "Court is missing required exports: %s" % ", ".join(missing))
+
+
+func _start_volley_tracking() -> void:
 	_volley_streak_tracker = VolleyStreakTracker.new()
 	_volley_streak_tracker.volley_count_changed.connect(volley_count_changed.emit)
 
-	if player_paddle == null:
-		player_paddle = player_paddle_scene.instantiate()
-		player_paddle.position = player_spawn.position
-		add_child(player_paddle)
 
+func _spawn_player_paddle() -> void:
+	if player_paddle != null:
+		return
+
+	player_paddle = player_paddle_scene.instantiate()
+	player_paddle.position = player_spawn.position
+	add_child(player_paddle)
+
+
+func _wire_paddle() -> void:
 	autoplay_controller.paddle = player_paddle
 	soul_burst_handler.player_catcher = player_paddle.soul_catcher
 	player_paddle.paddle_hit.connect(_on_paddle_hit)
 
+
+func _register_with_ball_tracker() -> void:
 	BallTracker.set_court(self)
 	BallTracker.ball_missed.connect(_on_ball_missed)
+	BallTracker.ball_tier_advanced.connect(tier_reward_handler.on_tier_advanced)
 
+
+func _restore_partner() -> void:
 	if ProgressionManager.is_partner_unlocked(SaveManager.partners.active_partner):
 		_activate_partner()
 
-	ProgressionManager.partner_recruited.connect(_on_partner_recruited)
 
+func _connect_signals() -> void:
+	ProgressionManager.partner_recruited.connect(_on_partner_recruited)
 	autoplay_controller.autoplay_toggled.connect(_on_auto_play_changed)
 
-	personal_volley_best_changed.emit(SaveManager.records.personal_volley_best)
 
-	BallTracker.ball_tier_advanced.connect(tier_reward_handler.on_tier_advanced)
+func _emit_initial_state() -> void:
+	personal_volley_best_changed.emit(SaveManager.records.personal_volley_best)
 
 
 func _exit_tree() -> void:
