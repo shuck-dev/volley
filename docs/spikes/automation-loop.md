@@ -1,7 +1,5 @@
 # Automation Loop
 
-A design being prototyped. See [Design Docs](../process/design-docs.md).
-
 ## Idea
 
 Play survives a miss. After a miss the ball rests on the venue floor and play waits until the player drags it back, so an idle game stops earning at the first miss. Autoplay, once unlocked, plays the rally; this loop covers the serve and the fetch, so play keeps going while the player is away.
