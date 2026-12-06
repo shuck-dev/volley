@@ -9,14 +9,7 @@ var _swing_pending: bool = false
 
 ## Updates the animation state.
 func update(grounded: bool, vertical_motion: float, crouching: bool = false) -> void:
-	if _swing_pending and _current_state == &"swing_flying":
-		return
-
-	if (
-		_swing_pending
-		and not grounded
-		and _current_state in [&"swing_grounded", &"swing_grounded_low"]
-	):
+	if _swing_pending and _swing_left_its_footing(grounded):
 		_swing_pending = false
 
 	var new_state: StringName = _resolve_state(grounded, vertical_motion, _swing_pending, crouching)
@@ -47,6 +40,15 @@ func get_state() -> StringName:
 
 func is_swing_pending() -> bool:
 	return _swing_pending
+
+
+## Whether the paddle's footing changed under the swing in progress.
+## True for a flying swing that has landed, or a grounded swing that has left the ground.
+func _swing_left_its_footing(grounded: bool) -> bool:
+	if _current_state == &"swing_flying":
+		return grounded
+
+	return not grounded and _current_state in [&"swing_grounded", &"swing_grounded_low"]
 
 
 static func _resolve_state(
