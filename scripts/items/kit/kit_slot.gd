@@ -38,13 +38,3 @@ func accept(item: HeldBall, _world_position: Vector2, _gesture_velocity: Vector2
 	BallManager.add_to_kit(item.key, slot_index)
 
 	return true
-
-
-## Displays `ball_key`'s icon, or clears the slot when `ball_key` is empty.
-func set_displayed_key(ball_key: String) -> void:
-	ball_slot.set_displayed_key(ball_key)
-
-
-## Hides the icon while the ball is held elsewhere, the slot still reporting itself as occupant.
-func set_icon_hidden(is_hidden: bool) -> void:
-	ball_slot.set_icon_hidden(is_hidden)

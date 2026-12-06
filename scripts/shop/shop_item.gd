@@ -77,7 +77,7 @@ func _input(event: InputEvent) -> void:
 		dropped.emit(self)
 
 
-## Puts `definition`'s ball on the stand and prices it.
+## Shows `definition`'s ball and prices it.
 func configure(definition: BallDefinition) -> void:
 	ball_definition = definition
 	ball_slot.set_displayed_key(definition.key)
