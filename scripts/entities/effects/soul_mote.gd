@@ -70,7 +70,7 @@ func _update_trail() -> void:
 		trail.remove_point(0)
 
 
-## Keeps the trail head on the interpolated sprite instead of the last physics tick.
+# The sprite draws between physics ticks, so the head follows it rather than the last tick.
 func _move_trail_head() -> void:
 	var count: int = trail.get_point_count()
 
