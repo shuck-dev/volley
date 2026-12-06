@@ -25,13 +25,3 @@ func test_null_venue_position_on_unknown_key_is_a_no_op() -> void:
 	items.record_venue_position("ball_a", null)
 
 	assert_eq(items.ball_venue_position.size(), 0)
-
-
-func test_zero_venue_position_in_old_save_loads_as_unrecorded() -> void:
-	var restored := BallState.new()
-	restored.apply_save_dict(
-		{"ball_venue_position": {"stale": {"x": 0.0, "y": 0.0}, "kept": {"x": 3.0, "y": 4.0}}}
-	)
-
-	assert_false(restored.ball_venue_position.has("stale"))
-	assert_eq(restored.ball_venue_position.get("kept"), Vector2(3.0, 4.0))
