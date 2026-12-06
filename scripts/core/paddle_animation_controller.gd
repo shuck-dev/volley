@@ -36,7 +36,8 @@ func start_swing(grounded: bool, crouching: bool = false) -> void:
 
 
 ## Playback speed so the swing's contact frame lands when the ball reaches `racket_position`.
-## Returns -1.0 if a swing is already pending or the ball's contact time can't be determined.
+## Returns -1.0 if a swing is already pending, the contact time can't be determined, or the wind-up can't fit in it.
+## A ball too close for the wind-up gets a fast-react swing on contact instead.
 func compute_zone_entry_speed_scale(
 	ball_position: Vector2,
 	ball_velocity: Vector2,
@@ -61,23 +62,38 @@ func compute_zone_entry_speed_scale(
 	if _sprite_frames == null or not _sprite_frames.has_animation(swing_state):
 		return -1.0
 
-	var contact_frame: int = (
-		PaddleSwingMathScript
-		. resolve_contact_frame(
-			GameRules.paddle.swing_contact_frames,
-			swing_state,
-			GameRules.paddle.swing_default_contact_frame,
-			_sprite_frames.get_frame_count(swing_state),
-		)
-	)
+	var contact_frame: int = contact_frame_for(swing_state)
+	var base_fps: float = _sprite_frames.get_animation_speed(swing_state)
+
+	if not PaddleSwingMathScript.wind_up_fits(
+		contact_time, contact_frame, base_fps, MAX_SWING_SPEED_SCALE
+	):
+		return -1.0
 
 	return (
 		PaddleSwingMathScript
 		. speed_scale_for_contact_time(
 			contact_time,
 			contact_frame,
-			_sprite_frames.get_animation_speed(swing_state),
+			base_fps,
 			MAX_SWING_SPEED_SCALE,
+		)
+	)
+
+
+## Frames of `swing_state` played before the racket meets the ball, from the paddle stats.
+## A fast-react swing starts here, skipping the wind-up.
+func contact_frame_for(swing_state: StringName) -> int:
+	if _sprite_frames == null or not _sprite_frames.has_animation(swing_state):
+		return 0
+
+	return (
+		PaddleSwingMathScript
+		. resolve_contact_frame(
+			GameRules.paddle.swing_contact_frames,
+			swing_state,
+			GameRules.paddle.swing_default_contact_frame,
+			_sprite_frames.get_frame_count(swing_state),
 		)
 	)
 
