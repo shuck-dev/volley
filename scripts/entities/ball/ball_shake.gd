@@ -5,7 +5,7 @@ extends Node
 @export var amplitude := 8.0
 @export var duration := 0.15
 
-var _elapsed := -1.0
+var _tween: Tween
 
 
 func _on_ball_tier_advanced(_ball: Ball, _new_tier: int) -> void:
@@ -16,20 +16,18 @@ func shake() -> void:
 	if sprite == null:
 		return
 
-	_elapsed = 0.0
+	if _tween != null:
+		_tween.kill()
+
+	# Physics ticks keep the sprite in step with its interpolated body.
+	_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_tween.tween_method(_jitter, 0.0, 1.0, duration)
 
 
-func _physics_process(delta: float) -> void:
-	if sprite == null or _elapsed < 0.0:
-		return
-
-	_elapsed += delta
-
-	if _elapsed >= duration:
-		_elapsed = -1.0
+func _jitter(progress: float) -> void:
+	if progress >= 1.0:
 		sprite.position = Vector2.ZERO
 
 		return
 
-	var buildup := _elapsed / duration
-	sprite.position = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * amplitude * buildup
+	sprite.position = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * amplitude * progress

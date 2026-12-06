@@ -39,13 +39,13 @@ const _SHAKE_SWINGS: Array[float] = [-1.0, 1.0, -0.5, 0.0]
 ## Length of the whole shake, in seconds.
 @export var shake_duration := 0.24
 
-var _rest_x_by_visual: Dictionary[Control, float] = {}
 var _shake_tween: Tween
 
 
 func _ready() -> void:
-	for visual: Control in [halo, face, icon_rect, pips]:
-		_rest_x_by_visual[visual] = visual.position.x
+	# Visual-only offsets leave the face's click area where it rests.
+	for visual in _visuals():
+		visual.offset_transform_enabled = true
 
 	UpgradeManager.upgrade_level_changed.connect(_refresh.unbind(2))
 	EconomyManager.soul_balance_changed.connect(_refresh.unbind(1))
@@ -146,6 +146,10 @@ func _shake() -> void:
 		from = to
 
 
+func _visuals() -> Array[Control]:
+	return [halo, face, icon_rect, pips]
+
+
 func _offset_visuals(offset: float) -> void:
-	for visual: Control in _rest_x_by_visual:
-		visual.position.x = _rest_x_by_visual[visual] + offset
+	for visual in _visuals():
+		visual.offset_transform_position = Vector2(offset, 0.0)
