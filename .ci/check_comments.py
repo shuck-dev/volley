@@ -32,19 +32,22 @@ def comment_pattern(path):
     return re.compile(r"^(\s*)(#)(.*)$")
 
 
-def comment_prose(line, pattern):
+def comment_prose(line, pattern, skip_commented_code):
     match = pattern.match(line)
 
     if match is None or not match.group(3).startswith(" "):
         return None
 
-    if NOT_PROSE.match(match.group(3)) or DIRECTIVE.match(match.group(3)) or COMMENTED_CODE.match(match.group(3)):
+    if NOT_PROSE.match(match.group(3)) or DIRECTIVE.match(match.group(3)):
+        return None
+
+    if skip_commented_code and COMMENTED_CODE.match(match.group(3)):
         return None
 
     return match
 
 
-def comment_candidates(lines, path):
+def comment_candidates(lines, path, skip_commented_code=False):
     pattern = comment_pattern(path)
     candidates = []
     in_triple_quote = False
@@ -73,7 +76,7 @@ def comment_candidates(lines, path):
             if any(later.strip() == started.group(1) for later in lines[index + 1 :]):
                 heredoc_end = started.group(1)
 
-        candidates.append(comment_prose(line, pattern))
+        candidates.append(comment_prose(line, pattern, skip_commented_code))
 
     return candidates
 
@@ -99,7 +102,7 @@ def find_split_sentences(lines, path):
 
 
 def find_unended_comments(lines, path):
-    candidates = comment_candidates(lines, path)
+    candidates = comment_candidates(lines, path, skip_commented_code=True)
     found = []
 
     for index, candidate in enumerate(candidates):
@@ -127,7 +130,7 @@ def misplaced_issue_reference(text):
 def find_misplaced_issue_references(lines, path):
     found = []
 
-    for index, candidate in enumerate(comment_candidates(lines, path)):
+    for index, candidate in enumerate(comment_candidates(lines, path, skip_commented_code=True)):
         if candidate is not None and misplaced_issue_reference(candidate.group(3)):
             found.append(index)
 
@@ -137,7 +140,7 @@ def find_misplaced_issue_references(lines, path):
 def find_linear_ids(lines, path):
     found = []
 
-    for index, candidate in enumerate(comment_candidates(lines, path)):
+    for index, candidate in enumerate(comment_candidates(lines, path, skip_commented_code=True)):
         if candidate is not None and LINEAR_ID.search(candidate.group(3)):
             found.append(index)
 
