@@ -31,6 +31,7 @@ func release_burst(ball: Ball, payout: int) -> void:
 		mote.landed.connect(_on_mote_landed)
 
 		add_child(mote)
+
 		mote.global_position = ball.global_position
 		mote.burst_toward(player_catcher, Vector2.RIGHT.rotated(angle_step * i))
 

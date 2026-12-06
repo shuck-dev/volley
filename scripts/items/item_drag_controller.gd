@@ -144,7 +144,9 @@ func _build_proxy(definition: BallDefinition, ball_key: String) -> Node2D:
 	proxy.name = "HeldToken_%s" % ball_key
 
 	var ball_instance: Ball = definition.scene.instantiate()
+
 	proxy.add_child(ball_instance)
+
 	ball_instance.enter_stored()
 
 	var current_scene: Node = get_tree().current_scene

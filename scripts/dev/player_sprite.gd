@@ -48,7 +48,9 @@ func _build_ui() -> void:
 	_readout_label = Label.new()
 	_readout_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_readout_label.add_theme_color_override("font_color", Color(0.8, 1.0, 0.8))
+
 	add_child(_readout_label)
+
 	_refresh_readout()
 
 
@@ -58,6 +60,7 @@ func _add_checkbox(text: String, apply: Callable) -> void:
 	checkbox.button_pressed = false
 	checkbox.focus_mode = Control.FOCUS_NONE
 	checkbox.toggled.connect(apply)
+
 	add_child(checkbox)
 
 

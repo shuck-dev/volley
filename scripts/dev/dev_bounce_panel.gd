@@ -30,6 +30,7 @@ func _build_checks() -> void:
 	_rows = GridContainer.new()
 	_rows.columns = 2
 	_rows.add_theme_constant_override("h_separation", 16)
+
 	add_child(_rows)
 
 	_add_checkbox("Show Cone Overlay", _on_cone_toggled)
@@ -45,10 +46,12 @@ func _add_checkbox(text: String, handler: Callable) -> Label:
 	checkbox.button_pressed = false
 	checkbox.focus_mode = Control.FOCUS_NONE
 	checkbox.toggled.connect(handler)
+
 	_rows.add_child(checkbox)
 
 	var detail := Label.new()
 	detail.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
 	_rows.add_child(detail)
 
 	return detail

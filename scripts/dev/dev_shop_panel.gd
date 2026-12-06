@@ -47,6 +47,7 @@ func _build_shell() -> void:
 	_content = VBoxContainer.new()
 	_content.add_theme_constant_override("separation", 4)
 	_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
 	add_child(_content)
 
 	_grid = GridContainer.new()
@@ -54,6 +55,7 @@ func _build_shell() -> void:
 	_grid.add_theme_constant_override("h_separation", 12)
 	_grid.add_theme_constant_override("v_separation", 2)
 	_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
 	_content.add_child(_grid)
 
 	for header_text in HEADERS:
@@ -86,7 +88,9 @@ func _rebuild() -> void:
 
 			for _column in COLUMN_COUNT:
 				var cell := _make_cell("", Color(0.85, 0.85, 0.85))
+
 				_grid.add_child(cell)
+
 				row_cells.append(cell)
 
 			_cells[item.key] = row_cells

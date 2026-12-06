@@ -63,6 +63,7 @@ func _add_flight() -> SoulFlight:
 	flight.mote_speed = mote_speed
 
 	add_child(flight)
+
 	flight.settled.connect(_on_flight_settled)
 
 	return flight

@@ -120,6 +120,7 @@ func _add_slot(index: int) -> void:
 	slot.slot_index = index
 
 	slot_container.add_child(slot)
+
 	slot.pressed.connect(drag_controller.grab)
 	_slots.append(slot)
 

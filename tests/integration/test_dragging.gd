@@ -189,7 +189,9 @@ class TestGoop:
 		BallTestHelpers.use_drag_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
 
 		_goop = GoopBallScene.instantiate()
+
 		BallTracker.add_child(_goop)
+
 		_goop.global_position = GOOP_POSITION
 		_split = BallTracker.spawn_temporary(GoopBallScene, SPLIT_POSITION, Vector2.ZERO)
 

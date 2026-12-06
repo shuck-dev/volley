@@ -160,7 +160,9 @@ func _build_ball() -> void:
 		_ball_instance.queue_free()
 
 	_ball_instance = ball_definition.scene.instantiate()
+
 	add_child(_ball_instance)
+
 	_ball_instance.enter_stored()
 
 

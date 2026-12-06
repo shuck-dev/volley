@@ -47,6 +47,7 @@ func _on_ball_added(ball: Ball) -> void:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	add_child(label)
+
 	_labels[ball] = label
 
 

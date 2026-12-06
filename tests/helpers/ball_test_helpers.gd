@@ -110,13 +110,16 @@ static func make_kit(test: Node, drag_controller: ItemDragController, capacity: 
 	slot_container.name = "SlotContainer"
 
 	kit.add_child(slot_container)
+
 	kit.slot_container = slot_container
 
 	# Kit size level N grants N slots, so the level stands in for the capacity.
 	SaveManager.upgrades.levels[BallKit.KIT_SIZE_UPGRADE] = capacity
 
 	var layer := CanvasLayer.new()
+
 	layer.add_child(kit)
+
 	test.add_child_autofree(layer)
 
 	return kit
@@ -126,12 +129,16 @@ static func make_kit(test: Node, drag_controller: ItemDragController, capacity: 
 static func make_drop_targets(test: Node) -> void:
 	var court_target: CourtDropTarget = CourtDropTargetScript.new()
 	court_target.drop_priority = COURT_PRIORITY
+
 	court_target.add_child(attach_rect_shape(COURT_SIZE))
+
 	test.add_child_autofree(court_target)
 
 	var venue_target: VenueDropTarget = VenueDropTargetScript.new()
 	venue_target.drop_priority = VENUE_PRIORITY
+
 	venue_target.add_child(attach_rect_shape(VENUE_SIZE))
+
 	test.add_child_autofree(venue_target)
 
 
