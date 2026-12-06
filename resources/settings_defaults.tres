@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SettingsDefaults" format=3 uid="uid://lm5g404a67bk8"]
+[gd_resource type="Resource" script_class="SettingsDefaults" format=3 uid="uid://dwcpxwar2sj2p"]
 
 [ext_resource type="Script" uid="uid://8ryc0146cx2q" path="res://scripts/core/settings_defaults.gd" id="1_sd"]
 
