@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Check comment prose in .gd, .py, .sh and .yml files: sentence structure, semicolons, and the GDScript file header cap.
-Of two adjacent full-line comments with the same marker and indent, the first must end a sentence.
+"""Check comment prose in .gd, .py, .sh and .yml files: sentence structure, issue references, semicolons, and the GDScript file header cap.
+Every prose comment line ends a sentence, and an issue reference sits last before the final full stop or right after `todo:`.
 """
 
 import re
@@ -9,8 +9,14 @@ import sys
 SENTENCE_END = re.compile(r"[.!?][)\]}\"'`]*$")
 NOT_PROSE = re.compile(r"^\s*([-*+]\s|\d+[.)]\s|@|[^\w\s]*$|[-=#_*~]{3})")
 DIRECTIVE = re.compile(r"^\s*(shellcheck|noqa|type:|pylint:|mypy:|pyright:|ruff:|yamllint|nosec|pragma)\b")
+COMMENTED_CODE = re.compile(r"^ {2,}\S")
 CODE_SPAN = re.compile(r"`[^`]*`")
 SENTENCE_BREAK = re.compile(r"(?<!\be\.g)(?<!\bi\.e)(?<!\bvs)(?<!\betc)[.!?]\s+(?=[A-Z(\"'])")
+ISSUE_REFERENCE = r"(?:godot#\d+|#\d{1,5})\b"
+ISSUE_REFERENCE_TOKEN = re.compile(r"(?<![\w/&#])" + ISSUE_REFERENCE)
+TRAILING_REFERENCES = re.compile(r",\s+" + ISSUE_REFERENCE + r"(?:\s+" + ISSUE_REFERENCE + r")*(?=[.!?][)\]}\"'`]*$)")
+TODO_REFERENCE = re.compile(r"^\s*todo:\s+" + ISSUE_REFERENCE + r"(?=\s)")
+LINEAR_ID = re.compile(r"\bSH-\d+\b")
 LONG_LINE = 100
 VAR_DECLARATION = re.compile(r"^\s*(@\w+(\([^)]*\))?\s+)*(static\s+)?var\s")
 DOC_LINE = re.compile(r"^\s*##")
@@ -32,7 +38,7 @@ def comment_prose(line, pattern):
     if match is None or not match.group(3).startswith(" "):
         return None
 
-    if NOT_PROSE.match(match.group(3)) or DIRECTIVE.match(match.group(3)):
+    if NOT_PROSE.match(match.group(3)) or DIRECTIVE.match(match.group(3)) or COMMENTED_CODE.match(match.group(3)):
         return None
 
     return match
@@ -87,6 +93,52 @@ def find_split_sentences(lines, path):
             continue
 
         if not SENTENCE_END.search(first.group(3).rstrip()):
+            found.append(index)
+
+    return found
+
+
+def find_unended_comments(lines, path):
+    candidates = comment_candidates(lines, path)
+    found = []
+
+    for index, candidate in enumerate(candidates):
+        if candidate is None or SENTENCE_END.search(candidate.group(3).rstrip()):
+            continue
+
+        following = candidates[index + 1] if index + 1 < len(candidates) else None
+
+        if following is not None and following.group(1) == candidate.group(1) and following.group(2) == candidate.group(2):
+            continue
+
+        found.append(index)
+
+    return found
+
+
+def misplaced_issue_reference(text):
+    prose = CODE_SPAN.sub("", text).rstrip()
+    prose = TODO_REFERENCE.sub("", prose, count=1)
+    prose = TRAILING_REFERENCES.sub("", prose, count=1)
+
+    return ISSUE_REFERENCE_TOKEN.search(prose) is not None
+
+
+def find_misplaced_issue_references(lines, path):
+    found = []
+
+    for index, candidate in enumerate(comment_candidates(lines, path)):
+        if candidate is not None and misplaced_issue_reference(candidate.group(3)):
+            found.append(index)
+
+    return found
+
+
+def find_linear_ids(lines, path):
+    found = []
+
+    for index, candidate in enumerate(comment_candidates(lines, path)):
+        if candidate is not None and LINEAR_ID.search(candidate.group(3)):
             found.append(index)
 
     return found
@@ -204,6 +256,18 @@ def main(arguments):
         for index in find_split_sentences(lines, path):
             failed = True
             print(f"{path}:{index + 1}: comment line ends mid-sentence, keep whole sentences per line: {lines[index].strip()}")
+
+        for index in find_unended_comments(lines, path):
+            failed = True
+            print(f"{path}:{index + 1}: comment line does not end with a full stop, end the sentence: {lines[index].strip()}")
+
+        for index in find_misplaced_issue_references(lines, path):
+            failed = True
+            print(f"{path}:{index + 1}: issue reference goes last before the full stop, after a comma, or right after todo: {lines[index].strip()}")
+
+        for index in find_linear_ids(lines, path):
+            failed = True
+            print(f"{path}:{index + 1}: comment names a Linear id, cite the GitHub issue as #N instead: {lines[index].strip()}")
 
         for index in find_semicolons(lines, path):
             failed = True
