@@ -62,7 +62,17 @@ func _apply_display() -> void:
 
 
 func _audio_default(key: String) -> Variant:
-	return _defaults.get("default_" + key)
+	match key:
+		"master_volume":
+			return _defaults.default_master_volume
+
+		"music_volume":
+			return _defaults.default_music_volume
+
+		"sfx_volume":
+			return _defaults.default_sfx_volume
+
+	return null
 
 
 func _display_default(key: String) -> Variant:
