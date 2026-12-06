@@ -12,7 +12,7 @@ const CURSOR_SAMPLE_WINDOW: float = 0.08
 var _held: HeldBall = null
 var _cursor_samples: Array = []
 var _mouse_button_down: bool = false
-var _press_world_position: Vector2 = Vector2.ZERO
+var _press_world_position: Vector2 = Vector2.INF
 
 # Game time, so a fling reads the same whether frames run paced or flat out under tests.
 var _elapsed_seconds: float = 0.0
@@ -268,16 +268,29 @@ func _on_tracker_ball_added(ball: Ball) -> void:
 
 
 func _on_live_ball_grabbed(ball: Ball, _ball_key: String) -> void:
+	if _held != null:
+		return
+
 	var target: Ball = _nearest_ball_under(_press_world_position, ball)
 
-	if target.is_temporary:
-		grab_temporary(target)
-	else:
-		grab(target.ball_key)
+	_press_world_position = Vector2.INF
+
+	if not _grab_live(target) and target != ball:
+		_grab_live(ball)
+
+
+func _grab_live(ball: Ball) -> bool:
+	if ball.is_temporary:
+		return grab_temporary(ball)
+
+	return grab(ball.ball_key)
 
 
 # Inflated press circles overlap in a stack, and every one under the cursor hears the press.
 func _nearest_ball_under(press_position: Vector2, fallback: Ball) -> Ball:
+	if press_position == Vector2.INF:
+		return fallback
+
 	var nearest: Ball = fallback
 	var nearest_distance: float = fallback.global_position.distance_squared_to(press_position)
 
