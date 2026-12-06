@@ -5,6 +5,7 @@ signal upgrade_level_changed(upgrade_key: StringName, level: int)
 const _DEFINITION_PATHS: Array[String] = [
 	"res://resources/upgrades/movement_speed.tres",
 	"res://resources/upgrades/return_angle.tres",
+	"res://resources/upgrades/kit_size.tres",
 ]
 
 var definitions: Dictionary[StringName, UpgradeDefinition] = {}
