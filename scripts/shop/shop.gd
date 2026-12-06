@@ -1,3 +1,5 @@
+## The shop table on the interface layer, pulled out and pushed back by its soul tab.
+
 class_name Shop
 extends Control
 
@@ -9,7 +11,7 @@ const DEFAULT_CONFIG: ShopConfig = preload("res://resources/shop_config.tres")
 ## Shows the soul count and pulls the drawer out or pushes it back.
 @export var tab: Button
 
-## The drawer holding the shelf, banner and restock button.
+## The table holding the shelf, banner and restock button.
 @export var drawer: Control
 
 ## Describes the ball under the cursor.
@@ -21,10 +23,10 @@ const DEFAULT_CONFIG: ShopConfig = preload("res://resources/shop_config.tres")
 ## Carries a bought ball once its price streams in.
 @export var drag_controller: ItemDragController
 
-## Ball row layout.
+## The row of balls for sale.
 @export var shelf: ShopShelf
 
-## Handles prices tick down and soul mote spawning.
+## Streams a price out of the counter as motes, and back on a refund.
 @export var purchase_handler: SoulPurchaseHandler
 
 var _refresh_count: int = 0
@@ -52,17 +54,15 @@ func _ready() -> void:
 	restock_button.focus_mode = Control.FOCUS_NONE
 	restock_button.pressed.connect(_on_restock_pressed)
 
-	banner.text = ""
+	_clear_banner()
 	_update_restock_button()
 
 
-## Pulls the drawer out when it is pushed back, and pushes it back when it is out.
+## Pulls the table out when it is pushed back, and pushes it back when it is out.
 func toggle_drawer() -> void:
 	drawer.visible = not drawer.visible
 
-
-func is_drawer_open() -> bool:
-	return drawer.visible
+	_clear_banner()
 
 
 ## True while `ball_key` is the ball being bought, carried by the drag controller.
@@ -70,6 +70,7 @@ func is_carrying(ball_key: String) -> bool:
 	return _purchasing_item != null and _purchasing_item.carried_key == ball_key
 
 
+## Rolls a fresh offering onto the shelf, charging for every restock after the first.
 func restock() -> void:
 	if _purchasing_item != null:
 		return
@@ -83,7 +84,7 @@ func restock() -> void:
 		EconomyManager.subtract_soul(cost)
 
 	shelf.restock()
-	banner.text = ""
+	_clear_banner()
 
 	_refresh_count += 1
 
@@ -116,6 +117,8 @@ func _on_item_dropped(item: ShopItem) -> void:
 
 	item.refund()
 
+	_update_restock_button()
+
 
 func _on_purchase_completed() -> void:
 	if _purchasing_item == null:
@@ -137,7 +140,7 @@ func _on_drop_completed(ball_key: String, _release_position: Vector2) -> void:
 	item.complete_purchase()
 	purchase_handler.settle_purchase()
 	shelf.remove_item(item)
-	banner.text = ""
+	_clear_banner()
 
 	_update_restock_button()
 
@@ -156,6 +159,10 @@ func _on_item_hovered(item: ShopItem) -> void:
 
 
 func _on_item_unhovered(_item: ShopItem) -> void:
+	_clear_banner()
+
+
+func _clear_banner() -> void:
 	banner.text = ""
 
 

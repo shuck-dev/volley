@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://u11l4g640jwg" path="res://scripts/shop/shop_item.gd" id="1_lrx6i"]
 [ext_resource type="Texture2D" uid="uid://dy2f04wp6rqy8" path="res://assets/ui/glass_case.svg" id="2_case"]
-[ext_resource type="PackedScene" path="res://scenes/items/ball_slot.tscn" id="3_ball_slot"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tag"]
 content_margin_left = 6.0
@@ -15,18 +14,22 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
-[node name="ShopItem" type="VBoxContainer" unique_id=1227420234 node_paths=PackedStringArray("ball_slot", "price_label", "case_overlay")]
+[node name="ShopItem" type="VBoxContainer" unique_id=1227420234 node_paths=PackedStringArray("ball_stand", "price_label", "case_overlay")]
 theme_override_constants/separation = 4
+alignment = 2
 script = ExtResource("1_lrx6i")
-ball_slot = NodePath("BallSlot")
+ball_stand = NodePath("BallStand")
 price_label = NodePath("PriceTag")
-case_overlay = NodePath("BallSlot/CaseOverlay")
+case_overlay = NodePath("BallStand/CaseOverlay")
 
-[node name="BallSlot" parent="." instance=ExtResource("3_ball_slot")]
+[node name="BallStand" type="Control" parent="." unique_id=1009491900]
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
+size_flags_horizontal = 4
 
-[node name="CaseOverlay" type="TextureRect" parent="BallSlot"]
+[node name="CaseOverlay" type="TextureRect" parent="BallStand" unique_id=1159643173]
 visible = false
+z_index = 1
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -38,7 +41,7 @@ texture = ExtResource("2_case")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="PriceTag" type="Label" parent="."]
+[node name="PriceTag" type="Label" parent="." unique_id=1093086944]
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_colors/font_color = Color(0.25, 0.16, 0.08, 1)

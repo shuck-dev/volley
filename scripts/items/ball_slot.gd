@@ -1,11 +1,12 @@
+## A square that shows one ball as an icon and reports presses on it.
+
 class_name BallSlot
 extends Control
 
 ## Raised on a left press over a slot showing a ball.
 signal pressed(ball_key: String)
 
-## Icon art is not part of BallDefinition (BallManager's boot path loads that eagerly for every owned item).
-## The slot looks it up lazily by convention, only when it actually renders one.
+## Icon art stays out of BallDefinition so the boot path does not load it for every owned item.
 const ICON_DIR: String = "res://assets/balls/"
 
 ## Shows the displayed ball's icon.
@@ -34,13 +35,13 @@ func set_displayed_key(ball_key: String) -> void:
 
 
 ## Hides the icon while the ball is held elsewhere, the slot still keeping its ball.
-func set_icon_hidden(hid: bool) -> void:
-	_icon_hidden = hid
+func set_icon_hidden(is_hidden: bool) -> void:
+	_icon_hidden = is_hidden
 	_apply_icon()
 
 
 func _apply_icon() -> void:
-	if _ball_key == "" or _icon_hidden:
+	if _ball_key.is_empty() or _icon_hidden:
 		icon.texture = null
 
 		return

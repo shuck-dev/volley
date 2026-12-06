@@ -1,9 +1,12 @@
+## One kit slot: shows the stored ball and takes a ball dropped on it.
+
 class_name KitSlot
 extends ControlDropTarget
 
 ## Raised when the player presses the ball this slot shows.
 signal pressed(ball_key: String)
 
+## Below the world targets, so a release over the Kit lands here, not on the court behind it.
 const KIT_DROP_PRIORITY: int = 10
 
 ## Shows the stored ball and takes the press that picks it up.
@@ -16,7 +19,6 @@ var slot_index: int = 0
 func _ready() -> void:
 	super._ready()
 
-	# Below the world targets, so a release over the Kit lands here, not on the court behind it.
 	drop_priority = KIT_DROP_PRIORITY
 
 	ball_slot.pressed.connect(pressed.emit)
@@ -45,5 +47,5 @@ func set_displayed_key(ball_key: String) -> void:
 
 
 ## Hides the icon while the ball is held elsewhere, the slot still reporting itself as occupant.
-func set_icon_hidden(hid: bool) -> void:
-	ball_slot.set_icon_hidden(hid)
+func set_icon_hidden(is_hidden: bool) -> void:
+	ball_slot.set_icon_hidden(is_hidden)

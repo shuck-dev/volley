@@ -25,7 +25,9 @@ func before_each() -> void:
 
 	add_child_autofree(interface_layer)
 
-	_shop.toggle_drawer()
+	await wait_frames(2)
+
+	await InputTestHelpers.click_at(self, _shop.tab.get_global_rect().get_center())
 
 	await wait_frames(2)
 
@@ -70,7 +72,7 @@ func test_a_bought_ball_dropped_on_the_shop_is_not_refunded() -> void:
 
 	await InputTestHelpers.release_at(self, shelf_screen_position)
 
-	await wait_frames(30)
+	await wait_frames(60)
 
 	assert_signal_emitted(_drag, "drop_completed")
 	assert_eq(BallManager.get_owned_count(StandardBall.key), 1)
@@ -94,7 +96,7 @@ func test_letting_go_before_the_price_streams_in_calls_the_purchase_off() -> voi
 	assert_true(await _wait_for_balance(_starting_balance), "the part-streamed price comes back")
 	assert_signal_not_emitted(_drag, "pickup_started")
 	assert_eq(BallManager.get_owned_count(StandardBall.key), 0)
-	assert_false(item.is_queued_for_deletion(), "the ball stays on the shelf")
+	assert_eq(item.get_parent(), _shop.shelf, "the ball stays on the shelf")
 
 
 func _shelf_item() -> ShopItem:
@@ -106,7 +108,7 @@ func _shelf_item() -> ShopItem:
 
 
 func _screen_position_of_item(item: ShopItem) -> Vector2:
-	return item.soul_target()
+	return item.ball_stand.get_global_rect().get_center()
 
 
 func _press_item(item: ShopItem) -> void:
