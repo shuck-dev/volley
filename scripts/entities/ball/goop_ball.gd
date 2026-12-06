@@ -5,13 +5,11 @@ const MERGE_GRACE_SECONDS: float = 0.5
 
 var goop_ball_child: PackedScene = load("res://scenes/balls/goop_ball_child.tscn")
 
-var _ball_tracker: BallTracker
 var _merge_grace_seconds_left: float = 0.0
 
 
 func _ready() -> void:
 	super._ready()
-	_ball_tracker = get_parent()
 
 	if not body_entered.is_connected(_on_body_entered):
 		body_entered.connect(_on_body_entered)
@@ -32,7 +30,7 @@ func _on_tier_advanced(_ball: Ball, _tier: int) -> void:
 
 
 func _spawn_child(spawn_velocity: Vector2) -> void:
-	var child: GoopBall = _ball_tracker.spawn_temporary(
+	var child: GoopBall = BallTracker.spawn_temporary(
 		goop_ball_child, global_position, spawn_velocity
 	)
 	child._merge_grace_seconds_left = MERGE_GRACE_SECONDS
@@ -57,4 +55,4 @@ func _merge(other: GoopBall) -> void:
 	if _merge_grace_seconds_left > 0.0:
 		return
 
-	_ball_tracker.free_temporary.call_deferred(self)
+	BallTracker.free_temporary.call_deferred(self)

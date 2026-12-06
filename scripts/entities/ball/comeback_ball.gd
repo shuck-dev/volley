@@ -17,14 +17,12 @@ class RescueState:
 ## How fast a rescue turns the ball's heading around, in degrees per second.
 @export var rescue_degrees_per_second: float = 360.0
 
-var _ball_tracker: BallTracker
 var _rescue_available := true
 var _rescue := RescueState.new()
 
 
 func _ready() -> void:
 	super._ready()
-	_ball_tracker = get_parent()
 
 	if not tier_advanced.is_connected(_on_tier_advanced):
 		tier_advanced.connect(_on_tier_advanced)
@@ -50,7 +48,7 @@ func _on_tier_advanced(_ball: Ball, _new_tier: int) -> void:
 
 
 func _attract(delta: float) -> void:
-	var paddle_position: Variant = _ball_tracker.get_player_paddle_position()
+	var paddle_position: Variant = BallTracker.get_player_paddle_position()
 
 	if paddle_position == null:
 		return
@@ -100,7 +98,7 @@ func rescue() -> bool:
 
 ## Sweeping toward the paddle's side means curving down if it's below, up if it's above.
 func _rescue_sweep_sign() -> float:
-	var paddle_position: Variant = _ball_tracker.get_player_paddle_position()
+	var paddle_position: Variant = BallTracker.get_player_paddle_position()
 
 	if paddle_position == null:
 		return 1.0
