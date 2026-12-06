@@ -128,6 +128,7 @@ func _track() -> void:
 
 	# Update the player's low stance from the predicted ball position
 	_update_low_stance(predicted_y)
+
 	var noisy_target: float = predicted_y + _noise_offset
 
 	var delayed_target: float = _apply_reaction_delay(noisy_target)

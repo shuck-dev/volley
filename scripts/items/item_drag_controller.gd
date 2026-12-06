@@ -84,6 +84,7 @@ func grab_temporary(ball: Ball) -> bool:
 		return false
 
 	ball.enter_out_held()
+
 	var home: Node = ball.get_parent()
 
 	if held_layer != null:

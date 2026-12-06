@@ -105,8 +105,10 @@ static func make_ball_item(key: String) -> BallDefinition:
 static func make_kit(test: Node, drag_controller: ItemDragController, capacity: int = 3) -> BallKit:
 	var kit: BallKit = BallKitScript.new()
 	kit.drag_controller = drag_controller
+
 	var slot_container := HBoxContainer.new()
 	slot_container.name = "SlotContainer"
+
 	kit.add_child(slot_container)
 	kit.slot_container = slot_container
 

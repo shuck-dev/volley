@@ -185,6 +185,7 @@ func _all_scene_paths(dir_path: String) -> Array[String]:
 		return paths
 
 	dir.list_dir_begin()
+
 	var entry := dir.get_next()
 
 	while entry != "":
