@@ -58,17 +58,19 @@ func _draw() -> void:
 
 func _find_collision_shape() -> CollisionShape2D:
 	for child in get_children():
-		if child is CollisionShape2D:
-			return child
+		var shape := child as CollisionShape2D
+
+		if shape != null:
+			return shape
 
 	return null
 
 
 func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> void:
-	if not (event is InputEventMouseButton):
-		return
+	var mouse_button := event as InputEventMouseButton
 
-	var mouse_button: InputEventMouseButton = event
+	if mouse_button == null:
+		return
 
 	if mouse_button.button_index != MOUSE_BUTTON_LEFT:
 		return

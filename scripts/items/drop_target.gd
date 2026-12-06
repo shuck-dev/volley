@@ -77,7 +77,9 @@ func _projection_clear(world_position: Vector2, collision_shape: Shape2D) -> boo
 
 func _get_collision_shape() -> CollisionShape2D:
 	for child in get_children():
-		if child is CollisionShape2D:
-			return child as CollisionShape2D
+		var shape := child as CollisionShape2D
+
+		if shape != null:
+			return shape
 
 	return null

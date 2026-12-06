@@ -43,10 +43,10 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not (event is InputEventMouseButton):
-		return
+	var mouse_button := event as InputEventMouseButton
 
-	var mouse_button: InputEventMouseButton = event
+	if mouse_button == null:
+		return
 
 	if mouse_button.button_index != MOUSE_BUTTON_LEFT:
 		return
@@ -302,8 +302,10 @@ func _nearest_ball_under(press_position: Vector2, fallback: Ball) -> Ball:
 	var hit_areas: Array[GrabArea] = []
 
 	for hit in get_world_2d().direct_space_state.intersect_point(query):
-		if hit.collider is GrabArea and hit.collider.input_pickable:
-			hit_areas.append(hit.collider)
+		var grab_area := hit.collider as GrabArea
+
+		if grab_area != null and grab_area.input_pickable:
+			hit_areas.append(grab_area)
 
 	var nearest: Ball = fallback
 	var nearest_distance: float = fallback.global_position.distance_squared_to(press_position)

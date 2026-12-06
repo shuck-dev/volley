@@ -42,8 +42,12 @@ func _on_body_entered(body: Node) -> void:
 	if freeze:
 		return
 
-	if body is GoopBall:
-		_merge(body)
+	var other := body as GoopBall
+
+	if other == null:
+		return
+
+	_merge(other)
 
 
 func _merge(other: GoopBall) -> void:

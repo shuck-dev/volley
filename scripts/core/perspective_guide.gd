@@ -78,16 +78,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	if Engine.is_editor_hint() or not is_visible_in_tree():
 		return
 
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+	var mouse_button := event as InputEventMouseButton
+	var mouse_motion := event as InputEventMouseMotion
+
+	if mouse_button != null and mouse_button.button_index == MOUSE_BUTTON_LEFT:
 		var was_dragging: bool = _dragging
 		_dragging = (
-			event.pressed
+			mouse_button.pressed
 			and get_global_mouse_position().distance_to(global_position) <= GRAB_RADIUS
 		)
 
 		if _dragging or was_dragging:
 			get_viewport().set_input_as_handled()
-	elif event is InputEventMouseMotion and _dragging:
+	elif mouse_motion != null and _dragging:
 		global_position = get_global_mouse_position()
 		get_viewport().set_input_as_handled()
 

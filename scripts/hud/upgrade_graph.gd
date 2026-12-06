@@ -17,14 +17,18 @@ func _ready() -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		_dragging = event.pressed
+	var mouse_button := event as InputEventMouseButton
+
+	if mouse_button != null and mouse_button.button_index == MOUSE_BUTTON_LEFT:
+		_dragging = mouse_button.pressed
 		accept_event()
 
 		return
 
-	if event is InputEventMouseMotion and _dragging:
-		board.position += event.relative
+	var mouse_motion := event as InputEventMouseMotion
+
+	if mouse_motion != null and _dragging:
+		board.position += mouse_motion.relative
 		hover_card.hide()
 		accept_event()
 

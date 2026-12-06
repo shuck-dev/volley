@@ -60,8 +60,12 @@ func get_nodes() -> Array[UpgradeNode]:
 	var upgrade_nodes: Array[UpgradeNode] = []
 
 	for child in get_children():
-		if child is UpgradeNode:
-			upgrade_nodes.append(child)
+		var upgrade_node := child as UpgradeNode
+
+		if upgrade_node == null:
+			continue
+
+		upgrade_nodes.append(upgrade_node)
 
 	return upgrade_nodes
 
@@ -125,10 +129,7 @@ func _children_by_key(
 		if not nodes_by_key.has(required):
 			continue
 
-		if not children_by_key.has(required):
-			children_by_key[required] = []
-
-		children_by_key[required].append(upgrade_node)
+		children_by_key.get_or_add(required, []).append(upgrade_node)
 
 	return children_by_key
 

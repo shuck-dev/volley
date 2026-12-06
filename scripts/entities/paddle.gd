@@ -142,18 +142,20 @@ func hit(ball: Ball) -> void:
 
 
 func _on_racket_body_entered(body: Node) -> void:
-	if body is Ball:
-		var ball := body as Ball
+	var ball := body as Ball
 
-		if _lane_x * ball.linear_velocity.x <= 0:
-			return
+	if ball == null:
+		return
 
-		# A ball still inside the racket from its last hit is not a new contact.
-		if ball.get_instance_id() == _last_hit_ball_id:
-			return
+	if _lane_x * ball.linear_velocity.x <= 0:
+		return
 
-		_last_hit_ball_id = ball.get_instance_id()
-		hit(ball)
+	# A ball still inside the racket from its last hit is not a new contact.
+	if ball.get_instance_id() == _last_hit_ball_id:
+		return
+
+	_last_hit_ball_id = ball.get_instance_id()
+	hit(ball)
 
 
 func _on_racket_body_exited(body: Node) -> void:
@@ -237,13 +239,22 @@ func _on_animation_state_changed(state: StringName) -> void:
 
 
 func _on_swing_zone_entered(body: Node) -> void:
-	if body is Ball and not _balls_in_swing_zone.has(body):
-		_balls_in_swing_zone.append(body as Ball)
+	var ball := body as Ball
+
+	if ball == null:
+		return
+
+	if not _balls_in_swing_zone.has(ball):
+		_balls_in_swing_zone.append(ball)
 
 
 func _on_swing_zone_exited(body: Node) -> void:
-	if body is Ball:
-		_balls_in_swing_zone.erase(body as Ball)
+	var ball := body as Ball
+
+	if ball == null:
+		return
+
+	_balls_in_swing_zone.erase(ball)
 
 
 func _try_anticipated_swing() -> void:
