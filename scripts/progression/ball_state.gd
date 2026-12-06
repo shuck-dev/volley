@@ -20,6 +20,16 @@ func clear() -> void:
 	ball_venue_position = {}
 
 
+## Stores `position` for `ball_key`, or clears it when null.
+func record_venue_position(ball_key: String, position: Variant) -> void:
+	if position == null:
+		ball_venue_position.erase(ball_key)
+
+		return
+
+	ball_venue_position[ball_key] = position
+
+
 func to_save_dict() -> Dictionary:
 	return {
 		"ball_levels": ball_levels,
@@ -66,6 +76,10 @@ static func _parse_positions(raw: Dictionary) -> Dictionary[String, Vector2]:
 			continue
 
 		var dict: Dictionary = entry
-		typed[key] = Vector2(float(dict.get("x", 0.0)), float(dict.get("y", 0.0)))
+		var position := Vector2(float(dict.get("x", 0.0)), float(dict.get("y", 0.0)))
+
+		# Older saves stored (0, 0) for balls with no known spot, so it means unrecorded.
+		if position != Vector2.ZERO:
+			typed[key] = position
 
 	return typed
