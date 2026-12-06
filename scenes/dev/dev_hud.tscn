@@ -86,13 +86,17 @@ theme = ExtResource("7_debug")
 theme_override_constants/separation = 2
 script = ExtResource("4_ballstate")
 
-[node name="DevBouncePanel" type="VBoxContainer" parent="DevPanelContainer/ContentBody/ContentArea" unique_id=1944203101]
+[node name="DevBouncePanel" type="VBoxContainer" parent="DevPanelContainer/ContentBody/ContentArea" unique_id=1944203101 node_paths=PackedStringArray("bounce_overlay", "soul_bound_overlay", "arc_travel_overlay", "ball_name_overlay")]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 4
 theme = ExtResource("7_debug")
 theme_override_constants/separation = 2
 script = ExtResource("5_bouncepanel")
+bounce_overlay = NodePath("../../../../DevBounceOverlay")
+soul_bound_overlay = NodePath("../../../../SoulBoundOverlay")
+arc_travel_overlay = NodePath("../../../../ArcTravelOverlay")
+ball_name_overlay = NodePath("../../../../BallNameOverlay")
 
 [node name="PlayerSprite" type="VBoxContainer" parent="DevPanelContainer/ContentBody/ContentArea" unique_id=1944203104]
 visible = false
