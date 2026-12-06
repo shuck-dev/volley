@@ -16,6 +16,7 @@ func to_save_dict() -> Dictionary:
 
 func apply_save_dict(data: Dictionary) -> void:
 	levels = {}
+
 	var saved_levels: Variant = data.get("levels", {})
 
 	if not saved_levels is Dictionary:

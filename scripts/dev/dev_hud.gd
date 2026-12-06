@@ -92,6 +92,7 @@ func _add_art_toggle(label: String, handler: Callable) -> void:
 	checkbox.text = label
 	checkbox.focus_mode = Control.FOCUS_NONE
 	checkbox.toggled.connect(handler)
+
 	art_panel.add_child(checkbox)
 
 
@@ -139,6 +140,7 @@ func _attach_overlay(paddle: Paddle) -> Node2D:
 	racket_collider.racket_hitbox = paddle.racket_hitbox
 	ray_overlay.ground_ray = paddle.ground_ray
 	state_label.sprite = paddle.sprite
+
 	paddle.add_child(overlay)
 
 	return overlay

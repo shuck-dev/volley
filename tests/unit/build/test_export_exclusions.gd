@@ -99,6 +99,7 @@ func _find_files(dir_path: String, extension: String) -> Array[String]:
 		return results
 
 	dir.list_dir_begin()
+
 	var entry := dir.get_next()
 
 	while entry != "":

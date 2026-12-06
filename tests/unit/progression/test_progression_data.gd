@@ -16,10 +16,12 @@ func test_economy_earning_raises_balance_and_total_earned() -> void:
 func test_economy_refund_undoes_a_spend_and_leaves_total_earned() -> void:
 	var economy := EconomyState.new()
 	economy.earn(30)
+
 	var balance_before: int = economy.soul_balance
 	economy.spend(10)
 
 	assert_lt(economy.soul_balance, balance_before)
+
 	economy.refund(10)
 
 	assert_eq(economy.soul_balance, balance_before)
@@ -54,6 +56,7 @@ func test_economy_round_trip() -> void:
 	var economy := EconomyState.new()
 	economy.soul_balance = 500
 	economy.total_soul_earned = 1234
+
 	var restored := EconomyState.new()
 	restored.apply_save_dict(economy.to_save_dict())
 
@@ -91,6 +94,7 @@ func test_items_round_trip() -> void:
 	var items := BallState.new()
 	items.ball_levels["test_item"] = 2
 	items.ball_placement["test_item"] = 1
+
 	var restored := BallState.new()
 	restored.apply_save_dict(items.to_save_dict())
 
@@ -102,6 +106,7 @@ func test_items_round_trip() -> void:
 func test_records_round_trip() -> void:
 	var records := RecordsState.new()
 	records.personal_volley_best = 42
+
 	var restored := RecordsState.new()
 	restored.apply_save_dict(records.to_save_dict())
 
@@ -112,6 +117,7 @@ func test_records_round_trip() -> void:
 func test_unlocks_round_trip() -> void:
 	var unlocks := UnlocksState.new()
 	unlocks.shop_unlocked = true
+
 	var restored := UnlocksState.new()
 	restored.apply_save_dict(unlocks.to_save_dict())
 

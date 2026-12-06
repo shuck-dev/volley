@@ -46,6 +46,7 @@ func _ready() -> void:
 	_autosave_timer.wait_time = _autosave_interval
 	_autosave_timer.autostart = true
 	_autosave_timer.timeout.connect(save)
+
 	add_child(_autosave_timer)
 
 

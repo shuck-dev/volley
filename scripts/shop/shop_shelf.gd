@@ -61,6 +61,7 @@ func _add_item(definition: BallDefinition, slot: Vector2) -> void:
 	item.position = slot
 
 	add_child(item)
+
 	_items.append(item)
 
 	item.configure(definition)

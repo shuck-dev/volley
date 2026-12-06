@@ -15,15 +15,19 @@ func _ready() -> void:
 
 	for item in BallManager.items:
 		var container := VBoxContainer.new()
+
 		add_child(container)
 
 		var row := HBoxContainer.new()
+
 		container.add_child(row)
 
 		var item_info := Button.new()
 		item_info.focus_mode = Control.FOCUS_NONE
 		item_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
 		row.add_child(item_info)
+
 		_buttons[item.key] = item_info
 
 	_refresh_buttons()
@@ -56,6 +60,7 @@ func _refresh_buttons() -> void:
 
 func _setup_soul_controls() -> void:
 	var row := HBoxContainer.new()
+
 	add_child(row)
 
 	var soul_input := SpinBox.new()
@@ -65,18 +70,21 @@ func _setup_soul_controls() -> void:
 	soul_input.step = 10
 	soul_input.focus_mode = Control.FOCUS_NONE
 	soul_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
 	row.add_child(soul_input)
 
 	var add_soul_button := Button.new()
 	add_soul_button.text = "Add Soul"
 	add_soul_button.focus_mode = Control.FOCUS_NONE
 	add_soul_button.pressed.connect(_on_add_soul_pressed.bind(soul_input))
+
 	row.add_child(add_soul_button)
 
 	var remove_soul_button := Button.new()
 	remove_soul_button.text = "Remove Soul"
 	remove_soul_button.focus_mode = Control.FOCUS_NONE
 	remove_soul_button.pressed.connect(_on_remove_soul_pressed.bind(soul_input))
+
 	row.add_child(remove_soul_button)
 
 

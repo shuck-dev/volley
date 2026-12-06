@@ -118,7 +118,9 @@ func _release_balls_past(capacity: int) -> void:
 func _add_slot(index: int) -> void:
 	var slot: KitSlot = KitSlotScene.instantiate()
 	slot.slot_index = index
+
 	slot_container.add_child(slot)
+
 	slot.pressed.connect(drag_controller.grab)
 	_slots.append(slot)
 

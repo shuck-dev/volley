@@ -114,6 +114,46 @@ func buy(upgrade_key: StringName) -> bool:
     return true
 ```
 
+**Build, then use.** A run of `var` lines, together with the lines straight after them that act on those variables (assign them, set their fields, call their methods), is one step. When that step is two or more lines and two or more lines follow it in the same block, a blank line separates them.
+
+```gdscript
+var slot: KitSlot = KitSlotScene.instantiate()
+slot.slot_index = index
+
+slot_container.add_child(slot)
+
+_slots.append(slot)
+```
+
+**A declaration opens a step.** A `var` line that follows another statement in the same block gets a blank line above it, and consecutive `var` lines stay together. A comment above the `var` travels with it, so the blank line goes above the comment.
+
+```gdscript
+total += 1
+
+var cost := get_cost()
+```
+
+**Entering the tree is its own step.** A call to `add_child`, `add_sibling` or `reparent` gets a blank line above and below it, and consecutive calls stay together as one group.
+
+```gdscript
+var mote := Mote.new()
+
+add_child(mote)
+
+mote.start()
+```
+
+**An assert block is its own step.** A run of `assert` and `assert_*` calls gets a blank line above and below it, and consecutive asserts stay together. No blank line is needed when the block is last in its block or sits above `elif` / `else`.
+
+```gdscript
+var ball := spawn_ball()
+
+assert_eq(ball.speed, 0.0)
+assert_true(ball.is_resting())
+
+ball.launch()
+```
+
 A documented member starts its own block: leave a blank line above its `##` doc comment, so each export or variable reads with its note. An undocumented run of exports stays together, and the first member under an `@export_group` needs no blank line.
 
 ```gdscript

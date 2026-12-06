@@ -240,6 +240,7 @@ func enter_stored() -> void:
 func enter_play() -> void:
 	_suppress_miss_detection = false
 	PLAY_ACTIVE_CONFIG.apply(self)
+
 	var above_bound: bool = global_position.y < bound_y
 
 	if above_bound:
