@@ -17,7 +17,7 @@ size = Vector2(5840, 345)
 
 [node name="Venue" type="Node2D" unique_id=160510095 node_paths=PackedStringArray("shop")]
 script = ExtResource("1_qaugd")
-shop = NodePath("Shop")
+shop = NodePath("InterfaceLayer/Shop")
 
 [node name="GardenBackground" parent="." unique_id=1764201431 instance=ExtResource("11_garden")]
 
@@ -50,12 +50,10 @@ offset_bottom = -8.0
 grow_horizontal = 1
 drag_controller = NodePath("../../ItemDragController")
 
-[node name="UpgradeMenu" parent="InterfaceLayer" unique_id=1718889559 instance=ExtResource("10_upgrades")]
+[node name="Shop" parent="InterfaceLayer" unique_id=1688593906 node_paths=PackedStringArray("drag_controller") instance=ExtResource("3_shop")]
+drag_controller = NodePath("../../ItemDragController")
 
-[node name="Shop" parent="." unique_id=1688593906 node_paths=PackedStringArray("drag_controller") instance=ExtResource("3_shop")]
-z_index = -50
-position = Vector2(-451, 155)
-drag_controller = NodePath("../ItemDragController")
+[node name="UpgradeMenu" parent="InterfaceLayer" unique_id=1718889559 instance=ExtResource("10_upgrades")]
 
 [node name="VenueLeftBound" type="StaticBody2D" parent="." unique_id=1925147373]
 position = Vector2(-1140, 0)

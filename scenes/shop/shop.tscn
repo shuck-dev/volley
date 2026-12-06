@@ -5,74 +5,62 @@
 [ext_resource type="Script" uid="uid://cmae2lmbcea60" path="res://scripts/shop/shop_shelf.gd" id="3_shelf"]
 [ext_resource type="Resource" uid="uid://chvlknec42lek" path="res://resources/shop_config.tres" id="4_config"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_table"]
-size = Vector2(400, 20)
-
-[node name="Shop" type="Node2D" unique_id=177934000 node_paths=PackedStringArray("soul_label", "restock_button", "shelf", "purchase_handler")]
+[node name="Shop" type="VBoxContainer" unique_id=177934000 node_paths=PackedStringArray("tab", "drawer", "banner", "restock_button", "shelf", "purchase_handler")]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -8.0
+offset_top = -8.0
+offset_right = -8.0
+offset_bottom = -8.0
+grow_horizontal = 0
+grow_vertical = 0
+alignment = 2
 script = ExtResource("1_shop")
-soul_label = NodePath("SoulLabel")
-restock_button = NodePath("RefreshButton")
-shelf = NodePath("Shelf")
+tab = NodePath("Tab")
+drawer = NodePath("Drawer")
+banner = NodePath("Drawer/Rows/Banner")
+restock_button = NodePath("Drawer/Rows/RestockButton")
+shelf = NodePath("Drawer/Rows/Shelf")
 purchase_handler = NodePath("SoulPurchaseHandler")
 
-[node name="SoulLabel" type="Label" parent="." unique_id=1271857459]
-offset_left = -100.0
-offset_top = -123.0
-offset_right = 100.0
-offset_bottom = -83.0
-text = "Soul: 0"
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="Drawer" type="PanelContainer" parent="." unique_id=1043709126]
+visible = false
+layout_mode = 2
 
-[node name="Table" type="StaticBody2D" parent="." unique_id=1043709126]
-collision_layer = 0
+[node name="Rows" type="VBoxContainer" parent="Drawer" unique_id=1403131502]
+layout_mode = 2
+theme_override_constants/separation = 8
 
-[node name="TableShape" type="CollisionShape2D" parent="Table" unique_id=2025432732]
-shape = SubResource("RectangleShape2D_table")
-
-[node name="TableTop" type="ColorRect" parent="Table" unique_id=1403131502]
-offset_left = -200.0
-offset_top = -10.0
-offset_right = 200.0
-offset_bottom = 10.0
-mouse_filter = 2
-color = Color(0.55, 0.35, 0.2, 1)
-
-[node name="TableEdge" type="ColorRect" parent="Table" unique_id=1312702625]
-offset_left = -200.0
-offset_top = 10.0
-offset_right = 200.0
-offset_bottom = 14.0
-mouse_filter = 2
-color = Color(0.65, 0.45, 0.25, 1)
-
-[node name="TableFront" type="ColorRect" parent="Table" unique_id=2008724073]
-offset_left = -200.0
-offset_top = 14.0
-offset_right = 200.0
-offset_bottom = 144.0
-mouse_filter = 2
-color = Color(0.35, 0.2, 0.1, 1)
-
-[node name="Shelf" type="Node2D" parent="." unique_id=681031275]
+[node name="Shelf" type="HBoxContainer" parent="Drawer/Rows" unique_id=681031275]
+layout_mode = 2
+theme_override_constants/separation = 8
 script = ExtResource("3_shelf")
 config = ExtResource("4_config")
 
-[node name="RefreshButton" type="Button" parent="." unique_id=823133525]
-anchors_preset = 10
-anchor_right = 1.0
-offset_left = 103.0
-offset_top = -127.0
-offset_right = 247.0
-offset_bottom = -91.0
-grow_horizontal = 2
-size_flags_vertical = 0
+[node name="Banner" type="Label" parent="Drawer/Rows" unique_id=1312702625]
+custom_minimum_size = Vector2(360, 48)
+layout_mode = 2
+autowrap_mode = 3
+vertical_alignment = 1
+
+[node name="RestockButton" type="Button" parent="Drawer/Rows" unique_id=823133525]
+layout_mode = 2
+size_flags_horizontal = 8
 text = "Restock (Free)"
+
+[node name="Tab" type="Button" parent="." unique_id=1271857459]
+layout_mode = 2
+size_flags_horizontal = 8
+text = "Soul: 0"
+
+[node name="MoteSpawn" type="Marker2D" parent="Tab" unique_id=2027646376]
+position = Vector2(40, 16)
 
 [node name="SoulPurchaseHandler" type="Node" parent="." unique_id=1882445051 node_paths=PackedStringArray("spawn_point")]
 script = ExtResource("2_xfvoa")
-spawn_point = NodePath("../MoteSpawn")
+spawn_point = NodePath("../Tab/MoteSpawn")
+spawn_spread = 0.0
 metadata/_custom_type_script = "uid://c2a0087qtv261"
-
-[node name="MoteSpawn" type="Marker2D" parent="." unique_id=2027646376]
-position = Vector2(0, -600)

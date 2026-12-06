@@ -2,7 +2,6 @@ extends GutTest
 
 const ShopScene: PackedScene = preload("res://scenes/shop/shop.tscn")
 const StandardBall: BallDefinition = preload("res://resources/items/standard_ball.tres")
-const SHOP_POSITION: Vector2 = Vector2(1100, 300)
 const FIRST_DROP_POSITION: Vector2 = Vector2(100, 50)
 const SECOND_DROP_POSITION: Vector2 = Vector2(200, 60)
 const STREAM_TIMEOUT_SECONDS: float = 10.0
@@ -16,10 +15,19 @@ func before_each() -> void:
 	_drag = BallTestHelpers.use_drag_world(self, [StandardBall])
 	watch_signals(_drag)
 
+	# On its own CanvasLayer as in the venue, so its controls sit in screen space.
+	var interface_layer := CanvasLayer.new()
+
 	_shop = ShopScene.instantiate()
 	_shop.drag_controller = _drag
-	_shop.position = SHOP_POSITION
-	add_child_autofree(_shop)
+
+	interface_layer.add_child(_shop)
+
+	add_child_autofree(interface_layer)
+
+	_shop.toggle_drawer()
+
+	await wait_frames(2)
 
 	_starting_balance = EconomyManager.get_soul_balance()
 
@@ -42,12 +50,7 @@ func test_a_second_ball_bought_after_a_restock_joins_the_first_on_the_court() ->
 	var first_key: String = await _buy_and_drop_at(FIRST_DROP_POSITION)
 	var first_ball: Ball = BallTracker.get_ball_for_key(first_key)
 
-	await InputTestHelpers.click_at(
-		self,
-		InputTestHelpers.screen_position_of(
-			self, _shop.restock_button.get_global_rect().get_center()
-		)
-	)
+	await InputTestHelpers.click_at(self, _shop.restock_button.get_global_rect().get_center())
 
 	var second_key: String = await _buy_and_drop_at(SECOND_DROP_POSITION)
 
@@ -91,7 +94,7 @@ func test_letting_go_before_the_price_streams_in_calls_the_purchase_off() -> voi
 	assert_true(await _wait_for_balance(_starting_balance), "the part-streamed price comes back")
 	assert_signal_not_emitted(_drag, "pickup_started")
 	assert_eq(BallManager.get_owned_count(StandardBall.key), 0)
-	assert_true(item.visible, "the ball stays on the shelf")
+	assert_false(item.is_queued_for_deletion(), "the ball stays on the shelf")
 
 
 func _shelf_item() -> ShopItem:
@@ -103,7 +106,7 @@ func _shelf_item() -> ShopItem:
 
 
 func _screen_position_of_item(item: ShopItem) -> Vector2:
-	return InputTestHelpers.screen_position_of(self, item.global_position)
+	return item.soul_target()
 
 
 func _press_item(item: ShopItem) -> void:

@@ -1,5 +1,5 @@
 class_name ShopItem
-extends Node2D
+extends Control
 
 ## Raised when the player goes to purchase an item.
 signal grabbed(item: ShopItem)
@@ -8,11 +8,20 @@ signal dropped(item: ShopItem)
 ## Raised when this item's soul is owed back, part-streamed or fully paid.
 signal refund_owed(item: ShopItem)
 
-@export var pickup_area: Area2D
-@export var case_overlay: Node2D
+## Raised while the cursor rests on the item, so the shop can describe it.
+signal hovered(item: ShopItem)
 
-## Catcher the purchase motes land on while the player holds the ball.
-@export var soul_catcher: SoulCatcher
+## Raised when the cursor leaves the item.
+signal unhovered(item: ShopItem)
+
+## Shows the ball and takes the press that starts a purchase.
+@export var ball_slot: BallSlot
+
+## The price tag under the ball.
+@export var price_label: Label
+
+## Glass over the ball while the player cannot afford it.
+@export var case_overlay: CanvasItem
 
 var ball_definition: BallDefinition
 
@@ -22,7 +31,6 @@ var drag_controller: ItemDragController
 ## The bought ball's key while the drag controller carries it, empty otherwise.
 var carried_key: String = ""
 
-var _ball_instance: Ball
 var _held: bool = false
 
 ## Set once the price has streamed in, until the ball lands or comes back.
@@ -33,8 +41,9 @@ var _is_refunding: bool = false
 
 
 func _ready() -> void:
-	if pickup_area != null and not pickup_area.input_event.is_connected(_on_input_event):
-		pickup_area.input_event.connect(_on_input_event)
+	ball_slot.pressed.connect(_on_slot_pressed)
+	ball_slot.mouse_entered.connect(hovered.emit.bind(self))
+	ball_slot.mouse_exited.connect(unhovered.emit.bind(self))
 
 	EconomyManager.soul_balance_changed.connect(_on_balance_changed)
 
@@ -68,7 +77,8 @@ func _input(event: InputEvent) -> void:
 
 func configure(definition: BallDefinition) -> void:
 	ball_definition = definition
-	_build_ball()
+	ball_slot.set_displayed_key(definition.key)
+	price_label.text = str(purchase_price())
 	_refresh_case_overlay()
 
 
@@ -82,6 +92,11 @@ func can_be_owned() -> bool:
 ## What this ball costs the player right now.
 func purchase_price() -> int:
 	return ShopPricing.price_for(ball_definition)
+
+
+## Where purchase motes land, the middle of the ball.
+func soul_target() -> Vector2:
+	return ball_slot.get_global_rect().get_center()
 
 
 ## The Shop calls this once the price has streamed in, handing the ball to the drag controller.
@@ -104,7 +119,7 @@ func accept_payment() -> bool:
 
 	carried_key = instance_key
 	_is_paid = true
-	visible = false
+	ball_slot.set_icon_hidden(true)
 
 	return true
 
@@ -140,30 +155,11 @@ func _is_settling() -> bool:
 	return _held or _is_paid or _is_refunding
 
 
-func _build_ball() -> void:
-	if ball_definition == null or ball_definition.scene == null:
-		return
-
-	if _ball_instance != null and is_instance_valid(_ball_instance):
-		_ball_instance.queue_free()
-
-	_ball_instance = ball_definition.scene.instantiate()
-
-	add_child(_ball_instance)
-
-	_ball_instance.enter_stored()
-
-
-func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> void:
-	var mouse_button: InputEventMouseButton = event as InputEventMouseButton
-
-	if mouse_button == null or mouse_button.button_index != MOUSE_BUTTON_LEFT:
-		return
-
+func _on_slot_pressed(_ball_key: String) -> void:
 	if _is_settling():
 		return
 
-	if mouse_button.pressed and can_be_owned():
+	if can_be_owned():
 		_held = true
 
 		grabbed.emit(self)
