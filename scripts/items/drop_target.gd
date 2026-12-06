@@ -1,6 +1,9 @@
 class_name DropTarget
 extends Area2D
 
+## Physics layers a ball collides with, world and items, so a soul catcher never blocks a drop.
+const BLOCKING_LAYERS: int = 0b11
+
 ## Lower wins when several targets accept the same release, see ItemDragController.
 @export var drop_priority: int = 0
 
@@ -57,6 +60,7 @@ func _projection_clear(world_position: Vector2, collision_shape: Shape2D) -> boo
 	var params: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
 	params.shape = collision_shape
 	params.transform = Transform2D(0.0, world_position)
+	params.collision_mask = BLOCKING_LAYERS
 	params.collide_with_bodies = true
 	params.collide_with_areas = false
 

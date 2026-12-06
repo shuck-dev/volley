@@ -61,12 +61,11 @@ func test_a_second_ball_bought_after_a_restock_joins_the_first_on_the_court() ->
 func test_a_bought_ball_dropped_on_the_shop_is_not_refunded() -> void:
 	var item: ShopItem = _shelf_item()
 	var price: int = item.purchase_price()
+	var shelf_screen_position: Vector2 = _screen_position_of_item(item)
 
 	await _press_and_hold_until_paid(item)
 
-	await InputTestHelpers.release_at(
-		self, InputTestHelpers.screen_position_of(self, SHOP_POSITION)
-	)
+	await InputTestHelpers.release_at(self, shelf_screen_position)
 
 	await wait_frames(30)
 
