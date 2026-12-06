@@ -76,7 +76,6 @@ func _ready() -> void:
 	_update_restock_button()
 
 
-## Pulls the table out when it is pushed back, and pushes it back when it is out.
 func toggle_table() -> void:
 	_is_open = not _is_open
 

@@ -9,13 +9,10 @@ signal item_grabbed(item: ShopItem)
 ## Raised when an item is let go before its price streamed in.
 signal item_dropped(item: ShopItem)
 
-## Raised when an item's soul is owed back.
 signal item_refund_owed(item: ShopItem)
 
-## Raised when the cursor comes to rest on an item.
 signal item_hovered(item: ShopItem)
 
-## Raised when the cursor leaves an item.
 signal item_unhovered(item: ShopItem)
 
 const ShopItemScene: PackedScene = preload("res://scenes/shop/shop_item.tscn")
@@ -37,7 +34,6 @@ func restock() -> void:
 		_add_item(definition)
 
 
-## Takes every item off the shelf.
 func clear() -> void:
 	for item: ShopItem in _items.duplicate():
 		remove_item(item)

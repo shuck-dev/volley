@@ -1,4 +1,4 @@
-## One ball for sale on the shop table, with its price tag.
+## A ball for sale on the shop table, with its price tag.
 
 class_name ShopItem
 extends Control
@@ -12,10 +12,8 @@ signal dropped(item: ShopItem)
 ## Raised when this item's soul is owed back, part-streamed or fully paid.
 signal refund_owed(item: ShopItem)
 
-## Raised when the cursor comes to rest on the ball.
 signal hovered(item: ShopItem)
 
-## Raised when the cursor leaves the ball.
 signal unhovered(item: ShopItem)
 
 ## Holds the ball on the table and takes the press that starts a purchase.
@@ -30,7 +28,6 @@ signal unhovered(item: ShopItem)
 ## Height of the ball's centre above the table top, so it rests on it.
 @export var rest_height: float = 11.0
 
-## The ball this item sells.
 var ball_definition: BallDefinition
 
 ## Set by ShopShelf, so a paid-for ball is carried by the same controller as any other.

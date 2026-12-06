@@ -1,9 +1,8 @@
-## One kit slot: shows the stored ball and takes a ball dropped on it.
+## A kit slot that shows its stored ball and takes a ball dropped on it.
 
 class_name KitSlot
 extends ControlDropTarget
 
-## Raised when the player presses the ball this slot shows.
 signal pressed(ball_key: String)
 
 ## Below the world targets, so a release over the Kit lands here, not on the court behind it.
