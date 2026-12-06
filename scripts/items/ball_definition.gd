@@ -3,8 +3,6 @@ extends Resource
 
 @export var key: String
 @export var display_name: String
-
-## One line of in-game copy the shop banner shows while the ball is hovered.
 @export var description: String
 @export var scene: PackedScene
 @export var base_cost: int
