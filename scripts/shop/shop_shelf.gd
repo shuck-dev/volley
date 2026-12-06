@@ -3,17 +3,8 @@
 class_name ShopShelf
 extends HBoxContainer
 
-## Raised when an item on the shelf starts being bought.
-signal item_grabbed(item: ShopItem)
-
-## Raised when an item is let go before its price streamed in.
-signal item_dropped(item: ShopItem)
-
-signal item_refund_owed(item: ShopItem)
-
-signal item_hovered(item: ShopItem)
-
-signal item_unhovered(item: ShopItem)
+## Raised as each restocked item is laid out, so the shop can listen to it.
+signal item_added(item: ShopItem)
 
 const ShopItemScene: PackedScene = preload("res://scenes/shop/shop_item.tscn")
 
@@ -69,11 +60,7 @@ func _add_item(definition: BallDefinition) -> void:
 	item.configure(definition)
 	item.drag_controller = drag_controller
 
-	item.grabbed.connect(item_grabbed.emit)
-	item.dropped.connect(item_dropped.emit)
-	item.refund_owed.connect(item_refund_owed.emit)
-	item.hovered.connect(item_hovered.emit)
-	item.unhovered.connect(item_unhovered.emit)
+	item_added.emit(item)
 
 
 func _roll_offering() -> Array[BallDefinition]:

@@ -52,11 +52,7 @@ func _ready() -> void:
 	EconomyManager.soul_balance_changed.connect(_on_soul_balance_changed)
 	purchase_handler.purchase_completed.connect(_on_purchase_completed)
 
-	shelf.item_grabbed.connect(_on_item_grabbed)
-	shelf.item_dropped.connect(_on_item_dropped)
-	shelf.item_refund_owed.connect(_on_item_refund_owed)
-	shelf.item_hovered.connect(_on_item_hovered)
-	shelf.item_unhovered.connect(_on_item_unhovered)
+	shelf.item_added.connect(_on_item_added)
 	drag_controller.drop_completed.connect(_on_drop_completed)
 
 	_slide_to(_hidden_slide())
@@ -147,6 +143,14 @@ func _calculate_restock_cost() -> int:
 		return 0
 
 	return maxi(1, ceili(shelf.total_base_cost() * config.restock_cost_multiplier))
+
+
+func _on_item_added(item: ShopItem) -> void:
+	item.grabbed.connect(_on_item_grabbed)
+	item.dropped.connect(_on_item_dropped)
+	item.refund_owed.connect(_on_item_refund_owed)
+	item.hovered.connect(_on_item_hovered)
+	item.unhovered.connect(_on_item_unhovered)
 
 
 func _on_item_grabbed(item: ShopItem) -> void:
