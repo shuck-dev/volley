@@ -45,7 +45,7 @@ var _is_refunding: bool = false
 func _ready() -> void:
 	ball_slot.pressed.connect(_on_slot_pressed)
 	ball_slot.mouse_entered.connect(_on_slot_hovered)
-	ball_slot.mouse_exited.connect(_on_slot_unhovered)
+	ball_slot.mouse_exited.connect(unhovered.emit.bind(self))
 
 	EconomyManager.soul_balance_changed.connect(_on_balance_changed)
 
@@ -173,13 +173,6 @@ func _on_slot_hovered() -> void:
 		return
 
 	hovered.emit(self)
-
-
-func _on_slot_unhovered() -> void:
-	if ball_definition == null:
-		return
-
-	unhovered.emit(self)
 
 
 func _on_slot_pressed(_ball_key: String) -> void:
