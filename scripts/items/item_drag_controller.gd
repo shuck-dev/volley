@@ -6,11 +6,17 @@ signal drop_completed(ball_key: String, release_position: Vector2)
 
 const CURSOR_SAMPLE_WINDOW: float = 0.08
 
+
+class CursorSample:
+	var time := 0.0
+	var position := Vector2.ZERO
+
+
 ## Carries the held ball above the ball kit's layer, without which it stays in the world.
 @export var held_layer: CanvasLayer
 
 var _held: HeldBall = null
-var _cursor_samples: Array = []
+var _cursor_samples: Array[CursorSample] = []
 var _mouse_button_down: bool = false
 
 # INF means no press is waiting: none yet, or the last one already chose its ball.
@@ -189,12 +195,16 @@ func _finalise_gesture(ball_key: String, release_position: Vector2) -> void:
 
 
 func _track_cursor_motion(sample_position: Vector2) -> void:
-	_cursor_samples.append({"time": _elapsed_seconds, "position": sample_position})
+	var sample := CursorSample.new()
+	sample.time = _elapsed_seconds
+	sample.position = sample_position
+
+	_cursor_samples.append(sample)
 
 	while _cursor_samples.size() > 1:
-		var oldest: Dictionary = _cursor_samples[0]
+		var oldest: CursorSample = _cursor_samples[0]
 
-		if _elapsed_seconds - float(oldest["time"]) > CURSOR_SAMPLE_WINDOW:
+		if _elapsed_seconds - oldest.time > CURSOR_SAMPLE_WINDOW:
 			_cursor_samples.remove_at(0)
 		else:
 			break
@@ -204,14 +214,14 @@ func _compute_release_velocity() -> Vector2:
 	if _cursor_samples.size() < 2:
 		return BallManager.get_default_ball_launch_velocity()
 
-	var first: Dictionary = _cursor_samples[0]
-	var last: Dictionary = _cursor_samples[_cursor_samples.size() - 1]
-	var time_delta: float = float(last["time"]) - float(first["time"])
+	var first: CursorSample = _cursor_samples[0]
+	var last: CursorSample = _cursor_samples[_cursor_samples.size() - 1]
+	var time_delta: float = last.time - first.time
 
 	if time_delta <= 0.0:
 		return BallManager.get_default_ball_launch_velocity()
 
-	var pos_delta: Vector2 = Vector2(last["position"]) - Vector2(first["position"])
+	var pos_delta: Vector2 = last.position - first.position
 	var velocity: Vector2 = pos_delta / time_delta
 
 	if velocity.length() < 1.0:
@@ -246,11 +256,11 @@ func _screen_position() -> Vector2:
 
 
 func _update_cursor_state(world_position: Vector2) -> void:
-	var state: int = _derive_cursor_state(world_position)
+	var state: CursorState.State = _derive_cursor_state(world_position)
 	_set_cursor_state(state, world_position)
 
 
-func _derive_cursor_state(world_position: Vector2) -> int:
+func _derive_cursor_state(world_position: Vector2) -> CursorState.State:
 	if _held == null:
 		return CursorState.State.DEFAULT
 
@@ -260,7 +270,7 @@ func _derive_cursor_state(world_position: Vector2) -> int:
 	return CursorState.State.FORBIDDEN
 
 
-func _set_cursor_state(state: int, world_position: Vector2) -> void:
+func _set_cursor_state(state: CursorState.State, world_position: Vector2) -> void:
 	BallDropOverlay.update_state(state, world_position)
 
 

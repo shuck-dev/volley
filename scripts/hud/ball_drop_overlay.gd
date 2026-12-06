@@ -9,7 +9,7 @@ static var instance: BallDropOverlay
 @export var style: CursorStyle = DEFAULT_STYLE
 
 var dev_visible: bool = false
-var _state: int = CursorState.State.DEFAULT
+var _state: CursorState.State = CursorState.State.DEFAULT
 
 
 func _ready() -> void:
@@ -27,7 +27,7 @@ func _exit_tree() -> void:
 		instance = null
 
 
-func set_state(state: int, world_position: Vector2) -> void:
+func set_state(state: CursorState.State, world_position: Vector2) -> void:
 	global_position = get_viewport().get_canvas_transform() * world_position
 
 	if state == _state:
@@ -38,7 +38,7 @@ func set_state(state: int, world_position: Vector2) -> void:
 	queue_redraw()
 
 
-static func update_state(state: int, world_position: Vector2) -> void:
+static func update_state(state: CursorState.State, world_position: Vector2) -> void:
 	if is_instance_valid(instance):
 		instance.set_state(state, world_position)
 
@@ -56,7 +56,7 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, style.ring_width_px, ring_color)
 
 
-func _color_for_state(state: int) -> Color:
+func _color_for_state(state: CursorState.State) -> Color:
 	match state:
 		CursorState.State.CAN_DROP:
 			return style.color_can_drop
