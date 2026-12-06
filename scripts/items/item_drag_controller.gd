@@ -12,6 +12,7 @@ const CURSOR_SAMPLE_WINDOW: float = 0.08
 var _held: HeldBall = null
 var _cursor_samples: Array = []
 var _mouse_button_down: bool = false
+
 # INF means no press is waiting: none yet, or the last one already chose its ball.
 var _press_world_position: Vector2 = Vector2.INF
 
