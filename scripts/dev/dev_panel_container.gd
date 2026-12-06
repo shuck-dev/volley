@@ -15,6 +15,9 @@ const DISPLAY_NAMES := {
 
 const TAB_MIN_WIDTH := 40
 
+@export var tab_row: HBoxContainer
+@export var content_area: VBoxContainer
+
 var _drag := DraggableBehavior.new()
 
 var _panels: Array[Control] = []
@@ -22,25 +25,12 @@ var _active_panel: Control = null
 var _tab_buttons: Array[Button] = []
 var _pop_out_button: Button
 var _toggle_button: Button
-var _tab_row: HBoxContainer
-var _content_area: Control
 var _clear_save_button: Button
 var _collapsed: bool = false
 
 
 func _ready() -> void:
-	if not OS.is_debug_build():
-		queue_free()
-
-		return
-
 	mouse_filter = Control.MOUSE_FILTER_PASS
-
-	_tab_row = find_child("TabRow", true, false) as HBoxContainer
-	_content_area = find_child("ContentArea", true, false) as Control
-
-	if _tab_row == null or _content_area == null:
-		return
 
 	_collect_panels()
 	_build_tab_row()
@@ -63,19 +53,21 @@ func _input(event: InputEvent) -> void:
 
 
 func _collect_panels() -> void:
-	for child in _content_area.get_children():
+	for child in content_area.get_children():
 		if child is Control:
 			_panels.append(child)
 			child.visible = false
 
-			if child is PanelContainer:
-				child.add_theme_constant_override("content_margin_left", 0)
-				child.add_theme_constant_override("content_margin_right", 0)
+			var panel_container := child as PanelContainer
+
+			if panel_container != null:
+				panel_container.add_theme_constant_override("content_margin_left", 0)
+				panel_container.add_theme_constant_override("content_margin_right", 0)
 
 
 func _build_tab_row() -> void:
-	for child in _tab_row.get_children():
-		_tab_row.remove_child(child)
+	for child in tab_row.get_children():
+		tab_row.remove_child(child)
 		child.queue_free()
 
 	_tab_buttons.clear()
@@ -88,7 +80,7 @@ func _build_tab_row() -> void:
 	_toggle_button.toggle_mode = true
 	_toggle_button.pressed.connect(_on_toggle_pressed)
 
-	_tab_row.add_child(_toggle_button)
+	tab_row.add_child(_toggle_button)
 
 	for i in _panels.size():
 		var btn := Button.new()
@@ -99,7 +91,7 @@ func _build_tab_row() -> void:
 		btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		btn.pressed.connect(_on_tab_pressed.bind(i))
 
-		_tab_row.add_child(btn)
+		tab_row.add_child(btn)
 
 		_tab_buttons.append(btn)
 
@@ -107,7 +99,7 @@ func _build_tab_row() -> void:
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	_tab_row.add_child(spacer)
+	tab_row.add_child(spacer)
 
 	_pop_out_button = Button.new()
 	_pop_out_button.text = "\u2197"
@@ -116,7 +108,7 @@ func _build_tab_row() -> void:
 	_pop_out_button.custom_minimum_size = Vector2(24, 24)
 	_pop_out_button.pressed.connect(_on_pop_out_pressed)
 
-	_tab_row.add_child(_pop_out_button)
+	tab_row.add_child(_pop_out_button)
 
 	_clear_save_button = Button.new()
 	_clear_save_button.text = "Clear Save"
@@ -124,7 +116,7 @@ func _build_tab_row() -> void:
 	_clear_save_button.custom_minimum_size = Vector2(40, 24)
 	_clear_save_button.pressed.connect(_on_clear_save_pressed)
 
-	_tab_row.add_child(_clear_save_button)
+	tab_row.add_child(_clear_save_button)
 
 
 func _on_tab_pressed(index: int) -> void:
@@ -140,8 +132,8 @@ func _rebuild_tabs() -> void:
 		_active_panel = null
 
 		if not _collapsed:
-			_content_area.visible = false
-			offset_bottom = offset_top + _tab_row.size.y + 4
+			content_area.visible = false
+			offset_bottom = offset_top + tab_row.size.y + 4
 
 
 func _switch_tab(index: int) -> void:
@@ -154,11 +146,11 @@ func _switch_tab(index: int) -> void:
 	_active_panel = _panels[index]
 
 	for p in _panels:
-		if is_instance_valid(p) and p.get_parent() == _content_area:
+		if is_instance_valid(p) and p.get_parent() == content_area:
 			p.visible = (p == _active_panel)
 
 	if not _collapsed:
-		_content_area.visible = true
+		content_area.visible = true
 		_fit_to_content()
 
 
@@ -166,7 +158,7 @@ func _on_pop_out_pressed() -> void:
 	if _active_panel == null:
 		return
 
-	if _active_panel.get_parent() != _content_area:
+	if _active_panel.get_parent() != content_area:
 		return
 
 	var dev_hud := get_parent()
@@ -183,25 +175,17 @@ func _on_pop_out_pressed() -> void:
 
 
 func _detach_panel(panel: Control, dev_hud: Node) -> void:
-	_content_area.remove_child(panel)
+	content_area.remove_child(panel)
 
 	var pop_scene := load("res://scenes/dev/pop_wrapper.tscn") as PackedScene
-	var wrapper := pop_scene.instantiate() as PanelContainer
+	var wrapper: PopWrapper = pop_scene.instantiate()
 
-	var label := wrapper.get_node_or_null("InnerBox/PopBar/PopLabel") as Label
+	wrapper.pop_label.text = DISPLAY_NAMES.get(panel.name, str(panel.name))
+	wrapper.dock_button.pressed.connect(_on_dock_pressed.bind(panel, wrapper))
 
-	if label != null:
-		label.text = DISPLAY_NAMES.get(panel.name, str(panel.name))
-
-	var dock := wrapper.get_node_or_null("InnerBox/PopBar/PopDockButton") as Button
-
-	if dock != null:
-		dock.pressed.connect(_on_dock_pressed.bind(panel))
-
-	var inner := wrapper.get_node_or_null("InnerBox") as VBoxContainer
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	inner.add_child(panel)
+	wrapper.inner_box.add_child(panel)
 
 	dev_hud.add_child(wrapper)
 
@@ -210,30 +194,22 @@ func _detach_panel(panel: Control, dev_hud: Node) -> void:
 	wrapper.visible = true
 
 
-func _on_dock_pressed(panel: Control) -> void:
-	var wrapper := panel.get_parent().get_parent() as Control
-
-	if not wrapper is PanelContainer:
-		return
-
-	var inner := panel.get_parent()
-
-	if inner:
-		inner.remove_child(panel)
+func _on_dock_pressed(panel: Control, wrapper: PopWrapper) -> void:
+	wrapper.inner_box.remove_child(panel)
 
 	var dev_hud := wrapper.get_parent()
 
 	if dev_hud == null:
 		return
 
-	wrapper.remove_child(inner)
+	wrapper.remove_child(wrapper.inner_box)
 	dev_hud.remove_child(wrapper)
 	wrapper.queue_free()
 
 	panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	_panels.append(panel)
 
-	_content_area.add_child(panel)
+	content_area.add_child(panel)
 
 	panel.visible = false
 	panel.position = Vector2.ZERO
@@ -257,26 +233,26 @@ func _on_toggle_pressed() -> void:
 
 
 func _collapse_container() -> void:
-	for i in _tab_row.get_child_count():
-		_tab_row.get_child(i).visible = (i == 0)
+	for i in tab_row.get_child_count():
+		tab_row.get_child(i).visible = (i == 0)
 
-	_content_area.visible = false
+	content_area.visible = false
 	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	offset_bottom = offset_top + _toggle_button.size.y + 4
 
 
 func _expand_container() -> void:
-	for child in _tab_row.get_children():
+	for child in tab_row.get_children():
 		child.visible = true
 
-	_content_area.visible = true
+	content_area.visible = true
 	remove_theme_stylebox_override("panel")
 	_fit_to_content()
 
 
 func _fit_to_content() -> void:
-	if _active_panel != null and _active_panel.get_parent() == _content_area:
-		offset_bottom = offset_top + _tab_row.size.y + _active_panel.size.y + 8
+	if _active_panel != null and _active_panel.get_parent() == content_area:
+		offset_bottom = offset_top + tab_row.size.y + _active_panel.size.y + 8
 
 
 func _on_clear_save_pressed() -> void:

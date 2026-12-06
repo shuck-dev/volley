@@ -11,19 +11,20 @@ const MAX_ARCS := 3
 
 var dev_visible: bool = false
 
-var _ball_arcs: Dictionary = {}  # instance_id keys
+var _arcs_by_ball_id: Dictionary[int, BallArcs] = {}
+
+
+class BallArcs:
+	extends RefCounted
+
+	var current: Array[Vector2] = []
+	var completed: Array[Array] = []
 
 
 func _ready() -> void:
-	if not OS.is_debug_build():
-		queue_free()
-
-		return
-
 	z_index = 4095
 	top_level = true
 	visible = false
-	add_to_group(&"dev_overlays")
 
 
 func set_dev_visible(value: bool) -> void:
@@ -48,40 +49,33 @@ func _process(_delta: float) -> void:
 		live_ids.append(id)
 
 		var in_arc := ball.play_state == Ball.PlayState.PLAY_ARC
-		var entry: Dictionary = _ball_arcs.get(id, {})
+
+		if not _arcs_by_ball_id.has(id):
+			_arcs_by_ball_id[id] = BallArcs.new()
+
+		var entry: BallArcs = _arcs_by_ball_id[id]
 
 		if in_arc:
-			var cur: Array = entry.get("current", [])
-			cur.append(ball.global_position)
-			entry["current"] = cur
+			entry.current.append(ball.global_position)
+		elif not entry.current.is_empty():
+			entry.completed.append(entry.current)
 
-			if not entry.has("completed"):
-				entry["completed"] = []
-		elif entry.has("current") and not entry["current"].is_empty():
-			var completed: Array = entry.get("completed", [])
-			completed.append(entry["current"])
+			if entry.completed.size() > MAX_ARCS:
+				entry.completed.pop_front()
 
-			if completed.size() > MAX_ARCS:
-				completed.pop_front()
+			entry.current = []
 
-			entry["completed"] = completed
-			entry["current"] = []
-
-		_ball_arcs[id] = entry
-
-	for id in _ball_arcs.keys():
+	for id in _arcs_by_ball_id.keys():
 		if not live_ids.has(id):
-			_ball_arcs.erase(id)
+			_arcs_by_ball_id.erase(id)
 
 	queue_redraw()
 
 
 func _draw() -> void:
-	for entry: Dictionary in _ball_arcs.values():
-		var completed: Array = entry.get("completed", [])
-
-		for arc_idx: int in range(completed.size()):
-			var arc: Array = completed[arc_idx]
+	for entry: BallArcs in _arcs_by_ball_id.values():
+		for arc_idx: int in range(entry.completed.size()):
+			var arc: Array = entry.completed[arc_idx]
 
 			if arc.size() < 2:
 				continue
@@ -98,7 +92,7 @@ func _draw() -> void:
 				var b: Vector2 = _project_to_canvas(arc[i + 1])
 				draw_line(a, b, color, LINE_WIDTH)
 
-		var current: Array = entry.get("current", [])
+		var current: Array[Vector2] = entry.current
 		var curr_sz: int = current.size()
 
 		if curr_sz >= 2:
@@ -111,12 +105,12 @@ func _draw() -> void:
 
 	var all_positions: Array[Vector2] = []
 
-	for entry: Dictionary in _ball_arcs.values():
-		for arc: Array in entry.get("completed", []):
+	for entry: BallArcs in _arcs_by_ball_id.values():
+		for arc: Array in entry.completed:
 			for p: Vector2 in arc:
 				all_positions.append(p)
 
-		for p: Vector2 in entry.get("current", []):
+		for p: Vector2 in entry.current:
 			all_positions.append(p)
 
 	if all_positions.size() < 2:

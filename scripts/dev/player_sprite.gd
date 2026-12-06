@@ -4,14 +4,10 @@ extends VBoxContainer
 var _drag: DraggableBehavior = DraggableBehavior.new()
 var _readout_label: Label
 var _paddles: Array[Paddle] = []
+var _overlays: Array[DevOverlay] = []
 
 
 func _ready() -> void:
-	if not OS.is_debug_build():
-		queue_free()
-
-		return
-
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	add_theme_constant_override("separation", 2)
 	resized.connect(queue_redraw)
@@ -71,25 +67,26 @@ func _refresh_readout() -> void:
 	_readout_label.text = "%.0f x %.0f px" % [_get_sprite_width(), _get_sprite_height()]
 
 
-func set_paddles(paddles: Array[Paddle]) -> void:
+func set_paddles(paddles: Array[Paddle], overlays: Array[DevOverlay]) -> void:
 	_paddles = paddles
+	_overlays = overlays
 
 
 func _sprite_frame_size() -> Vector2:
 	for paddle in _paddles:
-		var sprite: Variant = paddle.get("sprite")
+		var frames := paddle.sprite.sprite_frames
+		var animation := paddle.sprite.animation
 
-		if sprite != null and sprite is AnimatedSprite2D:
-			if (
-				sprite.sprite_frames != null
-				and sprite.sprite_frames.get_frame_count(sprite.animation) > 0
-			):
-				var frame: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, 0)
+		if frames == null or frames.get_frame_count(animation) == 0:
+			continue
 
-				if frame != null:
-					return Vector2(
-						frame.get_width() * sprite.scale.x, frame.get_height() * sprite.scale.y
-					)
+		var frame := frames.get_frame_texture(animation, 0)
+
+		if frame != null:
+			return Vector2(
+				frame.get_width() * paddle.sprite.scale.x,
+				frame.get_height() * paddle.sprite.scale.y
+			)
 
 	return Vector2.ZERO
 
@@ -103,21 +100,8 @@ func _get_sprite_height() -> float:
 
 
 func _for_each_overlay(method: StringName, value: Variant) -> void:
-	for paddle in _paddles:
-		var overlay: DevOverlay = _find_overlay(paddle)
-
-		if overlay == null or not overlay.has_method(method):
-			continue
-
+	for overlay in _overlays:
 		overlay.call(method, value)
-
-
-func _find_overlay(paddle: Node) -> DevOverlay:
-	for child in paddle.get_children():
-		if child is DevOverlay:
-			return child
-
-	return null
 
 
 func _apply_racket_visible(pressed: bool) -> void:

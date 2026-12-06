@@ -11,10 +11,10 @@ func try_start(control: Control, event: InputEvent) -> bool:
 	if _dragging:
 		return false
 
-	if not (event is InputEventMouseButton):
-		return false
+	var mouse_button := event as InputEventMouseButton
 
-	var mouse_button: InputEventMouseButton = event
+	if mouse_button == null:
+		return false
 
 	if mouse_button.button_index != MOUSE_BUTTON_LEFT or not mouse_button.pressed:
 		return false
@@ -34,9 +34,9 @@ func update(control: Control, event: InputEvent) -> bool:
 
 		return true
 
-	if event is InputEventMouseButton:
-		var mouse_button: InputEventMouseButton = event
+	var mouse_button := event as InputEventMouseButton
 
+	if mouse_button != null:
 		if mouse_button.button_index == MOUSE_BUTTON_LEFT and not mouse_button.pressed:
 			_dragging = false
 

@@ -6,29 +6,15 @@ var _labels: Dictionary = {}
 
 
 func _ready() -> void:
-	if not OS.is_debug_build():
-		queue_free()
-
-		return
-
 	z_index = 4095
 	top_level = true
 	visible = false
-	add_to_group(&"dev_overlays")
 
 	BallTracker.ball_added.connect(_on_ball_added)
 	BallTracker.ball_removed.connect(_on_ball_removed)
 
 	for ball in BallTracker.get_balls():
 		_on_ball_added(ball)
-
-
-func _exit_tree() -> void:
-	if BallTracker.ball_added.is_connected(_on_ball_added):
-		BallTracker.ball_added.disconnect(_on_ball_added)
-
-	if BallTracker.ball_removed.is_connected(_on_ball_removed):
-		BallTracker.ball_removed.disconnect(_on_ball_removed)
 
 
 func set_dev_visible(value: bool) -> void:

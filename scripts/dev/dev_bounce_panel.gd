@@ -1,16 +1,16 @@
 class_name DevBouncePanel
 extends VBoxContainer
 
+@export var bounce_overlay: DevBounceOverlay
+@export var soul_bound_overlay: SoulBoundOverlay
+@export var arc_travel_overlay: ArcTravelOverlay
+@export var ball_name_overlay: BallNameOverlay
+
 var _drag := DraggableBehavior.new()
 var _rows: GridContainer
 
 
 func _ready() -> void:
-	if not OS.is_debug_build():
-		queue_free()
-
-		return
-
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	add_theme_constant_override("separation", 2)
 	_build_checks()
@@ -36,7 +36,7 @@ func _build_checks() -> void:
 	_add_checkbox("Show Cone Overlay", _on_cone_toggled)
 	_add_checkbox("Show Soul Bound", _on_soul_bound_toggled)
 	_add_checkbox("Show Arc Travel", _on_arc_travel_toggled)
-	_add_checkbox("Show Ball Names", _on_ball_name_toggled)
+	_add_checkbox("Show Ball Names", _on_ball_names_toggled)
 	_add_checkbox("Cone follows last hit", _on_cone_follow_toggled)
 
 
@@ -58,41 +58,21 @@ func _add_checkbox(text: String, handler: Callable) -> Label:
 
 
 func _on_cone_toggled(pressed: bool) -> void:
-	for overlay in get_tree().get_nodes_in_group(&"dev_overlays"):
-		if overlay is DevBounceOverlay:
-			overlay.set_dev_visible(pressed)
-
-			return
+	bounce_overlay.set_dev_visible(pressed)
 
 
 func _on_soul_bound_toggled(pressed: bool) -> void:
-	for overlay in get_tree().get_nodes_in_group(&"dev_overlays"):
-		if overlay is SoulBoundOverlay:
-			overlay.set_dev_visible(pressed)
-
-			return
+	soul_bound_overlay.set_dev_visible(pressed)
 
 
 func _on_arc_travel_toggled(pressed: bool) -> void:
-	for overlay in get_tree().get_nodes_in_group(&"dev_overlays"):
-		if overlay is ArcTravelOverlay:
-			overlay.set_dev_visible(pressed)
+	arc_travel_overlay.set_dev_visible(pressed)
 
-			return
+
+func _on_ball_names_toggled(pressed: bool) -> void:
+	ball_name_overlay.set_dev_visible(pressed)
 
 
 func _on_cone_follow_toggled(pressed: bool) -> void:
-	for overlay in get_tree().get_nodes_in_group(&"dev_overlays"):
-		if overlay is DevBounceOverlay:
-			overlay.follow_last_hit = pressed
-			overlay.queue_redraw()
-
-			return
-
-
-func _on_ball_name_toggled(pressed: bool) -> void:
-	for overlay in get_tree().get_nodes_in_group(&"dev_overlays"):
-		if overlay is BallNameOverlay:
-			overlay.set_dev_visible(pressed)
-
-			return
+	bounce_overlay.follow_last_hit = pressed
+	bounce_overlay.queue_redraw()

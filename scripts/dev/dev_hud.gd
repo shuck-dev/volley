@@ -7,11 +7,14 @@ const PADDLE_DEV_OVERLAY_SCENE := "res://scenes/dev/paddle_dev_overlay.tscn"
 @export var dev_panel_container: PanelContainer
 @export var dev_bounce_overlay: DevBounceOverlay
 @export var player_sprite: PlayerSprite
+@export var soul_bound_overlay: SoulBoundOverlay
 @export var art_panel: VBoxContainer
 
 var _court: Court
-var _player_overlay: Node2D
-var _partner_overlay: Node2D
+var _perspective_guide: PerspectiveGuide
+var _reference_sketch: ReferenceSketch
+var _player_overlay: DevOverlay
+var _partner_overlay: DevOverlay
 
 
 func _ready() -> void:
@@ -28,20 +31,56 @@ func _ready() -> void:
 	for existing_court: Court in get_tree().root.find_children("*", "Court", true, false):
 		_track_court(existing_court)
 
+	for existing_guide: PerspectiveGuide in get_tree().root.find_children(
+		"*", "PerspectiveGuide", true, false
+	):
+		_track_guide(existing_guide)
+
+	for existing_sketch: ReferenceSketch in get_tree().root.find_children(
+		"*", "ReferenceSketch", true, false
+	):
+		_track_sketch(existing_sketch)
+
 
 func _exit_tree() -> void:
-	if ProgressionManager.shop_unlocked_changed.is_connected(_on_shop_unlocked_changed):
-		ProgressionManager.shop_unlocked_changed.disconnect(_on_shop_unlocked_changed)
-
-	if get_tree().node_added.is_connected(_on_node_added):
-		get_tree().node_added.disconnect(_on_node_added)
-
 	_release_court()
 
 
 func _on_node_added(node: Node) -> void:
-	if node is Court:
-		_track_court(node)
+	var court := node as Court
+
+	if court != null:
+		_track_court(court)
+
+	var guide := node as PerspectiveGuide
+
+	if guide != null:
+		_track_guide(guide)
+
+	var sketch := node as ReferenceSketch
+
+	if sketch != null:
+		_track_sketch(sketch)
+
+
+func _track_guide(guide: PerspectiveGuide) -> void:
+	_perspective_guide = guide
+	guide.tree_exiting.connect(_clear_guide.bind(guide), CONNECT_ONE_SHOT)
+
+
+func _clear_guide(guide: PerspectiveGuide) -> void:
+	if _perspective_guide == guide:
+		_perspective_guide = null
+
+
+func _track_sketch(sketch: ReferenceSketch) -> void:
+	_reference_sketch = sketch
+	sketch.tree_exiting.connect(_clear_sketch.bind(sketch), CONNECT_ONE_SHOT)
+
+
+func _clear_sketch(sketch: ReferenceSketch) -> void:
+	if _reference_sketch == sketch:
+		_reference_sketch = null
 
 
 func _track_court(court: Court) -> void:
@@ -50,6 +89,7 @@ func _track_court(court: Court) -> void:
 
 	_release_court()
 	_court = court
+	soul_bound_overlay.court = court
 	_court.tree_exiting.connect(_release_court)
 
 	if _court.is_node_ready():
@@ -84,6 +124,7 @@ func _release_court() -> void:
 	_player_overlay = null
 	_partner_overlay = null
 	_court = null
+	soul_bound_overlay.court = null
 	_push_paddles()
 
 
@@ -97,19 +138,13 @@ func _add_art_toggle(label: String, handler: Callable) -> void:
 
 
 func _on_perspective_guide_toggled(pressed: bool) -> void:
-	for overlay: Node in get_tree().get_nodes_in_group(&"dev_overlays"):
-		if overlay is PerspectiveGuide:
-			overlay.set_dev_visible(pressed)
-
-			return
+	if _perspective_guide != null:
+		_perspective_guide.set_dev_visible(pressed)
 
 
 func _on_sketch_reference_toggled(pressed: bool) -> void:
-	for overlay: Node in get_tree().get_nodes_in_group(&"dev_overlays"):
-		if overlay is ReferenceSketch:
-			overlay.set_dev_visible(pressed)
-
-			return
+	if _reference_sketch != null:
+		_reference_sketch.set_dev_visible(pressed)
 
 
 func _on_clearance_button_pressed() -> void:
@@ -132,14 +167,12 @@ func _on_partner_changed() -> void:
 	_push_paddles()
 
 
-func _attach_overlay(paddle: Paddle) -> Node2D:
+func _attach_overlay(paddle: Paddle) -> DevOverlay:
 	var overlay: DevOverlay = load(PADDLE_DEV_OVERLAY_SCENE).instantiate()
-	var racket_collider: RacketColliderOverlay = overlay.get_node("RacketColliderOverlay")
-	var ray_overlay: GroundRayOverlay = overlay.get_node("GroundRayOverlay")
-	var state_label: AnimationStateLabel = overlay.get_node("AnimationStateLabel")
-	racket_collider.racket_hitbox = paddle.racket_hitbox
-	ray_overlay.ground_ray = paddle.ground_ray
-	state_label.sprite = paddle.sprite
+
+	overlay.racket_collider.racket_hitbox = paddle.racket_hitbox
+	overlay.ray_overlay.ground_ray = paddle.ground_ray
+	overlay.state_label.sprite = paddle.sprite
 
 	paddle.add_child(overlay)
 
@@ -148,6 +181,13 @@ func _attach_overlay(paddle: Paddle) -> Node2D:
 
 func _push_paddles() -> void:
 	var paddles: Array[Paddle] = []
+	var overlays: Array[DevOverlay] = []
+
+	if is_instance_valid(_player_overlay):
+		overlays.append(_player_overlay)
+
+	if is_instance_valid(_partner_overlay):
+		overlays.append(_partner_overlay)
 
 	if _court != null and _court.player_paddle != null:
 		paddles.append(_court.player_paddle)
@@ -159,4 +199,4 @@ func _push_paddles() -> void:
 		dev_bounce_overlay.set_paddles(paddles)
 
 	if player_sprite != null:
-		player_sprite.set_paddles(paddles)
+		player_sprite.set_paddles(paddles, overlays)

@@ -14,13 +14,14 @@
 [ext_resource type="PackedScene" uid="uid://dq3kw7n8sh3a7" path="res://scenes/hud/ball_drop_overlay.tscn" id="15_qtjg3"]
 [ext_resource type="Script" uid="uid://1wacrtyp4x0b" path="res://scripts/dev/ball_name_overlay.gd" id="17_ballname"]
 
-[node name="DevHUD" type="CanvasLayer" unique_id=466042378 node_paths=PackedStringArray("clearance_button", "dev_panel_container", "dev_bounce_overlay", "player_sprite", "art_panel")]
+[node name="DevHUD" type="CanvasLayer" unique_id=466042378 node_paths=PackedStringArray("clearance_button", "dev_panel_container", "dev_bounce_overlay", "player_sprite", "soul_bound_overlay", "art_panel")]
 layer = 128
 script = ExtResource("1_ahhtf")
 clearance_button = NodePath("ClearanceButton")
 dev_panel_container = NodePath("DevPanelContainer")
 dev_bounce_overlay = NodePath("DevBounceOverlay")
 player_sprite = NodePath("DevPanelContainer/ContentBody/ContentArea/PlayerSprite")
+soul_bound_overlay = NodePath("SoulBoundOverlay")
 art_panel = NodePath("DevPanelContainer/ContentBody/ContentArea/DevArtPanel")
 
 [node name="DevBounceOverlay" type="Node2D" parent="." unique_id=1944203102]
@@ -38,7 +39,7 @@ grow_vertical = 0
 focus_mode = 0
 text = "Clearance"
 
-[node name="DevPanelContainer" type="PanelContainer" parent="." unique_id=29274969]
+[node name="DevPanelContainer" type="PanelContainer" parent="." unique_id=29274969 node_paths=PackedStringArray("tab_row", "content_area")]
 offset_left = 10.0
 offset_top = 10.0
 offset_right = 450.0
@@ -46,6 +47,8 @@ offset_bottom = 14.0
 mouse_filter = 1
 theme = ExtResource("7_debug")
 script = ExtResource("4_kihct")
+tab_row = NodePath("ContentBody/TabRow")
+content_area = NodePath("ContentBody/ContentArea")
 
 [node name="ContentBody" type="VBoxContainer" parent="DevPanelContainer" unique_id=332398289]
 layout_mode = 2
@@ -86,13 +89,17 @@ theme = ExtResource("7_debug")
 theme_override_constants/separation = 2
 script = ExtResource("4_ballstate")
 
-[node name="DevBouncePanel" type="VBoxContainer" parent="DevPanelContainer/ContentBody/ContentArea" unique_id=1944203101]
+[node name="DevBouncePanel" type="VBoxContainer" parent="DevPanelContainer/ContentBody/ContentArea" unique_id=1944203101 node_paths=PackedStringArray("bounce_overlay", "soul_bound_overlay", "arc_travel_overlay", "ball_name_overlay")]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 4
 theme = ExtResource("7_debug")
 theme_override_constants/separation = 2
 script = ExtResource("5_bouncepanel")
+bounce_overlay = NodePath("../../../../DevBounceOverlay")
+soul_bound_overlay = NodePath("../../../../SoulBoundOverlay")
+arc_travel_overlay = NodePath("../../../../ArcTravelOverlay")
+ball_name_overlay = NodePath("../../../../BallNameOverlay")
 
 [node name="PlayerSprite" type="VBoxContainer" parent="DevPanelContainer/ContentBody/ContentArea" unique_id=1944203104]
 visible = false

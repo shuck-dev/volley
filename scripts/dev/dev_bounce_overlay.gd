@@ -14,20 +14,22 @@ var follow_last_hit: bool = false
 var _paddles: Array[Paddle] = []
 var _paddle_subscriptions: Dictionary = {}
 
-# Paddle-relative offset_norm so the marker tracks the paddle: { offset_norm, target_angle, horizontal_sign }.
 var _last_hits: Dictionary = {}
 
 
+## Paddle-relative offset_norm so the marker tracks the paddle.
+class LastHit:
+	extends RefCounted
+
+	var offset_norm: float
+	var target_angle: float
+	var horizontal_sign: float
+
+
 func _ready() -> void:
-	if not OS.is_debug_build():
-		queue_free()
-
-		return
-
 	z_index = 4095
 	top_level = true
 	visible = false
-	add_to_group(&"dev_overlays")
 
 
 ## Pushed by DevHud whenever the active paddle roster changes.
@@ -109,9 +111,8 @@ func _draw_cone(paddle: Paddle) -> void:
 	var origin_world: Vector2 = paddle.global_position
 
 	if follow_last_hit and _last_hits.has(paddle):
-		var hit: Dictionary = _last_hits[paddle]
-		var offset_norm: float = hit["offset_norm"]
-		origin_world.y += offset_norm * half_height
+		var hit: LastHit = _last_hits[paddle]
+		origin_world.y += hit.offset_norm * half_height
 
 	var origin: Vector2 = _project_to_canvas(origin_world)
 	var upper := Vector2(return_sign * cos(reachable), -sin(reachable)) * CONE_LENGTH
@@ -130,16 +131,15 @@ func _draw_last_hit(paddle: Paddle) -> void:
 	if not _last_hits.has(paddle):
 		return
 
-	var hit: Dictionary = _last_hits[paddle]
+	var hit: LastHit = _last_hits[paddle]
 
 	# Recompute contact world position fresh each frame so the marker stays glued to the paddle.
-	var offset_norm: float = hit["offset_norm"]
-	var contact_y_world: float = paddle.global_position.y + offset_norm * paddle.get_half_height()
+	var contact_y_world: float = (
+		paddle.global_position.y + hit.offset_norm * paddle.get_half_height()
+	)
 	var world_contact := Vector2(paddle.global_position.x, contact_y_world)
 	var contact: Vector2 = _project_to_canvas(world_contact)
-	var target_angle: float = hit["target_angle"]
-	var horizontal_sign: float = hit["horizontal_sign"]
-	var direction := Vector2(horizontal_sign * cos(target_angle), sin(target_angle))
+	var direction := Vector2(hit.horizontal_sign * cos(hit.target_angle), sin(hit.target_angle))
 	var tip: Vector2 = contact + direction * MARKER_ARROW_LENGTH
 
 	draw_circle(contact, 4.0, MARKER_DOT_COLOR)
@@ -184,8 +184,8 @@ func _on_paddle_hit(ball: Ball, struck_paddle: Paddle) -> void:
 		)
 	)
 
-	_last_hits[struck_paddle] = {
-		"offset_norm": offset_norm,
-		"target_angle": target_angle,
-		"horizontal_sign": horizontal_sign,
-	}
+	var hit := LastHit.new()
+	hit.offset_norm = offset_norm
+	hit.target_angle = target_angle
+	hit.horizontal_sign = horizontal_sign
+	_last_hits[struck_paddle] = hit
