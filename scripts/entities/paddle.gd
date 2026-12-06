@@ -212,8 +212,7 @@ func _is_crouching() -> bool:
 	return false
 
 
-## Plays the animation when the animation controller's state_changed signal fires.
-## Playback speed returns to normal whenever no swing is in progress, so a cut-short swing's speed does not carry over.
+## Plays the new animation state, at normal speed unless a swing is in progress.
 func _on_animation_state_changed(state: StringName) -> void:
 	if not _animation_controller.is_swing_pending():
 		sprite.speed_scale = 1.0
@@ -222,8 +221,8 @@ func _on_animation_state_changed(state: StringName) -> void:
 		return
 
 	var stance_change: bool = (
-		sprite.animation in PaddleAnimationStateMachine.GROUNDED_SWINGS
-		and state in PaddleAnimationStateMachine.GROUNDED_SWINGS
+		PaddleAnimationController.is_grounded_swing(sprite.animation)
+		and PaddleAnimationController.is_grounded_swing(state)
 	)
 	var carried_frame: int = sprite.frame
 	var carried_progress: float = sprite.frame_progress
@@ -232,7 +231,7 @@ func _on_animation_state_changed(state: StringName) -> void:
 
 	# A crouch or stand mid-swing carries the swing on. A plain play() would restart the wind-up.
 	if stance_change:
-		_jump_to_frame(carried_frame, carried_progress)
+		sprite.set_frame_and_progress(carried_frame, carried_progress)
 
 
 ## Starts the swing early enough for its contact frame to land on the ball's actual arrival.
@@ -263,7 +262,7 @@ func _on_swing_zone_entered(body: Node) -> void:
 	_animation_controller.start_swing(is_grounded(), _is_crouching())
 
 
-## Starts a fast-react swing on contact when anticipation did not start one: it skips the wind-up and opens on the contact frame.
+## Starts a fast-react swing on contact, opening on the contact frame, unless anticipation already swung.
 func _on_paddle_hit_for_swing(_ball: Ball) -> void:
 	if _animation_controller.is_swing_pending():
 		return
@@ -272,15 +271,11 @@ func _on_paddle_hit_for_swing(_ball: Ball) -> void:
 
 	var swing_state: StringName = _animation_controller.get_state()
 
-	if sprite.animation == swing_state:
-		_jump_to_frame(_animation_controller.contact_frame_for(swing_state), 0.0)
+	# Without art for this swing, play() never ran and the sprite is on another animation.
+	if sprite.animation != swing_state:
+		return
 
-
-## Moves the playing animation to `frame`, kept within its frames.
-func _jump_to_frame(frame: int, progress: float) -> void:
-	var last_frame: int = maxi(sprite.sprite_frames.get_frame_count(sprite.animation) - 1, 0)
-
-	sprite.set_frame_and_progress(clampi(frame, 0, last_frame), progress)
+	sprite.set_frame_and_progress(_animation_controller.contact_frame_for(swing_state), 0.0)
 
 
 ## Clears the swing pending state when the animation finishes.
