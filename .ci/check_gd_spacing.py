@@ -15,8 +15,9 @@ CLASS_ANNOTATION = re.compile(r"^\s*@(tool|icon|abstract|static_unload)\b")
 MEMBER = re.compile(
     r"^\s*(signal|enum|const|var|func|class|static|@export\w*|@rpc\w*|@warning_ignore\w*|@onready)\b"
 )
-TREE_ENTRY = re.compile(r"^\s+(?:[\w.\[\]]*\.)?(add_child|add_sibling|reparent)\(")
+TREE_ENTRY = re.compile(r"^\s+(?:[\w.\[\]()]*\.)?(add_child|add_sibling|reparent)\(")
 VAR_LINE = re.compile(r"^\s+var\s")
+ANNOTATION = re.compile(r"^\s+@\w+(\(.*\))?\s*$")
 CONTINUED = (",", "(", "[", "{", "\\")
 VAR_DECLARATION = re.compile(r"^(\t+)var\s+(\w+)")
 FIRST_NAME = re.compile(r"^\t*(\w+)")
@@ -41,7 +42,7 @@ def bracket_delta(line):
     return delta
 
 
-def needs_blank(line, previous):
+def needs_blank(line, previous, head=None):
     if previous is None or previous.rstrip().endswith(":"):
         return False
 
@@ -58,9 +59,9 @@ def needs_blank(line, previous):
         return True
 
     if TREE_ENTRY.match(line):
-        return not TREE_ENTRY.match(previous)
+        return not TREE_ENTRY.match(head or previous)
 
-    if TREE_ENTRY.match(previous):
+    if TREE_ENTRY.match(head or previous):
         return True
 
     if SPACED.match(line):
@@ -69,8 +70,18 @@ def needs_blank(line, previous):
     return indent_of(previous) > indent_of(line)
 
 
-def needs_blank_above_var(line, previous, head):
-    if previous is None or not VAR_LINE.match(line) or VAR_LINE.match(head):
+def declares(lines, index):
+    if VAR_LINE.match(lines[index]):
+        return True
+
+    if not ANNOTATION.match(lines[index]) or index + 1 >= len(lines):
+        return False
+
+    return bool(VAR_LINE.match(lines[index + 1]) or ANNOTATION.match(lines[index + 1]))
+
+
+def needs_blank_above_var(line_declares, previous, head_declares, line):
+    if previous is None or not line_declares or head_declares:
         return False
 
     code = STRINGS.sub("", previous).split("#", 1)[0].strip()
@@ -162,6 +173,11 @@ def find_build_use_inserts(lines):
             if TREE_ENTRY.match(line) and indent_of(line) == indent:
                 break
 
+            if ANNOTATION.match(line) and indent_of(line) == indent and declares(lines, end):
+                step_lines += 1
+                end += 1
+                continue
+
             if declaration and indent_of(line) == indent:
                 if not previous_was_var and step_lines:
                     break
@@ -224,6 +240,7 @@ def find_inserts(lines):
     depth = 0
     previous_code = None
     statement_head = None
+    head_declares = False
     comment_start = None
     comment_pending = False
 
@@ -273,13 +290,17 @@ def find_inserts(lines):
         if CONTINUATION.match(line):
             comment_pending = False
 
-        opens_step = comment_start is None and needs_blank_above_var(line, previous_code, statement_head)
+        line_declares = declares(lines, index)
+        opens_step = comment_start is None and needs_blank_above_var(
+            line_declares, previous_code, head_declares, line
+        )
 
-        if comment_pending or opens_step or needs_blank(line, previous_code):
+        if comment_pending or opens_step or needs_blank(line, previous_code, statement_head):
             inserts.add(anchor)
 
         previous_code = line
         statement_head = line
+        head_declares = line_declares
         comment_start = None
         comment_pending = False
 
