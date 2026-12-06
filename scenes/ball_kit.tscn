@@ -17,7 +17,6 @@ grow_horizontal = 0
 grow_vertical = 0
 script = ExtResource("1_kit")
 slot_container = NodePath("SlotContainer")
-capacity = 5
 
 [node name="SlotContainer" type="HBoxContainer" parent="." unique_id=797790781]
 layout_mode = 1

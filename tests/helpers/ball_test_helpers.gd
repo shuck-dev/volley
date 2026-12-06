@@ -21,16 +21,18 @@ const COURT_PRIORITY: int = 30
 const VENUE_PRIORITY: int = 50
 
 
-## Points BallManager, BallTracker and the SaveManager economy at empty state, restoring all three.
+## Points BallManager, BallTracker and the SaveManager economy and upgrades at empty state, restoring them all.
 ## The drag code reads the autoloads directly, so a test must drive those, not a double.
 static func use_autoloads(test: GutTest, items: Array[BallDefinition]) -> void:
 	var previous_state: BallState = BallManager._state
 	var previous_economy: EconomyState = SaveManager.economy
+	var previous_upgrades: UpgradesState = SaveManager.upgrades
 	var previous_items: Array[BallDefinition] = BallManager.items.duplicate()
 
 	BallManager._state = BallState.new()
 	SaveManager.economy = EconomyState.new()
 	SaveManager.economy.soul_balance = 10000
+	SaveManager.upgrades = UpgradesState.new()
 	BallManager.items.assign(items)
 
 	var restore: Callable = func() -> void:
@@ -43,6 +45,7 @@ static func use_autoloads(test: GutTest, items: Array[BallDefinition]) -> void:
 		BallTracker._temporary_keys.clear()
 		BallManager._state = previous_state
 		SaveManager.economy = previous_economy
+		SaveManager.upgrades = previous_upgrades
 		BallManager.items.assign(previous_items)
 
 	test.add_child_autofree(RestoreOnFree.new(restore))
@@ -106,7 +109,7 @@ static func make_kit(test: Node, drag_controller: ItemDragController, capacity: 
 	slot_container.name = "SlotContainer"
 	kit.add_child(slot_container)
 	kit.slot_container = slot_container
-	kit.capacity = capacity
+	SaveManager.upgrades.levels[BallKit.KIT_SIZE_UPGRADE] = capacity
 
 	var layer := CanvasLayer.new()
 	layer.add_child(kit)

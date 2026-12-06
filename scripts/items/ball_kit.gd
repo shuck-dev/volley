@@ -2,10 +2,10 @@ class_name BallKit
 extends Control
 
 const KitSlotScene: PackedScene = preload("res://scenes/kit_slot.tscn")
+const KIT_SIZE_UPGRADE := &"kit_size"
 
 @export var slot_container: HBoxContainer
 @export var drag_controller: ItemDragController
-@export var capacity: int = 3
 
 var _slots: Array[KitSlot] = []
 var _hidden_key: String = ""
@@ -13,14 +13,17 @@ var _hidden_key: String = ""
 
 func _ready() -> void:
 	BallManager.state_changed.connect(_on_state_changed, CONNECT_DEFERRED)
-	_build_slots()
+	UpgradeManager.upgrade_level_changed.connect(_on_upgrade_level_changed)
+	_sync_slots()
 	_refresh()
 
 	drag_controller.pickup_started.connect(_on_pickup_started)
 	drag_controller.drop_completed.connect(_on_drop_completed)
 
-	for slot: KitSlot in _slots:
-		slot.pressed.connect(drag_controller.grab)
+
+## The number of slots the player has bought.
+func get_capacity() -> int:
+	return int(UpgradeManager.get_bonus(KIT_SIZE_UPGRADE))
 
 
 func _on_pickup_started(ball_key: String) -> void:
@@ -36,6 +39,14 @@ func _on_drop_completed(ball_key: String, _release_position: Vector2) -> void:
 
 
 func _on_state_changed() -> void:
+	_refresh()
+
+
+func _on_upgrade_level_changed(upgrade_key: StringName, _level: int) -> void:
+	if upgrade_key != KIT_SIZE_UPGRADE:
+		return
+
+	_sync_slots()
 	_refresh()
 
 
@@ -61,18 +72,48 @@ func _show_slot_ball(ball_key: String) -> void:
 	_refresh()
 
 
-func _build_slots() -> void:
+## Matches the slots to the bought capacity, returning any ball past it to storage.
+func _sync_slots() -> void:
 	if slot_container == null:
 		return
 
-	for index in capacity:
-		var slot: KitSlot = KitSlotScene.instantiate()
-		slot.slot_index = index
-		slot_container.add_child(slot)
-		_slots.append(slot)
+	var capacity := get_capacity()
 
+	_release_balls_past(capacity)
+
+	while _slots.size() < capacity:
+		_add_slot(_slots.size())
+
+	while _slots.size() > capacity:
+		var slot: KitSlot = _slots.pop_back()
+		slot_container.remove_child(slot)
+		slot.queue_free()
+
+	visible = capacity > 0
 	_fit_to_slots()
 
 
+func _release_balls_past(capacity: int) -> void:
+	var kept_keys: Array[String] = []
+
+	for index in capacity:
+		kept_keys.append(BallManager.get_ball_in_kit_slot(index))
+
+	for ball_key: String in BallManager.get_kit_items():
+		if not kept_keys.has(ball_key):
+			BallManager.remove_from_kit(ball_key)
+
+
+func _add_slot(index: int) -> void:
+	var slot: KitSlot = KitSlotScene.instantiate()
+	slot.slot_index = index
+	slot_container.add_child(slot)
+	slot.pressed.connect(drag_controller.grab)
+	_slots.append(slot)
+
+
+## Pins the bottom-right corner, so the Kit grows leftward and stays on screen as slots are added.
 func _fit_to_slots() -> void:
-	size = slot_container.get_combined_minimum_size()
+	var fitted := slot_container.get_combined_minimum_size()
+	offset_left = offset_right - fitted.x
+	offset_top = offset_bottom - fitted.y
