@@ -4,6 +4,7 @@ extends Node2D
 const BOUND_LINE_COLOR := Color(1.0, 0.7, 0.2, 0.4)
 
 var dev_visible: bool = false
+var court: Court
 
 
 func _ready() -> void:
@@ -26,24 +27,7 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 
 
-func _find_court() -> Court:
-	var root := get_tree().current_scene
-
-	if root == null:
-		return null
-
-	for child in root.get_children():
-		var court := child as Court
-
-		if court != null:
-			return court
-
-	return null
-
-
 func _draw() -> void:
-	var court: Court = _find_court()
-
 	if court == null or court.soul_bound == null:
 		return
 

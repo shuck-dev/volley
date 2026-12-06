@@ -7,6 +7,7 @@ const PADDLE_DEV_OVERLAY_SCENE := "res://scenes/dev/paddle_dev_overlay.tscn"
 @export var dev_panel_container: PanelContainer
 @export var dev_bounce_overlay: DevBounceOverlay
 @export var player_sprite: PlayerSprite
+@export var soul_bound_overlay: SoulBoundOverlay
 @export var art_panel: VBoxContainer
 
 var _court: Court
@@ -46,6 +47,7 @@ func _track_court(court: Court) -> void:
 
 	_release_court()
 	_court = court
+	soul_bound_overlay.court = court
 	_court.tree_exiting.connect(_release_court)
 
 	if _court.is_node_ready():
@@ -80,6 +82,7 @@ func _release_court() -> void:
 	_player_overlay = null
 	_partner_overlay = null
 	_court = null
+	soul_bound_overlay.court = null
 	_push_paddles()
 
 
