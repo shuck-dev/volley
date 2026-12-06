@@ -121,10 +121,11 @@ var slot: KitSlot = KitSlotScene.instantiate()
 slot.slot_index = index
 
 slot_container.add_child(slot)
+
 _slots.append(slot)
 ```
 
-**A declaration opens a step.** A `var` line that follows another statement in the same block gets a blank line above it, and consecutive `var` lines stay together. A comment above the `var` stands in for the blank line.
+**A declaration opens a step.** A `var` line that follows another statement in the same block gets a blank line above it, and consecutive `var` lines stay together. A comment above the `var` travels with it, so the blank line goes above the comment.
 
 ```gdscript
 total += 1
