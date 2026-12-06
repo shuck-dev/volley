@@ -1,4 +1,4 @@
-class_name PaddleAIController
+@abstract class_name PaddleAIController
 extends Node
 
 @export var config: PaddleAIConfig
@@ -96,17 +96,10 @@ func _ball_approaches(target: Ball) -> bool:
 
 
 ## Sign of the court side the paddle occupies.
-func _court_side_sign() -> float:
-	assert(false, "PaddleAIController._court_side_sign() is abstract")
-
-	return 0.0
-
+@abstract func _court_side_sign() -> float
 
 ## The paddle's base movement speed, before config.speed_scale is applied.
-func _get_paddle_speed() -> float:
-	assert(false, "PaddleAIController._get_paddle_speed() is abstract")
-
-	return 0.0
+@abstract func _get_paddle_speed() -> float
 
 
 func _track() -> void:

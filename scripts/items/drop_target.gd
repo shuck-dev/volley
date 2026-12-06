@@ -1,4 +1,4 @@
-class_name DropTarget
+@abstract class_name DropTarget
 extends Area2D
 
 ## Lower wins when several targets accept the same release, see ItemDragController.
@@ -12,17 +12,11 @@ func _ready() -> void:
 	add_to_group(&"drop_targets")
 
 
-func can_accept(_item: HeldBall, _world_position: Vector2, _screen_position: Vector2) -> bool:
-	assert(false, "DropTarget.can_accept() must be overridden by subclass")
-
-	return false
-
+@abstract
+func can_accept(_item: HeldBall, _world_position: Vector2, _screen_position: Vector2) -> bool
 
 ## Returns true when the target actually took the item, so a refusal leaves it on the cursor.
-func accept(_item: HeldBall, _world_position: Vector2, _gesture_velocity: Vector2) -> bool:
-	assert(false, "DropTarget.accept() must be overridden by subclass")
-
-	return false
+@abstract func accept(_item: HeldBall, _world_position: Vector2, _gesture_velocity: Vector2) -> bool
 
 
 ## A target with no rectangular collider contains nothing, so it accepts nothing.
