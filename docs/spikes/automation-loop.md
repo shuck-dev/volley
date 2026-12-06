@@ -6,18 +6,23 @@ Play survives a miss. Today a missed ball rests on the venue floor until the pla
 
 ## Shape
 
-- A feeder, like a pitching machine, sits in the court.
-- The player loads the feeder by dropping any ball on it.
-- The loaded balls show inside the feeder.
-- Whenever the court has no live ball, the feeder serves the next one.
-- The feeder keeps its loaded balls between sessions, so it serves as soon as the game opens.
-- A dog fetches the balls resting on the floor.
-- With a feeder, the dog loads the balls into it, so nothing needs the player's hands.
-- Without a feeder, the dog brings the balls back on screen next to Sam, so the player can serve without moving the camera.
-- The feeder and the dog are bought from the catalog at the shop.
-- Their upgrades are nodes on the upgrade board.
-- Each works without the other, so they can be bought in either order.
-- Together with autoplay they close the loop.
+**The feeder**
+
+- It sits in the court, like a pitching machine.
+- The player loads it by dropping any ball on it, and the loaded balls show inside.
+- Whenever the court has no live ball, it serves the next one.
+- It keeps its balls between sessions, so it serves as soon as the game opens.
+
+**The dog**
+
+- It fetches balls resting on the floor.
+- With a feeder, it loads them in, so nothing needs the player's hands.
+- Without one, it brings them back on screen next to Sam, so the player can serve without moving the camera.
+
+**Getting them**
+
+- Both come from the catalog at the shop, and their upgrades are nodes on the upgrade board.
+- Each works without the other, so either can come first. Together with autoplay they close the loop.
 
 | Upgrade | Felt as |
 |---|---|
