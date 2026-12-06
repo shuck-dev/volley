@@ -22,7 +22,7 @@ func _on_animation_changed() -> void:
 	if _tween != null:
 		_tween.kill()
 
-	if sprite.animation != &"ready_flying":
+	if sprite.animation != &"ready_flying" or frequency <= 0.0:
 		sprite.position.y = 0.0
 
 		return
