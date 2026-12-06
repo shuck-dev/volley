@@ -24,7 +24,7 @@ func after_each() -> void:
 
 func test_progress_survives_a_restart_after_an_autosave() -> void:
 	_save_manager.economy.soul_balance = 300
-	_save_manager.items.ball_placement[KITTED_BALL_KEY] = Placement.IN_KIT
+	_save_manager.items.ball_placement[KITTED_BALL_KEY] = Placement.Location.IN_KIT
 
 	var autosaved: bool = await wait_until(
 		func() -> bool: return FileAccess.file_exists(TEST_PATH), AUTOSAVE_TIMEOUT_SECONDS
@@ -35,7 +35,7 @@ func test_progress_survives_a_restart_after_an_autosave() -> void:
 	var restarted: Node = _restart_game()
 
 	assert_eq(restarted.economy.soul_balance, 300)
-	assert_eq(restarted.items.ball_placement.get(KITTED_BALL_KEY), Placement.IN_KIT)
+	assert_eq(restarted.items.ball_placement.get(KITTED_BALL_KEY), Placement.Location.IN_KIT)
 
 
 func test_a_restart_with_a_corrupt_save_loads_the_backup() -> void:

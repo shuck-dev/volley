@@ -2,7 +2,7 @@ class_name Placement
 extends RefCounted
 
 ## Where an owned item currently lives.
-enum {
+enum Location {
 	STORED = 0,
 	ON_COURT = 1,
 	LOOSE_IN_VENUE = 2,

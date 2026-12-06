@@ -1,7 +1,7 @@
 extends Node
 
 signal item_level_changed(ball_key: String)
-signal item_placement_changed(ball_key: String, placement: int)
+signal item_placement_changed(ball_key: String, placement: Placement.Location)
 
 ## Emitted after any state mutation (level, placement, or initial load) so consumers derive from one signal.
 signal state_changed
@@ -60,28 +60,28 @@ func get_level(ball_key: String) -> int:
 
 	for key in _state.ball_levels:
 		if BallKey.is_instance(ball_key, key):
-			max_level = max(max_level, _state.ball_levels[key])
+			max_level = maxi(max_level, _state.ball_levels[key])
 
-	return max(max_level, get_owned_count(ball_key))
+	return maxi(max_level, get_owned_count(ball_key))
 
 
 ## Returns the current placement of an owned item.
-func _get_placement(ball_key: String) -> int:
+func _get_placement(ball_key: String) -> Placement.Location:
 	assert(
 		_state.ball_placement.has(ball_key), "BallManager: no placement recorded for %s" % ball_key
 	)
 
-	return _state.ball_placement.get(ball_key, Placement.LOOSE_IN_VENUE)
+	return _state.ball_placement.get(ball_key, Placement.Location.LOOSE_IN_VENUE)
 
 
 ## Returns the current placement: one of STORED, ON_COURT, LOOSE_IN_VENUE, or IN_KIT.
-func get_placement(ball_key: String) -> int:
+func get_placement(ball_key: String) -> Placement.Location:
 	return _get_placement(ball_key)
 
 
 ## True when the item's placement is LOOSE_IN_VENUE.
 func is_loose_in_venue(ball_key: String) -> bool:
-	return _state.ball_placement.get(ball_key, -1) == Placement.LOOSE_IN_VENUE
+	return _state.ball_placement.get(ball_key, -1) == Placement.Location.LOOSE_IN_VENUE
 
 
 ## Marks an owned item as loose-in-venue at `position` (null leaves it unrecorded), idempotently.
@@ -92,7 +92,7 @@ func mark_loose_in_venue(ball_key: String, position: Variant = null) -> void:
 
 		return
 
-	_set_item_placement(ball_key, Placement.LOOSE_IN_VENUE, position)
+	_set_item_placement(ball_key, Placement.Location.LOOSE_IN_VENUE, position)
 
 
 ## Clears the loose-in-venue state, returning the item to STORED idempotently.
@@ -100,22 +100,22 @@ func clear_loose_in_venue(ball_key: String) -> void:
 	if not is_loose_in_venue(ball_key):
 		return
 
-	_set_item_placement(ball_key, Placement.STORED)
+	_set_item_placement(ball_key, Placement.Location.STORED)
 
 
 ## True when an item is currently placed on the court, false when stored or loose in venue.
 func is_on_court(ball_key: String) -> bool:
-	return _get_placement(ball_key) == Placement.ON_COURT
+	return _get_placement(ball_key) == Placement.Location.ON_COURT
 
 
 ## Returns ON_COURT balls.
 func get_court_balls() -> Array[String]:
-	return _items_with_placement(Placement.ON_COURT)
+	return _items_with_placement(Placement.Location.ON_COURT)
 
 
 ## Returns LOOSE_IN_VENUE balls.
 func get_loose_balls() -> Array[String]:
-	return _items_with_placement(Placement.LOOSE_IN_VENUE)
+	return _items_with_placement(Placement.Location.LOOSE_IN_VENUE)
 
 
 ## Where a loose ball was left, or `fallback` if it has no recorded spot.
@@ -125,10 +125,10 @@ func get_venue_position(ball_key: String, fallback: Vector2 = Vector2.ZERO) -> V
 
 ## Returns owned items whose placement is IN_KIT (the Ball Kit staging area).
 func get_kit_items() -> Array[String]:
-	return _items_with_placement(Placement.IN_KIT)
+	return _items_with_placement(Placement.Location.IN_KIT)
 
 
-func _items_with_placement(placement: int) -> Array[String]:
+func _items_with_placement(placement: Placement.Location) -> Array[String]:
 	var result: Array[String] = []
 
 	for key in _state.ball_levels:
@@ -158,7 +158,7 @@ func activate(ball_key: String) -> bool:
 	if get_level(ball_key) <= 0:
 		return false
 
-	_set_item_placement(ball_key, Placement.ON_COURT)
+	_set_item_placement(ball_key, Placement.Location.ON_COURT)
 
 	return true
 
@@ -174,7 +174,7 @@ func add_to_kit(ball_key: String, slot_index: int) -> bool:
 	if occupant != "" and occupant != ball_key:
 		return false
 
-	_set_item_placement(ball_key, Placement.IN_KIT, Vector2.ZERO, slot_index)
+	_set_item_placement(ball_key, Placement.Location.IN_KIT, Vector2.ZERO, slot_index)
 
 	return true
 
@@ -184,7 +184,7 @@ func remove_from_kit(ball_key: String) -> bool:
 	if get_level(ball_key) <= 0:
 		return false
 
-	_set_item_placement(ball_key, Placement.STORED)
+	_set_item_placement(ball_key, Placement.Location.STORED)
 
 	return true
 
@@ -236,7 +236,10 @@ func give_back(instance_key: String) -> void:
 
 ## Sets `ball_key`'s placement, owning and clearing whichever payload field (slot/position) applies.
 func _set_item_placement(
-	ball_key: String, placement: int, venue_position: Variant = null, slot_index: int = -1
+	ball_key: String,
+	placement: Placement.Location,
+	venue_position: Variant = null,
+	slot_index: int = -1
 ) -> void:
 	var previous: int = _state.ball_placement.get(ball_key, -1)
 
@@ -244,9 +247,9 @@ func _set_item_placement(
 	_state.ball_venue_position.erase(ball_key)
 	_state.ball_slot.erase(ball_key)
 
-	if placement == Placement.IN_KIT:
+	if placement == Placement.Location.IN_KIT:
 		_state.ball_slot[ball_key] = slot_index
-	elif placement == Placement.LOOSE_IN_VENUE:
+	elif placement == Placement.Location.LOOSE_IN_VENUE:
 		_state.record_venue_position(ball_key, venue_position)
 
 	state_changed.emit()

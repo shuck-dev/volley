@@ -87,7 +87,7 @@ class TestKit:
 
 		await InputTestHelpers.drag_ball(self, live_ball, _slot_screen_position())
 
-		assert_eq(BallManager.get_placement(ball_key), Placement.IN_KIT)
+		assert_eq(BallManager.get_placement(ball_key), Placement.Location.IN_KIT)
 
 	func test_the_kit_takes_a_ball_dropped_where_it_overlaps_the_venue() -> void:
 		var live_ball: Ball = _put_ball_in_play_on_screen()
@@ -100,7 +100,7 @@ class TestKit:
 
 		await InputTestHelpers.drag_ball(self, live_ball, _slot_screen_position())
 
-		assert_eq(BallManager.get_placement(ball_key), Placement.IN_KIT)
+		assert_eq(BallManager.get_placement(ball_key), Placement.Location.IN_KIT)
 
 	func test_a_full_slot_refuses_a_different_ball_which_lands_in_the_venue() -> void:
 		var alpha: BallDefinition = BallTestHelpers.make_ball_item("ball_alpha")
@@ -121,7 +121,7 @@ class TestKit:
 		await InputTestHelpers.drag_ball(self, live_ball, _slot_screen_position())
 
 		assert_true(BallManager.is_loose_in_venue(ball_key))
-		assert_eq(BallManager.get_placement(kitted_key), Placement.IN_KIT)
+		assert_eq(BallManager.get_placement(kitted_key), Placement.Location.IN_KIT)
 
 	func test_a_ball_taken_from_the_kit_and_dropped_on_the_court_comes_into_play() -> void:
 		var ball_key: String = BallManager.take("ball_alpha")
@@ -148,7 +148,7 @@ class TestKit:
 		await InputTestHelpers.release_at(self, NOWHERE_SCREEN_POSITION)
 
 		assert_signal_not_emitted(_drag, "drop_completed")
-		assert_eq(BallManager.get_placement(ball_key), Placement.IN_KIT)
+		assert_eq(BallManager.get_placement(ball_key), Placement.Location.IN_KIT)
 		assert_null(BallTracker.get_ball_for_key(ball_key))
 
 	func _slot_screen_position() -> Vector2:
