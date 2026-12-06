@@ -58,14 +58,14 @@ theme_type_variation = &"StrongLabel"
 text = "0"
 
 [node name="Table" type="Control" parent="." unique_id=1043709126]
-custom_minimum_size = Vector2(300, 190)
+custom_minimum_size = Vector2(380, 190)
 layout_mode = 2
 mouse_filter = 2
 
 [node name="TableTop" type="ColorRect" parent="Table" unique_id=1403131502]
 layout_mode = 0
 offset_top = 40.0
-offset_right = 300.0
+offset_right = 380.0
 offset_bottom = 56.0
 mouse_filter = 2
 color = Color(0.55, 0.35, 0.2, 1)
@@ -73,14 +73,14 @@ color = Color(0.55, 0.35, 0.2, 1)
 [node name="TableEdge" type="ColorRect" parent="Table" unique_id=1312702625]
 layout_mode = 0
 offset_top = 56.0
-offset_right = 300.0
+offset_right = 380.0
 offset_bottom = 60.0
 mouse_filter = 2
 color = Color(0.65, 0.45, 0.25, 1)
 
 [node name="Shelf" type="HBoxContainer" parent="Table" unique_id=681031275]
 layout_mode = 0
-offset_right = 300.0
+offset_right = 380.0
 offset_bottom = 48.0
 mouse_filter = 2
 theme_override_constants/separation = 16
@@ -91,7 +91,7 @@ config = ExtResource("4_config")
 [node name="TableFront" type="ColorRect" parent="Table" unique_id=2008724073]
 layout_mode = 0
 offset_top = 60.0
-offset_right = 300.0
+offset_right = 380.0
 offset_bottom = 190.0
 mouse_filter = 2
 color = Color(0.35, 0.2, 0.1, 1)
