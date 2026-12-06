@@ -30,12 +30,6 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	if ProgressionManager.shop_unlocked_changed.is_connected(_on_shop_unlocked_changed):
-		ProgressionManager.shop_unlocked_changed.disconnect(_on_shop_unlocked_changed)
-
-	if get_tree().node_added.is_connected(_on_node_added):
-		get_tree().node_added.disconnect(_on_node_added)
-
 	_release_court()
 
 
