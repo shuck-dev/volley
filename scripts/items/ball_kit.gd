@@ -92,7 +92,7 @@ func _sync_slots() -> void:
 	while _slots.size() > capacity:
 		var slot: KitSlot = _slots.pop_back()
 		slot_container.remove_child(slot)
-		slot.queue_free()
+		slot.free()
 
 	visible = capacity > 0
 	_fit_to_slots()
@@ -129,8 +129,9 @@ func _add_slot(index: int) -> void:
 	_slots.append(slot)
 
 
-## Pins the bottom-right corner, so the Kit grows leftward and stays on screen as slots are added.
 func _fit_to_slots() -> void:
 	var fitted := slot_container.get_combined_minimum_size()
+
+	# Offsets, not size: set_size keeps the left edge, which would push a growing Kit off screen.
 	offset_left = offset_right - fitted.x
 	offset_top = offset_bottom - fitted.y
