@@ -37,7 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # Re-enable before demo releases, so temporary art cannot ship (#1386).
+      # Re-enable before demo releases, so temporary art cannot ship, #1386.
       # - name: Block temporary art
       #   run: python3 .ci/check_tmp_assets.py --release
 

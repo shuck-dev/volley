@@ -15,7 +15,7 @@ plain=$(printf '%s\n' "$output" | sed -E 's/\x1b\[[0-9;]*m//g')
 
 fail=0
 
-# Filter the cold-cache UID warning class (godot#101677, godot#115205, godot#109636).
+# Filter the cold-cache UID warning class, godot#101677 godot#115205 godot#109636.
 # Its paired Failed-loading-resource ERROR is filtered only when a UID warning named its path.
 warnings=$(printf '%s\n' "$plain" | awk '
 {

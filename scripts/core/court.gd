@@ -32,7 +32,7 @@ var partner_paddle: PartnerPaddle
 
 var _volley_streak_tracker: VolleyStreakTracker
 
-# Unused: loads the drag scripts at startup, or GUT leaks at exit (godot#122022, godot#123883).
+# Unused: loads the drag scripts at startup, or GUT leaks at exit, godot#122022 godot#123883.
 @warning_ignore("unused_private_class_variable")
 var _load_order_anchor: ItemDragController
 
