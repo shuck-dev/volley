@@ -24,7 +24,6 @@ var _window_size: Vector2
 func _ready() -> void:
 	UpgradeManager.upgrade_level_changed.connect(_refill.unbind(2))
 	EconomyManager.soul_balance_changed.connect(_refill.unbind(1))
-	resized.connect(_on_resized)
 	hide()
 
 
@@ -35,13 +34,19 @@ func show_for(upgrade: UpgradeDefinition, node_rect: Rect2, window_size: Vector2
 	_window_size = window_size
 	_fill(upgrade)
 	show()
-	_place()
+
+	# The card is positioned immediately, the post-layout pass corrects it a frame later.
+	@warning_ignore("missing_await")
+	_place_after_layout()
 
 
 func _refill() -> void:
 	if visible and _upgrade != null:
 		_fill(_upgrade)
-		_place()
+
+		# The card is positioned immediately, the post-layout pass corrects it a frame later.
+		@warning_ignore("missing_await")
+		_place_after_layout()
 
 
 func _fill(upgrade: UpgradeDefinition) -> void:
@@ -91,10 +96,18 @@ func _fill_cost(upgrade: UpgradeDefinition) -> void:
 		cost_label.remove_theme_color_override("font_color")
 
 
-# The description re-wraps to the new width only on the next layout pass, which resizes the card.
-func _on_resized() -> void:
-	if visible and _upgrade != null:
-		_place()
+func _place_after_layout() -> void:
+	modulate.a = 0.0
+	_place()
+
+	# The description re-wraps to the new width only on the next layout pass.
+	await get_tree().process_frame
+
+	if not visible:
+		return
+
+	_place()
+	modulate.a = 1.0
 
 
 func _place() -> void:
