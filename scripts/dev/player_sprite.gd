@@ -7,11 +7,6 @@ var _paddles: Array[Paddle] = []
 
 
 func _ready() -> void:
-	if not OS.is_debug_build():
-		queue_free()
-
-		return
-
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	add_theme_constant_override("separation", 2)
 	resized.connect(queue_redraw)

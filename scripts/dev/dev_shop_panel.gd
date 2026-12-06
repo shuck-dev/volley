@@ -10,11 +10,6 @@ var _drag := DraggableBehavior.new()
 
 
 func _ready() -> void:
-	if not OS.is_debug_build():
-		queue_free()
-
-		return
-
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	_build_shell()
 	EconomyManager.soul_balance_changed.connect(

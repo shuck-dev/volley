@@ -6,11 +6,6 @@ extends Node2D
 @onready var state_label: AnimationStateLabel = $AnimationStateLabel
 
 
-func _ready() -> void:
-	if not OS.is_debug_build():
-		queue_free()
-
-
 func set_racket_collider_visible(shown: bool) -> void:
 	racket_collider.visible = shown
 

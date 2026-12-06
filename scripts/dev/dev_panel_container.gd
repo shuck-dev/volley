@@ -29,11 +29,6 @@ var _collapsed: bool = false
 
 
 func _ready() -> void:
-	if not OS.is_debug_build():
-		queue_free()
-
-		return
-
 	mouse_filter = Control.MOUSE_FILTER_PASS
 
 	_tab_row = find_child("TabRow", true, false) as HBoxContainer

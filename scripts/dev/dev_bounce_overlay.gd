@@ -19,11 +19,6 @@ var _last_hits: Dictionary = {}
 
 
 func _ready() -> void:
-	if not OS.is_debug_build():
-		queue_free()
-
-		return
-
 	z_index = 4095
 	top_level = true
 	visible = false

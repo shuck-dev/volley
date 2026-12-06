@@ -8,11 +8,6 @@ var sprite: AnimatedSprite2D
 
 
 func _ready() -> void:
-	if not OS.is_debug_build():
-		queue_free()
-
-		return
-
 	z_index = 101
 	horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_theme_color_override(&"font_color", Color.WHITE)
