@@ -1,13 +1,11 @@
 [gd_scene format=3 uid="uid://dy6p4pqo6w2tv"]
 
-[ext_resource type="PhysicsMaterial" uid="uid://bldc0c7o5o2o4" path="res://resources/ball/play.tres" id="1_play"]
 [ext_resource type="Texture2D" uid="uid://dbulxk3bfubwj" path="res://assets/backgrounds/garden/wall.png" id="2_wall"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
 size = Vector2(22, 1005.5)
 
 [node name="Wall" type="StaticBody2D" unique_id=269038762]
-physics_material_override = ExtResource("1_play")
 
 [node name="Sprite" type="Sprite2D" parent="." unique_id=1929291471]
 z_index = -100
