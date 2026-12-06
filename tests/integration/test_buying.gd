@@ -58,8 +58,9 @@ func test_a_second_ball_bought_after_a_restock_joins_the_first_on_the_court() ->
 	assert_ne(first_ball.global_position, SECOND_DROP_POSITION)
 
 
-func test_a_bought_ball_dropped_back_on_the_shop_is_refunded() -> void:
+func test_a_bought_ball_dropped_on_the_shop_is_not_refunded() -> void:
 	var item: ShopItem = _shelf_item()
+	var price: int = item.purchase_price()
 
 	await _press_and_hold_until_paid(item)
 
@@ -67,9 +68,10 @@ func test_a_bought_ball_dropped_back_on_the_shop_is_refunded() -> void:
 		self, InputTestHelpers.screen_position_of(self, SHOP_POSITION)
 	)
 
-	assert_true(await _wait_for_balance(_starting_balance), "the price streams back")
-	assert_eq(BallManager.get_owned_count(StandardBall.key), 0)
-	assert_true(item.visible, "the ball is back on the shelf")
+	await wait_frames(30)
+
+	assert_eq(BallManager.get_owned_count(StandardBall.key), 1)
+	assert_eq(EconomyManager.get_soul_balance(), _starting_balance - price)
 
 
 func test_letting_go_before_the_price_streams_in_calls_the_purchase_off() -> void:
