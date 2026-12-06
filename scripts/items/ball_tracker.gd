@@ -80,9 +80,10 @@ func release_into_rest(ball_key: String, position: Vector2, velocity: Vector2) -
 
 	if ball == null:
 		ball = _create_ball(ball_key, position, velocity)
+	else:
+		ball.global_position = position
+		ball.reset_physics_interpolation()
 
-	ball.global_position = position
-	ball.reset_physics_interpolation()
 	ball.enter_out_rest()
 	ball.linear_velocity = velocity
 
@@ -93,8 +94,6 @@ func release_into_rest(ball_key: String, position: Vector2, velocity: Vector2) -
 func spawn_at_rest(template_key: String, position: Vector2, velocity: Vector2) -> Ball:
 	var key := BallManager.generate_instance_key(template_key)
 	var ball := _create_ball(key, position, velocity)
-	ball.global_position = position
-	ball.reset_physics_interpolation()
 	ball.enter_out_rest()
 	ball.linear_velocity = velocity
 
