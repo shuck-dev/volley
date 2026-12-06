@@ -9,4 +9,3 @@ key = "standard_ball"
 display_name = "Standard Ball"
 scene = ExtResource("3_scene")
 base_cost = 10
-max_level = 10

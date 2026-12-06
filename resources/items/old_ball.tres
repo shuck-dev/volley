@@ -21,5 +21,4 @@ script = ExtResource("1_item")
 key = "old_ball"
 display_name = "Old Ball"
 scene = ExtResource("3_scene")
-max_level = 10
 speed_tiers = SubResource("Resource_rjybp")
