@@ -48,9 +48,7 @@ func apply_save_dict(data: Dictionary) -> void:
 
 static func _to_typed_int_dict(raw: Dictionary) -> Dictionary[String, int]:
 	var typed: Dictionary[String, int] = {}
-
-	for key: String in raw:
-		typed[key] = int(raw[key])
+	typed.assign(raw)
 
 	return typed
 

@@ -14,6 +14,6 @@ A ball in the kit is out of play but still owned. The kit is the tidy option; a 
 
 The slot count comes from the `kit_size` upgrade (`resources/upgrades/kit_size.tres`, which requires Movement Speed). The kit reads its capacity from `UpgradeManager` and adds or removes slots to match the bought count whenever that upgrade's level changes. It hides itself while it has no slots, and keeps its left edge fixed and grows rightward as slots are added, so a full five-slot kit ends 20px inside the screen's bottom-right corner. Whenever the slots resync (on load, on a Kit Size purchase, and when the save is cleared), any ball sitting in a slot the player has not bought goes loose in the venue via `BallManager.mark_loose_in_venue`, because stored balls show nowhere.
 
-Placement lives on `BallManager`, not on the kit: `Placement.IN_KIT` alongside `STORED`, `ON_COURT`, and `LOOSE_IN_VENUE`. `add_to_kit` and `remove_from_kit` move a ball in and out, and the slot index is recorded per ball so a kitted ball keeps its place.
+Placement lives on `BallManager`, not on the kit: `Placement.Location.IN_KIT` alongside `STORED`, `ON_COURT`, and `LOOSE_IN_VENUE`. `add_to_kit` and `remove_from_kit` move a ball in and out, and the slot index is recorded per ball so a kitted ball keeps its place.
 
 While a ball is being dragged the kit hides that ball's icon, so the player sees the one they are holding rather than two of the same thing.

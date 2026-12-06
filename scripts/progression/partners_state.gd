@@ -32,17 +32,13 @@ func apply_save_dict(data: Dictionary) -> void:
 
 static func _to_typed_string_name_array(raw: Array) -> Array[StringName]:
 	var typed: Array[StringName] = []
-
-	for value: Variant in raw:
-		typed.append(StringName(str(value)))
+	typed.assign(raw)
 
 	return typed
 
 
 static func _to_typed_string_name_dict(raw: Dictionary) -> Dictionary[StringName, int]:
 	var typed: Dictionary[StringName, int] = {}
-
-	for key: Variant in raw:
-		typed[StringName(str(key))] = int(raw[key])
+	typed.assign(raw)
 
 	return typed
