@@ -133,11 +133,12 @@ func _shake() -> void:
 	if _shake_tween != null:
 		_shake_tween.kill()
 
+	_offset_visuals(0.0)
+
 	var step := shake_duration / _SHAKE_SWINGS.size()
 	var from := 0.0
 
 	_shake_tween = create_tween()
-	_offset_visuals(0.0)
 
 	for swing in _SHAKE_SWINGS:
 		var to := swing * shake_distance
