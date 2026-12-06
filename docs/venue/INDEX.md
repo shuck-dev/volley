@@ -1,6 +1,6 @@
 # The Venue
 
-The venue is the single scene the player lives in. The court (play area), the friend's shop, the tinkerer's workshop, the ball rack, the gear rack, the shipment mat, and any unlocked characters all live in `venue.tscn`. The camera moves within the scene to focus each interaction.
+The venue is the single scene the player lives in. The court (play area), the tinkerer's workshop, the ball rack, the gear rack, the shipment mat, and any unlocked characters all live in `venue.tscn`, with the shop drawer and the ball kit on its interface layer. The camera moves within the scene to focus each interaction.
 
 Other 08 docs are details of systems that live inside this venue.
 
@@ -19,11 +19,10 @@ venue.tscn
 │   ├── BallRack               (inactive balls; see 08-kit.md)
 │   ├── GearRack               (inactive equipment; see 08-kit.md)
 │   └── ShipmentMat            (where boxes land; see 08-shipments.md)
-├── Shop                       (see 08-shop.md; hidden until friend unlocked)
-│   ├── FriendCharacter
-│   ├── ShopTable
-│   ├── ShopCatalog
-│   └── ShippingCounter
+├── InterfaceLayer             (CanvasLayer; player interface that ignores the camera)
+│   ├── BallKit                (bottom-left; see 08-kit.md)
+│   ├── Shop                   (bottom-right drawer; hidden until friend unlocked; see docs/shop/INDEX.md)
+│   └── UpgradeMenu
 ├── Workshop                   (see 08-tinkerer.md; hidden until tinkerer unlocked)
 │   ├── TinkererCharacter
 │   ├── Workbench
@@ -48,15 +47,21 @@ One camera holds the whole venue as a readable diorama. Every interactive surfac
 
 ## Diegetic signage on the court
 
-Volley counter, personal best, and friendship balance live on the court as world-space elements: a scoreboard, a plaque, a counter. They are children of `Court`, so they ride with it through milestone redressing. Every one of these is a candidate for replacement by a later system (a partner announcing the streak, a character handing over friendship, etc.); the court-children arrangement is the starting point, expected to evolve.
+Volley counter, personal best, and soul count live on the court as world-space elements: a scoreboard, a plaque, a counter. They are children of `Court`, so they ride with it through milestone redressing. Every one of these is a candidate for replacement by a later system (a partner announcing the streak, a character handing over friendship, etc.); the court-children arrangement is the starting point, expected to evolve.
 
-New-arrival cues (a shipment landing, a commission finishing, a character unlocking) also play in world space: a small pulse on the relevant object, no screen-space banner.
+New-arrival cues (a shipment landing, a commission finishing, a character unlocking) play in world space: a small pulse on the relevant object.
+
+---
+
+## Interface layer
+
+`InterfaceLayer` is a `CanvasLayer` that ignores the camera. It carries the player interface that reads better pinned to the screen: the ball kit at the bottom-left and the shop drawer at the bottom-right. Each element sits on this layer or in the world by what reads best, and diegetic stays the aim in both: an interface element can carry an in-fiction look.
 
 ---
 
 ## Dev HUD
 
-`DevHUD` is a `CanvasLayer` (layer 128) that the `DevTools` autoload adds at the root in debug builds, and it finds the court itself. Screen-space. Only the developer overlay (FPS counter, state inspection, dev-panel toggles) lives here. Player-facing game state does not.
+`DevHUD` is a `CanvasLayer` (layer 128) that the `DevTools` autoload adds at the root in debug builds, and it finds the court itself. Screen-space. Only the developer overlay (FPS counter, state inspection, dev-panel toggles) lives here.
 
 Stretch: `canvas_items` with `keep` aspect ratio. Steam Deck and desktop receive the same root scene at their native aspect; the stretch handles letterboxing.
 
@@ -90,7 +95,7 @@ Migration redresses `venue.tscn` rather than relocating characters. Shipments an
 
 ## Two kinds of installed thing
 
-- **Character areas** (shop, workshop). Gated by `unlocked_characters`. Top-level child scenes, hidden until unlock.
+- **Character areas** (workshop; the shop drawer on the interface layer). Gated by `unlocked_characters`. Hidden until unlock.
 - **Item fixtures** (bot dock, jukebox). Gated by court presence of an item with a fixture. Spawned and freed by `FixtureManager` (see `08-fixtures.md`).
 
 ---

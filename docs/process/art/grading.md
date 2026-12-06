@@ -16,7 +16,7 @@ The artist delivers neutral sprites against the rules already named in [the tech
 
 Per-character variation rides the grade rather than fighting it. A particular outfit colour is authored against the neutral baseline; the LUT modulates everything in the frame uniformly, so a character whose blue sits a notch warmer than the cast in Construction sits a notch warmer than the cast in Reality too. The relationship holds across styles because the grade is uniform.
 
-Surfaces that need to stay colour-stable across every style live outside the graded layer. A UI mark whose meaning is its colour, a key prop that has to read the same in Construction and Reality, both sit on a separate `CanvasLayer` that the grade does not touch. The Six Marks rule that silhouettes hold while light, colour, and line quality shift gets its colour-stable counterpart from this exemption: a few surfaces are exempt from the shift on purpose.
+Surfaces that need to stay colour-stable across every style live outside the graded layer. A UI mark whose meaning is its colour, a key prop that has to read the same in Construction and Reality, both sit on the interface layer, a separate `CanvasLayer` that the grade does not touch. The Six Marks rule that silhouettes hold while light, colour, and line quality shift gets its colour-stable counterpart from this exemption: a few surfaces are exempt from the shift on purpose.
 
 ## Per-style LUT
 
@@ -32,9 +32,9 @@ Reality scenes work the same way. The closed shop sits under one tint, the cliff
 
 ## Godot implementation
 
-The grade lives in a fragment shader on a `CanvasLayer` above the world layer and below the screen-space HUD. The shader samples a 3D LUT texture, or a 2D LUT strip image where the texture format is not available. The shader itself is small and rarely changes; the LUT asset is the variable. Switching style means swapping the LUT asset, not rewriting the shader. Switching venue swaps the venue tint, layered through the same shader.
+The grade lives in a fragment shader on a `CanvasLayer` above the world layer and below the interface layer and the developer HUD. The shader samples a 3D LUT texture, or a 2D LUT strip image where the texture format is not available. The shader itself is small and rarely changes; the LUT asset is the variable. Switching style means swapping the LUT asset, not rewriting the shader. Switching venue swaps the venue tint, layered through the same shader.
 
-The screen-space HUD CanvasLayer sits above the graded layer so the developer HUD and any colour-stable UI escape the grade by construction. Diegetic surfaces inside the world (the volley counter on its plaque, the catalogue on the friend's table) wear the grade with the rest of the venue, which is the right answer; they are part of the world the player sees.
+The interface layer and the developer HUD sit above the graded layer, so the shop drawer, the ball kit, and any colour-stable UI escape the grade by construction. Their in-fiction look is authored in the painting rather than graded. Diegetic surfaces inside the world (the volley counter on its plaque, the friend at her stall) wear the grade with the rest of the venue, which is the right answer; they are part of the world the player sees.
 
 ## LUT authoring
 
