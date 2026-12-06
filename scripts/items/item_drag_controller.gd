@@ -13,6 +13,9 @@ var _held: HeldBall = null
 var _cursor_samples: Array = []
 var _mouse_button_down: bool = false
 
+# INF means no press is waiting: none yet, or the last one already chose its ball.
+var _press_world_position: Vector2 = Vector2.INF
+
 # Game time, so a fling reads the same whether frames run paced or flat out under tests.
 var _elapsed_seconds: float = 0.0
 
@@ -49,6 +52,9 @@ func _input(event: InputEvent) -> void:
 		return
 
 	_mouse_button_down = mouse_button.pressed
+
+	if mouse_button.pressed:
+		_press_world_position = _event_world_position(mouse_button)
 
 	if mouse_button.pressed or _held == null:
 		return
@@ -264,7 +270,52 @@ func _on_tracker_ball_added(ball: Ball) -> void:
 
 
 func _on_live_ball_grabbed(ball: Ball, _ball_key: String) -> void:
+	if _held != null:
+		return
+
+	var target: Ball = _nearest_ball_under(_press_world_position, ball)
+
+	_press_world_position = Vector2.INF
+
+	if not _grab_live(target) and target != ball:
+		_grab_live(ball)
+
+
+func _grab_live(ball: Ball) -> bool:
 	if ball.is_temporary:
-		grab_temporary(ball)
-	else:
-		grab(ball.ball_key)
+		return grab_temporary(ball)
+
+	return grab(ball.ball_key)
+
+
+# Inflated press circles overlap in a stack, and every one under the cursor hears the press.
+func _nearest_ball_under(press_position: Vector2, fallback: Ball) -> Ball:
+	if press_position == Vector2.INF:
+		return fallback
+
+	# The query searches the default canvas only, so a held ball under a CanvasLayer is never a candidate.
+	var query := PhysicsPointQueryParameters2D.new()
+	query.position = press_position
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+
+	var hit_areas: Array[GrabArea] = []
+
+	for hit in get_world_2d().direct_space_state.intersect_point(query):
+		if hit.collider is GrabArea and hit.collider.input_pickable:
+			hit_areas.append(hit.collider)
+
+	var nearest: Ball = fallback
+	var nearest_distance: float = fallback.global_position.distance_squared_to(press_position)
+
+	for candidate in BallTracker.get_balls():
+		if candidate.freeze or not hit_areas.has(candidate.grab_area):
+			continue
+
+		var distance: float = candidate.global_position.distance_squared_to(press_position)
+
+		if distance < nearest_distance:
+			nearest = candidate
+			nearest_distance = distance
+
+	return nearest
