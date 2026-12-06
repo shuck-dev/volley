@@ -114,6 +114,16 @@ func buy(upgrade_key: StringName) -> bool:
     return true
 ```
 
+**Build, then use.** A run of `var` lines, together with the lines straight after them that act on those variables (assign them, set their fields, call their methods), is one step. When that step is two or more lines and two or more lines follow it in the same block, a blank line separates them.
+
+```gdscript
+var slot: KitSlot = KitSlotScene.instantiate()
+slot.slot_index = index
+
+slot_container.add_child(slot)
+_slots.append(slot)
+```
+
 A documented member starts its own block: leave a blank line above its `##` doc comment, so each export or variable reads with its note. An undocumented run of exports stays together, and the first member under an `@export_group` needs no blank line.
 
 ```gdscript
