@@ -71,6 +71,7 @@ func _on_ball_added(ball: Ball) -> void:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_color_override("font_color", Color(0.8, 0.8, 0.8))
 	label.text = _format_row(ball)
+
 	add_child(label)
 
 	var callable := _on_ball_state_changed.bind(ball)
@@ -111,6 +112,7 @@ func _connect_overlay_toggle() -> void:
 			if is_instance_valid(BallDropOverlay.instance):
 				BallDropOverlay.instance.dev_visible = pressed
 	)
+
 	add_child(checkbox)
 
 

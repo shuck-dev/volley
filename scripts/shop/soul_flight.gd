@@ -137,6 +137,7 @@ func _add_mote(soul_value: int, mote_position: Vector2) -> ShopSoulMote:
 	mote.speed = mote_speed
 
 	add_child(mote)
+
 	mote.global_position = mote_position
 	mote.landed.connect(_on_mote_landed)
 

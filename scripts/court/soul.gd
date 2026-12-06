@@ -1,4 +1,6 @@
-extends Label
+## The soul balance on the court, shown once its readout upgrade is owned.
+
+extends UpgradeReadout
 
 
 func _ready() -> void:

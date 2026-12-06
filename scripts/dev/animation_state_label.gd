@@ -28,6 +28,7 @@ func _refresh() -> void:
 		return
 
 	text = String(sprite.animation)
+
 	var half_height: float = STATE_LABEL_GAP
 
 	if sprite.sprite_frames != null:
@@ -37,5 +38,6 @@ func _refresh() -> void:
 			half_height = frame.get_height() * sprite.scale.y * 0.5 + STATE_LABEL_GAP
 
 	size = Vector2.ZERO
+
 	var min_size: Vector2 = get_minimum_size()
 	position = Vector2(-min_size.x * 0.5, -half_height - min_size.y)

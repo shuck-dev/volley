@@ -103,6 +103,7 @@ theme_override_font_sizes/font_size = 43
 text = "Volleys: 0"
 horizontal_alignment = 1
 script = ExtResource("14_vc")
+upgrade_key = &"volley_count_readout"
 court = NodePath("..")
 
 [node name="PersonalVolleyBestLabel" type="Label" parent="." unique_id=2015920781 node_paths=PackedStringArray("court")]
@@ -113,6 +114,7 @@ offset_bottom = -412.8
 theme_override_font_sizes/font_size = 29
 text = "PB: 0"
 script = ExtResource("15_pb")
+upgrade_key = &"personal_best_readout"
 court = NodePath("..")
 
 [node name="SoulLabel" type="Label" parent="." unique_id=95972184]
@@ -123,6 +125,7 @@ offset_bottom = -402.0
 theme_override_font_sizes/font_size = 29
 text = "Soul: 0"
 script = ExtResource("16_fp")
+upgrade_key = &"soul_readout"
 
 [node name="AutoLabel" type="Label" parent="." unique_id=171294256 node_paths=PackedStringArray("court")]
 offset_left = -169.2

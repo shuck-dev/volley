@@ -1,4 +1,6 @@
-extends Label
+## The best rally so far, shown once its readout upgrade is owned.
+
+extends UpgradeReadout
 
 @export var court: Court
 

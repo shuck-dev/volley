@@ -64,6 +64,7 @@ func _spawn_player_paddle() -> void:
 
 	player_paddle = player_paddle_scene.instantiate()
 	player_paddle.position = player_spawn.position
+
 	add_child(player_paddle)
 
 
@@ -123,6 +124,7 @@ func _activate_partner() -> void:
 
 	partner_paddle = partner_definition.paddle_scene.instantiate()
 	partner_paddle.position = partner_spawn.position
+
 	add_child(partner_paddle)
 
 	partner_paddle.paddle_hit.connect(_on_paddle_hit)

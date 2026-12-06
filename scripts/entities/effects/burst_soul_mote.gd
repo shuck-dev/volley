@@ -56,7 +56,7 @@ func _home(destination: Vector2, delta: float) -> void:
 
 
 func _on_body_entered(body: Node) -> void:
-	if not (body is SoulCatcher):
+	if body != _catcher:
 		return
 
 	landed.emit(soul_value)

@@ -45,6 +45,7 @@ func test_the_down_key_moves_the_paddle_down() -> void:
 
 func test_a_ball_the_paddle_meets_comes_back_and_counts_a_volley() -> void:
 	watch_signals(_court)
+
 	var ball: Ball = _serve_at_paddle()
 
 	var returned: bool = await wait_until(

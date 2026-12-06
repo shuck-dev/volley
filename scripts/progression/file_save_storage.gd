@@ -22,6 +22,7 @@ func write(content: String) -> bool:
 
 	file.store_string(content)
 	file.flush()
+
 	var write_error: Error = file.get_error()
 	file.close()
 
