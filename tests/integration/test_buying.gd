@@ -1,6 +1,6 @@
 extends GutTest
 
-const ShopScene: PackedScene = preload("res://scenes/shop.tscn")
+const ShopScene: PackedScene = preload("res://scenes/shop/shop.tscn")
 const StandardBall: BallDefinition = preload("res://resources/items/standard_ball.tres")
 const SHOP_POSITION: Vector2 = Vector2(1100, 300)
 const FIRST_DROP_POSITION: Vector2 = Vector2(100, 50)

@@ -307,8 +307,8 @@ Godot's end-to-end drag and drop is hard to exercise in GutTest because it requi
 This is a rewrite of the shop's interior, not a fresh feature. Files affected:
 
 **Rewritten:**
-- `res://scenes/shop.tscn` (Node2D root → Control root)
-- `res://scenes/shop_item.tscn` (Node2D with Sprite2D → Control with SubViewport)
+- `res://scenes/shop/shop.tscn` (Node2D root → Control root)
+- `res://scenes/shop/shop_item.tscn` (Node2D with Sprite2D → Control with SubViewport)
 - `res://scripts/shop/shop.gd` (extends Control)
 - `res://scripts/shop/shop_item.gd` (extends Control, new drag API)
 
