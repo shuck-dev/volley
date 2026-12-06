@@ -34,18 +34,12 @@ func show_for(upgrade: UpgradeDefinition, node_rect: Rect2, window_size: Vector2
 	_window_size = window_size
 	_fill(upgrade)
 	show()
-
-	# An autowrap label measures its height before it has a width, so the card is placed again after layout, godot#47005.
-	@warning_ignore("missing_await")
 	_place_after_layout()
 
 
 func _refill() -> void:
 	if visible and _upgrade != null:
 		_fill(_upgrade)
-
-		# An autowrap label measures its height before it has a width, so the card is placed again after layout, godot#47005.
-		@warning_ignore("missing_await")
 		_place_after_layout()
 
 
@@ -100,14 +94,15 @@ func _place_after_layout() -> void:
 	modulate.a = 0.0
 	_place()
 
-	# An autowrap label measures its height before it has a width, so wait a frame for layout, godot#83546.
-	await get_tree().process_frame
+	if not get_tree().process_frame.is_connected(_settle):
+		# An autowrap label measures its height before it has a width, so place again after layout, godot#47005.
+		get_tree().process_frame.connect(_settle, CONNECT_ONE_SHOT)
 
-	if not visible:
-		return
 
-	_place()
-	modulate.a = 1.0
+func _settle() -> void:
+	if visible:
+		_place()
+		modulate.a = 1.0
 
 
 func _place() -> void:
