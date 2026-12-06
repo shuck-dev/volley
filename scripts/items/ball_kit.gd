@@ -14,6 +14,7 @@ var _hidden_key: String = ""
 func _ready() -> void:
 	BallManager.state_changed.connect(_on_state_changed, CONNECT_DEFERRED)
 	UpgradeManager.upgrade_level_changed.connect(_on_upgrade_level_changed)
+	SaveManager.save_cleared.connect(_on_save_cleared)
 	_sync_slots()
 	_refresh()
 
@@ -46,6 +47,11 @@ func _on_upgrade_level_changed(upgrade_key: StringName, _level: int) -> void:
 	if upgrade_key != KIT_SIZE_UPGRADE:
 		return
 
+	_sync_slots()
+	_refresh()
+
+
+func _on_save_cleared() -> void:
 	_sync_slots()
 	_refresh()
 
