@@ -190,12 +190,12 @@ func _detach_panel(panel: Control, dev_hud: Node) -> void:
 	if label != null:
 		label.text = DISPLAY_NAMES.get(panel.name, str(panel.name))
 
+	var inner := wrapper.get_node_or_null("InnerBox") as VBoxContainer
 	var dock := wrapper.get_node_or_null("InnerBox/PopBar/PopDockButton") as Button
 
 	if dock != null:
-		dock.pressed.connect(_on_dock_pressed.bind(panel))
+		dock.pressed.connect(_on_dock_pressed.bind(panel, wrapper, inner))
 
-	var inner := wrapper.get_node_or_null("InnerBox") as VBoxContainer
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	inner.add_child(panel)
@@ -207,16 +207,8 @@ func _detach_panel(panel: Control, dev_hud: Node) -> void:
 	wrapper.visible = true
 
 
-func _on_dock_pressed(panel: Control) -> void:
-	var wrapper := panel.get_parent().get_parent() as PanelContainer
-
-	if wrapper == null:
-		return
-
-	var inner := panel.get_parent()
-
-	if inner:
-		inner.remove_child(panel)
+func _on_dock_pressed(panel: Control, wrapper: PanelContainer, inner: VBoxContainer) -> void:
+	inner.remove_child(panel)
 
 	var dev_hud := wrapper.get_parent()
 
