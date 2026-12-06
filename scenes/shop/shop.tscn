@@ -62,43 +62,57 @@ theme_type_variation = &"StrongLabel"
 text = "0"
 
 [node name="Table" type="Control" parent="." unique_id=1043709126]
-custom_minimum_size = Vector2(400, 228)
+custom_minimum_size = Vector2(440, 210)
 layout_mode = 2
 mouse_filter = 2
 
 [node name="Shelf" type="HBoxContainer" parent="Table" unique_id=681031275]
 layout_mode = 0
-offset_right = 400.0
-offset_bottom = 86.0
+offset_right = 440.0
+offset_bottom = 104.0
 mouse_filter = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 16
 alignment = 1
 script = ExtResource("3_shelf")
 config = ExtResource("4_config")
 
 [node name="TableTop" type="ColorRect" parent="Table" unique_id=1403131502]
 layout_mode = 0
-offset_top = 74.0
-offset_right = 400.0
-offset_bottom = 94.0
+offset_top = 96.0
+offset_right = 440.0
+offset_bottom = 112.0
 mouse_filter = 2
 color = Color(0.55, 0.35, 0.2, 1)
 
 [node name="TableEdge" type="ColorRect" parent="Table" unique_id=1312702625]
 layout_mode = 0
-offset_top = 94.0
-offset_right = 400.0
-offset_bottom = 98.0
+offset_top = 112.0
+offset_right = 440.0
+offset_bottom = 116.0
 mouse_filter = 2
 color = Color(0.65, 0.45, 0.25, 1)
 
 [node name="TableFront" type="ColorRect" parent="Table" unique_id=2008724073]
 layout_mode = 0
-offset_top = 98.0
-offset_right = 400.0
-offset_bottom = 228.0
+offset_top = 116.0
+offset_right = 440.0
+offset_bottom = 210.0
 mouse_filter = 2
 color = Color(0.35, 0.2, 0.1, 1)
+
+[node name="Sign" type="ColorRect" parent="Table/TableFront"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 10.0
+offset_right = -12.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.45, 0.28, 0.15, 1)
 
 [node name="Poster" type="HBoxContainer" parent="Table/TableFront"]
 visible = false
@@ -106,17 +120,17 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 16.0
-offset_top = 12.0
-offset_right = -16.0
-offset_bottom = -12.0
+offset_left = 22.0
+offset_top = 14.0
+offset_right = -22.0
+offset_bottom = -14.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_override_constants/separation = 16
 
 [node name="CloseUp" type="TextureRect" parent="Table/TableFront/Poster"]
-custom_minimum_size = Vector2(96, 96)
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
