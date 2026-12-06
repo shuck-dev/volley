@@ -218,8 +218,21 @@ func _on_animation_state_changed(state: StringName) -> void:
 	if not _animation_controller.is_swing_pending():
 		sprite.speed_scale = 1.0
 
-	if sprite.sprite_frames != null and sprite.sprite_frames.has_animation(state):
-		sprite.play(state)
+	if sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(state):
+		return
+
+	var stance_change: bool = (
+		sprite.animation in PaddleAnimationStateMachine.GROUNDED_SWINGS
+		and state in PaddleAnimationStateMachine.GROUNDED_SWINGS
+	)
+	var carried_frame: int = sprite.frame
+	var carried_progress: float = sprite.frame_progress
+
+	sprite.play(state)
+
+	# A crouch or stand mid-swing carries the swing on. A plain play() would restart the wind-up.
+	if stance_change:
+		_jump_to_frame(carried_frame, carried_progress)
 
 
 ## Starts the swing early enough for its contact frame to land on the ball's actual arrival.
@@ -250,12 +263,24 @@ func _on_swing_zone_entered(body: Node) -> void:
 	_animation_controller.start_swing(is_grounded(), _is_crouching())
 
 
-## Handles the paddle_hit signal to initiate the swing animation, unless anticipation already did.
+## Starts a fast-react swing on contact when anticipation did not start one: it skips the wind-up and opens on the contact frame.
 func _on_paddle_hit_for_swing(_ball: Ball) -> void:
 	if _animation_controller.is_swing_pending():
 		return
 
 	_animation_controller.start_swing(is_grounded(), _is_crouching())
+
+	var swing_state: StringName = _animation_controller.get_state()
+
+	if sprite.animation == swing_state:
+		_jump_to_frame(_animation_controller.contact_frame_for(swing_state), 0.0)
+
+
+## Moves the playing animation to `frame`, kept within its frames.
+func _jump_to_frame(frame: int, progress: float) -> void:
+	var last_frame: int = maxi(sprite.sprite_frames.get_frame_count(sprite.animation) - 1, 0)
+
+	sprite.set_frame_and_progress(clampi(frame, 0, last_frame), progress)
 
 
 ## Clears the swing pending state when the animation finishes.
