@@ -7,7 +7,12 @@ extends Label
 @export var upgrade_key: StringName
 
 
-func _ready() -> void:
+# A notification reaches every script level, so a subclass's own _ready cannot skip this setup.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_READY:
+		return
+
+	assert(upgrade_key != &"", "%s needs an upgrade_key to know when to appear" % name)
 	UpgradeManager.upgrade_level_changed.connect(_on_upgrade_level_changed)
 	_show_if_owned()
 
