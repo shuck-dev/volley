@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check or fix the blank-line rules in GDScript function bodies, above documented members, before assert blocks, after var-built steps, before declarations, and after the file doc."""
+"""Check or fix the blank-line rules in GDScript function bodies, above documented members, before assert blocks, after var-built steps, around tree entry, and after the file doc."""
 
 import re
 import sys
@@ -15,6 +15,7 @@ CLASS_ANNOTATION = re.compile(r"^\s*@(tool|icon|abstract|static_unload)\b")
 MEMBER = re.compile(
     r"^\s*(signal|enum|const|var|func|class|static|@export\w*|@rpc\w*|@warning_ignore\w*|@onready)\b"
 )
+TREE_ENTRY = re.compile(r"^\s+(?:[\w.\[\]]*\.)?(add_child|add_sibling|reparent)\(")
 VAR_LINE = re.compile(r"^\s+var\s")
 CONTINUED = (",", "(", "[", "{", "\\")
 VAR_DECLARATION = re.compile(r"^(\t+)var\s+(\w+)")
@@ -54,6 +55,12 @@ def needs_blank(line, previous):
         return not EMIT.match(previous)
 
     if EMIT.match(previous):
+        return True
+
+    if TREE_ENTRY.match(line):
+        return not TREE_ENTRY.match(previous)
+
+    if TREE_ENTRY.match(previous):
         return True
 
     if SPACED.match(line):
@@ -151,6 +158,9 @@ def find_build_use_inserts(lines):
             if depths[end] > 0 or indent_of(line) > indent:
                 end += 1
                 continue
+
+            if TREE_ENTRY.match(line) and indent_of(line) == indent:
+                break
 
             if declaration and indent_of(line) == indent:
                 if not previous_was_var and step_lines:
