@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Fail when an ext_resource uid differs from the uid of the file its path names."""
+
+import os
+import re
+import subprocess
+import sys
+
+EXT_RESOURCE = re.compile(r'^\[ext_resource\b[^\n]*?\buid="(uid://[^"]+)"[^\n]*?\bpath="(res://[^"]+)"', re.MULTILINE)
+HEADER_UID = re.compile(r'^\[gd_(?:scene|resource)\b[^\n]*?\buid="(uid://[^"]+)"')
+IMPORT_UID = re.compile(r'^uid="(uid://[^"]+)"', re.MULTILINE)
+
+
+def tracked_files():
+    result = subprocess.run(["git", "ls-files", "-z", "*.tscn", "*.tres"], capture_output=True, text=True, check=True)
+    return [p for p in result.stdout.split("\0") if p and not p.startswith("addons/")]
+
+
+def read(path):
+    with open(path, encoding="utf-8") as handle:
+        return handle.read()
+
+
+def real_uid(path):
+    if os.path.exists(path + ".uid"):
+        return read(path + ".uid").strip()
+
+    if os.path.exists(path + ".import"):
+        found = IMPORT_UID.search(read(path + ".import"))
+        return found.group(1) if found else None
+
+    if path.endswith((".tscn", ".tres")) and os.path.exists(path):
+        found = HEADER_UID.match(read(path).split("\n", 1)[0])
+        return found.group(1) if found else None
+
+    return None
+
+
+def main():
+    failures = []
+
+    for source in tracked_files():
+        for found in EXT_RESOURCE.finditer(read(source)):
+            declared, target = found.group(1), found.group(2)[len("res://") :]
+            actual = real_uid(target)
+
+            if actual is not None and actual != declared:
+                failures.append(f"{source}: {target} declares {declared}, its real uid is {actual}")
+
+    for failure in failures:
+        print(failure, file=sys.stderr)
+
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

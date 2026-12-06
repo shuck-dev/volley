@@ -13,6 +13,6 @@ script = ExtResource("1_upgdef")
 key = &"soul_readout"
 display_name = "Soul Readout"
 description = "Shows your soul on the court"
-icon_path = "res://assets/ui/upgrades/temp/soul_readout.png"
+icon_path = "uid://y48ifpk65wik"
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_1")])
 required_upgrade = &"movement_speed"

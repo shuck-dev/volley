@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dnl0sxktawyss"
-path="res://.godot/imported/node_locked.png-ce91795bc804342b4c9cc31d1553ad3a.ctex"
+uid="uid://y48ifpk65wik"
+path="res://.godot/imported/soul_readout.tmp.png-4d18f9595e003d0886126cf2b8ea2096.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/upgrades/temp/node_locked.png"
-dest_files=["res://.godot/imported/node_locked.png-ce91795bc804342b4c9cc31d1553ad3a.ctex"]
+source_file="res://assets/ui/upgrades/soul_readout.tmp.png"
+dest_files=["res://.godot/imported/soul_readout.tmp.png-4d18f9595e003d0886126cf2b8ea2096.ctex"]
 
 [params]
 

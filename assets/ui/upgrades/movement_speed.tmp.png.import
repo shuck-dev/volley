@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bhuyeru86w48q"
-path="res://.godot/imported/kit_size.png-30fa3e179f0f72a3c0808c95f2d80f95.ctex"
+uid="uid://do7t4pjbjka4a"
+path="res://.godot/imported/movement_speed.tmp.png-4ed04bcda7f227eb14668e760a2f9fb8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/upgrades/temp/kit_size.png"
-dest_files=["res://.godot/imported/kit_size.png-30fa3e179f0f72a3c0808c95f2d80f95.ctex"]
+source_file="res://assets/ui/upgrades/movement_speed.tmp.png"
+dest_files=["res://.godot/imported/movement_speed.tmp.png-4ed04bcda7f227eb14668e760a2f9fb8.ctex"]
 
 [params]
 

@@ -13,6 +13,6 @@ script = ExtResource("1_upgdef")
 key = &"personal_best_readout"
 display_name = "Personal Best"
 description = "Shows your best rally"
-icon_path = "res://assets/ui/upgrades/temp/personal_best_readout.png"
+icon_path = "uid://b1dofac36j0jl"
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_1")])
 required_upgrade = &"volley_count_readout"

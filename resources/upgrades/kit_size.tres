@@ -33,6 +33,6 @@ script = ExtResource("1_upgdef")
 key = &"kit_size"
 display_name = "Kit Size"
 description = "Adds a slot to the Ball Kit"
-icon_path = "res://assets/ui/upgrades/temp/kit_size.png"
+icon_path = "uid://bhuyeru86w48q"
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_kit1"), SubResource("UpgradeLevel_kit2"), SubResource("UpgradeLevel_kit3"), SubResource("UpgradeLevel_kit4"), SubResource("UpgradeLevel_kit5")])
 required_upgrade = &"movement_speed"

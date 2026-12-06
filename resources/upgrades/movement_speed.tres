@@ -24,5 +24,5 @@ key = &"movement_speed"
 display_name = "Movement Speed"
 description = "+{per_level}% movement speed"
 stat_base_value = 560.0
-icon_path = "res://assets/ui/upgrades/temp/movement_speed.png"
+icon_path = "uid://do7t4pjbjka4a"
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_move1"), SubResource("UpgradeLevel_move2"), SubResource("UpgradeLevel_move3")])

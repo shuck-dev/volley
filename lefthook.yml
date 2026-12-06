@@ -47,6 +47,11 @@ pre-commit:
       exclude:
         - "addons/**"
       run: python3 .ci/check_gd_spacing.py {staged_files}
+    ext-resource-uids:
+      glob: "*.{tscn,tres,import,uid}"
+      exclude:
+        - "addons/**"
+      run: python3 .ci/check_ext_resource_uids.py
     comment-sentences:
       glob: "*.{gd,py,sh,yml,yaml}"
       exclude:

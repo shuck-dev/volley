@@ -7,11 +7,13 @@ AI is a tool the maintainer uses. This is a notice of where.
 - Writing and reviewing code, tests, and configuration.
 - Drafting technical documentation.
 - Root-cause analysis and CI workflow work.
+- Temporary placeholder art: simple flat shapes that AI agents draw in code, so a feature can be built and played before its art exists. Each placeholder is named `.tmp`, and a release check keeps them out of releases.
 
 **AI is not used for:**
 
 - The world, the story, the characters, or any of the game's prose.
-- Art, music, or sound. No generative-AI assets ship in the game.
+- Final art, music, or sound.
+- Generative images. No image model produces any asset, placeholders included.
 - Marketing, devlogs, or replies in community spaces.
 - Merge decisions. Pull requests merge when the maintainer merges them by hand.
 

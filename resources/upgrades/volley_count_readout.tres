@@ -13,6 +13,6 @@ script = ExtResource("1_upgdef")
 key = &"volley_count_readout"
 display_name = "Volley Count"
 description = "Shows the rally's volley count"
-icon_path = "res://assets/ui/upgrades/temp/volley_count_readout.png"
+icon_path = "uid://ca63xj1c623t7"
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_1")])
 required_upgrade = &"movement_speed"

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b1dofac36j0jl"
-path="res://.godot/imported/personal_best_readout.png-de11e690e5630e57c5eaaf73657ba7a8.ctex"
+uid="uid://djkisxpftjxgp"
+path="res://.godot/imported/return_angle.tmp.png-f6388efceeb2b10a499d192e7b0ab386.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/upgrades/temp/personal_best_readout.png"
-dest_files=["res://.godot/imported/personal_best_readout.png-de11e690e5630e57c5eaaf73657ba7a8.ctex"]
+source_file="res://assets/ui/upgrades/return_angle.tmp.png"
+dest_files=["res://.godot/imported/return_angle.tmp.png-f6388efceeb2b10a499d192e7b0ab386.ctex"]
 
 [params]
 

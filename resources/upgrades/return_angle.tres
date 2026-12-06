@@ -23,6 +23,6 @@ script = ExtResource("1_upgdef")
 key = &"return_angle"
 display_name = "Return Angle"
 description = "Makes shots straighter"
-icon_path = "res://assets/ui/upgrades/temp/return_angle.png"
+icon_path = "uid://djkisxpftjxgp"
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_retu1"), SubResource("UpgradeLevel_retu2"), SubResource("UpgradeLevel_retu3")])
 required_upgrade = &"movement_speed"
