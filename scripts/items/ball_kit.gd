@@ -14,9 +14,8 @@ var _hidden_key: String = ""
 func _ready() -> void:
 	BallManager.state_changed.connect(_on_state_changed, CONNECT_DEFERRED)
 	UpgradeManager.upgrade_level_changed.connect(_on_upgrade_level_changed)
-	SaveManager.save_cleared.connect(_on_save_cleared)
+	SaveManager.save_cleared.connect(_sync_slots)
 	_sync_slots()
-	_refresh()
 
 	drag_controller.pickup_started.connect(_on_pickup_started)
 	drag_controller.drop_completed.connect(_on_drop_completed)
@@ -48,12 +47,6 @@ func _on_upgrade_level_changed(upgrade_key: StringName, _level: int) -> void:
 		return
 
 	_sync_slots()
-	_refresh()
-
-
-func _on_save_cleared() -> void:
-	_sync_slots()
-	_refresh()
 
 
 func _refresh() -> void:
@@ -96,6 +89,7 @@ func _sync_slots() -> void:
 
 	visible = capacity > 0
 	_fit_to_slots()
+	_refresh()
 
 
 func _release_balls_past(capacity: int) -> void:
