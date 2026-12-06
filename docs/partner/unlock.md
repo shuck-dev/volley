@@ -8,7 +8,7 @@ Let the player spend friendship to recruit Martha, their first partner, adding a
 
 ## Current state
 
-The right side of the arena is a `Wall` scene (`scenes/wall.tscn`) that carries the painted garden wall and its collision, instanced by the court, and bounces the ball back. The player paddle is a `CharacterBody2D` on the left with input handling, item-driven speed/size, and hit tracking. Autoplay AI exists in `AutoplayController` and drives the player paddle during idle mode using a reaction-delay buffer and speed-capped tracking.
+The right side of the arena is a `Wall` scene (`scenes/entities/wall.tscn`) that carries the painted garden wall and its collision, instanced by the court, and bounces the ball back. The player paddle is a `CharacterBody2D` on the left with input handling, item-driven speed/size, and hit tracking. Autoplay AI exists in `AutoplayController` and drives the player paddle during idle mode using a reaction-delay buffer and speed-capped tracking.
 
 The Progression Manager (SH-32) already handles the shop unlock: it listens to `ItemManager.soul_balance_changed`, checks a threshold from config, flips a flag in `ProgressionData`, persists, and emits a signal. The partner unlock is another tier in this same system.
 
@@ -482,7 +482,7 @@ When Martha becomes active, `EffectManager.register_source(martha_resource)` is 
 
 ### Right wall
 
-The right wall is a `Wall` scene (`scenes/wall.tscn`) carrying the painted garden wall and its collision, instanced by the court. It bounces the ball whether or not a partner is active, so the partner needs no wall-mode switch.
+The right wall is a `Wall` scene (`scenes/entities/wall.tscn`) carrying the painted garden wall and its collision, instanced by the court. It bounces the ball whether or not a partner is active, so the partner needs no wall-mode switch.
 
 ### Scene setup in `game.gd`
 
