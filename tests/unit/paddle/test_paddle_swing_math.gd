@@ -43,6 +43,7 @@ func test_anticipated_speed_scale(
 			[0.125, 3, 4.0, -1.0],  # too close even at the cap: leave it to contact
 			[0.0, 3, 4.0, -1.0],  # contact is now
 			[0.5, 0, 4.0, -1.0],  # no wind-up to play
+			[0.0, 0, 4.0, -1.0],  # no wind-up, even at contact: the contact swing covers it
 			[0.5, 3, 0.0, -1.0],  # no frame rate
 		]
 	)
