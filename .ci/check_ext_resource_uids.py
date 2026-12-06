@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail when an ext_resource uid differs from the uid of the file its path names."""
+"""Fail when an ext_resource path names a missing file or declares another file's uid."""
 
 import os
 import re
@@ -42,6 +42,11 @@ def main():
     for source in tracked_files():
         for found in EXT_RESOURCE.finditer(read(source)):
             declared, target = found.group(1), found.group(2)[len("res://") :]
+
+            if not os.path.exists(target):
+                failures.append(f"{source}: ext_resource path res://{target} does not exist")
+                continue
+
             actual = real_uid(target)
 
             if actual is not None and actual != declared:
