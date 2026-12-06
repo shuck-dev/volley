@@ -1,9 +1,6 @@
 class_name DropTarget
 extends Area2D
 
-## Physics layers a ball collides with, world and items, so a soul catcher never blocks a drop.
-const BLOCKING_LAYERS: int = 0b11
-
 ## Lower wins when several targets accept the same release, see ItemDragController.
 @export var drop_priority: int = 0
 
@@ -46,6 +43,8 @@ func contains_point(world_position: Vector2) -> bool:
 ## A physical placement check: true when `collision_shape` at `world_position` overlaps nothing.
 ## Targets that accept anywhere inside their rect without a real placement don't call this.
 func _projection_clear(world_position: Vector2, collision_shape: Shape2D) -> bool:
+	assert(collision_mask != 0, "A drop target's collision_mask must list the layers that block it")
+
 	if _world == null:
 		return true
 
@@ -60,7 +59,9 @@ func _projection_clear(world_position: Vector2, collision_shape: Shape2D) -> boo
 	var params: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
 	params.shape = collision_shape
 	params.transform = Transform2D(0.0, world_position)
-	params.collision_mask = BLOCKING_LAYERS
+
+	# Monitoring is off, so this target's own mask lists the layers that block a drop.
+	params.collision_mask = collision_mask
 	params.collide_with_bodies = true
 	params.collide_with_areas = false
 

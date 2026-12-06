@@ -146,7 +146,7 @@ offset_bottom = -172.0
 
 [node name="CourtDropTarget" type="Area2D" parent="." unique_id=1902001003]
 collision_layer = 0
-collision_mask = 0
+collision_mask = 3
 input_pickable = false
 monitoring = false
 script = ExtResource("26_cdt")
@@ -157,7 +157,7 @@ shape = SubResource("RectangleShape2D_court_drop")
 
 [node name="VenueDropTarget" type="Area2D" parent="." unique_id=1902001004]
 collision_layer = 0
-collision_mask = 0
+collision_mask = 3
 input_pickable = false
 monitoring = false
 script = ExtResource("27_vdt")

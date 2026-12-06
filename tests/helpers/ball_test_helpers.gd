@@ -20,6 +20,9 @@ const VENUE_SIZE: Vector2 = Vector2(4000, 2400)
 const COURT_PRIORITY: int = 30
 const VENUE_PRIORITY: int = 50
 
+## Mirror of the blocking mask authored in the shipped court scene.
+const DROP_BLOCKING_MASK: int = 3
+
 
 ## Swaps BallManager, BallTracker and SaveManager state for empty state, restoring it on free.
 ## The drag code reads the autoloads directly, so a test must drive those, not a double.
@@ -129,6 +132,7 @@ static func make_kit(test: Node, drag_controller: ItemDragController, capacity: 
 static func make_drop_targets(test: Node) -> void:
 	var court_target: CourtDropTarget = CourtDropTargetScript.new()
 	court_target.drop_priority = COURT_PRIORITY
+	court_target.collision_mask = DROP_BLOCKING_MASK
 
 	court_target.add_child(attach_rect_shape(COURT_SIZE))
 
@@ -136,6 +140,7 @@ static func make_drop_targets(test: Node) -> void:
 
 	var venue_target: VenueDropTarget = VenueDropTargetScript.new()
 	venue_target.drop_priority = VENUE_PRIORITY
+	venue_target.collision_mask = DROP_BLOCKING_MASK
 
 	venue_target.add_child(attach_rect_shape(VENUE_SIZE))
 
