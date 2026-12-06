@@ -19,10 +19,9 @@ static func speed_scale_for_contact_time(
 	base_fps: float,
 	max_speed_scale: float,
 ) -> float:
+	# Contact at boundary 0 is now, so play as fast as allowed.
 	if time_to_contact_seconds <= 0.0 or base_fps <= 0.0 or contact_frame_index <= 0:
 		return max_speed_scale
-
-	# Contact at boundary 0 is now, so play as fast as allowed.
 
 	var natural_seconds: float = contact_frame_index / base_fps
 
