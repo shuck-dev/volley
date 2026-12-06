@@ -74,18 +74,19 @@ func set_paddles(paddles: Array[Paddle], overlays: Array[DevOverlay]) -> void:
 
 func _sprite_frame_size() -> Vector2:
 	for paddle in _paddles:
-		var sprite := paddle.sprite
+		var frames := paddle.sprite.sprite_frames
+		var animation := paddle.sprite.animation
 
-		if (
-			sprite.sprite_frames != null
-			and sprite.sprite_frames.get_frame_count(sprite.animation) > 0
-		):
-			var frame: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, 0)
+		if frames == null or frames.get_frame_count(animation) == 0:
+			continue
 
-			if frame != null:
-				return Vector2(
-					frame.get_width() * sprite.scale.x, frame.get_height() * sprite.scale.y
-				)
+		var frame := frames.get_frame_texture(animation, 0)
+
+		if frame != null:
+			return Vector2(
+				frame.get_width() * paddle.sprite.scale.x,
+				frame.get_height() * paddle.sprite.scale.y
+			)
 
 	return Vector2.ZERO
 
