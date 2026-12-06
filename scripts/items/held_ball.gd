@@ -46,6 +46,7 @@ func put_into_play(position: Vector2, velocity: Vector2) -> void:
 			_body.reparent(_home)
 
 		_body.global_position = position
+		_body.reset_physics_interpolation()
 		_body.enter_play()
 		_body.linear_velocity = velocity
 
