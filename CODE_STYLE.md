@@ -171,6 +171,10 @@ A documented member starts its own block: leave a blank line above its `##` doc 
 
 ## GDScript
 
+### `@abstract` on the declaration's line
+
+`@abstract` sits on the same line as the `class_name`, `class` or `func` it marks: `@abstract class_name DropTarget`, `@abstract func can_accept(...)`. Godot's [style guide](https://docs.godotengine.org/en/4.7/tutorials/scripting/gdscript/gdscript_styleguide.html#class-declaration) puts a script's `@abstract` on its own line above `class_name`, but `gdformat` always joins them and has no option to keep them apart; its maintainer chose one form for every `@abstract` ([gdtoolkit#400](https://github.com/Scony/godot-gdscript-toolkit/issues/400)). Write the form the formatter keeps.
+
 ### Method order: system, public, private
 
 Order a script's methods in three groups: Godot engine callbacks (`_ready`, `_physics_process`, `_init`, and the like), then public methods (no leading underscore), then private helpers (leading underscore). Within each group, order by call sequence where one exists, callers before callees.
