@@ -4,7 +4,7 @@ extends Control
 @export var open_button: Button
 @export var close_button: Button
 
-## The full-screen upgrade view, hidden until the open button is pressed.
+## The full-screen upgrade view.
 @export var screen: Control
 
 @export var soul_label: Label

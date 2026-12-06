@@ -3,7 +3,7 @@
 class_name UpgradeReadout
 extends Label
 
-## The upgrade whose first level makes this readout appear.
+## The key of the upgrade this readout tracks.
 @export var upgrade_key: StringName
 
 

@@ -8,7 +8,7 @@ signal pressed(ball_key: String)
 ## Below the world targets, so a release over the Kit lands here, not on the court behind it.
 const KIT_DROP_PRIORITY: int = 10
 
-## Shows the stored ball and takes the press that picks it up.
+## The ball slot inside this kit slot.
 @export var ball_slot: BallSlot
 
 ## This slot's own independent destination index, set by BallKit when it instances the slot.

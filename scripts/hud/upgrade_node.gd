@@ -11,7 +11,7 @@ const _SHAKE_SWINGS: Array[float] = [-1.0, 1.0, -0.5, 0.0]
 
 @export var upgrade: UpgradeDefinition
 
-## The clickable face that buys the next level.
+## The node's clickable face.
 @export var face: TextureButton
 
 @export var icon_rect: TextureRect
@@ -22,7 +22,7 @@ const _SHAKE_SWINGS: Array[float] = [-1.0, 1.0, -0.5, 0.0]
 @export var owned_face: Texture2D
 @export var open_face: Texture2D
 
-## Shown while the next level costs more soul than the player has, owned or not.
+## The face for a level the player cannot afford.
 @export var unaffordable_face: Texture2D
 @export var locked_face: Texture2D
 @export var lock_icon: Texture2D
@@ -33,7 +33,7 @@ const _SHAKE_SWINGS: Array[float] = [-1.0, 1.0, -0.5, 0.0]
 @export var face_radius_ratio := 0.43
 
 @export_group("Refusal")
-## How far the node swings each way when a click cannot buy.
+## How far the node swings each way.
 @export var shake_distance := 6.0
 
 ## Length of the whole shake, in seconds.

@@ -9,7 +9,7 @@ signal pressed(ball_key: String)
 ## Icon art stays out of BallDefinition so the boot path does not load it for every owned item.
 const ICON_DIR: String = "res://assets/balls/"
 
-## Shows the displayed ball's icon.
+## The displayed ball's icon.
 @export var icon: TextureRect
 
 var _ball_key: String = ""
