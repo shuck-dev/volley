@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check or fix the blank-line rules in GDScript function bodies, above documented members, before assert blocks, after var-built steps, around tree entry, and after the file doc."""
+"""Check or fix the blank-line rules in GDScript function bodies, above documented members, around assert blocks, after var-built steps, around tree entry, and after the file doc."""
 
 import re
 import sys
@@ -50,12 +50,15 @@ def needs_blank(line, previous, head=None):
         return False
 
     if ASSERT.match(line):
-        return not ASSERT.match(previous)
+        return not ASSERT.match(head or previous)
 
     if EMIT.match(line):
         return not EMIT.match(previous)
 
     if EMIT.match(previous):
+        return True
+
+    if ASSERT.match(head or previous):
         return True
 
     if TREE_ENTRY.match(line):
