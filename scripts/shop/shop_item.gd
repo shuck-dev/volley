@@ -27,11 +27,8 @@ signal unhovered(item: ShopItem)
 ## Glass over the ball while the player cannot afford it.
 @export var case_overlay: CanvasItem
 
-## How much larger the ball shows on the table than in play, so it reads at a glance.
-@export var ball_scale := 1.6
-
 ## Height of the ball's centre above the counter, so it rests on the table top.
-@export var rest_height := 17.0
+@export var rest_height := 11.0
 
 ## The ball this item sells.
 var ball_definition: BallDefinition
@@ -175,7 +172,6 @@ func _build_ball() -> void:
 		_ball_instance.queue_free()
 
 	_ball_instance = ball_definition.scene.instantiate()
-	_ball_instance.scale = Vector2.ONE * ball_scale
 	_ball_instance.position = Vector2(
 		ball_stand.custom_minimum_size.x / 2.0, ball_stand.custom_minimum_size.y - rest_height
 	)
