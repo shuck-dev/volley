@@ -1,4 +1,6 @@
-extends Label
+## The court's volley count, shown once its readout upgrade is owned.
+
+extends UpgradeReadout
 
 @export var court: Court
 
