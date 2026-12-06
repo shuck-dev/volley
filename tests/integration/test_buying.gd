@@ -70,6 +70,7 @@ func test_a_bought_ball_dropped_on_the_shop_is_not_refunded() -> void:
 
 	await wait_frames(30)
 
+	assert_signal_emitted(_drag, "drop_completed")
 	assert_eq(BallManager.get_owned_count(StandardBall.key), 1)
 	assert_eq(EconomyManager.get_soul_balance(), _starting_balance - price)
 
