@@ -11,7 +11,7 @@ const MAX_ARCS := 3
 
 var dev_visible: bool = false
 
-var _ball_arcs: Dictionary = {}
+var _arcs_by_ball_id: Dictionary[int, BallArcs] = {}
 
 
 class BallArcs:
@@ -51,10 +51,10 @@ func _process(_delta: float) -> void:
 
 		var in_arc := ball.play_state == Ball.PlayState.PLAY_ARC
 
-		if not _ball_arcs.has(id):
-			_ball_arcs[id] = BallArcs.new()
+		if not _arcs_by_ball_id.has(id):
+			_arcs_by_ball_id[id] = BallArcs.new()
 
-		var entry: BallArcs = _ball_arcs[id]
+		var entry: BallArcs = _arcs_by_ball_id[id]
 
 		if in_arc:
 			entry.current.append(ball.global_position)
@@ -66,15 +66,15 @@ func _process(_delta: float) -> void:
 
 			entry.current = []
 
-	for id in _ball_arcs.keys():
+	for id in _arcs_by_ball_id.keys():
 		if not live_ids.has(id):
-			_ball_arcs.erase(id)
+			_arcs_by_ball_id.erase(id)
 
 	queue_redraw()
 
 
 func _draw() -> void:
-	for entry: BallArcs in _ball_arcs.values():
+	for entry: BallArcs in _arcs_by_ball_id.values():
 		for arc_idx: int in range(entry.completed.size()):
 			var arc: Array = entry.completed[arc_idx]
 
@@ -106,7 +106,7 @@ func _draw() -> void:
 
 	var all_positions: Array[Vector2] = []
 
-	for entry: BallArcs in _ball_arcs.values():
+	for entry: BallArcs in _arcs_by_ball_id.values():
 		for arc: Array in entry.completed:
 			for p: Vector2 in arc:
 				all_positions.append(p)
