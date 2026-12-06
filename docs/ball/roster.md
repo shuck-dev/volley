@@ -14,8 +14,8 @@ Balls are not unique. Duplicates work identically to the first copy. All duplica
 | Tennis ball | 10 |
 | Goop | 80 |
 | Comeback | 100 |
-| Cadence | 100 |
-| Cheater | 120 |
+| Clockwork Ball | 100 |
+| Practice Ball | 120 |
 | Pluck | 60 |
 
 Pluck is unique, one purchase.
@@ -76,10 +76,10 @@ Worn felt ball from an old toybox.
 - L2: once per consolidation, a ball that would miss semicircles around you. One save per consolidation. More balls on court means more chances to miss; the save is a safety net, not a guarantee.
 - L3: save shared with partner; can be spent on their miss or yours. You don't choose which. Two players, one save; more court pressure thins it further.
 
-## Cheater
+## Practice Ball
 
 Role: ball
-Shifting weights inside, doesn't fly true.
+Light plastic full of holes that catch the air.
 
 | L | Trigger | Frequency | Reward |
 |---|---|---|---|
@@ -87,9 +87,10 @@ Shifting weights inside, doesn't fly true.
 | L2 | Lurch, every 3-5 hits. Lateral physics push | ~1 in 4 hits | Medium bonus per hit |
 | L3 | Mad dash, every 15s | 3s burst | Large soul burst |
 
-## Cadence
+## Clockwork Ball
 
 Role: ball
+A wind-up toy that surges and runs down.
 
 | L | Trigger | Frequency | Reward |
 |---|---|---|---|
@@ -97,7 +98,7 @@ Role: ball
 | L2 | Rhythm is erratic | Most hits | Increased bonus per hit |
 | L3 | Surge, every 15s | 5s activation | Large soul burst on hits during surge |
 
-Sister to Cheater. Both teach reading an unpredictable ball: Cheater through spatial deception, Cadence through tempo deception.
+Sister to the Practice Ball. Both teach reading an unpredictable ball: the Practice Ball through spatial deception, the Clockwork Ball through tempo deception.
 
 ## Pluck
 
@@ -122,11 +123,11 @@ graph TD
 | Tennis ball | Rally loop (hit, miss, consolidate) |
 | Goop        | Multi-ball management, merging |
 | Comeback    | Positioning shapes ball path |
-| Cheater     | Reading the ball in flight, unpredictability |
-| Cadence     | Reading tempo, rhythm disruption |
+| Practice Ball  | Reading the ball in flight, unpredictability |
+| Clockwork Ball | Reading tempo, rhythm disruption |
 | Pluck       | Manual ball handling |
 
 ## Removed
 
 Helmet, Friendship bracelet; old starter equipment. Move to future shop.
-Magnetism repurposed into Comeback. Cadence repurposed from equipment into ball.
+Magnetism repurposed into Comeback. Cadence equipment repurposed into the Clockwork Ball.

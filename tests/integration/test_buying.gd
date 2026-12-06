@@ -2,7 +2,6 @@ extends GutTest
 
 const ShopScene: PackedScene = preload("res://scenes/shop/shop.tscn")
 const StandardBall: BallDefinition = preload("res://resources/items/standard_ball.tres")
-const SHOP_POSITION: Vector2 = Vector2(1100, 300)
 const FIRST_DROP_POSITION: Vector2 = Vector2(100, 50)
 const SECOND_DROP_POSITION: Vector2 = Vector2(200, 60)
 const STREAM_TIMEOUT_SECONDS: float = 10.0
@@ -16,10 +15,29 @@ func before_each() -> void:
 	_drag = BallTestHelpers.use_drag_world(self, [StandardBall])
 	watch_signals(_drag)
 
+	# On its own CanvasLayer as in the venue, so its controls sit in screen space.
+	var interface_layer := CanvasLayer.new()
+
 	_shop = ShopScene.instantiate()
 	_shop.drag_controller = _drag
-	_shop.position = SHOP_POSITION
-	add_child_autofree(_shop)
+	_shop.slide_seconds = 0.0
+
+	interface_layer.add_child(_shop)
+
+	add_child_autofree(interface_layer)
+
+	await wait_physics_frames(2)
+
+	assert_false(_shop.shelf.visible, "precondition: the table starts pushed back")
+
+	await InputTestHelpers.click_at(self, _shop.tab.get_global_rect().get_center())
+
+	await wait_physics_frames(2)
+
+	assert_true(
+		get_viewport().get_visible_rect().encloses(_shop.table.get_global_rect()),
+		"precondition: the tab pulls the table fully on screen"
+	)
 
 	_starting_balance = EconomyManager.get_soul_balance()
 
@@ -29,7 +47,18 @@ func after_each() -> void:
 
 
 func test_a_ball_bought_and_dropped_on_the_court_is_owned_and_paid_for() -> void:
-	var price: int = _shelf_item().purchase_price()
+	var item: ShopItem = _shelf_item()
+	var price: int = item.purchase_price()
+
+	InputTestHelpers.move_to(_screen_position_of_item(item))
+
+	await wait_physics_frames(2)
+
+	assert_eq(_shop.banner.text, item.ball_definition.description, "hovering a ball describes it")
+	assert_true(
+		_shop.poster.visible and not _shop.restock_button.visible,
+		"the poster stands in for restock"
+	)
 
 	var ball_key: String = await _buy_and_drop_at(FIRST_DROP_POSITION)
 
@@ -42,12 +71,7 @@ func test_a_second_ball_bought_after_a_restock_joins_the_first_on_the_court() ->
 	var first_key: String = await _buy_and_drop_at(FIRST_DROP_POSITION)
 	var first_ball: Ball = BallTracker.get_ball_for_key(first_key)
 
-	await InputTestHelpers.click_at(
-		self,
-		InputTestHelpers.screen_position_of(
-			self, _shop.restock_button.get_global_rect().get_center()
-		)
-	)
+	await InputTestHelpers.click_at(self, _shop.restock_button.get_global_rect().get_center())
 
 	var second_key: String = await _buy_and_drop_at(SECOND_DROP_POSITION)
 
@@ -67,7 +91,9 @@ func test_a_bought_ball_dropped_on_the_shop_is_not_refunded() -> void:
 
 	await InputTestHelpers.release_at(self, shelf_screen_position)
 
-	await wait_frames(30)
+	await wait_for_signal(_drag.drop_completed, STREAM_TIMEOUT_SECONDS)
+
+	await wait_physics_frames(30)
 
 	assert_signal_emitted(_drag, "drop_completed")
 	assert_eq(BallManager.get_owned_count(StandardBall.key), 1)
@@ -91,7 +117,7 @@ func test_letting_go_before_the_price_streams_in_calls_the_purchase_off() -> voi
 	assert_true(await _wait_for_balance(_starting_balance), "the part-streamed price comes back")
 	assert_signal_not_emitted(_drag, "pickup_started")
 	assert_eq(BallManager.get_owned_count(StandardBall.key), 0)
-	assert_true(item.visible, "the ball stays on the shelf")
+	assert_eq(item.get_parent(), _shop.shelf, "the ball stays on the shelf")
 
 
 func _shelf_item() -> ShopItem:
@@ -103,7 +129,7 @@ func _shelf_item() -> ShopItem:
 
 
 func _screen_position_of_item(item: ShopItem) -> Vector2:
-	return InputTestHelpers.screen_position_of(self, item.global_position)
+	return item.ball_slot.get_global_rect().get_center()
 
 
 func _press_item(item: ShopItem) -> void:

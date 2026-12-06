@@ -4,9 +4,13 @@ Zach's stall at the edge of the garden. The protagonist spends soul here on ball
 
 ## What the player does
 
-The stall shows a handful of balls at a time. Each carries a price in soul and the player buys one by taking it off the table. A restock button rerolls what is on offer: the first restock is free, and after that it costs a share of what is currently laid out, so clearing the table has a price.
+The shop is a table that pulls out from the bottom-right of the screen. A tab showing the soul count pulls the table out or pushes it back.
 
-A ball the player already owns leaves the table when they buy it. Buying a second copy of the same ball costs double each time.
+The table shows a handful of balls, each with a price tag. Hovering a ball shows its one-line description on the table's front. The player buys a ball by holding it while motes fly from the tab to the ball as the soul is spent, then taking it off the table. A bought ball leaves the table and stays bought, wherever the player releases it.
+
+A restock button rerolls what is on offer: the first restock is free, and after that it costs a share of what is currently on offer, so clearing the table has a price.
+
+Buying a second copy of the same ball costs double each time.
 
 ## Where it sits in the fiction
 

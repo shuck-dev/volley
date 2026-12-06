@@ -13,7 +13,7 @@ extends PanelContainer
 ## Space between the node and the card.
 @export var gap := 14.0
 
-## Cost colour when the player has too little soul for the next level.
+## The cost colour for a level the player cannot afford.
 @export var short_cost_color := Color(1.0, 0.663, 0.561)
 
 var _upgrade: UpgradeDefinition

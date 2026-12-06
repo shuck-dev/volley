@@ -6,13 +6,15 @@ The rig is Godot 4. The camera is 2D. Depth comes from layered painted planes sc
 
 ---
 
-## Two layers, one diegetic
+## Three layers, one aim: diegetic
 
-The engine has two layers, and they do different jobs.
+The engine has a world layer, an interface layer, and a developer layer. Each element goes where it reads best, and the aim holds in all of them: the player sees objects from the fiction, not abstract chrome.
 
-The world layer holds the fiction. Painted backgrounds, the court, the racquets, the ball, the friend at her stall, the feeders, the workshop, the characters: all of it sits in the world layer, and the camera carries the layer with it as it moves and zooms. Anything the player can see in-fiction lives here.
+The world layer holds the fiction. Painted backgrounds, the court, the racquets, the ball, the friend at her stall, the feeders, the workshop, the characters: all of it sits in the world layer, and the camera carries the layer with it as it moves and zooms. The volley counter is a wooden plaque on the court. The personal best is a sign on the wall. A shipment landing is a thump and a small pulse on the mat.
 
-The screen-space layer is a separate `CanvasLayer` that ignores the camera. Only the developer HUD sits on it: framerate, debug toggles, state inspection. Player-facing state never lives there. The volley counter is a wooden plaque on the court. The personal best is a sign on the wall. The friendship balance is a counter the friend keeps. A shipment landing is a thump and a small pulse on the mat. The world tells the player what is happening, in objects the player can point at.
+The interface layer is a `CanvasLayer` that ignores the camera. It carries the player interface that reads better pinned to the screen: the ball kit along the bottom-left and the shop, a table that pulls out at the bottom-right. These elements aim for an in-fiction look: they are painted in the same hand as the world.
+
+The developer layer is its own `CanvasLayer` for framerate, debug toggles, and state inspection. It is the only layer that carries no fiction.
 
 ---
 

@@ -12,12 +12,12 @@ signal purchase_completed
 ## Speed purchase motes fly at, faster than a burst since they are not showing off.
 @export var mote_speed := 1800.0
 
-## The flight carrying soul out to a catcher, refunding ones living on as children.
+## The flight carrying soul out to the item, refunding ones living on as children.
 var _purchase: SoulFlight = null
 
 
-## Drains price from the counter into catcher, one mote per denomination.
-func drain_soul_purchase(catcher: SoulCatcher, price: int) -> void:
+## Drains price from the counter to `target`, one mote per denomination.
+func drain_soul_purchase(target: Vector2, price: int) -> void:
 	# One purchase at a time: a second drain would orphan the flight paying for the first.
 	if _purchase != null:
 		return
@@ -32,7 +32,7 @@ func drain_soul_purchase(catcher: SoulCatcher, price: int) -> void:
 
 	_purchase = _add_flight()
 
-	_purchase.drain(catcher, values, _spawn_position)
+	_purchase.drain(target, values, _spawn_position)
 
 
 ## Sends back every soul taken before a complete purchase.

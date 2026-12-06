@@ -4,75 +4,159 @@
 [ext_resource type="Script" uid="uid://c2a0087qtv261" path="res://scripts/shop/soul_purchase_handler.gd" id="2_xfvoa"]
 [ext_resource type="Script" uid="uid://cmae2lmbcea60" path="res://scripts/shop/shop_shelf.gd" id="3_shelf"]
 [ext_resource type="Resource" uid="uid://chvlknec42lek" path="res://resources/shop_config.tres" id="4_config"]
+[ext_resource type="Theme" uid="uid://drdkx1tyfocn0" path="res://resources/themes/daylight_theme.tres" id="5_theme"]
+[ext_resource type="PackedScene" uid="uid://oufjh3hs5t6f" path="res://scenes/hud/ui_soul_mote.tscn" id="6_mote"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_table"]
-size = Vector2(400, 20)
-
-[node name="Shop" type="Node2D" unique_id=177934000 node_paths=PackedStringArray("soul_label", "restock_button", "shelf", "purchase_handler")]
+[node name="Shop" type="HBoxContainer" unique_id=177934000 node_paths=PackedStringArray("tab", "soul_count", "table", "poster", "poster_image", "banner", "restock_button", "shelf", "purchase_handler")]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme = ExtResource("5_theme")
 script = ExtResource("1_shop")
-soul_label = NodePath("SoulLabel")
-restock_button = NodePath("RefreshButton")
-shelf = NodePath("Shelf")
+tab = NodePath("Tab")
+soul_count = NodePath("Tab/Row/SoulCount")
+table = NodePath("Table")
+poster = NodePath("Table/TableFront/Poster")
+poster_image = NodePath("Table/TableFront/Poster/CloseUp")
+banner = NodePath("Table/TableFront/Poster/Banner")
+restock_button = NodePath("Table/TableFront/RefreshButton")
+shelf = NodePath("Table/Shelf")
 purchase_handler = NodePath("SoulPurchaseHandler")
 
-[node name="SoulLabel" type="Label" parent="." unique_id=1271857459]
-offset_left = -100.0
-offset_top = -123.0
-offset_right = 100.0
-offset_bottom = -83.0
-text = "Soul: 0"
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="Tab" type="Button" parent="." unique_id=1271857459]
+custom_minimum_size = Vector2(96, 44)
+layout_mode = 2
+size_flags_vertical = 8
+theme_type_variation = &"AccentButton"
 
-[node name="Table" type="StaticBody2D" parent="." unique_id=1043709126]
-collision_layer = 0
+[node name="Row" type="HBoxContainer" parent="Tab"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+alignment = 1
 
-[node name="TableShape" type="CollisionShape2D" parent="Table" unique_id=2025432732]
-shape = SubResource("RectangleShape2D_table")
+[node name="SoulMote" parent="Tab/Row" unique_id=2027646376 instance=ExtResource("6_mote")]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="MoteSpawn" type="Marker2D" parent="Tab/Row/SoulMote"]
+position = Vector2(11, 11)
+
+[node name="SoulCount" type="Label" parent="Tab/Row"]
+layout_mode = 2
+theme_type_variation = &"StrongLabel"
+text = "0"
+
+[node name="Table" type="Control" parent="." unique_id=1043709126]
+custom_minimum_size = Vector2(380, 190)
+layout_mode = 2
+mouse_filter = 2
 
 [node name="TableTop" type="ColorRect" parent="Table" unique_id=1403131502]
-offset_left = -200.0
-offset_top = -10.0
-offset_right = 200.0
-offset_bottom = 10.0
+layout_mode = 0
+offset_top = 40.0
+offset_right = 380.0
+offset_bottom = 56.0
 mouse_filter = 2
 color = Color(0.55, 0.35, 0.2, 1)
 
 [node name="TableEdge" type="ColorRect" parent="Table" unique_id=1312702625]
-offset_left = -200.0
-offset_top = 10.0
-offset_right = 200.0
-offset_bottom = 14.0
+layout_mode = 0
+offset_top = 56.0
+offset_right = 380.0
+offset_bottom = 60.0
 mouse_filter = 2
 color = Color(0.65, 0.45, 0.25, 1)
 
-[node name="TableFront" type="ColorRect" parent="Table" unique_id=2008724073]
-offset_left = -200.0
-offset_top = 14.0
-offset_right = 200.0
-offset_bottom = 144.0
+[node name="Shelf" type="HBoxContainer" parent="Table" unique_id=681031275]
+layout_mode = 0
+offset_right = 380.0
+offset_bottom = 48.0
 mouse_filter = 2
-color = Color(0.35, 0.2, 0.1, 1)
-
-[node name="Shelf" type="Node2D" parent="." unique_id=681031275]
+theme_override_constants/separation = 16
+alignment = 1
 script = ExtResource("3_shelf")
 config = ExtResource("4_config")
 
-[node name="RefreshButton" type="Button" parent="." unique_id=823133525]
-anchors_preset = 10
+[node name="TableFront" type="ColorRect" parent="Table" unique_id=2008724073]
+layout_mode = 0
+offset_top = 60.0
+offset_right = 380.0
+offset_bottom = 190.0
+mouse_filter = 2
+color = Color(0.35, 0.2, 0.1, 1)
+
+[node name="Sign" type="ColorRect" parent="Table/TableFront"]
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
-offset_left = 103.0
-offset_top = -127.0
-offset_right = 247.0
-offset_bottom = -91.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 10.0
+offset_right = -12.0
+offset_bottom = -10.0
 grow_horizontal = 2
-size_flags_vertical = 0
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.45, 0.28, 0.15, 1)
+
+[node name="Poster" type="HBoxContainer" parent="Table/TableFront"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 22.0
+offset_top = 14.0
+offset_right = -22.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="CloseUp" type="TextureRect" parent="Table/TableFront/Poster"]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Banner" type="Label" parent="Table/TableFront/Poster" unique_id=2025432732]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"DarkHeadingLabel"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="RefreshButton" type="Button" parent="Table/TableFront" unique_id=823133525]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -72.0
+offset_top = -18.0
+offset_right = 72.0
+offset_bottom = 18.0
+grow_horizontal = 2
+grow_vertical = 2
 text = "Restock (Free)"
 
 [node name="SoulPurchaseHandler" type="Node" parent="." unique_id=1882445051 node_paths=PackedStringArray("spawn_point")]
 script = ExtResource("2_xfvoa")
-spawn_point = NodePath("../MoteSpawn")
+spawn_point = NodePath("../Tab/Row/SoulMote/MoteSpawn")
+spawn_spread = 0.0
 metadata/_custom_type_script = "uid://c2a0087qtv261"
-
-[node name="MoteSpawn" type="Marker2D" parent="." unique_id=2027646376]
-position = Vector2(0, -600)

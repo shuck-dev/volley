@@ -1,12 +1,14 @@
-class_name ShopShelf
-extends Node2D
+## The row of balls on the shop table, rolled fresh on each restock.
 
-signal item_grabbed(item: ShopItem)
-signal item_dropped(item: ShopItem)
-signal item_refund_owed(item: ShopItem)
+class_name ShopShelf
+extends HBoxContainer
+
+## Raised as each restocked item is laid out, so the shop can listen to it.
+signal item_added(item: ShopItem)
 
 const ShopItemScene: PackedScene = preload("res://scenes/shop/shop_item.tscn")
 
+## How many balls the shelf offers and how restocks are priced.
 @export var config: ShopConfig
 
 ## Set by the Shop before the first restock and handed to every item it lays out.
@@ -15,20 +17,12 @@ var drag_controller: ItemDragController
 var _items: Array[ShopItem] = []
 
 
-## Clears the table and rolls a fresh offering onto it.
+## Clears the shelf and rolls a fresh offering onto it.
 func restock() -> void:
 	clear()
 
-	var offering: Array[BallDefinition] = _roll_offering()
-	var count: int = offering.size()
-	var spacing: float = config.item_spacing
-	var start_x: float = -(count - 1) * spacing / 2.0
-
-	for index in count:
-		var definition: BallDefinition = offering[index]
-		var slot := Vector2(start_x + index * spacing, config.item_row_height)
-
-		_add_item(definition, slot)
+	for definition: BallDefinition in _roll_offering():
+		_add_item(definition)
 
 
 func clear() -> void:
@@ -36,7 +30,7 @@ func clear() -> void:
 		remove_item(item)
 
 
-## Takes an item off the table.
+## Takes an item off the shelf.
 func remove_item(item: ShopItem) -> void:
 	_items.erase(item)
 	remove_child(item)
@@ -55,10 +49,9 @@ func total_base_cost() -> int:
 	return total
 
 
-func _add_item(definition: BallDefinition, slot: Vector2) -> void:
+func _add_item(definition: BallDefinition) -> void:
 	var item: ShopItem = ShopItemScene.instantiate()
 	item.name = "ShopItem_%s" % definition.key
-	item.position = slot
 
 	add_child(item)
 
@@ -67,9 +60,7 @@ func _add_item(definition: BallDefinition, slot: Vector2) -> void:
 	item.configure(definition)
 	item.drag_controller = drag_controller
 
-	item.grabbed.connect(item_grabbed.emit)
-	item.dropped.connect(item_dropped.emit)
-	item.refund_owed.connect(item_refund_owed.emit)
+	item_added.emit(item)
 
 
 func _roll_offering() -> Array[BallDefinition]:

@@ -53,8 +53,8 @@ func _refresh() -> void:
 	for index in _slots.size():
 		var slot: KitSlot = _slots[index]
 		var ball_key: String = BallManager.get_ball_in_kit_slot(index)
-		slot.set_displayed_key(ball_key)
-		slot.set_icon_hidden(ball_key == _hidden_key and ball_key != "")
+		slot.ball_slot.set_displayed_key(ball_key)
+		slot.ball_slot.set_icon_hidden(ball_key == _hidden_key and ball_key != "")
 
 
 ## Hides the held ball's icon so the player sees one item (the held body), not two.

@@ -2,33 +2,56 @@
 
 [ext_resource type="Script" uid="uid://u11l4g640jwg" path="res://scripts/shop/shop_item.gd" id="1_lrx6i"]
 [ext_resource type="Texture2D" uid="uid://dy2f04wp6rqy8" path="res://assets/ui/glass_case.svg" id="2_case"]
-[ext_resource type="Script" uid="uid://rjwckeufs7oj" path="res://scripts/entities/effects/soul_catcher.gd" id="3_6gmg1"]
+[ext_resource type="PackedScene" path="res://scenes/items/ball_slot.tscn" id="3_ball_slot"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_pickup"]
-size = Vector2(40, 40)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_xcw7k"]
-size = Vector2(40, 40)
-
-[node name="ShopItem" type="Node2D" unique_id=1227420234 node_paths=PackedStringArray("pickup_area", "case_overlay", "soul_catcher")]
+[node name="ShopItem" type="VBoxContainer" unique_id=1227420234 node_paths=PackedStringArray("ball_slot", "price_label", "case_overlay")]
+size_flags_vertical = 8
+alignment = 2
 script = ExtResource("1_lrx6i")
-pickup_area = NodePath("PickupArea")
-case_overlay = NodePath("CaseOverlay")
-soul_catcher = NodePath("SoulCatcher")
+ball_slot = NodePath("BallSlot")
+price_label = NodePath("BallSlot/PriceTag")
+case_overlay = NodePath("BallSlot/CaseOverlay")
 
-[node name="PickupArea" type="Area2D" parent="." unique_id=1009491900]
+[node name="BallSlot" parent="." unique_id=1009491900 instance=ExtResource("3_ball_slot")]
+custom_minimum_size = Vector2(31, 31)
+layout_mode = 2
+size_flags_horizontal = 4
 
-[node name="PickupShape" type="CollisionShape2D" parent="PickupArea" unique_id=1093086944]
-shape = SubResource("RectangleShape2D_pickup")
-
-[node name="CaseOverlay" type="Sprite2D" parent="." unique_id=1159643173]
+[node name="Background" parent="BallSlot" index="0"]
 visible = false
+
+[node name="CaseOverlay" type="TextureRect" parent="BallSlot" unique_id=1159643173]
+visible = false
+z_index = 201
+z_as_relative = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -8.0
+offset_top = -10.0
+offset_right = 8.0
+offset_bottom = 6.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 texture = ExtResource("2_case")
+expand_mode = 1
 
-[node name="SoulCatcher" type="StaticBody2D" parent="." unique_id=1139093726]
-collision_layer = 32
-script = ExtResource("3_6gmg1")
-metadata/_custom_type_script = "uid://rjwckeufs7oj"
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="SoulCatcher" unique_id=1898007055]
-shape = SubResource("RectangleShape2D_xcw7k")
+[node name="PriceTag" type="Label" parent="BallSlot" unique_id=1093086944]
+z_index = 202
+z_as_relative = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = 4.0
+offset_bottom = 28.0
+grow_horizontal = 2
+grow_vertical = 1
+mouse_filter = 2
+theme_type_variation = &"PriceTagLabel"
+text = "0"
+horizontal_alignment = 1

@@ -20,5 +20,6 @@ metadata/_custom_type_script = "uid://bj6k0psydteb8"
 script = ExtResource("1_item")
 key = "old_ball"
 display_name = "Old Ball"
+description = "Worn smooth on one side from years of rallies."
 scene = ExtResource("3_scene")
 speed_tiers = SubResource("Resource_rjybp")

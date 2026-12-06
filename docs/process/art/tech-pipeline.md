@@ -229,7 +229,7 @@ Both faces defer to the bible; the theme slots them in once they lock.
 
 ### HUD
 
-The HUD sits in a `CanvasLayer` and uses Control nodes. Every element goes through the theme. If a HUD element crosses into "could be a diegetic object" (the volley counter as a physical number wheel), it moves from Control to in-world sprite and out of the CanvasLayer.
+Player interface such as the ball kit and the shop table sits in the interface `CanvasLayer` and uses Control nodes. Every element goes through the theme, and aims for an in-fiction look. Each element goes on that layer or in the world by what reads best; the volley counter, for one, is a plaque in the world. The developer HUD sits in its own `CanvasLayer`.
 
 ### Input handling
 
