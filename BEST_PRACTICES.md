@@ -175,7 +175,7 @@ func _attach_overlay(paddle: Paddle) -> Node2D:
 
 An `@abstract` method fails when the script parses, so a subclass that skips it is caught before the game runs. An `assert(false, "...must be overridden")` stub only complains when something calls it in a debug build, and it needs a dummy return value to satisfy the signature.
 
-Before, from `scripts/items/drop_target.gd`:
+Before, from `scripts/items/drop_targets/drop_target.gd`:
 
 ```gdscript
 class_name DropTarget
@@ -224,7 +224,7 @@ Use the `i` forms (`maxi`, `mini`, `clampi`) for integers.
 
 A dictionary keyed by strings turns a typo in a key into a quiet `null` at runtime, and every read needs a cast. A small inner class gives each field a name and a type, so the same typo is a parse error. When the data is a state, a named enum does the same job that a bare `int` cannot.
 
-Before, from `scripts/items/item_drag_controller.gd`:
+Before, from `scripts/items/drag/item_drag_controller.gd`:
 
 ```gdscript
 _cursor_samples.append({"time": now_ms, "position": sample_position})
