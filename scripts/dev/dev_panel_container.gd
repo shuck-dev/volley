@@ -236,7 +236,8 @@ func _on_toggle_pressed() -> void:
 
 func _collapse_container() -> void:
 	for i in tab_row.get_child_count():
-		(tab_row.get_child(i) as Control).visible = (i == 0)
+		var tab: Control = tab_row.get_child(i)
+		tab.visible = (i == 0)
 
 	content_area.visible = false
 	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
