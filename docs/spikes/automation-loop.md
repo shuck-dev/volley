@@ -4,7 +4,7 @@ A design being prototyped. See [Design Docs](../process/design-docs.md).
 
 ## Idea
 
-Play survives a miss. After a miss the ball rests on the venue floor and play waits until the player drags it back, so an idle game stops earning at the first miss. Autoplay, once unlocked, plays the rally; this loop covers the serve and the fetch, so play keeps going while the player is away. A ball goblin steals balls left out, which gives looking after them a point.
+Play survives a miss. After a miss the ball rests on the venue floor and play waits until the player drags it back, so an idle game stops earning at the first miss. Autoplay, once unlocked, plays the rally; this loop covers the serve and the fetch, so play keeps going while the player is away.
 
 ## Shape
 
@@ -22,13 +22,5 @@ Play survives a miss. After a miss the ball rests on the venue floor and play wa
 |---|---|
 | Machine capacity | The machine runs longer before it needs loading. |
 | Serve interval | Less dead time after a miss. |
-| Dog speed | Balls come back sooner, before the goblin reaches them. |
+| Dog speed | Balls come back sooner. |
 | Dog carry | One trip clears several misses. |
-
-## The ball goblin
-
-- The goblin steals any ball that is not on the court, in the Kit or in the machine.
-- The Kit and the machine keep balls safe. That is what the Kit is for.
-- The player can catch the goblin in the act and keep the ball.
-- Stolen balls go to the goblin's cave, a stash the player finds through a hidden menu.
-- Later progression can let the goblin raid the machine, answered by a further machine upgrade.
