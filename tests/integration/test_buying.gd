@@ -28,9 +28,16 @@ func before_each() -> void:
 
 	await wait_frames(2)
 
+	assert_false(_shop.shelf.visible, "precondition: the table starts pushed back")
+
 	await InputTestHelpers.click_at(self, _shop.tab.get_global_rect().get_center())
 
 	await wait_frames(2)
+
+	assert_true(
+		get_viewport().get_visible_rect().encloses(_shop.table.get_global_rect()),
+		"precondition: the tab pulls the table fully on screen"
+	)
 
 	_starting_balance = EconomyManager.get_soul_balance()
 
@@ -48,6 +55,10 @@ func test_a_ball_bought_and_dropped_on_the_court_is_owned_and_paid_for() -> void
 	await wait_frames(2)
 
 	assert_eq(_shop.banner.text, item.ball_definition.description, "hovering a ball describes it")
+	assert_true(
+		_shop.poster.visible and not _shop.restock_button.visible,
+		"the poster stands in for restock"
+	)
 
 	var ball_key: String = await _buy_and_drop_at(FIRST_DROP_POSITION)
 
@@ -80,7 +91,9 @@ func test_a_bought_ball_dropped_on_the_shop_is_not_refunded() -> void:
 
 	await InputTestHelpers.release_at(self, shelf_screen_position)
 
-	await wait_frames(60)
+	await wait_for_signal(_drag.drop_completed, STREAM_TIMEOUT_SECONDS)
+
+	await wait_frames(30)
 
 	assert_signal_emitted(_drag, "drop_completed")
 	assert_eq(BallManager.get_owned_count(StandardBall.key), 1)

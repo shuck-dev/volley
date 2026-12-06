@@ -15,7 +15,7 @@ const DEFAULT_CONFIG: ShopConfig = preload("res://resources/shop_config.tres")
 @export var soul_count: Label
 
 ## The table holding the shelf, banner and restock button.
-@export var drawer: Control
+@export var table: Control
 
 ## The sale poster on the table front, shown while a ball is hovered.
 @export var poster: Control
@@ -39,7 +39,7 @@ const DEFAULT_CONFIG: ShopConfig = preload("res://resources/shop_config.tres")
 @export var purchase_handler: SoulPurchaseHandler
 
 ## How long the table takes to pull out or push back.
-@export var slide_seconds := 0.25
+@export var slide_seconds: float = 0.25
 
 var _refresh_count: int = 0
 var _purchasing_item: ShopItem = null
@@ -60,9 +60,10 @@ func _ready() -> void:
 	drag_controller.drop_completed.connect(_on_drop_completed)
 
 	_slide_to(_hidden_slide())
+	_show_table_contents(false)
 
 	tab.focus_mode = Control.FOCUS_NONE
-	tab.pressed.connect(toggle_drawer)
+	tab.pressed.connect(toggle_table)
 
 	_update_soul_count(EconomyManager.get_soul_balance())
 	shelf.drag_controller = drag_controller
@@ -71,26 +72,38 @@ func _ready() -> void:
 	restock_button.focus_mode = Control.FOCUS_NONE
 	restock_button.pressed.connect(_on_restock_pressed)
 
-	_clear_banner()
+	_show_restock()
 	_update_restock_button()
 
 
 ## Pulls the table out when it is pushed back, and pushes it back when it is out.
-func toggle_drawer() -> void:
+func toggle_table() -> void:
 	_is_open = not _is_open
 
-	_clear_banner()
+	_show_restock()
 
 	if _slide_tween != null:
 		_slide_tween.kill()
 
 	_slide_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+	if _is_open:
+		_show_table_contents(true)
+
 	_slide_tween.tween_method(_slide_to, _slide, _slide_target(), slide_seconds)
 
+	if not _is_open:
+		_slide_tween.tween_callback(_show_table_contents.bind(false))
 
-# How far right the table travels to hide, leaving only the tab on screen.
+
+# Only what sits on the table hides, so the row keeps its layout and nothing off screen takes a press.
+func _show_table_contents(is_shown: bool) -> void:
+	for child: Node in table.get_children():
+		(child as CanvasItem).visible = is_shown
+
+
 func _hidden_slide() -> float:
-	return drawer.custom_minimum_size.x + get_theme_constant(&"separation")
+	return table.custom_minimum_size.x + get_theme_constant(&"separation", &"HBoxContainer")
 
 
 func _slide_target() -> float:
@@ -123,7 +136,7 @@ func restock() -> void:
 		EconomyManager.subtract_soul(cost)
 
 	shelf.restock()
-	_clear_banner()
+	_show_restock()
 
 	_refresh_count += 1
 
@@ -179,7 +192,7 @@ func _on_drop_completed(ball_key: String, _release_position: Vector2) -> void:
 	item.complete_purchase()
 	purchase_handler.settle_purchase()
 	shelf.remove_item(item)
-	_clear_banner()
+	_show_restock()
 
 	_update_restock_button()
 
@@ -194,17 +207,21 @@ func _on_item_refund_owed(item: ShopItem) -> void:
 
 
 func _on_item_hovered(item: ShopItem) -> void:
+	_show_poster(item)
+
+
+func _on_item_unhovered(_item: ShopItem) -> void:
+	_show_restock()
+
+
+func _show_poster(item: ShopItem) -> void:
 	banner.text = item.ball_definition.description
 	poster_image.texture = BallSlot.icon_for(item.ball_definition.key)
 	poster.visible = true
 	restock_button.visible = false
 
 
-func _on_item_unhovered(_item: ShopItem) -> void:
-	_clear_banner()
-
-
-func _clear_banner() -> void:
+func _show_restock() -> void:
 	banner.text = ""
 	poster.visible = false
 	restock_button.visible = true

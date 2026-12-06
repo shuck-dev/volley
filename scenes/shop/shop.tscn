@@ -7,7 +7,7 @@
 [ext_resource type="Theme" uid="uid://drdkx1tyfocn0" path="res://resources/themes/daylight_theme.tres" id="5_theme"]
 [ext_resource type="PackedScene" uid="uid://oufjh3hs5t6f" path="res://scenes/hud/ui_soul_mote.tscn" id="6_mote"]
 
-[node name="Shop" type="HBoxContainer" unique_id=177934000 node_paths=PackedStringArray("tab", "soul_count", "drawer", "poster", "poster_image", "banner", "restock_button", "shelf", "purchase_handler")]
+[node name="Shop" type="HBoxContainer" unique_id=177934000 node_paths=PackedStringArray("tab", "soul_count", "table", "poster", "poster_image", "banner", "restock_button", "shelf", "purchase_handler")]
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
@@ -20,7 +20,7 @@ theme = ExtResource("5_theme")
 script = ExtResource("1_shop")
 tab = NodePath("Tab")
 soul_count = NodePath("Tab/Row/SoulCount")
-drawer = NodePath("Table")
+table = NodePath("Table")
 poster = NodePath("Table/TableFront/Poster")
 poster_image = NodePath("Table/TableFront/Poster/CloseUp")
 banner = NodePath("Table/TableFront/Poster/Banner")

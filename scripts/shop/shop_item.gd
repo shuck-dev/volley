@@ -27,8 +27,8 @@ signal unhovered(item: ShopItem)
 ## Glass over the ball while the player cannot afford it.
 @export var case_overlay: CanvasItem
 
-## Height of the ball's centre above the counter, so it rests on the table top.
-@export var rest_height := 11.0
+## Height of the ball's centre above the table top, so it rests on it.
+@export var rest_height: float = 11.0
 
 ## The ball this item sells.
 var ball_definition: BallDefinition
@@ -110,7 +110,7 @@ func soul_target() -> Vector2:
 	return ball_stand.get_global_rect().get_center()
 
 
-## Hands the paid-for ball to the drag controller, returning false after sending the soul back when that fails.
+## Hands the paid-for ball to the drag controller, or returns false after refunding when that fails.
 func accept_payment() -> bool:
 	_held = false
 
@@ -129,7 +129,9 @@ func accept_payment() -> bool:
 
 	carried_key = instance_key
 	_is_paid = true
-	_ball_instance.visible = false
+
+	if _ball_instance != null:
+		_ball_instance.visible = false
 
 	return true
 
@@ -165,11 +167,13 @@ func _is_settling() -> bool:
 
 
 func _build_ball() -> void:
-	if ball_definition.scene == null:
-		return
-
 	if _ball_instance != null and is_instance_valid(_ball_instance):
 		_ball_instance.queue_free()
+
+	_ball_instance = null
+
+	if ball_definition.scene == null:
+		return
 
 	_ball_instance = ball_definition.scene.instantiate()
 	_ball_instance.position = Vector2(
