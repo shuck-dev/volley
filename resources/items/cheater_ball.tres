@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_item")
 key = "cheater"
-display_name = "Cheater"
+display_name = "Practice Ball"
+description = "Light plastic full of holes that catch the air."
 scene = ExtResource("2_scene")
 base_cost = 120

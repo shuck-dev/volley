@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_item")
 key = "cadence"
-display_name = "Cadence"
+display_name = "Clockwork Ball"
+description = "A wind-up toy that surges and runs down."
 scene = ExtResource("2_scene")
 base_cost = 100
