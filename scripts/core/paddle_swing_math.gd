@@ -28,7 +28,7 @@ static func speed_scale_for_contact_time(
 	return clampf(natural_seconds / time_to_contact_seconds, 0.0, max_speed_scale)
 
 
-## Whether the wind-up up to `contact_frame_index` can play out before contact at no more than `max_speed_scale`.
+## Whether the wind-up to the contact frame can play out before contact within `max_speed_scale`.
 static func wind_up_fits(
 	time_to_contact_seconds: float,
 	contact_frame_index: int,

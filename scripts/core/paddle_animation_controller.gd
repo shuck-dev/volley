@@ -35,9 +35,7 @@ func start_swing(grounded: bool, crouching: bool = false) -> void:
 	_state_machine.start_swing(grounded, _vertical_motion, crouching)
 
 
-## Playback speed so the swing's contact frame lands when the ball reaches `racket_position`.
-## Returns -1.0 if a swing is already pending, the contact time can't be determined, or the wind-up can't fit in it.
-## A ball too close for the wind-up gets a fast-react swing on contact instead.
+## Playback speed landing the contact frame on the ball's arrival, or -1.0 when no wind-up should start.
 func compute_zone_entry_speed_scale(
 	ball_position: Vector2,
 	ball_velocity: Vector2,
@@ -81,8 +79,7 @@ func compute_zone_entry_speed_scale(
 	)
 
 
-## Frames of `swing_state` played before the racket meets the ball, from the paddle stats.
-## A fast-react swing starts here, skipping the wind-up.
+## Frames of `swing_state` played before the racket meets the ball, where a fast-react swing opens.
 func contact_frame_for(swing_state: StringName) -> int:
 	if _sprite_frames == null or not _sprite_frames.has_animation(swing_state):
 		return 0
@@ -96,6 +93,11 @@ func contact_frame_for(swing_state: StringName) -> int:
 			_sprite_frames.get_frame_count(swing_state),
 		)
 	)
+
+
+## Whether `state` is a swing played from the ground, standing or crouched.
+static func is_grounded_swing(state: StringName) -> bool:
+	return state in PaddleAnimationStateMachine.GROUNDED_SWINGS
 
 
 ## Resolves the post-swing state once the swing animation completes.
