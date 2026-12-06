@@ -12,12 +12,8 @@ var _drag := DraggableBehavior.new()
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	_build_shell()
-	EconomyManager.soul_balance_changed.connect(
-		func(_a = null, _b = null, _c = null): _rebuild.call_deferred()
-	)
-	BallManager.item_level_changed.connect(
-		func(_a = null, _b = null, _c = null): _rebuild.call_deferred()
-	)
+	EconomyManager.soul_balance_changed.connect(_rebuild.unbind(1), CONNECT_DEFERRED)
+	BallManager.item_level_changed.connect(_rebuild.unbind(1), CONNECT_DEFERRED)
 	_rebuild.call_deferred()
 
 
