@@ -11,6 +11,9 @@
 [ext_resource type="Resource" uid="uid://b7m2upgmvspd1" path="res://resources/upgrades/movement_speed.tres" id="u0_movement_speed"]
 [ext_resource type="Resource" uid="uid://damkwpknll5y0" path="res://resources/upgrades/return_angle.tres" id="u1_return_angle"]
 [ext_resource type="Resource" uid="uid://baywu3mv32pjm" path="res://resources/upgrades/kit_size.tres" id="u2_kit_size"]
+[ext_resource type="Resource" uid="uid://y5t8iuay22oc" path="res://resources/upgrades/soul_readout.tres" id="u3_soul_readout"]
+[ext_resource type="Resource" uid="uid://cg0lhbhct2you" path="res://resources/upgrades/volley_count_readout.tres" id="u4_volley_count_readout"]
+[ext_resource type="Resource" uid="uid://b74atw30irp74" path="res://resources/upgrades/personal_best_readout.tres" id="u5_personal_best_readout"]
 
 [sub_resource type="Gradient" id="Gradient_ground"]
 colors = PackedColorArray(0.973, 0.949, 0.89, 1, 0.91, 0.867, 0.769, 1)
@@ -112,6 +115,18 @@ upgrade = ExtResource("u1_return_angle")
 [node name="KitSizeNode" parent="Screen/Graph/Board" unique_id=1784203519 instance=ExtResource("6_node")]
 layout_mode = 0
 upgrade = ExtResource("u2_kit_size")
+
+[node name="SoulReadoutNode" parent="Screen/Graph/Board" unique_id=1597452142 instance=ExtResource("6_node")]
+layout_mode = 0
+upgrade = ExtResource("u3_soul_readout")
+
+[node name="VolleyCountReadoutNode" parent="Screen/Graph/Board" unique_id=193606140 instance=ExtResource("6_node")]
+layout_mode = 0
+upgrade = ExtResource("u4_volley_count_readout")
+
+[node name="PersonalBestReadoutNode" parent="Screen/Graph/Board" unique_id=612034700 instance=ExtResource("6_node")]
+layout_mode = 0
+upgrade = ExtResource("u5_personal_best_readout")
 
 [node name="HoverCard" type="PanelContainer" parent="Screen/Graph" unique_id=429122785 node_paths=PackedStringArray("name_label", "description_label", "divider", "level_label", "cost_row", "cost_label")]
 visible = false
