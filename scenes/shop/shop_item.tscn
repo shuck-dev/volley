@@ -13,7 +13,7 @@ price_label = NodePath("BallSlot/PriceTag")
 case_overlay = NodePath("BallSlot/CaseOverlay")
 
 [node name="BallSlot" parent="." unique_id=1009491900 instance=ExtResource("3_ball_slot")]
-custom_minimum_size = Vector2(48, 48)
+custom_minimum_size = Vector2(31, 31)
 layout_mode = 2
 size_flags_horizontal = 4
 
