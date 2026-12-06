@@ -1,4 +1,4 @@
-class_name SoulMote
+@abstract class_name SoulMote
 extends Area2D
 
 ## Color per SoulMath denomination, smallest first.
@@ -59,8 +59,7 @@ func _process(_delta: float) -> void:
 
 
 ## Moves the mote for this frame.
-func _fly(_delta: float) -> void:
-	assert(false, "SoulMote._fly() must be overridden by subclass")
+@abstract func _fly(_delta: float) -> void
 
 
 func _update_trail() -> void:
