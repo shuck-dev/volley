@@ -49,11 +49,12 @@ mouse_filter = 2
 alignment = 1
 
 [node name="SoulMote" parent="Tab/Row" unique_id=2027646376 instance=ExtResource("6_mote")]
+custom_minimum_size = Vector2(22, 22)
 layout_mode = 2
 size_flags_vertical = 4
 
 [node name="MoteSpawn" type="Marker2D" parent="Tab/Row/SoulMote"]
-position = Vector2(14, 14)
+position = Vector2(11, 11)
 
 [node name="SoulCount" type="Label" parent="Tab/Row"]
 layout_mode = 2
@@ -68,7 +69,7 @@ mouse_filter = 2
 [node name="Shelf" type="HBoxContainer" parent="Table" unique_id=681031275]
 layout_mode = 0
 offset_right = 400.0
-offset_bottom = 74.0
+offset_bottom = 86.0
 mouse_filter = 2
 theme_override_constants/separation = 24
 alignment = 1
