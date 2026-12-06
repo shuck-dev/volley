@@ -12,36 +12,19 @@ static func time_to_contact(
 	return hitbox_position.distance_to(ball_position) / ball_velocity.length()
 
 
-## Playback speed so the contact frame lands on `time_to_contact`, clamped to `max_speed_scale`.
-static func speed_scale_for_contact_time(
-	time_to_contact_seconds: float,
-	contact_frame_index: int,
-	base_fps: float,
-	max_speed_scale: float,
+## Seconds into the swing to open at so its contact frame lands on contact, or -1.0 while it can still wait.
+static func swing_start_offset(
+	time_to_contact_seconds: float, contact_frame_index: int, base_fps: float
 ) -> float:
-	# Contact at boundary 0 is now, so play as fast as allowed.
-	if time_to_contact_seconds <= 0.0 or base_fps <= 0.0 or contact_frame_index <= 0:
-		return max_speed_scale
+	var wind_up_seconds: float = 0.0
 
-	var natural_seconds: float = contact_frame_index / base_fps
+	if base_fps > 0.0:
+		wind_up_seconds = maxi(contact_frame_index, 0) / base_fps
 
-	return clampf(natural_seconds / time_to_contact_seconds, 0.0, max_speed_scale)
+	if time_to_contact_seconds > wind_up_seconds:
+		return -1.0
 
-
-## Whether the wind-up to the contact frame can play out before contact within `max_speed_scale`.
-static func wind_up_fits(
-	time_to_contact_seconds: float,
-	contact_frame_index: int,
-	base_fps: float,
-	max_speed_scale: float,
-) -> bool:
-	if contact_frame_index <= 0:
-		return true
-
-	if time_to_contact_seconds <= 0.0 or base_fps <= 0.0:
-		return false
-
-	return contact_frame_index / base_fps <= time_to_contact_seconds * max_speed_scale
+	return wind_up_seconds - maxf(time_to_contact_seconds, 0.0)
 
 
 ## Frames played before contact for `animation`, kept within 0 to `frame_count` (the animation's end).
