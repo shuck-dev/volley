@@ -3,6 +3,9 @@ extends RefCounted
 
 signal state_changed(state: StringName)
 
+## The swing states played from the ground, standing or crouched.
+const GROUNDED_SWINGS: Array[StringName] = [&"swing_grounded", &"swing_grounded_low"]
+
 var _current_state: StringName = &""
 var _swing_pending: bool = false
 
@@ -48,7 +51,7 @@ func _swing_footing_changed(grounded: bool) -> bool:
 	if _current_state == &"swing_flying":
 		return grounded
 
-	return not grounded and _current_state in [&"swing_grounded", &"swing_grounded_low"]
+	return not grounded and _current_state in GROUNDED_SWINGS
 
 
 static func _resolve_state(
