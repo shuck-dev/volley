@@ -39,4 +39,6 @@ static func resolve_contact_frame(
 	default_frame: int,
 	frame_count: int,
 ) -> int:
-	return clampi(table.get(animation, default_frame), 0, maxi(frame_count, 0))
+	var frame: int = table.get(animation, default_frame)
+
+	return clampi(frame, 0, maxi(frame_count, 0))

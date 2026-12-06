@@ -103,13 +103,17 @@ func _apply(section: String, key: String, value: Variant) -> void:
 
 func _apply_audio_key(key: String, value: Variant) -> void:
 	if _AUDIO_BUSES.has(key):
-		_set_bus_volume(_AUDIO_BUSES[key], value)
+		var linear: float = value
+
+		_set_bus_volume(_AUDIO_BUSES[key], linear)
 
 
 func _apply_display_key(key: String, value: Variant) -> void:
 	match key:
 		"window_mode":
-			DisplayServer.window_set_mode(value as DisplayServer.WindowMode)
+			var window_mode: DisplayServer.WindowMode = value
+
+			DisplayServer.window_set_mode(window_mode)
 
 		"vsync":
 			DisplayServer.window_set_vsync_mode(
@@ -121,7 +125,9 @@ func _apply_display_key(key: String, value: Variant) -> void:
 
 		"resolution":
 			if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
-				DisplayServer.window_set_size(value)
+				var window_size: Vector2i = value
+
+				DisplayServer.window_set_size(window_size)
 
 
 func _set_bus_volume(bus_name: String, linear: float) -> void:
