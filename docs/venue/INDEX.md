@@ -1,6 +1,6 @@
 # The Venue
 
-The venue is the single scene the player lives in. The court (play area), the tinkerer's workshop, the ball rack, the gear rack, the shipment mat, and any unlocked characters all live in `venue.tscn`, with the shop drawer and the ball kit on its interface layer. The camera moves within the scene to focus each interaction.
+The venue is the single scene the player lives in. The court (play area), the tinkerer's workshop, the ball rack, the gear rack, the shipment mat, and any unlocked characters all live in `venue.tscn`, with the shop table and the ball kit on its interface layer. The camera moves within the scene to focus each interaction.
 
 Other 08 docs are details of systems that live inside this venue.
 
@@ -21,7 +21,7 @@ venue.tscn
 │   └── ShipmentMat            (where boxes land; see 08-shipments.md)
 ├── InterfaceLayer             (CanvasLayer; player interface that ignores the camera)
 │   ├── BallKit                (bottom-left; see 08-kit.md)
-│   ├── Shop                   (bottom-right drawer; hidden until friend unlocked; see docs/shop/INDEX.md)
+│   ├── Shop                   (table that pulls out at the bottom-right; hidden until friend unlocked; see docs/shop/INDEX.md)
 │   └── UpgradeMenu
 ├── Workshop                   (see 08-tinkerer.md; hidden until tinkerer unlocked)
 │   ├── TinkererCharacter
@@ -55,7 +55,7 @@ New-arrival cues (a shipment landing, a commission finishing, a character unlock
 
 ## Interface layer
 
-`InterfaceLayer` is a `CanvasLayer` that ignores the camera. It carries the player interface that reads better pinned to the screen: the ball kit at the bottom-left and the shop drawer at the bottom-right. Each element sits on this layer or in the world by what reads best, and diegetic stays the aim in both: an interface element can carry an in-fiction look.
+`InterfaceLayer` is a `CanvasLayer` that ignores the camera. It carries the player interface that reads better pinned to the screen: the ball kit at the bottom-left and the shop table at the bottom-right. Each element sits on this layer or in the world by what reads best, and diegetic stays the aim in both: an interface element can carry an in-fiction look.
 
 ---
 
@@ -95,7 +95,7 @@ Migration redresses `venue.tscn` rather than relocating characters. Shipments an
 
 ## Two kinds of installed thing
 
-- **Character areas** (workshop; the shop drawer on the interface layer). Gated by `unlocked_characters`. Hidden until unlock.
+- **Character areas** (workshop; the shop table on the interface layer). Gated by `unlocked_characters`. Hidden until unlock.
 - **Item fixtures** (bot dock, jukebox). Gated by court presence of an item with a fixture. Spawned and freed by `FixtureManager` (see `08-fixtures.md`).
 
 ---

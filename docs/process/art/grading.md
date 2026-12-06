@@ -34,7 +34,7 @@ Reality scenes work the same way. The closed shop sits under one tint, the cliff
 
 The grade lives in a fragment shader on a `CanvasLayer` above the world layer and below the interface layer and the developer HUD. The shader samples a 3D LUT texture, or a 2D LUT strip image where the texture format is not available. The shader itself is small and rarely changes; the LUT asset is the variable. Switching style means swapping the LUT asset, not rewriting the shader. Switching venue swaps the venue tint, layered through the same shader.
 
-The interface layer and the developer HUD sit above the graded layer, so the shop drawer, the ball kit, and any colour-stable UI escape the grade by construction. Their in-fiction look is authored in the painting rather than graded. Diegetic surfaces inside the world (the volley counter on its plaque, the friend at her stall) wear the grade with the rest of the venue, which is the right answer; they are part of the world the player sees.
+The interface layer and the developer HUD sit above the graded layer, so the shop table, the ball kit, and any colour-stable UI escape the grade by construction. Their in-fiction look is authored in the painting rather than graded. Diegetic surfaces inside the world (the volley counter on its plaque, the friend at her stall) wear the grade with the rest of the venue, which is the right answer; they are part of the world the player sees.
 
 ## LUT authoring
 

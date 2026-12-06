@@ -12,7 +12,7 @@ The engine has a world layer, an interface layer, and a developer layer. Each el
 
 The world layer holds the fiction. Painted backgrounds, the court, the racquets, the ball, the friend at her stall, the feeders, the workshop, the characters: all of it sits in the world layer, and the camera carries the layer with it as it moves and zooms. The volley counter is a wooden plaque on the court. The personal best is a sign on the wall. A shipment landing is a thump and a small pulse on the mat.
 
-The interface layer is a `CanvasLayer` that ignores the camera. It carries the player interface that reads better pinned to the screen: the ball kit along the bottom-left and the shop, a drawer that slides out at the bottom-right. These elements aim for an in-fiction look: they are painted in the same hand as the world.
+The interface layer is a `CanvasLayer` that ignores the camera. It carries the player interface that reads better pinned to the screen: the ball kit along the bottom-left and the shop, a table that pulls out at the bottom-right. These elements aim for an in-fiction look: they are painted in the same hand as the world.
 
 The developer layer is its own `CanvasLayer` for framerate, debug toggles, and state inspection. It is the only layer that carries no fiction.
 

@@ -229,7 +229,7 @@ Both faces defer to the bible; the theme slots them in once they lock.
 
 ### HUD
 
-Player interface such as the ball kit and the shop drawer sits in the interface `CanvasLayer` and uses Control nodes. Every element goes through the theme, and aims for an in-fiction look. Each element goes on that layer or in the world by what reads best; the volley counter, for one, is a plaque in the world. The developer HUD sits in its own `CanvasLayer`.
+Player interface such as the ball kit and the shop table sits in the interface `CanvasLayer` and uses Control nodes. Every element goes through the theme, and aims for an in-fiction look. Each element goes on that layer or in the world by what reads best; the volley counter, for one, is a plaque in the world. The developer HUD sits in its own `CanvasLayer`.
 
 ### Input handling
 
