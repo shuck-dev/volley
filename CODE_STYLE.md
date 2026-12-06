@@ -40,7 +40,9 @@ var equipped_count := _count_equipped_from_state()
 
 A quick test: if removing the comment would not confuse a future reader, you do not need it.
 
-**A `##` doc comment describes the public surface.** In GDScript, every class, public method, signal, and exported or public variable gets one. Doc comments render as tooltips in the Godot editor and feed the generated class reference, so they say what a thing is for the caller, not how it works inside. A variable's docstring is one line. The class doc is the first `##` block in the file, before any member, in a line or two saying what the class is for (Godot's parser takes the first `##` block before the first member, so above `class_name` works, as `ball_state_config.gd` shows).
+**A `##` doc comment goes where the Godot editor shows it to someone who is not reading the file.** In GDScript, that is the class header, which appears in the Create Node dialog and the class reference, and every `@export`, which appears as the inspector tooltip. Every other public member (method, signal, public variable, constant) gets one when its name and signature leave out what it is. A docstring says what a thing is for the caller, not how it works inside. A variable's docstring is one line. Docstrings stay on the public surface.
+
+The class doc is the first `##` block in the file, before any member, in a line or two saying what the class is for. Godot's parser takes the first `##` block before the first member, so above `class_name` works, as `ball_state_config.gd` shows.
 
 ```gdscript
 ## Per-PlayState physics and collision config.
@@ -57,7 +59,7 @@ signal landed(soul_value: int)
 @export var attract_delay := 2.0
 ```
 
-The tags worth reaching for are `@deprecated`, `@experimental`, `@tutorial`, and the `[member x]`, `[method x]`, `[signal x]` cross-references that link one symbol to another. New code gets `##` on its public surface, and edited code gains it on the parts you touch. There is no need to retrofit the tree at once.
+The tags worth reaching for are `@deprecated`, `@experimental`, `@tutorial`, and the `[member x]`, `[method x]`, `[signal x]` cross-references that link one symbol to another. New code gets `##` as the rule above sets out, and edited code gains it on the members you touch. Retrofit the tree as files are touched, not all at once.
 
 Both comment kinds join their clauses with full stops and commas, so two thoughts become two short sentences:
 
