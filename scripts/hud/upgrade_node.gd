@@ -84,7 +84,7 @@ func _refresh() -> void:
 	var ink := _ink_for(look)
 
 	face.texture_normal = unaffordable_face if _is_unaffordable() else _face_for(look)
-	icon_rect.texture = lock_icon if look == Look.LOCKED else upgrade.icon
+	icon_rect.texture = lock_icon if look == Look.LOCKED else _load_icon()
 	icon_rect.modulate = ink
 	halo.visible = UpgradeManager.can_buy(upgrade.key)
 
@@ -97,6 +97,13 @@ func _is_unaffordable() -> bool:
 		and not UpgradeManager.is_maxed(upgrade.key)
 		and not UpgradeManager.can_buy(upgrade.key)
 	)
+
+
+func _load_icon() -> Texture2D:
+	if upgrade.icon_path.is_empty():
+		return null
+
+	return load(upgrade.icon_path)
 
 
 func _face_for(look: Look) -> Texture2D:

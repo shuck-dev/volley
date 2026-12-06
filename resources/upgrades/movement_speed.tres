@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://co8js53j400t4" path="res://scripts/upgrades/upgrade_definition.gd" id="1_upgdef"]
 [ext_resource type="Script" uid="uid://2pjv5h4r2ls1" path="res://scripts/upgrades/upgrade_level.gd" id="2_upglvl"]
-[ext_resource type="Texture2D" uid="uid://do7t4pjbjka4a" path="res://assets/ui/upgrades/movement_speed.tmp.png" id="3_icon"]
 
 [sub_resource type="Resource" id="UpgradeLevel_move1"]
 script = ExtResource("2_upglvl")
@@ -25,5 +24,5 @@ key = &"movement_speed"
 display_name = "Movement Speed"
 description = "+{per_level}% movement speed"
 stat_base_value = 560.0
-icon = ExtResource("3_icon")
+icon_path = "uid://do7t4pjbjka4a"
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_move1"), SubResource("UpgradeLevel_move2"), SubResource("UpgradeLevel_move3")])

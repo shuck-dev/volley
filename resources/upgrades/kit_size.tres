@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://co8js53j400t4" path="res://scripts/upgrades/upgrade_definition.gd" id="1_upgdef"]
 [ext_resource type="Script" uid="uid://2pjv5h4r2ls1" path="res://scripts/upgrades/upgrade_level.gd" id="2_upglvl"]
-[ext_resource type="Texture2D" uid="uid://bhuyeru86w48q" path="res://assets/ui/upgrades/kit_size.tmp.png" id="3_icon"]
 
 [sub_resource type="Resource" id="UpgradeLevel_kit1"]
 script = ExtResource("2_upglvl")
@@ -34,6 +33,6 @@ script = ExtResource("1_upgdef")
 key = &"kit_size"
 display_name = "Kit Size"
 description = "Adds a slot to the Ball Kit"
-icon = ExtResource("3_icon")
+icon_path = "uid://bhuyeru86w48q"
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_kit1"), SubResource("UpgradeLevel_kit2"), SubResource("UpgradeLevel_kit3"), SubResource("UpgradeLevel_kit4"), SubResource("UpgradeLevel_kit5")])
 required_upgrade = &"movement_speed"
