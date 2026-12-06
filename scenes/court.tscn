@@ -3,10 +3,10 @@
 [ext_resource type="Script" uid="uid://glw3v53y7eyu" path="res://scripts/court/court.gd" id="1_tbgi4"]
 [ext_resource type="Script" uid="uid://dpq2mxc834vw4" path="res://scripts/core/paddle/autoplay_controller.gd" id="7_tipki"]
 [ext_resource type="Resource" uid="uid://bgop07op1bnc7" path="res://resources/autoplay_config.tres" id="8_85g3d"]
-[ext_resource type="PackedScene" uid="uid://pglvgky7ryvi" path="res://scenes/player_paddle.tscn" id="9_0tnpc"]
-[ext_resource type="PackedScene" uid="uid://3l88siilc0hu" path="res://scenes/shipment_mat.tscn" id="10_5mv5b"]
-[ext_resource type="PackedScene" uid="uid://cj2clab5ot6aj" path="res://scenes/miss_zone.tscn" id="10_miss_zone"]
-[ext_resource type="PackedScene" uid="uid://kyv43r8jy2b" path="res://scenes/recruit_panel.tscn" id="12_rnrgf"]
+[ext_resource type="PackedScene" uid="uid://pglvgky7ryvi" path="res://scenes/entities/player_paddle.tscn" id="9_0tnpc"]
+[ext_resource type="PackedScene" uid="uid://3l88siilc0hu" path="res://scenes/shop/shipment_mat.tscn" id="10_5mv5b"]
+[ext_resource type="PackedScene" uid="uid://cj2clab5ot6aj" path="res://scenes/entities/miss_zone.tscn" id="10_miss_zone"]
+[ext_resource type="PackedScene" uid="uid://kyv43r8jy2b" path="res://scenes/hud/recruit_panel.tscn" id="12_rnrgf"]
 [ext_resource type="Script" uid="uid://b8611ynp8yggm" path="res://scripts/court/volley_counter.gd" id="14_vc"]
 [ext_resource type="Script" uid="uid://cve6m1fmtpyg" path="res://scripts/court/personal_best.gd" id="15_pb"]
 [ext_resource type="Script" uid="uid://doc6now6a5i3e" path="res://scripts/court/soul.gd" id="16_fp"]
@@ -16,7 +16,7 @@
 [ext_resource type="Texture2D" uid="uid://dv1gp0gevfo0a" path="res://assets/ball_box.png" id="20_revm4"]
 [ext_resource type="Script" uid="uid://cbjvktojqsqqd" path="res://scripts/items/drop_targets/court_drop_target.gd" id="26_cdt"]
 [ext_resource type="Script" uid="uid://clyfa8heojc04" path="res://scripts/items/drop_targets/venue_drop_target.gd" id="27_vdt"]
-[ext_resource type="PackedScene" uid="uid://dy6p4pqo6w2tv" path="res://scenes/wall.tscn" id="28_wall"]
+[ext_resource type="PackedScene" uid="uid://dy6p4pqo6w2tv" path="res://scenes/entities/wall.tscn" id="28_wall"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_court_floor"]
 size = Vector2(1600, 20)

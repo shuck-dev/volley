@@ -1,6 +1,6 @@
 extends GutTest
 
-const SaveManagerScript: GDScript = preload("res://scripts/progression/save_manager.gd")
+const SaveManagerScript: GDScript = preload("res://scripts/progression/save/save_manager.gd")
 
 const TEST_PATH: String = "user://test_saving.json"
 const BACKUPS: Array[String] = [
