@@ -59,19 +59,14 @@ func anticipated_swing_speed_scale(
 	if _sprite_frames == null or not _sprite_frames.has_animation(swing_state):
 		return -1.0
 
-	var contact_frame: int = contact_frame_for(swing_state)
-	var base_fps: float = _sprite_frames.get_animation_speed(swing_state)
-
-	if PaddleSwingMathScript.can_wait_for_wind_up(contact_time, contact_frame, base_fps):
-		return -1.0
-
-	if not PaddleSwingMathScript.wind_up_fits(
-		contact_time, contact_frame, base_fps, MAX_SWING_SPEED_SCALE
-	):
-		return -1.0
-
-	return PaddleSwingMathScript.speed_scale_for_contact_time(
-		contact_time, contact_frame, base_fps, MAX_SWING_SPEED_SCALE
+	return (
+		PaddleSwingMathScript
+		. anticipated_speed_scale(
+			contact_time,
+			contact_frame_for(swing_state),
+			_sprite_frames.get_animation_speed(swing_state),
+			MAX_SWING_SPEED_SCALE,
+		)
 	)
 
 
