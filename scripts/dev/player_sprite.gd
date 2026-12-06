@@ -72,10 +72,7 @@ func set_paddles(paddles: Array[Paddle]) -> void:
 
 func _sprite_frame_size() -> Vector2:
 	for paddle in _paddles:
-		var sprite := paddle.get("sprite") as AnimatedSprite2D
-
-		if sprite == null:
-			continue
+		var sprite := paddle.sprite
 
 		if (
 			sprite.sprite_frames != null
