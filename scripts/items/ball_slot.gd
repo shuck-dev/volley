@@ -1,4 +1,4 @@
-## A square that shows one ball as an icon and reports presses on it.
+## A ball shown as its icon, which the player presses to pick up or buy it.
 
 class_name BallSlot
 extends Control

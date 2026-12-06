@@ -2,42 +2,43 @@
 
 [ext_resource type="Script" uid="uid://u11l4g640jwg" path="res://scripts/shop/shop_item.gd" id="1_lrx6i"]
 [ext_resource type="Texture2D" uid="uid://dy2f04wp6rqy8" path="res://assets/ui/glass_case.svg" id="2_case"]
+[ext_resource type="PackedScene" path="res://scenes/items/ball_slot.tscn" id="3_ball_slot"]
 
-[node name="ShopItem" type="VBoxContainer" unique_id=1227420234 node_paths=PackedStringArray("ball_stand", "price_label", "case_overlay")]
+[node name="ShopItem" type="VBoxContainer" unique_id=1227420234 node_paths=PackedStringArray("ball_slot", "price_label", "case_overlay")]
 size_flags_vertical = 8
 alignment = 2
 script = ExtResource("1_lrx6i")
-ball_stand = NodePath("BallStand")
-price_label = NodePath("BallStand/PriceTag")
-case_overlay = NodePath("BallStand/CaseOverlay")
+ball_slot = NodePath("BallSlot")
+price_label = NodePath("BallSlot/PriceTag")
+case_overlay = NodePath("BallSlot/CaseOverlay")
 
-[node name="BallStand" type="Control" parent="." unique_id=1009491900]
-custom_minimum_size = Vector2(64, 64)
+[node name="BallSlot" parent="." unique_id=1009491900 instance=ExtResource("3_ball_slot")]
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 size_flags_horizontal = 4
 
-[node name="CaseOverlay" type="TextureRect" parent="BallStand" unique_id=1159643173]
+[node name="Background" parent="BallSlot" index="0"]
+visible = false
+
+[node name="CaseOverlay" type="TextureRect" parent="BallSlot" unique_id=1159643173]
 visible = false
 z_index = 201
 z_as_relative = false
 layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
+anchors_preset = 15
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -24.0
-offset_top = -44.0
-offset_right = 24.0
+offset_left = -8.0
+offset_top = -10.0
+offset_right = 8.0
 offset_bottom = 6.0
 grow_horizontal = 2
-grow_vertical = 0
+grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("2_case")
 expand_mode = 1
-stretch_mode = 0
 
-[node name="PriceTag" type="Label" parent="BallStand" unique_id=1093086944]
+[node name="PriceTag" type="Label" parent="BallSlot" unique_id=1093086944]
 z_index = 202
 z_as_relative = false
 layout_mode = 1

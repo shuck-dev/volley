@@ -129,7 +129,7 @@ func _shelf_item() -> ShopItem:
 
 
 func _screen_position_of_item(item: ShopItem) -> Vector2:
-	return item.ball_stand.get_global_rect().get_center()
+	return item.ball_slot.get_global_rect().get_center()
 
 
 func _press_item(item: ShopItem) -> void:

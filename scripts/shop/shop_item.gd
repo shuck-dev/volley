@@ -16,17 +16,14 @@ signal hovered(item: ShopItem)
 
 signal unhovered(item: ShopItem)
 
-## Holds the ball on the table and takes the press that starts a purchase.
-@export var ball_stand: Control
+## Shows the ball's icon and takes the press that starts a purchase.
+@export var ball_slot: BallSlot
 
 ## The price tag under the ball.
 @export var price_label: Label
 
 ## Glass over the ball while the player cannot afford it.
 @export var case_overlay: CanvasItem
-
-## Height of the ball's centre above the table top, so it rests on it.
-@export var rest_height: float = 11.0
 
 var ball_definition: BallDefinition
 
@@ -36,7 +33,6 @@ var drag_controller: ItemDragController
 ## The bought ball's key while the drag controller carries it, empty otherwise.
 var carried_key: String = ""
 
-var _ball_instance: Ball
 var _held: bool = false
 
 ## Set once the price has streamed in, until the ball lands or comes back.
@@ -47,9 +43,9 @@ var _is_refunding: bool = false
 
 
 func _ready() -> void:
-	ball_stand.gui_input.connect(_on_stand_gui_input)
-	ball_stand.mouse_entered.connect(hovered.emit.bind(self))
-	ball_stand.mouse_exited.connect(unhovered.emit.bind(self))
+	ball_slot.pressed.connect(_on_slot_pressed)
+	ball_slot.mouse_entered.connect(hovered.emit.bind(self))
+	ball_slot.mouse_exited.connect(unhovered.emit.bind(self))
 
 	EconomyManager.soul_balance_changed.connect(_on_balance_changed)
 
@@ -84,7 +80,7 @@ func _input(event: InputEvent) -> void:
 ## Puts `definition`'s ball on the stand and prices it.
 func configure(definition: BallDefinition) -> void:
 	ball_definition = definition
-	_build_ball()
+	ball_slot.set_displayed_key(definition.key)
 	price_label.text = str(purchase_price())
 	_refresh_case_overlay()
 
@@ -104,7 +100,7 @@ func purchase_price() -> int:
 
 ## Where purchase motes land, the middle of the ball.
 func soul_target() -> Vector2:
-	return ball_stand.get_global_rect().get_center()
+	return ball_slot.get_global_rect().get_center()
 
 
 ## Hands the paid-for ball to the drag controller, or returns false after refunding when that fails.
@@ -127,8 +123,7 @@ func accept_payment() -> bool:
 	carried_key = instance_key
 	_is_paid = true
 
-	if _ball_instance != null:
-		_ball_instance.visible = false
+	ball_slot.set_icon_hidden(true)
 
 	return true
 
@@ -163,32 +158,8 @@ func _is_settling() -> bool:
 	return _held or _is_paid or _is_refunding
 
 
-func _build_ball() -> void:
-	if _ball_instance != null and is_instance_valid(_ball_instance):
-		_ball_instance.queue_free()
-
-	_ball_instance = null
-
-	if ball_definition.scene == null:
-		return
-
-	_ball_instance = ball_definition.scene.instantiate()
-	_ball_instance.position = Vector2(
-		ball_stand.custom_minimum_size.x / 2.0, ball_stand.custom_minimum_size.y - rest_height
-	)
-
-	ball_stand.add_child(_ball_instance)
-
-	_ball_instance.enter_stored()
-
-
-func _on_stand_gui_input(event: InputEvent) -> void:
-	var mouse_button: InputEventMouseButton = event as InputEventMouseButton
-
-	if mouse_button == null or mouse_button.button_index != MOUSE_BUTTON_LEFT:
-		return
-
-	if not mouse_button.pressed or _is_settling():
+func _on_slot_pressed(_ball_key: String) -> void:
+	if _is_settling():
 		return
 
 	if can_be_owned():
