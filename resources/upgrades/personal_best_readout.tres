@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="UpgradeDefinition" format=3 uid="uid://b74atw30irp74"]
+
+[ext_resource type="Script" uid="uid://co8js53j400t4" path="res://scripts/upgrades/upgrade_definition.gd" id="1_upgdef"]
+[ext_resource type="Script" uid="uid://2pjv5h4r2ls1" path="res://scripts/upgrades/upgrade_level.gd" id="2_upglvl"]
+
+[sub_resource type="Resource" id="UpgradeLevel_1"]
+script = ExtResource("2_upglvl")
+cost = 40
+value = 1.0
+
+[resource]
+script = ExtResource("1_upgdef")
+key = &"personal_best_readout"
+display_name = "Personal Best"
+description = "Shows your best rally"
+icon_path = "uid://b1dofac36j0jl"
+levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_1")])
+required_upgrade = &"volley_count_readout"

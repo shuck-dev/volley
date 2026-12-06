@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="UpgradeDefinition" format=3 uid="uid://y5t8iuay22oc"]
+
+[ext_resource type="Script" uid="uid://co8js53j400t4" path="res://scripts/upgrades/upgrade_definition.gd" id="1_upgdef"]
+[ext_resource type="Script" uid="uid://2pjv5h4r2ls1" path="res://scripts/upgrades/upgrade_level.gd" id="2_upglvl"]
+
+[sub_resource type="Resource" id="UpgradeLevel_1"]
+script = ExtResource("2_upglvl")
+cost = 10
+value = 1.0
+
+[resource]
+script = ExtResource("1_upgdef")
+key = &"soul_readout"
+display_name = "Soul Readout"
+description = "Shows your soul on the court"
+icon_path = "uid://y48ifpk65wik"
+levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_1")])
+required_upgrade = &"movement_speed"
