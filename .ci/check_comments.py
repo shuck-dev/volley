@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Check comment prose in .gd, .py, .sh and .yml files: sentence structure, issue references, semicolons, and the GDScript file header cap.
-Every prose comment line ends a sentence, and an issue reference sits last before the final full stop or right after `todo:`.
+Every prose comment line ends a sentence, and an issue reference sits last before the final full stop or right after `todo:`, which always carries one.
 """
 
 import re
@@ -16,6 +16,7 @@ ISSUE_REFERENCE = r"(?:godot#\d+|#\d{1,5})\b"
 ISSUE_REFERENCE_TOKEN = re.compile(r"(?<![\w/&#])" + ISSUE_REFERENCE)
 TRAILING_REFERENCES = re.compile(r",\s+" + ISSUE_REFERENCE + r"(?:\s+" + ISSUE_REFERENCE + r")*(?=[.!?][)\]}\"'`]*$)")
 TODO_REFERENCE = re.compile(r"^\s*todo:\s+" + ISSUE_REFERENCE + r"(?=\s)")
+TODO_MARKER = re.compile(r"^\s*todo:(?=\s|$)")
 LINEAR_ID = re.compile(r"\bSH-\d+\b")
 LONG_LINE = 100
 VAR_DECLARATION = re.compile(r"^\s*(@\w+(\([^)]*\))?\s+)*(static\s+)?var\s")
@@ -132,6 +133,21 @@ def find_misplaced_issue_references(lines, path):
 
     for index, candidate in enumerate(comment_candidates(lines, path, skip_commented_code=True)):
         if candidate is not None and misplaced_issue_reference(candidate.group(3)):
+            found.append(index)
+
+    return found
+
+
+def find_unnumbered_todos(lines, path):
+    found = []
+
+    for index, candidate in enumerate(comment_candidates(lines, path, skip_commented_code=True)):
+        if candidate is None:
+            continue
+
+        text = candidate.group(3)
+
+        if TODO_MARKER.match(text) and TODO_REFERENCE.match(text) is None:
             found.append(index)
 
     return found
@@ -267,6 +283,10 @@ def main(arguments):
         for index in find_misplaced_issue_references(lines, path):
             failed = True
             print(f"{path}:{index + 1}: issue reference goes last before the full stop, after a comma, or right after todo: {lines[index].strip()}")
+
+        for index in find_unnumbered_todos(lines, path):
+            failed = True
+            print(f"{path}:{index + 1}: todo carries an issue number, write todo: #N and what is left: {lines[index].strip()}")
 
         for index in find_linear_ids(lines, path):
             failed = True
