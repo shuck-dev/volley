@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Check comment prose in .gd, .py, .sh and .yml files: sentence structure, issue references, semicolons, and the GDScript file header cap.
-Every prose comment line ends a sentence, and an issue reference sits last before the final full stop or right after `todo:`.
+Every prose comment line ends a sentence, and an issue reference sits last before the final full stop or right after `todo:`, which always carries one.
 """
 
 import re
@@ -16,6 +16,7 @@ ISSUE_REFERENCE = r"(?:godot#\d+|#\d{1,5})\b"
 ISSUE_REFERENCE_TOKEN = re.compile(r"(?<![\w/&#])" + ISSUE_REFERENCE)
 TRAILING_REFERENCES = re.compile(r",\s+" + ISSUE_REFERENCE + r"(?:\s+" + ISSUE_REFERENCE + r")*(?=[.!?][)\]}\"'`]*$)")
 TODO_REFERENCE = re.compile(r"^\s*todo:\s+" + ISSUE_REFERENCE + r"(?=\s)")
+TODO_MARKER = re.compile(r"^\s*todo:(?=\s|$)")
 LINEAR_ID = re.compile(r"\bSH-\d+\b")
 LONG_LINE = 100
 VAR_DECLARATION = re.compile(r"^\s*(@\w+(\([^)]*\))?\s+)*(static\s+)?var\s")
@@ -32,19 +33,22 @@ def comment_pattern(path):
     return re.compile(r"^(\s*)(#)(.*)$")
 
 
-def comment_prose(line, pattern):
+def comment_prose(line, pattern, skip_commented_code):
     match = pattern.match(line)
 
     if match is None or not match.group(3).startswith(" "):
         return None
 
-    if NOT_PROSE.match(match.group(3)) or DIRECTIVE.match(match.group(3)) or COMMENTED_CODE.match(match.group(3)):
+    if NOT_PROSE.match(match.group(3)) or DIRECTIVE.match(match.group(3)):
+        return None
+
+    if skip_commented_code and COMMENTED_CODE.match(match.group(3)):
         return None
 
     return match
 
 
-def comment_candidates(lines, path):
+def comment_candidates(lines, path, skip_commented_code=False):
     pattern = comment_pattern(path)
     candidates = []
     in_triple_quote = False
@@ -73,7 +77,7 @@ def comment_candidates(lines, path):
             if any(later.strip() == started.group(1) for later in lines[index + 1 :]):
                 heredoc_end = started.group(1)
 
-        candidates.append(comment_prose(line, pattern))
+        candidates.append(comment_prose(line, pattern, skip_commented_code))
 
     return candidates
 
@@ -99,7 +103,7 @@ def find_split_sentences(lines, path):
 
 
 def find_unended_comments(lines, path):
-    candidates = comment_candidates(lines, path)
+    candidates = comment_candidates(lines, path, skip_commented_code=True)
     found = []
 
     for index, candidate in enumerate(candidates):
@@ -127,8 +131,23 @@ def misplaced_issue_reference(text):
 def find_misplaced_issue_references(lines, path):
     found = []
 
-    for index, candidate in enumerate(comment_candidates(lines, path)):
+    for index, candidate in enumerate(comment_candidates(lines, path, skip_commented_code=True)):
         if candidate is not None and misplaced_issue_reference(candidate.group(3)):
+            found.append(index)
+
+    return found
+
+
+def find_unnumbered_todos(lines, path):
+    found = []
+
+    for index, candidate in enumerate(comment_candidates(lines, path, skip_commented_code=True)):
+        if candidate is None:
+            continue
+
+        text = candidate.group(3)
+
+        if TODO_MARKER.match(text) and TODO_REFERENCE.match(text) is None:
             found.append(index)
 
     return found
@@ -137,7 +156,7 @@ def find_misplaced_issue_references(lines, path):
 def find_linear_ids(lines, path):
     found = []
 
-    for index, candidate in enumerate(comment_candidates(lines, path)):
+    for index, candidate in enumerate(comment_candidates(lines, path, skip_commented_code=True)):
         if candidate is not None and LINEAR_ID.search(candidate.group(3)):
             found.append(index)
 
@@ -264,6 +283,10 @@ def main(arguments):
         for index in find_misplaced_issue_references(lines, path):
             failed = True
             print(f"{path}:{index + 1}: issue reference goes last before the full stop, after a comma, or right after todo: {lines[index].strip()}")
+
+        for index in find_unnumbered_todos(lines, path):
+            failed = True
+            print(f"{path}:{index + 1}: todo carries an issue number, write todo: #N and what is left: {lines[index].strip()}")
 
         for index in find_linear_ids(lines, path):
             failed = True
