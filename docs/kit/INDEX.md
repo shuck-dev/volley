@@ -10,9 +10,9 @@ A ball in the kit is out of play but still owned. The kit is the tidy option; a 
 
 ## How it is built
 
-`scripts/items/ball_kit.gd` builds the slots and refreshes them from `BallManager`, redrawing whenever `state_changed` fires. `scripts/items/kit_slot.gd` is the individual slot and owns whether it accepts a given ball.
+`scripts/items/ball_kit.gd` builds the slots and refreshes them from `BallManager`, redrawing whenever `state_changed` fires or the Kit Size level changes. `scripts/items/kit_slot.gd` is the individual slot and owns whether it accepts a given ball.
 
-The slot count comes from the `kit_size` upgrade (`resources/upgrades/kit_size.tres`, which requires Movement Speed). The kit reads its capacity from `UpgradeManager` and rebuilds its slots whenever that upgrade's level changes. It hides itself while it has no slots, and grows leftward from its bottom-right corner so it stays on screen. On load, any ball sitting in a slot the player has not bought goes back to storage.
+The slot count comes from the `kit_size` upgrade (`resources/upgrades/kit_size.tres`, which requires Movement Speed). The kit reads its capacity from `UpgradeManager` and adds or removes slots to match the bought count whenever that upgrade's level changes. It hides itself while it has no slots, and grows leftward from its bottom-right corner so it stays on screen. Whenever the slots resync (on load, on a Kit Size purchase, and when the save is cleared), any ball sitting in a slot the player has not bought goes loose in the venue via `BallManager.mark_loose_in_venue`, because stored balls show nowhere.
 
 Placement lives on `BallManager`, not on the kit: `Placement.IN_KIT` alongside `STORED`, `ON_COURT`, and `LOOSE_IN_VENUE`. `add_to_kit` and `remove_from_kit` move a ball in and out, and the slot index is recorded per ball so a kitted ball keeps its place.
 
