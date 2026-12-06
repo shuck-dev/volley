@@ -5,23 +5,18 @@ signal state_changed(state: StringName)
 
 const PaddleSwingMathScript: GDScript = preload("res://scripts/core/paddle_swing_math.gd")
 
-## Per-swing-animation contact frame count and fps, from resources/animations/sam.tres.
-const SWING_TIMING_BY_STATE: Dictionary[StringName, Dictionary] = {
-	&"swing_flying": {"contact_frames": 3, "base_fps": 5.0},
-	&"swing_grounded": {"contact_frames": 1, "base_fps": 5.0},
-	&"swing_grounded_low": {"contact_frames": 1, "base_fps": 2.0},
-}
-
 ## Physical ceiling on swing playback speed, not a designer tunable.
 const MAX_SWING_SPEED_SCALE: float = 3.0
 
+var _sprite_frames: SpriteFrames
 var _state_machine: PaddleAnimationStateMachine
 var _last_y: float = 0.0
 var _vertical_motion: float = 0.0
 
 
-func _init(initial_y: float) -> void:
+func _init(initial_y: float, sprite_frames: SpriteFrames = null) -> void:
 	_last_y = initial_y
+	_sprite_frames = sprite_frames
 	_state_machine = PaddleAnimationStateMachine.new()
 	_state_machine.state_changed.connect(state_changed.emit)
 
@@ -62,10 +57,28 @@ func compute_zone_entry_speed_scale(
 	var swing_state: StringName = PaddleAnimationStateMachine.resolve_swing_state(
 		grounded, crouching
 	)
-	var timing: Dictionary = SWING_TIMING_BY_STATE[swing_state]
 
-	return PaddleSwingMathScript.speed_scale_for_contact_time(
-		contact_time, timing["contact_frames"], timing["base_fps"], MAX_SWING_SPEED_SCALE
+	if _sprite_frames == null or not _sprite_frames.has_animation(swing_state):
+		return -1.0
+
+	var contact_frame: int = (
+		PaddleSwingMathScript
+		. resolve_contact_frame(
+			GameRules.paddle.swing_contact_frames,
+			swing_state,
+			GameRules.paddle.swing_default_contact_frame,
+			_sprite_frames.get_frame_count(swing_state),
+		)
+	)
+
+	return (
+		PaddleSwingMathScript
+		. speed_scale_for_contact_time(
+			contact_time,
+			contact_frame,
+			_sprite_frames.get_animation_speed(swing_state),
+			MAX_SWING_SPEED_SCALE,
+		)
 	)
 
 

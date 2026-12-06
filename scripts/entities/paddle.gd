@@ -50,7 +50,7 @@ func _ready() -> void:
 		swing_zone.body_entered.connect(_on_swing_zone_entered)
 
 	_animation_controller = (load("res://scripts/core/paddle_animation_controller.gd").new(
-		global_position.y
+		global_position.y, sprite.sprite_frames
 	))
 	_animation_controller.state_changed.connect(_on_animation_state_changed)
 	sprite.animation_finished.connect(_on_swing_finished)

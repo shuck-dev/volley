@@ -6,3 +6,9 @@
 script = ExtResource("1_paddlecfg")
 paddle_return_angle_max_degrees = 50.0
 paddle_bounce_min_angle_degrees = 12.0
+swing_contact_frames = Dictionary[StringName, int]({
+&"swing_flying": 4,
+&"swing_grounded": 1,
+&"swing_grounded_low": 1
+})
+swing_default_contact_frame = 1
