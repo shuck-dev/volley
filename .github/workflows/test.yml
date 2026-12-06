@@ -16,7 +16,7 @@ permissions:
 
 env:
   GODOT_VERSION: "4.7.2"
-  GODOT_LINUX_SHA256: "d0bc2113065e481c9c2c2b2c37daa4e8be3fe9e27f0ab9ab0b6096e9a37907f3"
+  GODOT_LINUX_SHA256: "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4"
 
 jobs:
   test:
