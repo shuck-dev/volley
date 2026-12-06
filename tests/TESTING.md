@@ -89,6 +89,7 @@ For a behaviour that is one rule over a table of inputs, use `use_parameters` in
 Build the table with `ParameterFactory.named_parameters` so each row reads by column name (`p.time_to_contact`) instead of index (`p[0]`). Declare it at script level, one comment per row saying what the case is:
 
 ```gdscript
+# A 3-frame wind-up at 4 fps takes 0.75s.
 var speed_scale_cases: Array = ParameterFactory.named_parameters(
 	["time_to_contact", "contact_frame", "fps", "expected"],
 	[
@@ -109,17 +110,17 @@ func test_anticipated_speed_scale(p = use_parameters(speed_scale_cases)) -> void
 	)
 ```
 
-This is the GUT-native answer to fragmented input-table suites; collapse those rather than copy a function per input. The full table lives in `tests/unit/paddle/test_paddle_swing_math.gd`.
+This is the GUT-native answer to fragmented input-table suites; collapse those rather than copy a function per input. This example is abridged; the full table lives in `tests/unit/paddle/test_paddle_swing_math.gd`.
 
 ### When a test file nears the method cap
 
-`gdlintrc` sets `max-public-methods: 20`, and that cap is the guard on test file size. A file that outgrows it usually has tables written out longhand, or a class doing two jobs. Work through the fixes in this order:
+`gdlintrc` sets `max-public-methods: 20` and `max-file-lines: 1000`; the method cap is the guard that bites first. A file that outgrows it usually has tables written out longhand, or a class doing two jobs. Work through the fixes in this order:
 
 1. Cases that are one rule over a table of inputs become one parameterized test.
 2. Functions only ever called together fold into one function, and their tests fold with them.
 3. Only if the class holds two concerns, split the class. Its tests follow, one file per class (`test_<class>.gd`).
 
-`PaddleSwingMath` went from 20 test functions to 5 this way: three timing helpers only used in sequence folded into `anticipated_speed_scale`, and its cases became a table.
+`PaddleSwingMath` went from 20 test functions to 5 this way: three timing helpers only used in sequence (`speed_scale_for_contact_time`, `wind_up_fits` and `can_wait_for_wind_up`) folded into `anticipated_speed_scale`, while `time_to_contact` and `resolve_contact_frame` stayed, and the cases became a table.
 
 ### Driving and waiting (integration)
 
