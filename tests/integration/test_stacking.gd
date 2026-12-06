@@ -13,7 +13,7 @@ func before_each() -> void:
 	await get_tree().process_frame
 
 
-func test_balls_resting_on_a_grabbed_ball_fall() -> void:
+func test_balls_resting_on_a_released_ball_drop_into_its_place() -> void:
 	var stack: Array[Ball] = []
 
 	for index in 3:
@@ -24,15 +24,15 @@ func test_balls_resting_on_a_grabbed_ball_fall() -> void:
 
 	await wait_physics_frames(SETTLE_FRAMES)
 
+	var bottom_settled_y: float = stack[0].global_position.y
 	var middle_settled_y: float = stack[1].global_position.y
-	var top_settled_y: float = stack[2].global_position.y
 
 	BallTracker.release_ball(stack[0].ball_key)
 
 	await wait_physics_frames(FALL_FRAMES)
 
-	assert_gt(stack[1].global_position.y, middle_settled_y)
-	assert_gt(stack[2].global_position.y, top_settled_y)
+	assert_almost_eq(stack[1].global_position.y, bottom_settled_y, 1.0)
+	assert_almost_eq(stack[2].global_position.y, middle_settled_y, 1.0)
 
 
 func _make_floor() -> void:
