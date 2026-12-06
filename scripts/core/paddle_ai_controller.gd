@@ -130,10 +130,10 @@ func _track() -> void:
 
 	var target_velocity: float
 
-	if abs(difference) < config.snap_threshold:
+	if absf(difference) < config.snap_threshold:
 		target_velocity = 0.0
 	else:
-		target_velocity = sign(difference) * max_speed
+		target_velocity = signf(difference) * max_speed
 
 	var smoothed_velocity: float = lerpf(
 		paddle.velocity.y, target_velocity, config.velocity_smoothing
@@ -179,7 +179,7 @@ func _apply_reaction_delay(target_y: float) -> float:
 func _maybe_offset_position() -> void:
 	var current_direction_x: float = ball.linear_velocity.x
 
-	if sign(current_direction_x) != sign(_last_ball_direction_x):
+	if signf(current_direction_x) != signf(_last_ball_direction_x):
 		_noise_offset = PaddleAIMath.random_offset(config.noise)
 
 	_last_ball_direction_x = current_direction_x

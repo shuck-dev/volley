@@ -78,7 +78,7 @@ func test_noise_produces_nonzero_values() -> void:
 	var nonzero_count := 0
 
 	for _sample_index in range(100):
-		if abs(PaddleAIMath.random_offset(20.0)) > 0.1:
+		if absf(PaddleAIMath.random_offset(20.0)) > 0.1:
 			nonzero_count += 1
 
 	assert_gt(nonzero_count, 50, "most noise samples should be nonzero")

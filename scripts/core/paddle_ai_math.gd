@@ -11,12 +11,12 @@ static func predict_intercept(
 	gravity: float,
 	paddle_travel_bound: float,
 ) -> float:
-	var horizontal_speed: float = abs(ball_velocity.x)
+	var horizontal_speed: float = absf(ball_velocity.x)
 
 	if horizontal_speed < 1.0:
 		return ball_position.y
 
-	var time_to_reach: float = abs(target_x - ball_position.x) / horizontal_speed
+	var time_to_reach: float = absf(target_x - ball_position.x) / horizontal_speed
 	var intercept_y: float = _simulate_intercept_y(
 		ball_position.y, ball_velocity.y, bound_y, gravity, time_to_reach
 	)
