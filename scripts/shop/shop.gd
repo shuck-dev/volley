@@ -29,8 +29,13 @@ const DEFAULT_CONFIG: ShopConfig = preload("res://resources/shop_config.tres")
 ## Streams a price out of the counter as motes, and back on a refund.
 @export var purchase_handler: SoulPurchaseHandler
 
+## How long the table takes to pull out or push back.
+@export var slide_seconds := 0.25
+
 var _refresh_count: int = 0
 var _purchasing_item: ShopItem = null
+var _is_open: bool = false
+var _slide_tween: Tween
 
 
 func _ready() -> void:
@@ -43,6 +48,9 @@ func _ready() -> void:
 	shelf.item_hovered.connect(_on_item_hovered)
 	shelf.item_unhovered.connect(_on_item_unhovered)
 	drag_controller.drop_completed.connect(_on_drop_completed)
+
+	# Visual-only offsets slide the table without moving its layout slot.
+	drawer.offset_transform_enabled = true
 
 	tab.focus_mode = Control.FOCUS_NONE
 	tab.pressed.connect(toggle_drawer)
@@ -60,9 +68,27 @@ func _ready() -> void:
 
 ## Pulls the table out when it is pushed back, and pushes it back when it is out.
 func toggle_drawer() -> void:
-	drawer.visible = not drawer.visible
+	_is_open = not _is_open
 
 	_clear_banner()
+
+	if _slide_tween != null:
+		_slide_tween.kill()
+
+	var hidden_offset: float = drawer.size.x + offset_right * -2.0
+
+	_slide_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+	if _is_open:
+		drawer.offset_transform_position.x = hidden_offset
+		drawer.visible = true
+
+		_slide_tween.tween_property(drawer, "offset_transform_position:x", 0.0, slide_seconds)
+
+		return
+
+	_slide_tween.tween_property(drawer, "offset_transform_position:x", hidden_offset, slide_seconds)
+	_slide_tween.tween_callback(drawer.hide)
 
 
 ## True while `ball_key` is the ball being bought, carried by the drag controller.

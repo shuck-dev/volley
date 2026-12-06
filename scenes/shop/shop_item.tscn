@@ -15,11 +15,11 @@ corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
 [node name="ShopItem" type="VBoxContainer" unique_id=1227420234 node_paths=PackedStringArray("ball_stand", "price_label", "case_overlay")]
-theme_override_constants/separation = 4
+size_flags_vertical = 8
 alignment = 2
 script = ExtResource("1_lrx6i")
 ball_stand = NodePath("BallStand")
-price_label = NodePath("PriceTag")
+price_label = NodePath("BallStand/PriceTag")
 case_overlay = NodePath("BallStand/CaseOverlay")
 
 [node name="BallStand" type="Control" parent="." unique_id=1009491900]
@@ -41,10 +41,21 @@ texture = ExtResource("2_case")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="PriceTag" type="Label" parent="." unique_id=1093086944]
-layout_mode = 2
-size_flags_horizontal = 4
+[node name="PriceTag" type="Label" parent="BallStand" unique_id=1093086944]
+z_index = 2
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -14.0
+offset_bottom = 6.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
 theme_override_colors/font_color = Color(0.25, 0.16, 0.08, 1)
+theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_tag")
 text = "0"
 horizontal_alignment = 1
