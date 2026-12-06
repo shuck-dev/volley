@@ -29,15 +29,13 @@ func tick(current_y: float, grounded: bool, crouching: bool) -> void:
 	_state_machine.update(grounded, _vertical_motion, crouching)
 
 
-## Resolves the swing-start state, on contact or ahead of it.
-## Caller sets sprite.speed_scale first for an anticipated swing.
+## Resolves the swing-start state, on contact or ahead of it, after the caller sets any speed-up.
 func start_swing(grounded: bool, crouching: bool = false) -> void:
 	_state_machine.start_swing(grounded, _vertical_motion, crouching)
 
 
-## Playback speed so the swing's contact frame lands when the ball reaches `racket_position`.
-## Returns -1.0 if a swing is already pending or the ball's contact time can't be determined.
-func compute_zone_entry_speed_scale(
+## Playback speed for a swing starting now to meet the ball, or -1.0 when it should wait or fast-react on contact.
+func anticipated_swing_speed_scale(
 	ball_position: Vector2,
 	ball_velocity: Vector2,
 	racket_position: Vector2,
@@ -61,7 +59,23 @@ func compute_zone_entry_speed_scale(
 	if _sprite_frames == null or not _sprite_frames.has_animation(swing_state):
 		return -1.0
 
-	var contact_frame: int = (
+	return (
+		PaddleSwingMathScript
+		. anticipated_speed_scale(
+			contact_time,
+			contact_frame_for(swing_state),
+			_sprite_frames.get_animation_speed(swing_state),
+			MAX_SWING_SPEED_SCALE,
+		)
+	)
+
+
+## Frames of `swing_state` played before the racket meets the ball, where a fast-react swing opens.
+func contact_frame_for(swing_state: StringName) -> int:
+	if _sprite_frames == null or not _sprite_frames.has_animation(swing_state):
+		return 0
+
+	return (
 		PaddleSwingMathScript
 		. resolve_contact_frame(
 			GameRules.paddle.swing_contact_frames,
@@ -71,15 +85,10 @@ func compute_zone_entry_speed_scale(
 		)
 	)
 
-	return (
-		PaddleSwingMathScript
-		. speed_scale_for_contact_time(
-			contact_time,
-			contact_frame,
-			_sprite_frames.get_animation_speed(swing_state),
-			MAX_SWING_SPEED_SCALE,
-		)
-	)
+
+## Whether `state` is a swing played from the ground, standing or crouched.
+static func is_grounded_swing(state: StringName) -> bool:
+	return state in PaddleAnimationStateMachine.GROUNDED_SWINGS
 
 
 ## Resolves the post-swing state once the swing animation completes.

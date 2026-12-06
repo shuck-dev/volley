@@ -3,6 +3,9 @@ extends RefCounted
 
 signal state_changed(state: StringName)
 
+## The swing states played from the ground, standing or crouched.
+const GROUNDED_SWINGS: Array[StringName] = [&"swing_grounded", &"swing_grounded_low"]
+
 var _current_state: StringName = &""
 var _swing_pending: bool = false
 
@@ -42,13 +45,12 @@ func is_swing_pending() -> bool:
 	return _swing_pending
 
 
-## Whether the paddle's footing changed under the swing in progress.
-## True for a flying swing that has landed, or a grounded swing that has left the ground.
+## Whether a flying swing has landed or a grounded swing has left the ground.
 func _swing_footing_changed(grounded: bool) -> bool:
 	if _current_state == &"swing_flying":
 		return grounded
 
-	return not grounded and _current_state in [&"swing_grounded", &"swing_grounded_low"]
+	return not grounded and _current_state in GROUNDED_SWINGS
 
 
 static func _resolve_state(
