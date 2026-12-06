@@ -51,7 +51,7 @@ func contains_point(world_position: Vector2) -> bool:
 	if circle == null:
 		return false
 
-	var radius: float = circle.radius * press_shape.global_scale.x
+	var radius: float = circle.radius * absf(press_shape.global_scale.x)
 
 	return press_shape.global_position.distance_to(world_position) <= radius
 
