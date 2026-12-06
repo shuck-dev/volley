@@ -39,6 +39,23 @@ func inflate_to(authored_radius: float) -> void:
 	press_shape.shape = local_circle
 
 
+## Whether `world_position` falls inside the press circle, while the area takes presses.
+func contains_point(world_position: Vector2) -> bool:
+	var press_shape: CollisionShape2D = _find_collision_shape()
+
+	if not input_pickable or press_shape == null:
+		return false
+
+	var circle: CircleShape2D = press_shape.shape as CircleShape2D
+
+	if circle == null:
+		return false
+
+	var radius: float = circle.radius * press_shape.global_scale.x
+
+	return press_shape.global_position.distance_to(world_position) <= radius
+
+
 func _draw() -> void:
 	if not GrabArea.debug_visible:
 		return
