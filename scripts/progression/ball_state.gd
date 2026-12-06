@@ -77,9 +77,10 @@ static func _parse_positions(raw: Dictionary) -> Dictionary[String, Vector2]:
 			continue
 
 		var dict: Dictionary = entry
-		var x: float = dict.get("x", 0.0)
-		var y: float = dict.get("y", 0.0)
-		var position := Vector2(x, y)
+
+		# Save values are untyped JSON, so float() coerces a corrupt value instead of erroring.
+		@warning_ignore("unsafe_call_argument")
+		var position := Vector2(float(dict.get("x", 0.0)), float(dict.get("y", 0.0)))
 
 		typed[key] = position
 
