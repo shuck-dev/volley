@@ -17,7 +17,7 @@
 [ext_resource type="Texture2D" uid="uid://dv1gp0gevfo0a" path="res://assets/ball_box.png" id="20_revm4"]
 [ext_resource type="Script" uid="uid://cbjvktojqsqqd" path="res://scripts/items/drop_targets/court_drop_target.gd" id="26_cdt"]
 [ext_resource type="Script" uid="uid://clyfa8heojc04" path="res://scripts/items/drop_targets/venue_drop_target.gd" id="27_vdt"]
-[ext_resource type="PackedScene" path="res://scenes/wall.tscn" id="28_wall"]
+[ext_resource type="PackedScene" uid="uid://dy6p4pqo6w2tv" path="res://scenes/wall.tscn" id="28_wall"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_court_floor"]
 size = Vector2(1600, 20)
@@ -103,6 +103,7 @@ theme_override_font_sizes/font_size = 43
 text = "Volleys: 0"
 horizontal_alignment = 1
 script = ExtResource("14_vc")
+upgrade_key = &"volley_count_readout"
 court = NodePath("..")
 
 [node name="PersonalVolleyBestLabel" type="Label" parent="." unique_id=2015920781 node_paths=PackedStringArray("court")]
@@ -113,6 +114,7 @@ offset_bottom = -412.8
 theme_override_font_sizes/font_size = 29
 text = "PB: 0"
 script = ExtResource("15_pb")
+upgrade_key = &"personal_best_readout"
 court = NodePath("..")
 
 [node name="SoulLabel" type="Label" parent="." unique_id=95972184]
@@ -123,6 +125,7 @@ offset_bottom = -402.0
 theme_override_font_sizes/font_size = 29
 text = "Soul: 0"
 script = ExtResource("16_fp")
+upgrade_key = &"soul_readout"
 
 [node name="AutoLabel" type="Label" parent="." unique_id=171294256 node_paths=PackedStringArray("court")]
 offset_left = -169.2
