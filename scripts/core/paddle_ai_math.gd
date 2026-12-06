@@ -51,9 +51,4 @@ static func random_offset(noise_range: float) -> float:
 	if noise_range <= 0.0:
 		return 0.0
 
-	# Box-Muller: normal distribution clamped at 2 sigma
-	var u1: float = randf_range(0.001, 1.0)
-	var u2: float = randf_range(0.0, 1.0)
-	var normal: float = sqrt(-2.0 * log(u1)) * cos(TAU * u2)
-
-	return clampf(normal * noise_range, -noise_range * 2.0, noise_range * 2.0)
+	return clampf(randfn(0.0, noise_range), -noise_range * 2.0, noise_range * 2.0)
