@@ -4,7 +4,6 @@
 [ext_resource type="PackedScene" uid="uid://ctjs62ui6cpso" path="res://scenes/court.tscn" id="2_01afa"]
 [ext_resource type="PackedScene" uid="uid://hvh6q02lrntj" path="res://scenes/shop.tscn" id="3_shop"]
 [ext_resource type="Script" uid="uid://s5unp15ypwlr" path="res://scripts/core/venue_camera.gd" id="5_wttuf"]
-[ext_resource type="Script" uid="uid://dqv0f22hkxsa2" path="res://scripts/core/venue_bound_debug_draw.gd" id="7_bound"]
 [ext_resource type="PhysicsMaterial" uid="uid://bldc0c7o5o2o4" path="res://resources/ball/play.tres" id="8_qo0oe"]
 [ext_resource type="PackedScene" uid="uid://dqk1c8m7lwrvj" path="res://scenes/ball_kit.tscn" id="9_ballkit"]
 [ext_resource type="PackedScene" uid="uid://8io0ud3icrww" path="res://scenes/hud/upgrade_menu.tscn" id="10_upgrades"]
@@ -65,18 +64,14 @@ z_index = -50
 position = Vector2(-451, 155)
 drag_controller = NodePath("../ItemDragController")
 
-[node name="VenueLeftBound" type="StaticBody2D" parent="." unique_id=1925147373 node_paths=PackedStringArray("collision_shape")]
+[node name="VenueLeftBound" type="StaticBody2D" parent="." unique_id=1925147373]
 position = Vector2(-1140, 0)
-script = ExtResource("7_bound")
-collision_shape = NodePath("VenueLeftBoundShape")
 
 [node name="VenueLeftBoundShape" type="CollisionShape2D" parent="VenueLeftBound" unique_id=324592534]
 shape = SubResource("RectangleShape2D_j16ra")
 
-[node name="VenueRightBound" type="StaticBody2D" parent="." unique_id=1541086575 node_paths=PackedStringArray("collision_shape")]
+[node name="VenueRightBound" type="StaticBody2D" parent="." unique_id=1541086575]
 position = Vector2(960, 0)
-script = ExtResource("7_bound")
-collision_shape = NodePath("VenueRightBoundShape")
 
 [node name="VenueRightBoundShape" type="CollisionShape2D" parent="VenueRightBound" unique_id=1823696433]
 shape = SubResource("RectangleShape2D_j16ra")
