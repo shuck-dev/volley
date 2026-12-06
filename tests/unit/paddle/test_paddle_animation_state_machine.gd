@@ -88,15 +88,27 @@ func test_swing_pending_false_before_any_swing() -> void:
 	assert_false(_machine.is_swing_pending())
 
 
-func test_flying_swing_completes_when_landing() -> void:
+func test_flying_swing_holds_while_airborne() -> void:
 	_machine.start_swing(false, 100.0)
-
-	assert_eq(_machine.get_state(), &"swing_flying")
-
-	_machine.update(true, 0.0)
+	_machine.update(false, -100.0)
 
 	assert_eq(_machine.get_state(), &"swing_flying")
 	assert_true(_machine.is_swing_pending())
+
+
+func test_flying_swing_cancels_when_landing() -> void:
+	_machine.start_swing(false, 100.0)
+	_machine.update(true, 0.0)
+
+	assert_eq(_machine.get_state(), &"ready_grounded")
+	assert_false(_machine.is_swing_pending())
+
+
+func test_flying_swing_landing_with_down_held_crouches() -> void:
+	_machine.start_swing(false, 100.0)
+	_machine.update(true, 0.0, true)
+
+	assert_eq(_machine.get_state(), &"ready_grounded_low")
 
 
 func test_grounded_swing_cancels_when_the_paddle_leaves_the_ground() -> void:
