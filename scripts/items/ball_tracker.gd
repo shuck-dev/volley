@@ -9,7 +9,7 @@ signal ball_removed(ball: Ball)
 ## Ball was removed from play by a miss.
 signal ball_missed(ball: Ball)
 
-## Ball enters a new speed range
+## Ball enters a new speed range.
 signal ball_tier_advanced(ball: Ball, new_tier: int)
 
 ## Vertical gap between stacked balls on spawn.
@@ -45,7 +45,7 @@ func set_court(court: Court) -> void:
 	_load_resting_balls.call_deferred()
 
 
-## Live position of the player paddle
+## Live position of the player paddle.
 func get_player_paddle_position() -> Variant:
 	if _player_paddle == null:
 		return null

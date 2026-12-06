@@ -79,7 +79,7 @@ var play_state: PlayState = PlayState.PLAY_NORMAL
 ## Stats snapshot from the BallDefinition the tracker spawned this ball from, unset if keyless.
 var stats: BaseBallStats
 
-## Speed-tier ladder defining the ball's speed progression
+## Speed-tier ladder defining the ball's speed progression.
 var speed_tiers: SpeedTierTable
 
 # Throttle state for speed_changed emission. Inlined from the deleted BallSpeedEmitTracker.
