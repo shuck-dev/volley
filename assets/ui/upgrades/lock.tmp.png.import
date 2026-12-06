@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dvh85fw758uf2"
-path="res://.godot/imported/node_open.png-b2cca4eb958c21c8efdd5415db4d71b5.ctex"
+uid="uid://dsgfnhs6unnmv"
+path="res://.godot/imported/lock.tmp.png-c289ae6db70139c46f9df1754d5d49d4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/upgrades/temp/node_open.png"
-dest_files=["res://.godot/imported/node_open.png-b2cca4eb958c21c8efdd5415db4d71b5.ctex"]
+source_file="res://assets/ui/upgrades/lock.tmp.png"
+dest_files=["res://.godot/imported/lock.tmp.png-c289ae6db70139c46f9df1754d5d49d4.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://djkisxpftjxgp"
-path="res://.godot/imported/return_angle.png-fe041ed8de08374590ca74ad797dcc96.ctex"
+uid="uid://dqnvabmjgbcgx"
+path="res://.godot/imported/node_unaffordable.tmp.svg-a4c1cee06db82912866749d5af157f8f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/upgrades/temp/return_angle.png"
-dest_files=["res://.godot/imported/return_angle.png-fe041ed8de08374590ca74ad797dcc96.ctex"]
+source_file="res://assets/ui/upgrades/node_unaffordable.tmp.svg"
+dest_files=["res://.godot/imported/node_unaffordable.tmp.svg-a4c1cee06db82912866749d5af157f8f.ctex"]
 
 [params]
 
@@ -38,3 +38,6 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
+svg/scale=1.0
+editor/scale_with_editor_scale=false
+editor/convert_colors_with_editor_theme=false
