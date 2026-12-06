@@ -182,6 +182,7 @@ func _on_item_refund_owed(item: ShopItem) -> void:
 
 func _on_item_hovered(item: ShopItem) -> void:
 	banner.text = item.ball_definition.description
+	restock_button.visible = false
 
 
 func _on_item_unhovered(_item: ShopItem) -> void:
@@ -190,6 +191,7 @@ func _on_item_unhovered(_item: ShopItem) -> void:
 
 func _clear_banner() -> void:
 	banner.text = ""
+	restock_button.visible = true
 
 
 func _on_restock_pressed() -> void:
