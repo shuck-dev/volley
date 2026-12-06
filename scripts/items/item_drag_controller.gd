@@ -291,6 +291,7 @@ func _nearest_ball_under(press_position: Vector2, fallback: Ball) -> Ball:
 	if press_position == Vector2.INF:
 		return fallback
 
+	# The query searches the default canvas only, so a held ball under a CanvasLayer is never a candidate.
 	var query := PhysicsPointQueryParameters2D.new()
 	query.position = press_position
 	query.collide_with_areas = true
