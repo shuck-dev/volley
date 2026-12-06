@@ -28,10 +28,10 @@ func _build_checks() -> void:
 
 	add_child(_rows)
 
-	_add_checkbox("Show Cone Overlay", _on_cone_toggled)
-	_add_checkbox("Show Soul Bound", _on_soul_bound_toggled)
-	_add_checkbox("Show Arc Travel", _on_arc_travel_toggled)
-	_add_checkbox("Show Ball Names", _on_ball_name_toggled)
+	_add_checkbox("Show Cone Overlay", _set_overlay_visible.bind(DevBounceOverlay))
+	_add_checkbox("Show Soul Bound", _set_overlay_visible.bind(SoulBoundOverlay))
+	_add_checkbox("Show Arc Travel", _set_overlay_visible.bind(ArcTravelOverlay))
+	_add_checkbox("Show Ball Names", _set_overlay_visible.bind(BallNameOverlay))
 	_add_checkbox("Cone follows last hit", _on_cone_follow_toggled)
 
 
@@ -52,25 +52,9 @@ func _add_checkbox(text: String, handler: Callable) -> Label:
 	return detail
 
 
-func _on_cone_toggled(pressed: bool) -> void:
+func _set_overlay_visible(pressed: bool, overlay_type: Script) -> void:
 	for overlay in get_tree().get_nodes_in_group(&"dev_overlays"):
-		if overlay is DevBounceOverlay:
-			overlay.set_dev_visible(pressed)
-
-			return
-
-
-func _on_soul_bound_toggled(pressed: bool) -> void:
-	for overlay in get_tree().get_nodes_in_group(&"dev_overlays"):
-		if overlay is SoulBoundOverlay:
-			overlay.set_dev_visible(pressed)
-
-			return
-
-
-func _on_arc_travel_toggled(pressed: bool) -> void:
-	for overlay in get_tree().get_nodes_in_group(&"dev_overlays"):
-		if overlay is ArcTravelOverlay:
+		if is_instance_of(overlay, overlay_type):
 			overlay.set_dev_visible(pressed)
 
 			return
@@ -81,13 +65,5 @@ func _on_cone_follow_toggled(pressed: bool) -> void:
 		if overlay is DevBounceOverlay:
 			overlay.follow_last_hit = pressed
 			overlay.queue_redraw()
-
-			return
-
-
-func _on_ball_name_toggled(pressed: bool) -> void:
-	for overlay in get_tree().get_nodes_in_group(&"dev_overlays"):
-		if overlay is BallNameOverlay:
-			overlay.set_dev_visible(pressed)
 
 			return
