@@ -21,6 +21,7 @@ func test_economy_refund_undoes_a_spend_and_leaves_total_earned() -> void:
 	economy.spend(10)
 
 	assert_lt(economy.soul_balance, balance_before)
+
 	economy.refund(10)
 
 	assert_eq(economy.soul_balance, balance_before)

@@ -13,6 +13,7 @@ func _notification(what: int) -> void:
 		return
 
 	assert(upgrade_key != &"", "%s needs an upgrade_key to know when to appear" % name)
+
 	UpgradeManager.upgrade_level_changed.connect(_on_upgrade_level_changed)
 	_show_if_owned()
 
