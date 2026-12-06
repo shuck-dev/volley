@@ -35,7 +35,7 @@ purchase_handler = NodePath("SoulPurchaseHandler")
 [node name="Tab" type="Button" parent="." unique_id=1271857459]
 custom_minimum_size = Vector2(96, 44)
 layout_mode = 2
-size_flags_vertical = 4
+size_flags_vertical = 8
 theme_type_variation = &"AccentButton"
 
 [node name="Row" type="HBoxContainer" parent="Tab"]
