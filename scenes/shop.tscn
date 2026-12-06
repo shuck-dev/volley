@@ -4,10 +4,6 @@
 [ext_resource type="Script" uid="uid://c2a0087qtv261" path="res://scripts/shop/soul_purchase_handler.gd" id="2_xfvoa"]
 [ext_resource type="Script" uid="uid://cmae2lmbcea60" path="res://scripts/shop/shop_shelf.gd" id="3_shelf"]
 [ext_resource type="Resource" uid="uid://chvlknec42lek" path="res://resources/shop_config.tres" id="4_config"]
-[ext_resource type="Script" uid="uid://b0elobeb3qbi0" path="res://scripts/shop/shop_return_target.gd" id="5_return"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_area"]
-size = Vector2(500, 287)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_table"]
 size = Vector2(400, 20)
@@ -27,17 +23,6 @@ offset_bottom = -83.0
 text = "Soul: 0"
 horizontal_alignment = 1
 vertical_alignment = 1
-
-[node name="ShopArea" type="Area2D" parent="." unique_id=477736559 node_paths=PackedStringArray("shop")]
-position = Vector2(0, -80)
-input_pickable = false
-script = ExtResource("5_return")
-drop_priority = 20
-shop = NodePath("..")
-
-[node name="ShopAreaShape" type="CollisionShape2D" parent="ShopArea" unique_id=922703322]
-position = Vector2(0, 92.5)
-shape = SubResource("RectangleShape2D_area")
 
 [node name="Table" type="StaticBody2D" parent="." unique_id=1043709126]
 collision_layer = 0

@@ -45,15 +45,6 @@ func is_carrying(ball_key: String) -> bool:
 	return _purchasing_item != null and _purchasing_item.carried_key == ball_key
 
 
-## The ball being bought was released back over the shop.
-func take_back_purchase() -> void:
-	var item: ShopItem = _purchasing_item
-
-	_purchasing_item = null
-
-	item.take_back()
-
-
 func restock() -> void:
 	if _purchasing_item != null:
 		return
@@ -108,7 +99,7 @@ func _on_purchase_completed() -> void:
 		_purchasing_item = null
 
 
-# A bought ball landing anywhere but back on the shop completes the purchase.
+# A bought ball landing anywhere completes the purchase, with no way back.
 func _on_drop_completed(ball_key: String, _release_position: Vector2) -> void:
 	if not is_carrying(ball_key):
 		return
