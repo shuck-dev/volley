@@ -3,9 +3,14 @@ extends Node
 const _CONFIG_PATH := "user://settings.cfg"
 const _SECTION_DISPLAY := "display"
 const _SECTION_AUDIO := "audio"
+const _AUDIO_BUSES: Dictionary[String, String] = {
+	"master_volume": "Master",
+	"music_volume": "Music",
+	"sfx_volume": "SFX",
+}
 
 var _config: ConfigFile
-var _defaults: Resource
+var _defaults: SettingsDefaults
 
 var _config_path: String = _CONFIG_PATH
 
@@ -13,7 +18,7 @@ var _config_path: String = _CONFIG_PATH
 func _init(config_path: String = _CONFIG_PATH) -> void:
 	_config_path = config_path
 	_config = ConfigFile.new()
-	_defaults = load("res://scripts/core/settings_defaults.gd").new()
+	_defaults = SettingsDefaults.new()
 
 
 func _enter_tree() -> void:
@@ -47,7 +52,7 @@ func _apply_all() -> void:
 
 
 func _apply_audio() -> void:
-	for key: String in ["master_volume", "music_volume", "sfx_volume"]:
+	for key: String in _AUDIO_BUSES:
 		_apply_audio_key(key, _config.get_value(_SECTION_AUDIO, key, _audio_default(key)))
 
 
@@ -57,17 +62,7 @@ func _apply_display() -> void:
 
 
 func _audio_default(key: String) -> Variant:
-	match key:
-		"master_volume":
-			return _defaults.default_master_volume
-
-		"music_volume":
-			return _defaults.default_music_volume
-
-		"sfx_volume":
-			return _defaults.default_sfx_volume
-
-	return null
+	return _defaults.get("default_" + key)
 
 
 func _display_default(key: String) -> Variant:
@@ -97,15 +92,8 @@ func _apply(section: String, key: String, value: Variant) -> void:
 
 
 func _apply_audio_key(key: String, value: Variant) -> void:
-	match key:
-		"master_volume":
-			_set_bus_volume("Master", value)
-
-		"music_volume":
-			_set_bus_volume("Music", value)
-
-		"sfx_volume":
-			_set_bus_volume("SFX", value)
+	if _AUDIO_BUSES.has(key):
+		_set_bus_volume(_AUDIO_BUSES[key], value)
 
 
 func _apply_display_key(key: String, value: Variant) -> void:
