@@ -8,10 +8,10 @@ extends Resource
 @export var freeze: bool = false
 
 ## Bitmask of layers the body lives on. 0 means the body is on no layer and cannot be hit.
-@export var collision_layer: int = 1
+@export_flags_2d_physics var collision_layer: int = 1
 
 ## Bitmask of layers the body scans for collisions. 0 means the body sees nothing.
-@export var collision_mask: int = 1
+@export_flags_2d_physics var collision_mask: int = 1
 
 ## Multiplier on world gravity for this body. 0 disables gravity. 1 applies it normally.
 @export var gravity_scale: float = 0.0
