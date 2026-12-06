@@ -5,8 +5,9 @@
 [ext_resource type="Script" uid="uid://cmae2lmbcea60" path="res://scripts/shop/shop_shelf.gd" id="3_shelf"]
 [ext_resource type="Resource" uid="uid://chvlknec42lek" path="res://resources/shop_config.tres" id="4_config"]
 [ext_resource type="Theme" uid="uid://drdkx1tyfocn0" path="res://resources/themes/daylight_theme.tres" id="5_theme"]
+[ext_resource type="PackedScene" uid="uid://oufjh3hs5t6f" path="res://scenes/hud/ui_soul_mote.tscn" id="6_mote"]
 
-[node name="Shop" type="VBoxContainer" unique_id=177934000 node_paths=PackedStringArray("tab", "drawer", "poster", "poster_image", "banner", "restock_button", "shelf", "purchase_handler")]
+[node name="Shop" type="HBoxContainer" unique_id=177934000 node_paths=PackedStringArray("tab", "soul_count", "drawer", "poster", "poster_image", "banner", "restock_button", "shelf", "purchase_handler")]
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
@@ -18,10 +19,11 @@ offset_right = -8.0
 offset_bottom = -8.0
 grow_horizontal = 0
 grow_vertical = 0
-alignment = 2
+mouse_filter = 2
 theme = ExtResource("5_theme")
 script = ExtResource("1_shop")
 tab = NodePath("Tab")
+soul_count = NodePath("Tab/Row/SoulCount")
 drawer = NodePath("Table")
 poster = NodePath("Table/TableFront/Poster")
 poster_image = NodePath("Table/TableFront/Poster/CloseUp")
@@ -30,8 +32,35 @@ restock_button = NodePath("Table/TableFront/RefreshButton")
 shelf = NodePath("Table/Shelf")
 purchase_handler = NodePath("SoulPurchaseHandler")
 
+[node name="Tab" type="Button" parent="." unique_id=1271857459]
+custom_minimum_size = Vector2(96, 44)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"AccentButton"
+
+[node name="Row" type="HBoxContainer" parent="Tab"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="SoulMote" parent="Tab/Row" unique_id=2027646376 instance=ExtResource("6_mote")]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="MoteSpawn" type="Marker2D" parent="Tab/Row/SoulMote"]
+position = Vector2(14, 14)
+
+[node name="SoulCount" type="Label" parent="Tab/Row"]
+layout_mode = 2
+theme_type_variation = &"StrongLabel"
+text = "0"
+
 [node name="Table" type="Control" parent="." unique_id=1043709126]
-visible = false
 custom_minimum_size = Vector2(400, 228)
 layout_mode = 2
 mouse_filter = 2
@@ -115,17 +144,8 @@ grow_horizontal = 2
 grow_vertical = 2
 text = "Restock (Free)"
 
-[node name="Tab" type="Button" parent="." unique_id=1271857459]
-layout_mode = 2
-size_flags_horizontal = 8
-theme_type_variation = &"AccentButton"
-text = "Soul: 0"
-
-[node name="MoteSpawn" type="Marker2D" parent="Tab" unique_id=2027646376]
-position = Vector2(40, 16)
-
 [node name="SoulPurchaseHandler" type="Node" parent="." unique_id=1882445051 node_paths=PackedStringArray("spawn_point")]
 script = ExtResource("2_xfvoa")
-spawn_point = NodePath("../Tab/MoteSpawn")
+spawn_point = NodePath("../Tab/Row/SoulMote/MoteSpawn")
 spawn_spread = 0.0
 metadata/_custom_type_script = "uid://c2a0087qtv261"

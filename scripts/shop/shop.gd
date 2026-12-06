@@ -8,8 +8,11 @@ const DEFAULT_CONFIG: ShopConfig = preload("res://resources/shop_config.tres")
 ## Restock pricing and how many balls the shelf offers.
 @export var config: ShopConfig = DEFAULT_CONFIG
 
-## Shows the soul count and pulls the drawer out or pushes it back.
+## The handle on the table's left that pulls it out or pushes it back.
 @export var tab: Button
+
+## The soul count shown on the tab.
+@export var soul_count: Label
 
 ## The table holding the shelf, banner and restock button.
 @export var drawer: Control
@@ -41,6 +44,7 @@ const DEFAULT_CONFIG: ShopConfig = preload("res://resources/shop_config.tres")
 var _refresh_count: int = 0
 var _purchasing_item: ShopItem = null
 var _is_open: bool = false
+var _slide: float = 0.0
 var _slide_tween: Tween
 
 
@@ -55,8 +59,7 @@ func _ready() -> void:
 	shelf.item_unhovered.connect(_on_item_unhovered)
 	drag_controller.drop_completed.connect(_on_drop_completed)
 
-	# Visual-only offsets slide the table without moving its layout slot.
-	drawer.offset_transform_enabled = true
+	_slide_to(_hidden_slide())
 
 	tab.focus_mode = Control.FOCUS_NONE
 	tab.pressed.connect(toggle_drawer)
@@ -81,20 +84,24 @@ func toggle_drawer() -> void:
 	if _slide_tween != null:
 		_slide_tween.kill()
 
-	var hidden_offset: float = drawer.size.x + offset_right * -2.0
-
 	_slide_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_slide_tween.tween_method(_slide_to, _slide, _slide_target(), slide_seconds)
 
-	if _is_open:
-		drawer.offset_transform_position.x = hidden_offset
-		drawer.visible = true
 
-		_slide_tween.tween_property(drawer, "offset_transform_position:x", 0.0, slide_seconds)
+# How far right the table travels to hide, leaving only the tab on screen.
+func _hidden_slide() -> float:
+	return drawer.custom_minimum_size.x + get_theme_constant(&"separation")
 
-		return
 
-	_slide_tween.tween_property(drawer, "offset_transform_position:x", hidden_offset, slide_seconds)
-	_slide_tween.tween_callback(drawer.hide)
+func _slide_target() -> float:
+	return 0.0 if _is_open else _hidden_slide()
+
+
+# Moves the whole row, so the tab and the table's click areas travel with what is drawn.
+func _slide_to(amount: float) -> void:
+	offset_left += amount - _slide
+	offset_right += amount - _slide
+	_slide = amount
 
 
 ## True while `ball_key` is the ball being bought, carried by the drag controller.
@@ -219,7 +226,7 @@ func _update_restock_button() -> void:
 
 
 func _update_soul_count(balance: int) -> void:
-	tab.text = "Soul: %d" % balance
+	soul_count.text = str(balance)
 
 
 func _on_soul_balance_changed(balance: int) -> void:

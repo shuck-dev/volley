@@ -20,6 +20,7 @@ func before_each() -> void:
 
 	_shop = ShopScene.instantiate()
 	_shop.drag_controller = _drag
+	_shop.slide_seconds = 0.0
 
 	interface_layer.add_child(_shop)
 
