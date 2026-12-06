@@ -39,7 +39,14 @@ func after_each() -> void:
 
 
 func test_a_ball_bought_and_dropped_on_the_court_is_owned_and_paid_for() -> void:
-	var price: int = _shelf_item().purchase_price()
+	var item: ShopItem = _shelf_item()
+	var price: int = item.purchase_price()
+
+	InputTestHelpers.move_to(_screen_position_of_item(item))
+
+	await wait_frames(2)
+
+	assert_eq(_shop.banner.text, item.ball_definition.description, "hovering a ball describes it")
 
 	var ball_key: String = await _buy_and_drop_at(FIRST_DROP_POSITION)
 
