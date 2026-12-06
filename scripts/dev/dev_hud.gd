@@ -10,8 +10,8 @@ const PADDLE_DEV_OVERLAY_SCENE := "res://scenes/dev/paddle_dev_overlay.tscn"
 @export var art_panel: VBoxContainer
 
 var _court: Court
-var _player_overlay: Node2D
-var _partner_overlay: Node2D
+var _player_overlay: DevOverlay
+var _partner_overlay: DevOverlay
 
 
 func _ready() -> void:
@@ -132,7 +132,7 @@ func _on_partner_changed() -> void:
 	_push_paddles()
 
 
-func _attach_overlay(paddle: Paddle) -> Node2D:
+func _attach_overlay(paddle: Paddle) -> DevOverlay:
 	var overlay: DevOverlay = load(PADDLE_DEV_OVERLAY_SCENE).instantiate()
 
 	overlay.racket_collider.racket_hitbox = paddle.racket_hitbox
@@ -146,6 +146,13 @@ func _attach_overlay(paddle: Paddle) -> Node2D:
 
 func _push_paddles() -> void:
 	var paddles: Array[Paddle] = []
+	var overlays: Array[DevOverlay] = []
+
+	if is_instance_valid(_player_overlay):
+		overlays.append(_player_overlay)
+
+	if is_instance_valid(_partner_overlay):
+		overlays.append(_partner_overlay)
 
 	if _court != null and _court.player_paddle != null:
 		paddles.append(_court.player_paddle)
@@ -157,4 +164,4 @@ func _push_paddles() -> void:
 		dev_bounce_overlay.set_paddles(paddles)
 
 	if player_sprite != null:
-		player_sprite.set_paddles(paddles)
+		player_sprite.set_paddles(paddles, overlays)

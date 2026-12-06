@@ -4,6 +4,7 @@ extends VBoxContainer
 var _drag: DraggableBehavior = DraggableBehavior.new()
 var _readout_label: Label
 var _paddles: Array[Paddle] = []
+var _overlays: Array[DevOverlay] = []
 
 
 func _ready() -> void:
@@ -66,8 +67,9 @@ func _refresh_readout() -> void:
 	_readout_label.text = "%.0f x %.0f px" % [_get_sprite_width(), _get_sprite_height()]
 
 
-func set_paddles(paddles: Array[Paddle]) -> void:
+func set_paddles(paddles: Array[Paddle], overlays: Array[DevOverlay]) -> void:
 	_paddles = paddles
+	_overlays = overlays
 
 
 func _sprite_frame_size() -> Vector2:
@@ -97,23 +99,8 @@ func _get_sprite_height() -> float:
 
 
 func _for_each_overlay(method: StringName, value: Variant) -> void:
-	for paddle in _paddles:
-		var overlay: DevOverlay = _find_overlay(paddle)
-
-		if overlay == null or not overlay.has_method(method):
-			continue
-
+	for overlay in _overlays:
 		overlay.call(method, value)
-
-
-func _find_overlay(paddle: Node) -> DevOverlay:
-	for child in paddle.get_children():
-		var overlay := child as DevOverlay
-
-		if overlay != null:
-			return overlay
-
-	return null
 
 
 func _apply_racket_visible(pressed: bool) -> void:
