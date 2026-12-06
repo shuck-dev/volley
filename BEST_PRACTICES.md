@@ -149,6 +149,8 @@ A lookup is a different case: a node fetched with `get_node`, found by searching
 - **A reference held when the node is created.** The code that instances the node keeps it, or passes it down. See [No singleton groups](#no-singleton-groups).
 - **The typed member itself,** declared on the class that owns it, so no `get("member")` is needed.
 
+An export names one node. When the set itself is the contract, such as every `UpgradeNode` a scene places under the upgrade board, derive it from the children with a typed filter instead of keeping an exported list that can drift: `nodes.assign(get_children().filter(func(child: Node) -> bool: return child is UpgradeNode))`.
+
 Before, from `scripts/dev/dev_hud.gd`:
 
 ```gdscript
