@@ -7,7 +7,7 @@ AI is a tool the maintainer uses. This is a notice of where.
 - Writing and reviewing code, tests, and configuration.
 - Drafting technical documentation.
 - Root-cause analysis and CI workflow work.
-- Temporary placeholder art: simple flat shapes that AI agents draw in code, so a feature can be built and played before its art exists. Each placeholder is named `.tmp`, and a release check keeps them out of the demo release.
+- Temporary placeholder art: simple flat shapes that AI agents draw in code, so a feature can be built and played before its art exists. Each placeholder is named `.tmp`, and a release check keeps them out of releases.
 
 **AI is not used for:**
 
