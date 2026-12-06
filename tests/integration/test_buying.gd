@@ -120,12 +120,35 @@ func test_letting_go_before_the_price_streams_in_calls_the_purchase_off() -> voi
 	assert_eq(item.get_parent(), _shop.shelf, "the ball stays on the shelf")
 
 
+func test_a_bought_ball_empties_its_slot_without_moving_the_row() -> void:
+	var item: ShopItem = _shelf_item()
+	var before: Array[Rect2] = _shelf_rects()
+
+	await _buy_and_drop_at(FIRST_DROP_POSITION)
+
+	await wait_physics_frames(2)
+
+	assert_eq(_shelf_rects(), before, "the row stands where it was")
+	assert_null(item.ball_slot.icon.texture, "the bought ball's slot hides it")
+	assert_eq(item.price_label.text, "", "the bought ball's price tag is cleared")
+
+
 func _shelf_item() -> ShopItem:
 	for child: Node in _shop.shelf.get_children():
-		if child is ShopItem and not child.is_queued_for_deletion():
+		if child is ShopItem and child.ball_definition != null:
 			return child
 
 	return null
+
+
+func _shelf_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+
+	for child: Node in _shop.shelf.get_children():
+		if child is ShopItem:
+			rects.append(child.get_global_rect())
+
+	return rects
 
 
 func _screen_position_of_item(item: ShopItem) -> Vector2:
