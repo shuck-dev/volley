@@ -63,9 +63,11 @@ func _collect_panels() -> void:
 			_panels.append(child)
 			child.visible = false
 
-			if child is PanelContainer:
-				child.add_theme_constant_override("content_margin_left", 0)
-				child.add_theme_constant_override("content_margin_right", 0)
+			var panel_container := child as PanelContainer
+
+			if panel_container != null:
+				panel_container.add_theme_constant_override("content_margin_left", 0)
+				panel_container.add_theme_constant_override("content_margin_right", 0)
 
 
 func _build_tab_row() -> void:
@@ -206,9 +208,9 @@ func _detach_panel(panel: Control, dev_hud: Node) -> void:
 
 
 func _on_dock_pressed(panel: Control) -> void:
-	var wrapper := panel.get_parent().get_parent() as Control
+	var wrapper := panel.get_parent().get_parent() as PanelContainer
 
-	if not wrapper is PanelContainer:
+	if wrapper == null:
 		return
 
 	var inner := panel.get_parent()

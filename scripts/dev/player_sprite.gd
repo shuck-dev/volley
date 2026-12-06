@@ -72,19 +72,21 @@ func set_paddles(paddles: Array[Paddle]) -> void:
 
 func _sprite_frame_size() -> Vector2:
 	for paddle in _paddles:
-		var sprite: Variant = paddle.get("sprite")
+		var sprite := paddle.get("sprite") as AnimatedSprite2D
 
-		if sprite != null and sprite is AnimatedSprite2D:
-			if (
-				sprite.sprite_frames != null
-				and sprite.sprite_frames.get_frame_count(sprite.animation) > 0
-			):
-				var frame: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, 0)
+		if sprite == null:
+			continue
 
-				if frame != null:
-					return Vector2(
-						frame.get_width() * sprite.scale.x, frame.get_height() * sprite.scale.y
-					)
+		if (
+			sprite.sprite_frames != null
+			and sprite.sprite_frames.get_frame_count(sprite.animation) > 0
+		):
+			var frame: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, 0)
+
+			if frame != null:
+				return Vector2(
+					frame.get_width() * sprite.scale.x, frame.get_height() * sprite.scale.y
+				)
 
 	return Vector2.ZERO
 
@@ -109,8 +111,10 @@ func _for_each_overlay(method: StringName, value: Variant) -> void:
 
 func _find_overlay(paddle: Node) -> DevOverlay:
 	for child in paddle.get_children():
-		if child is DevOverlay:
-			return child
+		var overlay := child as DevOverlay
+
+		if overlay != null:
+			return overlay
 
 	return null
 

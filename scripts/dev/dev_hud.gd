@@ -34,8 +34,10 @@ func _exit_tree() -> void:
 
 
 func _on_node_added(node: Node) -> void:
-	if node is Court:
-		_track_court(node)
+	var court := node as Court
+
+	if court != null:
+		_track_court(court)
 
 
 func _track_court(court: Court) -> void:
@@ -92,16 +94,20 @@ func _add_art_toggle(label: String, handler: Callable) -> void:
 
 func _on_perspective_guide_toggled(pressed: bool) -> void:
 	for overlay: Node in get_tree().get_nodes_in_group(&"dev_overlays"):
-		if overlay is PerspectiveGuide:
-			overlay.set_dev_visible(pressed)
+		var guide := overlay as PerspectiveGuide
+
+		if guide != null:
+			guide.set_dev_visible(pressed)
 
 			return
 
 
 func _on_sketch_reference_toggled(pressed: bool) -> void:
 	for overlay: Node in get_tree().get_nodes_in_group(&"dev_overlays"):
-		if overlay is ReferenceSketch:
-			overlay.set_dev_visible(pressed)
+		var sketch := overlay as ReferenceSketch
+
+		if sketch != null:
+			sketch.set_dev_visible(pressed)
 
 			return
 
@@ -128,9 +134,15 @@ func _on_partner_changed() -> void:
 
 func _attach_overlay(paddle: Paddle) -> Node2D:
 	var overlay: DevOverlay = load(PADDLE_DEV_OVERLAY_SCENE).instantiate()
-	var racket_collider: RacketColliderOverlay = overlay.get_node("RacketColliderOverlay")
-	var ray_overlay: GroundRayOverlay = overlay.get_node("GroundRayOverlay")
-	var state_label: AnimationStateLabel = overlay.get_node("AnimationStateLabel")
+	var racket_collider := overlay.get_node("RacketColliderOverlay") as RacketColliderOverlay
+	var ray_overlay := overlay.get_node("GroundRayOverlay") as GroundRayOverlay
+	var state_label := overlay.get_node("AnimationStateLabel") as AnimationStateLabel
+
+	if racket_collider == null or ray_overlay == null or state_label == null:
+		overlay.free()
+
+		return null
+
 	racket_collider.racket_hitbox = paddle.racket_hitbox
 	ray_overlay.ground_ray = paddle.ground_ray
 	state_label.sprite = paddle.sprite

@@ -33,8 +33,10 @@ func _find_court() -> Court:
 		return null
 
 	for child in root.get_children():
-		if child is Court:
-			return child
+		var court := child as Court
+
+		if court != null:
+			return court
 
 	return null
 
