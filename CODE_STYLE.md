@@ -124,6 +124,24 @@ slot_container.add_child(slot)
 _slots.append(slot)
 ```
 
+**A declaration opens a step.** A `var` line that follows another statement in the same block gets a blank line above it, and consecutive `var` lines stay together. A comment above the `var` stands in for the blank line.
+
+```gdscript
+total += 1
+
+var cost := get_cost()
+```
+
+**Entering the tree is its own step.** A call to `add_child`, `add_sibling` or `reparent` gets a blank line above and below it, and consecutive calls stay together as one group.
+
+```gdscript
+var mote := Mote.new()
+
+add_child(mote)
+
+mote.start()
+```
+
 A documented member starts its own block: leave a blank line above its `##` doc comment, so each export or variable reads with its note. An undocumented run of exports stays together, and the first member under an `@export_group` needs no blank line.
 
 ```gdscript
