@@ -4,9 +4,6 @@ extends Control
 ## Distance between one ring of the graph and the next.
 @export var ring_spacing := 170.0
 
-## Every upgrade node on the board, wired in the scene.
-@export var upgrade_nodes: Array[UpgradeNode] = []
-
 @export var live_edge_color := Color(0.71, 0.475, 0.122, 1.0)
 @export var live_edge_width := 4.0
 @export var locked_edge_color := Color(0.706, 0.733, 0.702, 1.0)
@@ -60,6 +57,12 @@ func arrange() -> void:
 
 
 func get_nodes() -> Array[UpgradeNode]:
+	var upgrade_nodes: Array[UpgradeNode] = []
+
+	upgrade_nodes.assign(
+		get_children().filter(func(child: Node) -> bool: return child is UpgradeNode)
+	)
+
 	return upgrade_nodes
 
 

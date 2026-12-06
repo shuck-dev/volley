@@ -89,11 +89,10 @@ script = ExtResource("3_graph")
 board = NodePath("Board")
 hover_card = NodePath("HoverCard")
 
-[node name="Board" type="Control" parent="Screen/Graph" unique_id=860494925 node_paths=PackedStringArray("upgrade_nodes")]
+[node name="Board" type="Control" parent="Screen/Graph" unique_id=860494925]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("4_board")
-upgrade_nodes = [NodePath("MovementSpeedNode"), NodePath("ReturnAngleNode"), NodePath("KitSizeNode"), NodePath("SoulReadoutNode"), NodePath("VolleyCountReadoutNode"), NodePath("PersonalBestReadoutNode")]
 
 [node name="DotGrid" type="TextureRect" parent="Screen/Graph/Board" unique_id=933142028]
 layout_mode = 0
