@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check or fix the blank-line rules in GDScript function bodies, above documented members, before assert blocks, after var-built steps, and after the file doc."""
+"""Check or fix the blank-line rules in GDScript function bodies, above documented members, before assert blocks, after var-built steps, before declarations, and after the file doc."""
 
 import re
 import sys
@@ -15,6 +15,8 @@ CLASS_ANNOTATION = re.compile(r"^\s*@(tool|icon|abstract|static_unload)\b")
 MEMBER = re.compile(
     r"^\s*(signal|enum|const|var|func|class|static|@export\w*|@rpc\w*|@warning_ignore\w*|@onready)\b"
 )
+VAR_LINE = re.compile(r"^\s+var\s")
+CONTINUED = (",", "(", "[", "{", "\\")
 VAR_DECLARATION = re.compile(r"^(\t+)var\s+(\w+)")
 FIRST_NAME = re.compile(r"^\t*(\w+)")
 STEP_EXEMPT = re.compile(r"^\s+(#|elif\b|else\s*:|if\b|for\b|while\b|match\b|return\b|await\b)")
@@ -58,6 +60,18 @@ def needs_blank(line, previous):
         return True
 
     return indent_of(previous) > indent_of(line)
+
+
+def needs_blank_above_var(line, previous):
+    if previous is None or not VAR_LINE.match(line) or VAR_LINE.match(previous):
+        return False
+
+    code = STRINGS.sub("", previous).split("#", 1)[0].strip()
+
+    if not code or code.endswith(CONTINUED) or not code.strip(")]}, "):
+        return False
+
+    return indent_of(previous) == indent_of(line) and not opens_block(previous)
 
 
 def needs_blank_above_doc(line, previous):
@@ -127,6 +141,7 @@ def find_build_use_inserts(lines):
         indent = len(opening.group(1))
         names = set()
         step_lines = 0
+        previous_was_var = True
         end = index
 
         while end < len(lines):
@@ -138,10 +153,14 @@ def find_build_use_inserts(lines):
                 continue
 
             if declaration and indent_of(line) == indent:
+                if not previous_was_var and step_lines:
+                    break
+
                 names.add(declaration.group(2))
             elif not acts_on(line, names, indent):
                 break
 
+            previous_was_var = bool(declaration)
             step_lines += 1
             end += 1
 
@@ -241,7 +260,9 @@ def find_inserts(lines):
         if CONTINUATION.match(line):
             comment_pending = False
 
-        if comment_pending or needs_blank(line, previous_code):
+        opens_step = comment_start is None and needs_blank_above_var(line, previous_code)
+
+        if comment_pending or opens_step or needs_blank(line, previous_code):
             inserts.add(anchor)
 
         previous_code = line
