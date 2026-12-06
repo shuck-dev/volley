@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="BallStateConfig" format=3 uid="uid://d2dmpxm2br441"]
 
 [ext_resource type="Script" uid="uid://crmt1lslcq7mq" path="res://scripts/entities/ball/ball_state_config.gd" id="1"]
-[ext_resource type="PhysicsMaterial" uid="uid://b0volleyrestmt" path="res://resources/ball/rest.tres" id="2"]
+[ext_resource type="PhysicsMaterial" uid="uid://bwkjqj6ywrpad" path="res://resources/ball/rest.tres" id="2"]
 
 [resource]
 script = ExtResource("1")

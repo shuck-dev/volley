@@ -19,7 +19,7 @@ radius = 110.89
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sm6h2"]
 
-[node name="PlayerPaddle" type="CharacterBody2D" unique_id=1437655624 node_paths=PackedStringArray("low_anchor", "mid_anchor", "soul_catcher", "hit_sound", "sprite", "tracker", "racket_hitbox", "swing_zone", "ground_ray")]
+[node name="PlayerPaddle" type="CharacterBody2D" unique_id=1437655624 node_paths=PackedStringArray("low_anchor", "mid_anchor", "soul_catcher", "hit_sound", "sprite", "tracker", "racket_hitbox", "ground_ray", "swing_zone")]
 collision_layer = 4
 collision_mask = 0
 script = ExtResource("1_mo4dg")
@@ -30,8 +30,8 @@ hit_sound = NodePath("HitSound")
 sprite = NodePath("Sprite")
 tracker = NodePath("HitTracker")
 racket_hitbox = NodePath("RacketHitbox")
-swing_zone = NodePath("SwingZone")
 ground_ray = NodePath("GroundRay")
+swing_zone = NodePath("SwingZone")
 metadata/_edit_group_ = true
 
 [node name="BodyCollision" type="CollisionShape2D" parent="." unique_id=1103894557]

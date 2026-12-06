@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://famq2nmpcxjsi"]
+[gd_scene format=3 uid="uid://be7vhlpgrqn1q"]
 
 [ext_resource type="Script" uid="uid://bupyhn2n2kkoo" path="res://scripts/dev/dev_overlay.gd" id="1_pdo"]
 [ext_resource type="Script" uid="uid://vds1ga6lltxd" path="res://scripts/dev/racket_collider_overlay.gd" id="3_racket"]
