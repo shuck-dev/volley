@@ -3,24 +3,22 @@ extends Node
 
 const COOLDOWN := 0.2
 
-var _timer: Timer
+var _cooldown := 0.0
 
 
-func _ready() -> void:
-	_timer = Timer.new()
-	_timer.one_shot = true
-
-	add_child(_timer)
+func _process(delta: float) -> void:
+	if _cooldown > 0.0:
+		_cooldown -= delta
 
 
 func try_hit() -> bool:
-	if not _timer.is_stopped():
+	if _cooldown > 0.0:
 		return false
 
-	_timer.start(COOLDOWN)
+	_cooldown = COOLDOWN
 
 	return true
 
 
 func reset() -> void:
-	_timer.stop()
+	_cooldown = 0.0
