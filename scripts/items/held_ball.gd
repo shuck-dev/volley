@@ -42,13 +42,15 @@ func follow(position: Vector2) -> void:
 ## Puts the ball into play at `position`, a temporary rejoining as itself and a keyed item anew.
 func put_into_play(position: Vector2, velocity: Vector2) -> void:
 	if _is_temporary:
-		if is_instance_valid(_home) and _body.get_parent() != _home:
-			_body.reparent(_home)
+		var ball: Ball = _body
 
-		_body.global_position = position
-		_body.reset_physics_interpolation()
-		_body.enter_play()
-		_body.linear_velocity = velocity
+		if is_instance_valid(_home) and ball.get_parent() != _home:
+			ball.reparent(_home)
+
+		ball.global_position = position
+		ball.reset_physics_interpolation()
+		ball.enter_play()
+		ball.linear_velocity = velocity
 
 		return
 
@@ -88,7 +90,9 @@ func _discard_body() -> void:
 		return
 
 	if _is_temporary:
-		BallTracker.free_temporary(_body)
+		var ball: Ball = _body
+
+		BallTracker.free_temporary(ball)
 	else:
 		_body.queue_free()
 

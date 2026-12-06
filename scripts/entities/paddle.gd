@@ -51,9 +51,7 @@ func _ready() -> void:
 		swing_zone.body_entered.connect(_on_swing_zone_entered)
 		swing_zone.body_exited.connect(_on_swing_zone_exited)
 
-	_animation_controller = (load("res://scripts/core/paddle_animation_controller.gd").new(
-		global_position.y, sprite.sprite_frames
-	))
+	_animation_controller = PaddleAnimationController.new(global_position.y, sprite.sprite_frames)
 	_animation_controller.state_changed.connect(_on_animation_state_changed)
 	sprite.animation_finished.connect(_on_swing_finished)
 
@@ -166,7 +164,7 @@ func _on_racket_body_exited(body: Node) -> void:
 func _hit_ball(ball: Ball) -> void:
 	ball.refresh_scaled_speed()
 
-	var direction: Variant = (
+	var bounce: Variant = (
 		PaddleBounceMath
 		. bounce_direction(
 			ball.linear_velocity,
@@ -178,10 +176,12 @@ func _hit_ball(ball: Ball) -> void:
 		)
 	)
 
-	if direction == null:
+	if bounce == null:
 		return
 
-	ball.linear_velocity = (direction as Vector2) * ball.scaled_speed
+	var direction: Vector2 = bounce
+
+	ball.linear_velocity = direction * ball.scaled_speed
 
 
 ## The normalised denominator for contact-offset return angle.

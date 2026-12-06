@@ -1,5 +1,5 @@
 class_name RecordsState
-extends RefCounted
+extends SaveSlice
 
 var personal_volley_best := 0
 
@@ -15,4 +15,4 @@ func to_save_dict() -> Dictionary:
 
 
 func apply_save_dict(data: Dictionary) -> void:
-	personal_volley_best = int(data.get("personal_volley_best", 0))
+	personal_volley_best = read_int(data, "personal_volley_best")

@@ -94,14 +94,15 @@ func _place_after_layout() -> void:
 	modulate.a = 0.0
 	_place()
 
-	# The description re-wraps to the new width only on the next layout pass.
-	await get_tree().process_frame
+	if not get_tree().process_frame.is_connected(_settle):
+		# An autowrap label measures its height before it has a width, so place again after layout, godot#47005.
+		get_tree().process_frame.connect(_settle, CONNECT_ONE_SHOT)
 
-	if not visible:
-		return
 
-	_place()
-	modulate.a = 1.0
+func _settle() -> void:
+	if visible:
+		_place()
+		modulate.a = 1.0
 
 
 func _place() -> void:

@@ -17,7 +17,7 @@ class RescueState:
 ## How fast a rescue turns the ball's heading around, in degrees per second.
 @export var rescue_degrees_per_second: float = 360.0
 
-var _ball_tracker: Node
+var _ball_tracker: BallTracker
 var _rescue_available := true
 var _rescue := RescueState.new()
 
@@ -105,7 +105,8 @@ func _rescue_sweep_sign() -> float:
 	if paddle_position == null:
 		return 1.0
 
-	var sweep_sign: float = signf(global_position.y - paddle_position.y)
+	var vertical_gap: float = global_position.y - paddle_position.y
+	var sweep_sign: float = signf(vertical_gap)
 
 	return sweep_sign if sweep_sign != 0.0 else 1.0
 

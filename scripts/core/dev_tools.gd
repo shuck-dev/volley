@@ -19,4 +19,6 @@ func _add_dev_hud() -> void:
 
 		return
 
-	get_tree().root.add_child(load(DEV_HUD_PATH).instantiate())
+	var dev_hud_scene: PackedScene = load(DEV_HUD_PATH)
+
+	get_tree().root.add_child(dev_hud_scene.instantiate())

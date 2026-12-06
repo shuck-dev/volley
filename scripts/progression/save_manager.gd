@@ -19,7 +19,7 @@ var unlocks: UnlocksState
 var partners: PartnersState
 var upgrades: UpgradesState
 
-var _slices: Dictionary = {}
+var _slices: Dictionary[String, SaveSlice] = {}
 var _storage: SaveStorage
 
 var _autosave_interval: float
@@ -89,7 +89,12 @@ func load_from_disk() -> bool:
 
 	if fallbacks is Array:
 		for content: Variant in fallbacks:
-			if content is String and _apply_loaded_content(content):
+			if not content is String:
+				continue
+
+			var text: String = content
+
+			if _apply_loaded_content(text):
 				return true
 
 	return false
@@ -128,7 +133,8 @@ func _dispatch_save_dict(data: Dictionary) -> void:
 		var slice_data: Variant = data.get(key, {})
 
 		if slice_data is Dictionary:
-			_slices[key].apply_save_dict(slice_data)
+			var slice_dict: Dictionary = slice_data
+			_slices[key].apply_save_dict(slice_dict)
 		else:
 			_slices[key].apply_save_dict({})
 

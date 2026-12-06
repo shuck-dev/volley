@@ -58,7 +58,9 @@ func refund(item: Vector2, spawn_position: Callable) -> void:
 	for mote: ShopSoulMote in _motes():
 		owed -= mote.soul_value
 
-		mote.fly_to(spawn_position.call())
+		var spawn: Vector2 = spawn_position.call()
+
+		mote.fly_to(spawn)
 
 	_spent = 0
 
@@ -97,11 +99,15 @@ func _release_next() -> void:
 	if _state == State.REFUNDING:
 		var returning: ShopSoulMote = _add_mote(value, _item_position)
 		returning.z_index = -1
-		returning.fly_to(_spawn_position.call())
+
+		var spawn: Vector2 = _spawn_position.call()
+
+		returning.fly_to(spawn)
 
 		return
 
-	var leaving: ShopSoulMote = _add_mote(value, _spawn_position.call())
+	var leaving_start: Vector2 = _spawn_position.call()
+	var leaving: ShopSoulMote = _add_mote(value, leaving_start)
 
 	leaving.fly_to(_item_position)
 

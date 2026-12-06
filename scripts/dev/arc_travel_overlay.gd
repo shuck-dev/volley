@@ -65,7 +65,7 @@ func _process(_delta: float) -> void:
 
 			entry.current = []
 
-	for id in _arcs_by_ball_id.keys():
+	for id: int in _arcs_by_ball_id.keys():
 		if not live_ids.has(id):
 			_arcs_by_ball_id.erase(id)
 
@@ -88,8 +88,10 @@ func _draw() -> void:
 			var color := Color(0.4, 0.9, 0.4, alpha)
 
 			for i in range(arc.size() - 1):
-				var a: Vector2 = _project_to_canvas(arc[i])
-				var b: Vector2 = _project_to_canvas(arc[i + 1])
+				var from_point: Vector2 = arc[i]
+				var to_point: Vector2 = arc[i + 1]
+				var a: Vector2 = _project_to_canvas(from_point)
+				var b: Vector2 = _project_to_canvas(to_point)
 				draw_line(a, b, color, LINE_WIDTH)
 
 		var current: Array[Vector2] = entry.current

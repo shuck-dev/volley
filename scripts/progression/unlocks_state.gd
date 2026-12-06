@@ -1,5 +1,5 @@
 class_name UnlocksState
-extends RefCounted
+extends SaveSlice
 
 var shop_unlocked := false
 
@@ -15,4 +15,4 @@ func to_save_dict() -> Dictionary:
 
 
 func apply_save_dict(data: Dictionary) -> void:
-	shop_unlocked = bool(data.get("shop_unlocked", false))
+	shop_unlocked = read_bool(data, "shop_unlocked")
