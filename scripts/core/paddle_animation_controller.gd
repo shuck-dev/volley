@@ -7,7 +7,7 @@ const PaddleSwingMathScript: GDScript = preload("res://scripts/core/paddle_swing
 
 ## Per-swing-animation contact frame count and fps, from resources/animations/sam.tres.
 const SWING_TIMING_BY_STATE: Dictionary[StringName, Dictionary] = {
-	&"swing_flying": {"contact_frames": 3, "base_fps": 5.0},
+	&"swing_flying": {"contact_frames": 4, "base_fps": 5.0},
 	&"swing_grounded": {"contact_frames": 1, "base_fps": 5.0},
 	&"swing_grounded_low": {"contact_frames": 1, "base_fps": 2.0},
 }
