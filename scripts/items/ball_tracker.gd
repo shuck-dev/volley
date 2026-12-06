@@ -125,7 +125,7 @@ func release_ball(ball_key: String) -> void:
 
 	_detach(ball)
 
-	# Godot leaves bodies resting on a freed body asleep in mid-air (godot#64890), so wake them once it is gone.
+	# godot#64890: bodies resting on a freed body stay asleep in mid-air, so wake them once it is gone.
 	ball.tree_exited.connect(_wake_resting_balls, CONNECT_ONE_SHOT)
 	ball.queue_free()
 
@@ -284,7 +284,7 @@ func _detach(old_ball: Ball) -> void:
 
 func _wake_resting_balls() -> void:
 	for ball in _balls:
-		if ball.play_state == Ball.PlayState.OUT_REST:
+		if is_instance_valid(ball) and ball.play_state == Ball.PlayState.OUT_REST:
 			ball.sleeping = false
 
 
