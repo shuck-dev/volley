@@ -21,6 +21,7 @@ func test_zone_entry_speed_scale_is_negative_one_without_sprite_frames() -> void
 func test_zone_entry_speed_scale_is_negative_one_when_the_swing_animation_is_missing() -> void:
 	var frames := SpriteFrames.new()
 	frames.add_animation(&"swing")
+
 	var controller = ControllerScript.new(0.0, frames)
 
 	assert_eq(
