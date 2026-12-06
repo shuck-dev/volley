@@ -83,8 +83,8 @@ camera_right={
 [physics]
 
 common/physics_ticks_per_second=120
-common/physics_interpolation=true
 3d/physics_engine="Dummy"
+common/physics_interpolation=true
 2d/layer_names/layer_1="world"
 2d/layer_names/layer_2="items"
 2d/layer_names/layer_3="player"
