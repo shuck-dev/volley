@@ -190,8 +190,7 @@ func can_accept(_item: Item, _world_position: Vector2, _screen_position: Vector2
 Preferred:
 
 ```gdscript
-@abstract
-class_name DropZone
+@abstract class_name DropZone
 extends Area2D
 
 @abstract func can_accept(_item: Item, _world_position: Vector2, _screen_position: Vector2) -> bool
