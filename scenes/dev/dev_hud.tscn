@@ -38,7 +38,7 @@ grow_vertical = 0
 focus_mode = 0
 text = "Clearance"
 
-[node name="DevPanelContainer" type="PanelContainer" parent="." unique_id=29274969]
+[node name="DevPanelContainer" type="PanelContainer" parent="." unique_id=29274969 node_paths=PackedStringArray("tab_row", "content_area")]
 offset_left = 10.0
 offset_top = 10.0
 offset_right = 450.0
@@ -46,6 +46,8 @@ offset_bottom = 14.0
 mouse_filter = 1
 theme = ExtResource("7_debug")
 script = ExtResource("4_kihct")
+tab_row = NodePath("ContentBody/TabRow")
+content_area = NodePath("ContentBody/ContentArea")
 
 [node name="ContentBody" type="VBoxContainer" parent="DevPanelContainer" unique_id=332398289]
 layout_mode = 2
