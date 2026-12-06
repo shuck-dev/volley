@@ -2,7 +2,7 @@
 
 ## Idea
 
-Play survives a miss. After a miss the ball rests on the venue floor and play waits until the player drags it back, so an idle game stops earning at the first miss. Autoplay, once unlocked, plays the rally; this loop covers the serve and the fetch, so play keeps going while the player is away.
+Play survives a miss. Today a missed ball rests on the venue floor until the player drags it back, so a game left running stops earning at its first miss. Autoplay, once unlocked, plays the rally; the feeder and the dog take over the serve and the fetch, so play keeps going while the player is away.
 
 ## Shape
 
