@@ -84,20 +84,42 @@ Prefer the signal asserts for behaviour that other systems hear; prefer public-s
 
 ### Parameterized tests
 
-For a behaviour that is one rule over a table of inputs, use `use_parameters` instead of N near-identical functions. One function runs once per row:
+For a behaviour that is one rule over a table of inputs, use `use_parameters` instead of N near-identical functions. One function runs once per row.
+
+Build the table with `ParameterFactory.named_parameters` so each row reads by column name (`p.time_to_contact`) instead of index (`p[0]`). Declare it at script level, one comment per row saying what the case is:
 
 ```gdscript
-func test_fill_ratio(p = use_parameters([
-	# [current, min, max, expected_ratio]
-	[400.0, 400.0, 700.0, 0.0],
-	[550.0, 400.0, 700.0, 0.5],
-	[700.0, 400.0, 700.0, 1.0],
-])):
-	_bar.update_speed(p[0], p[0], p[1], p[2])
-	assert_almost_eq(_fill_ratio(), p[3], 0.01)
+var speed_scale_cases: Array = ParameterFactory.named_parameters(
+	["time_to_contact", "contact_frame", "fps", "expected"],
+	[
+		[1.0, 3, 4.0, -1.0],  # further than a wind-up away: wait
+		[0.75, 3, 4.0, 1.0],  # one wind-up away: start at normal speed
+		[0.25, 3, 4.0, 3.0],  # exactly the cap
+		[0.5, 0, 4.0, -1.0],  # no wind-up to play
+	]
+)
+
+
+func test_anticipated_speed_scale(p = use_parameters(speed_scale_cases)) -> void:
+	assert_eq(
+		PaddleSwingMath.anticipated_speed_scale(
+			p.time_to_contact, p.contact_frame, p.fps, MAX_SPEED_SCALE
+		),
+		p.expected
+	)
 ```
 
-This is the GUT-native answer to fragmented input-table suites; collapse those rather than copy a function per input.
+This is the GUT-native answer to fragmented input-table suites; collapse those rather than copy a function per input. The full table lives in `tests/unit/paddle/test_paddle_swing_math.gd`.
+
+### When a test file nears the method cap
+
+`gdlintrc` sets `max-public-methods: 20`, and that cap is the guard on test file size. A file that outgrows it usually has tables written out longhand, or a class doing two jobs. Work through the fixes in this order:
+
+1. Cases that are one rule over a table of inputs become one parameterized test.
+2. Functions only ever called together fold into one function, and their tests fold with them.
+3. Only if the class holds two concerns, split the class. Its tests follow, one file per class (`test_<class>.gd`).
+
+`PaddleSwingMath` went from 20 test functions to 5 this way: three timing helpers only used in sequence folded into `anticipated_speed_scale`, and its cases became a table.
 
 ### Driving and waiting (integration)
 
