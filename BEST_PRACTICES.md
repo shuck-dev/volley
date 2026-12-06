@@ -202,7 +202,7 @@ An abstract class cannot be attached to a node, so check that no scene uses the 
 
 The typed functions take and return a concrete type, so the result keeps its type and the analyser can check the call. The plain `abs`, `min`, `max` and `clamp` take and return a `Variant`, and each one weakens the line around it.
 
-Before, from `scripts/core/venue_camera.gd`:
+Before, from `scripts/core/venue/venue_camera.gd`:
 
 ```gdscript
 var clamp_min: float = min(left_edge, right_edge)
@@ -273,7 +273,7 @@ Keep the explicit values on any enum that is saved to disk, since those numbers 
 
 Godot removes a freed object's signal connections on its own. A node that connects to an autoload signal in `_ready` needs no `_exit_tree` to disconnect, because the node is the object that goes away, and the autoload carries on without it.
 
-Before, from `scripts/core/paddle_ai_controller.gd`:
+Before, from `scripts/core/paddle/paddle_ai_controller.gd`:
 
 ```gdscript
 func _ready() -> void:
@@ -306,7 +306,7 @@ Keep an explicit disconnect for a node you track but do not own, such as a ball 
 
 A `StringName` literal is built once and compared by pointer. A plain `String` is converted to a `StringName` on every call, which is wasted work in `_process`, `_physics_process` and anything they call. Input actions and group names take a `StringName` anyway, so the `&` prefix is the form they expect.
 
-`scripts/core/venue_camera.gd` already does this:
+`scripts/core/venue/venue_camera.gd` already does this:
 
 ```gdscript
 var direction: float = Input.get_axis(&"camera_left", &"camera_right")

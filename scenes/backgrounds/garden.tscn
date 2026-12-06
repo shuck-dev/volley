@@ -8,8 +8,8 @@
 [ext_resource type="Texture2D" uid="uid://brqgajx8pag7u" path="res://assets/backgrounds/garden/house.png" id="7_house"]
 [ext_resource type="Texture2D" uid="uid://bp1daelc8xw86" path="res://assets/backgrounds/garden/hedge_left.png" id="8_hedge_left"]
 [ext_resource type="Texture2D" uid="uid://60147kaoiw5d" path="res://assets/backgrounds/garden/hedge_right.png" id="9_hedge_right"]
-[ext_resource type="Script" uid="uid://b1v7pgch82mcf" path="res://scripts/core/perspective_guide.gd" id="10_perspective"]
-[ext_resource type="Script" uid="uid://c4q16ieokwryh" path="res://scripts/core/reference_sketch.gd" id="12_reference_sketch"]
+[ext_resource type="Script" uid="uid://b1v7pgch82mcf" path="res://scripts/core/venue/perspective_guide.gd" id="10_perspective"]
+[ext_resource type="Script" uid="uid://c4q16ieokwryh" path="res://scripts/core/venue/reference_sketch.gd" id="12_reference_sketch"]
 
 [node name="GardenBackground" type="Node2D" unique_id=1764201431]
 

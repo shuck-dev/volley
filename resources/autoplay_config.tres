@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="PaddleAIConfig" format=3 uid="uid://bgop07op1bnc7"]
 
-[ext_resource type="Script" uid="uid://dsbidvfwhhbk" path="res://scripts/core/paddle_ai_config.gd" id="1_kp36d"]
+[ext_resource type="Script" uid="uid://dsbidvfwhhbk" path="res://scripts/core/paddle/paddle_ai_config.gd" id="1_kp36d"]
 
 [resource]
 script = ExtResource("1_kp36d")

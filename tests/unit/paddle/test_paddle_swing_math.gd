@@ -2,7 +2,7 @@ extends GutTest
 
 # Tests for PaddleSwingMath: pure math for when and how fast a swing meets the ball.
 
-const PaddleSwingMath: GDScript = preload("res://scripts/core/paddle_swing_math.gd")
+const PaddleSwingMath: GDScript = preload("res://scripts/core/paddle/paddle_swing_math.gd")
 
 const MAX_SPEED_SCALE := 3.0
 
