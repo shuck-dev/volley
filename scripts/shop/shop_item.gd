@@ -124,6 +124,7 @@ func accept_payment() -> bool:
 	_is_paid = true
 
 	ball_slot.set_icon_hidden(true)
+	price_label.visible = false
 
 	return true
 
@@ -139,6 +140,7 @@ func mark_sold() -> void:
 	ball_definition = null
 	ball_slot.set_displayed_key("")
 	price_label.text = ""
+	price_label.visible = false
 	case_overlay.visible = false
 
 

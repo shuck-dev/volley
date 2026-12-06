@@ -130,7 +130,13 @@ func test_a_bought_ball_empties_its_slot_without_moving_the_row() -> void:
 
 	assert_eq(_shelf_rects(), before, "the row stands where it was")
 	assert_null(item.ball_slot.icon.texture, "the bought ball's slot hides it")
-	assert_eq(item.price_label.text, "", "the bought ball's price tag is cleared")
+	assert_false(item.price_label.visible, "the bought ball's price tag is hidden")
+
+	InputTestHelpers.move_to(_screen_position_of_item(item))
+
+	await wait_physics_frames(2)
+
+	assert_false(_shop.poster.visible, "the emptied slot describes nothing")
 
 
 func _shelf_item() -> ShopItem:
@@ -170,6 +176,7 @@ func _press_and_hold_until_paid(item: ShopItem) -> void:
 	)
 
 	assert_true(paid, "precondition: holding the shelf ball pays for it")
+	assert_false(item.price_label.visible, "the carried ball's price tag hides with it")
 
 
 func _buy_and_drop_at(court_position: Vector2) -> String:
