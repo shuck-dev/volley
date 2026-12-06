@@ -143,6 +143,17 @@ add_child(mote)
 mote.start()
 ```
 
+**An assert block is its own step.** A run of `assert` and `assert_*` calls gets a blank line above and below it, and consecutive asserts stay together. No blank line is needed when the block is last in its block or sits above `elif` / `else`.
+
+```gdscript
+var ball := spawn_ball()
+
+assert_eq(ball.speed, 0.0)
+assert_true(ball.is_resting())
+
+ball.launch()
+```
+
 A documented member starts its own block: leave a blank line above its `##` doc comment, so each export or variable reads with its note. An undocumented run of exports stays together, and the first member under an `@export_group` needs no blank line.
 
 ```gdscript
