@@ -51,7 +51,7 @@ The PNG is named `<name>.tmp.png` and lives where the final asset will go, for e
 
 Scenes and resources reference art by UID. Replacing temporary art with the drawn version is a `git mv` from `<name>.tmp.png` to `<name>.png`, together with its `.import` file. The `.import` file carries the UID, so every reference survives the rename.
 
-`.ci/check_tmp_assets.py` lists every temporary asset and every scene, script, or resource that references one. The lint workflow reports them. The release workflow fails while any temporary asset is still referenced, so temporary art is replaced before release and the bible's rule that no placeholder ships holds.
+`.ci/check_tmp_assets.py` lists every temporary asset and every scene, script, or resource that references one. The lint workflow reports them. The release workflow carries a check that fails while any temporary asset is still referenced, switched on before demo releases (#1386), so temporary art is replaced before release and the bible's rule that no placeholder ships holds.
 
 ### Import
 
