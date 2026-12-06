@@ -22,21 +22,29 @@ func release_burst(ball: Ball, payout: int) -> void:
 
 	var angle_step := TAU / values.size()
 
+	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+
 	for i in values.size():
-		if not is_inside_tree() or not is_instance_valid(ball):
-			return
+		tween.tween_callback(_spawn_mote.bind(ball, values[i], angle_step * i))
+		tween.tween_interval(SPAWN_INTERVAL)
 
-		var mote: BurstSoulMote = MOTE_SCENE.instantiate()
-		mote.soul_value = values[i]
-		mote.landed.connect(_on_mote_landed)
 
-		add_child(mote)
+# Variant, since the ball can be freed before its tween step fires and a typed parameter rejects that.
+func _spawn_mote(source: Variant, soul_value: int, angle: float) -> void:
+	if not is_instance_valid(source):
+		return
 
-		mote.global_position = ball.global_position
-		mote.reset_physics_interpolation()
-		mote.burst_toward(player_catcher, Vector2.RIGHT.rotated(angle_step * i))
+	var ball: Ball = source
 
-		await get_tree().create_timer(SPAWN_INTERVAL).timeout
+	var mote: BurstSoulMote = MOTE_SCENE.instantiate()
+	mote.soul_value = soul_value
+	mote.landed.connect(_on_mote_landed)
+
+	add_child(mote)
+
+	mote.global_position = ball.global_position
+	mote.reset_physics_interpolation()
+	mote.burst_toward(player_catcher, Vector2.RIGHT.rotated(angle))
 
 
 func _on_mote_landed(soul_value: int) -> void:
