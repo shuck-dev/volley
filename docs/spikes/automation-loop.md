@@ -15,8 +15,8 @@ Play survives a miss. After a miss the ball rests on the venue floor and play wa
 - A dog fetches the balls resting on the floor.
 - With a machine, the dog loads the balls into it, so nothing needs the player's hands.
 - Without a machine, the dog brings the balls back on screen next to Sam, so the player can serve without moving the camera.
-- Both are unlocked on the upgrade board, and each has its own nodes.
-- The two stand alone and can be unlocked in either order. Together with autoplay they close the loop, and play continues through misses.
+- Both are bought from the catalog at the shop. Their upgrades are nodes on the upgrade board.
+- The two stand alone and can be bought in either order. Together with autoplay they close the loop, and play continues through misses.
 
 | Upgrade | Felt as |
 |---|---|
