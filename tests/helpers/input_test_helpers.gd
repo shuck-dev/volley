@@ -113,6 +113,7 @@ static func _send_key(physical_keycode: Key, pressed: bool) -> void:
 	var event := InputEventKey.new()
 	event.physical_keycode = physical_keycode
 	event.pressed = pressed
+
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
 

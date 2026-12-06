@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check or fix the blank-line rules in GDScript function bodies, above documented members, before assert blocks, and after the file doc."""
+"""Check or fix the blank-line rules in GDScript function bodies, above documented members, around assert blocks, after var-built steps, around tree entry, and after the file doc."""
 
 import re
 import sys
@@ -15,6 +15,13 @@ CLASS_ANNOTATION = re.compile(r"^\s*@(tool|icon|abstract|static_unload)\b")
 MEMBER = re.compile(
     r"^\s*(signal|enum|const|var|func|class|static|@export\w*|@rpc\w*|@warning_ignore\w*|@onready)\b"
 )
+TREE_ENTRY = re.compile(r"^\s+(?:[\w.\[\]()]*\.)?(add_child|add_sibling|reparent)\(")
+VAR_LINE = re.compile(r"^\s+var\s")
+ANNOTATION = re.compile(r"^\s+@\w+(\(.*\))?\s*$")
+CONTINUED = (",", "(", "[", "{", "\\")
+VAR_DECLARATION = re.compile(r"^(\t+)var\s+(\w+)")
+FIRST_NAME = re.compile(r"^\t*(\w+)")
+STEP_EXEMPT = re.compile(r"^\s+(#|elif\b|else\s*:|if\b|for\b|while\b|match\b|return\b|await\b)")
 STRINGS = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
 
 
@@ -35,7 +42,7 @@ def bracket_delta(line):
     return delta
 
 
-def needs_blank(line, previous):
+def needs_blank(line, previous, head=None):
     if previous is None or previous.rstrip().endswith(":"):
         return False
 
@@ -43,7 +50,7 @@ def needs_blank(line, previous):
         return False
 
     if ASSERT.match(line):
-        return not ASSERT.match(previous)
+        return not ASSERT.match(head or previous)
 
     if EMIT.match(line):
         return not EMIT.match(previous)
@@ -51,10 +58,41 @@ def needs_blank(line, previous):
     if EMIT.match(previous):
         return True
 
+    if ASSERT.match(head or previous):
+        return True
+
+    if TREE_ENTRY.match(line):
+        return not TREE_ENTRY.match(head or previous)
+
+    if TREE_ENTRY.match(head or previous):
+        return True
+
     if SPACED.match(line):
         return True
 
     return indent_of(previous) > indent_of(line)
+
+
+def declares(lines, index):
+    if VAR_LINE.match(lines[index]):
+        return True
+
+    if not ANNOTATION.match(lines[index]) or index + 1 >= len(lines):
+        return False
+
+    return bool(VAR_LINE.match(lines[index + 1]) or ANNOTATION.match(lines[index + 1]))
+
+
+def needs_blank_above_var(line_declares, previous, head_declares, line):
+    if previous is None or not line_declares or head_declares:
+        return False
+
+    code = STRINGS.sub("", previous).split("#", 1)[0].strip()
+
+    if not code or code.endswith(CONTINUED):
+        return False
+
+    return indent_of(previous) == indent_of(line) and not opens_block(previous)
 
 
 def needs_blank_above_doc(line, previous):
@@ -78,6 +116,97 @@ def needs_blank_above_comment(line, previous):
         return False
 
     return indent_of(previous) >= indent_of(line)
+
+
+def run_length(lines, depths, start, indent):
+    count = 0
+
+    for index in range(start, len(lines)):
+        line = lines[index]
+
+        if not line.strip() or indent_of(line) < indent:
+            break
+
+        starts_statement = depths[index] == 0 and not line.strip().startswith("#")
+
+        if indent_of(line) == indent and starts_statement:
+            count += 1
+
+    return count
+
+
+def acts_on(line, names, indent):
+    first = FIRST_NAME.match(line)
+
+    return indent_of(line) == indent and first is not None and first.group(1) in names
+
+
+def find_build_use_inserts(lines):
+    inserts = set()
+    depths = []
+    depth = 0
+
+    for line in lines:
+        depths.append(depth)
+        depth += bracket_delta(line)
+
+    index = 0
+
+    while index < len(lines):
+        opening = VAR_DECLARATION.match(lines[index])
+
+        if not opening or depths[index] > 0:
+            index += 1
+            continue
+
+        indent = len(opening.group(1))
+        names = set()
+        step_lines = 0
+        previous_was_var = True
+        end = index
+
+        while end < len(lines):
+            line = lines[end]
+            declaration = VAR_DECLARATION.match(line)
+
+            if depths[end] > 0 or indent_of(line) > indent:
+                end += 1
+                continue
+
+            if TREE_ENTRY.match(line) and indent_of(line) == indent:
+                break
+
+            if ANNOTATION.match(line) and indent_of(line) == indent and declares(lines, end):
+                step_lines += 1
+                end += 1
+                continue
+
+            if declaration and indent_of(line) == indent:
+                if not previous_was_var and step_lines:
+                    break
+
+                names.add(declaration.group(2))
+            elif not acts_on(line, names, indent):
+                break
+
+            previous_was_var = bool(declaration)
+            step_lines += 1
+            end += 1
+
+        index = max(end, index + 1)
+
+        if end >= len(lines) or step_lines < 2:
+            continue
+
+        following = lines[end]
+
+        if indent_of(following) != indent or STEP_EXEMPT.match(following) or not following.strip():
+            continue
+
+        if run_length(lines, depths, end, indent) >= 2:
+            inserts.add(end)
+
+    return inserts
 
 
 def find_file_doc_wedges(lines):
@@ -113,6 +242,8 @@ def find_inserts(lines):
     inserts = set()
     depth = 0
     previous_code = None
+    statement_head = None
+    head_declares = False
     comment_start = None
     comment_pending = False
 
@@ -126,6 +257,7 @@ def find_inserts(lines):
                 inserts.add(comment_start)
 
             previous_code = None
+            statement_head = None
             comment_start = None
             comment_pending = False
             continue
@@ -138,6 +270,7 @@ def find_inserts(lines):
                 inserts.add(comment_start)
 
             previous_code = None
+            statement_head = None
             comment_start = None
             comment_pending = False
             continue
@@ -160,10 +293,17 @@ def find_inserts(lines):
         if CONTINUATION.match(line):
             comment_pending = False
 
-        if comment_pending or needs_blank(line, previous_code):
+        line_declares = declares(lines, index)
+        opens_step = comment_start is None and needs_blank_above_var(
+            line_declares, previous_code, head_declares, line
+        )
+
+        if comment_pending or opens_step or needs_blank(line, previous_code, statement_head):
             inserts.add(anchor)
 
         previous_code = line
+        statement_head = line
+        head_declares = line_declares
         comment_start = None
         comment_pending = False
 
@@ -182,7 +322,7 @@ def main(arguments):
         with open(path) as handle:
             lines = handle.read().split("\n")
 
-        inserts = sorted(set(find_inserts(lines) + find_file_doc_wedges(lines)))
+        inserts = sorted(set(find_inserts(lines) + find_file_doc_wedges(lines)) | find_build_use_inserts(lines))
 
         if not inserts:
             continue

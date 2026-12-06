@@ -21,6 +21,7 @@ static func generate(item_type: String, existing_keys: Dictionary) -> String:
 static func base_key(instance_key: String) -> String:
 	var regex := RegEx.new()
 	regex.compile("_\\d+$")
+
 	var result := regex.search(instance_key)
 
 	if result:

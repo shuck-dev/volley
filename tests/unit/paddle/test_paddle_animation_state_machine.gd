@@ -59,6 +59,7 @@ func test_ready_grounded_animation_fires_when_swing_ends_while_grounded() -> voi
 	_machine.start_swing(true, 0.0)
 
 	assert_eq(_machine.get_state(), &"swing_grounded")
+
 	_machine.finish_swing(true, 0.0)
 
 	assert_eq(_machine.get_state(), &"ready_grounded")
@@ -69,6 +70,7 @@ func test_flying_down_animation_fires_when_swing_ends_while_moving_down() -> voi
 	_machine.start_swing(false, 100.0)
 
 	assert_eq(_machine.get_state(), &"swing_flying")
+
 	_machine.finish_swing(false, 100.0)
 
 	assert_eq(

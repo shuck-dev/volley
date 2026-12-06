@@ -247,6 +247,7 @@ func _load_court_balls(keys: Array[String]) -> void:
 		var position: Vector2 = (
 			_court_ball_spawn + Vector2(0.0, -_COURT_BALL_SPAWN_STACK_OFFSET * stack_index)
 		)
+
 		BallManager.mark_loose_in_venue(key, position)
 		_spawn_resting_ball(key, position)
 

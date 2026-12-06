@@ -147,6 +147,7 @@ func _draw_last_hit(paddle: Paddle) -> void:
 	# Two short barbs forming the arrowhead.
 	var back: Vector2 = -direction
 	var perp := Vector2(-direction.y, direction.x)
+
 	draw_line(tip, tip + (back + perp) * MARKER_ARROW_HEAD * 0.5, MARKER_ARROW_COLOR, 2.0)
 	draw_line(tip, tip + (back - perp) * MARKER_ARROW_HEAD * 0.5, MARKER_ARROW_COLOR, 2.0)
 

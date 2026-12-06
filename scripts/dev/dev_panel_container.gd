@@ -87,6 +87,7 @@ func _build_tab_row() -> void:
 	_toggle_button.custom_minimum_size = Vector2(24, 24)
 	_toggle_button.toggle_mode = true
 	_toggle_button.pressed.connect(_on_toggle_pressed)
+
 	_tab_row.add_child(_toggle_button)
 
 	for i in _panels.size():
@@ -97,12 +98,15 @@ func _build_tab_row() -> void:
 		btn.custom_minimum_size.x = TAB_MIN_WIDTH
 		btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		btn.pressed.connect(_on_tab_pressed.bind(i))
+
 		_tab_row.add_child(btn)
+
 		_tab_buttons.append(btn)
 
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
 	_tab_row.add_child(spacer)
 
 	_pop_out_button = Button.new()
@@ -111,6 +115,7 @@ func _build_tab_row() -> void:
 	_pop_out_button.tooltip_text = "Pop out active panel"
 	_pop_out_button.custom_minimum_size = Vector2(24, 24)
 	_pop_out_button.pressed.connect(_on_pop_out_pressed)
+
 	_tab_row.add_child(_pop_out_button)
 
 	_clear_save_button = Button.new()
@@ -118,6 +123,7 @@ func _build_tab_row() -> void:
 	_clear_save_button.focus_mode = Control.FOCUS_NONE
 	_clear_save_button.custom_minimum_size = Vector2(40, 24)
 	_clear_save_button.pressed.connect(_on_clear_save_pressed)
+
 	_tab_row.add_child(_clear_save_button)
 
 
@@ -194,9 +200,11 @@ func _detach_panel(panel: Control, dev_hud: Node) -> void:
 
 	var inner := wrapper.get_node_or_null("InnerBox") as VBoxContainer
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
 	inner.add_child(panel)
 
 	dev_hud.add_child(wrapper)
+
 	wrapper.position = Vector2(position.x + size.x + 20, position.y)
 	panel.visible = true
 	wrapper.visible = true
@@ -224,7 +232,9 @@ func _on_dock_pressed(panel: Control) -> void:
 
 	panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	_panels.append(panel)
+
 	_content_area.add_child(panel)
+
 	panel.visible = false
 	panel.position = Vector2.ZERO
 	panel.anchors_preset = Control.PRESET_TOP_LEFT

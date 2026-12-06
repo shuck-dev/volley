@@ -76,6 +76,7 @@ class TestKit:
 
 	func test_a_ball_dropped_on_a_slot_goes_into_the_kit() -> void:
 		get_viewport().canvas_transform = Transform2D(0.0, -CAMERA_PAN)
+
 		var live_ball: Ball = _put_ball_in_play_on_screen()
 		var ball_key: String = live_ball.ball_key
 
@@ -104,9 +105,12 @@ class TestKit:
 	func test_a_full_slot_refuses_a_different_ball_which_lands_in_the_venue() -> void:
 		var alpha: BallDefinition = BallTestHelpers.make_ball_item("ball_alpha")
 		var beta: BallDefinition = BallTestHelpers.make_ball_item("ball_beta")
+
 		BallManager.items.assign([alpha, beta] as Array[BallDefinition])
+
 		var kitted_key: String = BallManager.take("ball_alpha")
 		BallManager.add_to_kit(kitted_key, 0)
+
 		var live_ball: Ball = _put_ball_in_play_on_screen("ball_beta")
 		var ball_key: String = live_ball.ball_key
 
@@ -185,7 +189,9 @@ class TestGoop:
 		BallTestHelpers.use_drag_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
 
 		_goop = GoopBallScene.instantiate()
+
 		BallTracker.add_child(_goop)
+
 		_goop.global_position = GOOP_POSITION
 		_split = BallTracker.spawn_temporary(GoopBallScene, SPLIT_POSITION, Vector2.ZERO)
 

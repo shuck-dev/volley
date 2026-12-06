@@ -35,10 +35,12 @@ func _add_layer(color: Color, scroll_scale: Vector2) -> void:
 	parallax.scroll_scale = scroll_scale
 	parallax.repeat_size = Vector2(4000, 0)
 	parallax.repeat_times = 4
+
 	add_child(parallax)
 
 	var rect := ColorRect.new()
 	rect.color = color
 	rect.size = Vector2(4000, 3000)
 	rect.position = Vector2(-2000, -1500)
+
 	parallax.add_child(rect)

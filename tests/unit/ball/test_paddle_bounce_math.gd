@@ -54,6 +54,7 @@ func test_descending_ball_centre_hit_returns_downward() -> void:
 	var direction: Vector2 = _resolve(Vector2(100, 60), Vector2(0, 0))
 
 	assert_gt(direction.y, 0.0, "Descending centre hit should leave descending")
+
 	var angle: float = atan2(direction.y, absf(direction.x))
 
 	assert_almost_eq(rad_to_deg(angle), MIN_DEGREES, 0.01)
@@ -63,6 +64,7 @@ func test_ascending_ball_centre_hit_returns_upward() -> void:
 	var direction: Vector2 = _resolve(Vector2(100, -60), Vector2(0, 0))
 
 	assert_lt(direction.y, 0.0, "Ascending centre hit should leave ascending")
+
 	var angle: float = atan2(-direction.y, absf(direction.x))
 
 	assert_almost_eq(rad_to_deg(angle), MIN_DEGREES, 0.01)
@@ -73,6 +75,7 @@ func test_horizontal_incoming_centre_hit_defaults_downward() -> void:
 	var direction: Vector2 = _resolve(Vector2(100, 0), Vector2(0, 0))
 
 	assert_gt(direction.y, 0.0, "Default tiebreaker should send bounce below horizontal")
+
 	var angle: float = atan2(direction.y, absf(direction.x))
 
 	assert_almost_eq(rad_to_deg(angle), MIN_DEGREES, 0.01)
