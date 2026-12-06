@@ -21,7 +21,7 @@ const COURT_PRIORITY: int = 30
 const VENUE_PRIORITY: int = 50
 
 
-## Points BallManager, BallTracker and the SaveManager economy and upgrades at empty state, restoring them all.
+## Swaps BallManager, BallTracker and SaveManager state for empty state, restoring it on free.
 ## The drag code reads the autoloads directly, so a test must drive those, not a double.
 static func use_autoloads(test: GutTest, items: Array[BallDefinition]) -> void:
 	var previous_state: BallState = BallManager._state
@@ -109,6 +109,8 @@ static func make_kit(test: Node, drag_controller: ItemDragController, capacity: 
 	slot_container.name = "SlotContainer"
 	kit.add_child(slot_container)
 	kit.slot_container = slot_container
+
+	# Kit size level N grants N slots, so the level stands in for the capacity.
 	SaveManager.upgrades.levels[BallKit.KIT_SIZE_UPGRADE] = capacity
 
 	var layer := CanvasLayer.new()
