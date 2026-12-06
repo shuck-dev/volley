@@ -49,6 +49,7 @@ func after_each() -> void:
 func test_a_ball_bought_and_dropped_on_the_court_is_owned_and_paid_for() -> void:
 	var item: ShopItem = _shelf_item()
 	var price: int = item.purchase_price()
+	var row_before: Array[Rect2] = _shelf_rects()
 
 	InputTestHelpers.move_to(_screen_position_of_item(item))
 
@@ -65,6 +66,18 @@ func test_a_ball_bought_and_dropped_on_the_court_is_owned_and_paid_for() -> void
 	assert_eq(BallManager.get_owned_count(StandardBall.key), 1)
 	assert_true(BallManager.is_on_court(ball_key))
 	assert_eq(EconomyManager.get_soul_balance(), _starting_balance - price)
+
+	await wait_physics_frames(2)
+
+	assert_eq(_shelf_rects(), row_before, "the row stands where it was")
+	assert_null(item.ball_slot.icon.texture, "the bought ball's slot hides it")
+	assert_false(item.price_label.visible, "the bought ball's price tag is hidden")
+
+	InputTestHelpers.move_to(_screen_position_of_item(item))
+
+	await wait_physics_frames(2)
+
+	assert_false(_shop.poster.visible, "the emptied slot describes nothing")
 
 
 func test_a_second_ball_bought_after_a_restock_joins_the_first_on_the_court() -> void:
@@ -122,10 +135,20 @@ func test_letting_go_before_the_price_streams_in_calls_the_purchase_off() -> voi
 
 func _shelf_item() -> ShopItem:
 	for child: Node in _shop.shelf.get_children():
-		if child is ShopItem and not child.is_queued_for_deletion():
+		if child is ShopItem and child.ball_definition != null:
 			return child
 
 	return null
+
+
+func _shelf_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+
+	for child: Node in _shop.shelf.get_children():
+		if child is ShopItem:
+			rects.append(child.get_global_rect())
+
+	return rects
 
 
 func _screen_position_of_item(item: ShopItem) -> Vector2:
@@ -147,6 +170,7 @@ func _press_and_hold_until_paid(item: ShopItem) -> void:
 	)
 
 	assert_true(paid, "precondition: holding the shelf ball pays for it")
+	assert_false(item.price_label.visible, "the carried ball's price tag hides with it")
 
 
 func _buy_and_drop_at(court_position: Vector2) -> String:

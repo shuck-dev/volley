@@ -192,9 +192,8 @@ func _on_drop_completed(ball_key: String, _release_position: Vector2) -> void:
 
 	_purchasing_item = null
 
-	item.complete_purchase()
+	item.mark_sold()
 	purchase_handler.settle_purchase()
-	shelf.remove_item(item)
 	_show_restock()
 
 	_update_restock_button()
