@@ -73,7 +73,7 @@ Wire child node references through `@export var name: NodeType` (or `@export var
 
 `@onready` exists in GDScript for deferring evaluation of an arbitrary expression until the node enters the tree, beyond simply caching child references. Something like `@onready var damage = base_damage * difficulty_multiplier` waits for dependencies to populate. That use case is what `@onready` was designed for, and `@export` cannot replace it.
 
-Production code should rarely need an `@onready`, including for the deferred-computation case. If you find a case where `@export` genuinely cannot cover the dependency, flag it in the PR thread and we will sort it out together.
+Production code should not need an `@onready`, including for the deferred-computation case. If you find a case where `@export` genuinely cannot cover the dependency, flag it in the PR thread and we will sort it out together.
 
 ### Every export is a scene wire
 
@@ -149,7 +149,7 @@ A lookup is a different case: a node fetched with `get_node`, found by searching
 - **A reference held when the node is created.** The code that instances the node keeps it, or passes it down. See [No singleton groups](#no-singleton-groups).
 - **The typed member itself,** declared on the class that owns it, so no `get("member")` is needed.
 
-An export names one node. When the set itself is the contract, such as every `ShopItem` a scene places under a shop panel, derive it from the children with a typed filter instead of keeping an exported list that can drift: `items.assign(get_children().filter(func(child: Node) -> bool: return child is ShopItem))`.
+An export names one node. When the set itself is the contract, such as every `ShopSlot` a scene places under a shop panel, derive it from the children with a typed filter instead of keeping an exported list that can drift: `slots.assign(get_children().filter(func(child: Node) -> bool: return child is ShopSlot))`.
 
 Before:
 
