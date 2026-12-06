@@ -215,7 +215,6 @@ func _is_crouching() -> bool:
 	return false
 
 
-## Plays the new animation state, at normal speed unless a swing is in progress.
 func _on_animation_state_changed(state: StringName) -> void:
 	if not _animation_controller.is_swing_pending():
 		sprite.speed_scale = 1.0
@@ -247,7 +246,6 @@ func _on_swing_zone_exited(body: Node) -> void:
 		_balls_in_swing_zone.erase(body as Ball)
 
 
-## Starts the swing once an incoming ball is one wind-up away, sped up if it is already closer.
 func _try_anticipated_swing() -> void:
 	for ball in _balls_in_swing_zone:
 		if not is_instance_valid(ball) or _lane_x * ball.linear_velocity.x <= 0:
@@ -273,7 +271,6 @@ func _try_anticipated_swing() -> void:
 		return
 
 
-## Starts a fast-react swing on contact, opening on the contact frame, unless anticipation already swung.
 func _on_paddle_hit_for_swing(_ball: Ball) -> void:
 	if _animation_controller.is_swing_pending():
 		return
@@ -289,6 +286,5 @@ func _on_paddle_hit_for_swing(_ball: Ball) -> void:
 	sprite.set_frame_and_progress(_animation_controller.contact_frame_for(swing_state), 0.0)
 
 
-## Clears the swing pending state when the animation finishes.
 func _on_swing_finished() -> void:
 	_animation_controller.finish_swing(is_grounded(), _is_crouching())
