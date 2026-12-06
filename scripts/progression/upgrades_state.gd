@@ -22,5 +22,4 @@ func apply_save_dict(data: Dictionary) -> void:
 	if not saved_levels is Dictionary:
 		return
 
-	for saved_key: Variant in saved_levels:
-		levels[StringName(saved_key)] = int(saved_levels[saved_key])
+	levels.assign(saved_levels)
