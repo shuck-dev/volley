@@ -11,6 +11,8 @@ const PADDLE_DEV_OVERLAY_SCENE := "res://scenes/dev/paddle_dev_overlay.tscn"
 @export var art_panel: VBoxContainer
 
 var _court: Court
+var _perspective_guide: PerspectiveGuide
+var _reference_sketch: ReferenceSketch
 var _player_overlay: DevOverlay
 var _partner_overlay: DevOverlay
 
@@ -29,6 +31,16 @@ func _ready() -> void:
 	for existing_court: Court in get_tree().root.find_children("*", "Court", true, false):
 		_track_court(existing_court)
 
+	for existing_guide: PerspectiveGuide in get_tree().root.find_children(
+		"*", "PerspectiveGuide", true, false
+	):
+		_track_guide(existing_guide)
+
+	for existing_sketch: ReferenceSketch in get_tree().root.find_children(
+		"*", "ReferenceSketch", true, false
+	):
+		_track_sketch(existing_sketch)
+
 
 func _exit_tree() -> void:
 	_release_court()
@@ -39,6 +51,36 @@ func _on_node_added(node: Node) -> void:
 
 	if court != null:
 		_track_court(court)
+
+	var guide := node as PerspectiveGuide
+
+	if guide != null:
+		_track_guide(guide)
+
+	var sketch := node as ReferenceSketch
+
+	if sketch != null:
+		_track_sketch(sketch)
+
+
+func _track_guide(guide: PerspectiveGuide) -> void:
+	_perspective_guide = guide
+	guide.tree_exiting.connect(_clear_guide.bind(guide), CONNECT_ONE_SHOT)
+
+
+func _clear_guide(guide: PerspectiveGuide) -> void:
+	if _perspective_guide == guide:
+		_perspective_guide = null
+
+
+func _track_sketch(sketch: ReferenceSketch) -> void:
+	_reference_sketch = sketch
+	sketch.tree_exiting.connect(_clear_sketch.bind(sketch), CONNECT_ONE_SHOT)
+
+
+func _clear_sketch(sketch: ReferenceSketch) -> void:
+	if _reference_sketch == sketch:
+		_reference_sketch = null
 
 
 func _track_court(court: Court) -> void:
@@ -96,23 +138,13 @@ func _add_art_toggle(label: String, handler: Callable) -> void:
 
 
 func _on_perspective_guide_toggled(pressed: bool) -> void:
-	for overlay: Node in get_tree().get_nodes_in_group(&"dev_overlays"):
-		var guide := overlay as PerspectiveGuide
-
-		if guide != null:
-			guide.set_dev_visible(pressed)
-
-			return
+	if _perspective_guide != null:
+		_perspective_guide.set_dev_visible(pressed)
 
 
 func _on_sketch_reference_toggled(pressed: bool) -> void:
-	for overlay: Node in get_tree().get_nodes_in_group(&"dev_overlays"):
-		var sketch := overlay as ReferenceSketch
-
-		if sketch != null:
-			sketch.set_dev_visible(pressed)
-
-			return
+	if _reference_sketch != null:
+		_reference_sketch.set_dev_visible(pressed)
 
 
 func _on_clearance_button_pressed() -> void:
