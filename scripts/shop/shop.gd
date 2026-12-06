@@ -8,34 +8,34 @@ const DEFAULT_CONFIG: ShopConfig = preload("res://resources/shop_config.tres")
 ## Restock pricing and how many balls the shelf offers.
 @export var config: ShopConfig = DEFAULT_CONFIG
 
-## The handle on the table's left that pulls it out or pushes it back.
+## The handle on the table's left.
 @export var tab: Button
 
-## The soul count shown on the tab.
+## The soul count on the tab.
 @export var soul_count: Label
 
-## The table holding the shelf, banner and restock button.
+## The table the shelf, poster and restock button sit on.
 @export var table: Control
 
-## The sale poster on the table front, shown while a ball is hovered.
+## The sale poster on the table front.
 @export var poster: Control
 
-## The close-up of the hovered ball on the poster.
+## The ball close-up on the poster.
 @export var poster_image: TextureRect
 
-## Describes the hovered ball on the poster.
+## The description on the poster.
 @export var banner: Label
 
-## Rolls a fresh offering onto the shelf.
+## The restock button on the table front.
 @export var restock_button: Button
 
-## Carries a bought ball once its price streams in.
+## The drag controller that carries bought balls.
 @export var drag_controller: ItemDragController
 
 ## The row of balls for sale.
 @export var shelf: ShopShelf
 
-## Streams a price out of the counter as motes, and back on a refund.
+## Moves soul between the tab and the balls as motes.
 @export var purchase_handler: SoulPurchaseHandler
 
 ## How long the table takes to pull out or push back.

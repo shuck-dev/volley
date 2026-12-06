@@ -16,13 +16,13 @@ signal hovered(item: ShopItem)
 
 signal unhovered(item: ShopItem)
 
-## Shows the ball's icon and takes the press that starts a purchase.
+## The ball's icon on the table.
 @export var ball_slot: BallSlot
 
 ## The price tag under the ball.
 @export var price_label: Label
 
-## Glass over the ball while the player cannot afford it.
+## The glass case over the ball.
 @export var case_overlay: CanvasItem
 
 var ball_definition: BallDefinition
