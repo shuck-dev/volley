@@ -84,10 +84,11 @@ func is_loose_in_venue(ball_key: String) -> bool:
 	return _state.ball_placement.get(ball_key, -1) == Placement.LOOSE_IN_VENUE
 
 
-## Marks an owned item as loose-in-venue at `position`, idempotently.
-func mark_loose_in_venue(ball_key: String, position: Vector2 = Vector2.ZERO) -> void:
+## Marks an owned item as loose-in-venue at `position` (null leaves it unrecorded), idempotently.
+func mark_loose_in_venue(ball_key: String, position: Variant = null) -> void:
 	if is_loose_in_venue(ball_key):
-		_state.ball_venue_position[ball_key] = position
+		if position != null:
+			_state.record_venue_position(ball_key, position)
 
 		return
 
@@ -235,7 +236,7 @@ func give_back(instance_key: String) -> void:
 
 ## Sets `ball_key`'s placement, owning and clearing whichever payload field (slot/position) applies.
 func _set_item_placement(
-	ball_key: String, placement: int, venue_position: Vector2 = Vector2.ZERO, slot_index: int = -1
+	ball_key: String, placement: int, venue_position: Variant = null, slot_index: int = -1
 ) -> void:
 	var previous: int = _state.ball_placement.get(ball_key, -1)
 
@@ -246,7 +247,7 @@ func _set_item_placement(
 	if placement == Placement.IN_KIT:
 		_state.ball_slot[ball_key] = slot_index
 	elif placement == Placement.LOOSE_IN_VENUE:
-		_state.ball_venue_position[ball_key] = venue_position
+		_state.record_venue_position(ball_key, venue_position)
 
 	state_changed.emit()
 
