@@ -125,7 +125,7 @@ The bible permits style to bend at emotional peaks. Those frames ship as their o
 
 ### Layering
 
-Venues use **Parallax2D** (available since Godot 4.3; Volley! runs on 4.6.2, the version pinned in `project.godot`), already in use in `scenes/backgrounds/garden.tscn`, which `scenes/venue.tscn` instances. Each venue has three to five layers, named by where they sit relative to the playing surface:
+Venues use **Parallax2D** (available since Godot 4.3; `project.godot` pins the engine version Volley! runs on), already in use in `scenes/backgrounds/garden.tscn`, which `scenes/venue.tscn` instances. Each venue has three to five layers, named by where they sit relative to the playing surface:
 
 1. **Deep background.** Sky, distant silhouette. Slowest scroll.
 2. **Background.** Far walls, windows, distant props.
@@ -302,7 +302,7 @@ Budgets are re-verified with `perf_snapshot` once representative content ships. 
 
 ## Godot version and addons
 
-Volley! targets **Godot 4.6.2** (the version pinned in `project.godot`). Parallax2D requires 4.3 or later; CanvasModulate, AnimatedSprite2D, and Light2D have been stable since 4.0.
+Volley! targets the Godot version pinned in `project.godot`. Parallax2D requires 4.3 or later; CanvasModulate, AnimatedSprite2D, and Light2D have been stable since 4.0.
 
 Rendering-adjacent addons currently enabled: none. The pipeline above ships in core Godot. GUT, config_hot_reload, gdfxr, and item_preview are authoring-side only and do not affect runtime rendering.
 
