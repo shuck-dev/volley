@@ -40,13 +40,10 @@ func to_save_dict() -> Dictionary:
 
 
 func apply_save_dict(data: Dictionary) -> void:
-	# Save values are untyped JSON, so the conversions take Variant.
-	@warning_ignore_start("unsafe_call_argument")
-	ball_levels = _to_typed_int_dict(data.get("ball_levels", {}))
-	ball_placement = _to_typed_int_dict(data.get("ball_placement", {}))
-	ball_slot = _to_typed_int_dict(data.get("ball_slot", {}))
-	ball_venue_position = _parse_positions(data.get("ball_venue_position", {}))
-	@warning_ignore_restore("unsafe_call_argument")
+	ball_levels = _to_typed_int_dict(read_dict(data, "ball_levels"))
+	ball_placement = _to_typed_int_dict(read_dict(data, "ball_placement"))
+	ball_slot = _to_typed_int_dict(read_dict(data, "ball_slot"))
+	ball_venue_position = _parse_positions(read_dict(data, "ball_venue_position"))
 
 
 static func _to_typed_int_dict(raw: Dictionary) -> Dictionary[String, int]:
@@ -77,10 +74,7 @@ static func _parse_positions(raw: Dictionary) -> Dictionary[String, Vector2]:
 			continue
 
 		var dict: Dictionary = entry
-
-		# Save values are untyped JSON, so float() coerces a corrupt value instead of erroring.
-		@warning_ignore("unsafe_call_argument")
-		var position := Vector2(float(dict.get("x", 0.0)), float(dict.get("y", 0.0)))
+		var position := Vector2(read_float(dict, "x"), read_float(dict, "y"))
 
 		typed[key] = position
 
