@@ -4,7 +4,7 @@ var _machine: RefCounted
 
 
 func before_each() -> void:
-	_machine = load("res://scripts/core/paddle_animation_state_machine.gd").new()
+	_machine = load("res://scripts/core/paddle/paddle_animation_state_machine.gd").new()
 
 
 func test_ready_grounded_animation_fires_when_grounded() -> void:

@@ -1,13 +1,13 @@
 [gd_scene format=3 uid="uid://cls4btpupspbw"]
 
-[ext_resource type="Script" uid="uid://di7sl61edbmuc" path="res://scripts/core/venue.gd" id="1_qaugd"]
+[ext_resource type="Script" uid="uid://di7sl61edbmuc" path="res://scripts/core/venue/venue.gd" id="1_qaugd"]
 [ext_resource type="PackedScene" uid="uid://ctjs62ui6cpso" path="res://scenes/court.tscn" id="2_01afa"]
-[ext_resource type="PackedScene" uid="uid://hvh6q02lrntj" path="res://scenes/shop.tscn" id="3_shop"]
-[ext_resource type="Script" uid="uid://s5unp15ypwlr" path="res://scripts/core/venue_camera.gd" id="5_wttuf"]
-[ext_resource type="PackedScene" uid="uid://dqk1c8m7lwrvj" path="res://scenes/ball_kit.tscn" id="9_ballkit"]
+[ext_resource type="PackedScene" uid="uid://hvh6q02lrntj" path="res://scenes/shop/shop.tscn" id="3_shop"]
+[ext_resource type="Script" uid="uid://s5unp15ypwlr" path="res://scripts/core/venue/venue_camera.gd" id="5_wttuf"]
+[ext_resource type="PackedScene" uid="uid://dqk1c8m7lwrvj" path="res://scenes/items/ball_kit.tscn" id="9_ballkit"]
 [ext_resource type="PackedScene" uid="uid://8io0ud3icrww" path="res://scenes/hud/upgrade_menu.tscn" id="10_upgrades"]
 [ext_resource type="PackedScene" uid="uid://ufqy57eqguc1" path="res://scenes/backgrounds/garden.tscn" id="11_garden"]
-[ext_resource type="Script" uid="uid://ddo3h77danynw" path="res://scripts/items/item_drag_controller.gd" id="12_drag"]
+[ext_resource type="Script" uid="uid://ddo3h77danynw" path="res://scripts/items/drag/item_drag_controller.gd" id="12_drag"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_j16ra"]
 size = Vector2(40, 4000)

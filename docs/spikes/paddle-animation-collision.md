@@ -122,8 +122,8 @@ Three paddle scenes, all 2D `CharacterBody2D`, share `paddle.gd`:
 
 | Scene | Root | Visual node today |
 |---|---|---|
-| `scenes/player_paddle.tscn` | CharacterBody2D | child `Sprite2D` "Sprite", `PlaceholderTexture2D` |
-| `scenes/partner_paddle.tscn` | CharacterBody2D | child `Sprite2D` "Sprite", `PlaceholderTexture2D` |
+| `scenes/entities/player_paddle.tscn` | CharacterBody2D | child `Sprite2D` "Sprite", `PlaceholderTexture2D` |
+| `scenes/entities/partner_paddle.tscn` | CharacterBody2D | child `Sprite2D` "Sprite", `PlaceholderTexture2D` |
 | `scenes/partners/martha_paddle.tscn` | CharacterBody2D | child `Sprite2D` "Sprite" + cosmetic "Bow" overlay |
 
 `sprite` is already `@export` (`paddle.gd`); today its only animation-relevant logic is

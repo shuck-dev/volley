@@ -1,6 +1,8 @@
 extends GutTest
 
-const ControllerScript: GDScript = preload("res://scripts/core/paddle_animation_controller.gd")
+const ControllerScript: GDScript = preload(
+	"res://scripts/core/paddle/paddle_animation_controller.gd"
+)
 
 const BALL_POSITION := Vector2(-580.0, 0.0)
 const BALL_VELOCITY := Vector2(-200.0, 0.0)

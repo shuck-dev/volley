@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="SpeedTierTable" format=3 uid="uid://bg5x8laudd1w6"]
 
-[ext_resource type="Script" uid="uid://bj6k0psydteb8" path="res://scripts/core/speed_tier_table.gd" id="1_table"]
-[ext_resource type="Script" uid="uid://biro0uh4dcwbj" path="res://scripts/core/speed_tier.gd" id="2_tier"]
+[ext_resource type="Script" uid="uid://bj6k0psydteb8" path="res://scripts/core/ball/speed_tier_table.gd" id="1_table"]
+[ext_resource type="Script" uid="uid://biro0uh4dcwbj" path="res://scripts/core/ball/speed_tier.gd" id="2_tier"]
 
 [sub_resource type="Resource" id="Tier0"]
 script = ExtResource("2_tier")

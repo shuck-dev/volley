@@ -61,7 +61,7 @@ At 90° the sideways part `a · cos φ` is zero, so a bend cannot turn the ball 
 
 ## Where Volley uses it
 
-The ball turns this way above the soul bound, with the bend re-solved every physics step ([Numerical integration](../numerical-methods/numerical-integration.md)) against the court's `arc_height_max`. The code is `ArcMath.arc_acceleration` and `ArcMath.arc_step` in [`scripts/core/arc_math.gd`](https://github.com/shuck-dev/volley/blob/main/scripts/core/arc_math.gd).
+The ball turns this way above the soul bound, with the bend re-solved every physics step ([Numerical integration](../numerical-methods/numerical-integration.md)) against the court's `arc_height_max`. The code is `ArcMath.arc_acceleration` and `ArcMath.arc_step` in [`scripts/core/ball/arc_math.gd`](https://github.com/shuck-dev/volley/blob/main/scripts/core/ball/arc_math.gd).
 
 ## Taking it further
 

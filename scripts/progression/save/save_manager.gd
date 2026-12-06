@@ -4,12 +4,12 @@ extends Node
 signal save_cleared
 
 const _SLICE_SCRIPTS := {
-	"economy": preload("res://scripts/progression/economy_state.gd"),
-	"items": preload("res://scripts/progression/ball_state.gd"),
-	"records": preload("res://scripts/progression/records_state.gd"),
-	"unlocks": preload("res://scripts/progression/unlocks_state.gd"),
-	"partners": preload("res://scripts/progression/partners_state.gd"),
-	"upgrades": preload("res://scripts/progression/upgrades_state.gd"),
+	"economy": preload("res://scripts/progression/state/economy_state.gd"),
+	"items": preload("res://scripts/progression/state/ball_state.gd"),
+	"records": preload("res://scripts/progression/state/records_state.gd"),
+	"unlocks": preload("res://scripts/progression/state/unlocks_state.gd"),
+	"partners": preload("res://scripts/progression/state/partners_state.gd"),
+	"upgrades": preload("res://scripts/progression/state/upgrades_state.gd"),
 }
 
 var economy: EconomyState

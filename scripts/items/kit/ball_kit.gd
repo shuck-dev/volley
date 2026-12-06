@@ -1,7 +1,7 @@
 class_name BallKit
 extends Control
 
-const KitSlotScene: PackedScene = preload("res://scenes/kit_slot.tscn")
+const KitSlotScene: PackedScene = preload("res://scenes/items/kit_slot.tscn")
 const KIT_SIZE_UPGRADE := &"kit_size"
 
 @export var slot_container: HBoxContainer

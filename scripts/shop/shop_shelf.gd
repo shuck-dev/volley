@@ -5,7 +5,7 @@ signal item_grabbed(item: ShopItem)
 signal item_dropped(item: ShopItem)
 signal item_refund_owed(item: ShopItem)
 
-const ShopItemScene: PackedScene = preload("res://scenes/shop_item.tscn")
+const ShopItemScene: PackedScene = preload("res://scenes/shop/shop_item.tscn")
 
 @export var config: ShopConfig
 
