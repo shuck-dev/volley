@@ -123,7 +123,11 @@ func attempt_release(release_position: Vector2, screen_position: Vector2 = Vecto
 
 	var ball_key: String = _held.key
 
-	if not target.accept(_held, release_position, _compute_release_velocity()):
+	# DropTarget (Area2D) and ControlDropTarget (Control) share a duck-typed contract only.
+	@warning_ignore("unsafe_method_access")
+	var accepted: bool = target.accept(_held, release_position, _compute_release_velocity())
+
+	if not accepted:
 		return false
 
 	_finalise_gesture(ball_key, release_position)
@@ -139,13 +143,23 @@ func find_accepting_target(world_position: Vector2, screen_position: Vector2 = V
 		screen_position if screen_position != Vector2.INF else _screen_position()
 	)
 	var winner: Node = null
+	var winner_priority: int = 0
 
 	for target: Node in get_tree().get_nodes_in_group(&"drop_targets"):
-		if not target.can_accept(_held, world_position, resolved_screen_position):
+		# Targets share only a duck-typed contract, see attempt_release.
+		@warning_ignore("unsafe_method_access")
+		var accepts: bool = target.can_accept(_held, world_position, resolved_screen_position)
+
+		if not accepts:
 			continue
 
-		if winner == null or target.drop_priority < winner.drop_priority:
+		# Targets share only a duck-typed contract, see attempt_release.
+		@warning_ignore("unsafe_property_access")
+		var priority: int = target.drop_priority
+
+		if winner == null or priority < winner_priority:
 			winner = target
+			winner_priority = priority
 
 	return winner
 
@@ -311,8 +325,9 @@ func _nearest_ball_under(press_position: Vector2, fallback: Ball) -> Ball:
 
 	var hit_areas: Array[GrabArea] = []
 
-	for hit in get_world_2d().direct_space_state.intersect_point(query):
-		var grab_area := hit.collider as GrabArea
+	for hit: Dictionary in get_world_2d().direct_space_state.intersect_point(query):
+		var collider: Object = hit["collider"]
+		var grab_area := collider as GrabArea
 
 		if grab_area != null and grab_area.input_pickable:
 			hit_areas.append(grab_area)

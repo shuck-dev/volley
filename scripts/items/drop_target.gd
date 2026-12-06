@@ -61,7 +61,7 @@ func _projection_clear(world_position: Vector2, collision_shape: Shape2D) -> boo
 
 	# A body freed earlier this frame is still in the space, so a drop must not collide with it.
 	for hit: Dictionary in space.intersect_shape(params, 8):
-		var collider: Node = hit.get("collider") as Node
+		var collider: Node = hit.get("collider")
 
 		if collider != null and not collider.is_queued_for_deletion():
 			return false

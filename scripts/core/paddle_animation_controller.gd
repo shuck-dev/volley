@@ -3,8 +3,6 @@ extends RefCounted
 
 signal state_changed(state: StringName)
 
-const PaddleSwingMathScript: GDScript = preload("res://scripts/core/paddle_swing_math.gd")
-
 ## Physical ceiling on swing playback speed, not a designer tunable.
 const MAX_SWING_SPEED_SCALE: float = 3.0
 
@@ -45,7 +43,7 @@ func anticipated_swing_speed_scale(
 	if is_swing_pending():
 		return -1.0
 
-	var contact_time: float = PaddleSwingMathScript.time_to_contact(
+	var contact_time: float = PaddleSwingMath.time_to_contact(
 		racket_position, ball_position, ball_velocity
 	)
 
@@ -60,7 +58,7 @@ func anticipated_swing_speed_scale(
 		return -1.0
 
 	return (
-		PaddleSwingMathScript
+		PaddleSwingMath
 		. anticipated_speed_scale(
 			contact_time,
 			contact_frame_for(swing_state),
@@ -76,7 +74,7 @@ func contact_frame_for(swing_state: StringName) -> int:
 		return 0
 
 	return (
-		PaddleSwingMathScript
+		PaddleSwingMath
 		. resolve_contact_frame(
 			GameRules.paddle.swing_contact_frames,
 			swing_state,

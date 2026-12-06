@@ -5,7 +5,7 @@ const MERGE_GRACE_SECONDS: float = 0.5
 
 var goop_ball_child: PackedScene = load("res://scenes/balls/goop_ball_child.tscn")
 
-var _ball_tracker: Node
+var _ball_tracker: BallTracker
 var _merge_grace_seconds_left: float = 0.0
 
 

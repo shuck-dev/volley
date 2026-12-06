@@ -115,7 +115,7 @@ func _activate_partner() -> void:
 	if partner_paddle != null:
 		_deactivate_partner()
 
-	var partner_definition: Resource = ProgressionManager.get_partner(
+	var partner_definition: PartnerDefinition = ProgressionManager.get_partner(
 		SaveManager.partners.active_partner
 	)
 
