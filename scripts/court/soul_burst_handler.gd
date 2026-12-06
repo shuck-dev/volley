@@ -33,6 +33,7 @@ func release_burst(ball: Ball, payout: int) -> void:
 		add_child(mote)
 
 		mote.global_position = ball.global_position
+		mote.reset_physics_interpolation()
 		mote.burst_toward(player_catcher, Vector2.RIGHT.rotated(angle_step * i))
 
 		await get_tree().create_timer(SPAWN_INTERVAL).timeout

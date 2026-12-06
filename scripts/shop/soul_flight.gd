@@ -139,6 +139,7 @@ func _add_mote(soul_value: int, mote_position: Vector2) -> ShopSoulMote:
 	add_child(mote)
 
 	mote.global_position = mote_position
+	mote.reset_physics_interpolation()
 	mote.landed.connect(_on_mote_landed)
 
 	_in_flight += 1

@@ -11,7 +11,7 @@ func _ready() -> void:
 	assert(anchor_mode == ANCHOR_MODE_DRAG_CENTER)
 
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	var direction: float = Input.get_axis(&"camera_left", &"camera_right")
 
 	if direction != 0.0:
@@ -27,6 +27,6 @@ func _clamp_to_anchors() -> void:
 	var half_width: float = get_viewport_rect().size.x * 0.5 / zoom.x
 	var left_edge: float = left_anchor.global_position.x + half_width
 	var right_edge: float = right_anchor.global_position.x - half_width
-	var clamp_min: float = min(left_edge, right_edge)
-	var clamp_max: float = max(left_edge, right_edge)
-	global_position.x = clamp(global_position.x, clamp_min, clamp_max)
+	var clamp_min: float = minf(left_edge, right_edge)
+	var clamp_max: float = maxf(left_edge, right_edge)
+	global_position.x = clampf(global_position.x, clamp_min, clamp_max)
