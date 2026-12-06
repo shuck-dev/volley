@@ -26,13 +26,13 @@ func before_each() -> void:
 
 	add_child_autofree(interface_layer)
 
-	await wait_frames(2)
+	await wait_physics_frames(2)
 
 	assert_false(_shop.shelf.visible, "precondition: the table starts pushed back")
 
 	await InputTestHelpers.click_at(self, _shop.tab.get_global_rect().get_center())
 
-	await wait_frames(2)
+	await wait_physics_frames(2)
 
 	assert_true(
 		get_viewport().get_visible_rect().encloses(_shop.table.get_global_rect()),
@@ -52,7 +52,7 @@ func test_a_ball_bought_and_dropped_on_the_court_is_owned_and_paid_for() -> void
 
 	InputTestHelpers.move_to(_screen_position_of_item(item))
 
-	await wait_frames(2)
+	await wait_physics_frames(2)
 
 	assert_eq(_shop.banner.text, item.ball_definition.description, "hovering a ball describes it")
 	assert_true(
@@ -93,7 +93,7 @@ func test_a_bought_ball_dropped_on_the_shop_is_not_refunded() -> void:
 
 	await wait_for_signal(_drag.drop_completed, STREAM_TIMEOUT_SECONDS)
 
-	await wait_frames(30)
+	await wait_physics_frames(30)
 
 	assert_signal_emitted(_drag, "drop_completed")
 	assert_eq(BallManager.get_owned_count(StandardBall.key), 1)
