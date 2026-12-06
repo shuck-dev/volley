@@ -111,6 +111,8 @@ Why a direct reference wins:
 
 ### Cast once with `as` and a null guard
 
+Cast when a value's type is genuinely dynamic: an `InputEvent` arriving in `_input`, a body handed to a collision callback, or any base-typed argument an engine callback passes in. When the code is looking something up, hold a typed reference instead.
+
 `as` returns `null` when an object is not that type, so one cast does the type check and the conversion together. Checking with `is` and then casting names the type twice and runs two checks. A built-in type behaves differently: a failed `as` cast raises an error rather than returning `null`, so when a `Variant`'s type is not guaranteed, convert it with a constructor or a typed declaration instead ([Godot docs: static typing](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/static_typing.html)).
 
 Before, from `scripts/entities/paddle.gd`:
@@ -140,6 +142,38 @@ func _on_racket_body_entered(body: Node) -> void:
 ```
 
 The guard returns early, so the rest of the function reads at one indent level.
+
+A lookup is a different case: a node fetched with `get_node`, found by searching a group or a node's children, read through an untyped `get("member")`, or reached by walking up `get_parent()`. The type is known where the code is written, so a cast only hides a missing reference behind a null guard. Reach the node through a typed reference:
+
+- **An `@export` wired in the scene.** The scene-wiring test checks it, so a missing wire fails loudly. See [`@export` for child nodes, not `@onready`](#export-for-child-nodes-not-onready) and [Every export is a scene wire](#every-export-is-a-scene-wire).
+- **A reference held when the node is created.** The code that instances the node keeps it, or passes it down. See [No singleton groups](#no-singleton-groups).
+- **The typed member itself,** declared on the class that owns it, so no `get("member")` is needed.
+
+Before, from `scripts/dev/dev_hud.gd`:
+
+```gdscript
+func _attach_overlay(paddle: Paddle) -> Node2D:
+	var overlay: DevOverlay = load(PADDLE_DEV_OVERLAY_SCENE).instantiate()
+	var racket_collider := overlay.get_node("RacketColliderOverlay") as RacketColliderOverlay
+
+	if racket_collider == null:
+		overlay.free()
+
+		return null
+
+	racket_collider.racket_hitbox = paddle.racket_hitbox
+	# ...
+```
+
+Preferred, with `DevOverlay` exporting `racket_collider` and the overlay scene wiring it:
+
+```gdscript
+func _attach_overlay(paddle: Paddle) -> Node2D:
+	var overlay: DevOverlay = load(PADDLE_DEV_OVERLAY_SCENE).instantiate()
+
+	overlay.racket_collider.racket_hitbox = paddle.racket_hitbox
+	# ...
+```
 
 ### `@abstract` for methods every subclass must provide
 
