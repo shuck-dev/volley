@@ -15,8 +15,9 @@ SENTENCE_BREAK = re.compile(r"(?<!\be\.g)(?<!\bi\.e)(?<!\bvs)(?<!\betc)[.!?]\s+(
 ISSUE_REFERENCE = r"(?:godot#\d+|#\d{1,5})\b"
 ISSUE_REFERENCE_TOKEN = re.compile(r"(?<![\w/&#])" + ISSUE_REFERENCE)
 TRAILING_REFERENCES = re.compile(r",\s+" + ISSUE_REFERENCE + r"(?:\s+" + ISSUE_REFERENCE + r")*(?=[.!?][)\]}\"'`]*$)")
-TODO_REFERENCE = re.compile(r"^\s*todo:\s+" + ISSUE_REFERENCE + r"(?=\s)")
-TODO_MARKER = re.compile(r"^\s*todo:(?=\s|$)")
+TODO_REFERENCE = re.compile(r"^\s*todo:\s+" + ISSUE_REFERENCE + r"(?=\s)", re.IGNORECASE)
+TODO_MARKER = re.compile(r"^\s*todo:(?=\s|$)", re.IGNORECASE)
+TODO_LOWERCASE = re.compile(r"^\s*todo:")
 LINEAR_ID = re.compile(r"\bSH-\d+\b")
 LONG_LINE = 100
 VAR_DECLARATION = re.compile(r"^\s*(@\w+(\([^)]*\))?\s+)*(static\s+)?var\s")
@@ -148,6 +149,21 @@ def find_unnumbered_todos(lines, path):
         text = candidate.group(3)
 
         if TODO_MARKER.match(text) and TODO_REFERENCE.match(text) is None:
+            found.append(index)
+
+    return found
+
+
+def find_shouty_todos(lines, path):
+    found = []
+
+    for index, candidate in enumerate(comment_candidates(lines, path, skip_commented_code=True)):
+        if candidate is None:
+            continue
+
+        text = candidate.group(3)
+
+        if TODO_MARKER.match(text) and TODO_LOWERCASE.match(text) is None:
             found.append(index)
 
     return found
@@ -287,6 +303,10 @@ def main(arguments):
         for index in find_unnumbered_todos(lines, path):
             failed = True
             print(f"{path}:{index + 1}: todo carries an issue number, write todo: #N and what is left: {lines[index].strip()}")
+
+        for index in find_shouty_todos(lines, path):
+            failed = True
+            print(f"{path}:{index + 1}: todo is lowercase, write todo: #N and what is left: {lines[index].strip()}")
 
         for index in find_linear_ids(lines, path):
             failed = True
