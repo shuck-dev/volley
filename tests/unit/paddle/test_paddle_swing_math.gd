@@ -97,20 +97,24 @@ func test_resolve_contact_frame_clamps_a_negative_entry_to_the_first_frame() -> 
 
 
 func test_wind_up_fits_when_contact_is_far_enough_away() -> void:
-	assert_true(PaddleSwingMath.wind_up_fits(0.6, CONTACT_FRAME_INDEX, BASE_FPS, MAX_SPEED_SCALE))
+	assert_true(PaddleSwingMath.wind_up_fits(1.0, 3, 4.0, MAX_SPEED_SCALE))
 
 
 func test_wind_up_fits_at_exactly_the_max_speed() -> void:
-	assert_true(PaddleSwingMath.wind_up_fits(0.2, CONTACT_FRAME_INDEX, BASE_FPS, MAX_SPEED_SCALE))
+	assert_true(PaddleSwingMath.wind_up_fits(0.25, 3, 4.0, MAX_SPEED_SCALE))
 
 
 func test_wind_up_does_not_fit_a_ball_too_close_for_the_max_speed() -> void:
-	assert_false(PaddleSwingMath.wind_up_fits(0.1, CONTACT_FRAME_INDEX, BASE_FPS, MAX_SPEED_SCALE))
+	assert_false(PaddleSwingMath.wind_up_fits(0.125, 3, 4.0, MAX_SPEED_SCALE))
 
 
 func test_wind_up_fits_when_contact_is_at_the_animation_start() -> void:
-	assert_true(PaddleSwingMath.wind_up_fits(0.0, 0, BASE_FPS, MAX_SPEED_SCALE))
+	assert_true(PaddleSwingMath.wind_up_fits(0.0, 0, 4.0, MAX_SPEED_SCALE))
 
 
 func test_wind_up_does_not_fit_when_contact_is_now() -> void:
-	assert_false(PaddleSwingMath.wind_up_fits(0.0, CONTACT_FRAME_INDEX, BASE_FPS, MAX_SPEED_SCALE))
+	assert_false(PaddleSwingMath.wind_up_fits(0.0, 3, 4.0, MAX_SPEED_SCALE))
+
+
+func test_wind_up_does_not_fit_when_base_fps_is_not_positive() -> void:
+	assert_false(PaddleSwingMath.wind_up_fits(1.0, 3, 0.0, MAX_SPEED_SCALE))
