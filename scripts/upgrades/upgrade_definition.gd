@@ -10,7 +10,8 @@ extends Resource
 ## The stat the level values act on, where zero leaves the text as written.
 @export var stat_base_value := 0.0
 
-@export_file("*.png") var icon_path: String
+## The art on the upgrade node, referenced by uid so swapping in final art keeps it working.
+@export var icon: Texture2D
 
 @export var levels: Array[UpgradeLevel] = []
 
