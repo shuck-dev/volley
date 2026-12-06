@@ -72,7 +72,6 @@ func _show_slot_ball(ball_key: String) -> void:
 	_refresh()
 
 
-## Matches the slots to the bought capacity, returning any ball past it to storage.
 func _sync_slots() -> void:
 	if slot_container == null:
 		return
@@ -97,11 +96,23 @@ func _release_balls_past(capacity: int) -> void:
 	var kept_keys: Array[String] = []
 
 	for index in capacity:
-		kept_keys.append(BallManager.get_ball_in_kit_slot(index))
+		var ball_key: String = BallManager.get_ball_in_kit_slot(index)
+
+		if ball_key != "":
+			kept_keys.append(ball_key)
+
+	var released := false
 
 	for ball_key: String in BallManager.get_kit_items():
-		if not kept_keys.has(ball_key):
-			BallManager.remove_from_kit(ball_key)
+		if kept_keys.has(ball_key):
+			continue
+
+		# Stored balls show nowhere, so a ball with no slot left goes loose where the player sees it.
+		BallManager.mark_loose_in_venue(ball_key)
+		released = true
+
+	if released:
+		SaveManager.save()
 
 
 func _add_slot(index: int) -> void:
