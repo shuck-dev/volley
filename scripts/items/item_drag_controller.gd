@@ -123,7 +123,7 @@ func attempt_release(release_position: Vector2, screen_position: Vector2 = Vecto
 
 	var ball_key: String = _held.key
 
-	# DropTarget (Area2D) and ControlDropTarget (Control) share a duck-typed contract only.
+	# todo: #1414 give DropTarget and ControlDropTarget one typed contract, they share a duck-typed one only.
 	@warning_ignore("unsafe_method_access")
 	var accepted: bool = target.accept(_held, release_position, _compute_release_velocity())
 
