@@ -117,8 +117,9 @@ func _release_court() -> void:
 	if _court.partner_changed.is_connected(_on_partner_changed):
 		_court.partner_changed.disconnect(_on_partner_changed)
 
-	for overlay in [_player_overlay, _partner_overlay]:
-		if is_instance_valid(overlay):
+	for stale: Variant in [_player_overlay, _partner_overlay]:
+		if is_instance_valid(stale):
+			var overlay: DevOverlay = stale
 			overlay.queue_free()
 
 	_player_overlay = null
@@ -168,7 +169,8 @@ func _on_partner_changed() -> void:
 
 
 func _attach_overlay(paddle: Paddle) -> DevOverlay:
-	var overlay: DevOverlay = load(PADDLE_DEV_OVERLAY_SCENE).instantiate()
+	var overlay_scene: PackedScene = load(PADDLE_DEV_OVERLAY_SCENE)
+	var overlay: DevOverlay = overlay_scene.instantiate()
 
 	overlay.racket_collider.racket_hitbox = paddle.racket_hitbox
 	overlay.ray_overlay.ground_ray = paddle.ground_ray

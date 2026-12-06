@@ -5,7 +5,7 @@ const HEADERS: PackedStringArray = ["key", "level", "cost", "balance", "status"]
 
 var _content: VBoxContainer
 var _grid: GridContainer
-var _cells: Dictionary = {}
+var _cells: Dictionary[String, Array] = {}
 var _drag := DraggableBehavior.new()
 
 
@@ -54,9 +54,9 @@ func _build_shell() -> void:
 
 
 func _rebuild() -> void:
-	var stale_keys: Array = []
+	var stale_keys: Array[String] = []
 
-	for key in _cells:
+	for key: String in _cells:
 		var found := false
 
 		for item in BallManager.items:
@@ -67,7 +67,7 @@ func _rebuild() -> void:
 		if not found:
 			stale_keys.append(key)
 
-	for key in stale_keys:
+	for key: String in stale_keys:
 		for cell: Label in _cells[key]:
 			cell.queue_free()
 
@@ -116,7 +116,8 @@ func _row_values(item_def: BallDefinition) -> PackedStringArray:
 func _set_row(row_cells: Array, values: PackedStringArray) -> void:
 	for column_index in values.size():
 		if column_index < row_cells.size():
-			(row_cells[column_index] as Label).text = values[column_index]
+			var cell: Label = row_cells[column_index]
+			cell.text = values[column_index]
 
 
 func _make_cell(text: String, color: Color) -> Label:

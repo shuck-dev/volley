@@ -34,10 +34,15 @@ func _ready() -> void:
 
 ## Pushed by DevHud whenever the active paddle roster changes.
 func set_paddles(paddles: Array[Paddle]) -> void:
-	for paddle in _paddle_subscriptions.keys():
-		var callable: Callable = _paddle_subscriptions[paddle]
+	for subscribed: Variant in _paddle_subscriptions.keys():
+		var callable: Callable = _paddle_subscriptions[subscribed]
 
-		if is_instance_valid(paddle) and paddle.paddle_hit.is_connected(callable):
+		if not is_instance_valid(subscribed):
+			continue
+
+		var paddle: Paddle = subscribed
+
+		if paddle.paddle_hit.is_connected(callable):
 			paddle.paddle_hit.disconnect(callable)
 
 	_paddle_subscriptions.clear()

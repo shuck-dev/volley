@@ -54,9 +54,11 @@ func _input(event: InputEvent) -> void:
 
 func _collect_panels() -> void:
 	for child in content_area.get_children():
-		if child is Control:
-			_panels.append(child)
-			child.visible = false
+		var panel := child as Control
+
+		if panel != null:
+			_panels.append(panel)
+			panel.visible = false
 
 			var panel_container := child as PanelContainer
 
@@ -234,7 +236,7 @@ func _on_toggle_pressed() -> void:
 
 func _collapse_container() -> void:
 	for i in tab_row.get_child_count():
-		tab_row.get_child(i).visible = (i == 0)
+		(tab_row.get_child(i) as Control).visible = (i == 0)
 
 	content_area.visible = false
 	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
@@ -242,7 +244,7 @@ func _collapse_container() -> void:
 
 
 func _expand_container() -> void:
-	for child in tab_row.get_children():
+	for child: Control in tab_row.get_children():
 		child.visible = true
 
 	content_area.visible = true

@@ -125,7 +125,10 @@ func _children_by_key(
 		if not nodes_by_key.has(required):
 			continue
 
-		children_by_key.get_or_add(required, []).append(upgrade_node)
+		if not children_by_key.has(required):
+			children_by_key[required] = []
+
+		children_by_key[required].append(upgrade_node)
 
 	return children_by_key
 

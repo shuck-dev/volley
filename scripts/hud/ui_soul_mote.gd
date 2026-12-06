@@ -74,7 +74,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var points := _trail.duplicate()
+	var points: Array[Vector2] = _trail.duplicate()
 	points.append(_position)
 
 	for index in range(1, points.size()):
