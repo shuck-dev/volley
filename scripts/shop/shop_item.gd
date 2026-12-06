@@ -44,8 +44,8 @@ var _is_refunding: bool = false
 
 func _ready() -> void:
 	ball_slot.pressed.connect(_on_slot_pressed)
-	ball_slot.mouse_entered.connect(hovered.emit.bind(self))
-	ball_slot.mouse_exited.connect(unhovered.emit.bind(self))
+	ball_slot.mouse_entered.connect(_on_slot_hovered)
+	ball_slot.mouse_exited.connect(_on_slot_unhovered)
 
 	EconomyManager.soul_balance_changed.connect(_on_balance_changed)
 
@@ -134,6 +134,14 @@ func complete_purchase() -> void:
 	_is_paid = false
 
 
+## Empties this item's slot, keeping its place in the row.
+func mark_sold() -> void:
+	ball_definition = null
+	ball_slot.set_displayed_key("")
+	price_label.text = ""
+	case_overlay.visible = false
+
+
 ## The Shop calls this once the refunded soul has finished streaming home.
 func settle_refund() -> void:
 	_is_refunding = false
@@ -158,6 +166,20 @@ func _is_settling() -> bool:
 	return _held or _is_paid or _is_refunding
 
 
+func _on_slot_hovered() -> void:
+	if ball_definition == null:
+		return
+
+	hovered.emit(self)
+
+
+func _on_slot_unhovered() -> void:
+	if ball_definition == null:
+		return
+
+	unhovered.emit(self)
+
+
 func _on_slot_pressed(_ball_key: String) -> void:
 	if _is_settling():
 		return
@@ -176,4 +198,4 @@ func _refresh_case_overlay() -> void:
 	if _is_settling():
 		return
 
-	case_overlay.visible = not can_be_owned()
+	case_overlay.visible = ball_definition != null and not can_be_owned()
