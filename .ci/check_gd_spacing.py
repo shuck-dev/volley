@@ -83,14 +83,18 @@ def needs_blank_above_comment(line, previous):
     return indent_of(previous) >= indent_of(line)
 
 
-def run_length(lines, start, indent):
+def run_length(lines, depths, start, indent):
     count = 0
 
-    for line in lines[start:]:
+    for index in range(start, len(lines)):
+        line = lines[index]
+
         if not line.strip() or indent_of(line) < indent:
             break
 
-        if indent_of(line) == indent:
+        starts_statement = depths[index] == 0 and not line.strip().startswith("#")
+
+        if indent_of(line) == indent and starts_statement:
             count += 1
 
     return count
@@ -151,7 +155,7 @@ def find_build_use_inserts(lines):
         if indent_of(following) != indent or STEP_EXEMPT.match(following) or not following.strip():
             continue
 
-        if run_length(lines, end, indent) >= 2:
+        if run_length(lines, depths, end, indent) >= 2:
             inserts.add(end)
 
     return inserts
