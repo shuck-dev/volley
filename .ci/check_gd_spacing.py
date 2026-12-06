@@ -69,13 +69,13 @@ def needs_blank(line, previous):
     return indent_of(previous) > indent_of(line)
 
 
-def needs_blank_above_var(line, previous):
-    if previous is None or not VAR_LINE.match(line) or VAR_LINE.match(previous):
+def needs_blank_above_var(line, previous, head):
+    if previous is None or not VAR_LINE.match(line) or VAR_LINE.match(head):
         return False
 
     code = STRINGS.sub("", previous).split("#", 1)[0].strip()
 
-    if not code or code.endswith(CONTINUED) or not code.strip(")]}, "):
+    if not code or code.endswith(CONTINUED):
         return False
 
     return indent_of(previous) == indent_of(line) and not opens_block(previous)
@@ -223,6 +223,7 @@ def find_inserts(lines):
     inserts = set()
     depth = 0
     previous_code = None
+    statement_head = None
     comment_start = None
     comment_pending = False
 
@@ -236,6 +237,7 @@ def find_inserts(lines):
                 inserts.add(comment_start)
 
             previous_code = None
+            statement_head = None
             comment_start = None
             comment_pending = False
             continue
@@ -248,6 +250,7 @@ def find_inserts(lines):
                 inserts.add(comment_start)
 
             previous_code = None
+            statement_head = None
             comment_start = None
             comment_pending = False
             continue
@@ -270,12 +273,13 @@ def find_inserts(lines):
         if CONTINUATION.match(line):
             comment_pending = False
 
-        opens_step = comment_start is None and needs_blank_above_var(line, previous_code)
+        opens_step = comment_start is None and needs_blank_above_var(line, previous_code, statement_head)
 
         if comment_pending or opens_step or needs_blank(line, previous_code):
             inserts.add(anchor)
 
         previous_code = line
+        statement_head = line
         comment_start = None
         comment_pending = False
 
