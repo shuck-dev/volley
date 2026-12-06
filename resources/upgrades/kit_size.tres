@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="UpgradeDefinition" format=3 uid="uid://baywu3mv32pjm"]
+
+[ext_resource type="Script" uid="uid://co8js53j400t4" path="res://scripts/upgrades/upgrade_definition.gd" id="1_upgdef"]
+[ext_resource type="Script" uid="uid://2pjv5h4r2ls1" path="res://scripts/upgrades/upgrade_level.gd" id="2_upglvl"]
+
+[sub_resource type="Resource" id="UpgradeLevel_kit1"]
+script = ExtResource("2_upglvl")
+cost = 15
+value = 1.0
+
+[sub_resource type="Resource" id="UpgradeLevel_kit2"]
+script = ExtResource("2_upglvl")
+cost = 40
+value = 2.0
+
+[sub_resource type="Resource" id="UpgradeLevel_kit3"]
+script = ExtResource("2_upglvl")
+cost = 90
+value = 3.0
+
+[sub_resource type="Resource" id="UpgradeLevel_kit4"]
+script = ExtResource("2_upglvl")
+cost = 160
+value = 4.0
+
+[sub_resource type="Resource" id="UpgradeLevel_kit5"]
+script = ExtResource("2_upglvl")
+cost = 260
+value = 5.0
+
+[resource]
+script = ExtResource("1_upgdef")
+key = &"kit_size"
+display_name = "Kit Size"
+description = "Adds a slot to the Ball Kit"
+icon_path = "res://assets/ui/upgrades/temp/kit_size.png"
+levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_kit1"), SubResource("UpgradeLevel_kit2"), SubResource("UpgradeLevel_kit3"), SubResource("UpgradeLevel_kit4"), SubResource("UpgradeLevel_kit5")])
+required_upgrade = &"movement_speed"

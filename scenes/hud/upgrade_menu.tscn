@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://oufjh3hs5t6f" path="res://scenes/hud/ui_soul_mote.tscn" id="8_mote"]
 [ext_resource type="Resource" uid="uid://b7m2upgmvspd1" path="res://resources/upgrades/movement_speed.tres" id="u0_movement_speed"]
 [ext_resource type="Resource" uid="uid://damkwpknll5y0" path="res://resources/upgrades/return_angle.tres" id="u1_return_angle"]
+[ext_resource type="Resource" uid="uid://baywu3mv32pjm" path="res://resources/upgrades/kit_size.tres" id="u2_kit_size"]
 
 [sub_resource type="Gradient" id="Gradient_ground"]
 colors = PackedColorArray(0.973, 0.949, 0.89, 1, 0.91, 0.867, 0.769, 1)
@@ -107,6 +108,10 @@ upgrade = ExtResource("u0_movement_speed")
 [node name="ReturnAngleNode" parent="Screen/Graph/Board" unique_id=1039437551 instance=ExtResource("6_node")]
 layout_mode = 0
 upgrade = ExtResource("u1_return_angle")
+
+[node name="KitSizeNode" parent="Screen/Graph/Board" unique_id=1784203519 instance=ExtResource("6_node")]
+layout_mode = 0
+upgrade = ExtResource("u2_kit_size")
 
 [node name="HoverCard" type="PanelContainer" parent="Screen/Graph" unique_id=429122785 node_paths=PackedStringArray("name_label", "description_label", "divider", "level_label", "cost_row", "cost_label")]
 visible = false
