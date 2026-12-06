@@ -135,8 +135,10 @@ func complete_purchase() -> void:
 	_is_paid = false
 
 
-## Empties this item's slot, keeping its place in the row.
+## Settles the purchase and empties this item's slot, keeping its place in the row.
 func mark_sold() -> void:
+	complete_purchase()
+
 	ball_definition = null
 	ball_slot.set_displayed_key("")
 	price_label.text = ""
