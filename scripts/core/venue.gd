@@ -1,5 +1,5 @@
 class_name Venue
-extends Control
+extends Node2D
 
 @export var shop: Shop
 

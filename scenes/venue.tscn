@@ -15,14 +15,7 @@ size = Vector2(40, 4000)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_o1mbd"]
 size = Vector2(5840, 345)
 
-[node name="Venue" type="Control" unique_id=160510095 node_paths=PackedStringArray("shop")]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
+[node name="Venue" type="Node2D" unique_id=160510095 node_paths=PackedStringArray("shop")]
 script = ExtResource("1_qaugd")
 shop = NodePath("Shop")
 
@@ -35,6 +28,7 @@ script = ExtResource("12_drag")
 held_layer = NodePath("HeldLayer")
 
 [node name="HeldLayer" type="CanvasLayer" parent="ItemDragController" unique_id=171716733]
+physics_interpolation_mode = 2
 layer = 2
 follow_viewport_enabled = true
 
