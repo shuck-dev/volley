@@ -22,11 +22,13 @@ func release_burst(ball: Ball, payout: int) -> void:
 
 	var angle_step := TAU / values.size()
 
+	_spawn_mote(ball, values[0], 0.0)
+
 	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 
-	for i in values.size():
-		tween.tween_callback(_spawn_mote.bind(ball, values[i], angle_step * i))
+	for i in range(1, values.size()):
 		tween.tween_interval(SPAWN_INTERVAL)
+		tween.tween_callback(_spawn_mote.bind(ball, values[i], angle_step * i))
 
 
 # Variant, since the ball can be freed before its tween step fires and a typed parameter rejects that.
