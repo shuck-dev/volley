@@ -169,6 +169,10 @@ A documented member starts its own block: leave a blank line above its `##` doc 
 
 `.ci/check_gd_spacing.py` checks these on commit; run it with `--fix` to insert the missing lines.
 
+### Folder layout
+
+Split a folder once it holds more than 10 direct files, counting `.gd`, `.tscn` and `.tres` but not their `.uid` or `.import` sidecars. Each subfolder takes at least 3 files and a cohesive noun for a name, such as `scripts/dev/overlays` or `scripts/dev/panels`, never `misc` or `utils`. Move a file with `git mv` and carry its sidecar with it so its uid stays stable. Nothing shipped moves under a `dev/` prefix, because release exports exclude `scripts/dev/*` and `scenes/dev/*`.
+
 ## GDScript
 
 ### `@abstract` on the declaration's line
