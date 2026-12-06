@@ -36,6 +36,7 @@ var _lane_x: float = 0.0
 var _paddle_speed: float = 0.0
 
 var _animation_controller: PaddleAnimationController
+var _balls_in_swing_zone: Array[Ball] = []
 
 
 func _ready() -> void:
@@ -48,6 +49,7 @@ func _ready() -> void:
 
 	if swing_zone != null:
 		swing_zone.body_entered.connect(_on_swing_zone_entered)
+		swing_zone.body_exited.connect(_on_swing_zone_exited)
 
 	_animation_controller = (load("res://scripts/core/paddle_animation_controller.gd").new(
 		global_position.y, sprite.sprite_frames
@@ -65,6 +67,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_physics_move(delta)
 	tick_animation_state()
+	_try_anticipated_swing()
 
 
 func _physics_move(_delta: float) -> void:
@@ -212,11 +215,8 @@ func _is_crouching() -> bool:
 	return false
 
 
-## Plays the new animation state, at normal speed unless a swing is in progress.
+## Plays the new animation state.
 func _on_animation_state_changed(state: StringName) -> void:
-	if not _animation_controller.is_swing_pending():
-		sprite.speed_scale = 1.0
-
 	if sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(state):
 		return
 
@@ -234,32 +234,40 @@ func _on_animation_state_changed(state: StringName) -> void:
 		sprite.set_frame_and_progress(carried_frame, carried_progress)
 
 
-## Starts the swing early enough for its contact frame to land on the ball's actual arrival.
 func _on_swing_zone_entered(body: Node) -> void:
-	if not (body is Ball):
-		return
+	if body is Ball and not _balls_in_swing_zone.has(body):
+		_balls_in_swing_zone.append(body as Ball)
 
-	var ball := body as Ball
 
-	if _lane_x * ball.linear_velocity.x <= 0:
-		return
+func _on_swing_zone_exited(body: Node) -> void:
+	if body is Ball:
+		_balls_in_swing_zone.erase(body as Ball)
 
-	var speed_scale: float = (
-		_animation_controller
-		. compute_zone_entry_speed_scale(
-			ball.global_position,
-			ball.linear_velocity,
-			racket_hitbox.global_position,
-			is_grounded(),
-			_is_crouching(),
+
+## Starts the swing once an incoming ball is one wind-up away, so its contact frame lands on the ball.
+func _try_anticipated_swing() -> void:
+	for ball in _balls_in_swing_zone:
+		if not is_instance_valid(ball) or _lane_x * ball.linear_velocity.x <= 0:
+			continue
+
+		var offset: float = (
+			_animation_controller
+			. swing_start_offset(
+				ball.global_position,
+				ball.linear_velocity,
+				racket_hitbox.global_position,
+				is_grounded(),
+				_is_crouching(),
+			)
 		)
-	)
 
-	if speed_scale < 0.0:
+		if offset < 0.0:
+			continue
+
+		_animation_controller.start_swing(is_grounded(), _is_crouching())
+		_open_swing_at(offset * sprite.sprite_frames.get_animation_speed(sprite.animation))
+
 		return
-
-	sprite.speed_scale = speed_scale
-	_animation_controller.start_swing(is_grounded(), _is_crouching())
 
 
 ## Starts a fast-react swing on contact, opening on the contact frame, unless anticipation already swung.
@@ -268,14 +276,18 @@ func _on_paddle_hit_for_swing(_ball: Ball) -> void:
 		return
 
 	_animation_controller.start_swing(is_grounded(), _is_crouching())
+	_open_swing_at(_animation_controller.contact_frame_for(_animation_controller.get_state()))
 
-	var swing_state: StringName = _animation_controller.get_state()
 
+## Moves the just-started swing `frames_in` frames along, so it plays on from there at normal speed.
+func _open_swing_at(frames_in: float) -> void:
 	# Without art for this swing, play() never ran and the sprite is on another animation.
-	if sprite.animation != swing_state:
+	if sprite.animation != _animation_controller.get_state():
 		return
 
-	sprite.set_frame_and_progress(_animation_controller.contact_frame_for(swing_state), 0.0)
+	var frame: int = floori(frames_in)
+
+	sprite.set_frame_and_progress(frame, frames_in - frame)
 
 
 ## Clears the swing pending state when the animation finishes.
