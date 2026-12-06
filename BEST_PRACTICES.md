@@ -156,13 +156,7 @@ Before, from `scripts/dev/dev_hud.gd`:
 ```gdscript
 func _attach_overlay(paddle: Paddle) -> Node2D:
 	var overlay: DevOverlay = load(PADDLE_DEV_OVERLAY_SCENE).instantiate()
-	var racket_collider := overlay.get_node("RacketColliderOverlay") as RacketColliderOverlay
-
-	if racket_collider == null:
-		overlay.free()
-
-		return null
-
+	var racket_collider: RacketColliderOverlay = overlay.get_node("RacketColliderOverlay")
 	racket_collider.racket_hitbox = paddle.racket_hitbox
 	# ...
 ```
