@@ -5,6 +5,13 @@ var _rows: Dictionary = {}
 var _drag := DraggableBehavior.new()
 
 
+class Row:
+	extends RefCounted
+
+	var label: Label
+	var callable: Callable
+
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	add_theme_constant_override("separation", 2)
@@ -37,9 +44,8 @@ func _physics_process(_delta: float) -> void:
 		if not is_instance_valid(ball):
 			continue
 
-		var row: Dictionary = _rows[ball]
-		var label: Label = row["label"]
-		label.text = _format_row(ball)
+		var row: Row = _rows[ball]
+		row.label.text = _format_row(ball)
 
 
 func _draw() -> void:
@@ -63,21 +69,24 @@ func _on_ball_added(ball: Ball) -> void:
 
 	var callable := _on_ball_state_changed.bind(ball)
 	ball.play_state_changed.connect(callable)
-	_rows[ball] = {"label": label, "callable": callable}
+
+	var row := Row.new()
+	row.label = label
+	row.callable = callable
+	_rows[ball] = row
 
 
 func _on_ball_removed(ball: Ball) -> void:
 	if not _rows.has(ball):
 		return
 
-	var row: Dictionary = _rows[ball]
-	var label: Label = row["label"]
+	var row: Row = _rows[ball]
 
-	if is_instance_valid(ball) and ball.play_state_changed.is_connected(row["callable"]):
-		ball.play_state_changed.disconnect(row["callable"])
+	if is_instance_valid(ball) and ball.play_state_changed.is_connected(row.callable):
+		ball.play_state_changed.disconnect(row.callable)
 
-	if is_instance_valid(label):
-		label.queue_free()
+	if is_instance_valid(row.label):
+		row.label.queue_free()
 
 	_rows.erase(ball)
 
@@ -107,9 +116,8 @@ func _on_ball_state_changed(_state: int, ball: Ball) -> void:
 	if not _rows.has(ball) or not is_instance_valid(ball):
 		return
 
-	var row: Dictionary = _rows[ball]
-	var label: Label = row["label"]
-	label.text = _format_row(ball)
+	var row: Row = _rows[ball]
+	row.label.text = _format_row(ball)
 
 
 func _format_row(ball: Ball) -> String:
