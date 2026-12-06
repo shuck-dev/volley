@@ -40,11 +40,17 @@ func set_icon_hidden(is_hidden: bool) -> void:
 	_apply_icon()
 
 
+## The icon art for `ball_key`'s kind, or null when it has none.
+static func icon_for(ball_key: String) -> Texture2D:
+	var path: String = ICON_DIR + BallKey.base_key(ball_key) + ".png"
+
+	return load(path) if ResourceLoader.exists(path) else null
+
+
 func _apply_icon() -> void:
 	if _ball_key.is_empty() or _icon_hidden:
 		icon.texture = null
 
 		return
 
-	var path: String = ICON_DIR + BallKey.base_key(_ball_key) + ".png"
-	icon.texture = load(path) if ResourceLoader.exists(path) else null
+	icon.texture = icon_for(_ball_key)

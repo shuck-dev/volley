@@ -14,7 +14,13 @@ const DEFAULT_CONFIG: ShopConfig = preload("res://resources/shop_config.tres")
 ## The table holding the shelf, banner and restock button.
 @export var drawer: Control
 
-## Describes the ball under the cursor.
+## The sale poster on the table front, shown while a ball is hovered.
+@export var poster: Control
+
+## The close-up of the hovered ball on the poster.
+@export var poster_image: TextureRect
+
+## Describes the hovered ball on the poster.
 @export var banner: Label
 
 ## Rolls a fresh offering onto the shelf.
@@ -182,6 +188,8 @@ func _on_item_refund_owed(item: ShopItem) -> void:
 
 func _on_item_hovered(item: ShopItem) -> void:
 	banner.text = item.ball_definition.description
+	poster_image.texture = BallSlot.icon_for(item.ball_definition.key)
+	poster.visible = true
 	restock_button.visible = false
 
 
@@ -191,6 +199,7 @@ func _on_item_unhovered(_item: ShopItem) -> void:
 
 func _clear_banner() -> void:
 	banner.text = ""
+	poster.visible = false
 	restock_button.visible = true
 
 

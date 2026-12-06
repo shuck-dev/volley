@@ -6,7 +6,7 @@
 [ext_resource type="Resource" uid="uid://chvlknec42lek" path="res://resources/shop_config.tres" id="4_config"]
 [ext_resource type="Theme" uid="uid://drdkx1tyfocn0" path="res://resources/themes/daylight_theme.tres" id="5_theme"]
 
-[node name="Shop" type="VBoxContainer" unique_id=177934000 node_paths=PackedStringArray("tab", "drawer", "banner", "restock_button", "shelf", "purchase_handler")]
+[node name="Shop" type="VBoxContainer" unique_id=177934000 node_paths=PackedStringArray("tab", "drawer", "poster", "poster_image", "banner", "restock_button", "shelf", "purchase_handler")]
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
@@ -23,7 +23,9 @@ theme = ExtResource("5_theme")
 script = ExtResource("1_shop")
 tab = NodePath("Tab")
 drawer = NodePath("Table")
-banner = NodePath("Table/TableFront/Banner")
+poster = NodePath("Table/TableFront/Poster")
+poster_image = NodePath("Table/TableFront/Poster/CloseUp")
+banner = NodePath("Table/TableFront/Poster/Banner")
 restock_button = NodePath("Table/TableFront/RefreshButton")
 shelf = NodePath("Table/Shelf")
 purchase_handler = NodePath("SoulPurchaseHandler")
@@ -68,7 +70,8 @@ offset_bottom = 228.0
 mouse_filter = 2
 color = Color(0.35, 0.2, 0.1, 1)
 
-[node name="Banner" type="Label" parent="Table/TableFront" unique_id=2025432732]
+[node name="Poster" type="HBoxContainer" parent="Table/TableFront"]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -79,8 +82,21 @@ offset_right = -16.0
 offset_bottom = -12.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="CloseUp" type="TextureRect" parent="Table/TableFront/Poster"]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Banner" type="Label" parent="Table/TableFront/Poster" unique_id=2025432732]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"DarkSoftLabel"
-horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
