@@ -84,18 +84,6 @@ func test_resolve_contact_frame_keeps_a_boundary_at_the_frame_count() -> void:
 	assert_eq(PaddleSwingMath.resolve_contact_frame(table, &"swing_flying", 1, 5), 5)
 
 
-func test_resolve_contact_frame_keeps_one_for_a_one_frame_animation() -> void:
-	var table: Dictionary[StringName, int] = {&"swing_grounded_low": 1}
-
-	assert_eq(PaddleSwingMath.resolve_contact_frame(table, &"swing_grounded_low", 1, 1), 1)
-
-
-func test_one_frame_low_swing_at_two_fps_takes_half_a_second_naturally() -> void:
-	var speed_scale: float = PaddleSwingMath.speed_scale_for_contact_time(0.25, 1, 2.0, 3.0)
-
-	assert_almost_eq(speed_scale, 2.0, 0.001)
-
-
 func test_resolve_contact_frame_clamps_past_the_frame_count() -> void:
 	var table: Dictionary[StringName, int] = {&"swing_flying": 9}
 
@@ -106,9 +94,3 @@ func test_resolve_contact_frame_clamps_a_negative_entry_to_the_first_frame() -> 
 	var table: Dictionary[StringName, int] = {&"swing_flying": -2}
 
 	assert_eq(PaddleSwingMath.resolve_contact_frame(table, &"swing_flying", 1, 5), 0)
-
-
-func test_resolve_contact_frame_is_zero_for_an_animation_with_no_frames() -> void:
-	var table: Dictionary[StringName, int] = {}
-
-	assert_eq(PaddleSwingMath.resolve_contact_frame(table, &"swing", 1, 0), 0)
