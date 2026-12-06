@@ -105,10 +105,10 @@ func _row_values(item_def: BallDefinition) -> PackedStringArray:
 	return PackedStringArray(
 		[
 			item_def.key,
-			"%d/%d" % [level, item_def.max_level],
+			str(level),
 			str(cost),
 			str(balance),
-			_status_for(item_def, level, cost, balance),
+			_status_for(cost, balance),
 		]
 	)
 
@@ -130,10 +130,7 @@ func _make_cell(text: String, color: Color) -> Label:
 	return label
 
 
-func _status_for(item_def: BallDefinition, level: int, cost: int, balance: int) -> String:
-	if level >= item_def.max_level:
-		return "maxed"
-
+func _status_for(cost: int, balance: int) -> String:
 	if balance < cost:
 		return "unaffordable"
 

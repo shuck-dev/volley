@@ -10,4 +10,3 @@ display_name = "Standard Ball"
 description = "A plain tennis ball, three to a tin."
 scene = ExtResource("3_scene")
 base_cost = 10
-max_level = 10

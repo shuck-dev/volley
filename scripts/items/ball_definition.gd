@@ -16,9 +16,6 @@ extends Resource
 ## Soul the first copy costs, before duplicates raise the price.
 @export var base_cost: int
 
-## Highest level the ball can reach.
-@export var max_level := 3
-
 ## Speed and consolidation stats the ball plays with.
 @export var stats: BaseBallStats = load("res://resources/base_ball_stats.tres")
 
