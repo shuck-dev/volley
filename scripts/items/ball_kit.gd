@@ -132,6 +132,6 @@ func _add_slot(index: int) -> void:
 func _fit_to_slots() -> void:
 	var fitted := slot_container.get_combined_minimum_size()
 
-	# Offsets, not size: set_size keeps the left edge, which would push a growing Kit off screen.
-	offset_left = offset_right - fitted.x
+	# The left edge stays put, placed in the scene so the largest Kit still ends on screen.
+	offset_right = offset_left + fitted.x
 	offset_top = offset_bottom - fitted.y
