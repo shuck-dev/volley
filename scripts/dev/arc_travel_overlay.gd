@@ -25,7 +25,6 @@ func _ready() -> void:
 	z_index = 4095
 	top_level = true
 	visible = false
-	add_to_group(&"dev_overlays")
 
 
 func set_dev_visible(value: bool) -> void:

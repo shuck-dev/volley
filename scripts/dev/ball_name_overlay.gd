@@ -9,7 +9,6 @@ func _ready() -> void:
 	z_index = 4095
 	top_level = true
 	visible = false
-	add_to_group(&"dev_overlays")
 
 	BallTracker.ball_added.connect(_on_ball_added)
 	BallTracker.ball_removed.connect(_on_ball_removed)

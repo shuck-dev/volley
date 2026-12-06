@@ -67,7 +67,6 @@ func _ready() -> void:
 		return
 
 	visible = false
-	add_to_group(&"dev_overlays")
 
 
 func set_dev_visible(value: bool) -> void:
