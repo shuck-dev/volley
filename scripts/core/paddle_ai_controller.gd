@@ -1,4 +1,4 @@
-class_name PaddleAIController
+@abstract class_name PaddleAIController
 extends Node
 
 @export var config: PaddleAIConfig
@@ -9,6 +9,7 @@ var paddle: Paddle
 var ball: Ball
 
 var _enabled := false
+var _gravity := 0.0
 
 # --- reaction delay ---
 var _position_buffer: Array[float]
@@ -20,15 +21,11 @@ var _last_ball_direction_x := 0.0
 
 
 func _ready() -> void:
+	_gravity = ProjectSettings.get_setting("physics/2d/default_gravity")
 	_init_position_buffer()
 
 	BallTracker.ball_added.connect(_on_tracker_ball_added)
 	BallTracker.ball_removed.connect(_on_tracker_ball_removed)
-
-
-func _exit_tree() -> void:
-	BallTracker.ball_added.disconnect(_on_tracker_ball_added)
-	BallTracker.ball_removed.disconnect(_on_tracker_ball_removed)
 
 
 func _physics_process(_delta: float) -> void:
@@ -96,22 +93,14 @@ func _ball_approaches(target: Ball) -> bool:
 
 
 ## Sign of the court side the paddle occupies.
-func _court_side_sign() -> float:
-	assert(false, "PaddleAIController._court_side_sign() is abstract")
-
-	return 0.0
-
+@abstract func _court_side_sign() -> float
 
 ## The paddle's base movement speed, before config.speed_scale is applied.
-func _get_paddle_speed() -> float:
-	assert(false, "PaddleAIController._get_paddle_speed() is abstract")
-
-	return 0.0
+@abstract func _get_paddle_speed() -> float
 
 
 func _track() -> void:
 	var bound_y: float = ball.bound_y
-	var gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
 
 	var paddle_travel_bound: float = -paddle.top_y - paddle.get_half_height()
 	var predicted_y: float = (
@@ -121,7 +110,7 @@ func _track() -> void:
 			ball.linear_velocity,
 			paddle.position.x,
 			bound_y,
-			gravity,
+			_gravity,
 			paddle_travel_bound,
 		)
 	)
@@ -137,10 +126,10 @@ func _track() -> void:
 
 	var target_velocity: float
 
-	if abs(difference) < config.snap_threshold:
+	if absf(difference) < config.snap_threshold:
 		target_velocity = 0.0
 	else:
-		target_velocity = sign(difference) * max_speed
+		target_velocity = signf(difference) * max_speed
 
 	var smoothed_velocity: float = lerpf(
 		paddle.velocity.y, target_velocity, config.velocity_smoothing
@@ -186,7 +175,7 @@ func _apply_reaction_delay(target_y: float) -> float:
 func _maybe_offset_position() -> void:
 	var current_direction_x: float = ball.linear_velocity.x
 
-	if sign(current_direction_x) != sign(_last_ball_direction_x):
+	if signf(current_direction_x) != signf(_last_ball_direction_x):
 		_noise_offset = PaddleAIMath.random_offset(config.noise)
 
 	_last_ball_direction_x = current_direction_x

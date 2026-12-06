@@ -76,7 +76,7 @@ func lock_save() -> void:
 func unlock_save() -> void:
 	assert(_save_locks > 0, "SaveManager: released a save lock that was never taken")
 
-	_save_locks = max(0, _save_locks - 1)
+	_save_locks = maxi(0, _save_locks - 1)
 
 
 ## Loads from storage, falling back to rolling backups if primary fails to parse.

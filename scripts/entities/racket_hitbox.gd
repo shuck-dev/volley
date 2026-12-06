@@ -7,8 +7,7 @@ var _shape: RectangleShape2D
 
 
 func _ready() -> void:
-	if collision.shape is RectangleShape2D:
-		_shape = collision.shape
+	_shape = collision.shape as RectangleShape2D
 
 
 func get_half_height() -> float:

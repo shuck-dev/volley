@@ -35,10 +35,11 @@ shape = SubResource("CircleShape2D_n1dj2")
 scale = Vector2(0.06, 0.06)
 texture = ExtResource("3_f7cbr")
 
-[node name="GrabArea" type="Area2D" parent="." unique_id=429755374]
+[node name="GrabArea" type="Area2D" parent="." unique_id=429755374 node_paths=PackedStringArray("collision_shape")]
 monitoring = false
 monitorable = false
 script = ExtResource("4_press")
+collision_shape = NodePath("CollisionShape2D")
 hitbox_inflation = 4.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="GrabArea" unique_id=429755375]

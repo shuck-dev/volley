@@ -1,12 +1,17 @@
 class_name BallKey
 extends RefCounted
 
+static var _digits_only := _compile("^\\d+$")
+static var _numeric_suffix := _compile("_\\d+$")
+
 
 static func is_instance(item_type: String, key: String) -> bool:
-	var regex := RegEx.new()
-	regex.compile("^%s_\\d+$" % item_type)
+	var prefix := item_type + "_"
 
-	return regex.search(key) != null
+	if not key.begins_with(prefix):
+		return false
+
+	return _digits_only.search(key.substr(prefix.length())) != null
 
 
 static func generate(item_type: String, existing_keys: Dictionary) -> String:
@@ -19,12 +24,16 @@ static func generate(item_type: String, existing_keys: Dictionary) -> String:
 
 
 static func base_key(instance_key: String) -> String:
-	var regex := RegEx.new()
-	regex.compile("_\\d+$")
-
-	var result := regex.search(instance_key)
+	var result := _numeric_suffix.search(instance_key)
 
 	if result:
 		return instance_key.substr(0, result.get_start())
 
 	return instance_key
+
+
+static func _compile(pattern: String) -> RegEx:
+	var regex := RegEx.new()
+	regex.compile(pattern)
+
+	return regex

@@ -25,7 +25,7 @@ func _physics_move(_delta: float) -> void:
 	if input_blocked:
 		return
 
-	var direction := Input.get_axis("paddle_up", "paddle_down")
+	var direction := Input.get_axis(&"paddle_up", &"paddle_down")
 
 	if direction > 0.0 and is_grounded():
 		velocity = Vector2.ZERO
@@ -74,4 +74,4 @@ func _is_crouching() -> bool:
 	if input_blocked:
 		return wants_low_stance
 
-	return Input.is_action_pressed("paddle_down")
+	return Input.is_action_pressed(&"paddle_down")

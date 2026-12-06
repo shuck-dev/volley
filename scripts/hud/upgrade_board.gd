@@ -59,9 +59,9 @@ func arrange() -> void:
 func get_nodes() -> Array[UpgradeNode]:
 	var upgrade_nodes: Array[UpgradeNode] = []
 
-	for child in get_children():
-		if child is UpgradeNode:
-			upgrade_nodes.append(child)
+	upgrade_nodes.assign(
+		get_children().filter(func(child: Node) -> bool: return child is UpgradeNode)
+	)
 
 	return upgrade_nodes
 
@@ -125,10 +125,7 @@ func _children_by_key(
 		if not nodes_by_key.has(required):
 			continue
 
-		if not children_by_key.has(required):
-			children_by_key[required] = []
-
-		children_by_key[required].append(upgrade_node)
+		children_by_key.get_or_add(required, []).append(upgrade_node)
 
 	return children_by_key
 

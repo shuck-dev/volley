@@ -68,7 +68,7 @@ func _calculate_restock_cost() -> int:
 	if _refresh_count == 0:
 		return 0
 
-	return max(1, ceili(shelf.total_base_cost() * config.restock_cost_multiplier))
+	return maxi(1, ceili(shelf.total_base_cost() * config.restock_cost_multiplier))
 
 
 func _on_item_grabbed(item: ShopItem) -> void:
