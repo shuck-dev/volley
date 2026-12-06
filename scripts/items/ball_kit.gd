@@ -68,6 +68,7 @@ func _build_slots() -> void:
 	for index in capacity:
 		var slot: KitSlot = KitSlotScene.instantiate()
 		slot.slot_index = index
+
 		slot_container.add_child(slot)
 		_slots.append(slot)
 

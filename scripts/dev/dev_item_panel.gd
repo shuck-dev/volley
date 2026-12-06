@@ -23,6 +23,7 @@ func _ready() -> void:
 		var item_info := Button.new()
 		item_info.focus_mode = Control.FOCUS_NONE
 		item_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
 		row.add_child(item_info)
 		_buttons[item.key] = item_info
 

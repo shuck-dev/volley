@@ -104,6 +104,7 @@ class TestKit:
 	func test_a_full_slot_refuses_a_different_ball_which_lands_in_the_venue() -> void:
 		var alpha: BallDefinition = BallTestHelpers.make_ball_item("ball_alpha")
 		var beta: BallDefinition = BallTestHelpers.make_ball_item("ball_beta")
+
 		BallManager.items.assign([alpha, beta] as Array[BallDefinition])
 		var kitted_key: String = BallManager.take("ball_alpha")
 		BallManager.add_to_kit(kitted_key, 0)

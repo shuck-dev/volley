@@ -97,6 +97,7 @@ func _build_tab_row() -> void:
 		btn.custom_minimum_size.x = TAB_MIN_WIDTH
 		btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		btn.pressed.connect(_on_tab_pressed.bind(i))
+
 		_tab_row.add_child(btn)
 		_tab_buttons.append(btn)
 
