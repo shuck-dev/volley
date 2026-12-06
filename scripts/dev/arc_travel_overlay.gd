@@ -50,7 +50,11 @@ func _process(_delta: float) -> void:
 		live_ids.append(id)
 
 		var in_arc := ball.play_state == Ball.PlayState.PLAY_ARC
-		var entry: BallArcs = _ball_arcs.get(id, BallArcs.new())
+
+		if not _ball_arcs.has(id):
+			_ball_arcs[id] = BallArcs.new()
+
+		var entry: BallArcs = _ball_arcs[id]
 
 		if in_arc:
 			entry.current.append(ball.global_position)
@@ -61,8 +65,6 @@ func _process(_delta: float) -> void:
 				entry.completed.pop_front()
 
 			entry.current = []
-
-		_ball_arcs[id] = entry
 
 	for id in _ball_arcs.keys():
 		if not live_ids.has(id):
