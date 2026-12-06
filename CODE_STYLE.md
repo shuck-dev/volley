@@ -10,13 +10,13 @@ These apply in every language the repo holds: GDScript, Python, shell, and workf
 
 ### Full words
 
-In file names, variable names, function names, and comments, write the word out. `paddle_velocity` reads better than `pdl_vel`; `current_state` reads better than `cur_st`. The few extra letters are easier to write than the guesswork is to read.
+In file names, variable names, function names, and comments, write the word out. `enemy_velocity` reads better than `enm_vel`; `current_state` reads better than `cur_st`. The few extra letters are easier to write than the guesswork is to read.
 
 A handful of project-wide abbreviations have stuck (`id`, `url`, `ui`, `ms`) and are fine. If you are about to invent a new one, spell it out instead.
 
 ### Descriptive variable names
 
-Name variables for what they represent in the system. `spawned_ball`, `elapsed_seconds`, `remaining_descent` will tell a reader what they are looking at; `b`, `t`, `n` will not.
+Name variables for what they represent in the system. `spawned_enemy`, `elapsed_seconds`, `remaining_distance` will tell a reader what they are looking at; `b`, `t`, `n` will not.
 
 Loop counters in a five-line block where the iteration variable is obvious (`for i in range(...)`) are fine as is. Longer or nested loops earn a real name.
 
@@ -26,34 +26,34 @@ Loop counters in a five-line block where the iteration variable is obvious (`for
 
 ```gdscript
 # Read placement state directly so a mid-drag overlay does not skew capacity.
-var equipped_count := _count_equipped_from_state()
+var active_count := _count_active_from_state()
 ```
 
 rather than:
 
 ```gdscript
-# This function counts equipped items by iterating the item_placements
-# dictionary and checking each placement against the EQUIPPED enum value.
+# This function counts active items by iterating the placements
+# dictionary and checking each placement against the ACTIVE enum value.
 # It returns the count as an integer.
-var equipped_count := _count_equipped_from_state()
+var active_count := _count_active_from_state()
 ```
 
 A quick test: if removing the comment would not confuse a future reader, you do not need it.
 
-**A `##` doc comment describes the public surface.** In GDScript, every class, public method, signal, and exported or public variable gets one. Doc comments render as tooltips in the Godot editor and feed the generated class reference, so they say what a thing is for the caller, not how it works inside. A variable's docstring is one line. The class doc is the first `##` block in the file, before any member, in a line or two saying what the class is for (Godot's parser takes the first `##` block before the first member, so above `class_name` works, as `ball_state_config.gd` shows).
+**A `##` doc comment describes the public surface.** In GDScript, every class, public method, signal, and exported or public variable gets one. Doc comments render as tooltips in the Godot editor and feed the generated class reference, so they say what a thing is for the caller, not how it works inside. A variable's docstring is one line. The class doc is the first `##` block in the file, before any member, in a line or two saying what the class is for (Godot's parser takes the first `##` block before the first member, so above `class_name` works).
 
 ```gdscript
-## Per-PlayState physics and collision config.
+## Per-state physics and collision config.
 ## Ordering-sensitive steps stay imperative around apply().
-class_name BallStateConfig
+class_name EnemyStateConfig
 extends Resource
 ```
 
 ```gdscript
 ## Emitted on reaching its destination.
-signal landed(soul_value: int)
+signal landed(score_value: int)
 
-## How long the mote drifts on its opening heading before it starts homing.
+## How long the pickup drifts on its opening heading before it starts homing.
 @export var attract_delay := 2.0
 ```
 
@@ -68,13 +68,13 @@ Both comment kinds join their clauses with full stops and commas, so two thought
 A comment line past 100 characters holds one sentence. When two sentences would run past 100 characters on one line, give each its own line:
 
 ```gdscript
-# A caller that stored the ball before it entered the tree keeps that state.
-# Only a ball that is still at its default serves itself on ready.
+# A caller that stored the enemy before it entered the tree keeps that state.
+# Only an enemy that is still at its default starts itself on ready.
 ```
 
-`.ci/check_comments.py` flags both on commit: a semicolon in comment prose, and a long line holding several sentences. A semicolon inside a code span is fine.
+The comment check flags both on commit: a semicolon in comment prose, and a long line holding several sentences. A semicolon inside a code span is fine.
 
-When a comment runs to two lines, each line holds whole sentences. A sentence is never split across the line break. A comment block is two lines at most, and two is not usual. A GDScript file header is one or two lines. `.ci/check_comments.py` enforces the length. One blank line separates the header from the class line, and `.ci/check_gd_spacing.py` enforces that.
+When a comment runs to two lines, each line holds whole sentences. A sentence is never split across the line break. A comment block is two lines at most, and two is not usual. A GDScript file header is one or two lines. The comment check enforces the length. One blank line separates the header from the class line, and the spacing check enforces that.
 
 ### Blank lines
 
@@ -97,19 +97,19 @@ GDScript carries the fuller rule. Leave a blank line:
 Two exceptions: the first line inside a block needs no blank line above it, and `elif` / `else` follow their block directly. Consecutive `var` declarations stay together as one group.
 
 ```gdscript
-func buy(upgrade_key: StringName) -> bool:
-    if not can_buy(upgrade_key):
+func buy(item_key: StringName) -> bool:
+    if not can_buy(item_key):
         return false
 
-    var cost := get_next_cost(upgrade_key)
-    var new_level := get_level(upgrade_key) + 1
+    var cost := get_next_cost(item_key)
+    var new_level := get_level(item_key) + 1
 
-    SaveManager.upgrades.levels[upgrade_key] = new_level
-    EconomyManager.subtract_soul(cost)
+    SaveData.levels[item_key] = new_level
+    Wallet.subtract(cost)
 
-    upgrade_level_changed.emit(upgrade_key, new_level)
+    item_level_changed.emit(item_key, new_level)
 
-    SaveManager.save()
+    SaveData.save()
 
     return true
 ```
@@ -117,7 +117,7 @@ func buy(upgrade_key: StringName) -> bool:
 **Build, then use.** A run of `var` lines, together with the lines straight after them that act on those variables (assign them, set their fields, call their methods), is one step. When that step is two or more lines and two or more lines follow it in the same block, a blank line separates them.
 
 ```gdscript
-var slot: KitSlot = KitSlotScene.instantiate()
+var slot: ShopSlot = ShopSlotScene.instantiate()
 slot.slot_index = index
 
 slot_container.add_child(slot)
@@ -136,22 +136,22 @@ var cost := get_cost()
 **Entering the tree is its own step.** A call to `add_child`, `add_sibling` or `reparent` gets a blank line above and below it, and consecutive calls stay together as one group.
 
 ```gdscript
-var mote := Mote.new()
+var pickup := Pickup.new()
 
-add_child(mote)
+add_child(pickup)
 
-mote.start()
+pickup.start()
 ```
 
 **An assert block is its own step.** A run of `assert` and `assert_*` calls gets a blank line above and below it, and consecutive asserts stay together. A multi-line assert counts as one block. No blank line is needed when nothing follows the block, or it sits above `elif` / `else`.
 
 ```gdscript
-var ball := spawn_ball()
+var enemy := spawn_enemy()
 
-assert_eq(ball.speed, 0.0)
-assert_true(ball.is_resting())
+assert_eq(enemy.speed, 0.0)
+assert_true(enemy.is_idle())
 
-ball.launch()
+enemy.start()
 ```
 
 A documented member starts its own block: leave a blank line above its `##` doc comment, so each export or variable reads with its note. An undocumented run of exports stays together, and the first member under an `@export_group` needs no blank line.
@@ -167,7 +167,7 @@ A documented member starts its own block: leave a blank line above its `##` doc 
 @export var glow_pulse := 0.15
 ```
 
-`.ci/check_gd_spacing.py` checks these on commit; run it with `--fix` to insert the missing lines.
+The spacing check covers these on commit; run it with `--fix` to insert the missing lines.
 
 ## GDScript
 
@@ -186,7 +186,7 @@ func _physics_process(_delta: float) -> void:
     ...
 
 
-func bind_tracker(tracker: BallReconciler) -> void:
+func bind_tracker(tracker: EnemyTracker) -> void:
     ...
 
 
@@ -194,6 +194,6 @@ func is_enabled() -> bool:
     ...
 
 
-func _select_tracked_ball() -> Ball:
+func _select_tracked_enemy() -> Enemy:
     ...
 ```
