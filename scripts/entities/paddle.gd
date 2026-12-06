@@ -213,7 +213,11 @@ func _is_crouching() -> bool:
 
 
 ## Plays the animation when the animation controller's state_changed signal fires.
+## Playback speed returns to normal whenever no swing is in progress, so a cut-short swing's speed does not carry over.
 func _on_animation_state_changed(state: StringName) -> void:
+	if not _animation_controller.is_swing_pending():
+		sprite.speed_scale = 1.0
+
 	if sprite.sprite_frames != null and sprite.sprite_frames.has_animation(state):
 		sprite.play(state)
 
@@ -254,7 +258,6 @@ func _on_paddle_hit_for_swing(_ball: Ball) -> void:
 	_animation_controller.start_swing(is_grounded(), _is_crouching())
 
 
-## Clears the swing pending state and resets playback speed when the animation finishes.
+## Clears the swing pending state when the animation finishes.
 func _on_swing_finished() -> void:
-	sprite.speed_scale = 1.0
 	_animation_controller.finish_swing(is_grounded(), _is_crouching())
