@@ -297,18 +297,17 @@ func _nearest_ball_under(press_position: Vector2, fallback: Ball) -> Ball:
 	query.collide_with_areas = true
 	query.collide_with_bodies = false
 
+	var hit_areas: Array[GrabArea] = []
+
+	for hit in get_world_2d().direct_space_state.intersect_point(query):
+		if hit.collider is GrabArea and hit.collider.input_pickable:
+			hit_areas.append(hit.collider)
+
 	var nearest: Ball = fallback
 	var nearest_distance: float = fallback.global_position.distance_squared_to(press_position)
 
-	for hit in get_world_2d().direct_space_state.intersect_point(query):
-		var area: GrabArea = hit.collider as GrabArea
-
-		if area == null or not area.input_pickable:
-			continue
-
-		var candidate: Ball = area.get_parent() as Ball
-
-		if candidate == null or candidate.freeze:
+	for candidate in BallTracker.get_balls():
+		if candidate.freeze or not hit_areas.has(candidate.grab_area):
 			continue
 
 		var distance: float = candidate.global_position.distance_squared_to(press_position)
