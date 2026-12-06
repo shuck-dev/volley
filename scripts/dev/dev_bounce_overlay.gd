@@ -13,6 +13,7 @@ var follow_last_hit: bool = false
 
 var _paddles: Array[Paddle] = []
 var _paddle_subscriptions: Dictionary = {}
+
 # Paddle-relative offset_norm so the marker tracks the paddle: { offset_norm, target_angle, horizontal_sign }.
 var _last_hits: Dictionary = {}
 

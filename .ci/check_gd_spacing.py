@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check or fix the blank-line rules in GDScript function bodies, above documented members, around assert blocks, after var-built steps, around tree entry, and after the file doc."""
+"""Check or fix the blank-line rules in GDScript function bodies, above documented and commented members, around assert blocks, after var-built steps, around tree entry, and after the file doc."""
 
 import re
 import sys
@@ -11,6 +11,7 @@ CONTINUATION = re.compile(r"^\s+(elif\b|else\s*:)")
 FUNCTION = re.compile(r"^\s*(static\s+)?func\s")
 GROUP = re.compile(r"^@export_(group|subgroup|category)\b")
 CLASS_HEADER = re.compile(r"^\s*(extends|class_name)\b")
+REGION = re.compile(r"^#(end)?region\b")
 CLASS_ANNOTATION = re.compile(r"^\s*@(tool|icon|abstract|static_unload)\b")
 MEMBER = re.compile(
     r"^\s*(signal|enum|const|var|func|class|static|@export\w*|@rpc\w*|@warning_ignore\w*|@onready)\b"
@@ -105,6 +106,23 @@ def needs_blank_above_doc(line, previous):
         return False
 
     return not GROUP.match(previous)
+
+
+def comments_a_member(lines, index):
+    line = lines[index]
+
+    if not line.startswith("#") or line.startswith("##") or REGION.match(line) or index == 0:
+        return False
+
+    previous = lines[index - 1].strip()
+
+    if not previous or previous.startswith("#") or GROUP.match(previous):
+        return False
+
+    while index < len(lines) and lines[index].startswith("#"):
+        index += 1
+
+    return index < len(lines) and bool(MEMBER.match(lines[index]) and lines[index][0] != "\t")
 
 
 def opens_block(line):
@@ -262,7 +280,10 @@ def find_inserts(lines):
             comment_pending = False
             continue
 
-        if indent_of(line) == 0 and needs_blank_above_doc(line, lines[index - 1] if index else None):
+        if indent_of(line) == 0 and (
+            needs_blank_above_doc(line, lines[index - 1] if index else None)
+            or comments_a_member(lines, index)
+        ):
             inserts.add(index)
 
         if indent_of(line) == 0 or FUNCTION.match(line):
