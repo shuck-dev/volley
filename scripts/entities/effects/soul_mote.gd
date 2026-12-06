@@ -23,6 +23,7 @@ const TRAIL_LENGTH := 12
 var soul_value := 0
 
 var _heading := Vector2.RIGHT
+var _previous_position := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -46,9 +47,15 @@ static func color_for(soul: int) -> Color:
 
 
 func _physics_process(delta: float) -> void:
+	_previous_position = global_position
+
 	_fly(delta)
 
 	_update_trail()
+
+
+func _process(_delta: float) -> void:
+	_move_trail_head()
 
 
 ## Moves the mote for this frame.
@@ -61,6 +68,17 @@ func _update_trail() -> void:
 
 	while trail.get_point_count() > TRAIL_LENGTH:
 		trail.remove_point(0)
+
+
+## Keeps the trail head on the interpolated sprite instead of the last physics tick.
+func _move_trail_head() -> void:
+	var count: int = trail.get_point_count()
+
+	if count == 0:
+		return
+
+	var fraction: float = Engine.get_physics_interpolation_fraction()
+	trail.set_point_position(count - 1, _previous_position.lerp(global_position, fraction))
 
 
 ## Turns the heading toward `destination`, capped by a turn rate that lifts up close.
