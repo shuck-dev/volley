@@ -9,6 +9,7 @@ var paddle: Paddle
 var ball: Ball
 
 var _enabled := false
+var _gravity := 0.0
 
 # --- reaction delay ---
 var _position_buffer: Array[float]
@@ -20,15 +21,11 @@ var _last_ball_direction_x := 0.0
 
 
 func _ready() -> void:
+	_gravity = ProjectSettings.get_setting("physics/2d/default_gravity")
 	_init_position_buffer()
 
 	BallTracker.ball_added.connect(_on_tracker_ball_added)
 	BallTracker.ball_removed.connect(_on_tracker_ball_removed)
-
-
-func _exit_tree() -> void:
-	BallTracker.ball_added.disconnect(_on_tracker_ball_added)
-	BallTracker.ball_removed.disconnect(_on_tracker_ball_removed)
 
 
 func _physics_process(_delta: float) -> void:
@@ -104,7 +101,6 @@ func _ball_approaches(target: Ball) -> bool:
 
 func _track() -> void:
 	var bound_y: float = ball.bound_y
-	var gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
 
 	var paddle_travel_bound: float = -paddle.top_y - paddle.get_half_height()
 	var predicted_y: float = (
@@ -114,7 +110,7 @@ func _track() -> void:
 			ball.linear_velocity,
 			paddle.position.x,
 			bound_y,
-			gravity,
+			_gravity,
 			paddle_travel_bound,
 		)
 	)
