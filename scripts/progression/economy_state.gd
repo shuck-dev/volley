@@ -1,5 +1,5 @@
 class_name EconomyState
-extends RefCounted
+extends SaveSlice
 
 var soul_balance := 0
 var total_soul_earned := 0
@@ -34,5 +34,8 @@ func to_save_dict() -> Dictionary:
 
 
 func apply_save_dict(data: Dictionary) -> void:
+	# Save values are untyped JSON, so the conversions take Variant.
+	@warning_ignore_start("unsafe_call_argument")
 	soul_balance = int(data.get("soul_balance", 0))
 	total_soul_earned = int(data.get("total_soul_earned", 0))
+	@warning_ignore_restore("unsafe_call_argument")

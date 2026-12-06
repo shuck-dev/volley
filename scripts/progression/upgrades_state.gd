@@ -1,5 +1,5 @@
 class_name UpgradesState
-extends RefCounted
+extends SaveSlice
 
 var levels: Dictionary[StringName, int] = {}
 
@@ -22,4 +22,6 @@ func apply_save_dict(data: Dictionary) -> void:
 	if not saved_levels is Dictionary:
 		return
 
-	levels.assign(saved_levels)
+	var saved: Dictionary = saved_levels
+
+	levels.assign(saved)
