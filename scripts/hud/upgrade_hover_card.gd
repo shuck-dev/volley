@@ -34,12 +34,18 @@ func show_for(upgrade: UpgradeDefinition, node_rect: Rect2, window_size: Vector2
 	_window_size = window_size
 	_fill(upgrade)
 	show()
+
+	# The card is positioned immediately, the post-layout pass corrects it a frame later.
+	@warning_ignore("missing_await")
 	_place_after_layout()
 
 
 func _refill() -> void:
 	if visible and _upgrade != null:
 		_fill(_upgrade)
+
+		# The card is positioned immediately, the post-layout pass corrects it a frame later.
+		@warning_ignore("missing_await")
 		_place_after_layout()
 
 

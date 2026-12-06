@@ -22,4 +22,6 @@ func on_tier_advanced(ball: Ball, _new_tier: int) -> void:
 	if not is_instance_valid(ball) or not is_instance_valid(soul_burst_handler):
 		return
 
+	# The burst streams motes over time and nothing here depends on it finishing.
+	@warning_ignore("missing_await")
 	soul_burst_handler.release_burst(ball, payout)
