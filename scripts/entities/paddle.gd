@@ -213,7 +213,7 @@ func _is_crouching() -> bool:
 
 
 ## Plays the animation when the animation controller's state_changed signal fires.
-## A swing's playback speed ends with the swing, whether it finished or was cut short.
+## Playback speed returns to normal whenever no swing is in progress, so a cut-short swing's speed does not carry over.
 func _on_animation_state_changed(state: StringName) -> void:
 	if not _animation_controller.is_swing_pending():
 		sprite.speed_scale = 1.0
