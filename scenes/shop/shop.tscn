@@ -140,7 +140,7 @@ stretch_mode = 5
 [node name="Banner" type="Label" parent="Table/TableFront/Poster" unique_id=2025432732]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"DarkSoftLabel"
+theme_type_variation = &"DarkHeadingLabel"
 vertical_alignment = 1
 autowrap_mode = 3
 
