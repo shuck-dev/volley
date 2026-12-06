@@ -49,6 +49,7 @@ func after_each() -> void:
 func test_a_ball_bought_and_dropped_on_the_court_is_owned_and_paid_for() -> void:
 	var item: ShopItem = _shelf_item()
 	var price: int = item.purchase_price()
+	var row_before: Array[Rect2] = _shelf_rects()
 
 	InputTestHelpers.move_to(_screen_position_of_item(item))
 
@@ -65,6 +66,18 @@ func test_a_ball_bought_and_dropped_on_the_court_is_owned_and_paid_for() -> void
 	assert_eq(BallManager.get_owned_count(StandardBall.key), 1)
 	assert_true(BallManager.is_on_court(ball_key))
 	assert_eq(EconomyManager.get_soul_balance(), _starting_balance - price)
+
+	await wait_physics_frames(2)
+
+	assert_eq(_shelf_rects(), row_before, "the row stands where it was")
+	assert_null(item.ball_slot.icon.texture, "the bought ball's slot hides it")
+	assert_false(item.price_label.visible, "the bought ball's price tag is hidden")
+
+	InputTestHelpers.move_to(_screen_position_of_item(item))
+
+	await wait_physics_frames(2)
+
+	assert_false(_shop.poster.visible, "the emptied slot describes nothing")
 
 
 func test_a_second_ball_bought_after_a_restock_joins_the_first_on_the_court() -> void:
@@ -118,25 +131,6 @@ func test_letting_go_before_the_price_streams_in_calls_the_purchase_off() -> voi
 	assert_signal_not_emitted(_drag, "pickup_started")
 	assert_eq(BallManager.get_owned_count(StandardBall.key), 0)
 	assert_eq(item.get_parent(), _shop.shelf, "the ball stays on the shelf")
-
-
-func test_a_bought_ball_empties_its_slot_without_moving_the_row() -> void:
-	var item: ShopItem = _shelf_item()
-	var before: Array[Rect2] = _shelf_rects()
-
-	await _buy_and_drop_at(FIRST_DROP_POSITION)
-
-	await wait_physics_frames(2)
-
-	assert_eq(_shelf_rects(), before, "the row stands where it was")
-	assert_null(item.ball_slot.icon.texture, "the bought ball's slot hides it")
-	assert_false(item.price_label.visible, "the bought ball's price tag is hidden")
-
-	InputTestHelpers.move_to(_screen_position_of_item(item))
-
-	await wait_physics_frames(2)
-
-	assert_false(_shop.poster.visible, "the emptied slot describes nothing")
 
 
 func _shelf_item() -> ShopItem:
