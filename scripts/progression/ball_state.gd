@@ -78,8 +78,6 @@ static func _parse_positions(raw: Dictionary) -> Dictionary[String, Vector2]:
 		var dict: Dictionary = entry
 		var position := Vector2(float(dict.get("x", 0.0)), float(dict.get("y", 0.0)))
 
-		# Older saves stored (0, 0) for balls with no known spot, so it means unrecorded.
-		if position != Vector2.ZERO:
-			typed[key] = position
+		typed[key] = position
 
 	return typed
