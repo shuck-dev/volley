@@ -3,17 +3,6 @@
 [ext_resource type="Script" uid="uid://u11l4g640jwg" path="res://scripts/shop/shop_item.gd" id="1_lrx6i"]
 [ext_resource type="Texture2D" uid="uid://dy2f04wp6rqy8" path="res://assets/ui/glass_case.svg" id="2_case"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tag"]
-content_margin_left = 6.0
-content_margin_top = 2.0
-content_margin_right = 6.0
-content_margin_bottom = 2.0
-bg_color = Color(0.93, 0.88, 0.76, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-
 [node name="ShopItem" type="VBoxContainer" unique_id=1227420234 node_paths=PackedStringArray("ball_stand", "price_label", "case_overlay")]
 size_flags_vertical = 8
 alignment = 2
@@ -54,8 +43,6 @@ offset_bottom = 6.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.25, 0.16, 0.08, 1)
-theme_override_font_sizes/font_size = 12
-theme_override_styles/normal = SubResource("StyleBoxFlat_tag")
+theme_type_variation = &"PriceTagLabel"
 text = "0"
 horizontal_alignment = 1

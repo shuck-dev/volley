@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://c2a0087qtv261" path="res://scripts/shop/soul_purchase_handler.gd" id="2_xfvoa"]
 [ext_resource type="Script" uid="uid://cmae2lmbcea60" path="res://scripts/shop/shop_shelf.gd" id="3_shelf"]
 [ext_resource type="Resource" uid="uid://chvlknec42lek" path="res://resources/shop_config.tres" id="4_config"]
+[ext_resource type="Theme" uid="uid://drdkx1tyfocn0" path="res://resources/themes/daylight_theme.tres" id="5_theme"]
 
 [node name="Shop" type="VBoxContainer" unique_id=177934000 node_paths=PackedStringArray("tab", "drawer", "banner", "restock_button", "shelf", "purchase_handler")]
 anchors_preset = 3
@@ -18,6 +19,7 @@ offset_bottom = -8.0
 grow_horizontal = 0
 grow_vertical = 0
 alignment = 2
+theme = ExtResource("5_theme")
 script = ExtResource("1_shop")
 tab = NodePath("Tab")
 drawer = NodePath("Table")
@@ -85,7 +87,7 @@ offset_right = -16.0
 offset_bottom = -12.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_colors/font_color = Color(0.93, 0.88, 0.76, 1)
+theme_type_variation = &"DarkSoftLabel"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -93,6 +95,7 @@ autowrap_mode = 3
 [node name="Tab" type="Button" parent="." unique_id=1271857459]
 layout_mode = 2
 size_flags_horizontal = 8
+theme_type_variation = &"AccentButton"
 text = "Soul: 0"
 
 [node name="MoteSpawn" type="Marker2D" parent="Tab" unique_id=2027646376]
