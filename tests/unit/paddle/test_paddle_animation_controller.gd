@@ -20,41 +20,62 @@ func _swing_frames() -> SpriteFrames:
 	return frames
 
 
-func test_swing_start_offset_is_negative_one_without_sprite_frames() -> void:
+func test_anticipated_swing_speed_scale_is_negative_one_without_sprite_frames() -> void:
 	var controller = ControllerScript.new(0.0, null)
 
 	assert_eq(
-		controller.swing_start_offset(BALL_POSITION, BALL_VELOCITY, RACKET_POSITION, true), -1.0
+		controller.anticipated_swing_speed_scale(
+			BALL_POSITION, BALL_VELOCITY, RACKET_POSITION, true
+		),
+		-1.0
 	)
 
 
-func test_swing_start_offset_is_negative_one_when_the_swing_animation_is_missing() -> void:
+func test_anticipated_swing_speed_scale_is_negative_one_when_the_swing_animation_is_missing(
+) -> void:
 	var frames := SpriteFrames.new()
 	frames.add_animation(&"swing")
 
 	var controller = ControllerScript.new(0.0, frames)
 
 	assert_eq(
-		controller.swing_start_offset(BALL_POSITION, BALL_VELOCITY, RACKET_POSITION, true), -1.0
+		controller.anticipated_swing_speed_scale(
+			BALL_POSITION, BALL_VELOCITY, RACKET_POSITION, true
+		),
+		-1.0
 	)
 
 
-func test_swing_start_offset_waits_while_the_ball_is_further_than_the_wind_up() -> void:
+func test_anticipated_swing_waits_while_the_ball_is_further_than_the_wind_up() -> void:
 	var controller = ControllerScript.new(0.0, _swing_frames())
 
 	assert_eq(
-		controller.swing_start_offset(BALL_POSITION, BALL_VELOCITY, RACKET_POSITION, true), -1.0
+		controller.anticipated_swing_speed_scale(
+			BALL_POSITION, BALL_VELOCITY, RACKET_POSITION, true
+		),
+		-1.0
 	)
 
 
-func test_swing_start_offset_opens_part_way_for_a_ball_inside_the_wind_up() -> void:
+func test_anticipated_swing_speeds_up_for_a_ball_inside_the_wind_up() -> void:
 	var controller = ControllerScript.new(0.0, _swing_frames())
 
 	assert_gt(
-		controller.swing_start_offset(
+		controller.anticipated_swing_speed_scale(
+			RACKET_POSITION + Vector2(100.0, 0.0), Vector2(-1000.0, 0.0), RACKET_POSITION, true
+		),
+		1.0
+	)
+
+
+func test_anticipated_swing_leaves_a_ball_too_close_for_the_max_speed_to_contact() -> void:
+	var controller = ControllerScript.new(0.0, _swing_frames())
+
+	assert_eq(
+		controller.anticipated_swing_speed_scale(
 			RACKET_POSITION + Vector2(10.0, 0.0), Vector2(-1000.0, 0.0), RACKET_POSITION, true
 		),
-		0.0
+		-1.0
 	)
 
 
