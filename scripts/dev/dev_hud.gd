@@ -134,18 +134,10 @@ func _on_partner_changed() -> void:
 
 func _attach_overlay(paddle: Paddle) -> Node2D:
 	var overlay: DevOverlay = load(PADDLE_DEV_OVERLAY_SCENE).instantiate()
-	var racket_collider := overlay.get_node("RacketColliderOverlay") as RacketColliderOverlay
-	var ray_overlay := overlay.get_node("GroundRayOverlay") as GroundRayOverlay
-	var state_label := overlay.get_node("AnimationStateLabel") as AnimationStateLabel
 
-	if racket_collider == null or ray_overlay == null or state_label == null:
-		overlay.free()
-
-		return null
-
-	racket_collider.racket_hitbox = paddle.racket_hitbox
-	ray_overlay.ground_ray = paddle.ground_ray
-	state_label.sprite = paddle.sprite
+	overlay.racket_collider.racket_hitbox = paddle.racket_hitbox
+	overlay.ray_overlay.ground_ray = paddle.ground_ray
+	overlay.state_label.sprite = paddle.sprite
 
 	paddle.add_child(overlay)
 

@@ -1,9 +1,9 @@
 class_name DevOverlay
 extends Node2D
 
-@onready var racket_collider: RacketColliderOverlay = $RacketColliderOverlay
-@onready var ray_overlay: GroundRayOverlay = $GroundRayOverlay
-@onready var state_label: AnimationStateLabel = $AnimationStateLabel
+@export var racket_collider: RacketColliderOverlay
+@export var ray_overlay: GroundRayOverlay
+@export var state_label: AnimationStateLabel
 
 
 func set_racket_collider_visible(shown: bool) -> void:
