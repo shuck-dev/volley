@@ -48,3 +48,49 @@ func test_speed_scale_clamps_to_the_max_for_a_very_close_ball() -> void:
 	)
 
 	assert_eq(speed_scale, MAX_SPEED_SCALE)
+
+
+func test_speed_scale_is_the_max_when_the_contact_frame_is_the_first() -> void:
+	var speed_scale: float = PaddleSwingMath.speed_scale_for_contact_time(
+		0.3, 0, BASE_FPS, MAX_SPEED_SCALE
+	)
+
+	assert_eq(speed_scale, MAX_SPEED_SCALE)
+
+
+func test_speed_scale_is_the_max_when_base_fps_is_not_positive() -> void:
+	var speed_scale: float = PaddleSwingMath.speed_scale_for_contact_time(
+		0.3, CONTACT_FRAME_INDEX, 0.0, MAX_SPEED_SCALE
+	)
+
+	assert_eq(speed_scale, MAX_SPEED_SCALE)
+
+
+func test_resolve_contact_frame_reads_the_table_entry() -> void:
+	var table: Dictionary[StringName, int] = {&"swing_flying": 4}
+
+	assert_eq(PaddleSwingMath.resolve_contact_frame(table, &"swing_flying", 1, 5), 4)
+
+
+func test_resolve_contact_frame_falls_back_to_the_default_for_an_unlisted_animation() -> void:
+	var table: Dictionary[StringName, int] = {&"swing_flying": 4}
+
+	assert_eq(PaddleSwingMath.resolve_contact_frame(table, &"swing", 1, 3), 1)
+
+
+func test_resolve_contact_frame_clamps_to_the_last_frame() -> void:
+	var table: Dictionary[StringName, int] = {&"swing_flying": 9}
+
+	assert_eq(PaddleSwingMath.resolve_contact_frame(table, &"swing_flying", 1, 5), 4)
+
+
+func test_resolve_contact_frame_clamps_a_negative_entry_to_the_first_frame() -> void:
+	var table: Dictionary[StringName, int] = {&"swing_flying": -2}
+
+	assert_eq(PaddleSwingMath.resolve_contact_frame(table, &"swing_flying", 1, 5), 0)
+
+
+func test_resolve_contact_frame_is_zero_for_an_animation_with_no_frames() -> void:
+	var table: Dictionary[StringName, int] = {}
+
+	assert_eq(PaddleSwingMath.resolve_contact_frame(table, &"swing", 1, 0), 0)

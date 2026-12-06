@@ -15,3 +15,9 @@ extends Resource
 
 ## Ceiling (degrees off horizontal), so bounces never land closer to pure vertical.
 @export_range(0.0, 90.0) var paddle_bounce_max_angle_degrees := 87.0
+
+## Frame each swing animation reaches the ball on, by name, at the sprite frames' own fps.
+@export var swing_contact_frames: Dictionary[StringName, int] = {}
+
+## Contact frame for a swing animation with no entry in the table.
+@export var swing_default_contact_frame: int = 1

@@ -19,9 +19,19 @@ static func speed_scale_for_contact_time(
 	base_fps: float,
 	max_speed_scale: float,
 ) -> float:
-	if time_to_contact_seconds <= 0.0:
+	if time_to_contact_seconds <= 0.0 or base_fps <= 0.0 or contact_frame_index <= 0:
 		return max_speed_scale
 
 	var natural_seconds: float = contact_frame_index / base_fps
 
 	return clampf(natural_seconds / time_to_contact_seconds, 0.0, max_speed_scale)
+
+
+## Contact frame for `animation`, from `table` or `default_frame`, kept inside the animation's frames.
+static func resolve_contact_frame(
+	table: Dictionary[StringName, int],
+	animation: StringName,
+	default_frame: int,
+	frame_count: int,
+) -> int:
+	return clampi(table.get(animation, default_frame), 0, maxi(frame_count - 1, 0))
