@@ -24,28 +24,20 @@ script = ExtResource("1_shop")
 tab = NodePath("Tab")
 drawer = NodePath("Table")
 banner = NodePath("Table/TableFront/Banner")
-restock_button = NodePath("Table/RefreshButton")
+restock_button = NodePath("Table/TableFront/RefreshButton")
 shelf = NodePath("Table/Shelf")
 purchase_handler = NodePath("SoulPurchaseHandler")
 
 [node name="Table" type="Control" parent="." unique_id=1043709126]
 visible = false
-custom_minimum_size = Vector2(400, 264)
+custom_minimum_size = Vector2(400, 228)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="RefreshButton" type="Button" parent="Table" unique_id=823133525]
-layout_mode = 0
-offset_left = 256.0
-offset_right = 400.0
-offset_bottom = 32.0
-text = "Restock (Free)"
-
 [node name="Shelf" type="HBoxContainer" parent="Table" unique_id=681031275]
 layout_mode = 0
-offset_top = 36.0
 offset_right = 400.0
-offset_bottom = 110.0
+offset_bottom = 74.0
 mouse_filter = 2
 theme_override_constants/separation = 24
 alignment = 1
@@ -54,25 +46,25 @@ config = ExtResource("4_config")
 
 [node name="TableTop" type="ColorRect" parent="Table" unique_id=1403131502]
 layout_mode = 0
-offset_top = 110.0
+offset_top = 74.0
 offset_right = 400.0
-offset_bottom = 130.0
+offset_bottom = 94.0
 mouse_filter = 2
 color = Color(0.55, 0.35, 0.2, 1)
 
 [node name="TableEdge" type="ColorRect" parent="Table" unique_id=1312702625]
 layout_mode = 0
-offset_top = 130.0
+offset_top = 94.0
 offset_right = 400.0
-offset_bottom = 134.0
+offset_bottom = 98.0
 mouse_filter = 2
 color = Color(0.65, 0.45, 0.25, 1)
 
 [node name="TableFront" type="ColorRect" parent="Table" unique_id=2008724073]
 layout_mode = 0
-offset_top = 134.0
+offset_top = 98.0
 offset_right = 400.0
-offset_bottom = 264.0
+offset_bottom = 228.0
 mouse_filter = 2
 color = Color(0.35, 0.2, 0.1, 1)
 
@@ -83,7 +75,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 16.0
 offset_top = 12.0
-offset_right = -16.0
+offset_right = -172.0
 offset_bottom = -12.0
 grow_horizontal = 2
 grow_vertical = 2
@@ -91,6 +83,21 @@ theme_type_variation = &"DarkSoftLabel"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
+
+[node name="RefreshButton" type="Button" parent="Table/TableFront" unique_id=823133525]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -160.0
+offset_top = -18.0
+offset_right = -16.0
+offset_bottom = 18.0
+grow_horizontal = 0
+grow_vertical = 2
+text = "Restock (Free)"
 
 [node name="Tab" type="Button" parent="." unique_id=1271857459]
 layout_mode = 2
