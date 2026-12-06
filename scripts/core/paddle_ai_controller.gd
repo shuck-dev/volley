@@ -95,7 +95,7 @@ func _ball_approaches(target: Ball) -> bool:
 	)
 
 
-## Sign of the court side the paddle occupies
+## Sign of the court side the paddle occupies.
 func _court_side_sign() -> float:
 	assert(false, "PaddleAIController._court_side_sign() is abstract")
 
@@ -126,7 +126,7 @@ func _track() -> void:
 		)
 	)
 
-	# Update the player's low stance from the predicted ball position
+	# Update the player's low stance from the predicted ball position.
 	_update_low_stance(predicted_y)
 
 	var noisy_target: float = predicted_y + _noise_offset

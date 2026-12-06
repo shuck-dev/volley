@@ -35,7 +35,7 @@ func _ready() -> void:
 			partner_recruit_available.emit.call_deferred(partner)
 
 
-## Shop unlock progression is disabled until progression is prioritised
+## Shop unlock progression is disabled until progression is prioritised.
 func _force_shop_unlocked() -> void:
 	if SaveManager.unlocks.shop_unlocked:
 		return
@@ -49,7 +49,7 @@ func get_config() -> ProgressionConfig:
 	return _config
 
 
-## Returns whether the shop has been unlocked
+## Returns whether the shop has been unlocked.
 func is_shop_unlocked() -> bool:
 	return SaveManager.unlocks.shop_unlocked
 

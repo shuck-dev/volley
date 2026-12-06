@@ -19,7 +19,7 @@ const TRAIL_LENGTH := 12
 @export var glow: Sprite2D
 @export var trail: Line2D
 
-## Soul carried by the mote
+## Soul carried by the mote.
 var soul_value := 0
 
 var _heading := Vector2.RIGHT

@@ -28,7 +28,7 @@ signal paddle_hit(ball: Ball)
 ## Suppresses input for auto-play.
 var input_blocked: bool = false
 
-## Whether autoplay wants the paddle to use the low stance
+## Whether autoplay wants the paddle to use the low stance.
 var wants_low_stance: bool = false
 
 var _last_hit_ball_id := 0

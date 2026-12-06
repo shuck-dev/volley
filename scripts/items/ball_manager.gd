@@ -41,7 +41,7 @@ func get_default_ball_launch_velocity() -> Vector2:
 	return Vector2(min_speed, min_speed * 0.5).normalized() * min_speed
 
 
-## Returns current level of an item (0 if not owned)
+## Returns current level of an item (0 if not owned).
 func get_level(ball_key: String) -> int:
 	if _state.ball_levels.has(ball_key):
 		return _state.ball_levels[ball_key]
@@ -153,7 +153,7 @@ func get_ball_in_kit_slot(slot_index: int) -> String:
 	return ""
 
 
-## Sets a ball to on court, starting its effects
+## Sets a ball to on court, starting its effects.
 func activate(ball_key: String) -> bool:
 	if get_level(ball_key) <= 0:
 		return false
