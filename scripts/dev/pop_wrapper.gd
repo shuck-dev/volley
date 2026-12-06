@@ -1,4 +1,9 @@
+class_name PopWrapper
 extends PanelContainer
+
+@export var inner_box: VBoxContainer
+@export var pop_label: Label
+@export var dock_button: Button
 
 var _drag := DraggableBehavior.new()
 

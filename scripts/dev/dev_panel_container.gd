@@ -183,22 +183,14 @@ func _detach_panel(panel: Control, dev_hud: Node) -> void:
 	_content_area.remove_child(panel)
 
 	var pop_scene := load("res://scenes/dev/pop_wrapper.tscn") as PackedScene
-	var wrapper := pop_scene.instantiate() as PanelContainer
+	var wrapper: PopWrapper = pop_scene.instantiate()
 
-	var label := wrapper.get_node_or_null("InnerBox/PopBar/PopLabel") as Label
-
-	if label != null:
-		label.text = DISPLAY_NAMES.get(panel.name, str(panel.name))
-
-	var inner := wrapper.get_node_or_null("InnerBox") as VBoxContainer
-	var dock := wrapper.get_node_or_null("InnerBox/PopBar/PopDockButton") as Button
-
-	if dock != null:
-		dock.pressed.connect(_on_dock_pressed.bind(panel, wrapper, inner))
+	wrapper.pop_label.text = DISPLAY_NAMES.get(panel.name, str(panel.name))
+	wrapper.dock_button.pressed.connect(_on_dock_pressed.bind(panel, wrapper))
 
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	inner.add_child(panel)
+	wrapper.inner_box.add_child(panel)
 
 	dev_hud.add_child(wrapper)
 
@@ -207,15 +199,15 @@ func _detach_panel(panel: Control, dev_hud: Node) -> void:
 	wrapper.visible = true
 
 
-func _on_dock_pressed(panel: Control, wrapper: PanelContainer, inner: VBoxContainer) -> void:
-	inner.remove_child(panel)
+func _on_dock_pressed(panel: Control, wrapper: PopWrapper) -> void:
+	wrapper.inner_box.remove_child(panel)
 
 	var dev_hud := wrapper.get_parent()
 
 	if dev_hud == null:
 		return
 
-	wrapper.remove_child(inner)
+	wrapper.remove_child(wrapper.inner_box)
 	dev_hud.remove_child(wrapper)
 	wrapper.queue_free()
 
