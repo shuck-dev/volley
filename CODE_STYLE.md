@@ -143,7 +143,7 @@ add_child(mote)
 mote.start()
 ```
 
-**An assert block is its own step.** A run of `assert` and `assert_*` calls gets a blank line above and below it, and consecutive asserts stay together. No blank line is needed when the block is last in its block or sits above `elif` / `else`.
+**An assert block is its own step.** A run of `assert` and `assert_*` calls gets a blank line above and below it, and consecutive asserts stay together. A multi-line assert counts as one block. No blank line is needed when nothing follows the block, or it sits above `elif` / `else`.
 
 ```gdscript
 var ball := spawn_ball()
