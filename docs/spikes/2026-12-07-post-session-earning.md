@@ -30,13 +30,13 @@ The loop is the cycle of serve, rally and fetch that runs without player input. 
 
 The soul cap is the pool's maximum soul. At the cap, the pool is full. Autoplay, the feeder and the dog each lengthen the time the player earns. This table sets out how long.
 
-| Automation the player owns | The player earns for |
+| Automation the player owns | The player earns from |
 |:---:|:---:|
-| None | No time. |
+| None | Nothing. |
 | Autoplay | The rallies in progress when the game closes, played out. |
-| Autoplay and dog | The rallies in progress when the game closes, played out. With no feeder, no one serves another ball. |
-| Autoplay and feeder | The rallies in progress when the game closes, plus one rally per loaded ball. The feeder serves those balls on its timer, up to its set number in play. |
-| Autoplay, feeder and dog | Post-session time until the pool is full. The feeder keeps its set number of balls in play. The dog returns each missed ball to the feeder. |
+| Autoplay and dog | The same rallies. With no feeder, no one serves another ball. |
+| Autoplay and feeder | Those rallies, plus one rally per loaded ball. The feeder serves those balls on its timer, up to its set number in play. |
+| Autoplay, feeder and dog | Every rally until the pool is full. The feeder keeps its set number of balls in play. The dog returns each missed ball to the feeder. |
 
 If the player owns no dog, then each missed ball stays on the floor.
 
