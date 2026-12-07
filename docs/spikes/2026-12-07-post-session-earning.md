@@ -22,7 +22,7 @@ Live play is any rally during a session. A game that freezes while open, such as
 
 ### Autoplay is required
 
-If the player does not own [autoplay](2026-12-06-automation-loop.md), then the player earns nothing in post-session time. Closing the game ends any rally in progress. The player keeps the live soul from the hits already made in that rally.
+Without [autoplay](2026-12-06-automation-loop.md), the player earns nothing in post-session time. Closing the game ends any rally in progress. The player keeps the live soul from the hits already made in that rally.
 
 ### Automation
 
@@ -37,8 +37,6 @@ The soul cap is the pool's maximum soul. At the cap, the pool is full. Autoplay,
 | Autoplay and dog | The same rallies. With no feeder, no one serves another ball. |
 | Autoplay and feeder | Those rallies, plus one rally per loaded ball. The feeder serves those balls on its timer, up to its set number in play. |
 | Autoplay, feeder and dog | Every rally until the pool is full. The feeder keeps its set number of balls in play. The dog returns each missed ball to the feeder. |
-
-If the player owns no dog, then each missed ball stays on the floor.
 
 ### The miss rate
 
