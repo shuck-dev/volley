@@ -18,7 +18,7 @@ While the game is closed, Sam stops rallying and the player earns nothing. The p
 
 Each launch of the game starts a session. A session ends at the game's last save before it closes. Post-session time runs from that last save to the next launch.
 
-Live play is any rally during a session. If a running game draws no frame for more than 30 seconds, then the game counts that gap as post-session time. Every rule below applies to the gap. The player earns no live soul during that gap.
+Live play is any rally during a session. A game that freezes while open, such as on a sleeping laptop, stays in its session. The player earns nothing during the freeze. The freeze adds nothing to post-session time.
 
 ### Autoplay is required
 
@@ -68,7 +68,7 @@ While the player hovers over Sam, Sam's hover card shows the soul in the pool as
 
 ### Tuning values
 
-These values are starting points for tuning: the 10-second save interval, the 30-second gap, the 200 default hits and the default miss rates.
+These values are starting points for tuning: the 10-second save interval, the 200 default hits and the default miss rates.
 
 | Upgrade | Effect | Starts at | Each level |
 |---|---|---|---|
@@ -90,7 +90,9 @@ The personal best caps every rally in the measure. No post-session rally outlast
 
 Where the player owns autoplay, the feeder and the dog, the post-session rate matches what the player earns live under autoplay. Closing the game costs no progress. The game pays by one rule whether or not the player watches.
 
-Post-session time starts at the last save. The game saves every 10 seconds. After a crash or a closed browser tab, the seconds since the last save count as post-session time. The live soul from those seconds goes unsaved. When a sleeping laptop wakes, the game counts a sleep longer than 30 seconds as post-session time.
+Post-session time starts at the last save. The game saves every 10 seconds. After a crash or a closed browser tab, the seconds since the last save count as post-session time. The live soul from those seconds goes unsaved.
+
+A frozen game stays open in front of the player. A screen with no play on it should pay no soul.
 
 The soul cap bounds what one absence pays. The player returns to collect it before the pool fills again.
 
@@ -119,7 +121,7 @@ A rate from the last session under autoplay alone counts only that session's hit
 | Term | Meaning |
 |---|---|
 | Session | The time from a launch of the game to its last save before it closes. |
-| Post-session time | The time from a session's last save to the next launch, plus any gap of more than 30 seconds in which a running game draws no frame. |
+| Post-session time | The time from a session's last save to the next launch. |
 | Live play | Any rally during a session. |
 | Loop | Serve, rally and fetch, repeated without the player. |
 | Soul balance | The soul the player holds to spend. |
