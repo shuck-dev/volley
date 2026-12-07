@@ -4,7 +4,7 @@
 
 Closing the game should not cost progress. Post-session time runs from a session's last save to the next launch. In that time, the player earns the [soul](../soul/INDEX.md) per minute that [Sam](../characters/protagonist.md) averages under [autoplay](2026-12-06-automation-loop.md) with the current ball. Sam's own misses set that average, because each miss decides where a rally ends. No rally in that average runs past the player's personal best.
 
-Without autoplay, the player earns nothing between sessions. With autoplay alone, the rally in progress at the close plays out and pays. The [feeder and the dog](2026-12-06-automation-loop.md) complete the loop. Together, they keep play going until the pool is full.
+Without autoplay, the player earns nothing between sessions. With autoplay alone, the rally in progress at the close plays out. Its soul goes into the pool. The [feeder and the dog](2026-12-06-automation-loop.md) complete the loop. Together, they keep play going until the pool is full.
 
 The pool holds the soul earned between sessions, up to a soul cap that an upgrade raises. That soul stays with Sam until the player collects it from Sam. When a session starts with soul in the pool, a notification reports the pool's total.
 
@@ -80,21 +80,21 @@ The game stores the latest clock time it has read in each save. If the clock at 
 
 ## Why
 
-A rally in post-session time is a rally under [autoplay](2026-12-06-automation-loop.md). The soul it pays should follow how well [Sam](../characters/protagonist.md) plays there. Any upgrade that makes Sam miss less under autoplay raises the post-session rate with no extra step. The post-session rate needs no upgrade of its own. The soul cap upgrade only sets how much the pool holds.
+A rally in post-session time is a rally under [autoplay](2026-12-06-automation-loop.md). The soul from that rally should follow how well [Sam](../characters/protagonist.md) plays there. Any upgrade that makes Sam miss less under autoplay raises the post-session rate with no extra step. The post-session rate needs no upgrade of its own. The soul cap upgrade only sets how much the pool holds.
 
 The miss rate weighs the last 200 hits in a tier. A long session can replace that whole window. That keeps the miss rate close to how Sam plays now. Default hits stand in for a tier Sam rarely reaches. Recorded hits replace those default hits one at a time.
 
 The game keeps a separate set of miss rates for each ball. A gentle ball's record cannot lift a fast ball's rates. The game records only rallies without player input. The player cannot raise Sam's rates by taking the hard hits by hand.
 
-The personal best caps every rally in the measure. No post-session rally outlasts the player's best live rally. Soul per hit rises while a rally climbs the tiers. A rally of average length would therefore pay less than the average over every ending. The rate uses that average over every ending for that reason.
+The personal best caps every rally in the measure. No post-session rally outlasts the player's best live rally. Soul per hit rises while a rally climbs the tiers. For that reason, a rally of average length earns the player less soul than the average over every ending. The rate uses the average over every ending.
 
-Where the player owns autoplay, the feeder and the dog, the post-session rate matches what the player earns live under autoplay. Closing the game costs no progress. The game pays by one rule whether or not the player watches.
+Where the player owns autoplay, the feeder and the dog, the post-session rate matches what the player earns live under autoplay. Closing the game costs no progress. The game credits soul by one rule whether or not the player watches.
 
 Post-session time starts at the last save. The game saves every 10 seconds. After a crash or a closed browser tab, the seconds since the last save count as post-session time. The live soul from those seconds goes unsaved.
 
-A frozen game stays open in front of the player. A screen with no play on it should pay no soul.
+A frozen game stays open in front of the player. A screen with no play on it should earn the player no soul.
 
-The soul cap bounds what one absence pays. The player returns to collect it before the pool fills again.
+The soul cap bounds how much soul the player earns from one absence. To earn more, the player returns and collects the pool.
 
 The game reads the device clock, which the player can set. A clock set forward looks like a real absence. This design assumes that players who set the clock forward restore it later, because other software depends on the real time. The restored clock reads earlier than the stored time. Until the real clock passes the stored time, the player earns nothing for that span. During that span, the goblin antagonises the player.
 
