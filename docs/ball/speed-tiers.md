@@ -27,7 +27,7 @@ The ball consolidates on every completion; [Ball Speed Tier Progression](tier-pr
 
 ## The top tier
 
-The top tier has nothing above it. Completing it drops the ball to the top tier's floor, and the ball climbs again. A miss ends the repeats.
+The top tier has nothing above it. Completing it drops the ball to the top tier's floor, and the ball climbs again.
 
 ## Reset behaviour
 
