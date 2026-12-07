@@ -6,7 +6,7 @@ Closing the game should not cost progress. Between sessions, soul keeps accumula
 
 ## Problem
 
-Between sessions, the player earns nothing. They lose all the soul their [automation](2026-12-06-automation-loop.md) could have gathered in that time. That loss ties the player to keeping the game open.
+Between sessions, the player earns nothing. They lose all the soul [Sam](../characters/protagonist.md) could have gathered under [autoplay](2026-12-06-automation-loop.md) in that time. That loss ties the player to keeping the game open.
 
 ## Answer
 
@@ -41,7 +41,7 @@ A rally of a given length earns the soul a live rally of that length earns with 
 
 ### Automation
 
-Each piece of automation completes more of the loop. The table gives how long the post-session rate runs with each.
+Autoplay, the feeder and the dog each complete more of the loop. The table gives how long the post-session rate runs with each.
 
 | Automation owned | The post-session rate runs for |
 |---|---|
