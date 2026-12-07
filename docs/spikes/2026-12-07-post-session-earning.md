@@ -22,7 +22,9 @@ The game remembers the latest clock time it has read. If a launch reads an earli
 
 ### Earning
 
-Between sessions, the player earns what autoplay rallies with the balls in play earn live. The game simulates those rallies under the live rally rules. Soul varies from one absence to the next, the same as in live play. The game keeps a miss rate for each ball and tier: a weighted average of recent hits by Sam and the partner. Those miss rates set how long the rallies last. Rally length sets the soul they pay. No rally runs past the personal best, the most hits Sam and the partner have made in one rally. Rallies with player input never count toward a miss rate.
+Between sessions, the player earns what autoplay rallies with the balls in play earn live. The game simulates those rallies under the live rally rules. Soul varies from one absence to the next, the same as in live play.
+
+The game keeps a miss rate for each ball and tier: a weighted average of recent hits by Sam and the partner. Those miss rates set how long the rallies last. Rally length sets the soul they pay. No rally runs past the personal best, the most hits Sam and the partner have made in one rally. Rallies with player input never count toward a miss rate.
 
 | Automation the player owns | The player earns from |
 |:---:|:---:|
@@ -57,6 +59,8 @@ The game has no trusted clock. Most players who set the clock forward set it bac
 
 ### Earning
 
+Live play and the simulation share one set of rally rules. Post-session soul cannot drift from what the same rallies pay live.
+
 Tying the rate to autoplay links post-session soul to the upgrades the player already buys. With autoplay, the feeder and the dog, closing the game earns what leaving it open earns. Closing the game then costs no progress.
 
 A weighted average follows improvement quickly. One lucky streak moves it only a little. Leaving out rallies with player input stops the player from raising the rate by hand.
@@ -66,6 +70,8 @@ A weighted average follows improvement quickly. One lucky streak moves it only a
 The soul cap bounds what one absence earns. To earn more, the player comes back and collects. The court on return shows the player what Sam did while the game was closed.
 
 ## Alternatives
+
+Calculating the expected soul instead of simulating gives the same pay for the same absence. It cannot say which balls were used or where rallies ended. The court on return would then have to invent its state.
 
 A fixed share of the personal best gives every rally the same length. That length is a chosen number, not a measure of how Sam and the partner play.
 
