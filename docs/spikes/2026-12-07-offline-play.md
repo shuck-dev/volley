@@ -2,9 +2,9 @@
 
 ## TL;DR
 
-Closing the game should not cost progress. Post-session time runs from a session's last save to the next launch. In that time, the player earns the [soul](../soul/INDEX.md) per minute that [Sam](../characters/protagonist.md) averages under [autoplay](2026-12-06-automation-loop.md) with the current ball. Sam's own misses set that average, because each miss decides where a rally ends. No rally in that average runs past the player's personal best.
+Closing the game should not cost progress. Post-session time runs from a session's last save to the next launch. In that time, the player earns the [soul](../soul/INDEX.md) per minute that [Sam](../characters/protagonist.md) averages under [autoplay](2026-12-06-automation-loop.md) with the balls in play. Sam's own misses set that average, because each miss decides where a rally ends. No rally in that average runs past the player's personal best.
 
-Without autoplay, the player earns nothing between sessions. With autoplay alone, the rally in progress at the close plays out. Its soul goes into a pool that waits for the player. The [feeder and the dog](2026-12-06-automation-loop.md) complete the loop. Together, they keep play going until the pool is full.
+Without autoplay, the player earns nothing between sessions. With autoplay alone, the rallies in progress at the close play out. Their soul goes into a pool that waits for the player. The [feeder and the dog](2026-12-06-automation-loop.md) complete the loop. Together, they keep play going until the pool is full.
 
 That pool holds the soul earned between sessions, up to a soul cap that an upgrade raises. That soul stays with Sam until the player collects it from Sam. When a session starts with soul in the pool, a notification reports the pool's total.
 
@@ -26,17 +26,17 @@ If the player does not own [autoplay](2026-12-06-automation-loop.md), then the p
 
 ### Automation
 
-The loop is serve, rally and fetch, repeated without the player. Under autoplay, [Sam](../characters/protagonist.md) returns each ball until a miss. The [feeder](2026-12-06-automation-loop.md) serves the next ball. The [dog](2026-12-06-automation-loop.md) fetches each missed ball back to the feeder. Together, autoplay, the feeder and the dog form the loop.
+The loop is serve, rally and fetch, repeated without the player. Under autoplay, [Sam](../characters/protagonist.md) returns each ball until a miss. The [feeder](2026-12-06-automation-loop.md) serves a loaded ball on a timer whenever fewer balls are in play than its setting allows. The [dog](2026-12-06-automation-loop.md) fetches each missed ball back to the feeder. Together, autoplay, the feeder and the dog form the loop.
 
 The soul cap is the most soul the pool holds. The pool is full when it holds that much. Autoplay, the feeder and the dog each lengthen the time the player earns. This table sets out how long.
 
 | Automation the player owns | The player earns for |
 |---|---|
 | None | No time. |
-| Autoplay | The rally in progress at the close, played out. |
-| Autoplay and dog | The rally in progress at the close, played out. With no feeder, no one serves the next ball. |
-| Autoplay and feeder | The rally in progress at the close, plus one rally per ball loaded in the feeder. Each of those rallies uses up one loaded ball. |
-| Autoplay, feeder and dog | Post-session time until the pool is full. The dog returns each missed ball to the feeder. |
+| Autoplay | The rallies in progress at the close, played out. |
+| Autoplay and dog | The rallies in progress at the close, played out. With no feeder, no one serves another ball. |
+| Autoplay and feeder | The rallies in progress at the close, plus one rally per loaded ball. The feeder serves those balls on its timer, up to its setting for balls in play. |
+| Autoplay, feeder and dog | Post-session time until the pool is full. The feeder keeps its set number of balls in play. The dog returns each missed ball to the feeder. |
 
 If the player owns no dog, then each missed ball stays on the floor.
 
@@ -48,11 +48,11 @@ While Sam plays a rally under autoplay from serve to miss, the game records each
 
 ### The post-session rate
 
-The personal best is the player's longest rally, in hits. A rally under autoplay climbs through the current ball's tiers in order, then through the ball's final consolidation window. At each hit, the rally ends with that tier's miss chance. Any rally that reaches the personal best stops at that many hits.
+The personal best is the player's longest rally, in hits. A rally under autoplay climbs through its ball's tiers in order, then through that ball's final consolidation window. At each hit, the rally ends with that tier's miss chance. Any rally that reaches the personal best stops at that many hits.
 
-These endings give every possible rally a chance. The player earns the same soul from a post-session rally as from a live rally of the same hits with the current ball. A rally's time adds up its hits at each tier's speed, plus the feeder's serve time. Where the player owns the dog, the dog's return trip adds time to each rally.
+These endings give every possible rally a chance. The player earns the same soul from a post-session rally as from a live rally of the same hits with the same ball. A rally's time adds up its hits at each tier's speed, plus the feeder's serve time. Where the player owns the dog, the dog's return trip adds time to each rally.
 
-The post-session rate is the average soul over every possible rally, divided by the average time. That rate holds wherever the table above lets the player earn.
+Each ball in play has its own soul per minute: the average soul over every possible rally with that ball, divided by the average time. The post-session rate is the sum over the balls in play. That rate holds wherever the table above lets the player earn.
 
 ### The pool
 
@@ -73,6 +73,7 @@ These values are starting points for tuning: the 10-second save interval, the 20
 | Upgrade | Effect | Starts at | Each level |
 |---|---|---|---|
 | Soul cap | Lets the pool hold more soul. | A starting amount, still open | An amount per level, still open |
+| [Balls in play](2026-12-06-automation-loop.md) | Raises how many balls the feeder keeps in play at once. | One ball | One more ball |
 
 ### Clock changes
 
@@ -114,6 +115,7 @@ A rate from the last session under autoplay alone counts only that session's hit
 - Which input collects the pool.
 - The feeder's serve time at each level of the [feed rate upgrade](2026-12-06-automation-loop.md).
 - The default miss rate for each tier.
+- Whether the personal best counts the hits on one ball or across all balls in play.
 - The soul cap's starting amount and how much each level adds.
 
 ## Terms
@@ -128,6 +130,7 @@ A rate from the last session under autoplay alone counts only that session's hit
 | Personal best | The player's longest rally, in hits. |
 | Tier | A speed band of the rally's climb, as the [Soul](../soul/INDEX.md) page sets out. |
 | Miss rate | For one ball and one tier, the chance that Sam fails to return the ball on one hit under autoplay, measured over the last 200 recorded hits in that tier. |
-| Post-session rate | The average soul over every possible rally under autoplay with the current ball, divided by the average time, in soul per minute. |
+| Balls in play | The balls Sam rallies at once. |
+| Post-session rate | For each ball in play, the average soul over every possible rally under autoplay divided by the average time, summed over the balls in play, in soul per minute. |
 | Pool | Soul from post-session time that the player has not yet collected. |
 | Soul cap | The most soul the pool holds. |
