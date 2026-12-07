@@ -4,11 +4,11 @@
 
 Closing the game should not cost progress. Post-session time starts at a session's last save and ends at the next launch. In that time, the player earns soul at a rate predicted from [Sam's](../characters/protagonist.md) misses under [autoplay](2026-12-06-automation-loop.md). Each expected rally stops at the player's personal best. With autoplay alone, the rate holds for one rally. Without autoplay, the rate is zero. The [feeder and the dog](2026-12-06-automation-loop.md) complete the loop and keep Sam playing until the next launch.
 
-The soul goes into a pool with an upgradeable cap. That pool stays with Sam until the player collects its soul. Meanwhile, the game shows the pool's total in a notification at each launch with soul in the pool.
+The soul goes into a pool with an upgradeable cap. That pool stays with Sam until the player collects its soul. When a session starts with soul still in the pool, the game announces the total.
 
 ## Problem
 
-Today the player earns nothing while the game is closed. Sam's autoplay rallies end when the game does. To keep earning, the player must leave the game open.
+While the game is closed, the player currently earns nothing. Closing the game ends Sam's autoplay rallies. To keep earning, the player must leave the game open.
 
 ## Answer
 
