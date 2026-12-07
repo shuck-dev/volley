@@ -40,7 +40,7 @@ Post-session soul waits in a pool for the player. Autoplay, the feeder and the d
 | Autoplay and feeder | Those rallies, plus one rally per loaded ball. The feeder serves those balls on its timer, up to its set number in play. |
 | Autoplay, feeder and dog | Every rally until the pool is full. The feeder keeps its set number of balls in play. The dog returns each missed ball to the feeder. |
 
-The personal best is the player's longest rally, in hits. A rally under autoplay climbs through its ball's tiers in order, then through that ball's final consolidation window. At each hit, the rally ends with that tier's miss chance. Any rally that reaches the personal best stops at that many hits.
+The personal best is the most hits the player has made in one rally. A rally under autoplay climbs through its ball's tiers in order, then through that ball's final consolidation window. At each hit, the rally ends with that tier's miss chance. Any rally that reaches the personal best stops at that many hits.
 
 These endings give every possible rally a chance. The player earns the same soul from a post-session rally as from a live rally of the same hits with the same ball. A rally's time adds up its hits at each tier's speed, plus the feeder's serve time. Where the player owns the dog, the dog's return trip adds time to each rally.
 
@@ -129,7 +129,7 @@ A rate from the last session under autoplay alone counts only that session's hit
 | Live play | Any rally during a session. |
 | Loop | The cycle of serve, rally and fetch that runs without player input. |
 | Soul balance | The soul the player holds to spend. |
-| Personal best | The player's longest rally, in hits. |
+| Personal best | The most hits the player has made in one rally. |
 | Tier | A speed band of the rally's climb, as the [Soul](../soul/INDEX.md) page sets out. |
 | Miss rate | For one ball and one tier, the chance that Sam fails to return the ball on one hit under autoplay, measured over the last 200 recorded hits in that tier. |
 | Balls in play | The balls Sam rallies at once. |
