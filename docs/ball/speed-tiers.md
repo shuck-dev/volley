@@ -53,11 +53,11 @@ No tier, no item, no effect can promote the ball past `BALL_WORLD_MAX_SPEED`.
 
 ### Tier-completion event
 
-Reaching a tier ceiling fires `on_tier_completed(tier_index)` on the item effect bus, drops `ball.speed` back to the new tier's floor, and continues the rally. The event payload carries the completed tier index so effect outcomes and reward handlers can scale their response. The first time a ball reaches a given tier, the completion also upgrades the ball. Completing the top tier repeats it: the ball drops back to the top tier's floor, stays in the top tier and the rally continues. Each crossing of the top tier's ceiling fires the event again.
+Reaching a tier ceiling fires `on_tier_completed(tier_index)` on the item effect bus, drops `ball.speed` back to the new tier's floor, and continues the rally. The event payload carries the completed tier index so effect outcomes and reward handlers can scale their response. The first time a ball reaches a given tier, the completion also upgrades the ball. See [The top tier](#the-top-tier) for the top tier's crossings.
 
 ### The top tier
 
-Completing a non-top tier hands off to the next band. The top tier has nothing above it, so completing it repeats the top band: the ball drops to that tier's floor and climbs again. The top tier's ceiling is the ball's max speed, so no range sits above the max. The repeat continues until a miss ends the rally.
+Completing a non-top tier hands off to the next band. The top tier has nothing above it. Completing the top tier fires the event again at each crossing: the ball drops to the top tier's floor and climbs again. The top tier's ceiling is the ball's max speed. A miss ends the repeats.
 
 ### Reset behaviour
 
@@ -95,7 +95,7 @@ New: unchanged. Wrist Brace compresses every tier's hits-to-climb and trades pad
 
 ### Interactions at the extremes
 
-- Full speed stack (Court Lines + Training Ball + Wrist Brace at cap): Tier 0 starts higher, climbs compress, ceilings hold. The top tier is reachable inside a short rally, so the top-tier repeat starts sooner. This is the new power fantasy. Without tiers, the same stack today sends speed arbitrarily high and breaks the paddle.
+- Full speed stack (Court Lines + Training Ball + Wrist Brace at cap): Tier 0 starts higher, climbs compress, ceilings hold. The top tier is reachable inside a short rally. This is the new power fantasy. Without tiers, the same stack today sends speed arbitrarily high and breaks the paddle.
 - Training Ball alone: Tier 0 compression only. Stops interacting with the tier ladder above Tier 0, which is what "early-game smoothing" items should do.
 
 ## Court width
@@ -108,7 +108,7 @@ The court's crossing distance sets the fun ceiling, so court width is a tunable 
 
 - `ball_speed_max_range` stays as a tuning surface; it is promoted into a per-tier `max_range` field on `SpeedTierTable` rather than deleted. The flat value from design/21-ball-dynamics.md rides on the Tier 0 entry so existing tuning and tests keep their meaning; the tiers above each declare their own `max_range` alongside `floor`, `ceiling`, and `reward`. The table is owned by `GameRules`. Existing callers that read `ball_speed_max_range` read `SpeedTierTable.get_tier(current_tier).max_range` (or `.get_tier(0).max_range` for the base-stats tuning surface).
 - Court Lines' `ball_speed_max_range` stat outcome is rewritten to a new `RaiseFloorSpeedOutcome`. Training Ball and Wrist Brace unchanged. Cadence is out of scope (SH-449 / SH-59).
-- Court's `_on_ball_at_max_speed_changed` splits into `_on_ball_tier_advanced` (fires per tier crossing). `on_max_speed_reached` as an event name is retired; `on_tier_completed` replaces it.
+- The court's reaction to a ball reaching max speed becomes a reaction to each tier crossing, which pays the consolidation reward. `on_max_speed_reached` as an event name is retired; `on_tier_completed` replaces it.
 - Miss behaviour runs through `enter_out_rest` (tier 0, floor speed). `ball.advance_tier` is new.
 - No save compat shim. Items in flight at migration time reload against the new data and pick up the new behaviour.
 

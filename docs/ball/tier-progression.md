@@ -14,11 +14,11 @@ Each ball carries its own soul multiplier. The multiplier starts at 1 on that ba
 
 ## Reward ladder
 
-Rewards fire on `on_tier_completed`. They are tuned for first playtest, not for shipped balance. The ladder reads off the tier table, so it stretches or shrinks with the tier count; below is the three-tier starting shape, where the top tier is Tier 2 and completing it repeats the top band.
+Rewards fire on `on_tier_completed`. They are tuned for first playtest, not for shipped balance. The ladder reads off the tier table, so it stretches or shrinks with the tier count; below is the three-tier starting shape, where the top tier is Tier 2.
 
 - **Tier 0 completion** (entering Tier 1). Baseline rally state. No reward fires. The band shift is its own felt beat: the ball arrives in the next register, audio brightens a step, the trail gets a little longer. The rally counter ticks in its normal rhythm.
 - **Tier 1 completion** (entering Tier 2). A bigger audio beat and a sparkle off the ball at the moment of the transition. A soul tick lands on the next paddle hit, and the rally counter flourishes a single beat bigger than its usual tick. A brief aura reads through the next few hits.
-- **Top-tier completion** (the top band repeats). Each crossing of the top tier's ceiling pays out the consolidation, drops the ball to the top tier's floor and lets the climb run again. The repeat has no cap other than a miss. A shop voucher and an item-unlock signal are viable alternatives for a later pass; they become extra `on_tier_completed` reward handlers without replacing the soul reward.
+- **Top-tier completion.** Each crossing of the top tier's ceiling releases the soul the ball has gathered as a burst, then the climb runs again from the top tier's floor. A miss ends the repeats. A shop voucher and an item-unlock signal are viable alternatives for a later pass; they become extra `on_tier_completed` reward handlers without replacing the soul burst.
 
 All rewards are opt-in for items; an item effect bound to `on_tier_completed` with a tier filter can add to these without replacing them.
 
@@ -26,9 +26,9 @@ Tone constraints: no banners, no floating text, no venue-rule violations. Reward
 
 ## What a tier climb feels like
 
-A single tier climb is a sustained stretch of rally. The speed bar fills inside its current band, the audio wash climbs, and the paddle starts to feel like it matters a little more on each return. At the top of the band the tier reward fires (see ladder above), the band resets to the next tier's floor, and the climb starts again from a new base. Completing the top tier repeats it: the ball drops to the top tier's floor and climbs again, and each crossing pays. The repeat continues until a miss ends the rally.
+A single tier climb is a sustained stretch of rally. The speed bar fills inside its current band, the audio wash climbs, and the paddle starts to feel like it matters a little more on each return. At the top of the band the tier reward fires (see ladder above), the band resets to the next tier's floor, and the climb starts again from a new base.
 
-Across a full run the player's felt arc is: Tier 0 is the warm-up, Tier 1 is the acknowledgement, and the top tier is the commitment, repeated for as long as the rally lives. A miss anywhere in that arc drops back to Tier 0; the next rally starts the climb over, which is a feature of the loop. The work of the run is producing consolidations, and the shop loop is where those rewards get spent.
+Across a full run the player's felt arc is: Tier 0 is the warm-up, Tier 1 is the acknowledgement, and the top tier is the commitment. A miss anywhere in that arc drops back to Tier 0; the next rally starts the climb over, which is a feature of the loop. The work of the run is producing consolidations, and the shop loop is where those rewards get spent.
 
 ## Open questions
 

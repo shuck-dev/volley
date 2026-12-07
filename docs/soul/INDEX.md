@@ -10,9 +10,8 @@ Soul is the pre-break currency the players gather and spend.
 
 - The climb runs through tiers. Each tier is a speed band with its own floor and ceiling.
 - Reaching a tier's ceiling consolidates: the soul they have gathered binds into something stronger, the ball drops to the next tier's floor, and the climb continues from there. The first time a player reaches a given tier it also upgrades the ball.
-- Each ball has its own max speed, the top of its normal climb. A stronger ball reaches a higher max; nothing in the normal climb pushes past it.
-- Reaching the top tier's ceiling consolidates again: the ball drops back to the top tier's floor and the climb repeats. Each crossing pays out, until a miss ends the rally.
-- The world's hardest speed, the hard physics limit, caps every ball's max; nothing exceeds that.
+- Each ball has its own max speed, the top of its climb. A stronger ball reaches a higher max, up to the world's hardest speed, the hard physics limit; nothing exceeds that.
+- Reaching the top tier's ceiling consolidates again: the ball drops back to the top tier's floor and the climb repeats. Each crossing releases the soul the ball has gathered as a burst. A miss ends the repeats.
 - A miss resets the climb to the first tier.
 
 The tier count and band speeds are tuning, not fixed (start at three tiers); see [Ball Speed Tiers](../ball/speed-tiers.md) and [Tier Progression](../ball/tier-progression.md).
