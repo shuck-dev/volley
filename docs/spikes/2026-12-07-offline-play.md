@@ -23,7 +23,8 @@ The court keeps earning while the player is away, so coming back brings soul. Ea
 
 **The soul cap**
 
-- Soul earned with no one playing builds up to the soul cap and stops there, whether the game is closed or left open and unattended.
+- Soul earned away gathers in one pool, up to the soul cap. A full pool earns nothing more until the player collects it, so relaunching or a clock set forward cannot refill it.
+- An open game earns by playing, with no check on whether anyone is watching. The away share and the automation rates are balanced so leaving the game open and closing it both pay fairly.
 - The cap is an upgrade on the upgrade board; each level holds more.
 - Without the dog the court stops before reaching the cap, so the cap starts to matter once the dog closes the loop.
 
@@ -42,6 +43,4 @@ The court keeps earning while the player is away, so coming back brings soul. Ea
 - What holds the waiting soul on the court, and does it show how full it is against the cap?
 - Does the court show what happened while away, such as rallies played or balls left in the feeder?
 - Do rallies played away use up the feeder's balls, leaving an empty feeder and balls on the floor without the dog?
-- Does uncollected soul count against the cap on the next time away, or does each time away fill its own?
-- When does play with the game open count as unattended, so the cap applies?
-- The starting cap, the starting share, and how much each level raises them.
+- The starting cap, the starting share, and how much each level raises them, balanced so open and closed play both pay fairly.
