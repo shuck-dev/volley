@@ -58,7 +58,9 @@ When the game launches, post-session time runs from the last save to the launch.
 
 If a running game draws no frame for more than 30 seconds, then that gap counts as post-session time. The same rules apply. Autoplay is required. The soul goes into the pool. Live play earns nothing for the gap.
 
-If the clock reads earlier than the last save, then post-session time is zero.
+### Clock changes
+
+The save records the latest clock time the game has read. If a launch reads an earlier time, then the clock was moved forward before. Post-session time then earns nothing until the clock passes the recorded time. The goblin also antagonises the player for it. The goblin spike decides how.
 
 ### The pool
 
@@ -94,7 +96,7 @@ Post-session time earns about what an open game on autoplay earns. Closing the g
 
 Post-session time counts from the last save. A crash or a closed browser tab therefore loses at most 10 seconds of it. A sleeping laptop draws no frames. The 30-second rule pays that gap as post-session time instead of losing it.
 
-The pool stops filling at the soul cap until the player collects it. Relaunching or moving the clock ahead therefore cannot refill it. The game has no trusted clock. The soul cap is therefore the only bound on a clock moved ahead.
+The pool stops filling at the soul cap until the player collects it. Relaunching therefore cannot refill it. The game has no trusted clock. A forward move therefore looks like a real absence. Most players who move the clock forward set it back afterwards. That return reads earlier than the recorded time. The borrowed time then earns nothing until the real clock catches up. The goblin turns the catch into play instead of a silent penalty.
 
 Without the dog, the feeder empties after its loaded balls. Post-session earning then stops before the pool holds the soul cap. With the dog, it continues until the pool holds the soul cap. The soul cap upgrade matters from the dog onward.
 
