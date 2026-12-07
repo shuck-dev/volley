@@ -47,7 +47,7 @@ var scaled_speed := 0.0
 ## A temporary ball is untracked by BallManager and the save file.
 var is_temporary := false
 
-## Hard speed ceiling no item, effect, or final-consolidation climb may exceed.
+## Hard speed ceiling no item or effect may exceed.
 var ball_world_max_speed: float
 
 ## Current rung of the speed ladder. 0 at rally start, stepped up on each tier completion.
