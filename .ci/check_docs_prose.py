@@ -21,6 +21,7 @@ REQUIRED_SECTIONS = ["TL;DR", "Problem", "Answer", "Why"]
 OPTIONAL_SECTIONS = ["Alternatives", "Open Questions"]
 MAX_SENTENCE_WORDS = 25
 MAX_PARAGRAPH_SENTENCES = 6
+MAX_PARAGRAPH_SEMICOLONS = 1
 
 FENCE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
 HEADING = re.compile(r"^\s{0,3}#{1,6}(\s|$)")
@@ -31,6 +32,7 @@ BLOCKQUOTE = re.compile(r"^\s*>\s?")
 INLINE_CODE = re.compile(r"`+[^`]*`+")
 LINK_TARGET = re.compile(r"(\[[^\]]*\])\([^)]*\)")
 AUTOLINK = re.compile(r"<https?://[^>]*>|https?://\S+")
+HTML_ENTITY = re.compile(r"&#?\w+;")
 SENTENCE_BREAK = re.compile(r"(?<!\be\.g)(?<!\bi\.e)(?<!\bvs)(?<!\betc)(?<!\bno)[.!?][)\]}\"'*_]*\s+(?=[A-Z(\"'\[])")
 
 BLOCKING_PHRASES = [
@@ -157,6 +159,11 @@ def check_prose(lines, changed):
 
             if len(words) > MAX_SENTENCE_WORDS and wanted(start_line, end_line):
                 findings.append(("warn", start_line, "long-sentence", f"{len(words)} words, keep it to {MAX_SENTENCE_WORDS}"))
+
+        semicolons = HTML_ENTITY.sub(" ", text).count(";")
+
+        if semicolons > MAX_PARAGRAPH_SEMICOLONS and wanted(first, last):
+            findings.append(("warn", first, "semicolons", f"{semicolons} semicolons, keep it to {MAX_PARAGRAPH_SEMICOLONS}"))
 
         if len(sentences) > MAX_PARAGRAPH_SENTENCES and wanted(first, last):
             findings.append(("warn", first, "long-paragraph", f"{len(sentences)} sentences, keep it to {MAX_PARAGRAPH_SENTENCES}"))
@@ -342,6 +349,9 @@ def self_test():
         ("long paragraph", rules("docs/a.md", ["One. Two. Three. Four. Five. Six. Seven."]), ("warn", "long-paragraph")),
         ("vague quantifier", rules("docs/a.md", ["A few balls fall."]), ("warn", "vague-quantifier")),
         ("phrasal verb", rules("docs/a.md", ["We come up with a plan."]), ("warn", "phrasal-verb")),
+        ("two semicolons", rules("docs/a.md", ["One; two; three."]), ("warn", "semicolons")),
+        ("two semicolons changed", rules("docs/a.md", ["One; two", "and three; four."], {2}), ("warn", "semicolons")),
+        ("one semicolon passes", rules("docs/a.md", ["One; two &amp; `a;b;c`", "", "| x;y;z |", "", "## a;b;c"]), None),
         ("non-ASCII spike name", rules("docs/spikes/2026-12-09-café.md", ["x"]), ("block", "spike-name")),
         ("changed line flagged", rules("docs/a.md", ["Old text handles it.", "New text is fine."], {1}), ("block", "hidden-effect-verb")),
         ("text after a short fence", rules("docs/a.md", ["````", "```", "inner", "```", "This spike is meta.", "````"]), None),
