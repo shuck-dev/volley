@@ -43,5 +43,6 @@ In [Spikes](../spikes/INDEX.md), linked from the `spec` or `spike` ticket. Spike
 3. Build it and play it.
 4. Change the design to match what play showed.
 5. Repeat until the feature feels right, then write its page in the main wiki.
+6. Point the spike's links at the new page. A spike keeps its text as written, but a link that went to an issue or another spike moves to the wiki page once one exists.
 
 A design that changes on first play has done its job. The doc is a starting point, and the prototype has the final say.
