@@ -81,7 +81,7 @@ The game stores the latest clock time it has read in each save. If the clock at 
 
 ## Why
 
-A rally in post-session time is a rally under [autoplay](2026-12-06-automation-loop.md). The soul from that rally should follow how well [Sam](../characters/protagonist.md) plays there. Any upgrade that makes Sam miss less under autoplay raises the post-session rate with no extra step. The post-session rate needs no upgrade of its own. The soul cap upgrade only sets how much the pool holds.
+A rally in post-session time is a rally under [autoplay](2026-12-06-automation-loop.md). The soul from that rally should follow how well [Sam](../characters/protagonist.md) plays there. Any upgrade that makes Sam miss less under autoplay raises the post-session rate with no extra step. The post-session rate needs no separate upgrade. The soul cap upgrade only sets how much the pool holds.
 
 The miss rate weighs the last 200 hits in a tier. A long session can replace that whole window. That keeps the miss rate close to how Sam plays now. Default hits stand in for a tier Sam rarely reaches. Recorded hits replace those default hits one at a time.
 
