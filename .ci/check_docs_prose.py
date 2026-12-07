@@ -18,7 +18,7 @@ SPIKES_ROOT = "docs/spikes/"
 SPIKE_NAME = re.compile(r"^(\d{4}-\d{2}-\d{2})-[a-z0-9]+(-[a-z0-9]+)*\.md$")
 SECTION_RULE_FROM = "2026-12-07"
 REQUIRED_SECTIONS = ["TL;DR", "Problem", "Answer", "Why"]
-OPTIONAL_SECTIONS = ["Alternatives", "Open Questions"]
+OPTIONAL_SECTIONS = ["Alternatives", "Open Questions", "Terms"]
 MAX_SENTENCE_WORDS = 25
 MAX_PARAGRAPH_SENTENCES = 6
 MAX_PARAGRAPH_SEMICOLONS = 1
@@ -35,6 +35,9 @@ AUTOLINK = re.compile(r"<https?://[^>]*>|https?://\S+")
 WORD = re.compile(r"[A-Za-z]+")
 DEMONSTRATIVES = {"that", "this", "those", "these"}
 MIN_REPEAT_LETTERS = 5
+CANON_NOUNS = set(
+    "rally rallies player players ball balls court autoplay feeder dog soul tier tiers session sessions pool upgrade upgrades paddle kit shop item items".split()
+)
 STOPWORDS = set(
     "about above after again against along also among another around because before behind being below between both could does doing "
     "during each either every first from further given having here into just least less like made make many might more most much "
@@ -148,6 +151,9 @@ def stem(word):
     return word
 
 
+CANON_STEMS = {stem(noun) for noun in CANON_NOUNS}
+
+
 def term_stems(lines):
     """Stems of the words in the first column of the table under a ## Terms heading."""
     stems = set()
@@ -175,6 +181,7 @@ def content_stems(sentence, terms, after_demonstrative_only):
             len(word) < MIN_REPEAT_LETTERS
             or lowered in STOPWORDS
             or (word[0].isupper() and index > 0)
+            or stem(lowered) in CANON_STEMS
             or stem(lowered) in terms
             or (after_demonstrative_only and previous in DEMONSTRATIVES)
         )
@@ -257,7 +264,7 @@ def check_sections(path, lines):
             sections.append((number, line[3:].strip()))
 
     names = [name for _, name in sections]
-    expected = "## " + ", ## ".join(REQUIRED_SECTIONS) + ", then optional ## Alternatives, then optional ## Open Questions last"
+    expected = "## " + ", ## ".join(REQUIRED_SECTIONS) + ", then optional ## Alternatives, then optional ## Open Questions, then optional ## Terms last"
 
     for index, wanted_name in enumerate(REQUIRED_SECTIONS):
         if index >= len(names):
@@ -426,6 +433,9 @@ def self_test():
         ("demonstrative chain", rules("docs/a.md", ["The pool fills. That pool waits."]), None),
         ("term repeated", rules("docs/a.md", ["## Terms", "", "| Term | Meaning |", "| --- | --- |", "| Freeze | A pause |", "", "The freeze ends. The freeze adds nothing."]), None),
         ("name repeated", rules("docs/a.md", ["We met Hearthian folk. Then Hearthian folk left."]), None),
+        ("terms last", rules(spike, good + ["## Terms"]), None),
+        ("terms before open questions", rules(spike, good[:-1] + ["## Terms", "## Open Questions"]), ("block", "spike-sections")),
+        ("canon noun repeated", rules("docs/a.md", ["The rally ends. The rally restarts."]), None),
         ("non-ASCII spike name", rules("docs/spikes/2026-12-09-café.md", ["x"]), ("block", "spike-name")),
         ("changed line flagged", rules("docs/a.md", ["Old text handles it.", "New text is fine."], {1}), ("block", "hidden-effect-verb")),
         ("text after a short fence", rules("docs/a.md", ["````", "```", "inner", "```", "This spike is meta.", "````"]), None),
