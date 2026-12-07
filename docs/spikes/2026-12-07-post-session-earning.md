@@ -26,7 +26,7 @@ If the player does not own [autoplay](2026-12-06-automation-loop.md), then the p
 
 ### Automation
 
-The loop is serve, rally and fetch, repeated without the player. Under autoplay, [Sam](../characters/protagonist.md) returns each ball until a miss. The [feeder](2026-12-06-automation-loop.md) serves a loaded ball on a timer whenever fewer balls are in play than its setting allows. The [dog](2026-12-06-automation-loop.md) fetches each missed ball back to the feeder. Together, autoplay, the feeder and the dog form the loop.
+The loop is the cycle of serve, rally and fetch that runs without player input. Under autoplay, [Sam](../characters/protagonist.md) returns each ball until a miss. The [feeder](2026-12-06-automation-loop.md) serves a loaded ball on a timer whenever fewer balls are in play than its setting allows. The [dog](2026-12-06-automation-loop.md) fetches each missed ball back to the feeder. Together, autoplay, the feeder and the dog form the loop.
 
 The soul cap is the most soul the pool holds. At the cap, the pool is full. Autoplay, the feeder and the dog each lengthen the time the player earns. This table sets out how long.
 
@@ -125,7 +125,7 @@ A rate from the last session under autoplay alone counts only that session's hit
 | Session | The time from a launch of the game to its last save before it closes. |
 | Post-session time | The time from a session's last save to the next launch. |
 | Live play | Any rally during a session. |
-| Loop | Serve, rally and fetch, repeated without the player. |
+| Loop | The cycle of serve, rally and fetch that runs without player input. |
 | Soul balance | The soul the player holds to spend. |
 | Personal best | The player's longest rally, in hits. |
 | Tier | A speed band of the rally's climb, as the [Soul](../soul/INDEX.md) page sets out. |
