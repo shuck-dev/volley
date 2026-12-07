@@ -71,7 +71,7 @@ The soul cap bounds what one absence earns. To earn more, the player comes back 
 
 ## Alternatives
 
-Calculating the expected soul instead of simulating gives the same pay for the same absence. It cannot say which balls were used or where rallies ended. The court on return would then have to invent its state.
+Calculating the expected soul instead of simulating gives the same pay for the same absence. It cannot say which balls were used or where rallies ended. The court on return would have to invent its state.
 
 A fixed share of the personal best gives every rally the same length. That length is a chosen number, not a measure of how Sam and the partner play.
 
