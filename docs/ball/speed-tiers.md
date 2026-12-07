@@ -53,15 +53,15 @@ No tier, no item, no effect can promote the ball past `BALL_WORLD_MAX_SPEED`.
 
 ### Tier-completion event
 
-Reaching a tier ceiling fires `on_tier_completed(tier_index)` on the item effect bus, drops `ball.speed` back to the new tier's floor, and continues the rally. The event payload carries the completed tier index so effect outcomes and reward handlers can scale their response. The first time a ball reaches a given tier, the completion also upgrades the ball. Completing the top tier additionally opens the final consolidation window; see 20a for its framing and reward payload.
+Reaching a tier ceiling fires `on_tier_completed(tier_index)` on the item effect bus, drops `ball.speed` back to the new tier's floor, and continues the rally. The event payload carries the completed tier index so effect outcomes and reward handlers can scale their response. The first time a ball reaches a given tier, the completion also upgrades the ball. Completing the top tier repeats it: the ball drops back to the top tier's floor, stays in the top tier and the rally continues. Each crossing of the top tier's ceiling fires the event again.
 
-### The final consolidation window
+### The top tier
 
-Completing a non-top tier hands off to the next band. The top tier has nothing above it, so completing it instead opens the final consolidation window: an extra speed range stacked above the ball's max, up to `BALL_WORLD_MAX_SPEED`. The final consolidation range is a property of the ball, so a stronger ball (higher max) gets a shorter window, since the world max is one hard line for every ball. Inside the window the ball keeps climbing hit by hit through the extra range; it does not snap to a single speed and it never exceeds `BALL_WORLD_MAX_SPEED`. The window holds while the rally is alive and ends on a miss. There is no cooldown timer; the rally ends the window the only way a rally ever ends, by a miss.
+Completing a non-top tier hands off to the next band. The top tier has nothing above it, so completing it repeats the top band: the ball drops to that tier's floor and climbs again. The top tier's ceiling is the ball's max speed, so no range sits above the max. The repeat continues until a miss ends the rally.
 
 ### Reset behaviour
 
-- **Miss** resets tier to 0 and speed to Tier 0 floor; the miss path runs through `enter_out_rest`. A miss during the final consolidation window is a normal miss; the banked reward is already the player's (see 20a).
+- **Miss** resets tier to 0 and speed to Tier 0 floor; the miss path runs through `enter_out_rest`.
 - **Tier completion** sets tier to `tier + 1` and speed to the new tier's floor. Current speed does not carry across tiers; the drop is the reset beat.
 - **Half-streak items** (Cadence's existing `on_miss` / halve outcome) still halve `_volley_count` on miss. They now also set tier to `floor(current_tier / 2)` and speed to the floor of that tier, so halving is proportional across the new ladder.
 
@@ -95,7 +95,7 @@ New: unchanged. Wrist Brace compresses every tier's hits-to-climb and trades pad
 
 ### Interactions at the extremes
 
-- Full speed stack (Court Lines + Training Ball + Wrist Brace at cap): Tier 0 starts higher, climbs compress, ceilings hold. The final consolidation window becomes reachable inside a short rally. This is the new power fantasy. Without tiers, the same stack today sends speed arbitrarily high and breaks the paddle.
+- Full speed stack (Court Lines + Training Ball + Wrist Brace at cap): Tier 0 starts higher, climbs compress, ceilings hold. The top tier is reachable inside a short rally, so the top-tier repeat starts sooner. This is the new power fantasy. Without tiers, the same stack today sends speed arbitrarily high and breaks the paddle.
 - Training Ball alone: Tier 0 compression only. Stops interacting with the tier ladder above Tier 0, which is what "early-game smoothing" items should do.
 
 ## Court width
@@ -108,20 +108,20 @@ The court's crossing distance sets the fun ceiling, so court width is a tunable 
 
 - `ball_speed_max_range` stays as a tuning surface; it is promoted into a per-tier `max_range` field on `SpeedTierTable` rather than deleted. The flat value from design/21-ball-dynamics.md rides on the Tier 0 entry so existing tuning and tests keep their meaning; the tiers above each declare their own `max_range` alongside `floor`, `ceiling`, and `reward`. The table is owned by `GameRules`. Existing callers that read `ball_speed_max_range` read `SpeedTierTable.get_tier(current_tier).max_range` (or `.get_tier(0).max_range` for the base-stats tuning surface).
 - Court Lines' `ball_speed_max_range` stat outcome is rewritten to a new `RaiseFloorSpeedOutcome`. Training Ball and Wrist Brace unchanged. Cadence is out of scope (SH-449 / SH-59).
-- Court's `_on_ball_at_max_speed_changed` splits into `_on_ball_tier_advanced` (fires per tier) and `_on_ball_final_consolidation_changed` (fires on final consolidation entry/exit). `on_max_speed_reached` as an event name is retired; `on_tier_completed` replaces it.
+- Court's `_on_ball_at_max_speed_changed` splits into `_on_ball_tier_advanced` (fires per tier crossing). `on_max_speed_reached` as an event name is retired; `on_tier_completed` replaces it.
 - Miss behaviour runs through `enter_out_rest` (tier 0, floor speed). `ball.advance_tier` is new.
 - No save compat shim. Items in flight at migration time reload against the new data and pick up the new behaviour.
 
 ## Open questions
 
 - CCD per-body cost on the web export, if we need to reach for it. Needs a frame-budget measurement in the prototype before committing to CCD as the way past the discrete-step ceiling.
-- Do Partners care about tier? Martha's current numbers do not touch speed, but a future Partner could want an `on_final_consolidation_hit` outcome. The event bus should accept it without special casing.
+- Do Partners care about tier? Martha's current numbers do not touch speed, but a future Partner could want to react to a tier crossing. The event bus should accept it without special casing.
 
 ## Acceptance criteria mapping
 
 - World max identified and named. `BALL_WORLD_MAX_SPEED` exists, set by the lower of the fun ceiling (court crossing) and the physics floor (60Hz tunnelling against the collider face), and derives from court width.
 - CCD evaluated as a pressure valve available if the ceiling proves too tight in play.
 - Tier progression designed. Three tiers (tunable); hits-per-climb falls out of base increment and per-tier `max_range`.
-- Reset behaviour defined. Miss to Tier 0 floor. Tier completion to next tier floor. Final consolidation window ends on a miss only.
+- Reset behaviour defined. Miss to Tier 0 floor. Tier completion to next tier floor.
 - Existing-item interactions documented. Court Lines and Training Ball re-expressed against the tier stack; Wrist Brace unchanged; Cadence deferred to SH-449 / SH-59.
 - Narrative framing and reward ladder live in [20a Ball Speed Tier Progression](tier-progression.md).
