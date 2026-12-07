@@ -31,7 +31,7 @@ The loop is the cycle of serve, rally and fetch that runs without player input. 
 The soul cap is the pool's maximum soul. At the cap, the pool is full. Autoplay, the feeder and the dog each lengthen the time the player earns. This table sets out how long.
 
 | Automation the player owns | The player earns for |
-|---|---|
+|:---:|:---:|
 | None | No time. |
 | Autoplay | The rallies in progress when the game closes, played out. |
 | Autoplay and dog | The rallies in progress when the game closes, played out. With no feeder, no one serves another ball. |
@@ -71,7 +71,7 @@ While the player hovers over Sam, Sam's hover card shows the soul in the pool as
 These values are starting points for tuning: the 10-second save interval, the 200 placeholder hits and the preset miss rates.
 
 | Upgrade | Effect | Starts at | Each level |
-|---|---|---|---|
+|:---:|:---:|:---:|:---:|
 | Soul cap | Lets the pool hold more soul. | A starting amount, still open | An amount per level, still open |
 | [Balls in play](2026-12-06-automation-loop.md) | Raises how many balls the feeder keeps in play at once. | One ball | One more ball |
 
@@ -121,7 +121,7 @@ A rate from the last session under autoplay alone counts only that session's hit
 ## Terms
 
 | Term | Meaning |
-|---|---|
+|:---:|:---:|
 | Session | The time from a launch of the game to its last save before it closes. |
 | Post-session time | The time from a session's last save to the next launch. |
 | Live play | Any rally during a session. |
