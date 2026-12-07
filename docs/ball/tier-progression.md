@@ -1,6 +1,6 @@
 # Ball Speed Tier Progression
 
-Design companion to SH-88. Where [20 Ball Speed Tiers and Physics Ceiling](speed-tiers.md) owns the physics ceiling, tier math, and item stat interactions, this doc owns the game-design side: why tiers exist at all, what the player earns when they reach the top of one, and what a tier climb feels like from inside a rally.
+Where [Ball Speed Tiers and Physics Ceiling](speed-tiers.md) owns the physics ceiling, tier math, and item stat interactions, this page owns the game-design side: why tiers exist at all, what the player earns when they reach the top of one, and what a tier climb feels like from inside a rally.
 
 ## Why tiers exist
 
@@ -10,17 +10,17 @@ Reaching the top of a tier registers as an event. The companion reward ladder be
 
 ## Soul multiplier
 
-Each ball carries its own soul multiplier. The multiplier starts at 1 on that ball, and each consolidation the players complete with it calls `ball.increment_soul_multiplier`, stepping the rate at which the ball banks soul. A miss resets that ball's multiplier to 1; non-current balls retain whatever multiplier they have built. Two balls on the court means two independent multiplier tracks.
+Each ball carries its own soul multiplier. The multiplier starts at 1 on that ball, and each consolidation the players complete with it steps up the rate at which the ball banks soul. A miss resets that ball's multiplier to 1; non-current balls retain whatever multiplier they have built. Two balls on the court means two independent multiplier tracks.
 
 ## Reward ladder
 
-Rewards fire on `on_tier_completed`. They are tuned for first playtest, not for shipped balance. The ladder reads off the tier table, so it stretches or shrinks with the tier count; below is the three-tier starting shape, where the top tier is Tier 2.
+Rewards fire when a ball completes a tier. They are tuned for first playtest, not for shipped balance. The ladder reads off the tier table, so it stretches or shrinks with the tier count; below is the three-tier starting shape, where the top tier is Tier 2.
 
 - **Tier 0 completion** (entering Tier 1). Baseline rally state. No reward fires. The band shift is its own felt beat: the ball arrives in the next register, audio brightens a step, the trail gets a little longer. The rally counter ticks in its normal rhythm.
 - **Tier 1 completion** (entering Tier 2). A bigger audio beat and a sparkle off the ball at the moment of the transition. A soul tick lands on the next paddle hit, and the rally counter flourishes a single beat bigger than its usual tick. A brief aura reads through the next few hits.
-- **Top-tier completion.** Each crossing of the top tier's ceiling releases the soul the ball has gathered as a burst, then the climb runs again from the top tier's floor. A miss ends the repeats. A shop voucher and an item-unlock signal are viable alternatives for a later pass; they become extra `on_tier_completed` reward handlers without replacing the soul burst.
+- **Top-tier completion.** Each crossing of the top tier's ceiling releases the soul the ball has gathered as a burst, then the climb runs again from the top tier's floor. A miss ends the repeats. A shop voucher and an item-unlock signal are viable alternatives for a later pass; they become extra rewards on tier completion without replacing the soul burst.
 
-All rewards are opt-in for items; an item effect bound to `on_tier_completed` with a tier filter can add to these without replacing them.
+All rewards are opt-in for items; an item effect that reacts to a tier completion, filtered to a tier, can add to these without replacing them.
 
 Tone constraints: no banners, no floating text, no venue-rule violations. Rewards are a sound, a light, a trail, a soul deposit, or an unlock signal the player will see next time they visit the shop. Quiet and diegetic.
 

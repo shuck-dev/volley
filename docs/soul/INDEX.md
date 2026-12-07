@@ -19,7 +19,7 @@ The tier count and band speeds are tuning, not fixed (start at three tiers); see
 ## Levitation
 
 - The players levitate by channelling soul; ball levitation has a range, at the end the ball arcs back downwards.
-- Levitation height banks by time aloft and is cumulative (see levitation-progression.md).
+- Levitation height banks by time aloft and is cumulative.
 
 ## Release
 

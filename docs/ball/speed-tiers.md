@@ -1,59 +1,55 @@
 # Ball Speed Tiers and Physics Ceiling
 
-Spike SH-88. Defines a world max ball speed the 2D physics can reliably handle, the tier math on top of it, and how ball-speed items interact with the tier stack instead of raising a single linear cap.
+This page defines the world's hardest ball speed, the tier math on top of it, and how the ball-speed items interact with the tier stack instead of raising a single linear ceiling.
 
-Companion design doc: [20a Ball Speed Tier Progression](tier-progression.md) covers the narrative framing and the reward ladder that sits on top of this ceiling.
+[Ball Speed Tier Progression](tier-progression.md) covers the narrative framing and the reward ladder that sit on top of this ceiling.
 
 ## Goal
 
-Current speed model is linear: `ball_speed_min` base, `ball_speed_increment` per hit, clamped to `ball_speed_min + ball_speed_max_range`. Miss resets to min. Items like Court Lines raise `ball_speed_max_range` additively, Cadence raises it further on `on_max_speed_reached`, Wrist Brace raises `ball_speed_increment`. With enough stacking, long rallies push the ball arbitrarily fast and the ceiling becomes a soft curiosity rather than a goal.
+The speed model was linear: a base speed, an increase per hit, and a ceiling above the base. A miss reset the ball to the base. Court Lines raised the ceiling, Cadence raised it further when the ball reached it, and Wrist Brace raised the increase per hit. With enough stacking, long rallies pushed the ball arbitrarily fast and the ceiling became a soft curiosity rather than a goal.
 
-What this spike owns:
+This page owns:
 
-1. A hard speed the physics pipeline can promise to handle on a 60 Hz tick.
+1. A hard speed the physics can promise to handle at 60 ticks per second.
 2. Tier math that fits inside that ceiling and gives items somewhere to stack without sliding it sideways.
 3. A rewrite of the speed-shaping items against the tier ladder.
 
-The companion doc (20a) owns the narrative framing of the tiers, what each tier completion rewards, and the felt experience of climbing.
+The progression page owns the narrative framing of the tiers, what each tier completion rewards, and the felt experience of climbing.
 
 ## The physics ceiling
 
-Godot's 2D physics in this project runs at the engine default 60 ticks per second. At discrete-step integration the ball can tunnel through thin colliders if per-frame travel exceeds the contact depth of what it is trying to hit. The three failure modes, in order of how quickly they bite, are: paddle face (closing speed of ball + paddle has to stay under the paddle's hit-axis thickness plus ball radius), paddle edge on a shrunk paddle, and walls.
+The 2D physics runs at 60 ticks per second. At discrete-step integration the ball can tunnel through thin colliders if per-tick travel exceeds the contact depth of what it is trying to hit. The three failure modes, in order of how quickly they bite, are: paddle face (closing speed of ball and paddle has to stay under the paddle's hit-axis thickness plus ball radius), paddle edge on a shrunk paddle, and walls.
 
-The world exposes a single value, `BALL_WORLD_MAX_SPEED`, the top speed any ball reaches. Two constraints bound it, and the lower one wins:
+The world has one hardest speed, the top speed any ball reaches. Two constraints bound it, and the lower one wins:
 
 - **Fun.** A crossing must outlast the receiver's move plus reaction, or the point is luck rather than skill. On the current court (600px paddle to paddle, miss-zone reach about 330px, paddle travel 560px/s) the fair-crossing floor is roughly 0.8s, which puts the fun ceiling near 750px/s. Past that the ball outruns a human across the court. This ceiling scales with crossing distance, so it derives from court width (see [Court width](#court-width)), not a fixed number.
-- **Physics.** At 60Hz a discrete-step body tunnels through a collider once per-tick travel exceeds the collider's contact depth plus the ball diameter. This sets a hard floor under the fun ceiling. It is not fixed by the art: a paddle's collision face can be authored thicker than its sprite, which raises the tunnelling ceiling with no visible change (at a small phantom-bounce cost on shrunk paddles). So the collider face is a dial, sized to keep whatever the fun ceiling asks for tunnel-safe.
+- **Physics.** At 60 ticks per second a discrete-step body tunnels through a collider once per-tick travel exceeds the collider's contact depth plus the ball diameter. This sets a hard floor under the fun ceiling. It is not fixed by the art: a paddle's collision face can be authored thicker than its sprite, which raises the tunnelling ceiling with no visible change (at a small phantom-bounce cost on shrunk paddles). So the collision face is a dial, sized to keep whatever the fun ceiling asks for tunnel-safe.
 
-First-pass value: `BALL_WORLD_MAX_SPEED = 720` at the default court width. At 720 the ball travels 12px/tick, already inside the thinnest current paddle face (14.4) plus ball diameter (14.4), so no collider thickening is needed yet; it is the lever for a wider court or higher ceiling later.
+First-pass value: the world's hardest speed is 720px/s at the default court width. At 720 the ball travels 12px per tick, already inside the thinnest current paddle face (14.4) plus ball diameter (14.4), so no thickening is needed yet; it is the lever for a wider court or higher ceiling later.
 
-**No stacked item, no effect outcome, no debug cheat may push `ball.speed` above `BALL_WORLD_MAX_SPEED`.** This is a physics guarantee, not a balance number.
+**No stacked item, no effect outcome, no debug cheat may push the ball above the world's hardest speed.** This is a physics guarantee, not a balance number.
 
 ### The physics tick is the other dial
 
-The tunnelling budget is `depth * tick_rate`, so the tick is a linear multiplier on the physics floor: doubling it doubles the speed the pipeline can carry, with none of the phantom-bounce cost the collider-face dial has. The project runs at the engine default 60 ticks per second; this game's per-tick cost is small (a 2D ball, two paddles, an effect processor, and a handful of cheap controllers), so raising the tick is cheap here in a way it would not be for a many-body sim. The catch is feel: speeds and timings tuned against 60Hz (the arc acceleration, AI cadence, the english coefficient sampled from per-tick paddle velocity) want re-tuning once after the change. Because that re-tune is one-time and the prototype is already tuning the ladder, the tick is best raised before the tier numbers settle rather than after. Raising it to 120 doubles the headroom and aligns with common high-refresh displays; past that the fun ceiling caps speed well before the physics floor does, so there is little reason to go higher. Tracked separately as its own ticket.
-
-### Continuous collision detection as a pressure valve
-
-If the speed ceiling turns out too tight under real play, Godot's [`RigidBody2D.continuous_cd`](https://docs.godotengine.org/en/stable/classes/class_rigidbody2d.html#class-rigidbody2d-property-continuous-cd) is the pressure valve: enabling it resolves contacts along the swept path rather than at tick boundaries, trading physics-thread cost for headroom above the discrete-step ceiling. The specific mode and the tiers it turns on at are prototype-time decisions, not an architectural commitment.
+The tunnelling budget is the contact depth times the tick rate, so the tick is a linear multiplier on the physics floor: doubling it doubles the speed the physics can carry, with none of the phantom-bounce cost the collision-face dial has. This game's per-tick cost is small (a 2D ball, two paddles, an effect processor, and a handful of cheap controllers), so raising the tick is cheap here. The catch is feel: speeds and timings tuned against 60 ticks per second (the arc acceleration, AI cadence, the english coefficient sampled from per-tick paddle velocity) want re-tuning once after the change. Because that re-tune is one-time and the ladder is still being tuned, the tick is best raised before the tier numbers settle. Raising it to 120 doubles the headroom and matches common high-refresh displays; past that the fun ceiling caps speed well before the physics floor does. Tracked separately as its own ticket.
 
 ## Tier math
 
-Rally speed accumulates across paddle hits and persists through mid-rally grab-and-release (see `design/21-ball-dynamics.md` for the regime model). Speed resets only on miss. Tiers compose with that: a grab-and-release at Tier 2 lands at Tier 2, and misses are the only thing that takes the rally back to Tier 0.
+Rally speed accumulates across paddle hits and persists through mid-rally grab-and-release. Speed resets only on a miss. Tiers compose with that: a grab-and-release at Tier 2 lands at Tier 2, and a miss is the only thing that takes the rally back to Tier 0.
 
-Speed progression becomes a ladder of tiers. Each tier has its own floor and ceiling; reaching a ceiling fires a tier event and drops the ball to the floor of the next tier. The reward that fires alongside the event is owned by the companion progression doc.
+Speed progression is a ladder of tiers. Each tier has its own floor and ceiling; reaching a ceiling counts as completing the tier and drops the ball to the floor of the next tier. The reward that comes with it is owned by the progression page.
 
 ### Tier structure
 
-The ladder has three tiers (tunable; the table is data, so the count can change). Tier 0 is the base rally speed; each subsequent tier steps up to a progressively higher band, with the ceiling raised by that tier's `ball_speed_max_range` entry. The top tier's ceiling is the ball's own max speed, which depends on the ball and its upgrades and is generally below `BALL_WORLD_MAX_SPEED`. Tier 0's floor and width match today's base-stats numbers, so starting a run feels the same as today.
+The ladder has three tiers (tunable; the count can change). Tier 0 is the base rally speed; each subsequent tier steps up to a progressively higher band. The top tier's ceiling is the ball's own max speed, which depends on the ball and its upgrades and is generally below the world's hardest speed. Tier 0's floor and width match the base ball's numbers, so starting a run feels the same as before tiers.
 
-First-pass bands for the base ball at the default court (px/s): Tier 0 floor 225, ceiling ~390; Tier 1 floor ~340, ceiling ~520; Tier 2 (top) floor ~470, ceiling ~620 (the base ball's max). A stronger ball's top-tier ceiling sits higher, closer to `BALL_WORLD_MAX_SPEED`. Store tier bounds as fractions of the derived world max rather than frozen px/s, so widening the court rescales the whole ladder without hand-editing entries.
+First-pass bands for the base ball at the default court (px/s): Tier 0 floor 225, ceiling ~390; Tier 1 floor ~340, ceiling ~520; Tier 2 (top) floor ~470, ceiling ~620 (the base ball's max). A stronger ball's top-tier ceiling sits higher, closer to the world's hardest speed. Tier bounds are fractions of the world's hardest speed rather than frozen px/s, so widening the court rescales the whole ladder without hand-editing entries.
 
-No tier, no item, no effect can promote the ball past `BALL_WORLD_MAX_SPEED`.
+No tier, item or effect can promote the ball past the world's hardest speed.
 
-### Tier-completion event
+### Tier completion
 
-Reaching a tier ceiling fires `on_tier_completed(tier_index)` on the item effect bus, drops `ball.speed` back to the new tier's floor, and continues the rally. The event payload carries the completed tier index so effect outcomes and reward handlers can scale their response. The first time a ball reaches a given tier, the completion also upgrades the ball. See [The top tier](#the-top-tier) for the top tier's crossings.
+When the ball crosses a tier's ceiling, the tier completes, the ball drops to the new tier's floor, and the rally continues. Items can react to the completion and scale their response to the tier that completed. The first time a ball reaches a given tier, the completion also upgrades the ball. See [The top tier](#the-top-tier) for the top tier's crossings.
 
 ### The top tier
 
@@ -61,67 +57,59 @@ Completing a non-top tier hands off to the next band. The top tier has nothing a
 
 ### Reset behaviour
 
-- **Miss** resets tier to 0 and speed to Tier 0 floor; the miss path runs through `enter_out_rest`.
-- **Tier completion** sets tier to `tier + 1` and speed to the new tier's floor. Current speed does not carry across tiers; the drop is the reset beat.
-- **Half-streak items** (Cadence's existing `on_miss` / halve outcome) still halve `_volley_count` on miss. They now also set tier to `floor(current_tier / 2)` and speed to the floor of that tier, so halving is proportional across the new ladder.
+- **Miss** resets the tier to 0 and the speed to the Tier 0 floor.
+- **Tier completion** moves the ball up one tier and sets its speed to the new tier's floor. Current speed does not carry across tiers; the drop is the reset beat.
+- **Half-streak items** (Cadence's halve-on-miss outcome) still halve the volley count on a miss. They now also set the tier to half the current tier, rounded down, and the speed to the floor of that tier, so halving is proportional across the ladder.
 
 ### Tier-aware ball state
 
-`Ball` gains `current_tier: int` and `tier_floor` / `tier_ceiling` derived from `current_tier` against a `SpeedTierTable` resource. Each tier entry in the table carries `{ floor, ceiling, max_range, reward }`, where `max_range` is the per-tier promotion of the flat `ball_speed_max_range` stat from design/21-ball-dynamics.md. Tier 0's `max_range` holds the existing flat value from design/21-ball-dynamics.md's base-stats tuning surface, so that surface keeps its meaning and lives on the Tier 0 entry. `increase_speed` clamps against `tier_ceiling` instead of `max_speed`. Crossing `tier_ceiling` triggers `_advance_tier` which emits `tier_advanced(new_tier)` and `on_tier_completed` through `ItemManager.process_event`.
+Each ball tracks its current tier, and its floor and ceiling follow from that tier. Each tier entry carries a floor, a ceiling, a max range and a reward. A tier's max range is the per-tier form of the flat max range every ball had before tiers, and Tier 0 holds the original value, so the base-stats tuning keeps its meaning. A hit raises speed against the current tier's ceiling instead of the ball's max.
 
-`speed_changed` grows to carry tier floor and ceiling instead of global min and max, so the speed bar can render the current band. `on_max_speed_reached` is retired; see `tech/cadence.md` for what replaced it.
+The speed bar shows the current tier's band instead of the global minimum and maximum.
 
 ## Items under the tier model
 
-The four items that currently shape ball speed keep their fantasy. Each stops trying to slide a single linear ceiling and starts interacting with the tier stack.
+The four items that shape ball speed keep their fantasy. Each stops trying to slide a single linear ceiling and starts interacting with the tier stack.
 
 ### Court Lines
 
-Current: flat per-level addition to `ball_speed_max_range`.
+Before tiers: a flat per-level addition to the max range.
 
-New: **widens tiers** without raising their ceilings. Each level lifts the floors of the tiers above Tier 0 by a small amount, so bands start higher but still end at the same fixed ceilings and climbs take fewer hits. The flavour ("the ceiling keeps moving") shifts to "the start line keeps moving", which reads cleaner.
+Now: **widens tiers** without raising their ceilings. Each level lifts the floors of the tiers above Tier 0 by a small amount, so bands start higher but still end at the same fixed ceilings and climbs take fewer hits. The flavour ("the ceiling keeps moving") shifts to "the start line keeps moving", which reads cleaner.
 
 ### Training Ball
 
-Current: flat per-level addition to `ball_speed_min`.
+Before tiers: a flat per-level addition to the base speed.
 
-New: unchanged in shape. Training Ball raises Tier 0 floor only; it does not affect higher tiers. Base serves come in faster and Tier 0 finishes quicker, but the item stops colliding with the tier structure above. "Already moving" still fits.
+Now: unchanged in shape. Training Ball raises the Tier 0 floor only; it does not affect higher tiers. Base serves come in faster and Tier 0 finishes quicker, but the item stops colliding with the tier structure above. "Already moving" still fits.
 
 ### Wrist Brace
 
-Current: per-level addition to `ball_speed_increment`, with a `paddle_size` percentage penalty.
+Before tiers: a per-level addition to the increase per hit, with a percentage penalty to paddle size.
 
-New: unchanged. Wrist Brace compresses every tier's hits-to-climb and trades paddle size for ramp speed. It is the "do the climb faster" item; layering it under a tier model is exactly what we want.
+Now: unchanged. Wrist Brace compresses every tier's hits-to-climb and trades paddle size for ramp speed. It is the "do the climb faster" item; layering it under a tier model is exactly what we want.
 
 ### Interactions at the extremes
 
-- Full speed stack (Court Lines + Training Ball + Wrist Brace at cap): Tier 0 starts higher, climbs compress, ceilings hold. The top tier is reachable inside a short rally. This is the new power fantasy. Without tiers, the same stack today sends speed arbitrarily high and breaks the paddle.
+- Full speed stack (Court Lines + Training Ball + Wrist Brace at cap): Tier 0 starts higher, climbs compress, ceilings hold. The top tier is reachable inside a short rally. This is the new power fantasy. Without tiers, the same stack sends speed arbitrarily high and breaks the paddle.
 - Training Ball alone: Tier 0 compression only. Stops interacting with the tier ladder above Tier 0, which is what "early-game smoothing" items should do.
 
 ## Court width
 
-The court's crossing distance sets the fun ceiling, so court width is a tunable on `CourtConfig` rather than a baked scene layout. The field is `court_width`, the full paddle-to-paddle span; tech/2026-06-03-surface-physics-ownership-spike covers why it is stored full rather than halved. It has one consumer, the world-max derivation. Spawns, miss zones, and walls are authored marker positions in the scene, not derived from it.
+The court's crossing distance sets the fun ceiling, so court width is a tunable rather than a baked scene layout. It is the full paddle-to-paddle span. It has one consumer, the derivation of the world's hardest speed. Spawns, miss zones and walls sit at authored positions in the scene and do not derive from it.
 
-`BALL_WORLD_MAX_SPEED` and the tier bounds derive from it: `world_max = court_width / fair_crossing_seconds` (about 0.8s). At the default 600 this reproduces the 720 ceiling. Widen the court and the fair ceiling rises with the crossing; past about 860px/s the collider-face dial (above) is what keeps it tunnel-safe.
-
-## Migration notes
-
-- `ball_speed_max_range` stays as a tuning surface; it is promoted into a per-tier `max_range` field on `SpeedTierTable` rather than deleted. The flat value from design/21-ball-dynamics.md rides on the Tier 0 entry so existing tuning and tests keep their meaning; the tiers above each declare their own `max_range` alongside `floor`, `ceiling`, and `reward`. The table is owned by `GameRules`. Existing callers that read `ball_speed_max_range` read `SpeedTierTable.get_tier(current_tier).max_range` (or `.get_tier(0).max_range` for the base-stats tuning surface).
-- Court Lines' `ball_speed_max_range` stat outcome is rewritten to a new `RaiseFloorSpeedOutcome`. Training Ball and Wrist Brace unchanged. Cadence is out of scope (SH-449 / SH-59).
-- The court's reaction to a ball reaching max speed becomes a reaction to each tier crossing, which pays the consolidation reward. `on_max_speed_reached` as an event name is retired; `on_tier_completed` replaces it.
-- Miss behaviour runs through `enter_out_rest` (tier 0, floor speed). `ball.advance_tier` is new.
-- No save compat shim. Items in flight at migration time reload against the new data and pick up the new behaviour.
+The world's hardest speed and the tier bounds derive from court width: the hardest speed is the court width divided by the fair crossing time (about 0.8s). At the default 600 this reproduces the 720 ceiling. Widen the court and the fair ceiling rises with the crossing; past about 860px/s the collision-face dial (above) is what keeps it tunnel-safe.
 
 ## Open questions
 
-- CCD per-body cost on the web export, if we need to reach for it. Needs a frame-budget measurement in the prototype before committing to CCD as the way past the discrete-step ceiling.
-- Do Partners care about tier? Martha's current numbers do not touch speed, but a future Partner could want to react to a tier crossing. The event bus should accept it without special casing.
+- Whether continuous collision detection is needed to carry speed past the discrete-step ceiling, and its per-body cost on the web export. Needs a frame-budget measurement in the prototype before committing to it.
+- Do Partners care about tier? Martha's current numbers do not touch speed, but a future Partner could want to react to a tier crossing. The item system should accept it without special casing.
 
 ## Acceptance criteria mapping
 
-- World max identified and named. `BALL_WORLD_MAX_SPEED` exists, set by the lower of the fun ceiling (court crossing) and the physics floor (60Hz tunnelling against the collider face), and derives from court width.
-- CCD evaluated as a pressure valve available if the ceiling proves too tight in play.
-- Tier progression designed. Three tiers (tunable); hits-per-climb falls out of base increment and per-tier `max_range`.
-- Reset behaviour defined. Miss to Tier 0 floor. Tier completion to next tier floor.
-- Existing-item interactions documented. Court Lines and Training Ball re-expressed against the tier stack; Wrist Brace unchanged; Cadence deferred to SH-449 / SH-59.
-- Narrative framing and reward ladder live in [20a Ball Speed Tier Progression](tier-progression.md).
+- World's hardest speed identified and named. It is set by the lower of the fun ceiling (court crossing) and the physics floor (60 ticks per second tunnelling against the collision face), and derives from court width.
+- Continuous collision detection evaluated as a pressure valve available if the ceiling proves too tight in play.
+- Tier progression designed. Three tiers (tunable); hits-per-climb falls out of the base increase per hit and each tier's max range.
+- Reset behaviour defined. A miss drops to the Tier 0 floor. Tier completion moves to the next tier's floor.
+- Existing-item interactions documented. Court Lines and Training Ball re-expressed against the tier stack; Wrist Brace unchanged; Cadence deferred.
+- Narrative framing and reward ladder live in [Ball Speed Tier Progression](tier-progression.md).
