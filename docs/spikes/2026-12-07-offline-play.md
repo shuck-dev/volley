@@ -2,7 +2,7 @@
 
 ## TL;DR
 
-Offline play pays the player for the time between sessions. Meanwhile the court plays post-session rallies, each reaching a share of the player's personal best in hits, as many as its automation allows. Their soul gathers in a capped pool, which a notification reports and the player collects from Sam on return.
+Coming back to the game should bring good news, so the court keeps earning between sessions. It plays post-session rallies at a share of the player's personal best, as many as its automation allows. Their soul fills a pool, capped by an upgrade so it cannot grow forever, which a notification reports and the player collects from Sam.
 
 ## Problem
 
