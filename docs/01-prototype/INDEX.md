@@ -7,8 +7,7 @@ The public demo on itch.io. Core loop, first-pass assets, playable by strangers.
 | 00 | [Pong Prototype](00-pong-prototype.md) |
 | 01 | [HUD Pass](01-hud-pass.md) |
 | 02 | [Ball Scaling](02-ball-scaling.md) |
-| 03 | [Idle Progression](03-idle-progression.md) |
-|    | - [Save Versioning](tech/03-save-versioning.md) |
+| 03 | [Save Versioning](tech/03-save-versioning.md) |
 | 04 | [Upgrade Shop](04-upgrade-shop.md) |
 | 05 | [Upgrade Shop Mechanics](05-upgrade-shop-mechanics.md) |
 | 06 | **Items** |

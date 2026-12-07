@@ -16,3 +16,5 @@ A spike is reference work: it stands on its own and is read on its own terms. Pa
 | [Surface Physics Ownership](surface-physics-ownership.md) | Which resource owns rest roll damping. |
 | [Web Export Threading](web-export-threading.md) | Shipping the threaded web build. |
 | [Web Lag RCA](web-lag-rca.md) | Why the web build stuttered. |
+| [Idle Play](idle-play.md) | How the game plays itself on the desktop and rewards time away. |
+| [Idle Progression](idle-progression.md) | How friendship is earned, spent on upgrades and saved across sessions. |
