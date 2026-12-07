@@ -40,7 +40,7 @@ Post-session soul waits in a pool for the player. Autoplay, the feeder and the d
 | Autoplay and feeder | Those rallies, plus one rally per loaded ball. The feeder serves those balls on its timer, up to its set number in play. |
 | Autoplay, feeder and dog | Every rally until the pool is full. The feeder keeps its set number of balls in play. The dog returns each missed ball to the feeder. |
 
-The personal best is the most hits Sam and the partner have made together in one rally. A rally under autoplay climbs through its ball's tiers in order, then through that ball's final consolidation window. At each hit, the rally ends with that tier's miss chance. Any rally that reaches the personal best stops at that many hits.
+The personal best is the most hits Sam and the partner have made together in one rally. A rally under autoplay climbs through its ball's tiers in order. At each hit, the rally ends with that tier's miss chance. Any rally that reaches the personal best stops at that many hits.
 
 These endings give every possible rally a chance. The player earns the same soul from a post-session rally as from a live rally of the same hits with the same ball. A rally's time adds up its hits at each tier's speed, plus the feeder's serve time. Where the player owns the dog, the dog's return trip adds time to each rally.
 
