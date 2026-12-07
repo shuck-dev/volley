@@ -8,7 +8,7 @@ The soul goes into a pool with an upgradeable cap. That pool stays with Sam unti
 
 ## Problem
 
-While the game is closed, the player currently earns nothing. Closing the game ends Sam's autoplay rallies. To keep earning, the player must leave the game open.
+While the game is closed, Sam stops rallying and the player earns nothing. They must keep the window open to gain soul.
 
 ## Answer
 
