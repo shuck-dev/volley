@@ -8,9 +8,11 @@ The court keeps earning while the player is away, so coming back brings soul. Ea
 
 **What time away earns**
 
-- Each rally played away counts as a rally of a share of the player's personal best volley count, paid with the current ball through the usual tiers and bursts.
-- The share starts at half, so time away earns less than live play and closing the game never beats leaving it running.
-- The personal best exists from the first rally and only goes up, so the rate is always defined, a lucky session cannot inflate it, and beating the record raises what time away earns.
+- Each rally played away climbs to a share of the player's personal best volley count and ends in a miss there, paying with the current ball for the tiers it crossed.
+- The share starts at half and its upgrade stops short of the full personal best, so time away earns less than live play and closing the game never beats leaving it running.
+- The personal best exists from the first rally and only goes up, so the rate is always defined. One great rally raises what time away earns for good: the record is earned, so it pays. Beating it is a reason to play.
+- Away pay rises in steps as the share crosses tier ceilings, matching the steps of the climb in live play.
+- An away rally takes as long as its hits would at the current ball's speed, plus the serve after the miss, so time away plays no faster than the court would.
 - The automation sets how many rallies the court plays: autoplay alone plays one, the feeder adds one per loaded ball, and with the dog play runs on.
 
 **When time is away**
