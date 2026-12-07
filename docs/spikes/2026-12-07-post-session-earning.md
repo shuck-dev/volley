@@ -22,7 +22,7 @@ Live play is any rally during a session. A game that freezes while open, such as
 
 ### Autoplay is required
 
-If the player does not own [autoplay](2026-12-06-automation-loop.md), then the player earns nothing in post-session time. A rally in progress when the game closes ends with the game. The player keeps the live soul from that rally's earlier hits.
+If the player does not own [autoplay](2026-12-06-automation-loop.md), then the player earns nothing in post-session time. Closing the game ends any rally in progress. The player keeps the live soul from the hits already made in that rally.
 
 ### Automation
 
