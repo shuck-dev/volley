@@ -12,7 +12,7 @@ Between sessions, the player earns nothing. They lose all the soul [Sam](../char
 
 ### Post-session time
 
-Post-session time is the stretch while the game is closed. A session is one run of the game. Post-session time runs from a session's last save to the next launch. The game saves every 10 seconds.
+Post-session time covers the hours the game is closed. A session is one run of the game. Post-session time starts at a session's last save and ends at the next launch. The game saves every 10 seconds.
 
 If a running game draws no frame for more than 30 seconds, then that gap counts as post-session time. The same rules apply. Autoplay is required. The soul goes into the pool. Live play earns nothing for the gap.
 
