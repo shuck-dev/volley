@@ -2,7 +2,7 @@
 
 ## TL;DR
 
-Closing the game should not cost progress. Post-session time runs from a session's last save to the next launch. In that time, the player earns [Sam's](../characters/protagonist.md) average [soul](../soul/INDEX.md) per minute under [autoplay](2026-12-06-automation-loop.md), summed over every ball in play. That average comes from how often Sam misses, because each miss decides where a rally ends. No rally in that average runs past the player's personal best.
+Closing the game should not cost progress. Post-session time runs from a session's last save to the next launch. In that time, the player earns [Sam's](../characters/protagonist.md) average [soul](../soul/INDEX.md) per minute under [autoplay](2026-12-06-automation-loop.md), summed over every ball in play. That average comes from how often Sam misses because each miss decides where a rally ends. No rally in that average runs past the player's personal best.
 
 Without autoplay, the player earns nothing between sessions. With autoplay alone, the rallies in progress at the close play out. Their soul goes into a pool that waits for the player. The [feeder and the dog](2026-12-06-automation-loop.md) complete the loop. Together, they keep play going until the pool is full.
 
@@ -97,7 +97,7 @@ A frozen game stays open in front of the player. A screen with no play on it sho
 
 The soul cap bounds how much soul the player earns from one absence. To earn more, the player returns and collects the pool.
 
-The game reads the device clock, which the player can set. A clock set forward looks like a real absence. This design assumes that players who set the clock forward restore it later, because other software depends on the real time. The restored clock reads earlier than the stored time. Until the real clock passes the stored time, the player earns nothing for that span. During that span, the goblin antagonises the player.
+The game reads the device clock, which the player can set. A clock set forward looks like a real absence. This design assumes that players who set the clock forward restore it later because other software depends on the real time. The restored clock reads earlier than the stored time. Until the real clock passes the stored time, the player earns nothing for that span. During that span, the goblin antagonises the player.
 
 Without the [dog](2026-12-06-automation-loop.md), the [feeder](2026-12-06-automation-loop.md) runs out of loaded balls. The player then earns nothing more, even if the pool has room. With the dog, the player keeps earning until the pool is full. The soul cap upgrade raises post-session pay once the player owns the dog.
 
