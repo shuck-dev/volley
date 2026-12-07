@@ -1,5 +1,7 @@
 # Upgrade Mechanics
 
+*Written 2026-03-30.*
+
 ## Goal
 Replace the attribute upgrade system with an item-based system. Items are objects with narrative identity: they affect the paddle's mechanical performance without describing how, and carry character context through their description and the Tinkerer's dialogue when levelling them. This is the economic and narrative backbone for the shop, the Tinkerer, and the signal layer.
 

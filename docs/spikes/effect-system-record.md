@@ -1,5 +1,7 @@
 # Effect System: Prototype Implementation Record
 
+*Written 2026-06-02.*
+
 As-built record for the prototype implementation (SH-41, SH-43). This document covers what was built and where it lives. The design authority is [`designs/effect-system/README.md`](effect-system-overview.md).
 
 ---

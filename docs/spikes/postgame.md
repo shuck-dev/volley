@@ -1,5 +1,7 @@
 # The Cliff, the Gate, the Postgame
 
+*Written 2026-04-26.*
+
 The ending and what comes after. The cliff is the chosen-acceptance bookend to the break; the gate is the one beat the whole game has been reaching for; the credits play over the rally that proves it; postgame keeps the rally going. High-level architecture in `00-two-styles.md`. Part 2's arc into the gate is in `03-reconstruction.md`.
 
 ## The cliff and the gate

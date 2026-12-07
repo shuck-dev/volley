@@ -1,5 +1,7 @@
 # Construction
 
+*Written 2026-04-26.*
+
 Part 1. The structural detail of the vibrant world: the tournament shape the climb takes, the rally that drives it, and the count. High-level architecture in `00-two-styles.md`.
 
 ## The tournament

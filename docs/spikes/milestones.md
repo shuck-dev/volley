@@ -1,5 +1,7 @@
 # Milestones
 
+*Written 2026-05-24.*
+
 A milestone is the protagonist's progression through a competition class. A competition class is one tier on the scale below. The protagonist trains with the coach in that venue's mechanic until they qualify through the class volley record, then plays the round match against the coach. Winning the round match clears the milestone and unlocks the next venue.
 
 Milestones consists of escalating scales:

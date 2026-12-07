@@ -1,5 +1,7 @@
 # Evaluation
 
+*Written 2026-06-02.*
+
 ## Event to outcome
 
 A game event arrives at `EffectManager` with an event name and a payload. The manager walks every registered effect whose trigger matches the event name, checks each condition, and executes the outcomes for every passing effect. After all outcomes execute, temporary modifiers clear.

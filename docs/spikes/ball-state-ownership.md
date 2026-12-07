@@ -1,5 +1,7 @@
 # Ball State Ownership Spike
 
+*Written 2026-05-19.*
+
 ## Decision
 
 `ItemManager._set_item_placement` is the single owner of role state for every owned item. `Ball.play_state` becomes the physics presentation of the ball-role placement, kept in sync by `BallReconciler` listening to `item_placement_changed`. Equipment-role items already have no `Ball`; ItemManager already owns their placement; pinning the same owner for balls removes the drift without inventing a third state machine.

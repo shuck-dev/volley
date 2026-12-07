@@ -1,5 +1,7 @@
 # Gear
 
+*Written 2026-05-15.*
+
 Tech spec for the gear capacity model. Covers the capacity stat on the character, the drop target on the character, the `ItemManager` surface, and the timeout gate.
 
 ## Capacity

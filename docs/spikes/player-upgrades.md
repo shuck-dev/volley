@@ -1,5 +1,7 @@
 # Player Upgrades
 
+*Written 2026-11-29.*
+
 A design being prototyped. See [Design Docs](../process/design-docs.md).
 
 ## Idea

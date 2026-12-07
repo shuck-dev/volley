@@ -1,7 +1,9 @@
 # Racket hitbox position per animation state
 
+*Written 2026-06-22.*
+
 The racket hitbox shifts with Sam's crouch pose. The body collider stays fixed
-per `2026-06-06-paddle-animation-collision-spike.md`.
+per `paddle-animation-collision.md`.
 
 ## Decision
 

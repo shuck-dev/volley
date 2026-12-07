@@ -1,5 +1,7 @@
 # Threaded Web Export
 
+*Written 2026-04-22.*
+
 ## Problem
 
 Volley's web build stalls the main thread inside the graphics commit path. Gabbro's Firefox profile for SH-188 caught an 87ms block on `MessageChannel::WaitForSyncNotify` inside `PWebGLChild::SendGetNumber`, called from `_emscripten_webgl_do_commit_frame`. That is the single-threaded Emscripten WebGL backend doing a synchronous IPC round trip to the compositor on every frame commit, with the engine's simulation running on the same thread that has to wait for the reply. The local SH-188 work (PR #299) trimmed the simulation cost that sits in front of that wait, but the wait itself is structural: as long as simulation and the GL commit share a thread, long frames will keep showing up when the compositor is busy.

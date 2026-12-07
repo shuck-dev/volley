@@ -1,5 +1,7 @@
 # Effect System: Runtime Behaviour
 
+*Written 2026-06-02.*
+
 How the effect system moves from a game event to an outcome. Stat resolution, oscillation, and the item lifecycle diagrams.
 
 ---

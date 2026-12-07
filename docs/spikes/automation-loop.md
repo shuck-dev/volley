@@ -1,5 +1,7 @@
 # Automation Loop
 
+*Written 2026-12-06.*
+
 ## Idea
 
 Play survives a miss. Today a missed ball rests on the venue floor until the player drags it back, so a game left running stops earning at its first miss. Autoplay, once unlocked, plays the rally; the feeder and the dog take over the serve and the fetch, so play keeps going while the player is away.

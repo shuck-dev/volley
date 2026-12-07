@@ -1,5 +1,7 @@
 # Idle Play
 
+*Written 2026-03-21.*
+
 ## Goal
 Make the game play itself so it feels alive on your desktop, and reward the player for time away.
 

@@ -1,5 +1,7 @@
 # Item Effect Blocks
 
+*Written 2026-05-28.*
+
 Per-item effect definitions, level tables, and cost/scaling for the prototype item set. Designs live in [`../design/items.md`](../design/items.md) (the causality and stat items) and [`../design/starter-items.md`](../design/starter-items.md) (the starter items).
 
 Cost formula: `cost = base_cost * scaling ^ current_level`. Level 1 cost is `base_cost`. Starter-item cost and scaling are TBD.

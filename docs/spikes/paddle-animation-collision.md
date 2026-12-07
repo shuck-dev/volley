@@ -1,5 +1,7 @@
 # Paddle Animation and Collision Spike
 
+*Written 2026-06-07.*
+
 Resolves the two paddle spikes [#587](https://github.com/shuck-dev/volley/issues/587)
 (animation states) and [#865](https://github.com/shuck-dev/volley/issues/865)
 (sprite collisions) as one decision, because both rework the same Sprite/collider

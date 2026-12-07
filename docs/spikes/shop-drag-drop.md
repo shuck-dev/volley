@@ -1,5 +1,7 @@
 # Shop Drag and Drop
 
+*Written 2026-04-08.*
+
 ## Goal
 Implementation design for the Act 1 shop interaction: a Control-based drag and drop flow where the player moves items from the friend's things into a box to take them. Covers the structural shape of `shop.tscn`, the draggable `ShopItem` Control, the `TakeBox` drop target, and the new `ItemManager.take()` acquisition primitive that marks an item as owned without registering its effects.
 

@@ -1,5 +1,7 @@
 # Fixtures
 
+*Written 2026-04-16.*
+
 Court items (role = `court`) with a physical prop carry a `Fixture` resource. `FixtureManager` spawns and frees the prop as the item moves between the floor and a court marker.
 
 Ball items and equipment items do not use fixtures; their parent scenes (ball rack and court for balls; gear rack and paddle for equipment) host their props directly.

@@ -1,5 +1,7 @@
 # Surface Physics Ownership Spike
 
+*Written 2026-06-03.*
+
 ## Decision
 
 Rest-roll damping is a property of the ball's rest state, not the court. It moves from `CourtConfig.rest_roll_damping` onto `BallStateConfig` (authored in `out_rest.tres`), and the imperative override in `Ball.enter_out_rest` retires. The surface bounce materials (`play.tres`, `rest.tres`) stay where they are: they are contact properties shared between the ball and the world body it strikes, not ball-only state. Collision-layer constants stay as they are; a named module is deferred. `CourtConfig.court_half_width` becomes `court_width`: width is width, stored full, with no derived role beyond the one consumer that reads it.

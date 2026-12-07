@@ -1,5 +1,7 @@
 # The Break Scene
 
+*Written 2026-04-06.*
+
 The playable sequence between pre-break and post-break. The player leaves the volley game and walks through what they walk into.
 
 ---

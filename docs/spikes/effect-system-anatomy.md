@@ -1,5 +1,7 @@
 # Anatomy of an Effect
 
+*Written 2026-06-02.*
+
 ## The shape
 
 Every effect is exactly three parts: a trigger, zero or more conditions, and one or more outcomes.

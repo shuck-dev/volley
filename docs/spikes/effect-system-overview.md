@@ -1,5 +1,7 @@
 # Effect System
 
+*Written 2026-06-02.*
+
 All gameplay modifiers in Volley flow through one system. Items, partners, and any future sources share the same data shape: a trigger, optional conditions, and one or more outcomes. Adding a new item means adding data; the evaluation loop is in one place.
 
 ## Architecture

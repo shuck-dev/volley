@@ -1,5 +1,7 @@
 # HUD Pass
 
+*Written 2026-03-21.*
+
 ## Implementation notes
 
 **VolleyTracker not extracted.** The design specified extracting volley logic into `scripts/volley_tracker.gd` for unit testability. This was skipped, `game.gd` emits signals (`volley_count_changed`, `personal_best_changed`) which the scene wires to the HUD directly. Integration tests cover the same behaviour through signals, making the extra class unnecessary indirection.

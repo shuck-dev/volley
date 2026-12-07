@@ -1,5 +1,7 @@
 # Ball Scaling
 
+*Written 2026-03-22.*
+
 ## Goal
 Ball speeds up during a streak, creating a natural difficulty curve. The longer you rally, the harder it gets.
 

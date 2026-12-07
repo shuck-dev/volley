@@ -1,5 +1,7 @@
 # Reconstruction
 
+*Written 2026-04-26.*
+
 Part 2. The arc after the break: worry, the search, items invoking memories, the key that opens the gate. High-level architecture in `00-two-styles.md`; Reality as a style in `04-reality.md`; the cliff and the gate in `05-postgame.md`.
 
 ## What Part 2 is

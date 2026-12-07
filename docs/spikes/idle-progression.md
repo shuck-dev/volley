@@ -1,5 +1,7 @@
 # Progression System
 
+*Written 2026-03-21.*
+
 ## Goal
 Build the framework for persistent progression: earn friendship from volleys, spend it on items that make the paddle better, and save/load across sessions. This is the economic backbone everything else plugs into.
 

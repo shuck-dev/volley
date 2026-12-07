@@ -1,5 +1,7 @@
 # The Shop
 
+*Written 2026-04-16.*
+
 The friend's corner of the court: a table of small items, a catalog of bigger ones, a shipping counter.
 
 **Dependencies:** Venue (`08-venue.md`), Items (`08-items.md`), ItemManager (`08-item-manager.md`), Shipments (`08-shipments.md`), Shop Drag-and-Drop (`04-shop-drag-drop.md`), Upgrade Shop Mechanics (`05-upgrade-shop-mechanics.md`).

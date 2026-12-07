@@ -1,5 +1,7 @@
 # Bark System
 
+*Written 2026-04-06.*
+
 > **Status:** Deferred. The bark system is on hold pending a decision on whether to cancel it outright. The remainder of this document describes the design as it stood; do not implement against it without confirming the feature is back in scope.
 
 ## Goal

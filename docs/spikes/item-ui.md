@@ -1,5 +1,7 @@
 # Item UI: Diegetic Drag and Drop
 
+*Written 2026-04-03.*
+
 Design notes for how items are presented and manipulated in the UI.
 
 ---

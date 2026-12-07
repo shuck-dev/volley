@@ -1,5 +1,7 @@
 # Rack State Ownership Spike
 
+*Written 2026-05-29.*
+
 ## Question
 
 Make `ItemManager` the single source of rack/inventory state, with `BallReconciler` and `RackDisplay` deriving from it rather than keeping parallel copies synced by signal order. This is the architecture answer to the #735 bug family; the same single-owner thesis as `ball-state-ownership-spike.md`, applied to the rack.

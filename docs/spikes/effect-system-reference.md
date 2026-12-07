@@ -1,5 +1,7 @@
 # Effect System Reference
 
+*Written 2026-06-02.*
+
 Stable vocabulary for the effect system. All type keys are `StringName` for O(1) comparison and data-driven extensibility.
 
 Cross-check against `EffectManager.process_event` for the full current dispatch table. Types listed here as "live" are dispatched by production code; "prototype ideas" are design-time entries that live in [`../01-prototype/tech/04-effect-system.md`](../01-prototype/tech/04-effect-system.md) until implementation lands.

@@ -1,5 +1,7 @@
 # Gear
 
+*Written 2026-05-15.*
+
 Gear is what the player attaches to the main character to change how that character plays.
 
 ## Capacity

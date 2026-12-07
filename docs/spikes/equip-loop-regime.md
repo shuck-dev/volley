@@ -1,5 +1,7 @@
 # Equip-Loop Regime
 
+*Written 2026-04-27.*
+
 Adversarial review of the homes-and-loose model proposed for item movement across the venue. The aim is to settle the regime before another impl round commits to a moving target. The model under challenge sits in [ball lifecycle](../ball/INDEX.md) under "Containers and the swap pattern"; this doc steel-mans it, attacks it, names where it breaks, sketches alternatives, and lands a recommendation.
 
 **Points:** Spike
