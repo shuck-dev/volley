@@ -4,7 +4,7 @@ A design doc gets an idea far enough to prototype it. It is not a spec. Most des
 
 We work prototype first: sketch the idea, build the smallest version that can be played, then let play decide what the design becomes.
 
-## What a design doc holds
+## The sections
 
 Every new spike uses the same sections, in this order, so a reader always knows where to look:
 
@@ -25,10 +25,10 @@ Spikes written before this format keep their own shape, as records of their date
 
 ## What it leaves out
 
-- Exact numbers, costs, and tuning. Play sets these.
+- Settled numbers, costs, and tuning. Play sets these; a spike may give starting points, marked as tuning.
 - Class names, save fields, and code structure. The build decides these.
 - Every edge case. The prototype finds the ones that matter.
-- Reasoning written out at length. It belongs in the ticket thread.
+- Reasoning beyond the short paragraphs of Why. The rest belongs in the ticket thread.
 
 A page or less is the right length. If it runs longer, part of it is a spec.
 
@@ -38,7 +38,7 @@ In [Spikes](../spikes/INDEX.md), linked from the `spec` or `spike` ticket. Spike
 
 ## The loop
 
-1. Settle the open calls, then write the idea and the shape.
+1. Settle the open calls, then write the spike in its sections.
 2. File build tickets for the smallest version that can be played.
 3. Build it and play it.
 4. Change the design to match what play showed.
