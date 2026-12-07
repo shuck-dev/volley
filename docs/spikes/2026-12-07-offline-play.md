@@ -26,7 +26,7 @@ The game earns nothing while it is closed. A player who returns finds the soul b
 
 ### Away rallies
 
-When time away begins, the court plays away rallies one after another. It stops when time away ends, when the automation stops, or when the pool holds the soul cap.
+When time away begins, the court plays away rallies one after another, up to the count the Automation table sets. It stops early when time away ends or when the pool holds the soul cap.
 
 Each away rally reaches the away share of the personal best, in hits, and ends in a miss. An away rally's away pay equals the soul a live rally of the same length earns with the current ball, through the tiers it crosses. An away rally lasts as long as its hits take at the current ball's speed, plus the feeder's serve time.
 
@@ -43,7 +43,7 @@ The automation the player owns sets how many away rallies the court plays.
 | Autoplay and feeder | One, plus one per ball loaded in the feeder. Each away rally spends one loaded ball. |
 | Autoplay, feeder and dog | Until time away ends or the pool holds the soul cap. The dog returns each missed ball to the feeder. |
 
-If the player owns no dog, then each away rally leaves its missed ball on the floor. The feeder then holds one ball fewer per away rally played.
+If the player owns no dog, then each away rally leaves its missed ball on the floor, until the feeder is empty.
 
 ### Time away
 
@@ -69,7 +69,7 @@ When the player collects the pool, its soul flies to the soul balance as a burst
 
 ### Upgrades
 
-Starting values are for tuning.
+Starting values, including the 30-second gap, are for tuning.
 
 | Upgrade | Effect | Starts at | Each level |
 |---|---|---|---|
@@ -90,13 +90,12 @@ Without the dog, the feeder empties after its loaded balls, so away rallies stop
 
 ## Alternatives
 
-A time cap, which the first idle plan set at eight hours, pays more as away pay per rally grows. The soul cap stays a fixed amount the player raises.
+A time cap, which the first idle plan set at eight hours, pays more soul as away pay grows. The soul cap stays a fixed amount the player raises.
 
-A pay rate measured from the last autoplay session is undefined before the first session. One short lucky session can also set it.
+Away pay measured from the last autoplay session is undefined before the first session. One short lucky session can also set it.
 
 ## Open Questions
 
-- How the UI bar notification looks. The UI bar notification is still to be built.
+- How the UI bar notification looks, once it is built.
 - Which action collects the pool.
 - How long the feeder's serve time is, which the feed rate upgrade sets.
-- Whether 30 seconds without a frame is the right gap to count a running game as away.
