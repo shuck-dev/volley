@@ -2,9 +2,9 @@
 
 ## TL;DR
 
-Closing the game should not cost progress. Post-session time runs from a session's last save to the next launch. In that time, the player earns [soul](../soul/INDEX.md) at [Sam's](../characters/protagonist.md) rate under [autoplay](2026-12-06-automation-loop.md). Sam's own misses set that rate. No rally in that measure runs past the player's personal best.
+Closing the game should not cost progress. Post-session time runs from a session's last save to the next launch. In that time, the player earns the [soul](../soul/INDEX.md) per minute that [Sam](../characters/protagonist.md) averages under [autoplay](2026-12-06-automation-loop.md) with the current ball. Sam's own misses set that average, because each miss decides where a rally ends. No rally in that average runs past the player's personal best.
 
-Without autoplay, the rate is zero. With autoplay alone, the rally in progress at the close plays out and pays. The [feeder and the dog](2026-12-06-automation-loop.md) complete the loop. Together, they keep play going until the pool is full.
+Without autoplay, the player earns nothing between sessions. With autoplay alone, the rally in progress at the close plays out and pays. The [feeder and the dog](2026-12-06-automation-loop.md) complete the loop. Together, they keep play going until the pool is full.
 
 The pool holds the soul earned between sessions, up to a soul cap that an upgrade raises. That soul stays with Sam until the player collects it from Sam. When a session starts with soul in the pool, a notification reports the pool's total.
 
