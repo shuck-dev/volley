@@ -2,7 +2,7 @@
 
 ## TL;DR
 
-Closing the game should not cost progress. Post-session time runs from a session's last save to the next launch. In that time, the player earns [Sam's](../characters/protagonist.md) average [soul](../soul/INDEX.md) per minute under [autoplay](2026-12-06-automation-loop.md), summed over every ball in play. Sam's own misses set that average, because each miss decides where a rally ends. No rally in that average runs past the player's personal best.
+Closing the game should not cost progress. Post-session time runs from a session's last save to the next launch. In that time, the player earns [Sam's](../characters/protagonist.md) average [soul](../soul/INDEX.md) per minute under [autoplay](2026-12-06-automation-loop.md), summed over every ball in play. That average comes from how often Sam misses, because each miss decides where a rally ends. No rally in that average runs past the player's personal best.
 
 Without autoplay, the player earns nothing between sessions. With autoplay alone, the rallies in progress at the close play out. Their soul goes into a pool that waits for the player. The [feeder and the dog](2026-12-06-automation-loop.md) complete the loop. Together, they keep play going until the pool is full.
 
@@ -52,7 +52,7 @@ The personal best is the player's longest rally, in hits. A rally under autoplay
 
 These endings give every possible rally a chance. The player earns the same soul from a post-session rally as from a live rally of the same hits with the same ball. A rally's time adds up its hits at each tier's speed, plus the feeder's serve time. Where the player owns the dog, the dog's return trip adds time to each rally.
 
-Each ball in play has its own soul per minute: the average soul over every possible rally with that ball, divided by the average time. The post-session rate is the sum over the balls in play. That rate holds wherever the table above lets the player earn.
+Each ball in play has a separate soul per minute: the average soul over every possible rally with that ball, divided by the average time. The post-session rate is the sum over the balls in play. That rate holds wherever the table above lets the player earn.
 
 ### The pool
 
