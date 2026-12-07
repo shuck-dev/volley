@@ -64,6 +64,8 @@ During live play, each soul the player earns joins the soul balance at once.
 
 When a session starts, the court shows what post-session play left behind. The rallies in progress when the game closed are over. Without the dog, the feeder holds only the balls it did not serve. Each ball it used lies on the floor where Sam missed it. With the dog, every missed ball is back in the feeder.
 
+Every ball starts the session where post-session play left it. The court no longer piles the balls at one spawn point on launch.
+
 ### Notification and hover card
 
 When a session starts with soul in the pool, the game shows a notification. That notification reports the soul in the pool and the balls still in the feeder. It follows the alert style of the UI bar, which is yet to be built.
