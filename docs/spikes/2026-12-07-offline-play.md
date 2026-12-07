@@ -2,7 +2,7 @@
 
 ## TL;DR
 
-Closing the game should not cost progress. Between sessions, soul keeps accumulating at a rate predicted from [Sam's](../characters/protagonist.md) misses under [autoplay](2026-12-06-automation-loop.md). That rate never assumes a rally longer than the player's personal best. With autoplay alone, that rate holds for one rally. The [feeder and the dog](2026-12-06-automation-loop.md) complete the loop. Together, they keep Sam rallying between sessions. Without autoplay, nothing accumulates. The soul gathers in a pool with an upgradeable cap. The player collects the pool from Sam at any time. A notification reports the pool when a session starts.
+Closing the game should not cost progress. Between sessions, soul keeps accumulating at a rate predicted from [Sam's](../characters/protagonist.md) misses under [autoplay](2026-12-06-automation-loop.md). That rate never assumes a rally longer than the player's personal best. With autoplay alone, that rate holds for one rally. The [feeder and the dog](2026-12-06-automation-loop.md) complete the loop. Together, they keep Sam rallying between sessions. Without autoplay, nothing accumulates. The soul gathers in a pool with an upgradeable cap. That pool waits on Sam until the player collects it. Its contents appear in a notification when a session starts.
 
 ## Problem
 
