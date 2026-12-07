@@ -2,7 +2,7 @@
 
 ## TL;DR
 
-The court keeps earning while the player is away. Rallies played away pay a share of the player's personal best, and the automation decides how many are played. The soul waits in one capped pool for the player to collect.
+This spike works out how the game earns while the player is away, what stops it earning forever, and what the player sees on coming back. It settles on rallies that pay a share of the personal best, as many as the court's automation can play, into one capped pool the player collects. How the return notification looks is left open.
 
 ## Problem
 
