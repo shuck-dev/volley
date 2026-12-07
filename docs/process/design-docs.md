@@ -10,7 +10,7 @@ Every new spike uses the same sections, in this order, so a reader always knows 
 
 | Section | Holds |
 |---|---|
-| TL;DR | Two or three sentences that name the spike's questions and give each its answer. |
+| TL;DR | Two or three sentences of prose stating what the spike concluded. |
 | Problem | A short paragraph on what prompted the spike. |
 | Answer | The design, decision or finding, stated as rules. Reasons go in Why. |
 | Why | Short paragraphs, one reason each. |

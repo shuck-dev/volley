@@ -2,7 +2,7 @@
 
 ## TL;DR
 
-What time away earns: away rallies, each reaching the away share of the player's personal best in hits. What limits it: the court's automation sets how many away rallies run, and away pay stops at the soul cap. What the player sees on return: a notification of what was earned, and the pool shown on Sam until the player collects it.
+Offline play pays the player for time away. During it the court plays away rallies, each reaching a share of the player's personal best in hits, as many as its automation allows. Their soul gathers in a capped pool, which a notification reports and the player collects from Sam on return.
 
 ## Problem
 
