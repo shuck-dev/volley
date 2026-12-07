@@ -18,7 +18,7 @@ While the game is closed, Sam stops rallying and the player earns nothing. The p
 
 Each launch of the game starts a session, which ends at the game's last save before it closes. Post-session time runs from that last save to the next launch. A game that freezes while open, such as on a sleeping laptop, stays in its session and earns nothing during the freeze.
 
-The game remembers the latest clock time it has read. If a launch reads an earlier time, then the player moved the clock forward at some point. Until real time passes the remembered time, the player earns nothing in post-session time. The [goblin](https://github.com/shuck-dev/volley/issues/1417) antagonises the player for the clock change.
+The game remembers the latest clock time it has read. If a launch reads an earlier time, then the clock was moved back. Until the clock passes the remembered time again, the player earns nothing in post-session time. The [goblin](https://github.com/shuck-dev/volley/issues/1417) antagonises the player for moving the clock back.
 
 ### Earning
 
