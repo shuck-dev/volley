@@ -2,11 +2,11 @@
 
 ## TL;DR
 
-Coming back to the game should bring good news, so the court keeps earning between sessions. It plays post-session rallies at a share of the player's personal best, as many as its automation allows. Their soul fills a pool, capped by an upgrade so it cannot grow forever, which a notification reports and the player collects from Sam.
+Closing the game should not cost the player progress, so the court keeps earning between sessions. It plays post-session rallies at a share of the player's personal best, as many as its automation allows. Their soul fills a pool, capped by an upgrade so it cannot grow forever, which a notification reports and the player collects from Sam.
 
 ## Problem
 
-The game earns nothing while it is closed. A player who returns finds the soul balance they left.
+The game earns nothing while it is closed. A player who closes it loses the soul the court would have earned, so the game ties the player to keeping it open.
 
 ## Answer
 
