@@ -28,7 +28,7 @@ If the player does not own [autoplay](2026-12-06-automation-loop.md), then the p
 
 The loop is serve, rally and fetch, repeated without the player. Under autoplay, [Sam](../characters/protagonist.md) returns each ball until a miss. The [feeder](2026-12-06-automation-loop.md) serves a loaded ball on a timer whenever fewer balls are in play than its setting allows. The [dog](2026-12-06-automation-loop.md) fetches each missed ball back to the feeder. Together, autoplay, the feeder and the dog form the loop.
 
-The soul cap is the most soul the pool holds. The pool is full when it holds that much. Autoplay, the feeder and the dog each lengthen the time the player earns. This table sets out how long.
+The soul cap is the most soul the pool holds. At the cap, the pool is full. Autoplay, the feeder and the dog each lengthen the time the player earns. This table sets out how long.
 
 | Automation the player owns | The player earns for |
 |---|---|
@@ -44,7 +44,7 @@ If the player owns no dog, then each missed ball stays on the floor.
 
 A tier is a speed band of the rally's climb, which the [Soul](../soul/INDEX.md) page sets out. For one ball, a tier's miss rate is the chance that Sam fails to return the ball on one hit in that tier.
 
-While Sam plays a rally under autoplay from serve to miss, the game records each hit and the miss for that ball and tier. The game records only rallies that run without player input. A tier's miss rate is the share of misses among its last 200 recorded hits. Each tier starts with 200 default hits at its default miss rate. Each recorded hit replaces the oldest hit in that window, default hits first.
+While Sam plays a rally under autoplay from serve to miss, the game records each hit and the miss for that ball and tier. Rallies with player input stay out of that record. A tier's miss rate is the share of misses among its last 200 hits. Each tier starts with 200 placeholder hits at a preset miss rate. Each real hit replaces the oldest hit in that window, placeholders first.
 
 ### The post-session rate
 
@@ -56,19 +56,19 @@ Each ball in play has a separate soul per minute: the average soul over every po
 
 ### The pool
 
-Soul from post-session time goes into the pool. While the pool is full, the player earns nothing more in post-session time. The soul balance is the soul the player holds to spend. When the player collects the pool, the soul moves to the soul balance as a burst of motes. If the pool is empty, then collecting it changes nothing.
+Soul from post-session time goes into the pool. While the pool is full, the player earns nothing more in post-session time. The soul balance is the soul the player holds to spend. When the player collects the pool, the soul moves to the soul balance as a burst of motes. An empty pool gives nothing.
 
 During live play, each soul the player earns joins the soul balance at once.
 
 ### Notification and hover card
 
-When a session starts with soul in the pool, the game shows a notification. The notification reports the soul in the pool and the balls still in the feeder. It takes the style of the notifications on the UI bar, which are still to be built.
+When a session starts with soul in the pool, the game shows a notification. The notification reports the soul in the pool and the balls still in the feeder. It follows the alert style of the UI bar, which is yet to be built.
 
 While the player hovers over Sam, Sam's hover card shows the soul in the pool as a share of the soul cap.
 
 ### Tuning values
 
-These values are starting points for tuning: the 10-second save interval, the 200 default hits and the default miss rates.
+These values are starting points for tuning: the 10-second save interval, the 200 placeholder hits and the preset miss rates.
 
 | Upgrade | Effect | Starts at | Each level |
 |---|---|---|---|
@@ -77,21 +77,21 @@ These values are starting points for tuning: the 10-second save interval, the 20
 
 ### Clock changes
 
-The game stores the latest clock time it has read in each save. If the clock at a launch reads earlier than that stored time, then the game treats the clock as moved forward at an earlier launch. Until the clock passes the stored time, the player earns nothing in post-session time. The [goblin](https://github.com/shuck-dev/volley/issues/1417) also antagonises the player for the clock change. The goblin spike decides how.
+The game stores the latest clock time it has read in each save. If the clock at a launch reads earlier than that stored time, then the game treats the clock as moved forward at an earlier launch. Until the clock passes the stored time, the player earns nothing in post-session time. The [goblin](https://github.com/shuck-dev/volley/issues/1417) also antagonises the player for the clock change. Its spike decides how.
 
 ## Why
 
-A rally in post-session time is a rally under [autoplay](2026-12-06-automation-loop.md). The soul from that rally should follow how well [Sam](../characters/protagonist.md) plays there. Any upgrade that makes Sam miss less under autoplay raises the post-session rate with no extra step. The post-session rate needs no separate upgrade. The soul cap upgrade only sets how much the pool holds.
+A rally in post-session time is a rally under [autoplay](2026-12-06-automation-loop.md). The soul from that rally should follow how well [Sam](../characters/protagonist.md) plays there. Any upgrade that makes Sam miss less under autoplay raises the post-session rate at no extra cost. The soul cap upgrade only sets how much the pool holds.
 
-The miss rate weighs the last 200 hits in a tier. A long session can replace that whole window. That keeps the miss rate close to how Sam plays now. Default hits stand in for a tier Sam rarely reaches. Recorded hits replace those default hits one at a time.
+The miss rate weighs the last 200 hits in a tier. A long session can replace that whole window. That keeps the miss rate close to how Sam plays now. Placeholder hits stand in for a tier Sam rarely reaches. Real hits replace those placeholders one at a time.
 
-The game keeps a separate set of miss rates for each ball. A gentle ball's record cannot lift a fast ball's rates. The game records only rallies without player input. The player cannot raise Sam's rates by taking the hard hits by hand.
+The game keeps a separate set of miss rates for each ball. A gentle ball's results cannot lift a fast ball's rates. Rallies with player input never enter the record. The player cannot raise Sam's rates by taking the hard hits by hand.
 
-The personal best caps every rally in the measure. No post-session rally outlasts the player's best live rally. Soul per hit rises while a rally climbs the tiers. For that reason, a rally of average length earns the player less soul than the average over every ending. The rate uses the average over every ending.
+The personal best caps every rally in the measure. No post-session rally outlasts the player's best live rally. Soul per hit rises while a rally climbs the tiers. For that reason, a rally of average length earns less soul than the mean over every ending. The rate uses that mean.
 
 Where the player owns autoplay, the feeder and the dog, the post-session rate matches what the player earns live under autoplay. Closing the game costs no progress. The game credits soul by one rule whether or not the player watches.
 
-Post-session time starts at the last save. The game saves every 10 seconds. After a crash or a closed browser tab, the seconds since the last save count as post-session time. The live soul from those seconds goes unsaved.
+Post-session time starts at the last save. The game saves every 10 seconds. After a crash or a closed browser tab, the time since the last save counts as post-session time. The live soul from that span goes unsaved.
 
 A frozen game stays open in front of the player. A screen with no play on it should earn the player no soul.
 
@@ -99,11 +99,11 @@ The soul cap bounds how much soul the player earns from one absence. To earn mor
 
 The game reads the device clock, which the player can set. A clock set forward looks like a real absence. This design assumes that players who set the clock forward restore it later because other software depends on the real time. The restored clock reads earlier than the stored time. Until the real clock passes the stored time, the player earns nothing for that span. During that span, the goblin antagonises the player.
 
-Without the [dog](2026-12-06-automation-loop.md), the [feeder](2026-12-06-automation-loop.md) runs out of loaded balls. The player then earns nothing more, even if the pool has room. With the dog, the player keeps earning until the pool is full. The soul cap upgrade raises post-session pay once the player owns the dog.
+Without the [dog](2026-12-06-automation-loop.md), the [feeder](2026-12-06-automation-loop.md) runs out of loaded balls. The pool then stops filling, even if it has room. With the dog, the player keeps earning until the pool is full. The soul cap upgrade raises post-session pay once the player owns the dog.
 
 ## Alternatives
 
-In one alternative, every rally ends at a fixed share of the personal best. That length comes from a chosen number. The miss rate comes from how [Sam](../characters/protagonist.md) plays under [autoplay](2026-12-06-automation-loop.md).
+In one alternative, every rally ends at a fixed share of the personal best. That length comes from a chosen number. Instead, the miss rate reflects how [Sam](../characters/protagonist.md) plays under [autoplay](2026-12-06-automation-loop.md).
 
 The [first idle plan](2026-03-21-idle-play.md) capped post-session pay at eight hours. A time cap lets the pay grow whenever the post-session rate grows. The soul cap holds until the player buys its next level.
 
@@ -114,7 +114,7 @@ A rate from the last session under autoplay alone counts only that session's hit
 - What the UI bar notification looks like.
 - Which input collects the pool.
 - The feeder's serve time at each level of the [feed rate upgrade](2026-12-06-automation-loop.md).
-- The default miss rate for each tier.
+- The preset miss rate for each tier.
 - Whether the personal best counts the hits on one ball or across all balls in play.
 - The soul cap's starting amount and how much each level adds.
 
