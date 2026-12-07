@@ -6,7 +6,7 @@ Closing the game should not cost progress. Post-session time runs from a session
 
 What the player gains between sessions grows with each piece of automation. Without autoplay, the player earns nothing. With autoplay, Sam plays out the rallies in progress at the close. The soul from those rallies waits for the player in a pool. With the [feeder](2026-12-06-automation-loop.md) as well, Sam gets a fresh serve after each miss while loaded balls last. With the [dog](2026-12-06-automation-loop.md) too, Sam keeps rallying until the pool is full because the dog fetches every ball on the floor back to the feeder.
 
-That pool holds the soul earned between sessions, up to a soul cap that an upgrade raises. That soul stays with Sam until the player collects it from Sam. When a session starts with soul in the pool, a notification reports the pool's total.
+The pool is where post-session soul waits for the player. A soul cap limits how much the pool holds. An upgrade raises that cap. The player collects the pool from Sam at any time. When a session starts with soul in the pool, a notification reports the total.
 
 ## Problem
 
