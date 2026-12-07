@@ -289,8 +289,8 @@ def main(arguments):
         return run(paths, parse_changed_lines(diff))
 
     if arguments[:1] == ["--base"] and len(arguments) == 2:
-        names = git_output(["diff", "--name-only", "--diff-filter=ACMR", f"{arguments[1]}...HEAD", "--", "docs"])
-        diff = git_output(["diff", "-U0", "--no-color", "--no-ext-diff", f"{arguments[1]}...HEAD", "--", "docs"])
+        names = git_output(["diff", "--name-only", "--diff-filter=ACMR", f"{arguments[1]}..HEAD", "--", "docs"])
+        diff = git_output(["diff", "-U0", "--no-color", "--no-ext-diff", f"{arguments[1]}..HEAD", "--", "docs"])
 
         return run(names.splitlines(), parse_changed_lines(diff))
 

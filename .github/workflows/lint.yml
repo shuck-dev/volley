@@ -75,8 +75,6 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -111,17 +109,15 @@ jobs:
 
       - name: docs prose
         env:
-          EVENT_NAME: ${{ github.event_name }}
-          MERGE_GROUP_BASE_SHA: ${{ github.event.merge_group.base_sha }}
-          PULL_REQUEST_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
         run: |
           python3 .ci/check_docs_prose.py --self-test
-          if [[ "$EVENT_NAME" == "merge_group" ]]; then
-            base_sha="$MERGE_GROUP_BASE_SHA"
-          else
-            base_sha="$PULL_REQUEST_BASE_SHA"
+          if [[ -z "$BASE_SHA" ]]; then
+            echo "No base commit for this event; skipping the changed-lines docs prose run."
+            exit 0
           fi
-          python3 .ci/check_docs_prose.py --base "$base_sha"
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          python3 .ci/check_docs_prose.py --base "$BASE_SHA"
 
       - name: temporary assets
         run: python3 .ci/check_tmp_assets.py
