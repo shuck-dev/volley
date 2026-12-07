@@ -2,7 +2,7 @@
 
 ## TL;DR
 
-Closing the game should not cost progress. Post-session time runs from a session's last save to the next launch. In that time, the player earns [Sam's](../characters/protagonist.md) average [soul](../soul/INDEX.md) per minute under [autoplay](2026-12-06-automation-loop.md), summed over every ball in play. That average comes from how often Sam misses because each miss decides where a rally ends. No rally in that average runs past the player's personal best.
+Closing the game should not cost progress. Post-session time runs from a session's last save to the next launch. In that time, the player earns the average [soul](../soul/INDEX.md) per minute of rallies under [autoplay](2026-12-06-automation-loop.md), summed over every ball in play. That average comes from how often [Sam](../characters/protagonist.md) and the [partner](../partner/INDEX.md) miss because each miss decides where a rally ends. No rally in that average runs past the player's personal best.
 
 What the player gains between sessions grows with each piece of automation. Without autoplay, the player earns nothing. With autoplay, Sam plays out the rallies in progress when the game closes. The soul from those rallies waits for the player in a pool. With the [feeder](2026-12-06-automation-loop.md) as well, Sam gets a fresh serve after each miss while loaded balls last. With the [dog](2026-12-06-automation-loop.md) too, Sam keeps rallying until the pool is full because the dog fetches every ball on the floor back to the feeder.
 
@@ -40,15 +40,15 @@ Post-session soul waits in a pool for the player. Autoplay, the feeder and the d
 | Autoplay and feeder | Those rallies, plus one rally per loaded ball. The feeder serves those balls on its timer, up to its set number in play. |
 | Autoplay, feeder and dog | Every rally until the pool is full. The feeder keeps its set number of balls in play. The dog returns each missed ball to the feeder. |
 
-The personal best is the most hits the player has made in one rally. A rally under autoplay climbs through its ball's tiers in order, then through that ball's final consolidation window. At each hit, the rally ends with that tier's miss chance. Any rally that reaches the personal best stops at that many hits.
+The personal best is the most hits Sam and the partner have made together in one rally. A rally under autoplay climbs through its ball's tiers in order, then through that ball's final consolidation window. At each hit, the rally ends with that tier's miss chance. Any rally that reaches the personal best stops at that many hits.
 
 These endings give every possible rally a chance. The player earns the same soul from a post-session rally as from a live rally of the same hits with the same ball. A rally's time adds up its hits at each tier's speed, plus the feeder's serve time. Where the player owns the dog, the dog's return trip adds time to each rally.
 
 Each ball in play has a separate soul per minute: the average soul over every possible rally with that ball, divided by the average time. The post-session rate is the sum over the balls in play. The table above sets how long the player earns at that rate.
 
-A tier is a speed band of the rally's climb, which the [Soul](../soul/INDEX.md) page sets out. For one ball, a tier's miss rate is the chance that Sam fails to return the ball on one hit in that tier.
+A tier is a speed band of the rally's climb, which the [Soul](../soul/INDEX.md) page sets out. For one ball, a tier's miss rate is the chance that Sam or the [partner](../partner/INDEX.md) fails to return the ball on one hit in that tier.
 
-While Sam plays a rally under autoplay from serve to miss, the game records each hit and the miss for that ball and tier. Rallies with player input stay out of that record. A tier's miss rate is the share of misses among its last 200 hits. Each tier starts with 200 placeholder hits at a preset miss rate. Each real hit replaces the oldest hit in that window, placeholders first.
+While Sam plays a rally under autoplay from serve to miss, the game records every hit and the miss, from Sam and the partner alike, for that ball and tier. Rallies with player input stay out of that record. A tier's miss rate is the share of misses among its last 200 hits. Each tier starts with 200 placeholder hits at a preset miss rate. Each real hit replaces the oldest hit in that window, placeholders first.
 
 ### Pool and return
 
@@ -85,7 +85,7 @@ The game reads the device clock, which the player can set. A clock set forward l
 
 ### Earning
 
-A rally in post-session time is a rally under [autoplay](2026-12-06-automation-loop.md). The soul from that rally should follow how well [Sam](../characters/protagonist.md) plays there. Any upgrade that makes Sam miss less under autoplay raises the post-session rate at no extra cost.
+A rally in post-session time is a rally under [autoplay](2026-12-06-automation-loop.md). The soul from that rally should follow how well [Sam](../characters/protagonist.md) and the [partner](../partner/INDEX.md) play there. Any upgrade that makes either of them miss less under autoplay raises the post-session rate at no extra cost.
 
 Where the player owns autoplay, the feeder and the dog, the post-session rate matches what the player earns live under autoplay. Closing the game costs no progress. The game credits soul by one rule whether or not the player watches.
 
@@ -93,7 +93,7 @@ The personal best caps every rally in the measure. No post-session rally outlast
 
 The miss rate weighs the last 200 hits in a tier. A long session can replace that whole window. That keeps the miss rate close to how Sam plays now. Placeholder hits stand in for a tier Sam rarely reaches. Real hits replace those placeholders one at a time.
 
-The game keeps a separate set of miss rates for each ball. A gentle ball's results cannot lift a fast ball's rates. Rallies with player input never enter the record. The player cannot raise Sam's rates by taking the hard hits by hand.
+The game keeps a separate set of miss rates for each ball. A gentle ball's results cannot lift a fast ball's rates. Rallies with player input never enter the record. The player cannot raise the miss rates by taking the hard hits by hand.
 
 ### Pool and return
 
@@ -129,9 +129,9 @@ A rate from the last session under autoplay alone counts only that session's hit
 | Live play | Any rally during a session. |
 | Loop | The cycle of serve, rally and fetch that runs without player input. |
 | Soul balance | The soul the player holds to spend. |
-| Personal best | The most hits the player has made in one rally. |
+| Personal best | The most hits Sam and the partner have made together in one rally. |
 | Tier | A speed band of the rally's climb, as the [Soul](../soul/INDEX.md) page sets out. |
-| Miss rate | For one ball and one tier, the chance that Sam fails to return the ball on one hit under autoplay, measured over the last 200 recorded hits in that tier. |
+| Miss rate | For one ball and one tier, the chance that Sam or the partner fails to return the ball on one hit under autoplay, measured over the last 200 recorded hits in that tier. |
 | Balls in play | The balls Sam rallies at once. |
 | Post-session rate | The soul per minute the player earns in post-session time, summed over the balls in play. For each ball, it is the average soul over every possible rally under autoplay, divided by the average time. |
 | Pool | Soul from post-session time that the player has not yet collected. |
