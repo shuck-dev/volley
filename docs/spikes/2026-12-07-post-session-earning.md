@@ -18,7 +18,7 @@ While the game is closed, Sam stops rallying and the player earns nothing. The p
 
 Each launch of the game starts a session. A session ends at the game's last save before it closes. Post-session time runs from that last save to the next launch.
 
-Live play is any rally during a session. A game that freezes while open, such as on a sleeping laptop, stays in its session. The player earns nothing during the freeze. The freeze adds nothing to post-session time.
+Live play is any rally during a session. A game that freezes while open, such as on a sleeping laptop, stays in its session. Nothing changes for the player until the game wakes: no soul and no post-session time.
 
 ### Autoplay is required
 
