@@ -2,11 +2,11 @@
 
 ## TL;DR
 
-Closing the game should not cost the player progress, so the court keeps earning between sessions. It plays post-session rallies at a share of the player's personal best, as many as its automation allows. Their soul fills a pool, capped by an upgrade so it cannot grow forever, which a notification reports and the player collects from Sam.
+Closing the game should not cost the player progress, so the player's automation keeps playing between sessions. Each post-session rally reaches a share of the player's personal best, and the automation owned sets how many run. Their soul fills a pool, capped by an upgrade so it cannot grow forever, which a notification reports and the player collects from Sam.
 
 ## Problem
 
-The game earns nothing while it is closed. A player who closes it loses the soul the court would have earned, so the game ties the player to keeping it open.
+The game earns nothing while it is closed. A player who closes it loses the soul their automation would have earned, so the game ties the player to keeping it open.
 
 ## Answer
 
@@ -17,7 +17,7 @@ The game earns nothing while it is closed. A player who closes it loses the soul
 | Soul balance | The soul the player holds to spend. |
 | Session | The game running, from launch to its last save. |
 | Post-session time | The time from a session's last save to the next launch. A running game that draws no frame for more than 30 seconds also counts as post-session time. |
-| Post-session rally | A rally the court plays during post-session time. |
+| Post-session rally | A rally the player's automation plays during post-session time. |
 | Personal best | The player's longest rally, in hits. |
 | Post-session share | The fraction of the personal best a post-session rally reaches, in hits. |
 | Post-session pay | The soul a post-session rally earns. |
@@ -27,15 +27,15 @@ The game earns nothing while it is closed. A player who closes it loses the soul
 
 ### Post-session rallies
 
-When post-session time begins, the court plays post-session rallies one after another, up to the count the Automation table sets. It stops early when post-session time ends or when the pool holds the soul cap.
+When post-session time begins, the player's automation plays post-session rallies one after another, up to the count the Automation table sets. It stops early when post-session time ends or when the pool holds the soul cap.
 
 Each post-session rally reaches the post-session share of the personal best, in hits, and ends in a miss. A post-session rally's post-session pay equals the soul a live rally of the same length earns with the current ball, through the tiers it crosses. A post-session rally lasts as long as its hits take at the current ball's speed, plus the feeder's serve time.
 
-If the game closes during a live rally, then the court finishes that rally as a post-session rally.
+If the game closes during a live rally, then the game finishes that rally as a post-session rally.
 
 ### Automation
 
-The automation the player owns sets how many post-session rallies the court plays.
+The automation the player owns sets how many post-session rallies run.
 
 | Automation owned | Post-session rallies played |
 |---|---|
