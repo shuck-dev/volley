@@ -62,7 +62,7 @@ During live play, each soul the player earns joins the soul balance at once.
 
 ### Notification and hover card
 
-When a session starts with soul in the pool, the game shows a notification. The notification reports the soul in the pool and the balls still in the feeder. It follows the alert style of the UI bar, which is yet to be built.
+When a session starts with soul in the pool, the game shows a notification. That notification reports the soul in the pool and the balls still in the feeder. It follows the alert style of the UI bar, which is yet to be built.
 
 While the player hovers over Sam, Sam's hover card shows the soul in the pool as a share of the soul cap.
 
