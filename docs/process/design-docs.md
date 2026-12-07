@@ -12,7 +12,7 @@ Every new spike uses the same sections, in this order, so a reader always knows 
 |---|---|
 | TL;DR | Two or three sentences that name the spike's questions and give each its answer. |
 | Problem | A short paragraph on what prompted the spike. |
-| Answer | The design, decision or finding. |
+| Answer | The design, decision or finding, stated as rules. Reasons go in Why. |
 | Why | Short paragraphs, one reason each. |
 | Alternatives | Optional. What was weighed and dropped. |
 | Open Questions | Optional, always last. What play or a later spike must settle. |
@@ -27,7 +27,7 @@ Spikes written before this format keep their own shape, as records of their date
 
 - Settled numbers, costs, and tuning. Play sets these; a spike may give starting points, marked as tuning.
 - Class names, save fields, and code structure. The build decides these.
-- Every edge case. The prototype finds the ones that matter.
+- Edge cases the design does not depend on. The prototype finds the ones that matter; the ones the design depends on are If rules in the Answer.
 - Reasoning beyond the short paragraphs of Why. The rest belongs in the ticket thread.
 
 A page or less is the right length. If it runs longer, part of it is a spec.
