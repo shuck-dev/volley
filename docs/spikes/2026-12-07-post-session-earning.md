@@ -42,7 +42,7 @@ Post-session soul waits in a pool for the player. Autoplay, the feeder and the d
 
 The personal best is the most hits Sam and the partner have made together in one rally. A rally under autoplay climbs through its ball's tiers in order. At the top tier, the ball drops back to that tier's floor and climbs it again, paying on each crossing. At each hit, the rally ends with that tier's miss chance. Any rally that reaches the personal best stops at that many hits.
 
-Those miss chances give every rally length from one hit up to the personal best a probability. The player earns the same soul from a post-session rally as from a live rally of the same hits with the same ball. A rally's time adds up its hits at each tier's speed, plus the feeder's serve time. Where the player owns the dog, the dog's return trip adds time to each rally.
+Chained hit by hit, those miss chances give the probability that a rally ends at each length, from one hit up to the personal best. The player earns the same soul from a post-session rally as from a live rally of the same hits with the same ball. A rally's time adds up its hits at each tier's speed, plus the feeder's serve time. Where the player owns the dog, the dog's return trip adds time to each rally.
 
 Each ball in play has a separate soul per minute: the average soul over every possible rally with that ball, divided by the average time. The post-session rate is the sum over the balls in play. The table above sets how long the player earns at that rate.
 
