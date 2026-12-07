@@ -30,6 +30,7 @@ Each page runs from the outside in: what the thing is in the fiction, then how i
 | [Venue](venue/INDEX.md) | The place it all sits in. |
 | [Partner](partner/INDEX.md) | The rally partner and the AI behind them. |
 | [Save](save/INDEX.md) | The save format and how it versions. |
+| [Idle](idle/INDEX.md) | Play that continues without the player. |
 | [Story](story/INDEX.md) | Construction, as it stands. |
 
 ## The Cast

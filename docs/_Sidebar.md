@@ -14,6 +14,7 @@
 - [Venue](Venue)
 - [Partner](Partner)
 - [Save](Save)
+- [Idle](Idle)
 - [Story](Story)
 
 **The Cast**
