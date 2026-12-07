@@ -48,7 +48,7 @@ Each ball in play has a separate soul per minute: the average soul over every po
 
 A tier is a speed band of the rally's climb, which the [Soul](../soul/INDEX.md) page sets out. For one ball, a tier's miss rate is the chance that Sam or the [partner](../partner/INDEX.md) fails to return the ball on one hit in that tier.
 
-While Sam plays a rally under autoplay from serve to miss, the game records every hit and the miss, from Sam and the partner alike, for that ball and tier. Rallies with player input stay out of that record. A tier's miss rate is the share of misses among its last 200 hits. Each tier starts with 200 placeholder hits at a preset miss rate. Each real hit replaces the oldest hit in that window, placeholders first.
+While Sam plays a rally under autoplay from serve to miss, the game records every hit and the miss, from Sam and the partner alike, for that ball and tier. Rallies with player input stay out of that record. Each tier's miss rate starts at a preset value. Every recorded hit moves the rate a small step toward its result: up after a miss, down after a return. The step size sets how fast the rate follows play.
 
 ### Pool and return
 
@@ -66,7 +66,7 @@ While the player hovers over Sam, Sam's hover card shows the soul in the pool as
 
 ### Upgrades and starting values
 
-These values are starting points for tuning: the 10-second save interval, the 200 placeholder hits and the preset miss rates.
+These values are starting points for tuning: the 10-second save interval, the step size and the preset miss rates.
 
 | Upgrade | Effect | Starts at | Each level |
 |:---:|:---:|:---:|:---:|
@@ -91,7 +91,7 @@ Where the player owns autoplay, the feeder and the dog, the post-session rate ma
 
 The personal best caps every rally in the measure. No post-session rally outlasts the player's best live rally. Soul per hit rises while a rally climbs the tiers. For that reason, a rally of average length earns less soul than the mean over every ending. The rate uses that mean.
 
-The miss rate weighs the last 200 hits in a tier. A long session can replace that whole window. That keeps the miss rate close to how Sam plays now. Placeholder hits stand in for a tier Sam rarely reaches. Real hits replace those placeholders one at a time.
+Each step weights recent hits above old ones. An upgrade shows in the rate soon after it lands. One lucky streak moves the rate only a few steps. A tier Sam rarely reaches keeps its preset value until play there moves it.
 
 The game keeps a separate set of miss rates for each ball. A gentle ball's results cannot lift a fast ball's rates. Rallies with player input never enter the record. The player cannot raise the miss rates by taking the hard hits by hand.
 
@@ -109,7 +109,9 @@ In one alternative, every rally ends at a fixed share of the personal best. That
 
 The [first idle plan](2026-03-21-idle-play.md) capped post-session pay at eight hours. A time cap lets the pay grow whenever the post-session rate grows. The soul cap stays fixed until the player buys its next level.
 
-A rate from the last session under autoplay alone counts only that session's hits. Those hits can number far fewer than 200. One short lucky session could set that rate.
+A rate from the last session under autoplay alone counts only that session's hits. One short lucky session could set that rate.
+
+A fixed window of the last 200 hits per tier needs placeholder hits for the tiers Sam rarely reaches. That window also shows an upgrade only after 200 new hits.
 
 ## Open Questions
 
@@ -131,7 +133,7 @@ A rate from the last session under autoplay alone counts only that session's hit
 | Soul balance | The soul the player holds to spend. |
 | Personal best | The most hits Sam and the partner have made together in one rally. |
 | Tier | A speed band of the rally's climb, as the [Soul](../soul/INDEX.md) page sets out. |
-| Miss rate | For one ball and one tier, the chance that Sam or the partner fails to return the ball on one hit under autoplay, measured over the last 200 recorded hits in that tier. |
+| Miss rate | For one ball and one tier, the chance that Sam or the partner fails to return the ball on one hit under autoplay, as a weighted average of recorded hits that favours recent play. |
 | Balls in play | The balls Sam rallies at once. |
 | Post-session rate | The soul per minute the player earns in post-session time, summed over the balls in play. For each ball, it is the average soul over every possible rally under autoplay, divided by the average time. |
 | Pool | Soul from post-session time that the player has not yet collected. |
