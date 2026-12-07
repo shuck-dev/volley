@@ -4,7 +4,7 @@
 
 Closing the game should not cost progress. Post-session time runs from a session's last save to the next launch. In that time, the player earns [Sam's](../characters/protagonist.md) average [soul](../soul/INDEX.md) per minute under [autoplay](2026-12-06-automation-loop.md), summed over every ball in play. That average comes from how often Sam misses because each miss decides where a rally ends. No rally in that average runs past the player's personal best.
 
-What the player gains between sessions grows with each piece of automation. Without autoplay, the player earns nothing. With autoplay, Sam plays out the rallies in progress at the close. The soul from those rallies waits for the player in a pool. With the [feeder](2026-12-06-automation-loop.md) as well, Sam gets a fresh serve after each miss while loaded balls last. With the [dog](2026-12-06-automation-loop.md) too, Sam keeps rallying until the pool is full because the dog fetches every ball on the floor back to the feeder.
+What the player gains between sessions grows with each piece of automation. Without autoplay, the player earns nothing. With autoplay, Sam plays out the rallies in progress when the game closes. The soul from those rallies waits for the player in a pool. With the [feeder](2026-12-06-automation-loop.md) as well, Sam gets a fresh serve after each miss while loaded balls last. With the [dog](2026-12-06-automation-loop.md) too, Sam keeps rallying until the pool is full because the dog fetches every ball on the floor back to the feeder.
 
 The pool is where post-session soul waits for the player. A soul cap limits how much the pool holds. An upgrade raises that cap. The player collects the pool from Sam at any time. When a session starts with soul in the pool, a notification reports the total.
 
@@ -22,7 +22,7 @@ Live play is any rally during a session. A game that freezes while open, such as
 
 ### Autoplay is required
 
-If the player does not own [autoplay](2026-12-06-automation-loop.md), then the player earns nothing in post-session time. A rally in progress at the close then ends at the close. The player keeps the live soul from its hits before the close.
+If the player does not own [autoplay](2026-12-06-automation-loop.md), then the player earns nothing in post-session time. A rally in progress when the game closes ends with the game. The player keeps the live soul from that rally's earlier hits.
 
 ### Automation
 
@@ -33,9 +33,9 @@ The soul cap is the most soul the pool holds. The pool is full when it holds tha
 | Automation the player owns | The player earns for |
 |---|---|
 | None | No time. |
-| Autoplay | The rallies in progress at the close, played out. |
-| Autoplay and dog | The rallies in progress at the close, played out. With no feeder, no one serves another ball. |
-| Autoplay and feeder | The rallies in progress at the close, plus one rally per loaded ball. The feeder serves those balls on its timer, up to its setting for balls in play. |
+| Autoplay | The rallies in progress when the game closes, played out. |
+| Autoplay and dog | The rallies in progress when the game closes, played out. With no feeder, no one serves another ball. |
+| Autoplay and feeder | The rallies in progress when the game closes, plus one rally per loaded ball. The feeder serves those balls on its timer, up to its setting for balls in play. |
 | Autoplay, feeder and dog | Post-session time until the pool is full. The feeder keeps its set number of balls in play. The dog returns each missed ball to the feeder. |
 
 If the player owns no dog, then each missed ball stays on the floor.
