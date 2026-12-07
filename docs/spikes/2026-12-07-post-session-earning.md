@@ -22,7 +22,7 @@ The game remembers the latest clock time it has read. If a launch reads an earli
 
 ### Earning
 
-Between sessions, the player earns what autoplay rallies with the balls in play earn live. The game keeps a miss rate for each ball and tier: a weighted average of recent hits by Sam and the partner. Those miss rates set how long the rallies last. Rally length sets the soul they pay. No rally runs past the personal best, the most hits Sam and the partner have made in one rally. Rallies with player input never count toward a miss rate.
+Between sessions, the player earns what autoplay rallies with the balls in play earn live. The game simulates those rallies under the live rally rules. Soul therefore varies from one absence to the next, as it does in live play. The game keeps a miss rate for each ball and tier: a weighted average of recent hits by Sam and the partner. Those miss rates set how long the rallies last. Rally length sets the soul they pay. No rally runs past the personal best, the most hits Sam and the partner have made in one rally. Rallies with player input never count toward a miss rate.
 
 | Automation the player owns | The player earns from |
 |:---:|:---:|
