@@ -25,7 +25,7 @@ The ball's `collision_layer`/`collision_mask` are NOT the `ball.tscn` defaults. 
 
 The paddle body's old `mask = 3` (layers 1+2) made it collide with BOTH the court environment (layer 1: floor, walls) AND the in-play ball (layer 2). One mask, two intents. The paddle stood on the floor (good) and physically bounced the ball off its whole footprint (the thing we are removing).
 
-Dropping the ball contact is therefore: **paddle body masks 1 (environment), NOT 2 (ball).** The floor and walls stay collided with; the ball is ignored by the body. The `RacketHitbox` Area2D (layer 8, mask matching the in-play ball's layer 2) detects the ball instead, and the return is code-applied (`effect_processor`). See `2026-06-10-paddle-sprite-sizing-decouple.md`.
+Dropping the ball contact is therefore: **paddle body masks 1 (environment), NOT 2 (ball).** The floor and walls stay collided with; the ball is ignored by the body. The `RacketHitbox` Area2D (layer 8, mask matching the in-play ball's layer 2) detects the ball instead, and the return is code-applied (`effect_processor`). See `2026-06-10-paddle-sprite-sizing.md`.
 
 ## Target map
 

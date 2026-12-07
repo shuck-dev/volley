@@ -6,7 +6,7 @@ The ending and what comes after. The cliff is the chosen-acceptance bookend to t
 
 The structural shape: items invoke memories, the final memory yields the key. The protagonist unlocks the garden gate and steps through to the cliff in Reality. Zach is on the memorial bench dedicated to their friend.
 
-The split-frame staging at the bench lives in [`../art/bible.md`](../art/bible.md) § 9.
+The split-frame staging at the bench lives in [`../art/bible.md`](../process/art/bible.md) § 9.
 
 ## Credits
 

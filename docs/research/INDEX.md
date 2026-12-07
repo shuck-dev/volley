@@ -17,7 +17,7 @@ The AI-tooling design docs live in the sister repo, `volley-ai`.
 | [Visual Positioning](visual-positioning.md) | Where Volley! sits visually among idle, desktop, and sport games. Reasoning behind the hand-drawn, live-scene direction. |
 | [Early Clone Games](early-clone-games.md) | Why Breakout's clone lineage outlasted Pong's, and what cloning shaped in the early industry. |
 | [Open Development Plan](open-development-plan.md) | Earlier internal plan that seeded the essay. |
-| [Paddle Bounce](paddle-bounce.md) | How paddle-and-ball games actually compute return angle. Background for `01-prototype/tech/03-paddle-bounce.md`. |
+| [Paddle Bounce](paddle-bounce.md) | How paddle-and-ball games actually compute return angle. |
 | [Points vs NoEstimates](points-vs-noestimates.md) | The case for dropping story points: where points came from and the political reason they exist, why estimates miss (the planning fallacy) and why the velocity fix breaks (Goodhart), and the NoEstimates alternative of forecasting from flow. |
 | [Why AI Loves Em-Dashes](why-ai-loves-em-dashes.md) | Research note on the em-dash prose tell, why the model reaches for it and how the no-em-dash rule counters it. |
 

@@ -1,4 +1,4 @@
-# Web lag spikes investigation report (2026-06-15)
+# Web lag spikes investigation report
 
 ## Problem
 

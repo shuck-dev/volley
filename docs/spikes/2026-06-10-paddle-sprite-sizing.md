@@ -1,6 +1,6 @@
 # Paddle sprite sizing is decoupled from gameplay sizing
 
-Decision note. Continues `2026-06-06-paddle-animation-collision-spike.md` (the scaffold) and feeds the `PlayerSprite` dev panel.
+Decision note. Continues `2026-06-06-paddle-animation-collision.md` (the scaffold) and feeds the `PlayerSprite` dev panel.
 
 ## Problem
 
