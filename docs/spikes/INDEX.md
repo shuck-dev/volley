@@ -6,7 +6,7 @@ A spike stands on its own and is read on its own terms. Pages in the main wiki s
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Date&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Spike | The question |
 |---|---|---|
-| 2026-12-07 | [Offline Play](2026-12-07-offline-play.md) | How the court would earn while the game was closed, and what capped it. |
+| 2026-12-07 | [Offline Play](2026-12-07-offline-play.md) | How the court would earn between sessions, and what capped it. |
 | 2026-12-06 | [Automation Loop](2026-12-06-automation-loop.md) | How the player would hand the serve and the fetch over to the court. |
 | 2026-11-29 | [Player Upgrades](2026-11-29-player-upgrades.md) | How the player would spend soul to get better at the rally. |
 | 2026-06-22 | [Racket Position Per State](2026-06-22-racket-position-per-state.md) | Where the racket sat during the low swing. |
