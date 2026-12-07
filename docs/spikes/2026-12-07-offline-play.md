@@ -2,7 +2,7 @@
 
 ## TL;DR
 
-Closing the game should not cost progress. Between sessions, soul keeps accumulating at a rate predicted from autoplay's own misses. That rate never assumes a rally longer than the player's personal best. Autoplay alone earns at that rate for one rally. The feeder and the dog extend that time. Without autoplay, nothing accumulates. The soul gathers in a pool with an upgradeable cap. After a notification, the player collects it from Sam.
+Closing the game should not cost progress. Between sessions, soul keeps accumulating at a rate predicted from autoplay's own misses. That rate never assumes a rally longer than the player's personal best. Autoplay alone earns at that rate for one rally. The feeder and the dog complete the loop. With both, play runs continuously between sessions. Without autoplay, nothing accumulates. The soul gathers in a pool with an upgradeable cap. After a notification, the player collects it from Sam.
 
 ## Problem
 
@@ -41,7 +41,7 @@ A rally of a given length earns the soul a live rally of that length earns with 
 
 ### Automation
 
-The player's automation sets how long the post-session rate runs.
+Each piece of automation completes more of the loop. The table gives how long the post-session rate runs with each.
 
 | Automation owned | The post-session rate runs for |
 |---|---|
