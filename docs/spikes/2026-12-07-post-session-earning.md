@@ -6,7 +6,7 @@ Closing the game should not cost progress. Post-session time runs from a session
 
 What the player gains between sessions grows with each piece of automation. Without autoplay, the player earns nothing. With autoplay, Sam plays out the rallies in progress when the game closes. The soul from those rallies waits for the player in a pool. With the [feeder](2026-12-06-automation-loop.md) as well, Sam gets a fresh serve after each miss while loaded balls last. With the [dog](2026-12-06-automation-loop.md) too, Sam keeps rallying until the pool is full because the dog fetches every ball on the floor back to the feeder.
 
-The pool is where post-session soul waits for the player. A soul cap limits how much the pool holds. An upgrade raises that cap. The player collects the pool from Sam at any time. When a session starts with soul in the pool, a notification reports the total.
+The pool is where post-session soul waits for the player. A soul cap sets the pool's maximum soul. An upgrade raises that cap. The player collects the pool from Sam at any time. When a session starts with soul in the pool, a notification reports the total.
 
 ## Problem
 
@@ -28,7 +28,7 @@ If the player does not own [autoplay](2026-12-06-automation-loop.md), then the p
 
 The loop is the cycle of serve, rally and fetch that runs without player input. Under autoplay, [Sam](../characters/protagonist.md) returns each ball until a miss. On a timer, the [feeder](2026-12-06-automation-loop.md) serves loaded balls up to its set number in play. The [dog](2026-12-06-automation-loop.md) fetches each missed ball back to the feeder. Together, autoplay, the feeder and the dog form the loop.
 
-The soul cap is the most soul the pool holds. At the cap, the pool is full. Autoplay, the feeder and the dog each lengthen the time the player earns. This table sets out how long.
+The soul cap is the pool's maximum soul. At the cap, the pool is full. Autoplay, the feeder and the dog each lengthen the time the player earns. This table sets out how long.
 
 | Automation the player owns | The player earns for |
 |---|---|
@@ -52,7 +52,7 @@ The personal best is the player's longest rally, in hits. A rally under autoplay
 
 These endings give every possible rally a chance. The player earns the same soul from a post-session rally as from a live rally of the same hits with the same ball. A rally's time adds up its hits at each tier's speed, plus the feeder's serve time. Where the player owns the dog, the dog's return trip adds time to each rally.
 
-Each ball in play has a separate soul per minute: the average soul over every possible rally with that ball, divided by the average time. The post-session rate is the sum over the balls in play. That rate holds wherever the table above lets the player earn.
+Each ball in play has a separate soul per minute: the average soul over every possible rally with that ball, divided by the average time. The post-session rate is the sum over the balls in play. The table above sets how long the player earns at that rate.
 
 ### The pool
 
@@ -81,7 +81,7 @@ The game stores the latest clock time it has read in each save. If the clock at 
 
 ## Why
 
-A rally in post-session time is a rally under [autoplay](2026-12-06-automation-loop.md). The soul from that rally should follow how well [Sam](../characters/protagonist.md) plays there. Any upgrade that makes Sam miss less under autoplay raises the post-session rate at no extra cost. The soul cap upgrade only sets how much the pool holds.
+A rally in post-session time is a rally under [autoplay](2026-12-06-automation-loop.md). The soul from that rally should follow how well [Sam](../characters/protagonist.md) plays there. Any upgrade that makes Sam miss less under autoplay raises the post-session rate at no extra cost. The soul cap upgrade only raises the pool's maximum soul.
 
 The miss rate weighs the last 200 hits in a tier. A long session can replace that whole window. That keeps the miss rate close to how Sam plays now. Placeholder hits stand in for a tier Sam rarely reaches. Real hits replace those placeholders one at a time.
 
@@ -105,7 +105,7 @@ Without the [dog](2026-12-06-automation-loop.md), the [feeder](2026-12-06-automa
 
 In one alternative, every rally ends at a fixed share of the personal best. That length comes from a chosen number. Instead, the miss rate reflects how [Sam](../characters/protagonist.md) plays under [autoplay](2026-12-06-automation-loop.md).
 
-The [first idle plan](2026-03-21-idle-play.md) capped post-session pay at eight hours. A time cap lets the pay grow whenever the post-session rate grows. The soul cap holds until the player buys its next level.
+The [first idle plan](2026-03-21-idle-play.md) capped post-session pay at eight hours. A time cap lets the pay grow whenever the post-session rate grows. The soul cap stays fixed until the player buys its next level.
 
 A rate from the last session under autoplay alone counts only that session's hits. Those hits can number far fewer than 200. One short lucky session could set that rate.
 
@@ -133,4 +133,4 @@ A rate from the last session under autoplay alone counts only that session's hit
 | Balls in play | The balls Sam rallies at once. |
 | Post-session rate | For each ball in play, the average soul over every possible rally under autoplay divided by the average time, summed over the balls in play, in soul per minute. |
 | Pool | Soul from post-session time that the player has not yet collected. |
-| Soul cap | The most soul the pool holds. |
+| Soul cap | The pool's maximum soul. |
