@@ -6,10 +6,22 @@ We work prototype first: sketch the idea, build the smallest version that can be
 
 ## What a design doc holds
 
-- **The idea.** What the player gets, in a sentence or two.
-- **The shape.** The rough pieces and how they connect: a short list, a table, a sketch.
+Every new spike uses the same sections, in this order, so a reader always knows where to look:
 
-Open questions do not go in the doc. Raise them in the ticket thread or with the maintainer, settle them, and write down the answer.
+| Section | Holds |
+|---|---|
+| TL;DR | Two or three sentences: the question and what was chosen or found. |
+| Problem | A short paragraph on what prompted the spike. |
+| Answer | The design, decision or finding. |
+| Why | Short paragraphs, one reason each. |
+| Alternatives | Optional. What was weighed and dropped. |
+| Open Questions | Optional, always last. What play or a later spike must settle. |
+
+Write in prose. A table holds things that compare, such as upgrades, options or metrics; a list holds only items that are truly parallel. Reasoning goes in paragraphs, not bullets.
+
+Settle what can be settled before writing, in the ticket thread or with the maintainer, and keep Open Questions for what only play or a later spike can answer.
+
+Spikes written before this format keep their own shape, as records of their date.
 
 ## What it leaves out
 
