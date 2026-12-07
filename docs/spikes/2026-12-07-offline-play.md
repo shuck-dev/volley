@@ -2,59 +2,97 @@
 
 ## TL;DR
 
-This spike works out how the game earns while the player is away, what stops it earning forever, and what the player sees on coming back. It settles on rallies that pay a share of the personal best, as many as the court's automation can play, into one capped pool the player collects. How the return notification looks is left open.
+What time away earns: away rallies, each paying the away share of the player's personal best. What limits it: the court's automation sets how many away rallies run, and the soul cap bounds the pool they fill. What the player sees on return: a notification of what was earned, and the pool waiting on Sam to be collected.
 
 ## Problem
 
-Nothing is earned while the game is closed, so coming back brings no news. Earning away needs a rate that is always defined and reflects what the player has earned, a limit so the court cannot generate forever, and a return the player notices.
+The game earns nothing while it is closed. A player who returns finds the soul balance they left.
 
 ## Answer
 
-### What a rally away pays
+### Terms
 
-Each rally played away climbs to a share of the player's personal best volley count and ends in a miss there. It pays with the current ball for the tiers it crossed, so away pay rises in steps as the share crosses tier ceilings, as the climb does in live play. The share starts at half.
+| Term | Meaning |
+|---|---|
+| Time away | The time from the last save to the next launch, or a gap in which a running game drew no frame. |
+| Away rally | A rally the court plays during time away. |
+| Personal best | The player's longest rally, in hits. |
+| Away share | The fraction of the personal best an away rally reaches. |
+| Pool | The soul away rallies have earned and the player has not yet collected. |
+| Soul cap | The most soul the pool holds. |
 
-### How many rallies the court plays
+### Away rallies
 
-The automation decides. Autoplay alone plays one rally, the feeder adds one per loaded ball and spends that ball, and with the dog play runs on. With no automation, a rally live when the game closes plays out to its end and pays, and nothing more is earned. Without the dog, the player comes back to an emptier feeder and balls on the floor. An away rally takes as long as its hits would at the current ball's speed, plus the serve after the miss.
+When time away begins, the court plays away rallies one after another until time away ends, the automation stops, or the pool is full.
 
-### When time counts as away
+Each away rally reaches the away share of the personal best, in hits, and ends in a miss. It pays what a live rally of that length pays with the current ball, through the tiers it crosses. It lasts as long as its hits take at the current ball's speed, plus one serve.
 
-Time away counts from the last save, so a crash or a closed browser tab still counts. A long gap in an open game, such as a sleeping laptop, is paid as time away and only as time away. A clock that reads earlier than the last save earns nothing.
+If the game closes during a live rally, then that rally plays out as an away rally and pays into the pool.
 
-### The soul pool
+### Automation
 
-Soul earned away gathers in one pool, up to the soul cap. A full pool earns nothing more until the player collects it. An open game earns by playing, with no check on whether anyone is watching.
+The automation the player owns sets how many away rallies the court plays.
+
+| Automation owned | Away rallies played |
+|---|---|
+| None | Only the rally live when the game closed, if one was. |
+| Autoplay | One. |
+| Autoplay and feeder | One, plus one per ball loaded in the feeder. Each away rally spends one loaded ball. |
+| Autoplay, feeder and dog | Until time away ends or the pool is full. The dog returns each missed ball to the feeder. |
+
+Where the player owns no dog, each missed ball stays on the floor, and the player returns to an emptier feeder.
+
+### Time away
+
+When the game launches, time away runs from the last save to the launch. The game saves every 10 seconds, so a crash or a closed browser tab loses at most 10 seconds.
+
+If a running game draws no frame for more than 30 seconds, then that gap counts as time away. A sleeping laptop is the common case. Live play earns nothing for the gap.
+
+If the clock reads earlier than the last save, then time away is zero.
+
+### The pool
+
+Away rallies pay into the pool. While the pool holds the soul cap, away rallies earn nothing. When the player collects the pool, it empties.
+
+Live play pays straight to the soul balance, with no cap, whether or not anyone is watching.
 
 ### Coming back
 
-A notification, in the same style as the UI bar, reports the rallies played, the soul earned and the balls left in the feeder. Hovering Sam shows the soul waiting and how full the pool is. The player collects it as a burst of motes.
+When the game launches after time away, a notification in the UI bar style appears. It reports the away rallies played, the soul in the pool and the balls left in the feeder.
+
+While the player hovers Sam, Sam's card shows the soul in the pool against the soul cap.
+
+When the player collects the pool, its soul flies to the balance as a burst of motes.
 
 ### Upgrades
 
-| Upgrade | Felt as | Starts at | Each level |
-|---|---|---|---|
-| Soul cap | A longer time away still pays in full. | What one hour away pays at the starting share | Adds an hour |
-| Away share | Rallies played away come closer to the personal best. | Half the personal best | Adds a tenth, up to nine tenths |
+Starting values are for tuning.
 
-The starting values are points for tuning, not settled numbers.
+| Upgrade | Effect | Starts at | Each level |
+|---|---|---|---|
+| Soul cap | Raises the soul cap. | What one hour of away rallies pays at the starting away share | Adds one hour's pay |
+| Away share | Raises the away share. | 0.5 | Adds 0.1, up to 0.9 |
 
 ## Why
 
-The personal best exists from the first rally, so the rate is always defined. It rises only when the player sets a new record, so one great rally raising away pay for good is earned, and beating it is a reason to play.
+The personal best exists from the first rally, so the away rate is always defined. It rises only when the player sets a new record. One great rally raises away pay for good, and beating the record is a reason to play.
 
-The share stays below the full personal best, so time away earns less than live play and closing the game never beats leaving it running. Balancing the share and the automation rates, rather than checking whether anyone is watching, keeps open and closed play fair without the game guessing at attendance.
+The away share stays below 1, so an away rally earns less than the same rally played live. Closing the game never beats leaving it running.
 
-One pool that stops when full means relaunching or setting the clock forward cannot refill it. There is no trusted clock, so the cap is the only guard against a clock set forward, and that risk is accepted.
+The away share and the automation are balanced so open and closed play both pay fairly. Balance replaces any check on whether the player is watching.
 
-Without the dog the court stops before the pool fills, so the cap starts to matter once the dog closes the loop.
+The pool stops filling at the soul cap until the player collects it, so relaunching or setting the clock forward cannot refill it. The game has no trusted clock, so the soul cap is the only bound on a clock set forward, and that risk is accepted.
+
+Without the dog, the court stops before the pool fills. The soul cap matters once the dog closes the loop.
 
 ## Alternatives
 
-A time cap, as the first idle plan had with eight hours, gives more soul as the earn rate grows. A soul cap stays a fixed ceiling the player raises.
+A time cap, which the first idle plan set at eight hours, pays more as the earn rate grows. The soul cap stays a fixed ceiling the player raises.
 
 A rate measured from the last autoplay session is undefined before the first session, and one short lucky session can set it.
 
 ## Open Questions
 
-How the UI bar notification looks and behaves is still open: it is still to be made.
+- How the UI bar notification looks. The UI bar notification is still to be built.
+- Which action collects the pool.
+- The 30-second gap that counts a running game as away, which is a starting value for tuning.
