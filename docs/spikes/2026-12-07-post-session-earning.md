@@ -26,7 +26,7 @@ If the player does not own [autoplay](2026-12-06-automation-loop.md), then the p
 
 ### Automation
 
-The loop is the cycle of serve, rally and fetch that runs without player input. Under autoplay, [Sam](../characters/protagonist.md) returns each ball until a miss. The [feeder](2026-12-06-automation-loop.md) serves a loaded ball on a timer whenever fewer balls are in play than its setting allows. The [dog](2026-12-06-automation-loop.md) fetches each missed ball back to the feeder. Together, autoplay, the feeder and the dog form the loop.
+The loop is the cycle of serve, rally and fetch that runs without player input. Under autoplay, [Sam](../characters/protagonist.md) returns each ball until a miss. On a timer, the [feeder](2026-12-06-automation-loop.md) serves loaded balls up to its set number in play. The [dog](2026-12-06-automation-loop.md) fetches each missed ball back to the feeder. Together, autoplay, the feeder and the dog form the loop.
 
 The soul cap is the most soul the pool holds. At the cap, the pool is full. Autoplay, the feeder and the dog each lengthen the time the player earns. This table sets out how long.
 
@@ -35,7 +35,7 @@ The soul cap is the most soul the pool holds. At the cap, the pool is full. Auto
 | None | No time. |
 | Autoplay | The rallies in progress when the game closes, played out. |
 | Autoplay and dog | The rallies in progress when the game closes, played out. With no feeder, no one serves another ball. |
-| Autoplay and feeder | The rallies in progress when the game closes, plus one rally per loaded ball. The feeder serves those balls on its timer, up to its setting for balls in play. |
+| Autoplay and feeder | The rallies in progress when the game closes, plus one rally per loaded ball. The feeder serves those balls on its timer, up to its set number in play. |
 | Autoplay, feeder and dog | Post-session time until the pool is full. The feeder keeps its set number of balls in play. The dog returns each missed ball to the feeder. |
 
 If the player owns no dog, then each missed ball stays on the floor.
