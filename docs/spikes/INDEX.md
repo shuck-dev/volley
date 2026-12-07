@@ -1,6 +1,6 @@
 # Spikes
 
-A spike records what was thought and chosen on its date, and keeps that text as written. It may no longer match the game. For what holds now, read the wiki page on the subject.
+A spike records what was thought and chosen on its date, and keeps that text as written. It may no longer match the game. For what is true now, read the wiki page on the subject.
 
 A spike stands on its own and is read on its own terms. Pages in the main wiki state their settled design without pointing here, so nothing in the wiki depends on reading a spike first. Come here to see why a thing came to be the way it is.
 
