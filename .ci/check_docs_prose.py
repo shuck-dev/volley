@@ -4,9 +4,13 @@ Blocking rules exit non-zero, WARN rules print and exit zero. Modes: files (whol
 """
 
 import bisect
+import contextlib
+import io
+import os
 import re
 import subprocess
 import sys
+import tempfile
 
 DOCS_ROOT = "docs/"
 PRIVATE_ROOT = "docs/private/"
@@ -18,7 +22,7 @@ OPTIONAL_SECTIONS = ["Alternatives", "Open Questions"]
 MAX_SENTENCE_WORDS = 25
 MAX_PARAGRAPH_SENTENCES = 6
 
-FENCE = re.compile(r"^\s*(```|~~~)")
+FENCE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
 HEADING = re.compile(r"^\s{0,3}#{1,6}(\s|$)")
 TABLE_ROW = re.compile(r"^\s*\|")
 LINK_DEFINITION = re.compile(r"^\s{0,3}\[[^\]]+\]:\s")
@@ -59,9 +63,22 @@ def spike_date(path):
     return match.group(1) if match else None
 
 
+def next_fence(line, open_fence):
+    """Return the open fence as (character, length) after this line, or None when no fence is open."""
+    if open_fence is None:
+        match = FENCE.match(line)
+
+        return (match.group(1)[0], len(match.group(1))) if match else None
+
+    character, length = open_fence
+    closing = re.match(r"^\s{0,3}(" + re.escape(character) + "{" + str(length) + r",})\s*$", line)
+
+    return None if closing else open_fence
+
+
 def prose_blocks(lines):
     """Yield (line numbers, text) paragraphs of prose, with code, tables, headings and link targets removed."""
-    in_fence = False
+    open_fence = None
     current = []
 
     def flush():
@@ -70,12 +87,14 @@ def prose_blocks(lines):
             current.clear()
 
     for number, line in enumerate(lines, start=1):
-        if FENCE.match(line):
+        was_fenced = open_fence is not None
+        open_fence = next_fence(line, open_fence)
+
+        if was_fenced or open_fence is not None:
             yield from flush()
-            in_fence = not in_fence
             continue
 
-        if in_fence or HEADING.match(line) or TABLE_ROW.match(line) or LINK_DEFINITION.match(line) or not line.strip():
+        if HEADING.match(line) or TABLE_ROW.match(line) or LINK_DEFINITION.match(line) or not line.strip():
             yield from flush()
             continue
 
@@ -151,13 +170,14 @@ def check_sections(path, lines):
     if date is None or date < SECTION_RULE_FROM:
         return []
 
-    in_fence = False
+    open_fence = None
     sections = []
 
     for number, line in enumerate(lines, start=1):
-        if FENCE.match(line):
-            in_fence = not in_fence
-        elif not in_fence and line.startswith("## "):
+        was_fenced = open_fence is not None
+        open_fence = next_fence(line, open_fence)
+
+        if not was_fenced and open_fence is None and line.startswith("## "):
             sections.append((number, line[3:].strip()))
 
     names = [name for _, name in sections]
@@ -191,23 +211,31 @@ def parse_changed_lines(diff_text):
     """Map each path in a zero-context diff to the set of added line numbers."""
     changed = {}
     path = None
+    in_header = False
 
     for line in diff_text.splitlines():
-        if line.startswith("+++ "):
-            path = line[6:] if line.startswith("+++ b/") else None
+        if line.startswith("diff --git "):
+            in_header = True
+            path = None
+        elif in_header and line.startswith("+++ "):
+            path = line[6:].split("\t")[0] if line.startswith("+++ b/") else None
+            in_header = False
 
             if path is not None:
                 changed.setdefault(path, set())
         elif line.startswith("@@") and path is not None:
+            in_header = False
             match = re.match(r"@@ -\S+ \+(\d+)(?:,(\d+))? @@", line)
             count = int(match.group(2)) if match.group(2) is not None else 1
             changed[path].update(range(int(match.group(1)), int(match.group(1)) + count))
+        elif line.startswith("@@"):
+            in_header = False
 
     return changed
 
 
 def git_output(arguments):
-    return subprocess.run(["git", *arguments], capture_output=True, text=True, check=True).stdout
+    return subprocess.run(["git", "-c", "core.quotepath=false", *arguments], capture_output=True, text=True, check=True).stdout
 
 
 def run(paths, changed_by_path):
@@ -223,7 +251,7 @@ def run(paths, changed_by_path):
         except FileNotFoundError:
             continue
 
-        for severity, line, rule, detail in check_file(path, lines, changed_by_path.get(path) if changed_by_path is not None else None):
+        for severity, line, rule, detail in check_file(path, lines, changed_by_path.get(path, set()) if changed_by_path is not None else None):
             if severity == "block":
                 blocked = True
                 print(f"{path}:{line}: {rule}: {detail}")
@@ -235,6 +263,68 @@ def run(paths, changed_by_path):
 
 def rules(path, lines, changed=None):
     return {(severity, rule) for severity, _, rule, _ in check_file(path, lines, changed)}
+
+
+def git_glue_failures():
+    """Run the staged and base modes against a throwaway repository and return what went wrong."""
+    failures = []
+    quiet = ["-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false", "-c", "user.name=test", "-c", "user.email=test@example.com"]
+    saved_environment = dict(os.environ)
+    saved_directory = os.getcwd()
+
+    def git(*arguments):
+        subprocess.run(["git", *quiet, *arguments], check=True, capture_output=True)
+
+    def captured(arguments):
+        output = io.StringIO()
+
+        with contextlib.redirect_stdout(output):
+            code = main(arguments)
+
+        return code, output.getvalue()
+
+    for key in [key for key in os.environ if key.startswith("GIT_")]:
+        del os.environ[key]
+
+    try:
+        with tempfile.TemporaryDirectory() as directory:
+            os.chdir(directory)
+            os.makedirs("docs/spikes")
+            git("init", "-q")
+            spike = "docs/spikes/2026-12-09-café.md"
+
+            with open("docs/a.md", "w", encoding="utf-8") as handle:
+                handle.write("Old text handles it.\n")
+
+            git("add", "docs/a.md")
+            git("commit", "-q", "-m", "base")
+
+            with open("docs/a.md", "a", encoding="utf-8") as handle:
+                handle.write("New text manages it.\n")
+
+            with open(spike, "w", encoding="utf-8") as handle:
+                handle.write("Fine.\nThis spike is meta.\n")
+
+            git("add", "docs/a.md", spike)
+            code, staged_output = captured(["--staged", "docs/a.md", spike])
+            git("commit", "-q", "-m", "change")
+            base_code, base_output = captured(["--base", "HEAD^1"])
+
+            for mode, mode_code, text in (("staged", code, staged_output), ("base", base_code, base_output)):
+                if mode_code != 1:
+                    failures.append(f"{mode} mode exit code")
+
+                if "docs/a.md:2: hidden-effect-verb" not in text or "docs/a.md:1" in text:
+                    failures.append(f"{mode} mode changed lines only")
+
+                if f"{spike}:1: spike-name" not in text or f"{spike}:2: meta-commentary" not in text:
+                    failures.append(f"{mode} mode non-ASCII path")
+    finally:
+        os.chdir(saved_directory)
+        os.environ.clear()
+        os.environ.update(saved_environment)
+
+    return failures
 
 
 def self_test():
@@ -252,8 +342,12 @@ def self_test():
         ("long paragraph", rules("docs/a.md", ["One. Two. Three. Four. Five. Six. Seven."]), ("warn", "long-paragraph")),
         ("vague quantifier", rules("docs/a.md", ["A few balls fall."]), ("warn", "vague-quantifier")),
         ("phrasal verb", rules("docs/a.md", ["We come up with a plan."]), ("warn", "phrasal-verb")),
+        ("non-ASCII spike name", rules("docs/spikes/2026-12-09-café.md", ["x"]), ("block", "spike-name")),
+        ("changed line flagged", rules("docs/a.md", ["Old text handles it.", "New text is fine."], {1}), ("block", "hidden-effect-verb")),
+        ("text after a short fence", rules("docs/a.md", ["````", "```", "inner", "```", "This spike is meta.", "````"]), None),
+        ("text after a long fence", rules("docs/a.md", ["````", "```", "```", "````", "This spike is meta."]), ("block", "meta-commentary")),
     ]
-    failures = [name for name, found, expected in cases if expected not in found]
+    failures = [name for name, found, expected in cases if (expected not in found if expected else found)]
     clean = ["`handles` and `explores` stay in code.", "", "```", "This spike handles it.", "```", "", "| handles | some |", "", "## This section", "", "[ok](https://x/handles)"]
     legacy = ["Old text handles it.", "New text is fine."]
     old_spike = ["# Old", "## Whatever"]
@@ -264,8 +358,12 @@ def self_test():
     if rules("docs/a.md", legacy, {2}):
         failures.append("unchanged lines must be skipped")
 
-    if parse_changed_lines("+++ b/docs/a.md\n@@ -1,0 +2,2 @@\n@@ -5 +9 @@\n") != {"docs/a.md": {2, 3, 9}}:
+    diff = "diff --git a/docs/a.md b/docs/a.md\n--- a/docs/a.md\n+++ b/docs/a.md\n@@ -1,0 +2,2 @@\n+++ x\n+b\n@@ -5 +9 @@\n"
+
+    if parse_changed_lines(diff) != {"docs/a.md": {2, 3, 9}}:
         failures.append("diff parsing")
+
+    failures += git_glue_failures()
 
     if in_scope("docs/private/x.md") or not in_scope("docs/ball/x.md"):
         failures.append("scope")
@@ -289,10 +387,10 @@ def main(arguments):
         return run(paths, parse_changed_lines(diff))
 
     if arguments[:1] == ["--base"] and len(arguments) == 2:
-        names = git_output(["diff", "--name-only", "--diff-filter=ACMR", f"{arguments[1]}..HEAD", "--", "docs"])
+        names = git_output(["diff", "-z", "--name-only", "--diff-filter=ACMR", f"{arguments[1]}..HEAD", "--", "docs"])
         diff = git_output(["diff", "-U0", "--no-color", "--no-ext-diff", f"{arguments[1]}..HEAD", "--", "docs"])
 
-        return run(names.splitlines(), parse_changed_lines(diff))
+        return run([name for name in names.split("\0") if name], parse_changed_lines(diff))
 
     return run(arguments, None)
 

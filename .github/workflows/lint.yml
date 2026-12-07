@@ -75,6 +75,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -108,16 +110,9 @@ jobs:
         run: git ls-files -z '*.gd' '*.py' '*.sh' '*.yml' '*.yaml' ':(exclude)addons' ':(exclude)build' | xargs -0 python3 .ci/check_comments.py
 
       - name: docs prose
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
         run: |
           python3 .ci/check_docs_prose.py --self-test
-          if [[ -z "$BASE_SHA" ]]; then
-            echo "No base commit for this event; skipping the changed-lines docs prose run."
-            exit 0
-          fi
-          git fetch --no-tags --depth=1 origin "$BASE_SHA"
-          python3 .ci/check_docs_prose.py --base "$BASE_SHA"
+          python3 .ci/check_docs_prose.py --base HEAD^1
 
       - name: temporary assets
         run: python3 .ci/check_tmp_assets.py
