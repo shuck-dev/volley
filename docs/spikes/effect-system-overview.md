@@ -154,5 +154,5 @@ Items and their effects are `.tres` resource files. Authored in data, loaded at 
 
 ## Further reading
 
-- [reference.md](reference.md): trigger, outcome, and condition types; stat key register; which are live and which are prototype ideas
-- [runtime.md](runtime.md): event-to-outcome flow, stat resolution order, oscillation model, delayed effects
+- [reference.md](effect-system-reference.md): trigger, outcome, and condition types; stat key register; which are live and which are prototype ideas
+- [runtime.md](effect-system-runtime.md): event-to-outcome flow, stat resolution order, oscillation model, delayed effects
