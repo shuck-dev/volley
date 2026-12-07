@@ -2,7 +2,7 @@
 
 ## TL;DR
 
-Closing the game should not cost progress. Between sessions, soul keeps accumulating at a rate predicted from the paddle's misses under autoplay. That rate never assumes a rally longer than the player's personal best. With autoplay alone, that rate holds for one rally. The feeder and the dog complete the loop. With both, play runs continuously between sessions. Without autoplay, nothing accumulates. The soul gathers in a pool with an upgradeable cap. After a notification, the player collects it from Sam.
+Closing the game should not cost progress. Between sessions, soul keeps accumulating at a rate predicted from Sam's misses under autoplay. That rate never assumes a rally longer than the player's personal best. With autoplay alone, that rate holds for one rally. The feeder and the dog complete the loop. With both, play runs continuously between sessions. Without autoplay, nothing accumulates. The soul gathers in a pool with an upgradeable cap. After a notification, the player collects it from Sam.
 
 ## Problem
 
@@ -19,8 +19,8 @@ The game earns nothing while it is closed. A player who closes it loses the soul
 | Soul balance | The soul the player holds to spend. |
 | Personal best | The player's longest rally, in hits. |
 | Tier | A speed band of the rally's climb, as on the [Soul](../soul/INDEX.md) page. |
-| Miss rate | For one ball and one tier, the paddle's misses under autoplay divided by its hits, over the last 200 hits there. Only rallies played under autoplay from serve to miss count. |
-| Expected rally | The rally the paddle is expected to play under autoplay with the current ball, built from that ball's miss rates. |
+| Miss rate | For one ball and one tier, Sam's misses under autoplay divided by Sam's hits, over the last 200 hits there. Only rallies played under autoplay from serve to miss count. |
+| Expected rally | The rally Sam is expected to play under autoplay with the current ball, built from that ball's miss rates. |
 | Post-session rate | The expected soul of a rally divided by its expected time, in soul per minute. |
 | Pool | The soul earned in post-session time that the player has not yet collected. |
 | Soul cap | The most soul the pool holds. |
@@ -31,7 +31,7 @@ If the player does not own autoplay, then post-session time earns nothing. A ral
 
 ### The miss rate
 
-While the paddle plays a rally under autoplay from serve to miss, the game records each hit and the miss by ball and tier. A rally the player touches does not count. Until a tier has 200 recorded hits, its default miss rate fills the missing hits. Each real hit replaces one default hit.
+While Sam plays a rally under autoplay from serve to miss, the game records each hit and the miss by ball and tier. A rally the player touches does not count. Until a tier has 200 recorded hits, its default miss rate fills the missing hits. Each real hit replaces one default hit.
 
 ### The post-session rate
 
@@ -86,9 +86,9 @@ Starting values are for tuning. The 30-second gap, the 200-hit window and the de
 
 ## Why
 
-Between sessions, the paddle plays under autoplay. Its misses there measure how well it returns the ball. Any upgrade that makes the paddle miss less under autoplay raises the post-session rate with it. No separate upgrade is needed.
+Between sessions, Sam plays under autoplay. Sam's misses there measure how well Sam returns the ball. Any upgrade that makes Sam miss less under autoplay raises the post-session rate with it. No separate upgrade is needed.
 
-The miss rate averages the last 200 hits in each tier. One lucky or unlucky session cannot set it. Default hits fill a tier the paddle rarely reaches under autoplay. Real hits replace them as they come. Keying the stats by ball means a player cannot record them with an easy ball and then switch. Counting only rallies played under autoplay from serve to miss stops the player from recording only the easy stretches.
+The miss rate averages the last 200 hits in each tier. One lucky or unlucky session cannot set it. Default hits fill a tier Sam rarely reaches under autoplay. Real hits replace them as they come. Keying the stats by ball means a player cannot record them with an easy ball and then switch. Counting only rallies played under autoplay from serve to miss stops the player from recording only the easy stretches.
 
 The personal best caps the expected rally. A post-session rally never beats a rally the player has played. Soul grows faster than rally length. The rate averages soul over every ending, not the soul of an average-length rally.
 
@@ -102,7 +102,7 @@ Without the dog, the feeder empties after its loaded balls. Post-session earning
 
 ## Alternatives
 
-A fixed share of the personal best pays every rally the same length. That length is a chosen number, not a measure of how the paddle plays under autoplay.
+A fixed share of the personal best pays every rally the same length. That length is a chosen number, not a measure of how Sam plays under autoplay.
 
 The first idle plan set a time cap of eight hours. A time cap pays more soul as the post-session rate grows. The soul cap stays a fixed amount the player raises.
 
@@ -113,5 +113,5 @@ A rate measured from the last autoplay session alone lets one short lucky sessio
 - How the UI bar notification looks, once it is built.
 - Which action collects the pool.
 - How long the feeder's serve time is, which the feed rate upgrade sets.
-- What each tier's default miss rate is before the paddle has 200 hits there under autoplay.
+- What each tier's default miss rate is before Sam has 200 hits there under autoplay.
 - The soul cap's starting amount and how much each level adds.
