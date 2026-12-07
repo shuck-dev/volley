@@ -1,4 +1,4 @@
-# Offline Play
+# Post-Session Earning
 
 ## TL;DR
 
