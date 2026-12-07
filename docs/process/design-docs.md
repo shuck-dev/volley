@@ -10,7 +10,7 @@ Every new spike uses the same sections, in this order, so a reader always knows 
 
 | Section | Holds |
 |---|---|
-| TL;DR | Two or three sentences of prose: why the spike exists, then its main conclusions. |
+| TL;DR | A short paragraph of short sentences: why the spike exists, then its main conclusions. |
 | Problem | A short paragraph on what prompted the spike. |
 | Answer | The design, decision or finding, stated as rules. Reasons go in Why. |
 | Why | Short paragraphs, one reason each. |

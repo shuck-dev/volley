@@ -2,11 +2,11 @@
 
 ## TL;DR
 
-Closing the game should not cost progress, so the player's automation plays rallies between sessions, each reaching a share of the player's personal best. Autoplay plays one, the feeder adds one per loaded ball, and the dog returns missed balls so play continues. Their soul fills a pool, capped by an upgrade so it cannot grow forever, which a notification reports and the player collects from Sam.
+Closing the game should not cost progress. Between sessions, the player's automation plays rallies that each reach a share of the player's personal best. Autoplay plays one rally, and the feeder adds one per loaded ball. With the dog, play continues until the pool is full. An upgrade raises the pool's cap. A notification reports the pool, and the player collects it from Sam.
 
 ## Problem
 
-The game earns nothing while it is closed. A player who closes it loses the soul their automation would have earned, so the game ties the player to keeping it open.
+The game earns nothing while it is closed. A player who closes it loses the soul their automation would have earned. The game therefore ties the player to keeping it open.
 
 ## Answer
 
@@ -27,9 +27,9 @@ The game earns nothing while it is closed. A player who closes it loses the soul
 
 ### Post-session rallies
 
-When post-session time begins, the player's automation plays post-session rallies one after another, up to the count the Automation table sets. It stops early when post-session time ends or when the pool holds the soul cap.
+When post-session time begins, the player's automation plays post-session rallies one after another. The Automation table sets their count. It stops early when post-session time ends or when the pool holds the soul cap.
 
-Each post-session rally reaches the post-session share of the personal best, in hits, and ends in a miss. A post-session rally's post-session pay equals the soul a live rally of the same length earns with the current ball, through the tiers it crosses. A post-session rally lasts as long as its hits take at the current ball's speed, plus the feeder's serve time.
+Each post-session rally reaches the post-session share of the personal best in hits. It then ends in a miss. A post-session rally's post-session pay equals the soul a live rally of the same length earns with the current ball, through the tiers it crosses. A post-session rally lasts as long as its hits take at the current ball's speed, plus the feeder's serve time.
 
 If the game closes during a live rally, then the game finishes that rally as a post-session rally.
 
@@ -44,7 +44,7 @@ The player's automation plays the number of post-session rallies this table give
 | Autoplay and feeder | One, plus one per ball loaded in the feeder. Each post-session rally spends one loaded ball. |
 | Autoplay, feeder and dog | Until post-session time ends or the pool holds the soul cap. The dog returns each missed ball to the feeder. |
 
-If the player owns no dog, then each post-session rally leaves its missed ball on the floor, until the feeder is empty.
+If the player owns no dog, then each post-session rally leaves its missed ball on the floor. The feeder empties one ball at a time.
 
 ### Post-session time
 
@@ -70,7 +70,7 @@ When the player collects the pool, its soul flies to the soul balance as a burst
 
 ### Upgrades
 
-Starting values, including the 30-second gap, are for tuning.
+Starting values are for tuning. The 30-second gap is one of them.
 
 | Upgrade | Effect | Starts at | Each level |
 |---|---|---|---|
@@ -79,19 +79,19 @@ Starting values, including the 30-second gap, are for tuning.
 
 ## Why
 
-The personal best exists from the first rally, so post-session pay is always defined. The personal best rises only when the player sets a new record. One great rally raises post-session pay for good, and beating the record is a reason to play.
+The personal best exists from the first rally. Post-session pay is therefore always defined. The personal best rises only when the player sets a new record. One great rally raises post-session pay for good, and beating the record is a reason to play.
 
-The post-session share stays below 1, so a post-session rally earns less than the same rally played live. Post-session time therefore earns less per hour than a session on autoplay. The game needs no check on whether the player is watching.
+The post-session share stays below 1. A post-session rally therefore earns less than the same rally played live. Post-session time therefore earns less per hour than a session on autoplay. The game needs no check on whether the player is watching.
 
-Post-session time counts from the last save, so a crash or a closed browser tab loses at most 10 seconds of it. A sleeping laptop draws no frames, so the 30-second rule pays its gap as post-session time instead of losing it.
+Post-session time counts from the last save. A crash or a closed browser tab therefore loses at most 10 seconds of it. A sleeping laptop draws no frames. The 30-second rule pays that gap as post-session time instead of losing it.
 
-The pool stops filling at the soul cap until the player collects it, so relaunching or moving the clock ahead cannot refill it. The game has no trusted clock, so the soul cap is the only bound on a clock moved ahead. That risk is accepted.
+The pool stops filling at the soul cap until the player collects it. Relaunching or moving the clock ahead therefore cannot refill it. The game has no trusted clock. The soul cap is therefore the only bound on a clock moved ahead. That risk is accepted.
 
-Without the dog, the feeder empties after its loaded balls, so post-session rallies stop before the pool holds the soul cap. With the dog, post-session rallies continue until the pool holds the soul cap, so the soul cap upgrade matters from the dog onward.
+Without the dog, the feeder empties after its loaded balls. Post-session rallies then stop before the pool holds the soul cap. With the dog, post-session rallies continue until the pool holds the soul cap. The soul cap upgrade matters from the dog onward.
 
 ## Alternatives
 
-A time cap, which the first idle plan set at eight hours, pays more soul as post-session pay grows. The soul cap stays a fixed amount the player raises.
+The first idle plan set a time cap of eight hours. A time cap pays more soul as post-session pay grows. The soul cap stays a fixed amount the player raises.
 
 Post-session pay measured from the last autoplay session is undefined before the first session. One short lucky session can also set it.
 
