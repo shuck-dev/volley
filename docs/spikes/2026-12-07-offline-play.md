@@ -6,7 +6,7 @@ Closing the game should not cost progress. Between sessions, soul keeps accumula
 
 ## Problem
 
-The game earns nothing while it is closed. A player who closes it loses the soul their automation would have earned. The game ties the player to keeping it open.
+The game earns nothing while it is closed. A player who closes it loses the soul their [automation](2026-12-06-automation-loop.md) would have earned. The game ties the player to keeping it open.
 
 ## Answer
 
@@ -19,7 +19,7 @@ The game earns nothing while it is closed. A player who closes it loses the soul
 | Soul balance | The soul the player holds to spend. |
 | Personal best | The player's longest rally, in hits. |
 | Tier | A speed band of the rally's climb, as on the [Soul](../soul/INDEX.md) page. |
-| Miss rate | For one ball and one tier, Sam's misses under autoplay divided by Sam's hits, over the last 200 hits there. Only rallies played under autoplay from serve to miss count. |
+| Miss rate | For one ball and one tier, [Sam's](../characters/protagonist.md) misses under [autoplay](2026-12-06-automation-loop.md) divided by Sam's hits, over the last 200 hits there. Only rallies played under autoplay from serve to miss count. |
 | Expected rally | The rally Sam is expected to play under autoplay with the current ball, built from that ball's miss rates. |
 | Post-session rate | The expected soul of a rally divided by its expected time, in soul per minute. |
 | Pool | The soul earned in post-session time that the player has not yet collected. |
@@ -37,7 +37,7 @@ While Sam plays a rally under autoplay from serve to miss, the game records each
 
 The expected rally climbs through the current ball's tiers in order, then its final consolidation window. In each tier, the miss rate sets the chance that the rally ends there. A rally that reaches the personal best ends there.
 
-A rally of a given length earns the soul a live rally of that length earns with the current ball. Its time is its hits at the current ball's speed, plus the feeder's serve time. With the dog, its time also includes the dog's return trip. The expected soul and the expected time each average over every point where the rally can end.
+A rally of a given length earns the soul a live rally of that length earns with the current ball. Its time is its hits at the current ball's speed, plus the [feeder's](2026-12-06-automation-loop.md) serve time. With the [dog](2026-12-06-automation-loop.md), its time also includes the dog's return trip. The expected soul and the expected time each average over every point where the rally can end.
 
 ### Automation
 
@@ -86,7 +86,7 @@ Starting values are for tuning. The 30-second gap, the 200-hit window and the de
 
 ## Why
 
-Between sessions, Sam plays under autoplay. Sam's misses there measure how well Sam returns the ball. Any upgrade that makes Sam miss less under autoplay raises the post-session rate with it. No separate upgrade is needed.
+Between sessions, [Sam](../characters/protagonist.md) plays under [autoplay](2026-12-06-automation-loop.md). Sam's misses there measure how well Sam returns the ball. Any upgrade that makes Sam miss less under autoplay raises the post-session rate with it. No separate upgrade is needed.
 
 The miss rate averages the last 200 hits in each tier. One lucky or unlucky session cannot set it. Default hits fill a tier Sam rarely reaches under autoplay. Real hits replace them as they come. Keying the stats by ball means a player cannot record them with an easy ball and then switch. Counting only rallies played under autoplay from serve to miss stops the player from recording only the easy stretches.
 
