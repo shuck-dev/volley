@@ -4,13 +4,13 @@ Where [Ball Speed Tiers and Physics Ceiling](speed-tiers.md) owns the physics ce
 
 ## Why tiers exist
 
-A linear speed ramp gives the player no landmarks. The ball gets faster and the number on a bar goes up; nothing along the way acknowledges the work the rally is doing. Tiers break the ramp into distinct beats so the climb has shape (the count is tunable). Each tier is a short stretch of rally with a recognisable entry speed and a handover to the next tier. A tier takes a handful of hits to climb, and the top tier takes more hits than the lower ones.
+A linear speed ramp gives the player no landmarks. The ball gets faster and the number on a bar goes up; nothing along the way acknowledges the work the rally is doing. Tiers break the ramp into distinct beats so the climb has shape (the count is tunable). Each tier is a short stretch of rally with a recognisable entry speed and a handover to the next tier. The hits a tier takes equal its band width divided by the speed the ball gains per hit, so the wider top tier takes more hits than the lower ones.
 
 Crossing a tier's ceiling registers as a payout. The consolidation below is the mechanism that registers it.
 
 ## Soul multiplier
 
-Each ball carries a separate soul multiplier. Each hit gathers soul into the ball equal to its multiplier, and each consolidation raises the multiplier, so later hits gather more. A miss resets that ball's multiplier; balls that did not miss keep the multiplier they have built. Two balls on the court have two independent multiplier tracks.
+Each ball carries a separate soul multiplier. Each hit gathers soul into the ball equal to its multiplier, and each consolidation raises the multiplier, so later hits gather more. Two balls on the court have two independent multiplier tracks.
 
 ## Consolidation
 
@@ -27,13 +27,13 @@ A miss discards the soul the ball has gathered and resets its soul multiplier an
 
 The payout is tuned for first playtest, not for shipped balance. A shop voucher and an item-unlock signal are viable alternatives for a later pass; they become extra rewards on a crossing without replacing the soul burst.
 
-Tone constraints: no banners, no floating text, no venue-rule violations. Rewards are a sound, a light, a trail, a soul deposit, or an unlock signal the player will see next time they visit the shop. Quiet and diegetic.
+Tone constraints: no banners, no floating text, no venue-rule violations. Rewards are a light, a soul deposit, or an unlock signal the player will see next time they visit the shop. Quiet and diegetic.
 
 ## What a tier climb feels like
 
-A single tier climb is a sustained stretch of rally. The speed bar fills inside its current band, the audio wash climbs, and the paddle starts to feel like it matters a little more on each return. At the top of the band the consolidation fires, the ball drops to the next tier's floor, and the climb starts again from a new base.
+A single tier climb is a sustained stretch of rally. The ball speeds up on each hit and the speed bar fills inside its current band, while each hit gathers soul at the ball's current multiplier. At the top of the band the ball shakes, bursts into stars and releases its soul, then the climb starts again from a lower speed.
 
-Across a full run the player's felt arc is: the first tier is the warm-up, the middle tiers are the acknowledgement, and the top tier is the commitment, repeated for as long as the rally lives. A miss anywhere in that arc drops back to the first tier; the next rally starts the climb over, which is a feature of the loop. The work of the run is producing consolidations, and the shop loop is where those rewards get spent.
+Across a full run the player's felt arc is: the first tier is the warm-up, the middle tiers are the acknowledgement, and the top tier is the commitment, repeated for as long as the rally lives. A miss anywhere in that arc ends the climb; the next rally starts it over, which is a feature of the loop. The work of the run is producing consolidations, and the shop loop is where those rewards get spent.
 
 ## Open questions
 

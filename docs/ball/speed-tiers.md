@@ -15,7 +15,7 @@ No tier and no item or effect pushes a ball past the world's hardest speed.
 
 Speed progression is a ladder of tiers. Tier 0 is the base rally speed, and each tier above it is a higher band. A tier is a floor and a ceiling, each set as a share of the ball's max speed. The ball's max speed is its own max, capped at the world's hardest speed.
 
-The top tier's ceiling is the ball's max speed, so a stronger ball's top tier reaches higher, up to the world's hardest speed. Each hit raises the ball's speed by a fixed step. A tier takes a handful of hits to climb, and the top tier takes more hits than the lower ones because its band is wider.
+The top tier's ceiling is the ball's max speed, so a stronger ball's top tier reaches higher, up to the world's hardest speed. Each hit raises the ball's speed by a fixed step. The hits a tier takes equal its band width divided by the speed the ball gains per hit, so the wider top tier takes more hits than the lower ones.
 
 Rally speed accumulates across paddle hits and persists through mid-rally grab-and-release. A grab-and-release in a tier lands in the same tier.
 
@@ -32,4 +32,4 @@ The top tier has nothing above it. Completing it drops the ball to the top tier'
 ## Reset behaviour
 
 - **Miss:** the ball resets to Tier 0 and to the Tier 0 floor.
-- **Tier completion:** the ball moves up one tier and its speed becomes the new tier's floor. Speed does not carry across tiers; the drop is the reset beat.
+- **Tier completion:** the ball moves up one tier, or repeats the top tier (see [The top tier](#the-top-tier)), and its speed becomes that tier's floor. Speed does not carry across tiers; the drop is the reset beat.
