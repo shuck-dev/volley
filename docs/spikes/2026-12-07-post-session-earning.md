@@ -38,7 +38,7 @@ The pool holds post-session soul up to the soul cap. Once full, the pool stops f
 
 When a session starts, every ball is where post-session play left it. The feeder holds only its unused balls. Missed balls lie on the floor unless the dog fetched them back. This retires the spawn stack at launch.
 
-A notification reports the pool's total and the balls left in the feeder. While the player hovers over Sam, Sam's hover card shows the pool against the soul cap.
+When a session starts with soul in the pool, a tag pops out of the [interface bar](https://github.com/shuck-dev/volley/issues/1433) with the pool's total and the balls left in the feeder. While the player hovers over Sam, Sam's hover card shows the pool against the soul cap.
 
 ### Upgrades
 
@@ -75,7 +75,6 @@ A window of the last 200 hits per tier needs placeholder hits for tiers Sam rare
 
 ## Open Questions
 
-- What the UI bar notification looks like.
 - Which input collects the pool.
 - The weighted average's step size and each tier's starting miss rate.
 - Whether the personal best counts the hits on one ball or across all balls in play.
