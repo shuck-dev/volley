@@ -12,8 +12,8 @@ Every new spike uses the same sections, in this order, so a reader always knows 
 |---|---|
 | TL;DR | A short paragraph of short sentences: why the spike exists, then its main conclusions. |
 | Problem | A short paragraph on what prompted the spike. |
-| Answer | The design, decision or finding, stated as rules. Reasons go in Why. |
-| Why | Short paragraphs, one reason each. |
+| Answer | The design, decision or finding, stated as rules and grouped under a few topic headings. Reasons go in Why. |
+| Why | Short paragraphs, one reason each, under the Answer's topic headings in the same order. |
 | Alternatives | Optional. What was weighed and dropped. |
 | Open Questions | Optional, the last section of the argument. What play or a later spike must settle. |
 | Terms | Optional appendix, at the very end. The formal definition of each term. |
