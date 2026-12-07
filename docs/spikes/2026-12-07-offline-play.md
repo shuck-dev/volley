@@ -2,7 +2,7 @@
 
 ## TL;DR
 
-Closing the game should not cost progress. Between sessions, soul therefore accumulates at a rate predicted from autoplay's own misses. That rate never assumes a rally longer than the player's personal best. Autoplay alone earns at that rate for one rally. The feeder and the dog then extend that time. Without autoplay, nothing accumulates. The soul gathers in a pool with an upgradeable cap. After a notification, the player collects it from Sam.
+Closing the game should not cost progress. Between sessions, soul keeps accumulating at a rate predicted from autoplay's own misses. That rate never assumes a rally longer than the player's personal best. Autoplay alone earns at that rate for one rally. The feeder and the dog then extend that time. Without autoplay, nothing accumulates. The soul gathers in a pool with an upgradeable cap. After a notification, the player collects it from Sam.
 
 ## Problem
 
