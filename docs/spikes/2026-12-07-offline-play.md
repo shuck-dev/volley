@@ -2,7 +2,7 @@
 
 ## TL;DR
 
-Closing the game should not cost the player progress, so the player's automation keeps playing between sessions. Each post-session rally reaches a share of the player's personal best, and the automation owned sets how many run. Their soul fills a pool, capped by an upgrade so it cannot grow forever, which a notification reports and the player collects from Sam.
+Closing the game should not cost progress, so the player's automation plays rallies between sessions, each reaching a share of the player's personal best. Autoplay plays one, the feeder adds one per loaded ball, and the dog returns missed balls so play continues. Their soul fills a pool, capped by an upgrade so it cannot grow forever, which a notification reports and the player collects from Sam.
 
 ## Problem
 
@@ -35,7 +35,7 @@ If the game closes during a live rally, then the game finishes that rally as a p
 
 ### Automation
 
-The automation the player owns sets how many post-session rallies run.
+The player's automation plays the number of post-session rallies this table gives.
 
 | Automation owned | Post-session rallies played |
 |---|---|
