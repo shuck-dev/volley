@@ -2,11 +2,11 @@
 
 ## TL;DR
 
-Closing the game should not cost progress. Between sessions, soul keeps accumulating at a rate predicted from autoplay's own misses. That rate never assumes a rally longer than the player's personal best. Autoplay alone earns at that rate for one rally. The feeder and the dog then extend that time. Without autoplay, nothing accumulates. The soul gathers in a pool with an upgradeable cap. After a notification, the player collects it from Sam.
+Closing the game should not cost progress. Between sessions, soul keeps accumulating at a rate predicted from autoplay's own misses. That rate never assumes a rally longer than the player's personal best. Autoplay alone earns at that rate for one rally. The feeder and the dog extend that time. Without autoplay, nothing accumulates. The soul gathers in a pool with an upgradeable cap. After a notification, the player collects it from Sam.
 
 ## Problem
 
-The game earns nothing while it is closed. A player who closes it loses the soul their automation would have earned. The game therefore ties the player to keeping it open.
+The game earns nothing while it is closed. A player who closes it loses the soul their automation would have earned. The game ties the player to keeping it open.
 
 ## Answer
 
@@ -60,7 +60,7 @@ If a running game draws no frame for more than 30 seconds, then that gap counts 
 
 ### Clock changes
 
-The save records the latest clock time the game has read. If a launch reads an earlier time, then the clock was moved forward before. Post-session time then earns nothing until the clock passes the recorded time. The goblin also antagonises the player for it. The goblin spike decides how.
+The save records the latest clock time the game has read. If a launch reads an earlier time, then the clock was moved forward before. Post-session time earns nothing until the clock passes the recorded time. The goblin also antagonises the player for it. The goblin spike decides how.
 
 ### The pool
 
@@ -86,19 +86,19 @@ Starting values are for tuning. The 30-second gap, the 200-hit window and the de
 
 ## Why
 
-Autoplay is what runs between sessions. Its own misses therefore measure how well it plays. Any upgrade that makes autoplay miss less raises the post-session rate with it. No separate upgrade is needed.
+Autoplay is what runs between sessions. Its own misses measure how well it plays. Any upgrade that makes autoplay miss less raises the post-session rate with it. No separate upgrade is needed.
 
-The miss rate averages the last 200 hits in each tier. One lucky or unlucky session cannot set it. Default hits fill a tier autoplay rarely reaches. Real hits then replace them as they come. Keying the stats by ball means a player cannot record them with an easy ball and then switch. Counting only rallies autoplay ran from serve to miss stops the player from recording only the easy stretches.
+The miss rate averages the last 200 hits in each tier. One lucky or unlucky session cannot set it. Default hits fill a tier autoplay rarely reaches. Real hits replace them as they come. Keying the stats by ball means a player cannot record them with an easy ball and then switch. Counting only rallies autoplay ran from serve to miss stops the player from recording only the easy stretches.
 
-The personal best caps the expected rally. A post-session rally never beats a rally the player has played. Soul grows faster than rally length. The rate therefore averages soul over every ending, not the soul of an average-length rally.
+The personal best caps the expected rally. A post-session rally never beats a rally the player has played. Soul grows faster than rally length. The rate averages soul over every ending, not the soul of an average-length rally.
 
-Post-session time earns about what an open game on autoplay earns. Closing the game therefore costs no progress. The game needs no check on whether the player is watching.
+Post-session time earns about what an open game on autoplay earns. Closing the game costs no progress. The game needs no check on whether the player is watching.
 
-Post-session time counts from the last save. A crash or a closed browser tab therefore loses at most 10 seconds of it. A sleeping laptop draws no frames. The 30-second rule pays that gap as post-session time instead of losing it.
+Post-session time counts from the last save. A crash or a closed browser tab loses at most 10 seconds of it. A sleeping laptop draws no frames. The 30-second rule pays that gap as post-session time instead of losing it.
 
-The pool stops filling at the soul cap until the player collects it. Relaunching therefore cannot refill it. The game has no trusted clock. A forward move therefore looks like a real absence. Most players who move the clock forward set it back afterwards. That return reads earlier than the recorded time. The borrowed time then earns nothing until the real clock catches up. The goblin turns the catch into play instead of a silent penalty.
+The pool stops filling at the soul cap until the player collects it. Relaunching cannot refill it. The game has no trusted clock. A forward move looks like a real absence. Most players who move the clock forward set it back afterwards. That return reads earlier than the recorded time. The borrowed time earns nothing until the real clock catches up. The goblin turns the catch into play instead of a silent penalty.
 
-Without the dog, the feeder empties after its loaded balls. Post-session earning then stops before the pool holds the soul cap. With the dog, it continues until the pool holds the soul cap. The soul cap upgrade matters from the dog onward.
+Without the dog, the feeder empties after its loaded balls. Post-session earning stops before the pool holds the soul cap. With the dog, it continues until the pool holds the soul cap. The soul cap upgrade matters from the dog onward.
 
 ## Alternatives
 
