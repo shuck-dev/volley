@@ -6,7 +6,7 @@ The court keeps earning while the player is away. Rallies played away pay a shar
 
 ## Problem
 
-Nothing is earned while the game is closed, so coming back brings no news. Earning away needs a rate that is always defined and that one lucky session cannot inflate, a limit so the court cannot generate forever, and a return the player notices.
+Nothing is earned while the game is closed, so coming back brings no news. Earning away needs a rate that is always defined and reflects what the player has earned, a limit so the court cannot generate forever, and a return the player notices.
 
 ## Answer
 
