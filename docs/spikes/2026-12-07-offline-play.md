@@ -2,7 +2,7 @@
 
 ## TL;DR
 
-Closing the game should not cost progress. Between sessions, soul keeps accumulating at a rate predicted from Sam's misses under autoplay. That rate never assumes a rally longer than the player's personal best. With autoplay alone, that rate holds for one rally. The feeder and the dog complete the loop. Together, they keep Sam rallying between sessions. Without autoplay, nothing accumulates. The soul gathers in a pool with an upgradeable cap. After a notification, the player collects it from Sam.
+Closing the game should not cost progress. Between sessions, soul keeps accumulating at a rate predicted from [Sam's](../characters/protagonist.md) misses under [autoplay](2026-12-06-automation-loop.md). That rate never assumes a rally longer than the player's personal best. With autoplay alone, that rate holds for one rally. The [feeder and the dog](2026-12-06-automation-loop.md) complete the loop. Together, they keep Sam rallying between sessions. Without autoplay, nothing accumulates. The soul gathers in a pool with an upgradeable cap. After a notification, the player collects it from Sam.
 
 ## Problem
 
@@ -60,7 +60,7 @@ If a running game draws no frame for more than 30 seconds, then that gap counts 
 
 ### Clock changes
 
-The save records the latest clock time the game has read. If a launch reads an earlier time, then the clock was moved forward before. Post-session time earns nothing until the clock passes the recorded time. The goblin also antagonises the player for it. The goblin spike decides how.
+The save records the latest clock time the game has read. If a launch reads an earlier time, then the clock was moved forward before. Post-session time earns nothing until the clock passes the recorded time. The goblin also antagonises the player for it. The [goblin spike](https://github.com/shuck-dev/volley/issues/1417) decides how.
 
 ### The pool
 
