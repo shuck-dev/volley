@@ -6,7 +6,7 @@ Closing the game should not cost progress. Between sessions, soul keeps accumula
 
 ## Problem
 
-Between sessions, the game earns nothing. The player loses all the soul their [automation](2026-12-06-automation-loop.md) could have gathered in that time. That loss ties the player to keeping the game open.
+Between sessions, the player earns nothing. They lose all the soul their [automation](2026-12-06-automation-loop.md) could have gathered in that time. That loss ties the player to keeping the game open.
 
 ## Answer
 
