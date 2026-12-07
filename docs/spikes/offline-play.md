@@ -2,25 +2,33 @@
 
 ## Idea
 
-The court keeps earning while the game is closed, so coming back brings soul. Time away earns what the court's automation could earn on its own, and a soul cap, raised on the upgrade board, stops it generating forever.
+The court keeps earning while the player is away, so coming back brings soul. Each rally played away pays a share of what the player's personal best rally pays, the court's automation sets how many rallies it plays, and a soul cap, raised on the upgrade board, stops it generating forever.
 
 ## Shape
 
 **What time away earns**
 
+- Each rally played away counts as a rally of a share of the player's personal best volley count, paid with the current ball through the usual tiers and bursts.
+- The share starts at half, so time away earns less than live play and closing the game never beats leaving it running.
+- The personal best exists from the first rally and only goes up, so the rate is always defined, a lucky session cannot inflate it, and beating the record raises what time away earns.
+- The automation sets how many rallies the court plays: autoplay alone plays one, the feeder adds one per loaded ball, and with the dog play runs on.
+
+**When time is away**
+
 - Time away counts from the last save, so a crash or a closed browser tab still counts.
-- The rate is the soul per minute the court earned in its last autoplay session, so a stronger ball earns more away without separate tuning.
-- The automation sets how long the court plays: autoplay alone plays out one rally, the feeder adds a rally per loaded ball, and with the dog play runs on.
-- A clock that reads earlier than the last save earns nothing.
+- A long gap in an open game, such as a sleeping laptop, is paid as time away and only as time away, so no gap is counted twice.
+- There is no trusted clock. A clock that reads earlier than the last save earns nothing; a clock set forward is bounded only by the soul cap, and that risk is accepted.
 
 **The soul cap**
 
-- Soul earned while away builds up to the soul cap and stops there.
+- Soul earned with no one playing builds up to the soul cap and stops there, whether the game is closed or left open and unattended.
 - The cap is an upgrade on the upgrade board; each level holds more.
+- Without the dog the court stops before reaching the cap, so the cap starts to matter once the dog closes the loop.
 
 | Upgrade | Felt as |
 |---|---|
 | Soul cap | A longer time away still pays in full. |
+| Away share | Rallies played away come closer to the personal best. |
 
 **Coming back**
 
@@ -31,5 +39,7 @@ The court keeps earning while the game is closed, so coming back brings soul. Ti
 - What does a returning player with no automation get: nothing, or a small amount from the start?
 - What holds the waiting soul on the court, and does it show how full it is against the cap?
 - Does the court show what happened while away, such as rallies played or balls left in the feeder?
-- Does the soul cap also bound play while the game is open and unattended, or only time with the game closed?
-- The starting cap, and how much each level raises it.
+- Do rallies played away use up the feeder's balls, leaving an empty feeder and balls on the floor without the dog?
+- Does uncollected soul count against the cap on the next time away, or does each time away fill its own?
+- When does play with the game open count as unattended, so the cap applies?
+- The starting cap, the starting share, and how much each level raises them.
