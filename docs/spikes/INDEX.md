@@ -28,6 +28,7 @@ A spike stands on its own and is read on its own terms. Pages in the main wiki s
 | 2026-04-26 | [Reality](2026-04-26-reality.md) | How the second style looked, sounded and was staged. |
 | 2026-04-26 | [The Cliff, the Gate, the Postgame](2026-04-26-postgame.md) | How the ending worked and what came after it. |
 | 2026-04-26 | [Construction](2026-04-26-construction.md) | What shape the first part took: the tournament, the rally and the count. |
+| 2026-04-22 | [Tier Item Behaviours](2026-04-22-tier-item-behaviours.md) | How Court Lines, Training Ball, Wrist Brace and the halve-on-miss items would act on the tier ladder. |
 | 2026-04-22 | [Web Export Threading](2026-04-22-web-export-threading.md) | How to ship the threaded web build. |
 | 2026-04-16 | [The Tinkerer at Work](2026-04-16-tinkerer-at-work.md) | How the workbench took items, worked at its own pace and returned them. |
 | 2026-04-16 | [The Shop](2026-04-16-shop.md) | How the friend's corner of the court was laid out: table, catalog, shipping counter. |
