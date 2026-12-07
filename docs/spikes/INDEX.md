@@ -60,24 +60,24 @@ A spike is reference work: it stands on its own and is read on its own terms. Pa
 
 | Spike | The question |
 |---|---|
-| [Effect System](2026-06-02-effect-system-overview.md) | How all gameplay modifiers came to flow through one system. |
-| [Anatomy of an Effect](2026-06-02-effect-system-anatomy.md) | What an effect is made of: trigger, condition and outcome. |
-| [Evaluation](2026-06-02-effect-system-evaluation.md) | How an event resolves into an outcome. |
-| [Effect System Reference](2026-06-02-effect-system-reference.md) | What the stable vocabulary of types and stat keys was. |
-| [Effect System Runtime](2026-06-02-effect-system-runtime.md) | How stats resolve, oscillate and delay at runtime. |
-| [Effect System Implementation Record](2026-06-02-effect-system-record.md) | What the prototype implementation built and where it lived. |
+| [Effect System](2026-04-01-effect-system-overview.md) | How all gameplay modifiers came to flow through one system. |
+| [Anatomy of an Effect](2026-04-01-effect-system-anatomy.md) | What an effect is made of: trigger, condition and outcome. |
+| [Evaluation](2026-04-01-effect-system-evaluation.md) | How an event resolves into an outcome. |
+| [Effect System Reference](2026-04-01-effect-system-reference.md) | What the stable vocabulary of types and stat keys was. |
+| [Effect System Runtime](2026-04-01-effect-system-runtime.md) | How stats resolve, oscillate and delay at runtime. |
+| [Effect System Implementation Record](2026-04-01-effect-system-record.md) | What the prototype implementation built and where it lived. |
 
 ## Story and structure
 
 | Spike | The question |
 |---|---|
 | [The Break Scene](2026-04-06-break-scene.md) | What the player walks through between pre-break and post-break. |
+| [Milestones](2026-04-06-milestones.md) | How the protagonist moves through competition classes by qualifying and dueling. |
 | [The Two Styles](2026-04-26-two-styles.md) | How Construction and Reality fit together as one game. |
 | [Construction](2026-04-26-construction.md) | What shape the first part took: the tournament, the rally and the count. |
 | [Reconstruction](2026-04-26-reconstruction.md) | What the arc after the break held: the search, memories and the key. |
 | [Reality](2026-04-26-reality.md) | How the second style looks, sounds and is staged. |
 | [The Cliff, the Gate, the Postgame](2026-04-26-postgame.md) | How the ending works and what comes after it. |
 | [The Break](2026-05-24-the-break.md) | How the rupture between Construction and Reality was shaped. |
-| [Milestones](2026-05-24-milestones.md) | How the protagonist moves through competition classes by qualifying and dueling. |
 | [Times](2026-05-24-times.md) | Which periods the two styles sit in. |
 | [Achievements](2026-05-25-achievements.md) | How feats surface in the world's own voice rather than as a menu. |
