@@ -14,6 +14,8 @@ The court keeps earning while the player is away, so coming back brings soul. Ea
 - Away pay rises in steps as the share crosses tier ceilings, matching the steps of the climb in live play.
 - An away rally takes as long as its hits would at the current ball's speed, plus the serve after the miss, so time away plays no faster than the court would.
 - The automation sets how many rallies the court plays: autoplay alone plays one, the feeder adds one per loaded ball, and with the dog play runs on.
+- With no automation, a rally live when the game closes plays out to its end and pays; nothing more is earned.
+- Rallies played away use the feeder's balls. Without the dog, the player comes back to an emptier feeder and balls on the floor.
 
 **When time is away**
 
@@ -35,12 +37,15 @@ The court keeps earning while the player is away, so coming back brings soul. Ea
 
 **Coming back**
 
-- The soul earned waits on the court, and the player collects it as a burst of motes.
+- A notification, in the same style as the UI bar, tells what happened while away: rallies played, soul earned, and balls left in the feeder. The UI bar notification is still to be made.
+- Hovering Sam shows the soul waiting in the pool and how full it is against the cap.
+- The player collects the pool as a burst of motes.
 
-## Open questions
+## Starting values
 
-- What does a returning player with no automation get: nothing, or a small amount from the start?
-- What holds the waiting soul on the court, and does it show how full it is against the cap?
-- Does the court show what happened while away, such as rallies played or balls left in the feeder?
-- Do rallies played away use up the feeder's balls, leaving an empty feeder and balls on the floor without the dog?
-- The starting cap, the starting share, and how much each level raises them, balanced so open and closed play both pay fairly.
+Starting points for tuning, not settled numbers.
+
+| Value | Start | Each level |
+|---|---|---|
+| Soul cap | What one hour away pays at the starting share | Adds an hour |
+| Away share | Half the personal best | Adds a tenth, up to nine tenths |
