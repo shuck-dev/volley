@@ -8,7 +8,7 @@ The soul goes into a pool with an upgradeable cap. That pool stays with Sam unti
 
 ## Problem
 
-While the game is closed, Sam stops rallying and the player earns nothing. They must keep the window open to gain soul.
+While the game is closed, Sam stops rallying and the player earns nothing. The player must keep the window open to gain soul.
 
 ## Answer
 
@@ -77,9 +77,9 @@ The game stores the latest clock time it has read in each save. If the clock at 
 
 ## Why
 
-Post-session rallies are autoplay rallies. Their soul should follow how well [Sam](../characters/protagonist.md) plays under [autoplay](2026-12-06-automation-loop.md). Any upgrade that makes Sam miss less under autoplay raises the post-session rate too. No separate post-session upgrade is needed.
+Post-session rallies are autoplay rallies. The soul those rallies earn should follow how well [Sam](../characters/protagonist.md) plays under [autoplay](2026-12-06-automation-loop.md). Any upgrade that makes Sam miss less under autoplay raises the post-session rate too. No separate post-session upgrade is needed.
 
-The miss rate counts the last 200 hits in a tier. One lucky or unlucky session cannot swing it far. Default hits stand in for a tier Sam rarely reaches. Recorded hits replace them one at a time.
+The miss rate counts the last 200 hits in a tier. One lucky or unlucky session cannot swing it far. Default hits stand in for a tier Sam rarely reaches. Recorded hits replace those default hits one at a time.
 
 The game keeps separate stats for each ball. An easy ball's record cannot lift a hard ball's rate. The game also counts only whole autoplay rallies, from serve to miss. A player who picks out easy stretches records nothing.
 
