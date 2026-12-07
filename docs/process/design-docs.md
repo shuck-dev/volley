@@ -15,7 +15,10 @@ Every new spike uses the same sections, in this order, so a reader always knows 
 | Answer | The design, decision or finding, stated as rules. Reasons go in Why. |
 | Why | Short paragraphs, one reason each. |
 | Alternatives | Optional. What was weighed and dropped. |
-| Open Questions | Optional, always last. What play or a later spike must settle. |
+| Open Questions | Optional, the last section of the argument. What play or a later spike must settle. |
+| Terms | Optional appendix, at the very end. The formal definition of each term. |
+
+The sections run from least to most detail. Each term gets a casual definition in the sentence where it first appears, and its formal definition in Terms.
 
 Write in prose. A table holds things that compare, such as upgrades, options or metrics; a list holds only items that are truly parallel. Reasoning goes in paragraphs, not bullets.
 
