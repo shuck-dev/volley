@@ -1,7 +1,5 @@
 # Offline Play
 
-*Written 2026-12-07.*
-
 ## Idea
 
 The court keeps earning while the player is away, so coming back brings soul. Each rally played away pays a share of what the player's personal best rally pays, the court's automation sets how many rallies it plays, and a soul cap, raised on the upgrade board, stops it generating forever.

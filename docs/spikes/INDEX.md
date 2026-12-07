@@ -8,7 +8,7 @@ A spike is reference work: it stands on its own and is read on its own terms. Pa
 |---|---|
 | [Player Upgrades](player-upgrades.md) | Being prototyped: how the player spends soul to get better at the rally. |
 | [Automation Loop](automation-loop.md) | Being prototyped: how the player hands the serve and the fetch over to the court. |
-| [Offline Play](offline-play.md) | Being prototyped: how the court earns while the game is closed, and what caps it. |
+| [Offline Play](2026-12-07-offline-play.md) | Being prototyped: how the court earns while the game is closed, and what caps it. |
 | [Ball State Ownership](ball-state-ownership.md) | Who owns a ball's placement, and what the ball's own state machine is left holding. |
 | [Equip Loop Regime](equip-loop-regime.md) | What happens when an item is released somewhere that is not a container. The home and loose model. |
 | [Paddle Animation Collision](paddle-animation-collision.md) | Whether animation drives collision. One fixed collider, the sprite animates over it. |
