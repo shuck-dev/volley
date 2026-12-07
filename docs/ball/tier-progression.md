@@ -1,36 +1,41 @@
 # Ball Speed Tier Progression
 
-Where [Ball Speed Tiers and Physics Ceiling](speed-tiers.md) owns the physics ceiling, tier math, and item stat interactions, this page owns the game-design side: why tiers exist at all, what the player earns when they reach the top of one, and what a tier climb feels like from inside a rally.
+Where [Ball Speed Tiers and Physics Ceiling](speed-tiers.md) owns the physics ceiling and the tier math, this page owns the game-design side: why tiers exist at all, what the player earns when the ball crosses a tier's ceiling, and what a tier climb feels like from inside a rally.
 
 ## Why tiers exist
 
-A linear speed ramp gives the player no landmarks. The ball gets faster and the number on a bar goes up; nothing along the way acknowledges the work the rally is doing. Tiers break the ramp into distinct beats so the climb has shape (three tiers to start, tunable). Each tier is a short stretch of rally with a recognisable entry speed, a structured middle, and a handover to the next tier. On the current court the bands are tight (about ten hits a tier); a wider court raises the speed ceiling and lets the climbs run longer.
+A linear speed ramp gives the player no landmarks. The ball gets faster and the number on a bar goes up; nothing along the way acknowledges the work the rally is doing. Tiers break the ramp into distinct beats so the climb has shape (the count is tunable). Each tier is a short stretch of rally with a recognisable entry speed and a handover to the next tier. A tier takes a handful of hits to climb, and the top tier takes more hits than the lower ones.
 
-Reaching the top of a tier registers as an event. The companion reward ladder below is the mechanism that registers it.
+Crossing a tier's ceiling registers as a payout. The consolidation below is the mechanism that registers it.
 
 ## Soul multiplier
 
-Each ball carries its own soul multiplier. The multiplier starts at 1 on that ball, and each consolidation the players complete with it steps up the rate at which the ball banks soul. A miss resets that ball's multiplier to 1; non-current balls retain whatever multiplier they have built. Two balls on the court means two independent multiplier tracks.
+Each ball carries a separate soul multiplier. Each hit gathers soul into the ball equal to its multiplier, and each consolidation raises the multiplier, so later hits gather more. A miss resets that ball's multiplier; balls that did not miss keep the multiplier they have built. Two balls on the court have two independent multiplier tracks.
 
-## Reward ladder
+## Consolidation
 
-Rewards fire when a ball completes a tier. They are tuned for first playtest, not for shipped balance. The ladder reads off the tier table, so it stretches or shrinks with the tier count; below is the three-tier starting shape, where the top tier is Tier 2.
+One rule covers every tier crossing, the top tier's included:
 
-- **Tier 0 completion** (entering Tier 1). Baseline rally state. No reward fires. The band shift is its own felt beat: the ball arrives in the next register, audio brightens a step, the trail gets a little longer. The rally counter ticks in its normal rhythm.
-- **Tier 1 completion** (entering Tier 2). A bigger audio beat and a sparkle off the ball at the moment of the transition. A soul tick lands on the next paddle hit, and the rally counter flourishes a single beat bigger than its usual tick. A brief aura reads through the next few hits.
-- **Top-tier completion.** Each crossing of the top tier's ceiling releases the soul the ball has gathered as a burst, then the climb runs again from the top tier's floor. A miss ends the repeats. A shop voucher and an item-unlock signal are viable alternatives for a later pass; they become extra rewards on tier completion without replacing the soul burst.
+1. The ball raises its soul multiplier.
+2. The ball releases the soul it has gathered, scaled by its consolidation multiplier, as a burst.
+3. The ball clears its gathered soul.
+4. The ball drops to the floor of the next tier, or to the top tier's floor if it crossed the top tier's ceiling.
 
-All rewards are opt-in for items; an item effect that reacts to a tier completion, filtered to a tier, can add to these without replacing them.
+A short shake and a burst of stars on the ball mark the crossing, and the soul burst follows after a short delay.
+
+A miss discards the soul the ball has gathered and resets its soul multiplier and its tier.
+
+The payout is tuned for first playtest, not for shipped balance. A shop voucher and an item-unlock signal are viable alternatives for a later pass; they become extra rewards on a crossing without replacing the soul burst.
 
 Tone constraints: no banners, no floating text, no venue-rule violations. Rewards are a sound, a light, a trail, a soul deposit, or an unlock signal the player will see next time they visit the shop. Quiet and diegetic.
 
 ## What a tier climb feels like
 
-A single tier climb is a sustained stretch of rally. The speed bar fills inside its current band, the audio wash climbs, and the paddle starts to feel like it matters a little more on each return. At the top of the band the tier reward fires (see ladder above), the band resets to the next tier's floor, and the climb starts again from a new base.
+A single tier climb is a sustained stretch of rally. The speed bar fills inside its current band, the audio wash climbs, and the paddle starts to feel like it matters a little more on each return. At the top of the band the consolidation fires, the ball drops to the next tier's floor, and the climb starts again from a new base.
 
-Across a full run the player's felt arc is: Tier 0 is the warm-up, Tier 1 is the acknowledgement, and the top tier is the commitment. A miss anywhere in that arc drops back to Tier 0; the next rally starts the climb over, which is a feature of the loop. The work of the run is producing consolidations, and the shop loop is where those rewards get spent.
+Across a full run the player's felt arc is: the first tier is the warm-up, the middle tiers are the acknowledgement, and the top tier is the commitment, repeated for as long as the rally lives. A miss anywhere in that arc drops back to the first tier; the next rally starts the climb over, which is a feature of the loop. The work of the run is producing consolidations, and the shop loop is where those rewards get spent.
 
 ## Open questions
 
-- Tier 0 completion is currently rewardless. If playtest shows Tier 1 entry feels abrupt, a very small fiction-only beat (a single sparkle, no soul) can fill the gap without changing the ladder's economy.
-- Tier count and band widths. Three to start; whether the climbs want to run longer is a court-width question (a wider court raises the ceiling and stretches the bands) more than a tier-count one.
+- Every crossing pays by the same rule, the first tier's included. If playtest shows early payouts feel too frequent or too small, the early crossings can change without changing the rule for the rest.
+- Tier count and band widths are tuning. Playtest decides whether the climbs want to run longer.
