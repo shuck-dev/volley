@@ -2,7 +2,7 @@
 
 ## TL;DR
 
-Closing the game should not cost progress. Post-session time starts at a session's last save and ends at the next launch. In that time, the player earns soul at a rate predicted from [Sam's](../characters/protagonist.md) misses under [autoplay](2026-12-06-automation-loop.md). Each expected rally stops at the player's personal best. With autoplay alone, the rate holds for one rally. Without autoplay, the rate is zero. The [feeder and the dog](2026-12-06-automation-loop.md) complete the loop and keep Sam playing until the next launch.
+Closing the game should not cost progress. Post-session time spans from a session's last save to the next launch. In that time, the player earns soul at a rate predicted from [Sam's](../characters/protagonist.md) misses under [autoplay](2026-12-06-automation-loop.md). Each expected rally stops at the player's personal best. With autoplay alone, the rate holds for one rally. Without autoplay, the rate is zero. The [feeder and the dog](2026-12-06-automation-loop.md) complete the loop and keep Sam playing until the next launch.
 
 The soul goes into a pool with an upgradeable cap. That pool stays with Sam until the player collects its soul. When a session starts with soul still in the pool, the game announces the total.
 
@@ -14,7 +14,7 @@ While the game is closed, Sam stops rallying and the player earns nothing. They 
 
 ### Post-session time
 
-A session is one run of the game. Post-session time starts at a session's last save and ends at the next launch. The game saves every 10 seconds.
+A session is one run of the game. Post-session time spans from a session's last save to the next launch. The game saves every 10 seconds.
 
 Live play is play during a session. If a running game draws no frame for more than 30 seconds, then the game counts that gap as post-session time. The gap follows every rule below. Live play pays nothing for that gap.
 
