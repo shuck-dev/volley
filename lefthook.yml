@@ -58,6 +58,14 @@ pre-commit:
         - "addons/**"
         - "build/**"
       run: python3 .ci/check_comments.py {staged_files}
+    docs-prose:
+      glob: "docs/**/*.md"
+      exclude:
+        - "docs/private/**"
+      run: python3 .ci/check_docs_prose.py --staged {staged_files}
+    docs-prose-self-test:
+      glob: ".ci/check_docs_prose.py"
+      run: python3 .ci/check_docs_prose.py --self-test
     gut:
       glob: "*.gd"
       exclude:
