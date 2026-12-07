@@ -133,6 +133,6 @@ A rate from the last session under autoplay alone counts only that session's hit
 | Tier | A speed band of the rally's climb, as the [Soul](../soul/INDEX.md) page sets out. |
 | Miss rate | For one ball and one tier, the chance that Sam fails to return the ball on one hit under autoplay, measured over the last 200 recorded hits in that tier. |
 | Balls in play | The balls Sam rallies at once. |
-| Post-session rate | For each ball in play, the average soul over every possible rally under autoplay divided by the average time, summed over the balls in play, in soul per minute. |
+| Post-session rate | The soul per minute the player earns in post-session time, summed over the balls in play. For each ball, it is the average soul over every possible rally under autoplay, divided by the average time. |
 | Pool | Soul from post-session time that the player has not yet collected. |
 | Soul cap | The pool's maximum soul. |
