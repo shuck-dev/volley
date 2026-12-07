@@ -94,7 +94,7 @@ Effect 1
 
 Base cost: 150 friendship
 
-The `expand_kit_slots` outcome is deprecated under the role model in [`06-roles.md`](06-roles.md); kit-slot enforcement for Spare is tracked in Linear (Kit slot enforcement).
+The `expand_kit_slots` outcome is deprecated under the role model in [`06-roles.md`](item-roles.md); kit-slot enforcement for Spare is tracked in Linear (Kit slot enforcement).
 
 ---
 
