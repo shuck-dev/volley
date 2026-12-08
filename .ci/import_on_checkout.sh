@@ -35,11 +35,17 @@ while read -r pid command_line; do
 	esac
 done < <(ps -axo pid=,args= 2> /dev/null || true)
 
-# A hung Godot must not hang every branch switch, and a timeout's 124 lands in the failure branch.
+# A hung Godot must not hang every branch switch.
 limit=()
 command -v timeout > /dev/null 2>&1 && limit=(timeout 300)
 
-if ! output=$(${limit[@]+"${limit[@]}"} godot --headless --path "$root" --import 2>&1); then
+status=0
+output=$(${limit[@]+"${limit[@]}"} godot --headless --path "$root" --import 2>&1) || status=$?
+if [ "$status" -eq 124 ]; then
+	echo "import-on-checkout: godot --import timed out after 300s, the class cache may be stale" >&2
+	exit 0
+fi
+if [ "$status" -ne 0 ]; then
 	printf '%s\n' "$output" | tail -20 >&2
 	echo "import-on-checkout: godot --import failed, the class cache may be stale" >&2
 	exit 0
