@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Re-imports the Godot project after a branch switch so the class and UID caches match the new tree.
+# Re-imports the Godot project after a branch switch so its caches match the new tree.
 # SKIP_GODOT_IMPORT=1 opts out, and no outcome here may fail the checkout.
 
 set -eu
@@ -20,16 +20,17 @@ command -v godot > /dev/null 2>&1 || exit 0
 root=$(pwd -P)
 
 # A second Godot on this project would race ours over .godot, whichever way it was launched.
-while read -r pid command_line; do
+while read -r process_id command_line; do
 	binary=${command_line%% *}
 	case "${binary##*/}" in
 		[Gg]odot*) ;;
 		*) continue ;;
 	esac
-	cwd=$(readlink "/proc/$pid/cwd" 2> /dev/null || true)
-	case "$cwd|$command_line " in
+	working_directory=$(readlink "/proc/$process_id/cwd" 2> /dev/null || true)
+	case "$working_directory|$command_line " in
 		"$root|"* | *" $root "* | *" $root/"*)
-			echo "import-on-checkout: skipped, a Godot process (pid $pid) has this project open"
+			echo "import-on-checkout: skipped, a Godot process (process $process_id) has this project open"
+
 			exit 0
 			;;
 	esac
@@ -41,13 +42,18 @@ command -v timeout > /dev/null 2>&1 && limit=(timeout 300)
 
 status=0
 output=$(${limit[@]+"${limit[@]}"} godot --headless --path "$root" --import 2>&1) || status=$?
+
 if [ "$status" -eq 124 ]; then
-	echo "import-on-checkout: godot --import timed out after 300s, the class cache may be stale" >&2
+	echo "import-on-checkout: the import timed out after 300 seconds, the class cache may be stale" >&2
+
 	exit 0
 fi
+
 if [ "$status" -ne 0 ]; then
 	printf '%s\n' "$output" | tail -20 >&2
 	echo "import-on-checkout: godot --import failed, the class cache may be stale" >&2
+
 	exit 0
 fi
+
 echo "import-on-checkout: re-imported the project"
