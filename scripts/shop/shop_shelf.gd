@@ -58,6 +58,17 @@ func total_base_cost() -> int:
 	return total
 
 
+## The balls the shop may offer, leaving out the starting balls every save is given.
+static func sellable(definitions: Array[BallDefinition]) -> Array[BallDefinition]:
+	var available: Array[BallDefinition] = []
+
+	for definition: BallDefinition in definitions:
+		if not definition.is_starting_ball:
+			available.append(definition)
+
+	return available
+
+
 func _add_item(definition: BallDefinition) -> void:
 	var item: ShopItem = ShopItemScene.instantiate()
 	item.name = "ShopItem_%s" % definition.key
@@ -73,7 +84,7 @@ func _add_item(definition: BallDefinition) -> void:
 
 
 func _roll_offering() -> Array[BallDefinition]:
-	var available: Array[BallDefinition] = BallManager.items.duplicate()
+	var available: Array[BallDefinition] = sellable(BallManager.items)
 	available.shuffle()
 
 	return available.slice(0, config.display_slots)

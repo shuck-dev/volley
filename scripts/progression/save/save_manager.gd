@@ -21,6 +21,9 @@ var partners: PartnersState
 var upgrades: UpgradesState
 var catalogue: CatalogueState
 
+## True for the whole session once it began with no save to load, or its save was cleared.
+var is_new_save: bool = false
+
 var _slices: Dictionary[String, SaveSlice] = {}
 var _storage: SaveStorage
 
@@ -42,7 +45,7 @@ func _ready() -> void:
 		_storage = FileSaveStorage.new()
 
 	_ensure_slices()
-	load_from_disk()
+	is_new_save = not load_from_disk()
 
 	_autosave_timer = Timer.new()
 	_autosave_timer.wait_time = _autosave_interval
@@ -151,6 +154,8 @@ func clear_save() -> void:
 
 	for key: String in _slices:
 		_slices[key].clear()
+
+	is_new_save = true
 
 	_write_to_disk()
 
