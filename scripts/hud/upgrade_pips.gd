@@ -8,7 +8,7 @@ extends Control
 
 var _level := 0
 var _max_level := 0
-var _color := Color.WHITE
+var _colour := Color.WHITE
 
 
 func _draw() -> void:
@@ -19,14 +19,14 @@ func _draw() -> void:
 		var dot_centre := Vector2(first_x + index * spacing, centre_y)
 
 		if index < _level:
-			draw_circle(dot_centre, radius, _color, true, -1.0, true)
+			draw_circle(dot_centre, radius, _colour, true, -1.0, true)
 		else:
-			draw_circle(dot_centre, radius, _color, false, outline_width, true)
+			draw_circle(dot_centre, radius, _colour, false, outline_width, true)
 
 
-func show_levels(level: int, max_level: int, color: Color) -> void:
+func show_levels(level: int, max_level: int, colour: Color) -> void:
 	_level = level
 	_max_level = max_level
-	_color = color
+	_colour = colour
 
 	queue_redraw()

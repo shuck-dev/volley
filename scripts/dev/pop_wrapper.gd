@@ -5,7 +5,7 @@ extends PanelContainer
 @export var pop_label: Label
 @export var dock_button: Button
 
-var _drag := DraggableBehavior.new()
+var _drag := DraggableBehaviour.new()
 
 
 func _gui_input(event: InputEvent) -> void:

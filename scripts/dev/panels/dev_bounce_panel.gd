@@ -6,7 +6,7 @@ extends VBoxContainer
 @export var arc_travel_overlay: ArcTravelOverlay
 @export var ball_name_overlay: BallNameOverlay
 
-var _drag := DraggableBehavior.new()
+var _drag := DraggableBehaviour.new()
 var _rows: GridContainer
 
 

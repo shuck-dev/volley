@@ -47,22 +47,22 @@ func _draw() -> void:
 	if _state == CursorState.State.DEFAULT:
 		return
 
-	var ring_color: Color = _color_for_state(_state)
+	var ring_colour: Color = _colour_for_state(_state)
 	draw_arc(
-		Vector2.ZERO, style.cursor_radius_px, 0.0, TAU, 32, ring_color, style.ring_width_px, true
+		Vector2.ZERO, style.cursor_radius_px, 0.0, TAU, 32, ring_colour, style.ring_width_px, true
 	)
 
 	# Centre dot reads as the press point regardless of which state is active.
-	draw_circle(Vector2.ZERO, style.ring_width_px, ring_color)
+	draw_circle(Vector2.ZERO, style.ring_width_px, ring_colour)
 
 
-func _color_for_state(state: CursorState.State) -> Color:
+func _colour_for_state(state: CursorState.State) -> Color:
 	match state:
 		CursorState.State.CAN_DROP:
-			return style.color_can_drop
+			return style.colour_can_drop
 
 		CursorState.State.FORBIDDEN:
-			return style.color_forbidden
+			return style.colour_forbidden
 
 		_:
-			return style.color_default
+			return style.colour_default

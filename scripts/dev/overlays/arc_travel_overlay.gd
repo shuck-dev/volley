@@ -85,14 +85,14 @@ func _draw() -> void:
 				if arc_idx < ARC_ALPHAS.size()
 				else ARC_ALPHAS[ARC_ALPHAS.size() - 1]
 			)
-			var color := Color(0.4, 0.9, 0.4, alpha)
+			var colour := Color(0.4, 0.9, 0.4, alpha)
 
 			for i in range(arc.size() - 1):
 				var from_point: Vector2 = arc[i]
 				var to_point: Vector2 = arc[i + 1]
 				var a: Vector2 = _project_to_canvas(from_point)
 				var b: Vector2 = _project_to_canvas(to_point)
-				draw_line(a, b, color, LINE_WIDTH)
+				draw_line(a, b, colour, LINE_WIDTH)
 
 		var current: Array[Vector2] = entry.current
 		var curr_sz: int = current.size()
@@ -102,8 +102,8 @@ func _draw() -> void:
 				var a: Vector2 = _project_to_canvas(current[i])
 				var b: Vector2 = _project_to_canvas(current[i + 1])
 				var alpha: float = float(i) / float(curr_sz)
-				var color := Color(0.4, 0.9, 0.4, alpha)
-				draw_line(a, b, color, LINE_WIDTH)
+				var colour := Color(0.4, 0.9, 0.4, alpha)
+				draw_line(a, b, colour, LINE_WIDTH)
 
 	var all_positions: Array[Vector2] = []
 

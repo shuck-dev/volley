@@ -27,15 +27,15 @@ var _previous_position := Vector2.ZERO
 
 
 func _ready() -> void:
-	var color: Color = color_for(soul_value)
+	var colour: Color = colour_for(soul_value)
 
-	sprite.modulate = color
-	glow.modulate = color
-	trail.modulate = color
+	sprite.modulate = colour
+	glow.modulate = colour
+	trail.modulate = colour
 
 
 ## The colour of the largest denomination an amount of soul covers.
-static func color_for(soul: int) -> Color:
+static func colour_for(soul: int) -> Color:
 	var rung := 0
 	var denomination := 1
 

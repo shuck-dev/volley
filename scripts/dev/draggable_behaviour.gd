@@ -1,4 +1,4 @@
-class_name DraggableBehavior
+class_name DraggableBehaviour
 extends RefCounted
 
 ## Drag mixin whose `update` must run from `_input` so release tracks beyond control bounds.

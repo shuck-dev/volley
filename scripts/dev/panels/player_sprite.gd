@@ -1,7 +1,7 @@
 class_name PlayerSprite
 extends VBoxContainer
 
-var _drag: DraggableBehavior = DraggableBehavior.new()
+var _drag: DraggableBehaviour = DraggableBehaviour.new()
 var _readout_label: Label
 var _paddles: Array[Paddle] = []
 var _overlays: Array[DevOverlay] = []

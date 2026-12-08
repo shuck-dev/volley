@@ -48,8 +48,8 @@ const GRAB_RADIUS: float = 32.0
 		depth_line_count = value
 		queue_redraw()
 
-@export var guide_color: Color = Color(0.0, 1.0, 1.0, 0.5)
-@export var ground_color: Color = Color(1.0, 0.3, 0.3, 0.8)
+@export var guide_colour: Color = Color(0.0, 1.0, 1.0, 0.5)
+@export var ground_colour: Color = Color(1.0, 0.3, 0.3, 0.8)
 
 var _dragging: bool = false
 
@@ -111,16 +111,16 @@ func _draw() -> void:
 	)
 	var local_ground_y: float = ground_y - global_position.y
 
-	draw_line(Vector2(bounds.position.x, 0), Vector2(bounds.end.x, 0), guide_color, 3.0)
+	draw_line(Vector2(bounds.position.x, 0), Vector2(bounds.end.x, 0), guide_colour, 3.0)
 	_draw_rays(bounds)
 	_draw_depth_lines(bounds)
 	draw_line(
 		Vector2(bounds.position.x, local_ground_y),
 		Vector2(bounds.end.x, local_ground_y),
-		ground_color,
+		ground_colour,
 		4.0
 	)
-	draw_circle(Vector2.ZERO, 12.0, ground_color)
+	draw_circle(Vector2.ZERO, 12.0, ground_colour)
 
 
 func _draw_rays(bounds: Rect2) -> void:
@@ -130,7 +130,7 @@ func _draw_rays(bounds: Rect2) -> void:
 			_axis_reach(direction.x, bounds.position.x, bounds.end.x),
 			_axis_reach(direction.y, bounds.position.y, bounds.end.y)
 		)
-		draw_line(Vector2.ZERO, direction * maxf(reach, 0.0), guide_color, 2.0)
+		draw_line(Vector2.ZERO, direction * maxf(reach, 0.0), guide_colour, 2.0)
 
 
 func _axis_reach(component: float, low: float, high: float) -> float:
@@ -148,5 +148,5 @@ func _draw_depth_lines(bounds: Rect2) -> void:
 	for depth_index in range(1, depth_line_count + 1):
 		var line_y: float = bounds.end.y / depth_index
 		draw_line(
-			Vector2(bounds.position.x, line_y), Vector2(bounds.end.x, line_y), guide_color, 1.0
+			Vector2(bounds.position.x, line_y), Vector2(bounds.end.x, line_y), guide_colour, 1.0
 		)
