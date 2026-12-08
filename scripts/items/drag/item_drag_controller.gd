@@ -116,16 +116,13 @@ func attempt_release(release_position: Vector2, screen_position: Vector2 = Vecto
 		screen_position if screen_position != Vector2.INF else _screen_position()
 	)
 
-	var target: Node = find_accepting_target(release_position, resolved_screen_position)
+	var site: DropSite = find_accepting_site(release_position, resolved_screen_position)
 
-	if target == null:
+	if site == null:
 		return false
 
 	var ball_key: String = _held.key
-
-	# todo: #1414 give DropTarget and ControlDropTarget one typed contract, they share a duck-typed one only.
-	@warning_ignore("unsafe_method_access")
-	var accepted: bool = target.accept(_held, release_position, _compute_release_velocity())
+	var accepted: bool = site.accept(_held, release_position, _compute_release_velocity())
 
 	if not accepted:
 		return false
@@ -135,30 +132,28 @@ func attempt_release(release_position: Vector2, screen_position: Vector2 = Vecto
 	return true
 
 
-func find_accepting_target(world_position: Vector2, screen_position: Vector2 = Vector2.INF) -> Node:
+func find_accepting_site(
+	world_position: Vector2, screen_position: Vector2 = Vector2.INF
+) -> DropSite:
 	if _held == null:
 		return null
 
 	var resolved_screen_position: Vector2 = (
 		screen_position if screen_position != Vector2.INF else _screen_position()
 	)
-	var winner: Node = null
+	var winner: DropSite = null
 	var winner_priority: int = 0
 
 	for target: Node in get_tree().get_nodes_in_group(&"drop_targets"):
-		# Targets share only a duck-typed contract, see attempt_release.
-		@warning_ignore("unsafe_method_access")
-		var accepts: bool = target.can_accept(_held, world_position, resolved_screen_position)
+		var site: DropSite = DropSite.of(target)
 
-		if not accepts:
+		if site == null or not site.can_accept(_held, world_position, resolved_screen_position):
 			continue
 
-		# Targets share only a duck-typed contract, see attempt_release.
-		@warning_ignore("unsafe_property_access")
-		var priority: int = target.drop_priority
+		var priority: int = site.priority()
 
 		if winner == null or priority < winner_priority:
-			winner = target
+			winner = site
 			winner_priority = priority
 
 	return winner
@@ -278,7 +273,7 @@ func _derive_cursor_state(world_position: Vector2) -> CursorState.State:
 	if _held == null:
 		return CursorState.State.DEFAULT
 
-	if find_accepting_target(world_position) != null:
+	if find_accepting_site(world_position) != null:
 		return CursorState.State.CAN_DROP
 
 	return CursorState.State.FORBIDDEN

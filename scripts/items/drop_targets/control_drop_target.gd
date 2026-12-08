@@ -6,6 +6,27 @@ extends Control
 ## Lower wins when several targets accept the same release, see ItemDragController.
 @export var drop_priority: int = 0
 
+## How the drag controller reaches this target through the shared contract.
+var drop_site: DropSite = InterfaceSite.new(self)
+
+
+class InterfaceSite:
+	extends DropSite
+
+	var _target: ControlDropTarget
+
+	func _init(target: ControlDropTarget) -> void:
+		_target = target
+
+	func priority() -> int:
+		return _target.drop_priority
+
+	func can_accept(item: HeldBall, world_position: Vector2, screen_position: Vector2) -> bool:
+		return _target.can_accept(item, world_position, screen_position)
+
+	func accept(item: HeldBall, world_position: Vector2, gesture_velocity: Vector2) -> bool:
+		return _target.accept(item, world_position, gesture_velocity)
+
 
 func _ready() -> void:
 	add_to_group(&"drop_targets")

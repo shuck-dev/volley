@@ -4,7 +4,28 @@ extends Area2D
 ## Lower wins when several targets accept the same release, see ItemDragController.
 @export var drop_priority: int = 0
 
+## How the drag controller reaches this target through the shared contract.
+var drop_site: DropSite = WorldSite.new(self)
+
 var _world: World2D
+
+
+class WorldSite:
+	extends DropSite
+
+	var _target: DropTarget
+
+	func _init(target: DropTarget) -> void:
+		_target = target
+
+	func priority() -> int:
+		return _target.drop_priority
+
+	func can_accept(item: HeldBall, world_position: Vector2, screen_position: Vector2) -> bool:
+		return _target.can_accept(item, world_position, screen_position)
+
+	func accept(item: HeldBall, world_position: Vector2, gesture_velocity: Vector2) -> bool:
+		return _target.accept(item, world_position, gesture_velocity)
 
 
 func _ready() -> void:
