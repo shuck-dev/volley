@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Reject abbreviated words in .gd, .py and .sh identifiers, so names are spelled out in full.
+"""Reject abbreviated words and American spellings in .gd, .py and .sh identifiers, so names are spelled out in full.
 The allowed short forms id, url, ui and ms are simply absent from FULL_WORDS."""
 
 import re
 import sys
 import tokenize
+from pathlib import Path
 
 from check_gd_spacing import scan_script
 
@@ -45,10 +46,23 @@ FULL_WORDS = {
     "val": "value",
     "vel": "velocity",
 }
+BRITISH_DICTIONARY = Path(__file__).with_name("dictionary_en_gb.txt")
+AMERICAN_WORDS = dict(line.split("->") for line in BRITISH_DICTIONARY.read_text().splitlines() if "->" in line)
 ABBREVIATIONS = {word: full for short, full in FULL_WORDS.items() for word in (short, short + "s")}
 
 # Names an engine or the standard library defines, which the code must spell as they are.
 ENGINE_NAMES = {
+    "ANCHOR_MODE_DRAG_CENTER",
+    "Color",
+    "Color8",
+    "ColorRect",
+    "HORIZONTAL_ALIGNMENT_CENTER",
+    "PRESET_CENTER",
+    "VERTICAL_ALIGNMENT_CENTER",
+    "add_theme_color_override",
+    "font_color",
+    "get_center",
+    "get_theme_color",
     "RefCounted",
     "ERR_FILE_EOF",
     "_init",
@@ -107,22 +121,53 @@ ENVIRONMENT_NAMES = {
 # Game names that predate this check, kept until a gdscript-implementer pass spells them out.
 LEGACY_GDSCRIPT_NAMES = {
     "_assemble_save_dict",
+    "_color",
+    "_color_for_state",
     "_dispatch_save_dict",
+    "_drift_to_center",
     "_init_position_buffer",
+    "_serialize_positions",
     "_shape_idx",
     "_to_typed_int_dict",
     "_to_typed_string_name_dict",
     "apply_save_dict",
+    "ARC_COLOR",
     "arc_idx",
+    "background_color",
+    "BOUND_LINE_COLOR",
     "btn",
+    "center_difference",
+    "center_drift_scale",
+    "center_drift_smoothing",
+    "color",
+    "color_can_drop",
+    "color_default",
+    "color_for",
+    "color_forbidden",
+    "CONE_EDGE_COLOR",
     "curr_sz",
+    "deep_background_color",
+    "DENOMINATION_COLORS",
     "dict",
+    "DraggableBehavior",
+    "ENVELOPE_COLOR",
     "err",
+    "foreground_color",
+    "ground_color",
+    "guide_color",
+    "live_edge_color",
+    "locked_edge_color",
+    "MARKER_ARROW_COLOR",
+    "MARKER_DOT_COLOR",
     "name_str",
+    "near_foreground_color",
     "params",
     "pos_delta",
     "read_dict",
+    "ring_color",
     "screen_pos",
+    "segment_color",
+    "short_cost_color",
     "slice_dict",
     "test_partners_cleared_dict_round_trip_keeps_fields_empty",
     "to_save_dict",
@@ -144,6 +189,13 @@ def abbreviations_in(name, allowed):
         return []
 
     return [part.lower() for part in WORD_PARTS.findall(name) if part.lower() in ABBREVIATIONS]
+
+
+def americanisms_in(name, allowed):
+    if name in allowed:
+        return []
+
+    return [part.lower() for part in WORD_PARTS.findall(name) if part.lower() in AMERICAN_WORDS]
 
 
 def python_names(path):
@@ -182,6 +234,10 @@ def main(paths):
             for word in abbreviations_in(name, allowed):
                 failed = True
                 print(f"{path}:{line_number}: spell out `{word}` as `{ABBREVIATIONS[word]}` in `{name}`")
+
+            for word in americanisms_in(name, allowed):
+                failed = True
+                print(f"{path}:{line_number}: spell `{word}` as `{AMERICAN_WORDS[word]}` in `{name}`")
 
     return 1 if failed else 0
 
