@@ -14,7 +14,7 @@
 [ext_resource type="Script" uid="uid://cve6m1fmtpyg" path="res://scripts/court/personal_best.gd" id="16_best"]
 [ext_resource type="Script" uid="uid://bbrvypfsmukn" path="res://scripts/court/auto_indicator.gd" id="17_auto"]
 [ext_resource type="PackedScene" uid="uid://kyv43r8jy2b" path="res://scenes/hud/recruit_panel.tscn" id="18_recruit"]
-[ext_resource type="PackedScene" uid="uid://hwfrt2aphlvwh" path="res://scenes/shop/shop_button.tscn" id="19_shop_button"]
+[ext_resource type="PackedScene" uid="uid://d10v80dgwe05p" path="res://scenes/shop/shop_button.tscn" id="19_shop_button"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_j16ra"]
 size = Vector2(40, 4000)
