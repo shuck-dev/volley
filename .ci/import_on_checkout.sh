@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Re-imports the Godot project after a branch switch so the class and UID caches match the new tree.
-# The post-checkout hook passes git's three arguments, and SKIP_GODOT_IMPORT=1 opts out.
+# SKIP_GODOT_IMPORT=1 opts out, and no outcome here may fail the checkout.
 
 set -eu
+
+# Git returns a post-checkout hook's status as the checkout's own.
+trap 'exit 0' EXIT
 
 previous_head=${1:-}
 new_head=${2:-}
@@ -29,8 +32,8 @@ for pid in $(pgrep -x godot || true); do
 done
 
 if ! output=$(godot --headless --path "$root" --import 2>&1); then
-	printf '%s\n' "$output" | tail -20
-	echo "import-on-checkout: godot --import failed" >&2
-	exit 1
+	printf '%s\n' "$output" | tail -20 >&2
+	echo "import-on-checkout: godot --import failed, the class cache may be stale" >&2
+	exit 0
 fi
 echo "import-on-checkout: re-imported the project"
