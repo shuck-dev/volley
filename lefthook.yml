@@ -47,6 +47,11 @@ pre-commit:
       exclude:
         - "addons/**"
       run: python3 .ci/check_gd_spacing.py {staged_files}
+    shellcheck:
+      glob: "*.sh"
+      exclude:
+        - "addons/**"
+      run: command -v shellcheck >/dev/null || exit 0; shellcheck {staged_files}
     ext-resource-uids:
       glob: "*.{tscn,tres,import,uid}"
       exclude:

@@ -106,6 +106,9 @@ jobs:
       - name: ext_resource uids
         run: python3 .ci/check_ext_resource_uids.py
 
+      - name: shellcheck
+        run: git ls-files -z '*.sh' ':(exclude)addons' | xargs -0 shellcheck
+
       - name: comment sentences
         run: git ls-files -z '*.gd' '*.py' '*.sh' '*.yml' '*.yaml' ':(exclude)addons' ':(exclude)build' | xargs -0 python3 .ci/check_comments.py
 
