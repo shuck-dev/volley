@@ -58,7 +58,7 @@ The genre convention, taught in every tutorial and shipped in every reference ga
 [^wii-tennis-wiki]: [Tennis, Wii Sports Wiki](https://wiisports.fandom.com/wiki/Tennis_(sport)). Retrieved 2026-05-13.
 [^lethal-league]: [Gameplay/Mechanics, Lethal League Wiki](https://lethal-league.fandom.com/wiki/Gameplay/Mechanics). Retrieved 2026-05-13.
 [^script-routine]: [Sports Game Triple Play: Pong → Windjammers → Lethal League, Script Routine](https://scriptroutine.com/2020/12/05/sports-game-triple-play-evolving-pongs-design-into-windjammers-and-lethal-league/). Retrieved 2026-05-13.
-[^mdn-phaser]: [Randomising gameplay, MDN Phaser Breakout tutorial](https://developer.mozilla.org/en-US/docs/Games/Tutorials/2D_breakout_game_Phaser/Randomizing_gameplay). Retrieved 2026-05-13.
+[^mdn-phaser]: [Randomizing gameplay, MDN Phaser Breakout tutorial](https://developer.mozilla.org/en-US/docs/Games/Tutorials/2D_breakout_game_Phaser/Randomizing_gameplay). Retrieved 2026-05-13. <!-- codespell:ignore randomizing -->
 [^cs50-breakout]: [Breakout notes, CS50G](https://cs50.harvard.edu/games/notes/2/). Retrieved 2026-05-13.
 [^studyplan-sdl2]: [Breakout Paddle Physics, StudyPlan SDL2](https://www.studyplan.dev/sdl2/sdl2-breakout-paddle-physics). Retrieved 2026-05-13.
 [^gamedev-pong]: [Best PONG bounce method, GameDev.net](https://www.gamedev.net/forums/topic/169021-best-pong-bounce-method/). Retrieved 2026-05-13.
