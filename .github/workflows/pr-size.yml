@@ -1,6 +1,7 @@
 name: PR size
 
 # Runs on pull_request with a read-only token and no secrets, so a fork PR is safe.
+# The script runs from the PR head, so a PR can edit the checker itself.
 
 on:
   pull_request:
