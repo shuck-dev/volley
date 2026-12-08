@@ -6,11 +6,11 @@ extends Control
 ## Lower wins when several targets accept the same release, see ItemDragController.
 @export var drop_priority: int = 0
 
-## How the drag controller reaches this target through the shared contract.
-var drop_site: DropSite = InterfaceSite.new(self)
+## This target's face in the typed drop contract.
+var drop_site: DropSite = ControlSite.new(self)
 
 
-class InterfaceSite:
+class ControlSite:
 	extends DropSite
 
 	var _target: ControlDropTarget

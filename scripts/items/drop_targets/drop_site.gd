@@ -1,9 +1,8 @@
-## The one typed contract the drag controller asks of every drop target, in the world or on the interface.
+## The typed contract the drag controller asks of every drop target, world or interface.
 
 @abstract class_name DropSite
 extends RefCounted
 
-## Lower wins when several sites accept the same release.
 @abstract func priority() -> int
 
 @abstract func can_accept(item: HeldBall, world_position: Vector2, screen_position: Vector2) -> bool
