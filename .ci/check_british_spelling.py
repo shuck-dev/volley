@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Run codespell with the British dictionary over markdown prose, with code, links and URLs masked out.
-A line ending in `<!-- codespell:ignore word -->` keeps a quotation or proper name in its American spelling.
+"""Run codespell with the British dictionary over markdown prose, with code, links, URLs and quotations masked out.
+A proper name or title that keeps its American spelling goes in british_spelling_phrases.txt.
 """
 
 import re
@@ -10,12 +10,29 @@ import tempfile
 from pathlib import Path
 
 DICTIONARY = Path(__file__).with_name("dictionary_en_gb.txt").resolve()
+PHRASES = Path(__file__).with_name("british_spelling_phrases.txt").resolve()
 OPENING_FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 CODE_SPAN = re.compile(r"(`+)(.+?)(?<!`)\1(?!`)", re.DOTALL)
 LINK_TARGET = re.compile(r"\]\([^)\n]*\)|\]\[[^\]\n]*\]|^\s*\[[^\]\n]+\]:\s*\S+", re.MULTILINE)
 URL = re.compile(r"<?https?://[^\s>)]+>?")
 LIST_ITEM = re.compile(r"^\s*([-*+]|\d+[.)])\s")
 INDENTED = re.compile(r"^( {4}|\t)")
+QUOTATION = re.compile(r"\"[^\"]+\"|“[^”]+”")
+
+
+def phrase_pattern(phrases_path):
+    phrases = [line.strip() for line in phrases_path.read_text().splitlines()]
+    phrases = [phrase for phrase in phrases if phrase and not phrase.startswith("#")]
+
+    if not phrases:
+        return None
+
+    alternatives = (r"\s+".join(map(re.escape, phrase.split())) for phrase in phrases)
+
+    return re.compile(r"\b(?:" + "|".join(alternatives) + r")\b")
+
+
+PHRASE = phrase_pattern(PHRASES)
 
 
 def blank_out(match):
@@ -23,7 +40,12 @@ def blank_out(match):
 
 
 def mask_inline(paragraph):
-    for pattern in (CODE_SPAN, LINK_TARGET, URL):
+    patterns = [CODE_SPAN, LINK_TARGET, URL, QUOTATION]
+
+    if PHRASE is not None:
+        patterns.append(PHRASE)
+
+    for pattern in patterns:
         paragraph = pattern.sub(blank_out, paragraph)
 
     return paragraph

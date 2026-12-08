@@ -1,0 +1,9 @@
+# Proper names and titles that keep their American spelling, masked by check_british_spelling.py.
+# One phrase per line, matched case-sensitively as whole words; a line break in the prose matches a space here.
+# Quoted text is masked already, so a phrase belongs here only when it appears unquoted.
+Center for AI Safety
+Game Center
+Labor Market for Recent College Graduates
+Labor of Love
+Moment of Realization
+Randomizing gameplay
