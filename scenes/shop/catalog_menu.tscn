@@ -1,0 +1,70 @@
+[gd_scene format=3 uid="uid://ozyjht2b0xpfi"]
+
+[ext_resource type="Script" uid="uid://bqttxlpulo34i" path="res://scripts/shop/catalog_menu.gd" id="1_menu"]
+[ext_resource type="Theme" uid="uid://drdkx1tyfocn0" path="res://resources/themes/daylight_theme.tres" id="2_theme"]
+
+[node name="CatalogMenu" type="Control" node_paths=PackedStringArray("backdrop", "entry_list", "close_button")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_menu")
+backdrop = NodePath("Backdrop")
+entry_list = NodePath("Card/Content/Entries")
+close_button = NodePath("Card/Content/Header/CloseButton")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.08, 0.1, 0.55)
+
+[node name="Card" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -230.0
+offset_top = -40.0
+offset_right = 230.0
+offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"CardPanel"
+
+[node name="Content" type="VBoxContainer" parent="Card"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Card/Content"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Card/Content/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"DarkTitleLabel"
+text = "Catalog"
+
+[node name="CloseButton" type="Button" parent="Card/Content/Header"]
+layout_mode = 2
+size_flags_vertical = 4
+text = "Close"
+
+[node name="Divider" type="Panel" parent="Card/Content"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Entries" type="VBoxContainer" parent="Card/Content"]
+layout_mode = 2
+theme_override_constants/separation = 10

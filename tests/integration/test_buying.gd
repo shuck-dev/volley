@@ -1,6 +1,7 @@
 extends GutTest
 
 const ShopScene: PackedScene = preload("res://scenes/shop/shop.tscn")
+const CatalogMenuScene: PackedScene = preload("res://scenes/shop/catalog_menu.tscn")
 const StandardBall: BallDefinition = preload("res://resources/items/standard_ball.tres")
 const FIRST_DROP_POSITION: Vector2 = Vector2(100, 50)
 const SECOND_DROP_POSITION: Vector2 = Vector2(200, 60)
@@ -18,11 +19,15 @@ func before_each() -> void:
 	# On its own CanvasLayer as in the venue, so its controls sit in screen space.
 	var interface_layer := CanvasLayer.new()
 
+	var catalog_menu: CatalogMenu = CatalogMenuScene.instantiate()
+
 	_shop = ShopScene.instantiate()
 	_shop.drag_controller = _drag
+	_shop.catalog_menu = catalog_menu
 	_shop.slide_seconds = 0.0
 
 	interface_layer.add_child(_shop)
+	interface_layer.add_child(catalog_menu)
 
 	add_child_autofree(interface_layer)
 

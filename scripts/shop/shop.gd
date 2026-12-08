@@ -38,11 +38,8 @@ const DEFAULT_CONFIG: ShopConfig = preload("res://resources/shop_config.tres")
 ## Moves soul between the tab and the balls as motes.
 @export var purchase_handler: SoulPurchaseHandler
 
-## The catalog at the end of the shelf.
-@export var catalog_button: Button
-
-## The catalog's page on the table front.
-@export var catalog_page: CatalogPage
+## The catalog the shelf's catalog button opens.
+@export var catalog_menu: CatalogMenu
 
 ## How long the table takes to pull out or push back.
 @export var slide_seconds: float = 0.25
@@ -50,7 +47,6 @@ const DEFAULT_CONFIG: ShopConfig = preload("res://resources/shop_config.tres")
 var _refresh_count: int = 0
 var _purchasing_item: ShopItem = null
 var _purchasing_catalog_item: CatalogItemDefinition = null
-var _is_catalog_open: bool = false
 var _is_open: bool = false
 var _slide: float = 0.0
 var _slide_tween: Tween
@@ -76,17 +72,16 @@ func _ready() -> void:
 	restock_button.focus_mode = Control.FOCUS_NONE
 	restock_button.pressed.connect(_on_restock_pressed)
 
-	catalog_button.focus_mode = Control.FOCUS_NONE
-	catalog_button.pressed.connect(toggle_catalog)
-	catalog_page.buy_pressed.connect(_on_catalog_buy_pressed)
+	shelf.catalog_button.focus_mode = Control.FOCUS_NONE
+	shelf.catalog_button.pressed.connect(catalog_menu.open)
+	catalog_menu.buy_pressed.connect(_on_catalog_buy_pressed)
 
 	_show_restock()
-	_update_restock_button()
+	_update_purchase_controls()
 
 
 func toggle_table() -> void:
 	_is_open = not _is_open
-	_is_catalog_open = false
 
 	_show_restock()
 
@@ -125,13 +120,6 @@ func _slide_to(amount: float) -> void:
 	_slide = amount
 
 
-## Lays the catalog open on the table front, or closes it back to the restock button.
-func toggle_catalog() -> void:
-	_is_catalog_open = not _is_catalog_open
-
-	_show_restock()
-
-
 ## True while `ball_key` is the ball being bought, carried by the drag controller.
 func is_carrying(ball_key: String) -> bool:
 	return _purchasing_item != null and _purchasing_item.carried_key == ball_key
@@ -155,7 +143,7 @@ func restock() -> void:
 
 	_refresh_count += 1
 
-	_update_restock_button()
+	_update_purchase_controls()
 
 
 func _calculate_restock_cost() -> int:
@@ -181,7 +169,7 @@ func _on_item_grabbed(item: ShopItem) -> void:
 
 	purchase_handler.drain_soul_purchase(item.soul_target(), item.purchase_price())
 
-	_update_restock_button()
+	_update_purchase_controls()
 
 
 func _on_item_dropped(item: ShopItem) -> void:
@@ -192,7 +180,7 @@ func _on_item_dropped(item: ShopItem) -> void:
 
 	item.refund()
 
-	_update_restock_button()
+	_update_purchase_controls()
 
 
 func _on_purchase_completed() -> void:
@@ -221,7 +209,7 @@ func _on_drop_completed(ball_key: String, _release_position: Vector2) -> void:
 	purchase_handler.settle_purchase()
 	_show_restock()
 
-	_update_restock_button()
+	_update_purchase_controls()
 
 
 func _on_catalog_buy_pressed(definition: CatalogItemDefinition) -> void:
@@ -230,10 +218,9 @@ func _on_catalog_buy_pressed(definition: CatalogItemDefinition) -> void:
 
 	_purchasing_catalog_item = definition
 
-	catalog_page.set_purchasing(true)
-	_update_restock_button()
+	_update_purchase_controls()
 
-	purchase_handler.drain_soul_purchase(catalog_page.soul_target(definition), definition.price)
+	purchase_handler.drain_soul_purchase(catalog_menu.soul_target(definition), definition.price)
 
 
 func _complete_catalog_purchase() -> void:
@@ -243,9 +230,8 @@ func _complete_catalog_purchase() -> void:
 
 	purchase_handler.settle_purchase()
 	CatalogManager.record_bought(definition)
-	catalog_page.set_purchasing(false)
 
-	_update_restock_button()
+	_update_purchase_controls()
 
 
 func _is_purchasing() -> bool:
@@ -258,13 +244,10 @@ func _on_item_refund_owed(item: ShopItem) -> void:
 	if is_instance_valid(item):
 		item.settle_refund()
 
-	_update_restock_button()
+	_update_purchase_controls()
 
 
 func _on_item_hovered(item: ShopItem) -> void:
-	if _is_catalog_open:
-		return
-
 	_show_poster(item)
 
 
@@ -282,15 +265,16 @@ func _show_poster(item: ShopItem) -> void:
 func _show_restock() -> void:
 	banner.text = ""
 	poster.visible = false
-	restock_button.visible = not _is_catalog_open
-	catalog_page.visible = _is_catalog_open
+	restock_button.visible = true
 
 
 func _on_restock_pressed() -> void:
 	restock()
 
 
-func _update_restock_button() -> void:
+func _update_purchase_controls() -> void:
+	catalog_menu.set_purchasing(_is_purchasing())
+
 	var cost: int = _calculate_restock_cost()
 
 	if cost == 0:
@@ -307,4 +291,4 @@ func _update_soul_count(balance: int) -> void:
 
 func _on_soul_balance_changed(balance: int) -> void:
 	_update_soul_count(balance)
-	_update_restock_button()
+	_update_purchase_controls()

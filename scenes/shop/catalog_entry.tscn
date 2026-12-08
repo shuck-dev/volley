@@ -1,0 +1,34 @@
+[gd_scene format=3 uid="uid://dcw343sljd2fj"]
+
+[ext_resource type="Script" uid="uid://1kc5inwwal53" path="res://scripts/shop/catalog_entry.gd" id="1_entry"]
+
+[node name="CatalogEntry" type="HBoxContainer" node_paths=PackedStringArray("picture", "name_label", "price_label", "buy_button")]
+theme_override_constants/separation = 14
+script = ExtResource("1_entry")
+picture = NodePath("Picture")
+name_label = NodePath("NameLabel")
+price_label = NodePath("PriceLabel")
+buy_button = NodePath("BuyButton")
+
+[node name="Picture" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NameLabel" type="Label" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"DarkHeadingLabel"
+
+[node name="PriceLabel" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"DarkStrongLabel"
+
+[node name="BuyButton" type="Button" parent="."]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+text = "Buy"
