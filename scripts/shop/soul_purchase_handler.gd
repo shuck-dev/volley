@@ -50,7 +50,7 @@ func refund(origin: Vector2) -> void:
 		await flight.settled
 
 
-## The ball reached a target, so the soul it cost is spent and its flight is done.
+## The bought item is settled, so the soul it cost is spent and its flight is done.
 func settle_purchase() -> void:
 	if _purchase != null:
 		_purchase.queue_free()

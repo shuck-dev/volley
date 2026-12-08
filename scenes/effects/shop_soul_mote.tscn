@@ -15,6 +15,7 @@ point_count = 2
 colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1)
 
 [node name="ShopSoulMote" type="Area2D" node_paths=PackedStringArray("sprite", "glow", "trail")]
+z_index = 100
 collision_layer = 0
 collision_mask = 0
 monitoring = false

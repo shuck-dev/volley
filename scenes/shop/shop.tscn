@@ -78,7 +78,7 @@ offset_bottom = 60.0
 mouse_filter = 2
 color = Color(0.65, 0.45, 0.25, 1)
 
-[node name="Shelf" type="HBoxContainer" parent="Table" unique_id=681031275]
+[node name="Shelf" type="HBoxContainer" parent="Table" unique_id=681031275 node_paths=PackedStringArray("catalogue_button")]
 layout_mode = 0
 offset_right = 380.0
 offset_bottom = 48.0
@@ -87,6 +87,16 @@ theme_override_constants/separation = 16
 alignment = 1
 script = ExtResource("3_shelf")
 config = ExtResource("4_config")
+catalogue_button = NodePath("CatalogueButton")
+
+[node name="CatalogueButton" type="TextureButton" parent="Table/Shelf"]
+custom_minimum_size = Vector2(31, 31)
+layout_mode = 2
+size_flags_vertical = 8
+tooltip_text = "Catalogue"
+focus_mode = 0
+ignore_texture_size = true
+stretch_mode = 5
 
 [node name="TableFront" type="ColorRect" parent="Table" unique_id=2008724073]
 layout_mode = 0

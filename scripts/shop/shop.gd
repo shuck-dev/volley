@@ -38,11 +38,15 @@ const DEFAULT_CONFIG: ShopConfig = preload("res://resources/shop_config.tres")
 ## Moves soul between the tab and the balls as motes.
 @export var purchase_handler: SoulPurchaseHandler
 
+## The catalogue menu opened over the venue.
+@export var catalogue_menu: CatalogueMenu
+
 ## How long the table takes to pull out or push back.
 @export var slide_seconds: float = 0.25
 
 var _refresh_count: int = 0
 var _purchasing_item: ShopItem = null
+var _purchasing_catalogue_item: CatalogueItemDefinition = null
 var _is_open: bool = false
 var _slide: float = 0.0
 var _slide_tween: Tween
@@ -68,8 +72,11 @@ func _ready() -> void:
 	restock_button.focus_mode = Control.FOCUS_NONE
 	restock_button.pressed.connect(_on_restock_pressed)
 
+	shelf.catalogue_button.pressed.connect(catalogue_menu.open)
+	catalogue_menu.buy_pressed.connect(_on_catalogue_buy_pressed)
+
 	_show_restock()
-	_update_restock_button()
+	_update_purchase_controls()
 
 
 func toggle_table() -> void:
@@ -119,7 +126,7 @@ func is_carrying(ball_key: String) -> bool:
 
 ## Rolls a fresh offering onto the shelf, charging for every restock after the first.
 func restock() -> void:
-	if _purchasing_item != null:
+	if _is_purchasing():
 		return
 
 	var cost: int = _calculate_restock_cost()
@@ -135,7 +142,7 @@ func restock() -> void:
 
 	_refresh_count += 1
 
-	_update_restock_button()
+	_update_purchase_controls()
 
 
 func _calculate_restock_cost() -> int:
@@ -154,14 +161,14 @@ func _on_item_added(item: ShopItem) -> void:
 
 
 func _on_item_grabbed(item: ShopItem) -> void:
-	if _purchasing_item != null:
+	if _is_purchasing():
 		return
 
 	_purchasing_item = item
 
 	purchase_handler.drain_soul_purchase(item.soul_target(), item.purchase_price())
 
-	_update_restock_button()
+	_update_purchase_controls()
 
 
 func _on_item_dropped(item: ShopItem) -> void:
@@ -172,10 +179,15 @@ func _on_item_dropped(item: ShopItem) -> void:
 
 	item.refund()
 
-	_update_restock_button()
+	_update_purchase_controls()
 
 
 func _on_purchase_completed() -> void:
+	if _purchasing_catalogue_item != null:
+		_complete_catalogue_purchase()
+
+		return
+
 	if _purchasing_item == null:
 		return
 
@@ -196,7 +208,33 @@ func _on_drop_completed(ball_key: String, _release_position: Vector2) -> void:
 	purchase_handler.settle_purchase()
 	_show_restock()
 
-	_update_restock_button()
+	_update_purchase_controls()
+
+
+func _on_catalogue_buy_pressed(definition: CatalogueItemDefinition) -> void:
+	if _is_purchasing():
+		return
+
+	_purchasing_catalogue_item = definition
+
+	_update_purchase_controls()
+
+	purchase_handler.drain_soul_purchase(catalogue_menu.soul_target(definition), definition.price)
+
+
+func _complete_catalogue_purchase() -> void:
+	var definition: CatalogueItemDefinition = _purchasing_catalogue_item
+
+	_purchasing_catalogue_item = null
+
+	purchase_handler.settle_purchase()
+	CatalogueManager.record_bought(definition)
+
+	_update_purchase_controls()
+
+
+func _is_purchasing() -> bool:
+	return _purchasing_item != null or _purchasing_catalogue_item != null
 
 
 func _on_item_refund_owed(item: ShopItem) -> void:
@@ -205,7 +243,7 @@ func _on_item_refund_owed(item: ShopItem) -> void:
 	if is_instance_valid(item):
 		item.settle_refund()
 
-	_update_restock_button()
+	_update_purchase_controls()
 
 
 func _on_item_hovered(item: ShopItem) -> void:
@@ -233,7 +271,9 @@ func _on_restock_pressed() -> void:
 	restock()
 
 
-func _update_restock_button() -> void:
+func _update_purchase_controls() -> void:
+	catalogue_menu.set_purchasing(_is_purchasing())
+
 	var cost: int = _calculate_restock_cost()
 
 	if cost == 0:
@@ -241,7 +281,7 @@ func _update_restock_button() -> void:
 	else:
 		restock_button.text = "Restock (%d Soul)" % cost
 
-	restock_button.disabled = EconomyManager.get_soul_balance() < cost or _purchasing_item != null
+	restock_button.disabled = EconomyManager.get_soul_balance() < cost or _is_purchasing()
 
 
 func _update_soul_count(balance: int) -> void:
@@ -250,4 +290,4 @@ func _update_soul_count(balance: int) -> void:
 
 func _on_soul_balance_changed(balance: int) -> void:
 	_update_soul_count(balance)
-	_update_restock_button()
+	_update_purchase_controls()
