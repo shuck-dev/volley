@@ -56,13 +56,28 @@ def flipped(line):
     return f"{wrong}->{british(right)}"
 
 
-def main():
+def generated():
     lines = [flipped(line) for line in SOURCE.read_text().splitlines() if line and line.partition("->")[0] not in EXCLUDED]
-    TARGET.write_text("\n".join(lines) + "\n")
-    print(f"wrote {len(lines)} entries to {TARGET}")
+
+    return "\n".join(lines) + "\n"
+
+
+def main(arguments):
+    text = generated()
+
+    if "--check" in arguments:
+        if TARGET.read_text() != text:
+            print(f"{TARGET} is out of date, run {Path(__file__).name} to regenerate it", file=sys.stderr)
+
+            return 1
+
+        return 0
+
+    TARGET.write_text(text)
+    print(f"wrote {len(text.splitlines())} entries to {TARGET}")
 
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))
