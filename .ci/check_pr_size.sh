@@ -53,7 +53,7 @@ while IFS= read -r -d '' record; do
 
     total=$(( total + added ))
     counted+="${added}"$'\t'"${path}"$'\n'
-done < <(git diff --numstat -z -M "${base_ref}...${head_ref}")
+done < <(git diff --numstat -z -M -l0 "${base_ref}...${head_ref}")
 
 if (( total > LIMIT )); then
     printf 'error: this change adds %d lines, over the %d-line limit.\n' "$total" "$LIMIT" >&2
