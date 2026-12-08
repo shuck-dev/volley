@@ -19,7 +19,7 @@ var unlocks: UnlocksState
 var partners: PartnersState
 var upgrades: UpgradesState
 
-## True when the game began with no save to load, or the save was cleared.
+## True for the whole session once it began with no save to load, or its save was cleared.
 var is_new_save: bool = false
 
 var _slices: Dictionary[String, SaveSlice] = {}

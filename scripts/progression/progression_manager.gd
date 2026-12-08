@@ -39,7 +39,7 @@ func _ready() -> void:
 			partner_recruit_available.emit.call_deferred(partner)
 
 
-## Puts a copy of every starting ball on the court, as a new save begins.
+## Puts a copy of every starting ball on the court.
 func grant_starting_balls() -> void:
 	for item: BallDefinition in BallManager.items:
 		if item.is_starting_ball:
