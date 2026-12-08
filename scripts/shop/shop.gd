@@ -38,7 +38,7 @@ const DEFAULT_CONFIG: ShopConfig = preload("res://resources/shop_config.tres")
 ## Moves soul between the tab and the balls as motes.
 @export var purchase_handler: SoulPurchaseHandler
 
-## The catalog the shelf's catalog button opens.
+## The catalog menu opened over the venue.
 @export var catalog_menu: CatalogMenu
 
 ## How long the table takes to pull out or push back.
@@ -72,7 +72,6 @@ func _ready() -> void:
 	restock_button.focus_mode = Control.FOCUS_NONE
 	restock_button.pressed.connect(_on_restock_pressed)
 
-	shelf.catalog_button.focus_mode = Control.FOCUS_NONE
 	shelf.catalog_button.pressed.connect(catalog_menu.open)
 	catalog_menu.buy_pressed.connect(_on_catalog_buy_pressed)
 
