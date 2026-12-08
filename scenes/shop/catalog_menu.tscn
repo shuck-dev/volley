@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://ozyjht2b0xpfi"]
+[gd_scene format=3 uid="uid://74nqfmb7hmav"]
 
 [ext_resource type="Script" uid="uid://bqttxlpulo34i" path="res://scripts/shop/catalog_menu.gd" id="1_menu"]
 [ext_resource type="Theme" uid="uid://drdkx1tyfocn0" path="res://resources/themes/daylight_theme.tres" id="2_theme"]

@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://hvh6q02lrntj" path="res://scenes/shop/shop.tscn" id="3_shop"]
 [ext_resource type="Script" uid="uid://s5unp15ypwlr" path="res://scripts/core/venue/venue_camera.gd" id="5_wttuf"]
 [ext_resource type="PackedScene" uid="uid://dqk1c8m7lwrvj" path="res://scenes/items/ball_kit.tscn" id="9_ballkit"]
-[ext_resource type="PackedScene" uid="uid://ozyjht2b0xpfi" path="res://scenes/shop/catalog_menu.tscn" id="13_catalog"]
+[ext_resource type="PackedScene" uid="uid://74nqfmb7hmav" path="res://scenes/shop/catalog_menu.tscn" id="13_catalog"]
 [ext_resource type="PackedScene" uid="uid://8io0ud3icrww" path="res://scenes/hud/upgrade_menu.tscn" id="10_upgrades"]
 [ext_resource type="PackedScene" uid="uid://ufqy57eqguc1" path="res://scenes/backgrounds/garden.tscn" id="11_garden"]
 [ext_resource type="Script" uid="uid://ddo3h77danynw" path="res://scripts/items/drag/item_drag_controller.gd" id="12_drag"]
