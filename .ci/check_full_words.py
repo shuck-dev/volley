@@ -92,7 +92,7 @@ LEGACY_GDSCRIPT_NAMES = {
 ALLOWLIST = {
     ".gd": ENGINE_NAMES | LEGACY_GDSCRIPT_NAMES,
     ".py": STANDARD_LIBRARY_NAMES,
-    ".sh": {"pid"},
+    ".sh": set(),
 }
 
 IDENTIFIER = re.compile(r"(?<![\w$.\-/])\$?\{?([A-Za-z_]\w*)")

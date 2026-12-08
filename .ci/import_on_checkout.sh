@@ -36,7 +36,7 @@ while read -r process_id command_line; do
 			exit 0
 			;;
 	esac
-done < <(ps -axo pid=,args= 2> /dev/null || true)
+done < <(ps -axo 'pid=,args=' 2> /dev/null || true)
 
 # A hung Godot must not hang every branch switch.
 limit=()
