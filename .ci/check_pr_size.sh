@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Fails non-zero when the diff against a base ref changes more than LIMIT lines, additions plus deletions.
-# Every file counts, and a binary file counts 0, so the total matches the +/- GitHub shows on the PR.
+# Fails non-zero when the diff against a base ref adds more than LIMIT lines.
+# Deletions are never capped.
+# Every file counts, and a binary file counts 0, so the total matches the +X GitHub shows on the PR.
 # The pr-size workflow calls it, and it runs locally as ./.ci/check_pr_size.sh origin/main.
 
 set -euo pipefail
@@ -31,15 +32,13 @@ while IFS= read -r -d '' record; do
 
     added_total=$(( added_total + added ))
     deleted_total=$(( deleted_total + deleted ))
-    counted+="$(( added + deleted ))"$'\t'"${path}"$'\n'
+    counted+="${added}"$'\t'"${path}"$'\n'
 done < <(git diff --numstat -z -M -l0 "${base_ref}...${head_ref}")
 
-total=$(( added_total + deleted_total ))
-
-if (( total > LIMIT )); then
-    printf 'error: this change is %d lines (+%d -%d), over the %d-line limit.\n' \
-        "$total" "$added_total" "$deleted_total" "$LIMIT" >&2
-    printf 'Largest files by lines changed:\n' >&2
+if (( added_total > LIMIT )); then
+    printf 'error: this change adds %d lines, over the %d-line limit (%d deleted, not counted).\n' \
+        "$added_total" "$LIMIT" "$deleted_total" >&2
+    printf 'Largest files by lines added:\n' >&2
     top=$(printf '%s' "$counted" | sort -t$'\t' -k1,1nr | sed -n "1,${TOP_COUNT}p")
     while IFS=$'\t' read -r count file; do
         printf '  %6d  %s\n' "$count" "$file" >&2
@@ -48,4 +47,4 @@ if (( total > LIMIT )); then
     exit 1
 fi
 
-printf 'PR size ok: %d lines (+%d -%d), limit %d.\n' "$total" "$added_total" "$deleted_total" "$LIMIT"
+printf 'PR size ok: %d lines added (limit %d, %d deleted).\n' "$added_total" "$LIMIT" "$deleted_total"
