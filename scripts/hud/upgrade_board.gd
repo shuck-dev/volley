@@ -4,9 +4,9 @@ extends Control
 ## Distance between one ring of the graph and the next.
 @export var ring_spacing := 170.0
 
-@export var live_edge_color := Color(0.71, 0.475, 0.122, 1.0)
+@export var live_edge_colour := Color(0.71, 0.475, 0.122, 1.0)
 @export var live_edge_width := 4.0
-@export var locked_edge_color := Color(0.706, 0.733, 0.702, 1.0)
+@export var locked_edge_colour := Color(0.706, 0.733, 0.702, 1.0)
 @export var locked_edge_width := 2.0
 @export var locked_edge_dash := 3.0
 
@@ -36,10 +36,10 @@ func _draw() -> void:
 		)
 
 		if _is_live(parent_node, upgrade_node):
-			draw_line(from, to, live_edge_color, live_edge_width, true)
+			draw_line(from, to, live_edge_colour, live_edge_width, true)
 		else:
 			draw_dashed_line(
-				from, to, locked_edge_color, locked_edge_width, locked_edge_dash, true, true
+				from, to, locked_edge_colour, locked_edge_width, locked_edge_dash, true, true
 			)
 
 

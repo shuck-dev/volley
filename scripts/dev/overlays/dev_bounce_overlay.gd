@@ -4,9 +4,9 @@ extends Node2D
 const MARKER_ARROW_LENGTH := 90.0
 const MARKER_ARROW_HEAD := 14.0
 const CONE_LENGTH := 140.0
-const CONE_EDGE_COLOR := Color(1.0, 1.0, 0.4, 0.55)
-const MARKER_DOT_COLOR := Color(1.0, 0.4, 0.4, 0.9)
-const MARKER_ARROW_COLOR := Color(0.4, 1.0, 0.6, 0.9)
+const CONE_EDGE_COLOUR := Color(1.0, 1.0, 0.4, 0.55)
+const MARKER_DOT_COLOUR := Color(1.0, 0.4, 0.4, 0.9)
+const MARKER_ARROW_COLOUR := Color(0.4, 1.0, 0.6, 0.9)
 
 var dev_visible: bool = false
 var follow_last_hit: bool = false
@@ -126,10 +126,10 @@ func _draw_cone(paddle: Paddle) -> void:
 	var floor_lower := Vector2(return_sign * cos(floor_rad), sin(floor_rad)) * CONE_LENGTH
 
 	# Edge lines mark the ceiling. Thin secondary lines mark the floor.
-	draw_line(origin, origin + upper, CONE_EDGE_COLOR, 1.5)
-	draw_line(origin, origin + lower, CONE_EDGE_COLOR, 1.5)
-	draw_line(origin, origin + floor_upper, CONE_EDGE_COLOR * Color(1, 1, 1, 0.5), 1.0)
-	draw_line(origin, origin + floor_lower, CONE_EDGE_COLOR * Color(1, 1, 1, 0.5), 1.0)
+	draw_line(origin, origin + upper, CONE_EDGE_COLOUR, 1.5)
+	draw_line(origin, origin + lower, CONE_EDGE_COLOUR, 1.5)
+	draw_line(origin, origin + floor_upper, CONE_EDGE_COLOUR * Color(1, 1, 1, 0.5), 1.0)
+	draw_line(origin, origin + floor_lower, CONE_EDGE_COLOUR * Color(1, 1, 1, 0.5), 1.0)
 
 
 func _draw_last_hit(paddle: Paddle) -> void:
@@ -147,15 +147,15 @@ func _draw_last_hit(paddle: Paddle) -> void:
 	var direction := Vector2(hit.horizontal_sign * cos(hit.target_angle), sin(hit.target_angle))
 	var tip: Vector2 = contact + direction * MARKER_ARROW_LENGTH
 
-	draw_circle(contact, 4.0, MARKER_DOT_COLOR)
-	draw_line(contact, tip, MARKER_ARROW_COLOR, 2.0)
+	draw_circle(contact, 4.0, MARKER_DOT_COLOUR)
+	draw_line(contact, tip, MARKER_ARROW_COLOUR, 2.0)
 
 	# Two short barbs forming the arrowhead.
 	var back: Vector2 = -direction
 	var perp := Vector2(-direction.y, direction.x)
 
-	draw_line(tip, tip + (back + perp) * MARKER_ARROW_HEAD * 0.5, MARKER_ARROW_COLOR, 2.0)
-	draw_line(tip, tip + (back - perp) * MARKER_ARROW_HEAD * 0.5, MARKER_ARROW_COLOR, 2.0)
+	draw_line(tip, tip + (back + perp) * MARKER_ARROW_HEAD * 0.5, MARKER_ARROW_COLOUR, 2.0)
+	draw_line(tip, tip + (back - perp) * MARKER_ARROW_HEAD * 0.5, MARKER_ARROW_COLOUR, 2.0)
 
 
 ## Independently recomputes the bounce Ball just resolved, rather than Ball reporting it back.

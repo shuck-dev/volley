@@ -9,7 +9,7 @@ const _PARTNER_PATHS: Array[String] = [
 	"res://resources/partners/martha.tres",
 ]
 
-## Populated in _ready via load() rather than a preload initializer, avoiding a parse-time cycle the web export can't tolerate.
+## Populated in _ready via load() rather than a preload initialiser, avoiding a parse-time cycle the web export can't tolerate.
 var partners_roster: Array[PartnerDefinition] = []
 
 var _config: ProgressionConfig

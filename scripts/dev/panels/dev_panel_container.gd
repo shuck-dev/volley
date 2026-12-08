@@ -18,7 +18,7 @@ const TAB_MIN_WIDTH := 40
 @export var tab_row: HBoxContainer
 @export var content_area: VBoxContainer
 
-var _drag := DraggableBehavior.new()
+var _drag := DraggableBehaviour.new()
 
 var _panels: Array[Control] = []
 var _active_panel: Control = null
