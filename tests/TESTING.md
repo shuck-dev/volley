@@ -62,7 +62,7 @@ func test_grab_live_ball_and_release_over_court() -> void:
 	assert_eq(reinstated.global_position, court_point)
 ```
 
-The `gd-spacing` commit hook (`.ci/check_gd_spacing.py`) inserts the assert-block blank line for you.
+The `blank-lines` commit hook (`.ci/check_gd_spacing.py`) inserts the assert-block blank line for you.
 
 ### Pure logic gets tests with the change
 

@@ -57,6 +57,11 @@ pre-commit:
       exclude:
         - "addons/**"
       run: command -v ruff >/dev/null || exit 0; ruff check {staged_files}
+    full-words:
+      glob: "*.{gd,sh,py}"
+      exclude:
+        - "addons/**"
+      run: python3 .ci/check_full_words.py {staged_files}
     ext-resource-uids:
       glob: "*.{tscn,tres,import,uid}"
       exclude:
