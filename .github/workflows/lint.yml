@@ -129,6 +129,9 @@ jobs:
       - name: temporary assets
         run: python3 .ci/check_tmp_assets.py
 
+      - name: british spelling
+        run: git ls-files -z '*.md' ':(exclude)addons' | xargs -0 python3 .ci/check_british_spelling.py
+
       - name: codespell
         run: codespell
 

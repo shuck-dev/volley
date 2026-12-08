@@ -57,6 +57,11 @@ pre-commit:
       exclude:
         - "addons/**"
       run: command -v ruff >/dev/null || { echo "ruff not installed, skipping" >&2; exit 0; }; ruff check {staged_files}
+    british-spelling:
+      glob: "*.md"
+      exclude:
+        - "addons/**"
+      run: command -v codespell >/dev/null || { echo "codespell not installed, skipping" >&2; exit 0; }; python3 .ci/check_british_spelling.py {staged_files}
     full-words:
       glob: "*.{gd,sh,py}"
       exclude:
