@@ -13,7 +13,7 @@ is_branch_checkout=${3:-}
 
 [ "$is_branch_checkout" = 1 ] || exit 0
 [ "$previous_head" != "$new_head" ] || exit 0
-[ -z "${SKIP_GODOT_IMPORT:-}" ] || exit 0
+[ "${SKIP_GODOT_IMPORT:-}" != 1 ] || exit 0
 command -v godot > /dev/null 2>&1 || exit 0
 [ -f project.godot ] || exit 0
 
