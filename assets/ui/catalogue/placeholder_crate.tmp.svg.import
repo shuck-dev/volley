@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bj0j4vkucg5h8"
-path="res://.godot/imported/catalog_book.tmp.png-2cb57243c18c6f3f7a552d410e9e4b0e.ctex"
+uid="uid://bfooc3tul1qdu"
+path="res://.godot/imported/placeholder_crate.tmp.svg-3afec16b26e292737bcf2346b7a84ff6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/catalog/catalog_book.tmp.png"
-dest_files=["res://.godot/imported/catalog_book.tmp.png-2cb57243c18c6f3f7a552d410e9e4b0e.ctex"]
+source_file="res://assets/ui/catalogue/placeholder_crate.tmp.svg"
+dest_files=["res://.godot/imported/placeholder_crate.tmp.svg-3afec16b26e292737bcf2346b7a84ff6.ctex"]
 
 [params]
 
@@ -38,3 +38,6 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
+svg/scale=1.0
+editor/scale_with_editor_scale=false
+editor/convert_colors_with_editor_theme=false

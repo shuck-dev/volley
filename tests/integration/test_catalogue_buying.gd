@@ -2,20 +2,20 @@ extends GutTest
 
 const CourtScene: PackedScene = preload("res://scenes/court.tscn")
 const ShopScene: PackedScene = preload("res://scenes/shop/shop.tscn")
-const CatalogMenuScene: PackedScene = preload("res://scenes/shop/catalog_menu.tscn")
+const CatalogueMenuScene: PackedScene = preload("res://scenes/shop/catalogue/catalogue_menu.tscn")
 const STREAM_TIMEOUT_SECONDS: float = 10.0
 
 var _court: Court
 var _shop: Shop
-var _catalog_menu: CatalogMenu
-var _crate: CatalogItemDefinition
+var _catalogue_menu: CatalogueMenu
+var _crate: CatalogueItemDefinition
 
 
 func before_each() -> void:
 	BallTestHelpers.use_autoloads(self, [BallTestHelpers.make_ball_item("ball_alpha")])
 	InputTestHelpers.use_real_input(self)
 
-	_crate = CatalogManager.definitions[0]
+	_crate = CatalogueManager.definitions[0]
 
 	_court = CourtScene.instantiate()
 	add_child_autofree(_court)
@@ -27,18 +27,18 @@ func after_each() -> void:
 	await get_tree().process_frame
 
 
-func test_a_catalog_item_bought_is_paid_for_stands_in_the_court_and_shows_sold() -> void:
+func test_a_catalogue_item_bought_is_paid_for_stands_in_the_court_and_shows_sold() -> void:
 	var starting_balance: int = EconomyManager.get_soul_balance()
 
-	await _open_catalog()
+	await _open_catalogue()
 
-	assert_true(_catalog_menu.visible, "the book opens the catalog")
+	assert_true(_catalogue_menu.visible, "the book opens the catalogue")
 	assert_eq(_crate_entry().price_label.text, "%d Soul" % _crate.price)
 
 	await InputTestHelpers.click_at(self, _crate_entry().soul_target())
 
 	var bought: bool = await wait_until(
-		func() -> bool: return CatalogManager.is_bought(_crate.key), STREAM_TIMEOUT_SECONDS
+		func() -> bool: return CatalogueManager.is_bought(_crate.key), STREAM_TIMEOUT_SECONDS
 	)
 
 	assert_true(bought, "pressing buy pays for the item")
@@ -46,16 +46,16 @@ func test_a_catalog_item_bought_is_paid_for_stands_in_the_court_and_shows_sold()
 	assert_eq(_crate_entry().buy_button.text, "Sold")
 	assert_true(_crate_entry().buy_button.disabled, "a sold item cannot be bought again")
 	assert_eq(_placed_crates().size(), 1, "the item stands in the court straight away")
-	assert_eq(_placed_crates()[0].position, _court.catalog_item_spawn.position)
+	assert_eq(_placed_crates()[0].position, _court.catalogue_item_spawn.position)
 	assert_lt(
 		_placed_crates()[0].z_index, _court.player_paddle.z_index, "the item stands behind Sam"
 	)
 
 
-func test_an_item_out_of_reach_cannot_be_bought() -> void:
+func test_too_little_soul_cannot_buy_an_item() -> void:
 	SaveManager.economy.soul_balance = _crate.price - 1
 
-	await _open_catalog()
+	await _open_catalogue()
 
 	assert_true(_crate_entry().buy_button.disabled, "buy is greyed out while soul is short")
 
@@ -63,13 +63,13 @@ func test_an_item_out_of_reach_cannot_be_bought() -> void:
 
 	await wait_physics_frames(10)
 
-	assert_false(CatalogManager.is_bought(_crate.key))
+	assert_false(CatalogueManager.is_bought(_crate.key))
 	assert_eq(EconomyManager.get_soul_balance(), _crate.price - 1)
 	assert_true(_placed_crates().is_empty(), "nothing stands in the court")
 
 
-func test_a_bought_item_stands_in_a_freshly_loaded_court() -> void:
-	SaveManager.catalog.bought = [_crate.key]
+func test_a_bought_item_is_in_the_court_when_it_loads() -> void:
+	SaveManager.catalogue.bought = [_crate.key]
 
 	var reloaded_court: Court = CourtScene.instantiate()
 	add_child_autofree(reloaded_court)
@@ -79,27 +79,27 @@ func test_a_bought_item_stands_in_a_freshly_loaded_court() -> void:
 	assert_eq(_placed_crates_in(reloaded_court).size(), 1)
 
 
-func test_pressing_the_backdrop_closes_the_catalog() -> void:
-	await _open_catalog()
+func test_pressing_the_backdrop_closes_the_catalogue() -> void:
+	await _open_catalogue()
 
 	await InputTestHelpers.click_at(self, Vector2(4, 4))
 
-	assert_false(_catalog_menu.visible)
+	assert_false(_catalogue_menu.visible)
 
 
 func _open_shop() -> void:
 	var interface_layer := CanvasLayer.new()
 
-	_catalog_menu = CatalogMenuScene.instantiate()
+	_catalogue_menu = CatalogueMenuScene.instantiate()
 
 	_shop = ShopScene.instantiate()
 	_shop.drag_controller = ItemDragController.new()
-	_shop.catalog_menu = _catalog_menu
+	_shop.catalogue_menu = _catalogue_menu
 	_shop.slide_seconds = 0.0
 
 	interface_layer.add_child(_shop.drag_controller)
 	interface_layer.add_child(_shop)
-	interface_layer.add_child(_catalog_menu)
+	interface_layer.add_child(_catalogue_menu)
 
 	add_child_autofree(interface_layer)
 
@@ -110,15 +110,17 @@ func _open_shop() -> void:
 	await wait_physics_frames(2)
 
 
-func _open_catalog() -> void:
-	await InputTestHelpers.click_at(self, _shop.shelf.catalog_button.get_global_rect().get_center())
+func _open_catalogue() -> void:
+	await InputTestHelpers.click_at(
+		self, _shop.shelf.catalogue_button.get_global_rect().get_center()
+	)
 
 	await wait_physics_frames(2)
 
 
-func _crate_entry() -> CatalogEntry:
-	for entry: Node in _catalog_menu.entry_list.get_children():
-		if entry is CatalogEntry and (entry as CatalogEntry).definition == _crate:
+func _crate_entry() -> CatalogueEntry:
+	for entry: Node in _catalogue_menu.entry_list.get_children():
+		if entry is CatalogueEntry and (entry as CatalogueEntry).definition == _crate:
 			return entry
 
 	return null

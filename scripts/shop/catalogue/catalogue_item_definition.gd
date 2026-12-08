@@ -1,6 +1,6 @@
-## A big piece of kit sold once from the catalog and placed in the court when bought.
+## A big piece of kit sold once from the catalogue and placed in the court when bought.
 
-class_name CatalogItemDefinition
+class_name CatalogueItemDefinition
 extends Resource
 
 ## Identifies the item in saves.

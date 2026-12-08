@@ -38,15 +38,15 @@ const DEFAULT_CONFIG: ShopConfig = preload("res://resources/shop_config.tres")
 ## Moves soul between the tab and the balls as motes.
 @export var purchase_handler: SoulPurchaseHandler
 
-## The catalog menu opened over the venue.
-@export var catalog_menu: CatalogMenu
+## The catalogue menu opened over the venue.
+@export var catalogue_menu: CatalogueMenu
 
 ## How long the table takes to pull out or push back.
 @export var slide_seconds: float = 0.25
 
 var _refresh_count: int = 0
 var _purchasing_item: ShopItem = null
-var _purchasing_catalog_item: CatalogItemDefinition = null
+var _purchasing_catalogue_item: CatalogueItemDefinition = null
 var _is_open: bool = false
 var _slide: float = 0.0
 var _slide_tween: Tween
@@ -72,8 +72,8 @@ func _ready() -> void:
 	restock_button.focus_mode = Control.FOCUS_NONE
 	restock_button.pressed.connect(_on_restock_pressed)
 
-	shelf.catalog_button.pressed.connect(catalog_menu.open)
-	catalog_menu.buy_pressed.connect(_on_catalog_buy_pressed)
+	shelf.catalogue_button.pressed.connect(catalogue_menu.open)
+	catalogue_menu.buy_pressed.connect(_on_catalogue_buy_pressed)
 
 	_show_restock()
 	_update_purchase_controls()
@@ -183,8 +183,8 @@ func _on_item_dropped(item: ShopItem) -> void:
 
 
 func _on_purchase_completed() -> void:
-	if _purchasing_catalog_item != null:
-		_complete_catalog_purchase()
+	if _purchasing_catalogue_item != null:
+		_complete_catalogue_purchase()
 
 		return
 
@@ -211,30 +211,30 @@ func _on_drop_completed(ball_key: String, _release_position: Vector2) -> void:
 	_update_purchase_controls()
 
 
-func _on_catalog_buy_pressed(definition: CatalogItemDefinition) -> void:
+func _on_catalogue_buy_pressed(definition: CatalogueItemDefinition) -> void:
 	if _is_purchasing():
 		return
 
-	_purchasing_catalog_item = definition
+	_purchasing_catalogue_item = definition
 
 	_update_purchase_controls()
 
-	purchase_handler.drain_soul_purchase(catalog_menu.soul_target(definition), definition.price)
+	purchase_handler.drain_soul_purchase(catalogue_menu.soul_target(definition), definition.price)
 
 
-func _complete_catalog_purchase() -> void:
-	var definition: CatalogItemDefinition = _purchasing_catalog_item
+func _complete_catalogue_purchase() -> void:
+	var definition: CatalogueItemDefinition = _purchasing_catalogue_item
 
-	_purchasing_catalog_item = null
+	_purchasing_catalogue_item = null
 
 	purchase_handler.settle_purchase()
-	CatalogManager.record_bought(definition)
+	CatalogueManager.record_bought(definition)
 
 	_update_purchase_controls()
 
 
 func _is_purchasing() -> bool:
-	return _purchasing_item != null or _purchasing_catalog_item != null
+	return _purchasing_item != null or _purchasing_catalogue_item != null
 
 
 func _on_item_refund_owed(item: ShopItem) -> void:
@@ -272,7 +272,7 @@ func _on_restock_pressed() -> void:
 
 
 func _update_purchase_controls() -> void:
-	catalog_menu.set_purchasing(_is_purchasing())
+	catalogue_menu.set_purchasing(_is_purchasing())
 
 	var cost: int = _calculate_restock_cost()
 

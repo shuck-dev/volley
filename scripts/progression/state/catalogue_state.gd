@@ -1,7 +1,21 @@
-class_name CatalogState
+class_name CatalogueState
 extends SaveSlice
 
 var bought: Array[StringName] = []
+
+
+func is_bought(key: StringName) -> bool:
+	return bought.has(key)
+
+
+## Records `key` as bought, returning false when it already was.
+func record_bought(key: StringName) -> bool:
+	if is_bought(key):
+		return false
+
+	bought.append(key)
+
+	return true
 
 
 func clear() -> void:

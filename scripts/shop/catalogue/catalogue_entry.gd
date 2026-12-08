@@ -1,10 +1,10 @@
-## One item in the catalog, with its picture, its price and a buy button.
+## One item in the catalogue, with its picture, its price and a buy button.
 
-class_name CatalogEntry
+class_name CatalogueEntry
 extends HBoxContainer
 
 ## Raised when the player presses buy on this item.
-signal buy_pressed(definition: CatalogItemDefinition)
+signal buy_pressed(definition: CatalogueItemDefinition)
 
 ## The item's picture.
 @export var picture: TextureRect
@@ -18,7 +18,7 @@ signal buy_pressed(definition: CatalogItemDefinition)
 ## The button that buys the item.
 @export var buy_button: Button
 
-var definition: CatalogItemDefinition
+var definition: CatalogueItemDefinition
 
 
 func _ready() -> void:
@@ -26,16 +26,16 @@ func _ready() -> void:
 
 
 ## Shows `item_definition`'s picture, name and price.
-func configure(item_definition: CatalogItemDefinition) -> void:
+func configure(item_definition: CatalogueItemDefinition) -> void:
 	definition = item_definition
-	picture.texture = CatalogArt.texture_for(definition.key)
+	picture.texture = CatalogueArt.texture_for(definition.key)
 	name_label.text = definition.display_name
 	price_label.text = "%d Soul" % definition.price
 
 
 ## Shows the item as sold, affordable or out of reach.
 func refresh(is_purchasing: bool) -> void:
-	if CatalogManager.is_bought(definition.key):
+	if CatalogueManager.is_bought(definition.key):
 		buy_button.text = "Sold"
 		buy_button.disabled = true
 

@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://dcw343sljd2fj"]
 
-[ext_resource type="Script" uid="uid://1kc5inwwal53" path="res://scripts/shop/catalog_entry.gd" id="1_entry"]
+[ext_resource type="Script" uid="uid://1kc5inwwal53" path="res://scripts/shop/catalogue/catalogue_entry.gd" id="1_entry"]
 
-[node name="CatalogEntry" type="HBoxContainer" node_paths=PackedStringArray("picture", "name_label", "price_label", "buy_button")]
+[node name="CatalogueEntry" type="HBoxContainer" node_paths=PackedStringArray("picture", "name_label", "price_label", "buy_button")]
 theme_override_constants/separation = 14
 script = ExtResource("1_entry")
 picture = NodePath("Picture")

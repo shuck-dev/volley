@@ -9,7 +9,7 @@ signal auto_play_changed(is_active: bool)
 signal partner_changed
 
 ## Behind the paddles, which draw at zero, and in front of the shipment mat and the wall.
-const CATALOG_ITEM_Z_INDEX: int = -1
+const CATALOGUE_ITEM_Z_INDEX: int = -1
 
 ## Apex ceiling in pixels above the soul bound, passed to every ball this court spawns.
 @export var arc_height_max: float = 220.0
@@ -27,11 +27,11 @@ const CATALOG_ITEM_Z_INDEX: int = -1
 @export var partner_spawn: Marker2D
 @export var court_ball_spawn: Marker2D
 
-## Where the catalog's first item stands, each later one in its own place to the right.
-@export var catalog_item_spawn: Marker2D
+## Where the catalogue's first item stands, each later one in its own place to the right.
+@export var catalogue_item_spawn: Marker2D
 
-## The gap between catalog items standing in the court.
-@export var catalog_item_spacing: float = 140.0
+## The gap between catalogue items standing in the court.
+@export var catalogue_item_spacing: float = 140.0
 
 @export_group("Scenes")
 @export var player_paddle_scene: PackedScene
@@ -52,7 +52,7 @@ func _ready() -> void:
 	_wire_paddle()
 	_set_up_ball_tracker()
 	_restore_partner()
-	_restore_catalog_items()
+	_restore_catalogue_items()
 	_connect_progression_signals()
 
 	personal_volley_best_changed.emit(SaveManager.records.personal_volley_best)
@@ -95,23 +95,25 @@ func _restore_partner() -> void:
 		_activate_partner()
 
 
-func _restore_catalog_items() -> void:
-	for definition: CatalogItemDefinition in CatalogManager.bought_definitions():
-		_place_catalog_item(definition)
+func _restore_catalogue_items() -> void:
+	for definition: CatalogueItemDefinition in CatalogueManager.bought_definitions():
+		_place_catalogue_item(definition)
 
 
-func _place_catalog_item(definition: CatalogItemDefinition) -> void:
-	var catalog_index: int = CatalogManager.definitions.find(definition)
+func _place_catalogue_item(definition: CatalogueItemDefinition) -> void:
+	var catalogue_index: int = CatalogueManager.definitions.find(definition)
 	var item: Node2D = definition.scene.instantiate()
-	item.position = catalog_item_spawn.position + Vector2(catalog_index * catalog_item_spacing, 0.0)
-	item.z_index = CATALOG_ITEM_Z_INDEX
+	item.position = (
+		catalogue_item_spawn.position + Vector2(catalogue_index * catalogue_item_spacing, 0.0)
+	)
+	item.z_index = CATALOGUE_ITEM_Z_INDEX
 
 	add_child(item)
 
 
 func _connect_progression_signals() -> void:
 	ProgressionManager.partner_recruited.connect(_on_partner_recruited)
-	CatalogManager.item_bought.connect(_place_catalog_item)
+	CatalogueManager.item_bought.connect(_place_catalogue_item)
 	autoplay_controller.autoplay_toggled.connect(_on_auto_play_changed)
 
 

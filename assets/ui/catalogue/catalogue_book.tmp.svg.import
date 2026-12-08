@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bfooc3tul1qdu"
-path="res://.godot/imported/placeholder_crate.tmp.svg-140cf398df006253d74a6ac125e7cca0.ctex"
+uid="uid://2bwuh8huqs4j"
+path="res://.godot/imported/catalogue_book.tmp.svg-46df0eaf558bd03d825fe1d5a64dd9a2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/catalog/placeholder_crate.tmp.svg"
-dest_files=["res://.godot/imported/placeholder_crate.tmp.svg-140cf398df006253d74a6ac125e7cca0.ctex"]
+source_file="res://assets/ui/catalogue/catalogue_book.tmp.svg"
+dest_files=["res://.godot/imported/catalogue_book.tmp.svg-46df0eaf558bd03d825fe1d5a64dd9a2.ctex"]
 
 [params]
 

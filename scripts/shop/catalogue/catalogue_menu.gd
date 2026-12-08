@@ -1,30 +1,30 @@
-## The catalog, opened over the venue from the shop shelf, listing each item with its price.
+## The catalogue, opened over the venue from the shop shelf, listing each item with its price.
 
-class_name CatalogMenu
+class_name CatalogueMenu
 extends Control
 
 ## Raised when the player presses buy on an item.
-signal buy_pressed(definition: CatalogItemDefinition)
+signal buy_pressed(definition: CatalogueItemDefinition)
 
-const CatalogEntryScene: PackedScene = preload("res://scenes/shop/catalog_entry.tscn")
+const CatalogueEntryScene: PackedScene = preload("res://scenes/shop/catalogue/catalogue_entry.tscn")
 
-## The dimmed layer behind the catalog, which closes it when pressed.
+## The dimmed layer behind the catalogue, which closes it when pressed.
 @export var backdrop: Control
 
 ## The column the item rows sit in.
 @export var entry_list: VBoxContainer
 
-## The button in the catalog's header that closes it.
+## The button in the catalogue's header that closes it.
 @export var close_button: Button
 
-var _entries: Dictionary[StringName, CatalogEntry] = {}
+var _entries: Dictionary[StringName, CatalogueEntry] = {}
 var _is_purchasing: bool = false
 
 
 func _ready() -> void:
 	visible = false
 
-	for definition: CatalogItemDefinition in CatalogManager.definitions:
+	for definition: CatalogueItemDefinition in CatalogueManager.definitions:
 		_add_entry(definition)
 
 	close_button.pressed.connect(close)
@@ -51,7 +51,7 @@ func close() -> void:
 
 
 ## Where purchase motes land for `definition`.
-func soul_target(definition: CatalogItemDefinition) -> Vector2:
+func soul_target(definition: CatalogueItemDefinition) -> Vector2:
 	return _entries[definition.key].soul_target()
 
 
@@ -63,12 +63,12 @@ func set_purchasing(is_purchasing: bool) -> void:
 
 
 func refresh() -> void:
-	for entry: CatalogEntry in _entries.values():
+	for entry: CatalogueEntry in _entries.values():
 		entry.refresh(_is_purchasing)
 
 
-func _add_entry(definition: CatalogItemDefinition) -> void:
-	var entry: CatalogEntry = CatalogEntryScene.instantiate()
+func _add_entry(definition: CatalogueItemDefinition) -> void:
+	var entry: CatalogueEntry = CatalogueEntryScene.instantiate()
 
 	entry_list.add_child(entry)
 

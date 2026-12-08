@@ -1,9 +1,9 @@
-## Finds catalog art by name when it is shown, so loading the catalog's data never loads its pictures.
+## Finds catalogue art by name when it is shown, so loading the catalogue's data never loads its pictures.
 
-class_name CatalogArt
+class_name CatalogueArt
 extends RefCounted
 
-const ART_DIR: String = "res://assets/ui/catalog/"
+const ART_DIR: String = "res://assets/ui/catalogue/"
 
 
 ## The texture named `art_name`, its drawn version before its temporary one, or null when it has none.
