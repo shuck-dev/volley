@@ -80,6 +80,14 @@ pre-commit:
       glob: "requirements-dev.txt"
       run: pip-audit --requirement requirements-dev.txt --strict
 
+post-checkout:
+  commands:
+    import-on-checkout:
+      skip:
+        - merge
+        - rebase
+      run: ./.ci/import_on_checkout.sh {1} {2} {3}
+
 pre-push:
   commands:
     lfs-push:
