@@ -23,7 +23,7 @@ root=$(pwd -P)
 while read -r pid command_line; do
 	binary=${command_line%% *}
 	case "${binary##*/}" in
-		godot*) ;;
+		[Gg]odot*) ;;
 		*) continue ;;
 	esac
 	cwd=$(readlink "/proc/$pid/cwd" 2> /dev/null || true)
