@@ -3,7 +3,7 @@ extends Node2D
 
 const ARC_COLOR := Color(0.4, 0.9, 0.4)
 const LINE_WIDTH := 1.5
-const ENVELOPE_COLOR := Color(0.4, 0.9, 0.4, 0.3)
+const ENVELOPE_COLOUR := Color(0.4, 0.9, 0.4, 0.3)
 const DASH_LENGTH := 6.0
 const DASH_GAP := 4.0
 const ARC_ALPHAS := [0.15, 0.3, 0.5]
@@ -153,7 +153,7 @@ func _draw() -> void:
 		if (direction > 0 and dash_end > ex) or (direction < 0 and dash_end < ex):
 			dash_end = ex
 
-		draw_line(Vector2(d, y), Vector2(dash_end, y), ENVELOPE_COLOR, 1.0)
+		draw_line(Vector2(d, y), Vector2(dash_end, y), ENVELOPE_COLOUR, 1.0)
 		d = dash_end + direction * DASH_GAP
 
 		if (direction > 0 and d > ex) or (direction < 0 and d < ex):

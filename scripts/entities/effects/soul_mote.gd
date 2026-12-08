@@ -2,7 +2,7 @@
 extends Area2D
 
 ## Color per SoulMath denomination, smallest first.
-const DENOMINATION_COLORS: Array[Color] = [
+const DENOMINATION_COLOURS: Array[Color] = [
 	Color(1.0, 1.0, 1.0),
 	Color(0.45, 0.75, 1.0),
 	Color(0.6, 0.2, 0.9),
@@ -43,7 +43,7 @@ static func colour_for(soul: int) -> Color:
 		denomination *= SoulMath.DENOMINATION_STEP
 		rung += 1
 
-	return DENOMINATION_COLORS[mini(rung, DENOMINATION_COLORS.size() - 1)]
+	return DENOMINATION_COLOURS[mini(rung, DENOMINATION_COLOURS.size() - 1)]
 
 
 func _physics_process(delta: float) -> void:

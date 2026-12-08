@@ -1,7 +1,7 @@
 class_name SoulBoundOverlay
 extends Node2D
 
-const BOUND_LINE_COLOR := Color(1.0, 0.7, 0.2, 0.4)
+const BOUND_LINE_COLOUR := Color(1.0, 0.7, 0.2, 0.4)
 
 var dev_visible: bool = false
 var court: Court
@@ -34,7 +34,7 @@ func _draw() -> void:
 	var left: Vector2 = _project_to_canvas(Vector2(-GameRules.COURT_WIDTH * 0.5, bound_y))
 	var right: Vector2 = _project_to_canvas(Vector2(GameRules.COURT_WIDTH * 0.5, bound_y))
 
-	draw_line(left, right, BOUND_LINE_COLOR, 2.0)
+	draw_line(left, right, BOUND_LINE_COLOUR, 2.0)
 
 
 func _project_to_canvas(world_pos: Vector2) -> Vector2:
