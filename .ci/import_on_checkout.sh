@@ -19,17 +19,21 @@ command -v godot > /dev/null 2>&1 || exit 0
 
 root=$(pwd -P)
 
-# Another Godot on this project would race ours over .godot, and the editor reimports on focus anyway.
-for pid in $(pgrep -x godot || true); do
+# A second Godot on this project would race ours over .godot, whichever way it was launched.
+while read -r pid command_line; do
+	binary=${command_line%% *}
+	case "${binary##*/}" in
+		godot*) ;;
+		*) continue ;;
+	esac
 	cwd=$(readlink "/proc/$pid/cwd" 2> /dev/null || true)
-	args=$(tr '\0' ' ' < "/proc/$pid/cmdline" 2> /dev/null || true)
-	case "$cwd|$args" in
-		"$root|"* | *" $root " | *" $root/"*)
-			echo "import-on-checkout: skipped, Godot (pid $pid) has this project open"
+	case "$cwd|$command_line " in
+		"$root|"* | *" $root "* | *" $root/"*)
+			echo "import-on-checkout: skipped, a Godot process (pid $pid) has this project open"
 			exit 0
 			;;
 	esac
-done
+done < <(ps -axo pid=,args= 2> /dev/null || true)
 
 if ! output=$(godot --headless --path "$root" --import 2>&1); then
 	printf '%s\n' "$output" | tail -20 >&2
