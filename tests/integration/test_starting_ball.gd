@@ -31,3 +31,10 @@ func test_the_starting_ball_waits_on_the_court_when_a_new_game_opens() -> void:
 		Vector2.ONE,
 		"it rests at the court's ball spawn, ready to serve"
 	)
+
+
+func test_a_cleared_save_is_given_the_starting_ball_again() -> void:
+	SaveManager.save_cleared.emit()
+
+	assert_eq(BallManager.get_owned_count(OldBall.key), 1, "the old ball is owned")
+	assert_eq(BallManager.get_court_balls().size(), 1, "it is on the court")
