@@ -12,6 +12,10 @@ TOP_COUNT=5
 base_ref="${1:?usage: check_pr_size.sh <base-ref> [head-ref]}"
 head_ref="${2:-HEAD}"
 
+# Attributes come from the base, so a PR cannot hide lines with its own .gitattributes (LFS, -diff, binary).
+GIT_ATTR_SOURCE=$(git merge-base "$base_ref" "$head_ref")
+export GIT_ATTR_SOURCE
+
 is_excluded_name() {
     case "$1" in
         *.import | *.uid) return 0 ;;
