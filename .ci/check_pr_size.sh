@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Fails non-zero when the diff against a base ref adds more than LIMIT lines.
-# Generated and mechanical files do not count.
-# That covers lock files, Godot .import and .uid files, anything .gitattributes routes to LFS, and binaries.
+# Fails non-zero when the diff against a base ref changes more than LIMIT lines, additions plus deletions.
+# Every file counts, and a binary file counts 0, so the total matches the +/- GitHub shows on the PR.
 # The pr-size workflow calls it, and it runs locally as ./.ci/check_pr_size.sh origin/main.
 
 set -euo pipefail
@@ -12,28 +11,8 @@ TOP_COUNT=5
 base_ref="${1:?usage: check_pr_size.sh <base-ref> [head-ref]}"
 head_ref="${2:-HEAD}"
 
-# Attributes come from the base, so a PR cannot hide lines with its own .gitattributes (LFS, -diff, binary).
-GIT_ATTR_SOURCE=$(git merge-base "$base_ref" "$head_ref")
-export GIT_ATTR_SOURCE
-
-is_excluded_name() {
-    case "$1" in
-        *.import | *.uid) return 0 ;;
-        package-lock.json | */package-lock.json) return 0 ;;
-        yarn.lock | */yarn.lock) return 0 ;;
-        pnpm-lock.yaml | */pnpm-lock.yaml) return 0 ;;
-        *.lock) return 0 ;;
-    esac
-    return 1
-}
-
-is_lfs_path() {
-    local attr
-    attr=$(git check-attr filter -- "$1")
-    [[ "$attr" == *": filter: lfs" ]]
-}
-
-total=0
+added_total=0
+deleted_total=0
 counted=""
 
 # The -z flag keeps odd filenames intact.
@@ -41,6 +20,7 @@ counted=""
 while IFS= read -r -d '' record; do
     added="${record%%$'\t'*}"
     rest="${record#*$'\t'}"
+    deleted="${rest%%$'\t'*}"
     path="${rest#*$'\t'}"
     if [[ -z "$path" ]]; then
         IFS= read -r -d '' _old_path
@@ -48,16 +28,18 @@ while IFS= read -r -d '' record; do
     fi
 
     [[ "$added" == "-" ]] && continue
-    is_excluded_name "$path" && continue
-    is_lfs_path "$path" && continue
 
-    total=$(( total + added ))
-    counted+="${added}"$'\t'"${path}"$'\n'
+    added_total=$(( added_total + added ))
+    deleted_total=$(( deleted_total + deleted ))
+    counted+="$(( added + deleted ))"$'\t'"${path}"$'\n'
 done < <(git diff --numstat -z -M -l0 "${base_ref}...${head_ref}")
 
+total=$(( added_total + deleted_total ))
+
 if (( total > LIMIT )); then
-    printf 'error: this change adds %d lines, over the %d-line limit.\n' "$total" "$LIMIT" >&2
-    printf 'Largest files by added lines:\n' >&2
+    printf 'error: this change is %d lines (+%d -%d), over the %d-line limit.\n' \
+        "$total" "$added_total" "$deleted_total" "$LIMIT" >&2
+    printf 'Largest files by lines changed:\n' >&2
     top=$(printf '%s' "$counted" | sort -t$'\t' -k1,1nr | sed -n "1,${TOP_COUNT}p")
     while IFS=$'\t' read -r count file; do
         printf '  %6d  %s\n' "$count" "$file" >&2
@@ -66,4 +48,4 @@ if (( total > LIMIT )); then
     exit 1
 fi
 
-printf 'PR size ok: %d added lines (limit %d).\n' "$total" "$LIMIT"
+printf 'PR size ok: %d lines (+%d -%d), limit %d.\n' "$total" "$added_total" "$deleted_total" "$LIMIT"
