@@ -52,6 +52,11 @@ pre-commit:
       exclude:
         - "addons/**"
       run: command -v shellcheck >/dev/null || exit 0; shellcheck {staged_files}
+    ruff:
+      glob: "*.py"
+      exclude:
+        - "addons/**"
+      run: command -v ruff >/dev/null || exit 0; ruff check {staged_files}
     ext-resource-uids:
       glob: "*.{tscn,tres,import,uid}"
       exclude:

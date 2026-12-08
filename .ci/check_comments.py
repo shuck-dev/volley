@@ -74,9 +74,10 @@ def comment_candidates(lines, path, skip_commented_code=False):
 
         started = HEREDOC_START.search(line)
 
-        if started is not None and not line.lstrip().startswith("#") and not path.endswith((".gd", ".py")):
-            if any(later.strip() == started.group(1) for later in lines[index + 1 :]):
-                heredoc_end = started.group(1)
+        is_shell_command = started is not None and not line.lstrip().startswith("#") and not path.endswith((".gd", ".py"))
+
+        if is_shell_command and any(later.strip() == started.group(1) for later in lines[index + 1 :]):
+            heredoc_end = started.group(1)
 
         candidates.append(comment_prose(line, pattern, skip_commented_code))
 

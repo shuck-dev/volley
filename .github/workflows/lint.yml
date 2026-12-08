@@ -109,6 +109,9 @@ jobs:
       - name: shellcheck
         run: git ls-files -z '*.sh' ':(exclude)addons' | xargs -0 shellcheck
 
+      - name: ruff
+        run: git ls-files -z '*.py' ':(exclude)addons' | xargs -0 ruff check
+
       - name: comment sentences
         run: git ls-files -z '*.gd' '*.py' '*.sh' '*.yml' '*.yaml' ':(exclude)addons' ':(exclude)build' | xargs -0 python3 .ci/check_comments.py
 
