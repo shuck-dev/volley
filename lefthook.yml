@@ -87,11 +87,3 @@ post-checkout:
         - merge
         - rebase
       run: ./.ci/import_on_checkout.sh {1} {2} {3}
-
-pre-push:
-  commands:
-    lfs-push:
-      run: git lfs push origin HEAD
-      skip:
-        - merge
-        - rebase
