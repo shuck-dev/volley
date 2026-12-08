@@ -10,7 +10,7 @@ This profile holds the relationship.
 
 Survivor. Zach was on the cliff with the friend the day the friend died; the protagonist was not. Two survivors of the same routine, one of them at the edge when it stopped being routine. That asymmetry is the wedge.
 
-Zach carries the memory; the protagonist carries the absence. Talking would mean naming where the protagonist was instead. The protagonist pushes him away because Zach IS the failure of presence, made daily and visible. Not as judgment; as mirror.
+Zach carries the memory; the protagonist carries the absence. Talking would mean naming where the protagonist was instead. The protagonist pushes him away because Zach IS the failure of presence, made daily and visible. Not as judgement; as mirror.
 
 ---
 

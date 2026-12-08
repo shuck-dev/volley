@@ -32,8 +32,8 @@ A spike stands on its own and is read on its own terms. Pages in the main wiki s
 | 2026-04-22 | [Tier Item Behaviours](2026-04-22-tier-item-behaviours.md) | How Court Lines, Training Ball, Wrist Brace and the halve-on-miss items would act on the tier ladder. |
 | 2026-04-22 | [Web Export Threading](2026-04-22-web-export-threading.md) | How to ship the threaded web build. |
 | 2026-04-16 | [The Tinkerer at Work](2026-04-16-tinkerer-at-work.md) | How the workbench took items, worked at its own pace and returned them. |
-| 2026-04-16 | [The Shop](2026-04-16-shop.md) | How the friend's corner of the court was laid out: table, catalog, shipping counter. |
-| 2026-04-16 | [Shipments](2026-04-16-shipments.md) | How catalog orders from the friend's shop arrived on the shipment mat. |
+| 2026-04-16 | [The Shop](2026-04-16-shop.md) | How the friend's corner of the court was laid out: table, catalogue, shipping counter. |
+| 2026-04-16 | [Shipments](2026-04-16-shipments.md) | How catalogue orders from the friend's shop arrived on the shipment mat. |
 | 2026-04-16 | [The Kit](2026-04-16-kit.md) | Where inactive items sat and what passive friendship they earned there. |
 | 2026-04-16 | [Items, the Court, and the Kit](2026-04-16-items-court-kit.md) | How every owned thing became an item, and what the kit held. |
 | 2026-04-16 | [Item Roles](2026-04-16-item-roles.md) | How a role decided where an item went, who owned its prop and how it moved. |

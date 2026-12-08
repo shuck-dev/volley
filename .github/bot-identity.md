@@ -19,4 +19,4 @@ Workflows mint a short-lived installation token (five minutes) from the App ID a
 
 ## Rotation
 
-To rotate the private key: generate a new key in the App settings (Organization settings, Developer settings, GitHub Apps, shuck-volley-bot, Private keys), update the `BOT_APP_PRIVATE_KEY` secret, then revoke the old key. The App ID does not change.
+To rotate the private key: generate a new key in the App settings (Organisation settings, Developer settings, GitHub Apps, shuck-volley-bot, Private keys), update the `BOT_APP_PRIVATE_KEY` secret, then revoke the old key. The App ID does not change.
