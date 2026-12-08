@@ -51,12 +51,12 @@ pre-commit:
       glob: "*.sh"
       exclude:
         - "addons/**"
-      run: command -v shellcheck >/dev/null || exit 0; shellcheck {staged_files}
+      run: command -v shellcheck >/dev/null || { echo "shellcheck not installed, skipping" >&2; exit 0; }; shellcheck {staged_files}
     ruff:
       glob: "*.py"
       exclude:
         - "addons/**"
-      run: command -v ruff >/dev/null || exit 0; ruff check {staged_files}
+      run: command -v ruff >/dev/null || { echo "ruff not installed, skipping" >&2; exit 0; }; ruff check {staged_files}
     full-words:
       glob: "*.{gd,sh,py}"
       exclude:
