@@ -48,12 +48,12 @@ HTML_ENTITY = re.compile(r"&#?\w+;")
 SENTENCE_BREAK = re.compile(r"(?<!\be\.g)(?<!\bi\.e)(?<!\bvs)(?<!\betc)(?<!\bno)[.!?][)\]}\"'*_]*\s+(?=[A-Z(\"'\[])")
 
 BLOCKING_PHRASES = [
-    ("meta-commentary", re.compile(r"\b(this spike|this section|this document|this doc|explores|works out)\b", re.I)),
-    ("hidden-effect-verb", re.compile(r"\b(handles|handled|manages|managed|deals with|takes care of)\b", re.I)),
+    ("meta-commentary", re.compile(r"\b(this spike|this section|this document|this doc|explores|works out)\b", re.IGNORECASE)),
+    ("hidden-effect-verb", re.compile(r"\b(handles|handled|manages|managed|deals with|takes care of)\b", re.IGNORECASE)),
 ]
 WARNING_PHRASES = [
-    ("vague-quantifier", re.compile(r"\b(some|several|various|a few)\b", re.I)),
-    ("phrasal-verb", re.compile(r"\b(set up|sets up|take over|takes over|deal with|carry out|find out|come up with)\b", re.I)),
+    ("vague-quantifier", re.compile(r"\b(some|several|various|a few)\b", re.IGNORECASE)),
+    ("phrasal-verb", re.compile(r"\b(set up|sets up|take over|takes over|deal with|carry out|find out|come up with)\b", re.IGNORECASE)),
 ]
 
 
@@ -79,6 +79,7 @@ def spike_date(path):
 
 def next_fence(line, open_fence):
     """Return the open fence as (character, length) after this line, or None when no fence is open."""
+
     if open_fence is None:
         match = FENCE.match(line)
 

@@ -11,10 +11,10 @@ labels: bug
 2.
 3.
 
-**Expected Behavior:**
+**Expected Behaviour:**
 
 
-**Actual Behavior:**
+**Actual Behaviour:**
 
 
 **Environment:**

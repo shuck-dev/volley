@@ -106,6 +106,18 @@ jobs:
       - name: ext_resource uids
         run: python3 .ci/check_ext_resource_uids.py
 
+      - name: shellcheck
+        run: git ls-files -z '*.sh' ':(exclude)addons' | xargs -0 shellcheck
+
+      - name: ruff
+        run: git ls-files -z '*.py' ':(exclude)addons' | xargs -0 ruff check
+
+      - name: blank line rules for shell and python
+        run: git ls-files -z '*.sh' '*.py' ':(exclude)addons' | xargs -0 python3 .ci/check_gd_spacing.py
+
+      - name: full words
+        run: git ls-files -z '*.gd' '*.sh' '*.py' ':(exclude)addons' | xargs -0 python3 .ci/check_full_words.py
+
       - name: comment sentences
         run: git ls-files -z '*.gd' '*.py' '*.sh' '*.yml' '*.yaml' ':(exclude)addons' ':(exclude)build' | xargs -0 python3 .ci/check_comments.py
 
@@ -116,6 +128,9 @@ jobs:
 
       - name: temporary assets
         run: python3 .ci/check_tmp_assets.py
+
+      - name: british spelling
+        run: git ls-files -z '*.md' ':(exclude)addons' | xargs -0 python3 .ci/check_british_spelling.py
 
       - name: codespell
         run: codespell

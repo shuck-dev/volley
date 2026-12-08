@@ -252,7 +252,7 @@ By 1980, over **100 Space Invaders clones** existed worldwide [23]. The term "In
 
 Generated $150 million in sales between October 1980 and December 1981, triggering hundreds of clones [24]:
 
-- Ms. Pac-Man (Bally Midway): originally developed without Namco's authorization, later officially adopted [24]
+- Ms. Pac-Man (Bally Midway): originally developed without Namco's authorisation, later officially adopted [24]
 - K.C. Munchkin! (Philips): the subject of a landmark copyright case [3]
 - Hangly-Man, Puckman, Packri-Monster, Mighty Mouth, Hungry Horace, and many more [24]
 

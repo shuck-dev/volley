@@ -22,11 +22,13 @@ root=$(pwd -P)
 # A second Godot on this project would race ours over .godot, whichever way it was launched.
 while read -r process_id command_line; do
 	binary=${command_line%% *}
+
 	case "${binary##*/}" in
 		[Gg]odot*) ;;
 		*) continue ;;
 	esac
 	working_directory=$(readlink "/proc/$process_id/cwd" 2> /dev/null || true)
+
 	case "$working_directory|$command_line " in
 		"$root|"* | *" $root "* | *" $root/"*)
 			echo "import-on-checkout: skipped, a Godot process (process $process_id) has this project open"
@@ -34,7 +36,7 @@ while read -r process_id command_line; do
 			exit 0
 			;;
 	esac
-done < <(ps -axo pid=,args= 2> /dev/null || true)
+done < <(ps -axo 'pid=,args=' 2> /dev/null || true)
 
 # A hung Godot must not hang every branch switch.
 limit=()

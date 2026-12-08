@@ -45,7 +45,7 @@ This bible holds the visual direction and craft sections; story-shape, character
 
 The protagonist's hometown is a small coastal town on the Welsh and Cornish coast in an imagined warmer climate. Painted terraces in seaside colours: pinks, yellows, sea-greens, sky-blues, the actual palette of Tenby and Aberaeron. Whitewashed walls between them. Palm trees in places. A high street that smells of rain and citrus. Mediterranean light on a British coastline. Stone or terracotta underfoot, a square with one cafe, a bus stop nobody uses. Faded grandeur with sun on it. The kind of place a child grows up in and an adult comes back to. Ordinary, lived-in. Pulls from real reference points; sits on no map.
 
-Two periods, one in each world. Construction sits in 1991: saturated, analog, warm; the protagonist is 26 in that rendering. Reality sits in 2014; the protagonist is 49 there. Period feel reaches across art direction in both registers: 1991 clothes, signage, photo prints in Construction; 2014 textures in Reality.
+Two periods, one in each world. Construction sits in 1991: saturated, analogue, warm; the protagonist is 26 in that rendering. Reality sits in 2014; the protagonist is 49 there. Period feel reaches across art direction in both registers: 1991 clothes, signage, photo prints in Construction; 2014 textures in Reality.
 
 The garden in Construction draws from this geography. Construction's other venues are pure invention; the garden is the seam where the constructed world touches the real one.
 
@@ -116,7 +116,7 @@ The dead friend. Construction-only; their Reality is the cliff. Holds the champi
 
 Saturated colour, generous light, surfaces that gleam. Shadows held warm. Characters drawn young and full, present, bodies at ease in motion. The garden in late afternoon, the stall against the inside wall, the racquet moving on the left, the friend at the counter watching the rally, glad to be there. Everything has light; nothing is starved.
 
-The protagonist is actively maintaining Construction; tennis lives here and only here. The pretense is the rendering, not the protagonist's care. Construction needs to feel like somewhere the player wants to be, before the cracks ever come. An idle pong game with light and texture, full stop. If it does not earn the player's investment first, the cracks have nothing to crack.
+The protagonist is actively maintaining Construction; tennis lives here and only here. The pretence is the rendering, not the protagonist's care. Construction needs to feel like somewhere the player wants to be, before the cracks ever come. An idle pong game with light and texture, full stop. If it does not earn the player's investment first, the cracks have nothing to crack.
 
 
 ---
@@ -375,7 +375,7 @@ Every work below has been cited in the design corpus as a tonal or visual touchs
 
 ### Named hands
 
-- **[Kazuo Oga](https://en.wikipedia.org/wiki/Kazuo_Oga)** (*My Neighbor Totoro* art director). Watercolour quality of light.
+- **[Kazuo Oga](https://en.wikipedia.org/wiki/Kazuo_Oga)** (*My Neighbour Totoro* art director). Watercolour quality of light.
 - **Atsuko Nozaki** (*[Ranking of Kings](https://en.wikipedia.org/wiki/Ranking_of_Kings)* character designer). Storybook simplicity.
 - **Naoyuki Asano** (*[Eizouken](https://en.wikipedia.org/wiki/Keep_Your_Hands_Off_Eizouken!)* character designer). Loose, sketchy, energetic.
 - **Baku Kinoshita** (*[Odd Taxi](https://en.wikipedia.org/wiki/Odd_Taxi)* director). Visual restraint as deliberate strategy.

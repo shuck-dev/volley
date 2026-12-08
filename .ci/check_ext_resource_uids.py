@@ -13,6 +13,7 @@ IMPORT_UID = re.compile(r'^uid="(uid://[^"]+)"', re.MULTILINE)
 
 def tracked_files():
     result = subprocess.run(["git", "ls-files", "-z", "*.tscn", "*.tres"], capture_output=True, text=True, check=True)
+
     return [p for p in result.stdout.split("\0") if p and not p.startswith("addons/")]
 
 
@@ -27,10 +28,12 @@ def real_uid(path):
 
     if os.path.exists(path + ".import"):
         found = IMPORT_UID.search(read(path + ".import"))
+
         return found.group(1) if found else None
 
     if path.endswith((".tscn", ".tres")) and os.path.exists(path):
         found = HEADER_UID.match(read(path).split("\n", 1)[0])
+
         return found.group(1) if found else None
 
     return None

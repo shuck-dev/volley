@@ -1,0 +1,3 @@
+[lint]
+# The stop-word lists read better as one string than as a quoted list.
+ignore = ["SIM905"]

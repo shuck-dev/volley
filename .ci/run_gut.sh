@@ -6,9 +6,10 @@ set -eu
 
 output=$(./.ci/gut.sh "$@") && status=0 || status=$?
 
-if [ $status -ne 0 ]; then
+if [ "$status" -ne 0 ]; then
 	printf '%s\n' "$output"
-	exit $status
+
+	exit "$status"
 fi
 
 plain=$(printf '%s\n' "$output" | sed -E 's/\x1b\[[0-9;]*m//g')

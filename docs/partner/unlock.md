@@ -447,7 +447,7 @@ A single sound effect plays when Martha is recruited. This marks the moment. No 
 
 ### 10. Save/load
 
-`ProgressionData` gains `unlocked_partners` and `active_partner` fields. Both are included in `to_dict()` / `from_dict()`. On load, if a partner is active, the game initializes with the partner paddle in front of the right wall.
+`ProgressionData` gains `unlocked_partners` and `active_partner` fields. Both are included in `to_dict()` / `from_dict()`. On load, if a partner is active, the game initialises with the partner paddle in front of the right wall.
 
 ## Architecture
 

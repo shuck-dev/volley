@@ -16,7 +16,7 @@ tests/
 
 A unit test exercises a function or a `RefCounted`/static class in isolation: math, save-dict round-trips, state-machine transition tables, parsing. No `Node`, no `add_child_autofree()`, no scene tree, no stub, no signal wiring. If the behaviour under test needs a node in the tree to mean anything, it isn't a unit test, it belongs in `tests/integration/` (see below) or it isn't worth automating.
 
-Node-based tests found few real regressions relative to their maintenance cost: they broke on refactors that didn't change behaviour, and needed constant stub upkeep. The trade favors fewer, sturdier tests over broad node-wiring coverage.
+Node-based tests found few real regressions relative to their maintenance cost: they broke on refactors that didn't change behaviour, and needed constant stub upkeep. The trade favours fewer, sturdier tests over broad node-wiring coverage.
 
 
 ### Integration tests drive core loops through simulated user input
@@ -62,7 +62,7 @@ func test_grab_live_ball_and_release_over_court() -> void:
 	assert_eq(reinstated.global_position, court_point)
 ```
 
-The `gd-spacing` commit hook (`.ci/check_gd_spacing.py`) inserts the assert-block blank line for you.
+The `blank-lines` commit hook (`.ci/check_gd_spacing.py`) inserts the assert-block blank line for you.
 
 ### Pure logic gets tests with the change
 
@@ -82,7 +82,7 @@ GUT 9.x is a third-party Asset Library plugin (`addons/gut/`); Godot 4 ships no 
 
 Prefer the signal asserts for behaviour that other systems hear; prefer public-state equality for the rest. The accessor/property assert helpers (`assert_accessors`, `assert_property`, `assert_exports`) pin a getter/setter pair by name, which is implementation, so avoid them unless the accessor contract itself is the player-facing surface.
 
-### Parameterized tests
+### Parameterised tests
 
 For a behaviour that is one rule over a table of inputs, use `use_parameters` instead of N near-identical functions. One function runs once per row.
 
@@ -116,7 +116,7 @@ This is the GUT-native answer to fragmented input-table suites; collapse those r
 
 `gdlintrc` sets `max-public-methods: 20` and `max-file-lines: 1000`; the method cap is the guard that bites first. A file that outgrows it usually has tables written out longhand, or a class doing two jobs. Work through the fixes in this order:
 
-1. Cases that are one rule over a table of inputs become one parameterized test.
+1. Cases that are one rule over a table of inputs become one parameterised test.
 2. Functions only ever called together fold into one function, and their tests fold with them.
 3. Only if the class holds two concerns, split the class. Its tests follow, one file per class (`test_<class>.gd`).
 

@@ -9,7 +9,7 @@ Design a shared AI controller interface that both autoplay and partner AI extend
 
 ## Context
 
-The current `AutoplayController` drives the player paddle during idle mode. It uses a reaction-delay ring buffer, speed-capped tracking, and center drift. The partner AI (from `11-first-partner-unlock.md`) needs the same capabilities but with different tuning and lifecycle: always active, no player toggle, separate config.
+The current `AutoplayController` drives the player paddle during idle mode. It uses a reaction-delay ring buffer, speed-capped tracking, and centre drift. The partner AI (from `11-first-partner-unlock.md`) needs the same capabilities but with different tuning and lifecycle: always active, no player toggle, separate config.
 
 Both systems share the same core problem: given a ball and a paddle, decide how to move the paddle each frame. The differences are in configuration (speed scale, reaction delay, smoothing) and lifecycle (toggle vs always-on). This makes them natural candidates for a shared base with configuration-driven behaviour.
 
@@ -125,7 +125,7 @@ Abstract base class (GDScript has no formal interfaces). Defines the contract vi
 | `_predict_intercept()` | Ball trajectory prediction | Default (linear + wall reflect) | Default (or override for curve-aware) |
 | `_sample_noise()` | Noise distribution on target | Default (normal distribution) | Default (or override for biased) |
 
-Center drift target is fixed at `0.0` (court center) for all subclasses. Not a virtual method.
+Centre drift target is fixed at `0.0` (court centre) for all subclasses. Not a virtual method.
 
 ### Per-frame decision flow
 
@@ -187,7 +187,7 @@ A single shared resource type for both autoplay and partner AI. Different `.tres
 
 Everything else is an internal implementation detail with sensible fixed values:
 - **Velocity smoothing:** Fixed lerp factor (0.08). Prevents jitter without being a tuning knob. If it needs to change, it changes in code, not per-config.
-- **Center drift:** Fixed at 25% of tracking speed with gentle smoothing. Affects the paddle when the ball is on the other side of the court. The player isn't watching.
+- **Centre drift:** Fixed at 25% of tracking speed with gentle smoothing. Affects the paddle when the ball is on the other side of the court. The player isn't watching.
 - **Snap threshold:** Fixed at 8 px. Technical detail to prevent oscillation. Below visual detection.
 - **Prediction recalculation:** Every frame. The intercept point updates continuously so the AI tracks a moving target responsively. Noise is sampled once per ball flight (reset when the ball changes direction after a wall bounce or paddle hit) and added to each frame's prediction. This means the AI commits to a slightly wrong position for the duration of a flight, producing visible "wrong spot" misses. Re-sampling noise every frame would average out and produce no visible error.
 

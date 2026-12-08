@@ -1,6 +1,6 @@
 # Shipments
 
-Catalog orders from the friend's shop arrive as shipments on the shipment mat. The tinkerer does not use shipments (see `08-tinkerer.md`).
+Catalogue orders from the friend's shop arrive as shipments on the shipment mat. The tinkerer does not use shipments (see `08-tinkerer.md`).
 
 **Dependencies:** Venue (`08-venue.md`), Shop (`08-shop.md`).
 

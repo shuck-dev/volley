@@ -45,7 +45,7 @@ Top-level keys are system names. Each value is that system's slice. `schema_vers
 
 ### Load-order independence
 
-Cross-references between slices are all ID-typed (`String` item keys, `StringName` partner names). No system needs another system's runtime objects in order to deserialize its own slice. Slices can be dispatched in any order; resolution happens at runtime the first time the data is asked for, not at load.
+Cross-references between slices are all ID-typed (`String` item keys, `StringName` partner names). No system needs another system's runtime objects in order to deserialise its own slice. Slices can be dispatched in any order; resolution happens at runtime the first time the data is asked for, not at load.
 
 ## Versioning
 

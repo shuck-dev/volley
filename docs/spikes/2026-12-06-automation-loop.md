@@ -21,7 +21,7 @@ Play survives a miss. Today a missed ball rests on the venue floor until the pla
 
 **Getting them**
 
-- Both come from the catalog at the shop, and their upgrades are nodes on the upgrade board.
+- Both come from the catalogue at the shop, and their upgrades are nodes on the upgrade board.
 - Each works without the other, so either can come first. Together with autoplay they close the loop.
 
 | Upgrade | Felt as |

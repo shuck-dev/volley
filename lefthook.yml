@@ -42,11 +42,31 @@ pre-commit:
       exclude:
         - "addons/**"
       run: gdlint {staged_files}
-    gd-spacing:
-      glob: "*.gd"
+    blank-lines:
+      glob: "*.{gd,sh,py}"
       exclude:
         - "addons/**"
       run: python3 .ci/check_gd_spacing.py {staged_files}
+    shellcheck:
+      glob: "*.sh"
+      exclude:
+        - "addons/**"
+      run: command -v shellcheck >/dev/null || { echo "shellcheck not installed, skipping" >&2; exit 0; }; shellcheck {staged_files}
+    ruff:
+      glob: "*.py"
+      exclude:
+        - "addons/**"
+      run: command -v ruff >/dev/null || { echo "ruff not installed, skipping" >&2; exit 0; }; ruff check {staged_files}
+    british-spelling:
+      glob: "*.md"
+      exclude:
+        - "addons/**"
+      run: command -v codespell >/dev/null || { echo "codespell not installed, skipping" >&2; exit 0; }; python3 .ci/check_british_spelling.py {staged_files}
+    full-words:
+      glob: "*.{gd,sh,py}"
+      exclude:
+        - "addons/**"
+      run: python3 .ci/check_full_words.py {staged_files}
     ext-resource-uids:
       glob: "*.{tscn,tres,import,uid}"
       exclude:
