@@ -23,8 +23,8 @@ root=$(pwd -P)
 for pid in $(pgrep -x godot || true); do
 	cwd=$(readlink "/proc/$pid/cwd" 2> /dev/null || true)
 	args=$(tr '\0' ' ' < "/proc/$pid/cmdline" 2> /dev/null || true)
-	case "$cwd $args" in
-		"$root "* | *"$root"*)
+	case "$cwd|$args" in
+		"$root|"* | *" $root " | *" $root/"*)
 			echo "import-on-checkout: skipped, Godot (pid $pid) has this project open"
 			exit 0
 			;;
