@@ -2,6 +2,7 @@
 """Write .ci/dictionary_en_gb.txt from codespell's Oxford-spelling dictionary, flipped to plain British with -ise."""
 
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -12,6 +13,8 @@ TARGET = Path(__file__).with_name("dictionary_en_gb.txt")
 
 # Entries that are wrong for plain British, or that name an engine, CI or file-format term.
 EXCLUDED = {
+    "acknowledgment",
+    "acknowledgments",
     "artifact",
     "artifacts",
     "biased",
@@ -20,6 +23,13 @@ EXCLUDED = {
     "defences",
     "dialog",
     "dialogs",
+    "focussed",
+    "focusses",
+    "focussing",
+    "judgment",
+    "judgments",
+    "lambaste",
+    "lambastes",
     "licensing",
     "math",
     "overwritable",
@@ -31,6 +41,10 @@ EXCLUDED = {
 }
 
 
+def british(word):
+    return re.sub(r"iz(?=(e|es|ed|ing|ation|ations|er|ers|able|ability)$)", "is", word)
+
+
 def flipped(line):
     wrong, _, right = line.partition("->")
 
@@ -39,7 +53,7 @@ def flipped(line):
     ):
         return f"{right}->{wrong}"
 
-    return line
+    return f"{wrong}->{british(right)}"
 
 
 def main():
