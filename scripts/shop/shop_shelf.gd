@@ -11,6 +11,9 @@ const ShopItemScene: PackedScene = preload("res://scenes/shop/shop_item.tscn")
 ## How many balls the shelf offers and how restocks are priced.
 @export var config: ShopConfig
 
+## The catalog, which keeps the last place in the row through every restock.
+@export var catalog_slot: Control
+
 ## Set by the Shop before the first restock and handed to every item it lays out.
 var drag_controller: ItemDragController
 
@@ -23,6 +26,8 @@ func restock() -> void:
 
 	for definition: BallDefinition in _roll_offering():
 		_add_item(definition)
+
+	move_child(catalog_slot, -1)
 
 
 func clear() -> void:

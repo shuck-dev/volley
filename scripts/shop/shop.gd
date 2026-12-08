@@ -38,11 +38,19 @@ const DEFAULT_CONFIG: ShopConfig = preload("res://resources/shop_config.tres")
 ## Moves soul between the tab and the balls as motes.
 @export var purchase_handler: SoulPurchaseHandler
 
+## The catalog at the end of the shelf.
+@export var catalog_button: Button
+
+## The catalog's page on the table front.
+@export var catalog_page: CatalogPage
+
 ## How long the table takes to pull out or push back.
 @export var slide_seconds: float = 0.25
 
 var _refresh_count: int = 0
 var _purchasing_item: ShopItem = null
+var _purchasing_catalog_item: CatalogItemDefinition = null
+var _is_catalog_open: bool = false
 var _is_open: bool = false
 var _slide: float = 0.0
 var _slide_tween: Tween
@@ -68,12 +76,17 @@ func _ready() -> void:
 	restock_button.focus_mode = Control.FOCUS_NONE
 	restock_button.pressed.connect(_on_restock_pressed)
 
+	catalog_button.focus_mode = Control.FOCUS_NONE
+	catalog_button.pressed.connect(toggle_catalog)
+	catalog_page.buy_pressed.connect(_on_catalog_buy_pressed)
+
 	_show_restock()
 	_update_restock_button()
 
 
 func toggle_table() -> void:
 	_is_open = not _is_open
+	_is_catalog_open = false
 
 	_show_restock()
 
@@ -112,6 +125,13 @@ func _slide_to(amount: float) -> void:
 	_slide = amount
 
 
+## Lays the catalog open on the table front, or closes it back to the restock button.
+func toggle_catalog() -> void:
+	_is_catalog_open = not _is_catalog_open
+
+	_show_restock()
+
+
 ## True while `ball_key` is the ball being bought, carried by the drag controller.
 func is_carrying(ball_key: String) -> bool:
 	return _purchasing_item != null and _purchasing_item.carried_key == ball_key
@@ -119,7 +139,7 @@ func is_carrying(ball_key: String) -> bool:
 
 ## Rolls a fresh offering onto the shelf, charging for every restock after the first.
 func restock() -> void:
-	if _purchasing_item != null:
+	if _is_purchasing():
 		return
 
 	var cost: int = _calculate_restock_cost()
@@ -154,7 +174,7 @@ func _on_item_added(item: ShopItem) -> void:
 
 
 func _on_item_grabbed(item: ShopItem) -> void:
-	if _purchasing_item != null:
+	if _is_purchasing():
 		return
 
 	_purchasing_item = item
@@ -176,6 +196,11 @@ func _on_item_dropped(item: ShopItem) -> void:
 
 
 func _on_purchase_completed() -> void:
+	if _purchasing_catalog_item != null:
+		_complete_catalog_purchase()
+
+		return
+
 	if _purchasing_item == null:
 		return
 
@@ -199,6 +224,34 @@ func _on_drop_completed(ball_key: String, _release_position: Vector2) -> void:
 	_update_restock_button()
 
 
+func _on_catalog_buy_pressed(definition: CatalogItemDefinition) -> void:
+	if _is_purchasing():
+		return
+
+	_purchasing_catalog_item = definition
+
+	catalog_page.set_purchasing(true)
+	_update_restock_button()
+
+	purchase_handler.drain_soul_purchase(catalog_page.soul_target(definition), definition.price)
+
+
+func _complete_catalog_purchase() -> void:
+	var definition: CatalogItemDefinition = _purchasing_catalog_item
+
+	_purchasing_catalog_item = null
+
+	purchase_handler.settle_purchase()
+	CatalogManager.record_bought(definition)
+	catalog_page.set_purchasing(false)
+
+	_update_restock_button()
+
+
+func _is_purchasing() -> bool:
+	return _purchasing_item != null or _purchasing_catalog_item != null
+
+
 func _on_item_refund_owed(item: ShopItem) -> void:
 	await purchase_handler.refund(item.soul_target())
 
@@ -209,6 +262,9 @@ func _on_item_refund_owed(item: ShopItem) -> void:
 
 
 func _on_item_hovered(item: ShopItem) -> void:
+	if _is_catalog_open:
+		return
+
 	_show_poster(item)
 
 
@@ -226,7 +282,8 @@ func _show_poster(item: ShopItem) -> void:
 func _show_restock() -> void:
 	banner.text = ""
 	poster.visible = false
-	restock_button.visible = true
+	restock_button.visible = not _is_catalog_open
+	catalog_page.visible = _is_catalog_open
 
 
 func _on_restock_pressed() -> void:
@@ -241,7 +298,7 @@ func _update_restock_button() -> void:
 	else:
 		restock_button.text = "Restock (%d Soul)" % cost
 
-	restock_button.disabled = EconomyManager.get_soul_balance() < cost or _purchasing_item != null
+	restock_button.disabled = EconomyManager.get_soul_balance() < cost or _is_purchasing()
 
 
 func _update_soul_count(balance: int) -> void:

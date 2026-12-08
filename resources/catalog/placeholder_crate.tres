@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CatalogItemDefinition" format=3 uid="uid://yeywy2gd9v8p5"]
+
+[ext_resource type="Script" uid="uid://bc7to05y7bo6u" path="res://scripts/shop/catalog_item_definition.gd" id="1_definition"]
+[ext_resource type="PackedScene" uid="uid://rug0x99w6njyy" path="res://scenes/catalog/placeholder_crate.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_definition")
+key = &"placeholder_crate"
+display_name = "Crate"
+price = 300
+scene = ExtResource("2_scene")

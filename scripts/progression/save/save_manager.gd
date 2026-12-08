@@ -10,6 +10,7 @@ const _SLICE_SCRIPTS := {
 	"unlocks": preload("res://scripts/progression/state/unlocks_state.gd"),
 	"partners": preload("res://scripts/progression/state/partners_state.gd"),
 	"upgrades": preload("res://scripts/progression/state/upgrades_state.gd"),
+	"catalog": preload("res://scripts/progression/state/catalog_state.gd"),
 }
 
 var economy: EconomyState
@@ -18,6 +19,7 @@ var records: RecordsState
 var unlocks: UnlocksState
 var partners: PartnersState
 var upgrades: UpgradesState
+var catalog: CatalogState
 
 var _slices: Dictionary[String, SaveSlice] = {}
 var _storage: SaveStorage
@@ -188,6 +190,9 @@ func _ensure_slices() -> void:
 	if upgrades == null:
 		upgrades = _SLICE_SCRIPTS["upgrades"].new()
 
+	if catalog == null:
+		catalog = _SLICE_SCRIPTS["catalog"].new()
+
 	_slices = {
 		"economy": economy,
 		"items": items,
@@ -195,4 +200,5 @@ func _ensure_slices() -> void:
 		"unlocks": unlocks,
 		"partners": partners,
 		"upgrades": upgrades,
+		"catalog": catalog,
 	}

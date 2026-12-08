@@ -24,6 +24,12 @@ signal partner_changed
 @export var partner_spawn: Marker2D
 @export var court_ball_spawn: Marker2D
 
+## Where the first bought catalog item stands, later ones lining up to its right.
+@export var catalog_item_spawn: Marker2D
+
+## The gap between catalog items standing in the court.
+@export var catalog_item_spacing: float = 140.0
+
 @export_group("Scenes")
 @export var player_paddle_scene: PackedScene
 
@@ -31,6 +37,7 @@ var player_paddle: PlayerPaddle
 var partner_paddle: PartnerPaddle
 
 var _volley_streak_tracker: VolleyStreakTracker
+var _placed_catalog_items: int = 0
 
 # Unused: loads the drag scripts at startup, or GUT leaks at exit, godot#122022 godot#123883.
 @warning_ignore("unused_private_class_variable")
@@ -43,6 +50,7 @@ func _ready() -> void:
 	_wire_paddle()
 	_set_up_ball_tracker()
 	_restore_partner()
+	_restore_catalog_items()
 	_connect_progression_signals()
 
 	personal_volley_best_changed.emit(SaveManager.records.personal_volley_best)
@@ -85,8 +93,25 @@ func _restore_partner() -> void:
 		_activate_partner()
 
 
+func _restore_catalog_items() -> void:
+	for definition: CatalogItemDefinition in CatalogManager.bought_definitions():
+		_place_catalog_item(definition)
+
+
+func _place_catalog_item(definition: CatalogItemDefinition) -> void:
+	var item: Node2D = definition.scene.instantiate()
+	item.position = (
+		catalog_item_spawn.position + Vector2(_placed_catalog_items * catalog_item_spacing, 0.0)
+	)
+
+	add_child(item)
+
+	_placed_catalog_items += 1
+
+
 func _connect_progression_signals() -> void:
 	ProgressionManager.partner_recruited.connect(_on_partner_recruited)
+	CatalogManager.item_bought.connect(_place_catalog_item)
 	autoplay_controller.autoplay_toggled.connect(_on_auto_play_changed)
 
 

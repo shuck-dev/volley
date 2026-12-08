@@ -6,8 +6,9 @@
 [ext_resource type="Resource" uid="uid://chvlknec42lek" path="res://resources/shop_config.tres" id="4_config"]
 [ext_resource type="Theme" uid="uid://drdkx1tyfocn0" path="res://resources/themes/daylight_theme.tres" id="5_theme"]
 [ext_resource type="PackedScene" uid="uid://oufjh3hs5t6f" path="res://scenes/hud/ui_soul_mote.tscn" id="6_mote"]
+[ext_resource type="Script" uid="uid://puwrc7xn856x" path="res://scripts/shop/catalog_page.gd" id="7_catalog_page"]
 
-[node name="Shop" type="HBoxContainer" unique_id=177934000 node_paths=PackedStringArray("tab", "soul_count", "table", "poster", "poster_image", "banner", "restock_button", "shelf", "purchase_handler")]
+[node name="Shop" type="HBoxContainer" unique_id=177934000 node_paths=PackedStringArray("tab", "soul_count", "table", "poster", "poster_image", "banner", "restock_button", "shelf", "purchase_handler", "catalog_button", "catalog_page")]
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
@@ -27,6 +28,8 @@ banner = NodePath("Table/TableFront/Poster/Banner")
 restock_button = NodePath("Table/TableFront/RefreshButton")
 shelf = NodePath("Table/Shelf")
 purchase_handler = NodePath("SoulPurchaseHandler")
+catalog_button = NodePath("Table/Shelf/CatalogButton")
+catalog_page = NodePath("Table/TableFront/CatalogPage")
 
 [node name="Tab" type="Button" parent="." unique_id=1271857459]
 custom_minimum_size = Vector2(96, 44)
@@ -78,7 +81,7 @@ offset_bottom = 60.0
 mouse_filter = 2
 color = Color(0.65, 0.45, 0.25, 1)
 
-[node name="Shelf" type="HBoxContainer" parent="Table" unique_id=681031275]
+[node name="Shelf" type="HBoxContainer" parent="Table" unique_id=681031275 node_paths=PackedStringArray("catalog_slot")]
 layout_mode = 0
 offset_right = 380.0
 offset_bottom = 48.0
@@ -87,6 +90,14 @@ theme_override_constants/separation = 16
 alignment = 1
 script = ExtResource("3_shelf")
 config = ExtResource("4_config")
+catalog_slot = NodePath("CatalogButton")
+
+[node name="CatalogButton" type="Button" parent="Table/Shelf"]
+custom_minimum_size = Vector2(56, 36)
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_font_sizes/font_size = 11
+text = "Catalog"
 
 [node name="TableFront" type="ColorRect" parent="Table" unique_id=2008724073]
 layout_mode = 0
@@ -139,6 +150,22 @@ size_flags_horizontal = 3
 theme_type_variation = &"DarkHeadingLabel"
 vertical_alignment = 1
 autowrap_mode = 3
+
+[node name="CatalogPage" type="VBoxContainer" parent="Table/TableFront"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 22.0
+offset_top = 14.0
+offset_right = -22.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+alignment = 1
+script = ExtResource("7_catalog_page")
 
 [node name="RefreshButton" type="Button" parent="Table/TableFront" unique_id=823133525]
 layout_mode = 1
