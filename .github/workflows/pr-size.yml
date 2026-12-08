@@ -23,19 +23,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: github.event_name != 'merge_group'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Check lines added
+        if: github.event_name != 'merge_group'
         env:
-          EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          # The PR already passed this check before it joined the merge queue.
-          if [[ "$EVENT_NAME" == "merge_group" ]]; then
-            echo "Merge group: PR size was checked on the pull request."
-            exit 0
-          fi
           bash .ci/check_pr_size.sh "$BASE_SHA"
