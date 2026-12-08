@@ -27,11 +27,17 @@ func _ready() -> void:
 	for definition: CatalogItemDefinition in CatalogManager.definitions:
 		_add_entry(definition)
 
-	close_button.focus_mode = Control.FOCUS_NONE
 	close_button.pressed.connect(close)
 	backdrop.gui_input.connect(_on_backdrop_input)
 
 	refresh()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel"):
+		close()
+
+		get_viewport().set_input_as_handled()
 
 
 func open() -> void:
@@ -75,5 +81,9 @@ func _add_entry(definition: CatalogItemDefinition) -> void:
 func _on_backdrop_input(event: InputEvent) -> void:
 	var mouse_button: InputEventMouseButton = event as InputEventMouseButton
 
-	if mouse_button != null and mouse_button.pressed:
+	if (
+		mouse_button != null
+		and mouse_button.pressed
+		and mouse_button.button_index == MOUSE_BUTTON_LEFT
+	):
 		close()
