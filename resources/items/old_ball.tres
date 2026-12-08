@@ -22,4 +22,5 @@ key = "old_ball"
 display_name = "Old Ball"
 description = "Worn smooth on one side from years of rallies."
 scene = ExtResource("3_scene")
+is_starting_ball = true
 speed_tiers = SubResource("Resource_rjybp")
