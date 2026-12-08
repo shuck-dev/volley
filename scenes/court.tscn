@@ -175,5 +175,5 @@ flip_h = true
 [node name="CourtBallSpawn" type="Marker2D" parent="." unique_id=2000363944]
 position = Vector2(-865, 385)
 
-[node name="CatalogItemSpawn" type="Marker2D" parent="."]
+[node name="CatalogItemSpawn" type="Marker2D" parent="." unique_id=2086613728]
 position = Vector2(300, 390)
