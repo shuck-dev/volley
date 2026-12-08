@@ -47,7 +47,7 @@ Default to @2x only. Add scales as the need shows up in review, not preemptively
 
 Until drawn art exists, a feature uses temporary art so it can be built and played. Temporary art is simple and flat, and anyone on the project can make it, AI agents included. Draw it as a flat SVG, then export it to PNG at @2x the on-screen size, the same as final art.
 
-The PNG is named `<name>.tmp.png` and lives where the final asset will go, for example `assets/ui/upgrades/kit_size.tmp.png`. The `.tmp` marker is part of the file name, so it travels with the file wherever it moves. The SVG source is named `<name>.tmp.svg` and is committed beside its PNG. Its `.import` file sets `importer="skip"`, so Godot neither imports nor exports it, and only the PNG is used.
+The PNG is named `<name>.tmp.png` and lives where the final asset will go, for example `assets/ui/upgrades/kit_size.tmp.png`. The `.tmp` marker is part of the file name, so it travels with the file wherever it moves. The SVG source is named `<name>.tmp.svg` and is committed beside its PNG; scenes and code use only the PNG.
 
 Scenes and resources reference art by UID. Replacing temporary art with the drawn version is a `git mv` from `<name>.tmp.png` to `<name>.png`, together with its `.import` file. The `.import` file carries the UID, so every reference survives the rename. Code that finds art by name instead looks for `<name>.png` first and `<name>.tmp.png` second, so swapping in the drawn art needs no code change either.
 
