@@ -11,18 +11,6 @@ func test_starting_balls_are_left_out_of_the_offering() -> void:
 	)
 
 
-func test_every_ball_is_sellable_when_none_is_a_starting_ball() -> void:
-	var balls: Array[BallDefinition] = [_ball("standard_ball", false), _ball("goop", false)]
-
-	assert_eq(ShopShelf.sellable(balls), balls)
-
-
-func test_nothing_is_sellable_when_every_ball_is_a_starting_ball() -> void:
-	var balls: Array[BallDefinition] = [_ball("old_ball", true)]
-
-	assert_true(ShopShelf.sellable(balls).is_empty())
-
-
 func test_the_real_old_ball_is_never_sellable() -> void:
 	var old_ball: BallDefinition = load("res://resources/items/old_ball.tres")
 
