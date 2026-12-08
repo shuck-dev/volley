@@ -1,6 +1,6 @@
 # The Venue
 
-The venue is the single scene the player lives in. The court (play area), the tinkerer's workshop, the ball rack, the gear rack, the shipment mat, and any unlocked characters all live in `venue.tscn`, with the shop table and the ball kit on its interface layer. The camera moves within the scene to focus each interaction.
+The venue is the single scene the player lives in. The court (play area), the tinkerer's workshop, the ball rack, the gear rack, the shipment mat, and any unlocked characters all live in `venue.tscn`, with the interface bar and the shop table on its interface layer. The camera moves within the scene to focus each interaction.
 
 Other 08 docs are details of systems that live inside this venue.
 
@@ -13,16 +13,15 @@ Other 08 docs are details of systems that live inside this venue.
 ```
 venue.tscn
 ├── Court                      (play area; paddles, ball, walls)
-│   ├── VolleyCounter          (diegetic scoreboard on the court)
-│   ├── PersonalBest           (diegetic plaque on the court)
-│   ├── SoulLabel              (diegetic counter on the court)
 │   ├── BallRack               (inactive balls; see 08-kit.md)
 │   ├── GearRack               (inactive equipment; see 08-kit.md)
 │   └── ShipmentMat            (where boxes land; see 08-shipments.md)
 ├── InterfaceLayer             (CanvasLayer; player interface that ignores the camera)
-│   ├── BallKit                (bottom-left; see 08-kit.md)
-│   ├── Shop                   (table that pulls out at the bottom-right; hidden until friend unlocked; see docs/shop/INDEX.md)
-│   └── UpgradeMenu
+│   ├── InterfaceBar           (wooden rail along the bottom of the screen)
+│   │   └── Row                (ball kit, readouts, recruit panel, upgrades button, shop button)
+│   ├── Shop                   (table that slides in above the bar's right end; hidden until friend unlocked; see docs/shop/INDEX.md)
+│   ├── UpgradeMenu
+│   └── CatalogueMenu
 ├── Workshop                   (see 08-tinkerer.md; hidden until tinkerer unlocked)
 │   ├── TinkererCharacter
 │   ├── Workbench
@@ -45,17 +44,15 @@ One camera holds the whole venue as a readable diorama. Every interactive surfac
 
 ---
 
-## Diegetic signage on the court
+## The court shows only the rally
 
-Volley counter, personal best, and soul count live on the court as world-space elements: a scoreboard, a plaque, a counter. They are children of `Court`, so they ride with it through milestone redressing. Every one of these is a candidate for replacement by a later system (a partner announcing the streak, a character handing over friendship, etc.); the court-children arrangement is the starting point, expected to evolve.
-
-New-arrival cues (a shipment landing, a commission finishing, a character unlocking) play in world space: a small pulse on the relevant object.
+Nothing but the rally and its world draws on the court. The volley count, the personal best and the autoplay status read from the interface bar, so the camera never carries them away.
 
 ---
 
 ## Interface layer
 
-`InterfaceLayer` is a `CanvasLayer` that ignores the camera. It carries the player interface that reads better pinned to the screen: the ball kit at the bottom-left and the shop table at the bottom-right. Each element sits on this layer or in the world by what reads best, and diegetic stays the aim in both: an interface element can carry an in-fiction look.
+`InterfaceLayer` is a `CanvasLayer` that ignores the camera. It carries the player interface that reads better pinned to the screen. The interface bar runs along the bottom: the ball kit at its left end, the volley count and personal best in the middle, then the recruit panel, the upgrades button and the shop button with the soul balance at its right end. The shop button slides the shop table in above the bar's right end. The bar's wooden look is the `InterfaceBar` style in the daylight theme. Each element sits on this layer or in the world by what reads best, and diegetic stays the aim in both: an interface element can carry an in-fiction look.
 
 ---
 

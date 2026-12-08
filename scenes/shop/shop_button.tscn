@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://hwfrt2aphlvwh"]
+
+[ext_resource type="Script" uid="uid://0idi4ucllhn3" path="res://scripts/shop/shop_button.gd" id="1_button"]
+[ext_resource type="Theme" uid="uid://drdkx1tyfocn0" path="res://resources/themes/daylight_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" uid="uid://oufjh3hs5t6f" path="res://scenes/hud/ui_soul_mote.tscn" id="3_mote"]
+
+[node name="ShopButton" type="Button" node_paths=PackedStringArray("soul_count", "mote_spawn")]
+custom_minimum_size = Vector2(96, 44)
+size_flags_vertical = 4
+focus_mode = 0
+theme = ExtResource("2_theme")
+theme_type_variation = &"AccentButton"
+tooltip_text = "Shop"
+script = ExtResource("1_button")
+soul_count = NodePath("Row/SoulCount")
+mote_spawn = NodePath("Row/SoulMote/MoteSpawn")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="SoulMote" parent="Row" instance=ExtResource("3_mote")]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="MoteSpawn" type="Marker2D" parent="Row/SoulMote"]
+position = Vector2(11, 11)
+
+[node name="SoulCount" type="Label" parent="Row"]
+layout_mode = 2
+theme_type_variation = &"StrongLabel"
+text = "0"

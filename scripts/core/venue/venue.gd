@@ -6,9 +6,11 @@ extends Node2D
 
 func _ready() -> void:
 	get_viewport().physics_object_picking = true
-	shop.visible = ProgressionManager.is_shop_unlocked()
-	ProgressionManager.shop_unlocked_changed.connect(_on_shop_unlocked_changed)
+	_show_shop(ProgressionManager.is_shop_unlocked())
+	ProgressionManager.shop_unlocked_changed.connect(_show_shop)
 
 
-func _on_shop_unlocked_changed(is_unlocked: bool) -> void:
+# The button lives on the interface bar, apart from the table, so it hides with the shop by hand.
+func _show_shop(is_unlocked: bool) -> void:
 	shop.visible = is_unlocked
+	shop.shop_button.visible = is_unlocked

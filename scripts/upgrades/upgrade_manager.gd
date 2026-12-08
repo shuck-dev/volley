@@ -6,7 +6,6 @@ const _DEFINITION_PATHS: Array[String] = [
 	"res://resources/upgrades/movement_speed.tres",
 	"res://resources/upgrades/return_angle.tres",
 	"res://resources/upgrades/kit_size.tres",
-	"res://resources/upgrades/soul_readout.tres",
 	"res://resources/upgrades/volley_count_readout.tres",
 	"res://resources/upgrades/personal_best_readout.tres",
 ]

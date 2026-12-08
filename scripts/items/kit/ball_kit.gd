@@ -126,8 +126,5 @@ func _add_slot(index: int) -> void:
 
 
 func _fit_to_slots() -> void:
-	var fitted := slot_container.get_combined_minimum_size()
-
-	# The left edge stays put, placed in the scene so the largest Kit still ends on screen.
-	offset_right = offset_left + fitted.x
-	offset_top = offset_bottom - fitted.y
+	# The interface bar lays the kit out by its minimum size, so a bought slot widens the kit in place.
+	custom_minimum_size = slot_container.get_combined_minimum_size()
