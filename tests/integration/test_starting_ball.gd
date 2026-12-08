@@ -14,7 +14,7 @@ func after_each() -> void:
 	await get_tree().process_frame
 
 
-func test_the_starting_ball_waits_on_the_court_when_a_new_game_opens() -> void:
+func test_a_new_game_starts_with_the_old_ball_on_the_court() -> void:
 	ProgressionManager.grant_starting_balls()
 
 	var court: Court = CourtScene.instantiate()
@@ -29,7 +29,7 @@ func test_the_starting_ball_waits_on_the_court_when_a_new_game_opens() -> void:
 		BallTracker.get_balls()[0].global_position,
 		court.court_ball_spawn.global_position,
 		Vector2.ONE,
-		"it rests at the court's ball spawn, ready to serve"
+		"it is at the court's ball spawn"
 	)
 
 
