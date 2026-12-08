@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Write .ci/dictionary_en_gb.txt from codespell's Oxford-spelling dictionary, flipped to plain British with -ise."""
+"""Write .ci/dictionary_en_gb.txt from codespell's Oxford-spelling dictionary, flipped to plain British with -ise.
+Bumping the codespell pin in requirements-lint.txt means regenerating the dictionary.
+"""
 
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -12,6 +15,8 @@ TARGET = Path(__file__).with_name("dictionary_en_gb.txt")
 
 # Entries that are wrong for plain British, or that name an engine, CI or file-format term.
 EXCLUDED = {
+    "acknowledgment",
+    "acknowledgments",
     "artifact",
     "artifacts",
     "biased",
@@ -20,6 +25,13 @@ EXCLUDED = {
     "defences",
     "dialog",
     "dialogs",
+    "focussed",
+    "focusses",
+    "focussing",
+    "judgment",
+    "judgments",
+    "lambaste",
+    "lambastes",
     "licensing",
     "math",
     "overwritable",
@@ -31,6 +43,10 @@ EXCLUDED = {
 }
 
 
+def british(word):
+    return re.sub(r"iz(?=(e|es|ed|ing|ation|ations|er|ers|able|ability)$)", "is", word)
+
+
 def flipped(line):
     wrong, _, right = line.partition("->")
 
@@ -39,16 +55,31 @@ def flipped(line):
     ):
         return f"{right}->{wrong}"
 
-    return line
+    return f"{wrong}->{british(right)}"
 
 
-def main():
+def generated():
     lines = [flipped(line) for line in SOURCE.read_text().splitlines() if line and line.partition("->")[0] not in EXCLUDED]
-    TARGET.write_text("\n".join(lines) + "\n")
-    print(f"wrote {len(lines)} entries to {TARGET}")
+
+    return "\n".join(lines) + "\n"
+
+
+def main(arguments):
+    text = generated()
+
+    if "--check" in arguments:
+        if TARGET.read_text() != text:
+            print(f"{TARGET} is out of date, run {Path(__file__).name} to regenerate it", file=sys.stderr)
+
+            return 1
+
+        return 0
+
+    TARGET.write_text(text)
+    print(f"wrote {len(text.splitlines())} entries to {TARGET}")
 
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

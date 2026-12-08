@@ -359,6 +359,8 @@ def scan_script(lines, python):
         inside = quote is not None or depth > 0
         code = []
         index = 0
+        started = None
+        arithmetic = 0
 
         while index < len(line):
             character = line[index]
@@ -382,6 +384,13 @@ def scan_script(lines, python):
                 index += 3
                 continue
 
+            if not python and line.startswith("((", index):
+                arithmetic += 1
+            elif not python and arithmetic and line.startswith("))", index):
+                arithmetic -= 1
+            elif not python and not arithmetic and character == "<" and started is None:
+                started = HEREDOC.match(line, index)
+
             if character in "\"'":
                 quote = character
             elif character == "\\" and not python:
@@ -399,9 +408,8 @@ def scan_script(lines, python):
             index += 1
 
         text = "".join(code).rstrip()
-        started = None if line.lstrip().startswith("#") else HEREDOC.search(line)
 
-        if not python and started is not None and quote is None:
+        if started is not None and quote is None:
             heredoc_end = started.group(1)
 
         results.append((text, inside))
