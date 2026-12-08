@@ -47,6 +47,9 @@ func test_a_catalog_item_bought_is_paid_for_stands_in_the_court_and_shows_sold()
 	assert_true(_crate_entry().buy_button.disabled, "a sold item cannot be bought again")
 	assert_eq(_placed_crates().size(), 1, "the item stands in the court straight away")
 	assert_eq(_placed_crates()[0].position, _court.catalog_item_spawn.position)
+	assert_lt(
+		_placed_crates()[0].z_index, _court.player_paddle.z_index, "the item stands behind Sam"
+	)
 
 
 func test_an_item_out_of_reach_cannot_be_bought() -> void:

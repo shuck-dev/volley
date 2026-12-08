@@ -8,6 +8,9 @@ signal personal_volley_best_changed(best: int)
 signal auto_play_changed(is_active: bool)
 signal partner_changed
 
+## Behind the paddles, which draw at zero, and in front of the shipment mat and the wall.
+const CATALOG_ITEM_Z_INDEX: int = -1
+
 ## Apex ceiling in pixels above the soul bound, passed to every ball this court spawns.
 @export var arc_height_max: float = 220.0
 
@@ -101,6 +104,7 @@ func _place_catalog_item(definition: CatalogItemDefinition) -> void:
 	var catalog_index: int = CatalogManager.definitions.find(definition)
 	var item: Node2D = definition.scene.instantiate()
 	item.position = catalog_item_spawn.position + Vector2(catalog_index * catalog_item_spacing, 0.0)
+	item.z_index = CATALOG_ITEM_Z_INDEX
 
 	add_child(item)
 
