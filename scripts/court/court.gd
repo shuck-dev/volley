@@ -24,7 +24,7 @@ signal partner_changed
 @export var partner_spawn: Marker2D
 @export var court_ball_spawn: Marker2D
 
-## Where the first bought catalog item stands, later ones lining up to its right.
+## Where the catalog's first item stands, each later one in its own place to the right.
 @export var catalog_item_spawn: Marker2D
 
 ## The gap between catalog items standing in the court.
@@ -37,7 +37,6 @@ var player_paddle: PlayerPaddle
 var partner_paddle: PartnerPaddle
 
 var _volley_streak_tracker: VolleyStreakTracker
-var _placed_catalog_items: int = 0
 
 # Unused: loads the drag scripts at startup, or GUT leaks at exit, godot#122022 godot#123883.
 @warning_ignore("unused_private_class_variable")
@@ -99,14 +98,11 @@ func _restore_catalog_items() -> void:
 
 
 func _place_catalog_item(definition: CatalogItemDefinition) -> void:
+	var catalog_index: int = CatalogManager.definitions.find(definition)
 	var item: Node2D = definition.scene.instantiate()
-	item.position = (
-		catalog_item_spawn.position + Vector2(_placed_catalog_items * catalog_item_spacing, 0.0)
-	)
+	item.position = catalog_item_spawn.position + Vector2(catalog_index * catalog_item_spacing, 0.0)
 
 	add_child(item)
-
-	_placed_catalog_items += 1
 
 
 func _connect_progression_signals() -> void:
