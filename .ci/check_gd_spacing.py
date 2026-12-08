@@ -399,7 +399,7 @@ def scan_script(lines, python):
             index += 1
 
         text = "".join(code).rstrip()
-        started = HEREDOC.search(text)
+        started = None if line.lstrip().startswith("#") else HEREDOC.search(line)
 
         if not python and started is not None and quote is None:
             heredoc_end = started.group(1)
