@@ -21,6 +21,7 @@ EXCLUDED = {
     "dialog",
     "dialogs",
     "licensing",
+    "math",
     "overwritable",
     "refocused",
     "refocuses",

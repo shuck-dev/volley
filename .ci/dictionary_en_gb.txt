@@ -273,7 +273,6 @@ maneuvering->manoeuvring
 maneuvers->manoeuvres
 marshaled->marshalled
 marshaling->marshalling
-math->maths
 maximization->maximisation
 maximize->maximise
 maximized->maximised
