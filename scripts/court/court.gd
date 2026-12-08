@@ -8,6 +8,9 @@ signal personal_volley_best_changed(best: int)
 signal auto_play_changed(is_active: bool)
 signal partner_changed
 
+## Behind the paddles, which draw at zero, and in front of the shipment mat and the wall.
+const CATALOGUE_ITEM_Z_INDEX: int = -1
+
 ## Apex ceiling in pixels above the soul bound, passed to every ball this court spawns.
 @export var arc_height_max: float = 220.0
 
@@ -23,6 +26,12 @@ signal partner_changed
 @export var player_spawn: Marker2D
 @export var partner_spawn: Marker2D
 @export var court_ball_spawn: Marker2D
+
+## Where the catalogue's first item stands, each later one in its own place to the right.
+@export var catalogue_item_spawn: Marker2D
+
+## The gap between catalogue items standing in the court.
+@export var catalogue_item_spacing: float = 140.0
 
 @export_group("Scenes")
 @export var player_paddle_scene: PackedScene
@@ -43,6 +52,7 @@ func _ready() -> void:
 	_wire_paddle()
 	_set_up_ball_tracker()
 	_restore_partner()
+	_restore_catalogue_items()
 	_connect_progression_signals()
 
 	personal_volley_best_changed.emit(SaveManager.records.personal_volley_best)
@@ -85,8 +95,25 @@ func _restore_partner() -> void:
 		_activate_partner()
 
 
+func _restore_catalogue_items() -> void:
+	for definition: CatalogueItemDefinition in CatalogueManager.bought_definitions():
+		_place_catalogue_item(definition)
+
+
+func _place_catalogue_item(definition: CatalogueItemDefinition) -> void:
+	var catalogue_index: int = CatalogueManager.definitions.find(definition)
+	var item: Node2D = definition.scene.instantiate()
+	item.position = (
+		catalogue_item_spawn.position + Vector2(catalogue_index * catalogue_item_spacing, 0.0)
+	)
+	item.z_index = CATALOGUE_ITEM_Z_INDEX
+
+	add_child(item)
+
+
 func _connect_progression_signals() -> void:
 	ProgressionManager.partner_recruited.connect(_on_partner_recruited)
+	CatalogueManager.item_bought.connect(_place_catalogue_item)
 	autoplay_controller.autoplay_toggled.connect(_on_auto_play_changed)
 
 

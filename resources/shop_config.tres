@@ -4,6 +4,6 @@
 
 [resource]
 script = ExtResource("1_6e5sw")
-display_slots = 5
+display_slots = 4
 restock_cost_multiplier = 0.2
 copy_price_multiplier = 2.0

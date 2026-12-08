@@ -24,8 +24,12 @@ func _ready() -> void:
 
 	EconomyManager.soul_balance_changed.connect(_on_soul_balance_changed)
 	SaveManager.save_cleared.connect(_force_shop_unlocked)
+	SaveManager.save_cleared.connect(grant_starting_balls)
 
 	_force_shop_unlocked()
+
+	if SaveManager.is_new_save:
+		grant_starting_balls()
 
 	for partner in partners_roster:
 		if partner.key in SaveManager.partners.unlocked_partners:
@@ -33,6 +37,13 @@ func _ready() -> void:
 
 		if partner.key in SaveManager.partners.recruit_offered_partners:
 			partner_recruit_available.emit.call_deferred(partner)
+
+
+## Puts a copy of every starting ball on the court.
+func grant_starting_balls() -> void:
+	for item: BallDefinition in BallManager.items:
+		if item.is_starting_ball:
+			BallManager.activate(BallManager.take(item.key))
 
 
 ## Shop unlock progression is disabled until progression is prioritised.
