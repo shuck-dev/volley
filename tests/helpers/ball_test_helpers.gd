@@ -32,12 +32,14 @@ static func use_autoloads(test: GutTest, items: Array[BallDefinition]) -> void:
 	var previous_state: BallState = BallManager._state
 	var previous_economy: EconomyState = SaveManager.economy
 	var previous_upgrades: UpgradesState = SaveManager.upgrades
+	var previous_catalogue: CatalogueState = SaveManager.catalogue
 	var previous_items: Array[BallDefinition] = BallManager.items.duplicate()
 
 	BallManager._state = BallState.new()
 	SaveManager.economy = EconomyState.new()
 	SaveManager.economy.soul_balance = 10000
 	SaveManager.upgrades = UpgradesState.new()
+	SaveManager.catalogue = CatalogueState.new()
 	BallManager.items.assign(items)
 
 	var restore: Callable = func() -> void:
@@ -51,6 +53,7 @@ static func use_autoloads(test: GutTest, items: Array[BallDefinition]) -> void:
 		BallManager._state = previous_state
 		SaveManager.economy = previous_economy
 		SaveManager.upgrades = previous_upgrades
+		SaveManager.catalogue = previous_catalogue
 		BallManager.items.assign(previous_items)
 
 	test.add_child_autofree(RestoreOnFree.new(restore))

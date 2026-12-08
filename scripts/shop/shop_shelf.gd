@@ -11,10 +11,17 @@ const ShopItemScene: PackedScene = preload("res://scenes/shop/shop_item.tscn")
 ## How many balls the shelf offers and how restocks are priced.
 @export var config: ShopConfig
 
+## The button that opens the catalogue, which keeps the last place in the row through every restock.
+@export var catalogue_button: TextureButton
+
 ## Set by the Shop before the first restock and handed to every item it lays out.
 var drag_controller: ItemDragController
 
 var _items: Array[ShopItem] = []
+
+
+func _ready() -> void:
+	catalogue_button.texture_normal = CatalogueArt.texture_for("catalogue_book")
 
 
 ## Clears the shelf and rolls a fresh offering onto it.
@@ -23,6 +30,8 @@ func restock() -> void:
 
 	for definition: BallDefinition in _roll_offering():
 		_add_item(definition)
+
+	move_child(catalogue_button, -1)
 
 
 func clear() -> void:
