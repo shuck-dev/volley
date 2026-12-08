@@ -25,8 +25,6 @@ armored->armoured
 armoring->armouring
 armors->armours
 armory->armoury
-artifact->artefact
-artifacts->artefacts
 authorization->authorisation
 authorizations->authorisations
 authorize->authorise
@@ -40,7 +38,6 @@ bastardizing->bastardising
 behavior->behaviour
 behavioral->behavioural
 behaviors->behaviours
-biased->biassed
 canceled->cancelled
 canceling->cancelling
 capitalization->capitalisation
@@ -121,9 +118,6 @@ decentralize->decentralise
 decentralized->decentralised
 decentralizes->decentralises
 decentralizing->decentralising
-defence->defense
-defenceless->defenseless
-defences->defenses
 demonize->demonise
 demonized->demonised
 demonizes->demonises
@@ -133,8 +127,6 @@ deserialize->deserialise
 deserialized->deserialised
 deserializes->deserialises
 deserializing->deserialising
-dialog->dialogue
-dialogs->dialogues
 digitization->digitisation
 digitize->digitise
 digitized->digitised
@@ -267,7 +259,6 @@ legalized->legalised
 legalizes->legalises
 legalizing->legalising
 leukemia->leukaemia
-licensing->licencing
 liter->litre
 liters->litres
 localization->localisation
@@ -346,7 +337,6 @@ organizes->organises
 organizing->organising
 organizational->organisational
 organizers->organisers
-overwritable->overwriteable
 parallelization->parallelisation
 parallelize->parallelise
 parallelized->parallelised
@@ -417,9 +407,6 @@ recognize->recognise
 recognized->recognised
 recognizes->recognises
 recognizing->recognising
-refocused->refocussed
-refocuses->refocusses
-refocusing->refocussing
 refueled->refuelled
 refueling->refuelling
 regularization->regularisation
@@ -442,7 +429,6 @@ reparameterized->reparameterised
 reparameterizes->reparameterises
 reparameterizing->reparameterising
 rigor->rigour
-routing->routeing
 salable->saleable
 sanitization->sanitisation
 sanitize->sanitise
@@ -547,4 +533,3 @@ visualized->visualised
 visualizer->visualiser
 visualizes->visualises
 visualizing->visualising
-writable->writeable
