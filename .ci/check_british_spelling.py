@@ -17,7 +17,7 @@ LINK_TARGET = re.compile(r"\]\([^)\n]*\)|\]\[[^\]\n]*\]|^\s*\[[^\]\n]+\]:\s*\S+"
 URL = re.compile(r"<?https?://[^\s>)]+>?")
 LIST_ITEM = re.compile(r"^\s*([-*+]|\d+[.)])\s")
 INDENTED = re.compile(r"^( {4}|\t)")
-QUOTATION = re.compile(r"\"[^\"]+\"|“[^”]+”")
+QUOTATION = re.compile(r"\"[^\"\n]+\"|“[^”\n]+”")
 
 
 def phrase_pattern(phrases_path):
