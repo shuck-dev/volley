@@ -12,12 +12,16 @@ const ShopItemScene: PackedScene = preload("res://scenes/shop/shop_item.tscn")
 @export var config: ShopConfig
 
 ## The button that opens the catalog, which keeps the last place in the row through every restock.
-@export var catalog_button: BaseButton
+@export var catalog_button: TextureButton
 
 ## Set by the Shop before the first restock and handed to every item it lays out.
 var drag_controller: ItemDragController
 
 var _items: Array[ShopItem] = []
+
+
+func _ready() -> void:
+	catalog_button.texture_normal = CatalogArt.texture_for("catalog_book")
 
 
 ## Clears the shelf and rolls a fresh offering onto it.

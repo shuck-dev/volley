@@ -9,9 +9,6 @@ extends Resource
 ## The item's name as the player reads it.
 @export var display_name: String
 
-## The item's picture in the catalog.
-@export var icon: Texture2D
-
 ## Soul the item costs.
 @export var price: int
 

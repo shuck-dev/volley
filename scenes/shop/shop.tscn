@@ -6,7 +6,6 @@
 [ext_resource type="Resource" uid="uid://chvlknec42lek" path="res://resources/shop_config.tres" id="4_config"]
 [ext_resource type="Theme" uid="uid://drdkx1tyfocn0" path="res://resources/themes/daylight_theme.tres" id="5_theme"]
 [ext_resource type="PackedScene" uid="uid://oufjh3hs5t6f" path="res://scenes/hud/ui_soul_mote.tscn" id="6_mote"]
-[ext_resource type="Texture2D" uid="uid://2bwuh8huqs4j" path="res://assets/ui/catalog/catalog_book.tmp.svg" id="7_book"]
 
 [node name="Shop" type="HBoxContainer" unique_id=177934000 node_paths=PackedStringArray("tab", "soul_count", "table", "poster", "poster_image", "banner", "restock_button", "shelf", "purchase_handler")]
 anchors_preset = 3
@@ -96,7 +95,6 @@ layout_mode = 2
 size_flags_vertical = 8
 tooltip_text = "Catalog"
 focus_mode = 0
-texture_normal = ExtResource("7_book")
 ignore_texture_size = true
 stretch_mode = 5
 

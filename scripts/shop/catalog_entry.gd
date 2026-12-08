@@ -28,7 +28,7 @@ func _ready() -> void:
 ## Shows `item_definition`'s picture, name and price.
 func configure(item_definition: CatalogItemDefinition) -> void:
 	definition = item_definition
-	picture.texture = definition.icon
+	picture.texture = CatalogArt.texture_for(definition.key)
 	name_label.text = definition.display_name
 	price_label.text = "%d Soul" % definition.price
 
