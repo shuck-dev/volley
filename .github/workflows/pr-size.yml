@@ -1,0 +1,38 @@
+name: PR size
+
+# Runs on pull_request with a read-only token and no secrets, so a fork PR is safe.
+# The script runs from the PR head, so a PR can edit the checker itself.
+# It runs locally as ./.ci/check_pr_size.sh origin/main.
+
+on:
+  pull_request:
+    branches:
+      - main
+    types: [opened, reopened, synchronize]
+  merge_group:
+
+concurrency:
+  group: pr-size-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check-pr-size:
+    name: check-pr-size
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - if: github.event_name != 'merge_group'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Check lines added
+        if: github.event_name != 'merge_group'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          bash .ci/check_pr_size.sh "$BASE_SHA"
