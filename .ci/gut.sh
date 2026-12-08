@@ -11,6 +11,7 @@ ticks=$(sed -n 's/^common\/physics_ticks_per_second=//p' project.godot | tr -d '
 case "$ticks" in
 	'' | *[!0-9]*)
 		echo "physics_ticks_per_second not found in project.godot" >&2
+
 		exit 1
 		;;
 esac

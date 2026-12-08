@@ -8,6 +8,7 @@ output=$(./.ci/gut.sh "$@") && status=0 || status=$?
 
 if [ "$status" -ne 0 ]; then
 	printf '%s\n' "$output"
+
 	exit "$status"
 fi
 

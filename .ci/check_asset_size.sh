@@ -26,6 +26,7 @@ get_files() {
 is_lfs_pointer() {
     local file="$1"
     local blob_ref first_line
+
     if [[ "$mode" == "staged" ]]; then
         blob_ref=":${file}"
     else
@@ -37,6 +38,7 @@ is_lfs_pointer() {
 
 get_size() {
     local file="$1"
+
     if [[ "$mode" == "staged" ]]; then
         git cat-file -s ":${file}" 2>/dev/null || printf 0
     else
@@ -70,5 +72,6 @@ done < <(get_files)
 if (( failed )); then
     printf '\nLarge binaries must be tracked via Git LFS, not committed directly.\n' >&2
     printf 'Run: git lfs track <pattern>\n' >&2
+
     exit 1
 fi

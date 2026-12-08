@@ -14,6 +14,7 @@ UID_REF = re.compile(r"uid://[a-z0-9]+")
 
 def tracked_files():
     result = subprocess.run(["git", "ls-files", "-z"], capture_output=True, text=True, check=True)
+
     return [path for path in result.stdout.split("\0") if path]
 
 
@@ -74,6 +75,7 @@ def main():
 
     if release and references:
         print("Release blocked: replace the temporary art, then drop its references.", file=sys.stderr)
+
         return 1
 
     return 0

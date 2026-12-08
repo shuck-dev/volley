@@ -79,6 +79,7 @@ def spike_date(path):
 
 def next_fence(line, open_fence):
     """Return the open fence as (character, length) after this line, or None when no fence is open."""
+
     if open_fence is None:
         match = FENCE.match(line)
 

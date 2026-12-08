@@ -112,6 +112,9 @@ jobs:
       - name: ruff
         run: git ls-files -z '*.py' ':(exclude)addons' | xargs -0 ruff check
 
+      - name: blank line rules for shell and python
+        run: git ls-files -z '*.sh' '*.py' ':(exclude)addons' | xargs -0 python3 .ci/check_gd_spacing.py
+
       - name: comment sentences
         run: git ls-files -z '*.gd' '*.py' '*.sh' '*.yml' '*.yaml' ':(exclude)addons' ':(exclude)build' | xargs -0 python3 .ci/check_comments.py
 

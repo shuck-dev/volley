@@ -30,10 +30,12 @@ if (( ${#errors[@]} > 0 )); then
   echo >&2
   echo "commit-msg: rejected by Volley commit-format rule" >&2
   echo "  subject: ${subject}" >&2
+
   for e in "${errors[@]}"; do
     echo "  - ${e}" >&2
   done
   echo >&2
+
   exit 1
 fi
 
