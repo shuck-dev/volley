@@ -1,6 +1,6 @@
 extends Node
 
-## Raised once an item is paid for, so the court can place it.
+## Raised once an item is paid for.
 signal item_bought(definition: CatalogItemDefinition)
 
 const _DEFINITION_PATHS: Array[String] = [
