@@ -5,10 +5,10 @@
 [ext_resource type="PackedScene" uid="uid://hvh6q02lrntj" path="res://scenes/shop/shop.tscn" id="3_shop"]
 [ext_resource type="Script" uid="uid://s5unp15ypwlr" path="res://scripts/core/venue/venue_camera.gd" id="5_wttuf"]
 [ext_resource type="PackedScene" uid="uid://dqk1c8m7lwrvj" path="res://scenes/items/ball_kit.tscn" id="9_ballkit"]
-[ext_resource type="PackedScene" uid="uid://74nqfmb7hmav" path="res://scenes/shop/catalogue/catalogue_menu.tscn" id="13_catalogue"]
 [ext_resource type="PackedScene" uid="uid://8io0ud3icrww" path="res://scenes/hud/upgrade_menu.tscn" id="10_upgrades"]
 [ext_resource type="PackedScene" uid="uid://ufqy57eqguc1" path="res://scenes/backgrounds/garden.tscn" id="11_garden"]
 [ext_resource type="Script" uid="uid://ddo3h77danynw" path="res://scripts/items/drag/item_drag_controller.gd" id="12_drag"]
+[ext_resource type="PackedScene" uid="uid://74nqfmb7hmav" path="res://scenes/shop/catalogue/catalogue_menu.tscn" id="13_catalogue"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_j16ra"]
 size = Vector2(40, 4000)
@@ -48,7 +48,6 @@ offset_left = 8.0
 offset_top = -72.0
 offset_right = 216.0
 offset_bottom = -8.0
-grow_horizontal = 1
 drag_controller = NodePath("../../ItemDragController")
 
 [node name="Shop" parent="InterfaceLayer" unique_id=1688593906 node_paths=PackedStringArray("drag_controller", "catalogue_menu") instance=ExtResource("3_shop")]
@@ -57,7 +56,7 @@ catalogue_menu = NodePath("../CatalogueMenu")
 
 [node name="UpgradeMenu" parent="InterfaceLayer" unique_id=1718889559 instance=ExtResource("10_upgrades")]
 
-[node name="CatalogueMenu" parent="InterfaceLayer" instance=ExtResource("13_catalogue")]
+[node name="CatalogueMenu" parent="InterfaceLayer" unique_id=528078747 instance=ExtResource("13_catalogue")]
 
 [node name="VenueLeftBound" type="StaticBody2D" parent="." unique_id=1925147373]
 position = Vector2(-1140, 0)
