@@ -3,7 +3,7 @@ extends Node2D
 
 const ARC_COLOR := Color(0.4, 0.9, 0.4)
 const LINE_WIDTH := 1.5
-const ENVELOPE_COLOR := Color(0.4, 0.9, 0.4, 0.3)
+const ENVELOPE_COLOUR := Color(0.4, 0.9, 0.4, 0.3)
 const DASH_LENGTH := 6.0
 const DASH_GAP := 4.0
 const ARC_ALPHAS := [0.15, 0.3, 0.5]
@@ -85,14 +85,14 @@ func _draw() -> void:
 				if arc_idx < ARC_ALPHAS.size()
 				else ARC_ALPHAS[ARC_ALPHAS.size() - 1]
 			)
-			var color := Color(0.4, 0.9, 0.4, alpha)
+			var colour := Color(0.4, 0.9, 0.4, alpha)
 
 			for i in range(arc.size() - 1):
 				var from_point: Vector2 = arc[i]
 				var to_point: Vector2 = arc[i + 1]
 				var a: Vector2 = _project_to_canvas(from_point)
 				var b: Vector2 = _project_to_canvas(to_point)
-				draw_line(a, b, color, LINE_WIDTH)
+				draw_line(a, b, colour, LINE_WIDTH)
 
 		var current: Array[Vector2] = entry.current
 		var curr_sz: int = current.size()
@@ -102,8 +102,8 @@ func _draw() -> void:
 				var a: Vector2 = _project_to_canvas(current[i])
 				var b: Vector2 = _project_to_canvas(current[i + 1])
 				var alpha: float = float(i) / float(curr_sz)
-				var color := Color(0.4, 0.9, 0.4, alpha)
-				draw_line(a, b, color, LINE_WIDTH)
+				var colour := Color(0.4, 0.9, 0.4, alpha)
+				draw_line(a, b, colour, LINE_WIDTH)
 
 	var all_positions: Array[Vector2] = []
 
@@ -153,7 +153,7 @@ func _draw() -> void:
 		if (direction > 0 and dash_end > ex) or (direction < 0 and dash_end < ex):
 			dash_end = ex
 
-		draw_line(Vector2(d, y), Vector2(dash_end, y), ENVELOPE_COLOR, 1.0)
+		draw_line(Vector2(d, y), Vector2(dash_end, y), ENVELOPE_COLOUR, 1.0)
 		d = dash_end + direction * DASH_GAP
 
 		if (direction > 0 and d > ex) or (direction < 0 and d < ex):

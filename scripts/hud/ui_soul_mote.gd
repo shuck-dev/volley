@@ -11,7 +11,7 @@ const TRAIL_STEP := 1.0 / 40.0
 const TRAIL_LENGTH := 20
 
 @export var glow: Sprite2D
-@export var color := Color.WHITE
+@export var colour := Color.WHITE
 
 ## Half the sway and half the rise of the flight, at DESIGN_HEIGHT.
 @export var path_extent := Vector2(1.5, 7.0)
@@ -41,7 +41,7 @@ var _glow_rest_scale: Vector2
 
 func _ready() -> void:
 	_glow_rest_scale = glow.scale
-	glow.modulate = color
+	glow.modulate = colour
 
 	resized.connect(_fit)
 	visibility_changed.connect(_on_visibility_changed)
@@ -79,12 +79,12 @@ func _draw() -> void:
 
 	for index in range(1, points.size()):
 		var share := float(index) / (points.size() - 1)
-		var segment_color := Color(color, lerpf(0.15, 1.0, share))
+		var segment_colour := Color(colour, lerpf(0.15, 1.0, share))
 		var width := trail_width * _factor * lerpf(trail_end_share, 1.0, share)
 
-		draw_line(points[index - 1], points[index], segment_color, width, true)
+		draw_line(points[index - 1], points[index], segment_colour, width, true)
 
-	draw_circle(_position, core_radius * _factor, color, true, -1.0, true)
+	draw_circle(_position, core_radius * _factor, colour, true, -1.0, true)
 
 
 func _fit() -> void:

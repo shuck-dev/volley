@@ -17,10 +17,10 @@ extends Resource
 @export_range(0.01, 1.0) var velocity_smoothing: float = 0.04
 
 ## Drift speed as a fraction of tracking speed when ball is moving away.
-@export var center_drift_scale: float = 0.25
+@export var centre_drift_scale: float = 0.25
 
 ## Lerp factor for drift velocity changes.
-@export_range(0.01, 1.0) var center_drift_smoothing: float = 0.025
+@export_range(0.01, 1.0) var centre_drift_smoothing: float = 0.025
 
 ## Pixels within which the paddle stops tracking to prevent jitter.
 @export var snap_threshold: float = 8.0

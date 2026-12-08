@@ -160,7 +160,7 @@ A documented member starts its own block: leave a blank line above its `##` doc 
 
 ```gdscript
 @export var glow: Sprite2D
-@export var color := Color.WHITE
+@export var colour := Color.WHITE
 
 ## Full rise-and-fall loops per second.
 @export var loops_per_second := 1.0

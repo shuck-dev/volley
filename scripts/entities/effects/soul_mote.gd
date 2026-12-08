@@ -2,7 +2,7 @@
 extends Area2D
 
 ## Color per SoulMath denomination, smallest first.
-const DENOMINATION_COLORS: Array[Color] = [
+const DENOMINATION_COLOURS: Array[Color] = [
 	Color(1.0, 1.0, 1.0),
 	Color(0.45, 0.75, 1.0),
 	Color(0.6, 0.2, 0.9),
@@ -27,15 +27,15 @@ var _previous_position := Vector2.ZERO
 
 
 func _ready() -> void:
-	var color: Color = color_for(soul_value)
+	var colour: Color = colour_for(soul_value)
 
-	sprite.modulate = color
-	glow.modulate = color
-	trail.modulate = color
+	sprite.modulate = colour
+	glow.modulate = colour
+	trail.modulate = colour
 
 
 ## The colour of the largest denomination an amount of soul covers.
-static func color_for(soul: int) -> Color:
+static func colour_for(soul: int) -> Color:
 	var rung := 0
 	var denomination := 1
 
@@ -43,7 +43,7 @@ static func color_for(soul: int) -> Color:
 		denomination *= SoulMath.DENOMINATION_STEP
 		rung += 1
 
-	return DENOMINATION_COLORS[mini(rung, DENOMINATION_COLORS.size() - 1)]
+	return DENOMINATION_COLOURS[mini(rung, DENOMINATION_COLOURS.size() - 1)]
 
 
 func _physics_process(delta: float) -> void:

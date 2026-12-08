@@ -1,7 +1,7 @@
 extends VBoxContainer
 
 var _buttons: Dictionary = {}
-var _drag := DraggableBehavior.new()
+var _drag := DraggableBehaviour.new()
 
 
 func _ready() -> void:

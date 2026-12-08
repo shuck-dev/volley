@@ -14,7 +14,7 @@ extends PanelContainer
 @export var gap := 14.0
 
 ## The cost colour for a level the player cannot afford.
-@export var short_cost_color := Color(1.0, 0.663, 0.561)
+@export var short_cost_colour := Color(1.0, 0.663, 0.561)
 
 var _upgrade: UpgradeDefinition
 var _node_rect: Rect2
@@ -85,7 +85,7 @@ func _fill_cost(upgrade: UpgradeDefinition) -> void:
 	cost_label.text = str(cost)
 
 	if cost > EconomyManager.get_soul_balance():
-		cost_label.add_theme_color_override("font_color", short_cost_color)
+		cost_label.add_theme_color_override("font_color", short_cost_colour)
 	else:
 		cost_label.remove_theme_color_override("font_color")
 

@@ -2,7 +2,7 @@ class_name DevBallStatePanel
 extends VBoxContainer
 
 var _rows: Dictionary = {}
-var _drag := DraggableBehavior.new()
+var _drag := DraggableBehaviour.new()
 
 
 class Row:

@@ -40,14 +40,14 @@ func _physics_process(_delta: float) -> void:
 	_maybe_offset_position()
 
 	if not _ball_in_play(ball):
-		_drift_to_center()
+		_drift_to_centre()
 
 		return
 
 	if _ball_approaches(ball):
 		_track()
 	else:
-		_drift_to_center()
+		_drift_to_centre()
 
 
 func _init_position_buffer() -> void:
@@ -148,14 +148,14 @@ func _update_low_stance(predicted_y: float) -> void:
 	paddle.wants_low_stance = predicted_y >= paddle.position.y + paddle.low_stance_offset_y()
 
 
-func _drift_to_center() -> void:
-	var center_difference: float = -paddle.position.y
+func _drift_to_centre() -> void:
+	var centre_difference: float = -paddle.position.y
 
-	var drift_speed: float = _get_paddle_speed() * config.speed_scale * config.center_drift_scale
-	var drift_velocity: float = clampf(center_difference, -drift_speed, drift_speed)
+	var drift_speed: float = _get_paddle_speed() * config.speed_scale * config.centre_drift_scale
+	var drift_velocity: float = clampf(centre_difference, -drift_speed, drift_speed)
 
 	var smoothed_velocity: float = lerpf(
-		paddle.velocity.y, drift_velocity, config.center_drift_smoothing
+		paddle.velocity.y, drift_velocity, config.centre_drift_smoothing
 	)
 
 	paddle.drive(smoothed_velocity)

@@ -6,7 +6,7 @@ const HEADERS: PackedStringArray = ["key", "level", "cost", "balance", "status"]
 var _content: VBoxContainer
 var _grid: GridContainer
 var _cells: Dictionary[String, Array] = {}
-var _drag := DraggableBehavior.new()
+var _drag := DraggableBehaviour.new()
 
 
 func _ready() -> void:
@@ -120,11 +120,11 @@ func _set_row(row_cells: Array, values: PackedStringArray) -> void:
 			cell.text = values[column_index]
 
 
-func _make_cell(text: String, color: Color) -> Label:
+func _make_cell(text: String, colour: Color) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_color", colour)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	return label

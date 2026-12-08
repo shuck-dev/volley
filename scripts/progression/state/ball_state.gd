@@ -35,7 +35,7 @@ func to_save_dict() -> Dictionary:
 		"ball_levels": ball_levels,
 		"ball_placement": ball_placement,
 		"ball_slot": ball_slot,
-		"ball_venue_position": _serialize_positions(ball_venue_position),
+		"ball_venue_position": _serialise_positions(ball_venue_position),
 	}
 
 
@@ -54,7 +54,7 @@ static func _to_typed_int_dict(raw: Dictionary) -> Dictionary[String, int]:
 
 
 ## Vector2 nested as {"x", "y"} floats so stringify+parse round-trips without lossy string coercion.
-static func _serialize_positions(positions: Dictionary[String, Vector2]) -> Dictionary:
+static func _serialise_positions(positions: Dictionary[String, Vector2]) -> Dictionary:
 	var raw: Dictionary = {}
 
 	for key: String in positions:
