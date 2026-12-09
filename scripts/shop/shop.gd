@@ -1,4 +1,4 @@
-## The shop table on the interface layer, slid out above the interface bar and pushed back by the shop button.
+## The shop table, slid out above the interface bar by the shop button.
 
 class_name Shop
 extends Control
@@ -50,6 +50,8 @@ var _slide_tween: Tween
 
 
 func _ready() -> void:
+	assert(shop_button.mote_spawn != null, "The shop button needs a mote_spawn for bought balls")
+
 	EconomyManager.soul_balance_changed.connect(_on_soul_balance_changed)
 	purchase_handler.spawn_point = shop_button.mote_spawn
 	purchase_handler.purchase_completed.connect(_on_purchase_completed)
@@ -63,7 +65,7 @@ func _ready() -> void:
 	shop_button.focus_mode = Control.FOCUS_NONE
 	shop_button.pressed.connect(toggle_table)
 
-	_update_soul_count(EconomyManager.get_soul_balance())
+	_show_balance_on_button(EconomyManager.get_soul_balance())
 	shelf.drag_controller = drag_controller
 	shelf.restock()
 
@@ -282,10 +284,16 @@ func _update_purchase_controls() -> void:
 	restock_button.disabled = EconomyManager.get_soul_balance() < cost or _is_purchasing()
 
 
-func _update_soul_count(balance: int) -> void:
+## Shows or hides the shop, its button on the interface bar included.
+func set_available(is_available: bool) -> void:
+	visible = is_available
+	shop_button.visible = is_available
+
+
+func _show_balance_on_button(balance: int) -> void:
 	shop_button.text = str(balance)
 
 
 func _on_soul_balance_changed(balance: int) -> void:
-	_update_soul_count(balance)
+	_show_balance_on_button(balance)
 	_update_purchase_controls()
