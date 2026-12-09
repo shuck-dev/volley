@@ -11,4 +11,5 @@ attract_range = 400.0
 rescue_degrees_per_second = 360.0
 
 [node name="Sprite" parent="." index="1" unique_id=429755372]
+scale = Vector2(0.0504, 0.0504)
 texture = ExtResource("3_k1lra")
