@@ -36,7 +36,7 @@ grow_vertical = 2
 visible = false
 
 [node name="Icon" parent="BallSlot" index="1"]
-offset_left = -3.0
-offset_top = -11.0
-offset_right = 3.0
-offset_bottom = -1.0
+offset_left = 4.0
+offset_top = -4.0
+offset_right = -4.0
+offset_bottom = -8.0
