@@ -233,6 +233,21 @@ shadow_offset = Vector2(0, 2)
 expand_margin_top = 7.0
 expand_margin_bottom = 5.0
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_tag"]
+content_margin_left = 16.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.98, 0.95, 0.87, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_color = Color(0.72, 0.62, 0.46, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+shadow_color = Color(0, 0, 0, 0.18)
+shadow_size = 3
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_price_tag"]
 content_margin_left = 6.0
 content_margin_top = 1.0
@@ -284,12 +299,10 @@ BarCaptionLabel/styles/normal = SubResource("StyleBoxEmpty_bar_text")
 BarGroove/base_type = &"Panel"
 BarGroove/styles/panel = SubResource("StyleBoxTexture_bar_groove")
 BarTag/base_type = &"PanelContainer"
-BarTag/styles/panel = SubResource("StyleBoxTexture_bar_button_normal")
+BarTag/styles/panel = SubResource("StyleBoxFlat_bar_tag")
 BarTagLabel/base_type = &"Label"
-BarTagLabel/colors/font_color = Color(1, 0.96, 0.88, 1)
-BarTagLabel/colors/font_outline_color = Color(0.29, 0.17, 0.09, 1)
-BarTagLabel/constants/outline_size = 5
-BarTagLabel/font_sizes/font_size = 20
+BarTagLabel/colors/font_color = Color(0.29, 0.17, 0.09, 1)
+BarTagLabel/font_sizes/font_size = 18
 BarTagLabel/fonts/font = SubResource("FontVariation_body_bold")
 BarValueLabel/base_type = &"Label"
 BarValueLabel/colors/font_color = Color(1, 0.96, 0.88, 1)
