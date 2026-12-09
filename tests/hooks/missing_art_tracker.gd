@@ -11,7 +11,19 @@ const _MISSING_ART := (
 	+ ")\\b"
 )
 
+## A resource that fails to load names itself, not the art it needed.
+const _FAILED_RESOURCE := (
+	"(?:Failed loading resource: |\\[ext_resource\\] referenced non-existent resource at: )"
+	+ "(res://\\S+?\\.(?:tres|tscn))"
+)
+
+const _REFERENCED_ART := 'path="(res://assets/[^"]*\\.(?:' + _ART_EXTENSIONS + '))"'
+
+const _LFS_POINTER_HEADER := "version https://git-lfs"
+
 var _missing_art_regex := RegEx.create_from_string(_MISSING_ART)
+var _failed_resource_regex := RegEx.create_from_string(_FAILED_RESOURCE)
+var _referenced_art_regex := RegEx.create_from_string(_REFERENCED_ART)
 
 
 ## Tracks the error as usual, marking missing art as handled.
@@ -36,4 +48,35 @@ func add_error(
 
 
 func _is_missing_art(code: String, rationale: String) -> bool:
-	return _missing_art_regex.search(code) != null or _missing_art_regex.search(rationale) != null
+	if _missing_art_regex.search(code) != null or _missing_art_regex.search(rationale) != null:
+		return true
+
+	return _needs_missing_art(code) or _needs_missing_art(rationale)
+
+
+# A theme or scene fails whole when its art is an LFS pointer.
+# The failure is forgiven only when the art it references really is a pointer in this checkout.
+func _needs_missing_art(text: String) -> bool:
+	var failed := _failed_resource_regex.search(text)
+
+	if failed == null:
+		return false
+
+	var source := FileAccess.get_file_as_string(failed.get_string(1))
+
+	for reference: RegExMatch in _referenced_art_regex.search_all(source):
+		if _is_lfs_pointer(reference.get_string(1)):
+			return true
+
+	return false
+
+
+func _is_lfs_pointer(art_path: String) -> bool:
+	var file := FileAccess.open(art_path, FileAccess.READ)
+
+	if file == null:
+		return true
+
+	return (
+		file.get_buffer(_LFS_POINTER_HEADER.length()).get_string_from_ascii() == _LFS_POINTER_HEADER
+	)
