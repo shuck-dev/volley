@@ -21,7 +21,7 @@ const DIGIT_SEGMENTS: Array[int] = [
 ]
 
 ## How far the dark backing reaches past the digits.
-const BACKING_MARGIN := 3.0
+const BACKING_MARGIN := 2.0
 
 ## The number shown, capped at the largest the digits can hold.
 @export var value: int = 0:
