@@ -1,6 +1,6 @@
 # The Venue
 
-The venue is the single scene the player lives in. The court (play area), the tinkerer's workshop, the ball rack, the gear rack, the shipment mat and any unlocked characters all live in `venue.tscn`. The interface bar and the shop table sit on its interface layer. The camera moves within the scene to focus each interaction.
+The venue is the single scene the player lives in. The court (play area), the tinkerer's workshop, the ball rack, the gear rack, the shipment mat and any unlocked characters all live in `venue.tscn`. The player interface and the shop table sit on its interface layer. The camera moves within the scene to focus each interaction.
 
 Other 08 docs are details of systems that live inside this venue.
 
@@ -17,9 +17,11 @@ venue.tscn
 │   ├── GearRack               (inactive equipment; see 08-kit.md)
 │   └── ShipmentMat            (where boxes land; see 08-shipments.md)
 ├── InterfaceLayer             (CanvasLayer; player interface that ignores the camera)
-│   ├── InterfaceBar           (wooden rail along the bottom of the screen)
-│   │   └── Row                (ball kit, readouts, recruit panel, upgrades button, shop button)
-│   ├── Shop                   (table that slides in above the bar's right end; hidden until friend unlocked; see docs/shop/INDEX.md)
+│   ├── KitZone                (ball kit, floating in the bottom-left corner)
+│   ├── Scoreboard             (volley count board, at the bottom centre for now)
+│   ├── ActionZone             (recruit panel, upgrades button, shop button; floating in the bottom-right corner)
+│   ├── Shop                   (table raised from the bottom edge, just left of ActionZone; hidden until friend unlocked; see docs/shop/INDEX.md)
+│   ├── AutoplayTag            (autoplay status tag that rises from Scoreboard)
 │   ├── UpgradeMenu
 │   └── CatalogueMenu
 ├── Workshop                   (see 08-tinkerer.md; hidden until tinkerer unlocked)
@@ -46,7 +48,7 @@ One camera holds the whole venue as a readable diorama. Every interactive surfac
 
 ## The court shows only the rally
 
-Nothing but the rally and its world draws on the court. The volley count, the personal best and the autoplay status read from the interface bar, so the camera never carries them away.
+Nothing but the rally and its world draws on the court. The volley count and the autoplay status read from the interface layer, so the camera never carries them away.
 
 ---
 
@@ -54,9 +56,11 @@ Nothing but the rally and its world draws on the court. The volley count, the pe
 
 `InterfaceLayer` is a `CanvasLayer` that ignores the camera. It carries the player interface that suits a fixed screen position. Each element goes on this layer or in the world, wherever it suits best. Diegetic stays the aim in both, so an interface element can carry an in-fiction look.
 
-The interface bar is a wooden rail along the bottom of the screen. The ball kit sits at its left end as recessed wells. Between two carved grooves in the centre, the readouts show the volley count, the personal best and the autoplay status. The recruit panel, the upgrades button and the shop button sit at the right end as wooden planks, and the shop button shows the soul balance.
+The interface floats bare on the screen. The ball kit sits in the bottom-left corner. The recruit panel, the upgrades button and the shop button sit in the bottom-right corner, and the shop button shows the soul balance.
 
-The shop button slides the shop out above the bar's right end. The shop table rests on top of the bar, whatever the bar's height.
+The shop is a drawer. The shop button raises the table from the bottom edge of the screen, standing just left of the buttons, and lowers it again.
+
+The volley count shows on a red pixel-art seven-segment board, drawn in whole real screen pixels at any window size. The board sits at the bottom centre for now; the volley count moves onto the court as a fixture later. The autoplay status shows as a tag that rises from the board.
 
 ---
 
@@ -129,7 +133,7 @@ On resume, each system advances by `min(elapsed, offline_cap_seconds)`. Defined 
 
 Not filing yet.
 
-1. `venue.tscn` rebuild: a court that holds only the rally, with ball rack, gear rack, shipment mat, character-area markers, role markers and camera. The interface bar sits on the interface layer, and the dev HUD sits beside it.
+1. `venue.tscn` rebuild: a court that holds only the rally, with ball rack, gear rack, shipment mat, character-area markers, role markers and camera. The interface sits on the interface layer, and the dev HUD sits beside it.
 2. Character unlock system: `unlocked_characters`, arrival beats, show/hide of child scenes.
 3. Diorama layout pass.
 4. Milestone migration hook.

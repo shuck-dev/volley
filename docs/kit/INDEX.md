@@ -4,7 +4,7 @@ The staging area where the player keeps balls they are not currently playing wit
 
 ## What the player does
 
-The kit sits at the left end of the interface bar. It starts with no slots and stays hidden until the player buys the Kit Size upgrade, which adds one slot per level, up to five. The player drags a ball into a slot to set it aside, and drags it back out to bring it into play. A slot holds one ball, and dropping onto an occupied slot is refused rather than swapping.
+The kit floats in the bottom-left corner of the screen. It starts with no slots and stays hidden until the player buys the Kit Size upgrade, which adds one slot per level, up to five. The player drags a ball into a slot to set it aside, and drags it back out to bring it into play. A slot holds one ball, and dropping onto an occupied slot is refused rather than swapping.
 
 A ball in the kit is out of play but still owned. The kit is the tidy option; a ball can also be left lying in the venue where the player dropped it.
 

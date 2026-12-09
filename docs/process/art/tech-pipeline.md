@@ -39,7 +39,7 @@ Deliverables target their intended on-screen role, with headroom for upscaling. 
 Two authored scales ship alongside the @2x base:
 
 - **@4x** for sprites that may appear zoomed (cutscenes, The Break reveal, marketing crops) or that must stay crisp on 4K displays where even the @2x base reveals softening.
-- **@1x** for assets shown much smaller in UI than in the world (item thumbnails) where aliasing at runtime-downscale is visible, and for nine-slice `StyleBoxTexture` pieces such as the interface bar's wood, because slice margins draw at the texture's pixel size.
+- **@1x** for assets shown much smaller in UI than in the world (item thumbnails) where aliasing at runtime-downscale is visible, and for nine-slice `StyleBoxTexture` pieces such as the plank behind an interface button, because slice margins draw at the texture's pixel size.
 
 Default to @2x only. Add scales as the need shows up in review, not preemptively. The consistent rule is that artists author above target pixel density so the downscale path carries the weight, not the upscale path.
 
@@ -231,7 +231,7 @@ Both faces defer to the bible; the theme slots them in once they lock.
 
 ### HUD
 
-Player interface sits in the interface `CanvasLayer` and uses Control nodes. Every element goes through the theme and aims for an in-fiction look. One interface bar along the bottom holds the ball kit, the readouts and the recruit, upgrades and shop planks. The shop table slides out onto it. The developer HUD sits in its own `CanvasLayer`.
+Player interface sits in the interface `CanvasLayer` and uses Control nodes. Every element goes through the theme and aims for an in-fiction look. The ball kit floats in the bottom-left corner, and the recruit panel, upgrades button and shop button float in the bottom-right. The shop table rises from the bottom edge beside them. The volley count reads from a pixel-art seven-segment board drawn in whole screen pixels. The developer HUD sits in its own `CanvasLayer`.
 
 ### Input handling
 
