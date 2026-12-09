@@ -1,4 +1,4 @@
-extends VBoxContainer
+extends HBoxContainer
 
 @export var recruit_label: Label
 @export var recruit_button: Button

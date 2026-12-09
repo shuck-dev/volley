@@ -1,7 +1,10 @@
 ## A HUD readout that stays hidden until the player owns the upgrade that reveals it.
 
 class_name UpgradeReadout
-extends Label
+extends HBoxContainer
+
+## The label that shows the readout's number, beside its caption.
+@export var value_label: Label
 
 ## The key of the upgrade this readout tracks.
 @export var upgrade_key: StringName

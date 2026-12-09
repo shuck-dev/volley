@@ -283,7 +283,7 @@ func _update_purchase_controls() -> void:
 
 
 func _update_soul_count(balance: int) -> void:
-	shop_button.soul_count.text = str(balance)
+	shop_button.text = str(balance)
 
 
 func _on_soul_balance_changed(balance: int) -> void:

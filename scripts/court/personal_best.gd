@@ -10,4 +10,4 @@ func _ready() -> void:
 
 
 func _on_personal_volley_best_changed(best: int) -> void:
-	text = "PB: %d" % best
+	value_label.text = str(best)

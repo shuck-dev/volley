@@ -1,0 +1,350 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" uid="uid://drdkx1tyfocn0" path="res://resources/themes/daylight_theme.tres" id="1_theme"]
+[ext_resource type="Texture2D" uid="uid://c8qghnmd0iygf" path="res://assets/sprites/ball.svg" id="2_ball"]
+[ext_resource type="PackedScene" uid="uid://oufjh3hs5t6f" path="res://scenes/hud/ui_soul_mote.tscn" id="3_mote"]
+[ext_resource type="PackedScene" uid="uid://d10v80dgwe05p" path="res://scenes/shop/shop_button.tscn" id="4_shop_button"]
+
+[node name="ThemePreview" type="Control" unique_id=1678488974]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_theme")
+
+[node name="Panel" type="Panel" parent="." unique_id=1467000001]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Scroll" type="ScrollContainer" parent="." unique_id=872409119]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="Scroll" unique_id=100262938]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 32
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 32
+
+[node name="Sections" type="VBoxContainer" parent="Scroll/Margin" unique_id=1631547445]
+layout_mode = 2
+theme_override_constants/separation = 28
+
+[node name="ExampleBar" type="PanelContainer" parent="Scroll/Margin/Sections" unique_id=852711298]
+layout_mode = 2
+theme_type_variation = &"InterfaceBar"
+
+[node name="Row" type="HBoxContainer" parent="Scroll/Margin/Sections/ExampleBar" unique_id=1749725083]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="KitZone" type="HBoxContainer" parent="Scroll/Margin/Sections/ExampleBar/Row" unique_id=1421757693]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Slot0" type="Control" parent="Scroll/Margin/Sections/ExampleBar/Row/KitZone" unique_id=1497047348]
+custom_minimum_size = Vector2(52, 56)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Well" type="Panel" parent="Scroll/Margin/Sections/ExampleBar/Row/KitZone/Slot0" unique_id=1467100000]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"BarWell"
+
+[node name="Ball" type="TextureRect" parent="Scroll/Margin/Sections/ExampleBar/Row/KitZone/Slot0" unique_id=537461238]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 9.0
+offset_top = 7.0
+offset_right = -9.0
+offset_bottom = -19.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_ball")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Slot1" type="Control" parent="Scroll/Margin/Sections/ExampleBar/Row/KitZone" unique_id=1389291091]
+custom_minimum_size = Vector2(52, 56)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Well" type="Panel" parent="Scroll/Margin/Sections/ExampleBar/Row/KitZone/Slot1" unique_id=1467100001]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"BarWell"
+
+[node name="Ball" type="TextureRect" parent="Scroll/Margin/Sections/ExampleBar/Row/KitZone/Slot1" unique_id=1973021342]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 9.0
+offset_top = 7.0
+offset_right = -9.0
+offset_bottom = -19.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_ball")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Slot2" type="Control" parent="Scroll/Margin/Sections/ExampleBar/Row/KitZone" unique_id=1502783757]
+custom_minimum_size = Vector2(52, 56)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Well" type="Panel" parent="Scroll/Margin/Sections/ExampleBar/Row/KitZone/Slot2" unique_id=1467100002]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"BarWell"
+
+[node name="LeftGroove" type="Panel" parent="Scroll/Margin/Sections/ExampleBar/Row" unique_id=1218227217]
+custom_minimum_size = Vector2(6, 0)
+layout_mode = 2
+theme_type_variation = &"BarGroove"
+
+[node name="Readouts" type="HBoxContainer" parent="Scroll/Margin/Sections/ExampleBar/Row" unique_id=1947058696]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 40
+
+[node name="Volleys" type="HBoxContainer" parent="Scroll/Margin/Sections/ExampleBar/Row/Readouts" unique_id=1928861557]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Caption" type="Label" parent="Scroll/Margin/Sections/ExampleBar/Row/Readouts/Volleys" unique_id=752368275]
+layout_mode = 2
+theme_type_variation = &"BarCaptionLabel"
+text = "Volleys"
+vertical_alignment = 2
+
+[node name="Value" type="Label" parent="Scroll/Margin/Sections/ExampleBar/Row/Readouts/Volleys" unique_id=1327464901]
+layout_mode = 2
+theme_type_variation = &"BarValueLabel"
+text = "12"
+vertical_alignment = 2
+
+[node name="Best" type="HBoxContainer" parent="Scroll/Margin/Sections/ExampleBar/Row/Readouts" unique_id=967425872]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Caption" type="Label" parent="Scroll/Margin/Sections/ExampleBar/Row/Readouts/Best" unique_id=1466565076]
+layout_mode = 2
+theme_type_variation = &"BarCaptionLabel"
+text = "Best"
+vertical_alignment = 2
+
+[node name="Value" type="Label" parent="Scroll/Margin/Sections/ExampleBar/Row/Readouts/Best" unique_id=1078236070]
+layout_mode = 2
+theme_type_variation = &"BarValueLabel"
+text = "34"
+vertical_alignment = 2
+
+[node name="Autoplay" type="HBoxContainer" parent="Scroll/Margin/Sections/ExampleBar/Row/Readouts" unique_id=1553566899]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Caption" type="Label" parent="Scroll/Margin/Sections/ExampleBar/Row/Readouts/Autoplay" unique_id=639891528]
+layout_mode = 2
+theme_type_variation = &"BarCaptionLabel"
+text = "Autoplay"
+vertical_alignment = 2
+
+[node name="Value" type="Label" parent="Scroll/Margin/Sections/ExampleBar/Row/Readouts/Autoplay" unique_id=1243271568]
+layout_mode = 2
+theme_type_variation = &"BarValueLabel"
+text = "On"
+vertical_alignment = 2
+
+[node name="RightGroove" type="Panel" parent="Scroll/Margin/Sections/ExampleBar/Row" unique_id=1638749121]
+custom_minimum_size = Vector2(6, 0)
+layout_mode = 2
+theme_type_variation = &"BarGroove"
+
+[node name="ActionZone" type="HBoxContainer" parent="Scroll/Margin/Sections/ExampleBar/Row" unique_id=1485756001]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 16
+alignment = 2
+
+[node name="RecruitLabel" type="Label" parent="Scroll/Margin/Sections/ExampleBar/Row/ActionZone" unique_id=1563356756]
+layout_mode = 2
+theme_type_variation = &"BarLabel"
+text = "Recruit Martha"
+vertical_alignment = 1
+
+[node name="RecruitButton" type="Button" parent="Scroll/Margin/Sections/ExampleBar/Row/ActionZone" unique_id=1549075450]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"BarButton"
+text = "100 Soul"
+
+[node name="UpgradesButton" type="Button" parent="Scroll/Margin/Sections/ExampleBar/Row/ActionZone" unique_id=586596395]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"BarButton"
+text = "Upgrades"
+
+[node name="ShopButton" parent="Scroll/Margin/Sections/ExampleBar/Row/ActionZone" unique_id=1467000002 instance=ExtResource("4_shop_button")]
+layout_mode = 2
+text = "1234"
+
+
+[node name="ExampleHeader" type="PanelContainer" parent="Scroll/Margin/Sections" unique_id=1154222785]
+layout_mode = 2
+theme_type_variation = &"HeaderBar"
+
+[node name="Row" type="HBoxContainer" parent="Scroll/Margin/Sections/ExampleHeader" unique_id=1970671049]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Scroll/Margin/Sections/ExampleHeader/Row" unique_id=1986331567]
+layout_mode = 2
+theme_type_variation = &"DarkTitleLabel"
+text = "Upgrades"
+
+[node name="Hint" type="Label" parent="Scroll/Margin/Sections/ExampleHeader/Row" unique_id=645042896]
+layout_mode = 2
+size_flags_vertical = 8
+theme_type_variation = &"DarkSoftLabel"
+text = "Drag to look around"
+
+[node name="Spacer" type="Control" parent="Scroll/Margin/Sections/ExampleHeader/Row" unique_id=803700780]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SoulMote" parent="Scroll/Margin/Sections/ExampleHeader/Row" unique_id=1918944530 instance=ExtResource("3_mote")]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="SoulLabel" type="Label" parent="Scroll/Margin/Sections/ExampleHeader/Row" unique_id=672607307]
+layout_mode = 2
+theme_type_variation = &"DarkStrongLabel"
+text = "1234"
+
+[node name="CloseButton" type="Button" parent="Scroll/Margin/Sections/ExampleHeader/Row" unique_id=1817665609]
+layout_mode = 2
+text = "Close"
+
+[node name="ExampleCards" type="HBoxContainer" parent="Scroll/Margin/Sections" unique_id=1911287967]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Card0" type="PanelContainer" parent="Scroll/Margin/Sections/ExampleCards" unique_id=1126797960]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+theme_type_variation = &"CardPanel"
+
+[node name="Body" type="VBoxContainer" parent="Scroll/Margin/Sections/ExampleCards/Card0" unique_id=768817837]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Scroll/Margin/Sections/ExampleCards/Card0/Body" unique_id=1798276591]
+layout_mode = 2
+theme_type_variation = &"DarkHeadingLabel"
+text = "Movement Speed"
+
+[node name="Description" type="Label" parent="Scroll/Margin/Sections/ExampleCards/Card0/Body" unique_id=1941971564]
+layout_mode = 2
+theme_type_variation = &"DarkSoftLabel"
+text = "Sam reaches the ball sooner."
+autowrap_mode = 3
+
+[node name="Footer" type="HBoxContainer" parent="Scroll/Margin/Sections/ExampleCards/Card0/Body" unique_id=353537203]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Price" type="Label" parent="Scroll/Margin/Sections/ExampleCards/Card0/Body/Footer" unique_id=1078797274]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"PriceTagLabel"
+text = "40 Soul"
+
+[node name="Spacer" type="Control" parent="Scroll/Margin/Sections/ExampleCards/Card0/Body/Footer" unique_id=357670102]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Buy" type="Button" parent="Scroll/Margin/Sections/ExampleCards/Card0/Body/Footer" unique_id=528040527]
+layout_mode = 2
+theme_type_variation = &"AccentButton"
+text = "Buy"
+
+[node name="Card1" type="PanelContainer" parent="Scroll/Margin/Sections/ExampleCards" unique_id=1805193569]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+theme_type_variation = &"CardPanel"
+
+[node name="Body" type="VBoxContainer" parent="Scroll/Margin/Sections/ExampleCards/Card1" unique_id=426666363]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Scroll/Margin/Sections/ExampleCards/Card1/Body" unique_id=1324273575]
+layout_mode = 2
+theme_type_variation = &"DarkHeadingLabel"
+text = "Kit Size"
+
+[node name="Description" type="Label" parent="Scroll/Margin/Sections/ExampleCards/Card1/Body" unique_id=829743758]
+layout_mode = 2
+theme_type_variation = &"DarkSoftLabel"
+text = "One more slot in the kit."
+autowrap_mode = 3
+
+[node name="Footer" type="HBoxContainer" parent="Scroll/Margin/Sections/ExampleCards/Card1/Body" unique_id=1135872781]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Price" type="Label" parent="Scroll/Margin/Sections/ExampleCards/Card1/Body/Footer" unique_id=1428559916]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"PriceTagLabel"
+text = "120 Soul"
+
+[node name="Spacer" type="Control" parent="Scroll/Margin/Sections/ExampleCards/Card1/Body/Footer" unique_id=627114814]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Buy" type="Button" parent="Scroll/Margin/Sections/ExampleCards/Card1/Body/Footer" unique_id=195900485]
+layout_mode = 2
+theme_type_variation = &"AccentButton"
+text = "Buy"
+disabled = true
