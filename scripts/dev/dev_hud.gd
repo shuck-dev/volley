@@ -15,6 +15,7 @@ var _perspective_guide: PerspectiveGuide
 var _reference_sketch: ReferenceSketch
 var _player_overlay: DevOverlay
 var _partner_overlay: DevOverlay
+var _layout_overlay: LayoutOverlay
 
 
 func _ready() -> void:
@@ -24,6 +25,7 @@ func _ready() -> void:
 
 	_add_art_toggle("Perspective guide", _on_perspective_guide_toggled)
 	_add_art_toggle("Sketch reference", _on_sketch_reference_toggled)
+	_add_art_toggle("Layout outlines", _on_layout_outlines_toggled)
 
 	get_tree().node_added.connect(_on_node_added)
 
@@ -43,6 +45,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_release_layout_overlay()
 	_release_court()
 
 
@@ -146,6 +149,20 @@ func _on_perspective_guide_toggled(pressed: bool) -> void:
 func _on_sketch_reference_toggled(pressed: bool) -> void:
 	if _reference_sketch != null:
 		_reference_sketch.set_dev_visible(pressed)
+
+
+func _on_layout_outlines_toggled(pressed: bool) -> void:
+	_release_layout_overlay()
+
+	if pressed:
+		_layout_overlay = LayoutOverlay.attach(get_window())
+
+
+func _release_layout_overlay() -> void:
+	if is_instance_valid(_layout_overlay):
+		_layout_overlay.detach()
+
+	_layout_overlay = null
 
 
 func _on_clearance_button_pressed() -> void:
