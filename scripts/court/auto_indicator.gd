@@ -16,5 +16,8 @@ func _ready() -> void:
 
 
 func _on_auto_play_changed(is_active: bool) -> void:
+	if is_active == lamp.is_lit:
+		return
+
 	lamp.is_lit = is_active
 	tag.pop("Autoplay on" if is_active else "Autoplay off", self)
