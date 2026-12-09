@@ -29,6 +29,12 @@ trap cleanup EXIT
 
 while [ $# -gt 0 ]; do
 	case "$1" in
+	--out | --scenarios | --size | --query | --compare)
+		[ $# -ge 2 ] || { usage >&2; exit 2; }
+		;;
+	esac
+
+	case "$1" in
 	--out) output_directory=$(realpath -m "$2"); shift 2 ;;
 	--scenarios) scenarios="$2"; shift 2 ;;
 	--size) sizes+=("$2"); shift 2 ;;
@@ -40,6 +46,8 @@ while [ $# -gt 0 ]; do
 	esac
 done
 
+IFS=, read -ra scenario_list <<<"$scenarios"
+
 if [ ${#sizes[@]} -eq 0 ]; then
 	sizes=(1920x1080)
 fi
@@ -49,7 +57,7 @@ capture_tree() {
 	local tree=$1 destination=$2 size scenario data_home
 
 	for size in "${sizes[@]}"; do
-		for scenario in ${scenarios//,/ }; do
+		for scenario in "${scenario_list[@]}"; do
 			data_home=$(mktemp -d -p "$scratch_directory")
 
 			XDG_DATA_HOME=$data_home xvfb-run -a -s "-screen 0 ${size}x24" \
@@ -115,6 +123,8 @@ if [ -z "$comparison_reference" ]; then
 
 	exit 0
 fi
+
+rm -rf "$output_directory/before" "$output_directory/after" "$output_directory/compare"
 
 prepare_comparison_worktree
 capture_tree "$comparison_worktree" "$output_directory/before"

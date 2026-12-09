@@ -8,6 +8,7 @@ var selector_cases: Array = (
 			["Bar/Row/Kit", "Kit", true],
 			["Bar/Row/Kit", "Row/Kit", true],
 			["Bar/Row/Kit", "Bar/Row/*", true],
+			["Bar/Row/Kit/Well", "Bar/*", true],
 			["Bar/Row/Kit", "Row/*", true],
 			["Bar/ShopButton", "*Button", true],
 			["Bar/Row/Kit", "Row", false],

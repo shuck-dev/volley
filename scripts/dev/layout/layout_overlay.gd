@@ -47,7 +47,7 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
-	for entry in LayoutProbe.snapshot(get_tree().root):
+	for entry in LayoutProbe.snapshot(get_tree().root, false):
 		var rect: Rect2 = entry["rect"]
 
 		_outline(rect, rect_colour)

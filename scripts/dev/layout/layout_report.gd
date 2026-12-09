@@ -5,8 +5,18 @@ class_name LayoutReport
 extends RefCounted
 
 
-## Rect2 and Vector2 values as plain dictionaries and arrays, so JSON keeps them readable.
+## Rect2, Rect2i, Vector2 and Vector2i values as plain dictionaries and arrays, so JSON keeps them readable.
 static func to_plain(value: Variant) -> Variant:
+	if value is Rect2i:
+		var whole_rect: Rect2i = value
+
+		return to_plain(Rect2(whole_rect))
+
+	if value is Vector2i:
+		var whole_vector: Vector2i = value
+
+		return to_plain(Vector2(whole_vector))
+
 	if value is Rect2:
 		var rect: Rect2 = value
 
@@ -43,10 +53,9 @@ static func format_matches(matches: Array[Dictionary]) -> String:
 	var lines := PackedStringArray()
 
 	for found in matches:
-		var rect: Rect2 = found["rect"]
-		var content_rect: Rect2 = found["content_rect"]
-
-		lines.append("%s  rect %s  content %s" % [found["path"], _show(rect), _show(content_rect)])
+		lines.append(
+			"%s  rect %s  content %s" % [found["path"], found["rect"], found["content_rect"]]
+		)
 
 		for child: Dictionary in found["children"]:
 			var gap: Dictionary = child["gaps"]
@@ -68,9 +77,3 @@ static func format_matches(matches: Array[Dictionary]) -> String:
 			lines.append(line)
 
 	return "\n".join(lines)
-
-
-static func _show(rect: Rect2) -> String:
-	return (
-		"(%.1f, %.1f, %.1f x %.1f)" % [rect.position.x, rect.position.y, rect.size.x, rect.size.y]
-	)

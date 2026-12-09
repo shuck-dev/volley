@@ -18,10 +18,10 @@ const _SIDE_NAMES: Array[String] = ["left", "top", "right", "bottom"]
 
 
 ## One entry per visible Control under root (root included), in tree order.
-static func snapshot(root: Node) -> Array[Dictionary]:
+static func snapshot(root: Node, measure_glyphs := true) -> Array[Dictionary]:
 	var entries: Array[Dictionary] = []
 
-	_collect(root, root, entries)
+	_collect(root, root, entries, measure_glyphs)
 
 	return entries
 
@@ -113,8 +113,10 @@ static func stylebox_report(style: StyleBox, rect: Rect2) -> Dictionary:
 	}
 
 
-## The drawn text's box in global coordinates, with its baseline and glyph top, or empty for no text.
-static func text_report(label: Label, rect: Rect2, style: StyleBox) -> Dictionary:
+## Text box, first line baseline and tallest glyph top across all lines, or empty for no text.
+static func text_report(
+	label: Label, rect: Rect2, style: StyleBox, measure_glyphs := true
+) -> Dictionary:
 	if label.text.is_empty():
 		return {}
 
@@ -143,19 +145,22 @@ static func text_report(label: Label, rect: Rect2, style: StyleBox) -> Dictionar
 	var ascent := font.get_ascent(font_size)
 	var baseline := box.position.y + ascent
 
-	return {
+	var report := {
 		"text": label.text,
 		"font_size": font_size,
 		"box": box,
 		"ascent": ascent,
 		"descent": font.get_descent(font_size),
 		"baseline": baseline,
-		"glyph_top": baseline - _glyph_rise(label.text, font, font_size, ascent),
 	}
 
+	if measure_glyphs:
+		report["glyph_top"] = baseline - _glyph_rise(label.text, font, font_size, ascent)
 
-## Whether a selector names a node: by its name, its path, or a glob over either.
-## A path also matches when the selector names only its tail, such as "Row/*" for "Bar/Row/Kit".
+	return report
+
+
+## Whether a selector names a node by name, path tail or glob, where `*` also crosses `/`.
 static func selector_matches(path: String, selector: String) -> bool:
 	if selector.is_empty():
 		return false
@@ -171,8 +176,7 @@ static func selector_matches(path: String, selector: String) -> bool:
 	return false
 
 
-## Every matched node under root with its rect, content rect and a per-child alignment summary.
-## Each result also lists the visible Controls beneath the match, as snapshot entries.
+## Each match under root with its rect, content rect, per-child gaps and visible descendants.
 static func query(root: Node, selector: String) -> Array[Dictionary]:
 	var entries := snapshot(root)
 	var results: Array[Dictionary] = []
@@ -186,7 +190,9 @@ static func query(root: Node, selector: String) -> Array[Dictionary]:
 	return results
 
 
-static func _collect(node: Node, root: Node, entries: Array[Dictionary]) -> void:
+static func _collect(
+	node: Node, root: Node, entries: Array[Dictionary], measure_glyphs: bool
+) -> void:
 	if node.has_meta(SKIP_META):
 		return
 
@@ -199,13 +205,13 @@ static func _collect(node: Node, root: Node, entries: Array[Dictionary]) -> void
 		if not control.is_visible_in_tree():
 			return
 
-		entries.append(_entry(control, root))
+		entries.append(_entry(control, root, measure_glyphs))
 
 	for child in node.get_children():
-		_collect(child, root, entries)
+		_collect(child, root, entries, measure_glyphs)
 
 
-static func _entry(control: Control, root: Node) -> Dictionary:
+static func _entry(control: Control, root: Node, measure_glyphs: bool) -> Dictionary:
 	var rect := control.get_global_rect()
 	var entry := {
 		"path": str(root.get_path_to(control)),
@@ -219,7 +225,7 @@ static func _entry(control: Control, root: Node) -> Dictionary:
 		entry["stylebox"] = stylebox_report(style, rect)
 
 	if control is Label:
-		var text := text_report(control as Label, rect, style)
+		var text := text_report(control as Label, rect, style, measure_glyphs)
 
 		if not text.is_empty():
 			entry["text"] = text

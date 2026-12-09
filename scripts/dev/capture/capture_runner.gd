@@ -7,6 +7,8 @@ extends Node
 const SCENARIOS: Array[String] = ["fresh", "full_bar", "best_tag", "autoplay_tag", "shop_open"]
 const CROPPED_NODES: Array[String] = ["InterfaceBar", "KitZone", "Scoreboard", "ActionZone", "Shop"]
 const CROP_MARGIN := 12.0
+const SETTLE_SECONDS := 0.6
+const VALUE_FLAGS: Array[String] = ["--out", "--scenarios", "--query"]
 const READOUT_UPGRADES: Array[StringName] = [&"volley_count_readout", &"personal_best_readout"]
 const KIT_UPGRADE := &"kit_size"
 const KIT_BALLS: Array[String] = ["standard_ball", "cadence_ball"]
@@ -17,8 +19,6 @@ const TAG_PERSONAL_BEST := 47
 var _out_directory := ""
 var _scenario_names: Array[String] = SCENARIOS.duplicate()
 var _is_overlay_enabled := false
-var _settle_seconds := 0.6
-var _has_captured := false
 var _selectors: Array[String] = []
 
 
@@ -39,22 +39,23 @@ func _parse_arguments() -> bool:
 	var index := 0
 
 	while index < arguments.size():
+		if arguments[index] in VALUE_FLAGS and index + 1 >= arguments.size():
+			push_error("capture: %s needs a value" % arguments[index])
+
+			return false
+
 		match arguments[index]:
 			"--out":
 				index += 1
-				_out_directory = arguments[index] if index < arguments.size() else ""
+				_out_directory = arguments[index]
 
 			"--scenarios":
 				index += 1
 				_scenario_names.assign(arguments[index].split(",", false))
 
-			"--settle":
-				index += 1
-				_settle_seconds = float(arguments[index])
-
 			"--query":
 				index += 1
-				_selectors.append(arguments[index] if index < arguments.size() else "")
+				_selectors.append(arguments[index])
 
 			"--overlay":
 				_is_overlay_enabled = true
@@ -106,13 +107,9 @@ func _capture_scenario(scenario: String) -> void:
 
 
 func _reset_progress() -> void:
-	if _has_captured:
-		SaveManager.clear_save()
-		SaveManager.unblock_writes()
-
-	_has_captured = true
-
-	SaveManager.lock_save()
+	SaveManager.set_storage(InMemorySaveStorage.new())
+	SaveManager.clear_save()
+	SaveManager.unblock_writes()
 
 
 func _stage_progress(scenario: String) -> void:
@@ -170,17 +167,10 @@ func _write_outputs(scenario: String, venue: Node) -> void:
 	image.save_png("%s/full.png" % directory)
 
 	for node_name in CROPPED_NODES:
-		var node := venue.find_child(node_name, true, false)
+		var control := venue.find_child(node_name, true, false) as Control
 
-		if not node is Control:
-			skipped_crops[node_name] = "node not found"
-
-			continue
-
-		var control: Control = node
-
-		if not control.is_visible_in_tree():
-			skipped_crops[node_name] = "node hidden"
+		if control == null or not control.is_visible_in_tree():
+			skipped_crops[node_name] = "missing or hidden"
 
 			continue
 
@@ -231,4 +221,4 @@ func _screen_crop_rect(control: Control, image_size: Vector2i) -> Rect2i:
 
 
 func _settle() -> void:
-	await get_tree().create_timer(_settle_seconds).timeout
+	await get_tree().create_timer(SETTLE_SECONDS).timeout
