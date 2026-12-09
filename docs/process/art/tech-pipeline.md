@@ -65,7 +65,7 @@ Each PNG has a sibling `.import` file committed to the repo. Import settings per
 
 Filter is **linear, never nearest**. Volley! is not pixel art, and nearest-neighbour hardens the drawn line into something mechanical the bible explicitly rejects.
 
-Ball art is authored at 512px and imports at 256 (`process/size_limit`) with mipmaps on. The ball scenes' sprite scale of 0.1008 assumes that 256 import, so dropping `size_limit` doubles every ball on the court.
+Ball art is authored at 512px and imports at 256 (`process/size_limit`) with mipmaps on. The ball scenes' sprite scale of 0.1008 assumes that 256 import, so the Sprite scale and `size_limit` change together. A new ball scene sets the 0.1008 scale.
 
 ### Folder structure
 
