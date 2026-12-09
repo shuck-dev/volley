@@ -9,7 +9,7 @@ signal purchase_completed
 ## Speed purchase motes fly at, faster than a burst since they are not showing off.
 @export var mote_speed := 1800.0
 
-## Where motes leave from, set by the shop to its button on the interface bar.
+## Where motes leave from, set by the shop to its button.
 var spawn_point: Node2D
 
 ## The flight carrying soul out to the item, refunding ones living on as children.

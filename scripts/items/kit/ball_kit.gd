@@ -126,5 +126,5 @@ func _add_slot(index: int) -> void:
 
 
 func _fit_to_slots() -> void:
-	# The interface bar lays the kit out by its minimum size, so a bought slot widens the kit in place.
+	# The kit zone lays the kit out by its minimum size, so a bought slot widens the kit in place.
 	custom_minimum_size = slot_container.get_combined_minimum_size()

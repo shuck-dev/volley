@@ -297,7 +297,7 @@ func _update_purchase_controls() -> void:
 	restock_button.disabled = EconomyManager.get_soul_balance() < cost or _is_purchasing()
 
 
-## Shows or hides the shop, its button on the interface bar included.
+## Shows or hides the shop, its button included.
 func set_available(is_available: bool) -> void:
 	visible = is_available
 	shop_button.visible = is_available
