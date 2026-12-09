@@ -10,9 +10,9 @@ The rig is Godot 4. The camera is 2D. Depth comes from layered painted planes sc
 
 The engine has a world layer, an interface layer, and a developer layer. Each element goes where it reads best, and the aim holds in all of them: the player sees objects from the fiction, not abstract chrome.
 
-The world layer holds the fiction. Painted backgrounds, the court, the racquets, the ball, the friend at her stall, the feeders, the workshop, the characters: all of it sits in the world layer, and the camera carries the layer with it as it moves and zooms. The volley counter is a wooden plaque on the court. The personal best is a sign on the wall. A shipment landing is a thump and a small pulse on the mat.
+The world layer holds the fiction. Painted backgrounds, the court, the racquets, the ball, the friend at her stall, the feeders, the workshop, the characters: all of it sits in the world layer, and the camera carries the layer with it as it moves and zooms. A shipment landing is a thump and a small pulse on the mat. The court draws only the rally and its world.
 
-The interface layer is a `CanvasLayer` that ignores the camera. It carries the player interface that reads better pinned to the screen: the ball kit along the bottom-left and the shop, a table that pulls out at the bottom-right. These elements aim for an in-fiction look: they are painted in the same hand as the world.
+The interface layer is a `CanvasLayer` that ignores the camera. It carries one wooden interface bar along the bottom of the screen. The ball kit sits at the left as recessed wells. The readouts (volley count, best, autoplay status) sit in the centre between carved grooves. The recruit, upgrades and shop buttons sit at the right as wooden planks, and the shop button shows the soul balance. The shop table slides out and rests on top of the bar. These elements aim for an in-fiction look: they are painted in the same hand as the world.
 
 The developer layer is its own `CanvasLayer` for framerate, debug toggles, and state inspection. It is the only layer that carries no fiction.
 
