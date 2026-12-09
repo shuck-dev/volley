@@ -47,8 +47,8 @@ right_anchor = NodePath("../VenueRightBound")
 
 [node name="InterfaceLayer" type="CanvasLayer" parent="." unique_id=2057578900]
 
-[node name="AutoplayTag" parent="InterfaceLayer" unique_id=325078023 node_paths=PackedStringArray("interface_bar") instance=ExtResource("22_tag")]
-interface_bar = NodePath("../Scoreboard")
+[node name="AutoplayTag" parent="InterfaceLayer" unique_id=325078023 node_paths=PackedStringArray("rises_from") instance=ExtResource("22_tag")]
+rises_from = NodePath("../Scoreboard")
 
 [node name="Autoplay" type="Node" parent="InterfaceLayer" unique_id=171294256 node_paths=PackedStringArray("court", "tag", "anchor")]
 script = ExtResource("17_auto")

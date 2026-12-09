@@ -1,10 +1,10 @@
-## Pops a tag out of the bar each time autoplay switches on or off.
+## Pops a tag out of the scoreboard each time autoplay switches on or off.
 
 extends Node
 
 @export var court: Court
 
-## The tag that rises out of the bar when autoplay switches.
+## The tag that rises when autoplay switches.
 @export var tag: BarTag
 
 ## The control the tag rises above.
