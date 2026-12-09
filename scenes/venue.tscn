@@ -127,7 +127,6 @@ grow_vertical = 0
 mouse_filter = 2
 theme = ExtResource("14_theme")
 theme_override_constants/separation = 16
-alignment = 2
 
 [node name="RecruitPanel" parent="InterfaceLayer/ActionZone" unique_id=1288823691 instance=ExtResource("18_recruit")]
 layout_mode = 2
