@@ -9,7 +9,7 @@
 [ext_resource type="Script" uid="uid://bftf50muvimm" path="res://scripts/entities/ball/ball_shake.gd" id="7_shake"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_n1dj2"]
-radius = 15.34078
+radius = 11.04536
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_press"]
 radius = 15.0
@@ -28,7 +28,6 @@ script = ExtResource("1_7s4qf")
 grab_area = NodePath("GrabArea")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=160689379]
-scale = Vector2(0.72, 0.72)
 shape = SubResource("CircleShape2D_n1dj2")
 
 [node name="Sprite" type="Sprite2D" parent="." unique_id=429755372]
