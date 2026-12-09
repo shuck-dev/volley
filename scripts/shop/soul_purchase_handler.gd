@@ -3,14 +3,14 @@ extends Node
 
 signal purchase_completed
 
-## Where motes enter from, placed off screen so they never pop into view.
-@export var spawn_point: Node2D
-
 ## Spread around the spawn point, so motes arrive as a stream rather than single file.
 @export var spawn_spread := 600.0
 
 ## Speed purchase motes fly at, faster than a burst since they are not showing off.
 @export var mote_speed := 1800.0
+
+## Where motes leave from, set by the shop to its button on the interface bar.
+var spawn_point: Node2D
 
 ## The flight carrying soul out to the item, refunding ones living on as children.
 var _purchase: SoulFlight = null

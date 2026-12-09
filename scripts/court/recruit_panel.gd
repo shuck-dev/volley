@@ -1,6 +1,5 @@
-extends VBoxContainer
+extends HBoxContainer
 
-@export var recruit_label: Label
 @export var recruit_button: Button
 @export var recruit_sound: AudioStreamPlayer
 
@@ -16,8 +15,7 @@ func _ready() -> void:
 
 func _on_partner_recruit_available(partner: PartnerDefinition) -> void:
 	_pending_partner_key = partner.key
-	recruit_label.text = "Recruit %s" % partner.display_name
-	recruit_button.text = "%d Soul" % partner.unlock_cost
+	recruit_button.text = "Recruit %s · %d Soul" % [partner.display_name, partner.unlock_cost]
 	visible = true
 
 

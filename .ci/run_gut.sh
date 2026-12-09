@@ -38,9 +38,15 @@ errors=$(printf '%s\n' "$plain" | awk '
 		cold_paths[m[1]] = 1
 		next
 	}
+	# A theme or scene that references missing art fails whole, so its own load failure follows from the art.
+	if (match($0, /^ERROR: (res:\/\/[^ :]+):[0-9]+ - Parse Error: \[ext_resource\] referenced non-existent resource at: res:\/\/assets\/[^ ]+\.(png|webp|exr|hdr|gif|apng|wav|ogg|mp3|flac|mp4|webm|mov|ogv|psd|aseprite|ase|kra|svg)\.?$/, m)) {
+		missing_art_users[m[1]] = 1
+		next
+	}
 	if (match($0, /^ERROR: Failed loading resource: (res:\/\/[^ ]+)\./, m)) {
 		# Standalone Failed-loading ERRORs (broken .tres, missing scenes) still fail the gate.
 		if (m[1] in cold_paths) next
+		if (m[1] in missing_art_users) next
 		if (m[1] ~ /\.(png|webp|exr|hdr|gif|apng|wav|ogg|mp3|flac|mp4|webm|mov|ogv|psd|aseprite|ase|kra|svg)$/) next
 		print NR ":" $0
 		next

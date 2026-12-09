@@ -11,7 +11,6 @@
 [ext_resource type="Resource" uid="uid://b7m2upgmvspd1" path="res://resources/upgrades/movement_speed.tres" id="u0_movement_speed"]
 [ext_resource type="Resource" uid="uid://damkwpknll5y0" path="res://resources/upgrades/return_angle.tres" id="u1_return_angle"]
 [ext_resource type="Resource" uid="uid://baywu3mv32pjm" path="res://resources/upgrades/kit_size.tres" id="u2_kit_size"]
-[ext_resource type="Resource" uid="uid://y5t8iuay22oc" path="res://resources/upgrades/soul_readout.tres" id="u3_soul_readout"]
 [ext_resource type="Resource" uid="uid://cg0lhbhct2you" path="res://resources/upgrades/volley_count_readout.tres" id="u4_volley_count_readout"]
 [ext_resource type="Resource" uid="uid://b74atw30irp74" path="res://resources/upgrades/personal_best_readout.tres" id="u5_personal_best_readout"]
 
@@ -29,7 +28,7 @@ content_margin_top = 1.0
 content_margin_bottom = 1.0
 bg_color = Color(0.369, 0.553, 0.545, 1)
 
-[node name="UpgradeMenu" type="Control" unique_id=410774462 node_paths=PackedStringArray("open_button", "close_button", "screen", "soul_label")]
+[node name="UpgradeMenu" type="Control" unique_id=410774462 node_paths=PackedStringArray("close_button", "screen", "soul_label")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -39,23 +38,9 @@ grow_vertical = 2
 mouse_filter = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_menu")
-open_button = NodePath("OpenButton")
 close_button = NodePath("Screen/Header/Row/CloseButton")
 screen = NodePath("Screen")
 soul_label = NodePath("Screen/Header/Row/SoulLabel")
-
-[node name="OpenButton" type="Button" parent="." unique_id=112404934]
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -156.0
-offset_top = 16.0
-offset_right = -16.0
-offset_bottom = 58.0
-grow_horizontal = 0
-theme_type_variation = &"AccentButton"
-text = "Upgrades"
 
 [node name="Screen" type="Control" parent="." unique_id=556589642]
 layout_mode = 1
@@ -115,10 +100,6 @@ upgrade = ExtResource("u1_return_angle")
 [node name="KitSizeNode" parent="Screen/Graph/Board" unique_id=1784203519 instance=ExtResource("6_node")]
 layout_mode = 0
 upgrade = ExtResource("u2_kit_size")
-
-[node name="SoulReadoutNode" parent="Screen/Graph/Board" unique_id=1597452142 instance=ExtResource("6_node")]
-layout_mode = 0
-upgrade = ExtResource("u3_soul_readout")
 
 [node name="VolleyCountReadoutNode" parent="Screen/Graph/Board" unique_id=193606140 instance=ExtResource("6_node")]
 layout_mode = 0

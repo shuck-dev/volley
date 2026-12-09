@@ -1,4 +1,4 @@
-## The shop table on the interface layer, pulled out and pushed back by its soul tab.
+## The shop table, slid out above the interface bar by the shop button.
 
 class_name Shop
 extends Control
@@ -8,11 +8,11 @@ const DEFAULT_CONFIG: ShopConfig = preload("res://resources/shop_config.tres")
 ## Restock pricing and how many balls the shelf offers.
 @export var config: ShopConfig = DEFAULT_CONFIG
 
-## The handle on the table's left.
-@export var tab: Button
+## The button on the interface bar that slides the table out and back.
+@export var shop_button: ShopButton
 
-## The soul count on the tab.
-@export var soul_count: Label
+## The interface bar the table rests on, whatever height it is.
+@export var interface_bar: Control
 
 ## The table the shelf, poster and restock button sit on.
 @export var table: Control
@@ -35,7 +35,7 @@ const DEFAULT_CONFIG: ShopConfig = preload("res://resources/shop_config.tres")
 ## The row of balls for sale.
 @export var shelf: ShopShelf
 
-## Moves soul between the tab and the balls as motes.
+## Moves soul between the shop button and the balls as motes.
 @export var purchase_handler: SoulPurchaseHandler
 
 ## The catalogue menu opened over the venue.
@@ -53,7 +53,12 @@ var _slide_tween: Tween
 
 
 func _ready() -> void:
+	assert(shop_button.mote_spawn != null, "The shop button needs a mote_spawn for bought balls")
+
 	EconomyManager.soul_balance_changed.connect(_on_soul_balance_changed)
+	interface_bar.resized.connect(_rest_on_bar)
+	_rest_on_bar()
+	purchase_handler.spawn_point = shop_button.mote_spawn
 	purchase_handler.purchase_completed.connect(_on_purchase_completed)
 
 	shelf.item_added.connect(_on_item_added)
@@ -62,10 +67,10 @@ func _ready() -> void:
 	_slide_to(_hidden_slide())
 	_show_table_contents(false)
 
-	tab.focus_mode = Control.FOCUS_NONE
-	tab.pressed.connect(toggle_table)
+	shop_button.focus_mode = Control.FOCUS_NONE
+	shop_button.pressed.connect(toggle_table)
 
-	_update_soul_count(EconomyManager.get_soul_balance())
+	_show_balance_on_button(EconomyManager.get_soul_balance())
 	shelf.drag_controller = drag_controller
 	shelf.restock()
 
@@ -98,21 +103,28 @@ func toggle_table() -> void:
 		_slide_tween.tween_callback(_show_table_contents.bind(false))
 
 
-# Only what sits on the table hides, so the row keeps its layout and nothing off screen takes a press.
+# Only what sits on the table hides, so nothing off screen takes a press.
 func _show_table_contents(is_shown: bool) -> void:
 	for child: Node in table.get_children():
 		(child as CanvasItem).visible = is_shown
 
 
 func _hidden_slide() -> float:
-	return table.custom_minimum_size.x + get_theme_constant(&"separation", &"HBoxContainer")
+	return table.custom_minimum_size.x
 
 
 func _slide_target() -> float:
 	return 0.0 if _is_open else _hidden_slide()
 
 
-# Moves the whole row, so the tab and the table's click areas travel with what is drawn.
+# Moves the whole shop, so the table's click areas travel with what is drawn.
+func _rest_on_bar() -> void:
+	var table_height := offset_bottom - offset_top
+
+	offset_bottom = -interface_bar.size.y
+	offset_top = offset_bottom - table_height
+
+
 func _slide_to(amount: float) -> void:
 	offset_left += amount - _slide
 	offset_right += amount - _slide
@@ -284,10 +296,16 @@ func _update_purchase_controls() -> void:
 	restock_button.disabled = EconomyManager.get_soul_balance() < cost or _is_purchasing()
 
 
-func _update_soul_count(balance: int) -> void:
-	soul_count.text = str(balance)
+## Shows or hides the shop, its button on the interface bar included.
+func set_available(is_available: bool) -> void:
+	visible = is_available
+	shop_button.visible = is_available
+
+
+func _show_balance_on_button(balance: int) -> void:
+	shop_button.text = str(balance)
 
 
 func _on_soul_balance_changed(balance: int) -> void:
-	_update_soul_count(balance)
+	_show_balance_on_button(balance)
 	_update_purchase_controls()

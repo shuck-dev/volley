@@ -6,11 +6,6 @@
 [ext_resource type="PackedScene" uid="uid://pglvgky7ryvi" path="res://scenes/entities/player_paddle.tscn" id="9_0tnpc"]
 [ext_resource type="PackedScene" uid="uid://3l88siilc0hu" path="res://scenes/shop/shipment_mat.tscn" id="10_5mv5b"]
 [ext_resource type="PackedScene" uid="uid://cj2clab5ot6aj" path="res://scenes/entities/miss_zone.tscn" id="10_miss_zone"]
-[ext_resource type="PackedScene" uid="uid://kyv43r8jy2b" path="res://scenes/hud/recruit_panel.tscn" id="12_rnrgf"]
-[ext_resource type="Script" uid="uid://b8611ynp8yggm" path="res://scripts/court/volley_counter.gd" id="14_vc"]
-[ext_resource type="Script" uid="uid://cve6m1fmtpyg" path="res://scripts/court/personal_best.gd" id="15_pb"]
-[ext_resource type="Script" uid="uid://doc6now6a5i3e" path="res://scripts/court/soul.gd" id="16_fp"]
-[ext_resource type="Script" uid="uid://bbrvypfsmukn" path="res://scripts/court/auto_indicator.gd" id="17_auto"]
 [ext_resource type="Script" uid="uid://ulwn26l028yy" path="res://scripts/court/tier_reward_handler.gd" id="18_trh"]
 [ext_resource type="Script" uid="uid://hlcqu17hse14" path="res://scripts/court/soul_burst_handler.gd" id="19_sbh"]
 [ext_resource type="Texture2D" uid="uid://dv1gp0gevfo0a" path="res://assets/ball_box.png" id="20_revm4"]
@@ -92,56 +87,6 @@ position = Vector2(-700, 0)
 visible = false
 z_index = -50
 position = Vector2(1320, 349.8)
-
-[node name="CurrentVolleyCountLabel" type="Label" parent="." unique_id=1644947756 node_paths=PackedStringArray("court")]
-offset_left = -90.0
-offset_top = -456.417
-offset_right = 104.4
-offset_bottom = -397.017
-theme_override_font_sizes/font_size = 43
-text = "Volleys: 0"
-horizontal_alignment = 1
-script = ExtResource("14_vc")
-court = NodePath("..")
-upgrade_key = &"volley_count_readout"
-
-[node name="PersonalVolleyBestLabel" type="Label" parent="." unique_id=2015920781 node_paths=PackedStringArray("court")]
-offset_left = 210.0
-offset_top = -453.0
-offset_right = 330.0
-offset_bottom = -412.8
-theme_override_font_sizes/font_size = 29
-text = "PB: 0"
-script = ExtResource("15_pb")
-court = NodePath("..")
-upgrade_key = &"personal_best_readout"
-
-[node name="SoulLabel" type="Label" parent="." unique_id=95972184]
-offset_left = 210.0
-offset_top = -420.0
-offset_right = 330.0
-offset_bottom = -402.0
-theme_override_font_sizes/font_size = 29
-text = "Soul: 0"
-script = ExtResource("16_fp")
-upgrade_key = &"soul_readout"
-
-[node name="AutoLabel" type="Label" parent="." unique_id=171294256 node_paths=PackedStringArray("court")]
-offset_left = -169.2
-offset_top = -494.943
-offset_right = 70.8
-offset_bottom = -454.743
-theme_override_font_sizes/font_size = 29
-text = "AUTO"
-horizontal_alignment = 1
-script = ExtResource("17_auto")
-court = NodePath("..")
-
-[node name="RecruitPanel" parent="." unique_id=1288823691 instance=ExtResource("12_rnrgf")]
-offset_left = -599.0
-offset_top = -240.0
-offset_right = -529.0
-offset_bottom = -172.0
 
 [node name="CourtDropTarget" type="Area2D" parent="." unique_id=1902001003]
 collision_layer = 0

@@ -1,6 +1,7 @@
 extends GutTest
 
 const ShopScene: PackedScene = preload("res://scenes/shop/shop.tscn")
+const ShopButtonScene: PackedScene = preload("res://scenes/shop/shop_button.tscn")
 const CatalogueMenuScene: PackedScene = preload("res://scenes/shop/catalogue/catalogue_menu.tscn")
 const StandardBall: BallDefinition = preload("res://resources/items/standard_ball.tres")
 const FIRST_DROP_POSITION: Vector2 = Vector2(100, 50)
@@ -21,11 +22,18 @@ func before_each() -> void:
 
 	var catalogue_menu: CatalogueMenu = CatalogueMenuScene.instantiate()
 
+	var interface_bar := Control.new()
+	var shop_button: ShopButton = ShopButtonScene.instantiate()
+
 	_shop = ShopScene.instantiate()
+	_shop.shop_button = shop_button
+	_shop.interface_bar = interface_bar
 	_shop.drag_controller = _drag
 	_shop.catalogue_menu = catalogue_menu
 	_shop.slide_seconds = 0.0
 
+	interface_layer.add_child(interface_bar)
+	interface_layer.add_child(shop_button)
 	interface_layer.add_child(_shop)
 	interface_layer.add_child(catalogue_menu)
 
@@ -35,13 +43,13 @@ func before_each() -> void:
 
 	assert_false(_shop.shelf.visible, "precondition: the table starts pushed back")
 
-	await InputTestHelpers.click_at(self, _shop.tab.get_global_rect().get_center())
+	await InputTestHelpers.click_at(self, _shop.shop_button.get_global_rect().get_center())
 
 	await wait_physics_frames(2)
 
 	assert_true(
 		get_viewport().get_visible_rect().encloses(_shop.table.get_global_rect()),
-		"precondition: the tab pulls the table fully on screen"
+		"precondition: the shop button pulls the table fully on screen"
 	)
 
 	_starting_balance = EconomyManager.get_soul_balance()

@@ -8,6 +8,9 @@ extends UpgradeReadout
 func _ready() -> void:
 	court.personal_volley_best_changed.connect(_on_personal_volley_best_changed)
 
+	# The bar sits after the court in the venue, so the court's opening emit has already passed.
+	_on_personal_volley_best_changed(SaveManager.records.personal_volley_best)
+
 
 func _on_personal_volley_best_changed(best: int) -> void:
-	text = "PB: %d" % best
+	value_label.text = str(best)

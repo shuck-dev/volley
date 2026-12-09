@@ -2,6 +2,7 @@ extends GutTest
 
 const CourtScene: PackedScene = preload("res://scenes/court.tscn")
 const ShopScene: PackedScene = preload("res://scenes/shop/shop.tscn")
+const ShopButtonScene: PackedScene = preload("res://scenes/shop/shop_button.tscn")
 const CatalogueMenuScene: PackedScene = preload("res://scenes/shop/catalogue/catalogue_menu.tscn")
 const STREAM_TIMEOUT_SECONDS: float = 10.0
 
@@ -92,12 +93,19 @@ func _open_shop() -> void:
 
 	_catalogue_menu = CatalogueMenuScene.instantiate()
 
+	var interface_bar := Control.new()
+	var shop_button: ShopButton = ShopButtonScene.instantiate()
+
 	_shop = ShopScene.instantiate()
+	_shop.shop_button = shop_button
+	_shop.interface_bar = interface_bar
 	_shop.drag_controller = ItemDragController.new()
 	_shop.catalogue_menu = _catalogue_menu
 	_shop.slide_seconds = 0.0
 
 	interface_layer.add_child(_shop.drag_controller)
+	interface_layer.add_child(interface_bar)
+	interface_layer.add_child(shop_button)
 	interface_layer.add_child(_shop)
 	interface_layer.add_child(_catalogue_menu)
 
@@ -105,7 +113,7 @@ func _open_shop() -> void:
 
 	await wait_physics_frames(2)
 
-	await InputTestHelpers.click_at(self, _shop.tab.get_global_rect().get_center())
+	await InputTestHelpers.click_at(self, _shop.shop_button.get_global_rect().get_center())
 
 	await wait_physics_frames(2)
 

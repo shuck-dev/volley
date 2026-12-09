@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://d10v80dgwe05p"]
+
+[ext_resource type="Script" uid="uid://0idi4ucllhn3" path="res://scripts/shop/shop_button.gd" id="1_button"]
+[ext_resource type="Theme" uid="uid://drdkx1tyfocn0" path="res://resources/themes/daylight_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" uid="uid://oufjh3hs5t6f" path="res://scenes/hud/ui_soul_mote.tscn" id="3_mote"]
+
+[sub_resource type="Gradient" id="Gradient_clear"]
+colors = PackedColorArray(0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_mote_room"]
+gradient = SubResource("Gradient_clear")
+width = 22
+height = 22
+
+[node name="ShopButton" type="Button" node_paths=PackedStringArray("mote_spawn")]
+custom_minimum_size = Vector2(0, 48)
+size_flags_vertical = 4
+focus_mode = 0
+theme = ExtResource("2_theme")
+theme_type_variation = &"BarButton"
+theme_override_constants/h_separation = 6
+tooltip_text = "Shop"
+text = "0"
+icon = SubResource("GradientTexture2D_mote_room")
+script = ExtResource("1_button")
+mote_spawn = NodePath("SoulMote/MoteSpawn")
+
+[node name="SoulMote" parent="." instance=ExtResource("3_mote")]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 1
+offset_left = 22.0
+offset_top = 8.0
+offset_right = 44.0
+offset_bottom = 30.0
+mouse_filter = 2
+
+[node name="MoteSpawn" type="Marker2D" parent="SoulMote"]
+position = Vector2(11, 11)
+gizmo_extents = 0.0

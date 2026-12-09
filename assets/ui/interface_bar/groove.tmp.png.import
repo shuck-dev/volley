@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://y48ifpk65wik"
-path="res://.godot/imported/soul_readout.tmp.png-4d18f9595e003d0886126cf2b8ea2096.ctex"
+uid="uid://5tmq4cf7qais"
+path="res://.godot/imported/groove.tmp.png-472d6d833e74d091f44e4abaceb241bc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/upgrades/soul_readout.tmp.png"
-dest_files=["res://.godot/imported/soul_readout.tmp.png-4d18f9595e003d0886126cf2b8ea2096.ctex"]
+source_file="res://assets/ui/interface_bar/groove.tmp.png"
+dest_files=["res://.godot/imported/groove.tmp.png-472d6d833e74d091f44e4abaceb241bc.ctex"]
 
 [params]
 

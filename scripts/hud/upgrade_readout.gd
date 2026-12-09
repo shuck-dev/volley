@@ -1,7 +1,10 @@
 ## A HUD readout that stays hidden until the player owns the upgrade that reveals it.
 
 class_name UpgradeReadout
-extends Label
+extends HBoxContainer
+
+## The label that shows the readout's number, beside its caption.
+@export var value_label: Label
 
 ## The key of the upgrade this readout tracks.
 @export var upgrade_key: StringName
@@ -13,6 +16,7 @@ func _notification(what: int) -> void:
 		return
 
 	assert(upgrade_key != &"", "%s needs an upgrade_key to know when to appear" % name)
+	assert(value_label != null, "%s needs a value_label to show its number" % name)
 
 	UpgradeManager.upgrade_level_changed.connect(_on_upgrade_level_changed)
 	_show_if_owned()
