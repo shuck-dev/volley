@@ -29,7 +29,7 @@ const DIGIT_SEGMENTS: Array[int] = [
 ## How many digits the display holds.
 @export_range(1, 8) var digit_count: int = 4:
 	set(new_count):
-		digit_count = new_count
+		digit_count = clampi(new_count, 1, 8)
 		update_minimum_size()
 		queue_redraw()
 
@@ -91,7 +91,7 @@ func _draw() -> void:
 		var origin := Vector2(index * (digit_size.x + digit_gap), 0)
 
 		for segment in 7:
-			var is_lit: bool = lit[index] & (1 << segment) != 0
+			var is_lit: bool = (lit[index] & (1 << segment)) != 0
 			var colour := lit_colour if is_lit else unlit_colour
 
 			draw_colored_polygon(_segment_shape(origin, segment), colour)
