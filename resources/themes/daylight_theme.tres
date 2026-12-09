@@ -2,12 +2,12 @@
 
 [ext_resource type="FontFile" uid="uid://47b5x3nwr3u4" path="res://assets/fonts/nunito.ttf" id="1_nunito"]
 [ext_resource type="FontFile" uid="uid://dlsmhy2vnvy7x" path="res://assets/fonts/fraunces.ttf" id="2_fraunces"]
-[ext_resource type="Texture2D" uid="uid://cdngkld3cb8gu" path="res://assets/ui/interface_bar/bar.tmp.png" id="3_bar"]
-[ext_resource type="Texture2D" uid="uid://dfbo0uxoxlyd5" path="res://assets/ui/interface_bar/bar_button_normal.tmp.png" id="4_plank_normal"]
-[ext_resource type="Texture2D" uid="uid://dfwtr0cd4rolr" path="res://assets/ui/interface_bar/bar_button_hover.tmp.png" id="5_plank_hover"]
-[ext_resource type="Texture2D" uid="uid://bsf0uuwgvvwvk" path="res://assets/ui/interface_bar/bar_button_pressed.tmp.png" id="6_plank_pressed"]
-[ext_resource type="Texture2D" uid="uid://5cuh4sr7wnwd" path="res://assets/ui/interface_bar/well.tmp.png" id="7_well"]
-[ext_resource type="Texture2D" uid="uid://5tmq4cf7qais" path="res://assets/ui/interface_bar/groove.tmp.png" id="8_groove"]
+[ext_resource type="Texture2D" uid="uid://cdngkld3cb8gu" path="res://assets/ui/interface_bar/bar.tmp.svg" id="3_bar"]
+[ext_resource type="Texture2D" uid="uid://dfbo0uxoxlyd5" path="res://assets/ui/interface_bar/bar_button_normal.tmp.svg" id="4_plank_normal"]
+[ext_resource type="Texture2D" uid="uid://dfwtr0cd4rolr" path="res://assets/ui/interface_bar/bar_button_hover.tmp.svg" id="5_plank_hover"]
+[ext_resource type="Texture2D" uid="uid://bsf0uuwgvvwvk" path="res://assets/ui/interface_bar/bar_button_pressed.tmp.svg" id="6_plank_pressed"]
+[ext_resource type="Texture2D" uid="uid://5cuh4sr7wnwd" path="res://assets/ui/interface_bar/well.tmp.svg" id="7_well"]
+[ext_resource type="Texture2D" uid="uid://5tmq4cf7qais" path="res://assets/ui/interface_bar/groove.tmp.svg" id="8_groove"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_accent_hover"]
 content_margin_left = 18.0
