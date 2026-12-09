@@ -20,7 +20,7 @@ const DIGIT_SEGMENTS: Array[int] = [
 	0b1101111,
 ]
 
-## The size of one digit's pixel glyph.
+## The size of one digit's glyph, in glyph pixels.
 const GLYPH_SIZE := Vector2i(13, 23)
 
 ## How far a screen scale may sit above a whole number and still count as it.
@@ -45,7 +45,7 @@ const BACKING_MARGIN := 2
 		update_minimum_size()
 		queue_redraw()
 
-## The whole-pixel space between digits.
+## The space between digits, in glyph pixels.
 @export var digit_gap: int = 3:
 	set(new_gap):
 		digit_gap = new_gap
@@ -153,8 +153,8 @@ func _on_screen_scale_changed() -> void:
 	queue_redraw()
 
 
-# Each segment is three pixels thick with its outer lines a pixel shorter at each end.
-# Neighbouring segments then meet with a one-pixel diagonal gap.
+# Each segment is three glyph pixels thick with its outer lines a glyph pixel shorter at each end.
+# Neighbouring segments then meet with a one-glyph-pixel diagonal gap.
 static func _build_segment_pixels() -> Array[Array]:
 	var middle := floori((GLYPH_SIZE.y - 3) / 2.0)
 	var right := GLYPH_SIZE.x - 3
