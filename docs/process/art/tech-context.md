@@ -12,7 +12,7 @@ The engine has a world layer, an interface layer, and a developer layer. Each el
 
 The world layer holds the fiction. Painted backgrounds, the court, the racquets, the ball, the friend at her stall, the feeders, the workshop, the characters: all of it sits in the world layer, and the camera carries the layer with it as it moves and zooms. In the garden the volley counter is a red pixel-art seven-segment board on the court. A shipment landing is a thump and a small pulse on the mat.
 
-The interface layer is a `CanvasLayer` that ignores the camera. It carries the ball kit in the bottom-left corner and the recruit, upgrades and shop buttons in the bottom-right, all floating bare in the same hand as the world. The volley board sits at the bottom centre for now, until the counter moves onto the court. [The venue doc](https://github.com/shuck-dev/volley/blob/main/docs/venue/INDEX.md) gives the layout.
+The interface layer is a `CanvasLayer` that ignores the camera. It carries the ball kit in the bottom-left corner and the recruit, upgrades and shop buttons in the bottom-right. They float without a frame, drawn in the same hand as the world. The volley board sits at the bottom centre for now, until the counter moves onto the court. [The venue doc](https://github.com/shuck-dev/volley/blob/main/docs/venue/INDEX.md) gives the layout.
 
 The developer layer is its own `CanvasLayer` for framerate, debug toggles, and state inspection. It is the only layer that carries no fiction.
 
