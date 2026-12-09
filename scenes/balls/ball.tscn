@@ -40,7 +40,7 @@ monitoring = false
 monitorable = false
 script = ExtResource("4_press")
 collision_shape = NodePath("CollisionShape2D")
-hitbox_inflation = 4.0
+hitbox_inflation = 4.76
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="GrabArea" unique_id=429755375]
 shape = SubResource("CircleShape2D_press")
