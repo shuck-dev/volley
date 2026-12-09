@@ -11,7 +11,6 @@
 [ext_resource type="PackedScene" uid="uid://74nqfmb7hmav" path="res://scenes/shop/catalogue/catalogue_menu.tscn" id="13_catalogue"]
 [ext_resource type="Theme" uid="uid://drdkx1tyfocn0" path="res://resources/themes/daylight_theme.tres" id="14_theme"]
 [ext_resource type="Script" uid="uid://b8611ynp8yggm" path="res://scripts/court/volley_counter.gd" id="15_volleys"]
-[ext_resource type="Script" uid="uid://cve6m1fmtpyg" path="res://scripts/court/personal_best.gd" id="16_best"]
 [ext_resource type="Script" uid="uid://bbrvypfsmukn" path="res://scripts/court/auto_indicator.gd" id="17_auto"]
 [ext_resource type="PackedScene" uid="uid://kyv43r8jy2b" path="res://scenes/hud/recruit_panel.tscn" id="18_recruit"]
 [ext_resource type="PackedScene" uid="uid://d10v80dgwe05p" path="res://scenes/shop/shop_button.tscn" id="19_shop_button"]
@@ -48,17 +47,8 @@ right_anchor = NodePath("../VenueRightBound")
 
 [node name="InterfaceLayer" type="CanvasLayer" parent="." unique_id=2057578900]
 
-[node name="BestTag" parent="InterfaceLayer" unique_id=1664829763 node_paths=PackedStringArray("interface_bar") instance=ExtResource("22_tag")]
-interface_bar = NodePath("../Scoreboard")
-
 [node name="AutoplayTag" parent="InterfaceLayer" unique_id=325078023 node_paths=PackedStringArray("interface_bar") instance=ExtResource("22_tag")]
 interface_bar = NodePath("../Scoreboard")
-
-[node name="PersonalBest" type="Node" parent="InterfaceLayer" unique_id=2015920781 node_paths=PackedStringArray("court", "tag", "anchor")]
-script = ExtResource("16_best")
-court = NodePath("../../Court")
-tag = NodePath("../BestTag")
-anchor = NodePath("../Scoreboard/VolleyCount")
 
 [node name="Autoplay" type="Node" parent="InterfaceLayer" unique_id=171294256 node_paths=PackedStringArray("court", "tag", "anchor")]
 script = ExtResource("17_auto")
