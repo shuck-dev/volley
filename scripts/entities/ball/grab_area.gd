@@ -7,7 +7,7 @@ static var debug_visible: bool = false
 
 @export var collision_shape: CollisionShape2D
 
-@export_range(1.0, 4.0, 0.1) var hitbox_inflation: float = 2.4
+@export_range(1.0, 5.0, 0.01) var hitbox_inflation: float = 2.4
 
 
 static func set_debug_visible(value: bool, tree: SceneTree) -> void:
