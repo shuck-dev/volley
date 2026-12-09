@@ -38,12 +38,8 @@ static func to_plain(value: Variant) -> Variant:
 
 	if value is Array:
 		var source_array: Array = value
-		var plain_array := []
 
-		for item: Variant in source_array:
-			plain_array.append(to_plain(item))
-
-		return plain_array
+		return source_array.map(to_plain)
 
 	return value
 

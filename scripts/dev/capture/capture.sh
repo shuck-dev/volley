@@ -28,11 +28,11 @@ cleanup() {
 trap cleanup EXIT
 
 while [ $# -gt 0 ]; do
-	case "$1" in
-	--out | --scenarios | --size | --query | --compare)
-		[ $# -ge 2 ] || { usage >&2; exit 2; }
-		;;
-	esac
+	if [[ "$1" == --* && "$1" != --overlay && $# -lt 2 ]]; then
+		usage >&2
+
+		exit 2
+	fi
 
 	case "$1" in
 	--out) output_directory=$(realpath -m "$2"); shift 2 ;;

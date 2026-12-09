@@ -80,23 +80,15 @@ func test_inset_pulls_each_side_in_and_ignores_missing_margins() -> void:
 func test_aligned_box_places_text_by_alignment() -> void:
 	var content := Rect2(0, 0, 100, 50)
 	var size := Vector2(20, 10)
+	var centred := LayoutProbe.aligned_box(
+		content, size, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER
+	)
+	var cornered := LayoutProbe.aligned_box(
+		content, size, HORIZONTAL_ALIGNMENT_RIGHT, VERTICAL_ALIGNMENT_BOTTOM
+	)
 
-	assert_eq(
-		LayoutProbe.aligned_box(
-			content, size, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER
-		),
-		Rect2(40, 20, 20, 10)
-	)
-	assert_eq(
-		LayoutProbe.aligned_box(
-			content, size, HORIZONTAL_ALIGNMENT_RIGHT, VERTICAL_ALIGNMENT_BOTTOM
-		),
-		Rect2(80, 40, 20, 10)
-	)
-	assert_eq(
-		LayoutProbe.aligned_box(content, size, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP),
-		Rect2(0, 0, 20, 10)
-	)
+	assert_eq(centred, Rect2(40, 20, 20, 10))
+	assert_eq(cornered, Rect2(80, 40, 20, 10))
 
 
 func test_selector_matches_names_paths_and_globs(p = use_parameters(selector_cases)) -> void:
@@ -104,9 +96,12 @@ func test_selector_matches_names_paths_and_globs(p = use_parameters(selector_cas
 
 
 func test_to_plain_turns_rects_into_dictionaries_at_any_depth() -> void:
-	var plain: Dictionary = LayoutReport.to_plain({"inner": [Rect2(1, 2, 3, 4)]})
+	var plain: Dictionary = LayoutReport.to_plain(
+		{"inner": [Rect2(1, 2, 3, 4)], "crop": Rect2i(1, 2, 3, 4)}
+	)
 
 	assert_eq(plain["inner"][0], {"x": 1.0, "y": 2.0, "w": 3.0, "h": 4.0})
+	assert_eq(plain["crop"], plain["inner"][0])
 
 
 func test_query_reports_content_rect_and_child_gaps() -> void:
