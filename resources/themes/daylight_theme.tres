@@ -2,7 +2,6 @@
 
 [ext_resource type="FontFile" uid="uid://47b5x3nwr3u4" path="res://assets/fonts/nunito.ttf" id="1_nunito"]
 [ext_resource type="FontFile" uid="uid://dlsmhy2vnvy7x" path="res://assets/fonts/fraunces.ttf" id="2_fraunces"]
-[ext_resource type="Texture2D" uid="uid://cdngkld3cb8gu" path="res://assets/ui/interface_bar/bar.tmp.png" id="3_bar"]
 [ext_resource type="Texture2D" uid="uid://dfbo0uxoxlyd5" path="res://assets/ui/interface_bar/bar_button_normal.tmp.png" id="4_plank_normal"]
 [ext_resource type="Texture2D" uid="uid://dfwtr0cd4rolr" path="res://assets/ui/interface_bar/bar_button_hover.tmp.png" id="5_plank_hover"]
 [ext_resource type="Texture2D" uid="uid://bsf0uuwgvvwvk" path="res://assets/ui/interface_bar/bar_button_pressed.tmp.png" id="6_plank_pressed"]
@@ -197,15 +196,6 @@ variation_opentype = {
 2003265652: 600
 }
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_interface_bar"]
-content_margin_left = 20.0
-content_margin_top = 18.0
-content_margin_right = 20.0
-content_margin_bottom = 6.0
-texture = ExtResource("3_bar")
-texture_margin_top = 10.0
-axis_stretch_horizontal = 1
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_scoreboard"]
 content_margin_left = 16.0
 content_margin_top = 0.0
@@ -337,8 +327,6 @@ HeaderBar/styles/panel = SubResource("StyleBoxFlat_header")
 HeadingLabel/base_type = &"Label"
 HeadingLabel/font_sizes/font_size = 19
 HeadingLabel/fonts/font = SubResource("FontVariation_display")
-InterfaceBar/base_type = &"PanelContainer"
-InterfaceBar/styles/panel = SubResource("StyleBoxTexture_interface_bar")
 Label/colors/font_color = Color(0.133, 0.227, 0.224, 1)
 PriceTagLabel/base_type = &"Label"
 PriceTagLabel/font_sizes/font_size = 15
