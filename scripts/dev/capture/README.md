@@ -14,4 +14,4 @@ Scenarios: `fresh`, `full_bar`, `best_tag`, `autoplay_tag`, `shop_open`. Each si
 
 A selector matches a node name, a path relative to the venue, or a glob over either, and a path also matches by its tail. Each match reports its rect, content rect, and per direct child the gaps to the content rect, vertical centre offset, and a Label's glyph top and baseline. Measurements are in the 1920x1080 canvas whatever the window size.
 
-The runner swaps the save onto in-memory storage and the wrapper uses a throwaway `XDG_DATA_HOME`, so the real save is never touched. `LayoutOverlay.attach(host)` draws rects in red, stylebox content rects in green and text boxes in blue.
+The runner swaps the save onto in-memory storage and never overwrites or clears the real save, though autoload startup can still re-save it before the swap. Only the wrapper, with its throwaway `XDG_DATA_HOME`, leaves it fully untouched. `LayoutOverlay.attach(host)` draws rects in red, stylebox content rects in green and text boxes in blue.
