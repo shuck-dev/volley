@@ -39,15 +39,13 @@ Deliverables target their intended on-screen role, with headroom for upscaling. 
 Two authored scales ship alongside the @2x base:
 
 - **@4x** for sprites that may appear zoomed (cutscenes, The Break reveal, marketing crops) or that must stay crisp on 4K displays where even the @2x base reveals softening.
-- **@1x** only where an asset is shown much smaller in UI than in the world (item thumbnails) and aliasing at runtime-downscale is visible.
-
-Nine-slice `StyleBoxTexture` pieces (the interface bar's wood, planks, wells and grooves) are exported at 1x, because slice margins draw at the texture's pixel size.
+- **@1x** for assets shown much smaller in UI than in the world (item thumbnails) where aliasing at runtime-downscale is visible, and for nine-slice `StyleBoxTexture` pieces such as the interface bar's wood, because slice margins draw at the texture's pixel size.
 
 Default to @2x only. Add scales as the need shows up in review, not preemptively. The consistent rule is that artists author above target pixel density so the downscale path carries the weight, not the upscale path.
 
 ### Temporary art
 
-Until drawn art exists, a feature uses temporary art so it can be built and played. Temporary art is simple and flat, and anyone on the project can make it, AI agents included. Draw it as a flat SVG, then export it to PNG at @2x the on-screen size, the same as final art.
+Until drawn art exists, a feature uses temporary art so it can be built and played. Temporary art is simple and flat, and anyone on the project can make it, AI agents included. Draw it as a flat SVG, then export it to PNG at @2x the on-screen size (1x for nine-slice pieces), the same as final art.
 
 The PNG is named `<name>.tmp.png` and lives where the final asset will go, for example `assets/ui/upgrades/kit_size.tmp.png`. The `.tmp` marker is part of the file name, so it travels with the file wherever it moves. The SVG source is named `<name>.tmp.svg` and is committed beside its PNG; scenes and code use only the PNG. Each `.tmp.svg` is source art whose `.import` uses Godot's skip importer, so the engine never imports or ships it.
 
@@ -233,7 +231,7 @@ Both faces defer to the bible; the theme slots them in once they lock.
 
 ### HUD
 
-Player interface sits in the interface `CanvasLayer` and uses Control nodes. Every element goes through the theme, and aims for an in-fiction look. One interface bar along the bottom holds the ball kit, the readouts, and the recruit, upgrades and shop planks; the shop table slides out onto it. The developer HUD sits in its own `CanvasLayer`.
+Player interface sits in the interface `CanvasLayer` and uses Control nodes. Every element goes through the theme and aims for an in-fiction look. One interface bar along the bottom holds the ball kit, the readouts and the recruit, upgrades and shop planks. The shop table slides out onto it. The developer HUD sits in its own `CanvasLayer`.
 
 ### Input handling
 

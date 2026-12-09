@@ -52,11 +52,11 @@ Nothing but the rally and its world draws on the court. The volley count, the pe
 
 ## Interface layer
 
-`InterfaceLayer` is a `CanvasLayer` that ignores the camera. It carries the player interface that reads better pinned to the screen. Each element sits on this layer or in the world by what reads best. Diegetic stays the aim in both, so an interface element can carry an in-fiction look.
+`InterfaceLayer` is a `CanvasLayer` that ignores the camera. It carries the player interface that suits a fixed screen position. Each element goes on this layer or in the world, wherever it suits best. Diegetic stays the aim in both, so an interface element can carry an in-fiction look.
 
 The interface bar is a wooden rail along the bottom of the screen. The ball kit sits at its left end as recessed wells. Between two carved grooves in the centre, the readouts show the volley count, the personal best and the autoplay status. The recruit panel, the upgrades button and the shop button sit at the right end as wooden planks, and the shop button shows the soul balance.
 
-The shop button slides the shop table out above the bar's right end. The table rests on top of the bar at whatever height the bar is.
+The shop button slides the shop out above the bar's right end. The shop table rests on top of the bar, whatever the bar's height.
 
 ---
 
@@ -129,7 +129,7 @@ On resume, each system advances by `min(elapsed, offline_cap_seconds)`. Defined 
 
 Not filing yet.
 
-1. `venue.tscn` rebuild: court holding the rally only, with ball rack, gear rack, shipment mat, character-area markers, role markers, camera, the interface bar on the interface layer and dev HUD.
+1. `venue.tscn` rebuild: a court that holds only the rally, with ball rack, gear rack, shipment mat, character-area markers, role markers and camera. The interface bar sits on the interface layer, and the dev HUD sits beside it.
 2. Character unlock system: `unlocked_characters`, arrival beats, show/hide of child scenes.
 3. Diorama layout pass.
 4. Milestone migration hook.
