@@ -44,6 +44,7 @@ func _rise(text: String, over: Control) -> void:
 	# A tag already up rises from where it is, so a repeat holds it up without a jump.
 	if not visible:
 		global_position.y = hidden_y
+		modulate.a = 0.0
 		visible = true
 
 	_restart_tween()
@@ -54,6 +55,9 @@ func _rise(text: String, over: Control) -> void:
 		. set_ease(Tween.EASE_OUT)
 	)
 
+	# A tag wider than what it rises from would show its ends while hidden, so it fades as it travels.
+	_tween.parallel().tween_property(self, "modulate:a", 1.0, travel_seconds)
+
 
 func _sink_after_rise() -> void:
 	(
@@ -62,6 +66,7 @@ func _sink_after_rise() -> void:
 		. set_trans(Tween.TRANS_CUBIC)
 		. set_ease(Tween.EASE_IN)
 	)
+	_tween.parallel().tween_property(self, "modulate:a", 0.0, travel_seconds)
 	_tween.tween_callback(hide)
 
 
