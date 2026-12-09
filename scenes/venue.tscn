@@ -93,12 +93,6 @@ layout_mode = 2
 size_flags_vertical = 4
 drag_controller = NodePath("../../../../../ItemDragController")
 
-[node name="LeftGroove" type="Panel" parent="InterfaceLayer/InterfaceBar/Row" unique_id=1950360411]
-custom_minimum_size = Vector2(4, 0)
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"BarGroove"
-
 [node name="Scoreboard" type="PanelContainer" parent="InterfaceLayer/InterfaceBar/Row" unique_id=854274245]
 layout_mode = 2
 size_flags_vertical = 4
@@ -132,12 +126,6 @@ digit_count = 2
 digit_size = Vector2(14, 24)
 digit_gap = 5.0
 segment_thickness = 3.5
-
-[node name="RightGroove" type="Panel" parent="InterfaceLayer/InterfaceBar/Row" unique_id=523032037]
-custom_minimum_size = Vector2(4, 0)
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"BarGroove"
 
 [node name="ActionZone" type="HBoxContainer" parent="InterfaceLayer/InterfaceBar/Row" unique_id=1384920577]
 layout_mode = 2

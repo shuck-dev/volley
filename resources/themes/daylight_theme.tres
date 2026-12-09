@@ -7,7 +7,6 @@
 [ext_resource type="Texture2D" uid="uid://dfwtr0cd4rolr" path="res://assets/ui/interface_bar/bar_button_hover.tmp.png" id="5_plank_hover"]
 [ext_resource type="Texture2D" uid="uid://bsf0uuwgvvwvk" path="res://assets/ui/interface_bar/bar_button_pressed.tmp.png" id="6_plank_pressed"]
 [ext_resource type="Texture2D" uid="uid://5cuh4sr7wnwd" path="res://assets/ui/interface_bar/well.tmp.png" id="7_well"]
-[ext_resource type="Texture2D" uid="uid://5tmq4cf7qais" path="res://assets/ui/interface_bar/groove.tmp.png" id="8_groove"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_accent_hover"]
 content_margin_left = 18.0
@@ -106,11 +105,6 @@ variation_embolden = 0.4
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bar_text"]
 content_margin_bottom = 8.0
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bar_groove"]
-texture = ExtResource("8_groove")
-texture_margin_top = 6.0
-texture_margin_bottom = 6.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bar_well"]
 content_margin_left = 14.0
@@ -296,8 +290,6 @@ BarCaptionLabel/constants/outline_size = 5
 BarCaptionLabel/font_sizes/font_size = 20
 BarCaptionLabel/fonts/font = SubResource("FontVariation_body")
 BarCaptionLabel/styles/normal = SubResource("StyleBoxEmpty_bar_text")
-BarGroove/base_type = &"Panel"
-BarGroove/styles/panel = SubResource("StyleBoxTexture_bar_groove")
 BarTag/base_type = &"PanelContainer"
 BarTag/styles/panel = SubResource("StyleBoxFlat_bar_tag")
 BarTagLabel/base_type = &"Label"
