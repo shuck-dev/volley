@@ -125,7 +125,7 @@ script = ExtResource("20_segments")
 digit_count = 2
 digit_size = Vector2(14, 24)
 digit_gap = 5.0
-segment_thickness = 3.5
+segment_thickness = 4.0
 
 [node name="ActionZone" type="HBoxContainer" parent="InterfaceLayer/InterfaceBar/Row" unique_id=1384920577]
 layout_mode = 2
