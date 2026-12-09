@@ -22,17 +22,19 @@ func before_each() -> void:
 
 	var catalogue_menu: CatalogueMenu = CatalogueMenuScene.instantiate()
 
-	var interface_bar := Control.new()
+	var beside := Control.new()
+	beside.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+
 	var shop_button: ShopButton = ShopButtonScene.instantiate()
 
 	_shop = ShopScene.instantiate()
 	_shop.shop_button = shop_button
-	_shop.interface_bar = interface_bar
+	_shop.beside = beside
 	_shop.drag_controller = _drag
 	_shop.catalogue_menu = catalogue_menu
 	_shop.slide_seconds = 0.0
 
-	interface_layer.add_child(interface_bar)
+	interface_layer.add_child(beside)
 	interface_layer.add_child(shop_button)
 	interface_layer.add_child(_shop)
 	interface_layer.add_child(catalogue_menu)

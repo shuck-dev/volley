@@ -10,4 +10,4 @@ func _ready() -> void:
 
 
 func _on_volley_count_changed(count: int) -> void:
-	value_label.text = str(count)
+	display.value = count

@@ -1,4 +1,4 @@
-## The shop's button on the interface bar, showing the soul balance as its text.
+## The shop's button, showing the soul balance as its text.
 
 class_name ShopButton
 extends Button

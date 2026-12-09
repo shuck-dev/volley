@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://c4fy6f3iju06s"]
+
+[ext_resource type="Script" uid="uid://blyrjrh6rs0kb" path="res://scripts/hud/bar_tag.gd" id="1_tag"]
+[ext_resource type="Theme" uid="uid://drdkx1tyfocn0" path="res://resources/themes/daylight_theme.tres" id="2_theme"]
+
+[node name="BarTag" type="PanelContainer" unique_id=1433070001 node_paths=PackedStringArray("label")]
+mouse_filter = 2
+theme = ExtResource("2_theme")
+theme_type_variation = &"BarTag"
+script = ExtResource("1_tag")
+label = NodePath("Label")
+
+[node name="Label" type="Label" parent="." unique_id=1433070002]
+layout_mode = 2
+theme_type_variation = &"BarTagLabel"
+horizontal_alignment = 1

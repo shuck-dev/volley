@@ -1,18 +1,19 @@
-## The shop table, slid out above the interface bar by the shop button.
+## The shop table, a drawer the shop button raises from the bottom of the screen beside the buttons.
 
 class_name Shop
 extends Control
 
 const DEFAULT_CONFIG: ShopConfig = preload("res://resources/shop_config.tres")
+const BESIDE_GAP: float = 16.0
 
 ## Restock pricing and how many balls the shelf offers.
 @export var config: ShopConfig = DEFAULT_CONFIG
 
-## The button on the interface bar that slides the table out and back.
+## The button that raises the table and lowers it again.
 @export var shop_button: ShopButton
 
-## The interface bar the table rests on, whatever height it is.
-@export var interface_bar: Control
+## The controls the table rises beside, standing just to their left wherever they sit.
+@export var beside: Control
 
 ## The table the shelf, poster and restock button sit on.
 @export var table: Control
@@ -41,7 +42,7 @@ const DEFAULT_CONFIG: ShopConfig = preload("res://resources/shop_config.tres")
 ## The catalogue menu opened over the venue.
 @export var catalogue_menu: CatalogueMenu
 
-## How long the table takes to pull out or push back.
+## How long the table takes to rise or sink.
 @export var slide_seconds: float = 0.25
 
 var _refresh_count: int = 0
@@ -56,8 +57,8 @@ func _ready() -> void:
 	assert(shop_button.mote_spawn != null, "The shop button needs a mote_spawn for bought balls")
 
 	EconomyManager.soul_balance_changed.connect(_on_soul_balance_changed)
-	interface_bar.resized.connect(_rest_on_bar)
-	_rest_on_bar()
+	beside.item_rect_changed.connect(_stand_beside)
+	_stand_beside()
 	purchase_handler.spawn_point = shop_button.mote_spawn
 	purchase_handler.purchase_completed.connect(_on_purchase_completed)
 
@@ -110,7 +111,7 @@ func _show_table_contents(is_shown: bool) -> void:
 
 
 func _hidden_slide() -> float:
-	return table.custom_minimum_size.x
+	return offset_bottom - offset_top
 
 
 func _slide_target() -> float:
@@ -118,16 +119,16 @@ func _slide_target() -> float:
 
 
 # Moves the whole shop, so the table's click areas travel with what is drawn.
-func _rest_on_bar() -> void:
-	var table_height := offset_bottom - offset_top
+func _stand_beside() -> void:
+	var table_width := offset_right - offset_left
 
-	offset_bottom = -interface_bar.size.y
-	offset_top = offset_bottom - table_height
+	offset_right = beside.get_global_rect().position.x - BESIDE_GAP - get_parent_area_size().x
+	offset_left = offset_right - table_width
 
 
 func _slide_to(amount: float) -> void:
-	offset_left += amount - _slide
-	offset_right += amount - _slide
+	offset_top += amount - _slide
+	offset_bottom += amount - _slide
 	_slide = amount
 
 
@@ -296,7 +297,7 @@ func _update_purchase_controls() -> void:
 	restock_button.disabled = EconomyManager.get_soul_balance() < cost or _is_purchasing()
 
 
-## Shows or hides the shop, its button on the interface bar included.
+## Shows or hides the shop, its button included.
 func set_available(is_available: bool) -> void:
 	visible = is_available
 	shop_button.visible = is_available
