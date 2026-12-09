@@ -15,9 +15,9 @@
 [ext_resource type="Script" uid="uid://bbrvypfsmukn" path="res://scripts/court/auto_indicator.gd" id="17_auto"]
 [ext_resource type="PackedScene" uid="uid://kyv43r8jy2b" path="res://scenes/hud/recruit_panel.tscn" id="18_recruit"]
 [ext_resource type="PackedScene" uid="uid://d10v80dgwe05p" path="res://scenes/shop/shop_button.tscn" id="19_shop_button"]
-[ext_resource type="Script" path="res://scripts/hud/segment_display.gd" id="20_segments"]
-[ext_resource type="Script" path="res://scripts/hud/scoreboard_lamp.gd" id="21_lamp"]
-[ext_resource type="PackedScene" path="res://scenes/hud/bar_tag.tscn" id="22_tag"]
+[ext_resource type="Script" uid="uid://ch7pngojy7clf" path="res://scripts/hud/segment_display.gd" id="20_segments"]
+[ext_resource type="Script" uid="uid://dd6o8178gbxc0" path="res://scripts/hud/scoreboard_lamp.gd" id="21_lamp"]
+[ext_resource type="PackedScene" uid="uid://c4fy6f3iju06s" path="res://scenes/hud/bar_tag.tscn" id="22_tag"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_j16ra"]
 size = Vector2(40, 4000)
@@ -154,7 +154,7 @@ tag = NodePath("../../../../../AutoplayTag")
 [node name="Caption" type="Label" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard/Readouts/Autoplay" unique_id=1757471104]
 layout_mode = 2
 theme_type_variation = &"ScoreboardCaptionLabel"
-text = "Auto"
+text = "Autoplay"
 vertical_alignment = 1
 
 [node name="Lamp" type="Control" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard/Readouts/Autoplay" unique_id=177913109]
