@@ -6,6 +6,5 @@
 [node name="OldBall" unique_id=1485973691 instance=ExtResource("1_base")]
 
 [node name="Sprite" parent="." index="1" unique_id=429755372]
-scale = Vector2(0.1008, 0.1008)
-texture_filter = 4
+scale = Vector2(0.06, 0.06)
 texture = ExtResource("2_lgr3n")

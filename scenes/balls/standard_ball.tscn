@@ -6,6 +6,5 @@
 [node name="StandardBall" instance=ExtResource("1_base")]
 
 [node name="Sprite" parent="."]
-scale = Vector2(0.1008, 0.1008)
-texture_filter = 4
+scale = Vector2(0.06, 0.06)
 texture = ExtResource("2_7tvw7")
