@@ -62,6 +62,7 @@ ENGINE_NAMES = {
     "RefCounted",
     "VERTICAL_ALIGNMENT_CENTER",
     "_init",
+    "_initialize",
     "add_theme_color_override",
     "dict_to_inst",
     "font_color",
