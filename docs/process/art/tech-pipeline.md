@@ -65,6 +65,8 @@ Each PNG has a sibling `.import` file committed to the repo. Import settings per
 
 Filter is **linear, never nearest**. Volley! is not pixel art, and nearest-neighbour hardens the drawn line into something mechanical the bible explicitly rejects.
 
+Ball art is authored at 512px and imports at 256 (`process/size_limit`) with mipmaps on. The ball scenes' sprite scale of 0.1008 assumes that 256 import, so dropping `size_limit` doubles every ball on the court.
+
 ### Folder structure
 
 The axis that matters is **how the asset behaves at runtime**, not who drew it or where it's shown. Props, items, and UI marks are drawn the same, animate the same, and reuse the same PNG across contexts; they are one folder. Backgrounds layer and parallax; they are their own folder. Characters have rigs and named animation states; they are their own folder. VFX are frame-burst effects; they are their own folder.
