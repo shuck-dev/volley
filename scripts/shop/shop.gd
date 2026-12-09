@@ -11,6 +11,9 @@ const DEFAULT_CONFIG: ShopConfig = preload("res://resources/shop_config.tres")
 ## The button on the interface bar that slides the table out and back.
 @export var shop_button: ShopButton
 
+## The interface bar the table rests on, whatever height it is.
+@export var interface_bar: Control
+
 ## The table the shelf, poster and restock button sit on.
 @export var table: Control
 
@@ -53,6 +56,8 @@ func _ready() -> void:
 	assert(shop_button.mote_spawn != null, "The shop button needs a mote_spawn for bought balls")
 
 	EconomyManager.soul_balance_changed.connect(_on_soul_balance_changed)
+	interface_bar.resized.connect(_rest_on_bar)
+	_rest_on_bar()
 	purchase_handler.spawn_point = shop_button.mote_spawn
 	purchase_handler.purchase_completed.connect(_on_purchase_completed)
 
@@ -113,6 +118,13 @@ func _slide_target() -> float:
 
 
 # Moves the whole shop, so the table's click areas travel with what is drawn.
+func _rest_on_bar() -> void:
+	var table_height := offset_bottom - offset_top
+
+	offset_bottom = -interface_bar.size.y
+	offset_top = offset_bottom - table_height
+
+
 func _slide_to(amount: float) -> void:
 	offset_left += amount - _slide
 	offset_right += amount - _slide

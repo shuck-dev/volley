@@ -174,9 +174,10 @@ text = "Upgrades"
 [node name="ShopButton" parent="InterfaceLayer/InterfaceBar/Row/ActionZone" unique_id=610879901 instance=ExtResource("19_shop_button")]
 layout_mode = 2
 
-[node name="Shop" parent="InterfaceLayer" unique_id=1688593906 node_paths=PackedStringArray("shop_button", "drag_controller", "catalogue_menu") instance=ExtResource("3_shop")]
+[node name="Shop" parent="InterfaceLayer" unique_id=1688593906 node_paths=PackedStringArray("shop_button", "interface_bar", "drag_controller", "catalogue_menu") instance=ExtResource("3_shop")]
 layout_mode = 3
 shop_button = NodePath("../InterfaceBar/Row/ActionZone/ShopButton")
+interface_bar = NodePath("../InterfaceBar")
 drag_controller = NodePath("../../ItemDragController")
 catalogue_menu = NodePath("../CatalogueMenu")
 
