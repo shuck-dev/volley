@@ -123,9 +123,9 @@ size_flags_horizontal = 4
 size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("20_segments")
-digit_size = Vector2(16, 28)
+digit_size = Vector2(14, 24)
 digit_gap = 5.0
-segment_thickness = 4.0
+segment_thickness = 3.5
 
 [node name="VolleyBestDivider" type="ColorRect" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard/Readouts" unique_id=870567880]
 custom_minimum_size = Vector2(2, 0)
@@ -156,9 +156,9 @@ size_flags_horizontal = 4
 size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("20_segments")
-digit_size = Vector2(16, 28)
+digit_size = Vector2(14, 24)
 digit_gap = 5.0
-segment_thickness = 4.0
+segment_thickness = 3.5
 
 [node name="BestAutoplayDivider" type="ColorRect" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard/Readouts" unique_id=1384254645]
 custom_minimum_size = Vector2(2, 0)
@@ -183,7 +183,7 @@ horizontal_alignment = 1
 uppercase = true
 
 [node name="Lamp" type="Control" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard/Readouts/Autoplay" unique_id=177913109]
-custom_minimum_size = Vector2(0, 28)
+custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
