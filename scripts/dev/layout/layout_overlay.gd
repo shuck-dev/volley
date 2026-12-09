@@ -33,13 +33,9 @@ static func attach(host: Node) -> LayoutOverlay:
 	return overlay
 
 
-## Takes the overlay and its layer out of the tree.
+## Frees the overlay and its layer at frame end, which teardown cannot refuse.
 func detach() -> void:
-	var layer := get_parent()
-
-	layer.get_parent().remove_child(layer)
-
-	layer.free()
+	get_parent().queue_free()
 
 
 func _process(_delta: float) -> void:
