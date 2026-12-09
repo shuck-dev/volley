@@ -40,6 +40,7 @@ layer = 2
 follow_viewport_enabled = true
 
 [node name="Camera" type="Camera2D" parent="." unique_id=1084046387 node_paths=PackedStringArray("left_anchor", "right_anchor")]
+process_callback = 0
 script = ExtResource("5_wttuf")
 left_anchor = NodePath("../VenueLeftBound")
 right_anchor = NodePath("../VenueRightBound")
