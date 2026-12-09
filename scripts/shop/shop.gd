@@ -111,7 +111,7 @@ func _show_table_contents(is_shown: bool) -> void:
 
 
 func _hidden_slide() -> float:
-	return table.custom_minimum_size.y
+	return offset_bottom - offset_top
 
 
 func _slide_target() -> float:
