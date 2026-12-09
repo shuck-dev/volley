@@ -1,6 +1,6 @@
 @tool
 
-## A row of seven-segment digits that shows a whole number, with unlit segments left faintly visible.
+## A row of pixel-art seven-segment digits that shows a whole number, with unlit segments faintly visible.
 
 class_name SegmentDisplay
 extends Control
@@ -20,8 +20,11 @@ const DIGIT_SEGMENTS: Array[int] = [
 	0b1101111,
 ]
 
+## The size of one digit's pixel glyph.
+const GLYPH_SIZE := Vector2i(13, 23)
+
 ## How far the dark backing reaches past the digits.
-const BACKING_MARGIN := 2.0
+const BACKING_MARGIN := 2
 
 ## The number shown, capped at the largest the digits can hold.
 @export var value: int = 0:
@@ -36,24 +39,11 @@ const BACKING_MARGIN := 2.0
 		update_minimum_size()
 		queue_redraw()
 
-## The size of one digit.
-@export var digit_size := Vector2(16, 28):
-	set(new_size):
-		digit_size = new_size
-		update_minimum_size()
-		queue_redraw()
-
-## The space between digits.
-@export var digit_gap: float = 5.0:
+## The whole-pixel space between digits.
+@export var digit_gap: int = 3:
 	set(new_gap):
 		digit_gap = new_gap
 		update_minimum_size()
-		queue_redraw()
-
-## The thickness of each segment.
-@export var segment_thickness: float = 4.0:
-	set(new_thickness):
-		segment_thickness = new_thickness
 		queue_redraw()
 
 ## The colour of a lit segment.
@@ -74,6 +64,8 @@ const BACKING_MARGIN := 2.0
 		unlit_colour = new_colour
 		queue_redraw()
 
+var _segment_pixels: Array[Array] = _build_segment_pixels()
+
 
 ## The segment bits to light for each digit, left to right, with leading digits left dark.
 static func segments_for(number: int, digits: int) -> Array[int]:
@@ -90,59 +82,56 @@ static func segments_for(number: int, digits: int) -> Array[int]:
 
 
 func _get_minimum_size() -> Vector2:
-	return Vector2(digit_count * digit_size.x + (digit_count - 1) * digit_gap, digit_size.y)
+	return Vector2(digit_count * GLYPH_SIZE.x + (digit_count - 1) * digit_gap, GLYPH_SIZE.y)
 
 
 func _draw() -> void:
 	var lit := segments_for(value, digit_count)
+	var position_on_screen := get_global_transform_with_canvas().origin
 
+	# Pixel art reads only on whole pixels, so the drawing snaps to the screen grid.
+	draw_set_transform(position_on_screen.round() - position_on_screen)
 	draw_rect(Rect2(Vector2.ZERO, size).grow(BACKING_MARGIN), backing_colour)
 
 	for index in digit_count:
-		var origin := Vector2(index * (digit_size.x + digit_gap), 0)
+		var origin := Vector2i(index * (GLYPH_SIZE.x + digit_gap), 0)
 
 		for segment in 7:
 			var is_lit: bool = (lit[index] & (1 << segment)) != 0
 			var colour := lit_colour if is_lit else unlit_colour
 
-			draw_colored_polygon(_segment_shape(origin, segment), colour)
+			for run: Rect2i in _segment_pixels[segment]:
+				draw_rect(Rect2(run.position + origin, run.size), colour)
 
 
-func _segment_shape(origin: Vector2, segment: int) -> PackedVector2Array:
-	var width := digit_size.x
-	var height := digit_size.y
-	var half := segment_thickness * 0.5
-	var starts: Array[Vector2] = [
-		Vector2(0, half),
-		Vector2(width - half, 0),
-		Vector2(width - half, height * 0.5),
-		Vector2(0, height - half),
-		Vector2(half, height * 0.5),
-		Vector2(half, 0),
-		Vector2(0, height * 0.5),
+# Each segment is three pixels thick with its outer lines a pixel shorter at each end.
+# Neighbouring segments then meet with a one-pixel diagonal gap.
+static func _build_segment_pixels() -> Array[Array]:
+	var middle := (GLYPH_SIZE.y - 3) / 2
+	var right := GLYPH_SIZE.x - 3
+
+	return [
+		_horizontal(0),
+		_vertical(right, 3, middle - 3),
+		_vertical(right, middle + 3, middle - 3),
+		_horizontal(GLYPH_SIZE.y - 3),
+		_vertical(0, middle + 3, middle - 3),
+		_vertical(0, 3, middle - 3),
+		_horizontal(middle),
 	]
-	var is_horizontal := segment == 0 or segment == 3 or segment == 6
-	var length := width if is_horizontal else height * 0.5
-
-	return _bar(origin + starts[segment], length, is_horizontal)
 
 
-# A pointed bar from start along one axis, inset so neighbouring segments leave a hairline gap.
-func _bar(start: Vector2, length: float, is_horizontal: bool) -> PackedVector2Array:
-	var half := segment_thickness * 0.5
-	var inset := 1.0
-	var along := Vector2.RIGHT if is_horizontal else Vector2.DOWN
-	var across := Vector2.DOWN if is_horizontal else Vector2.RIGHT
-	var head := start + along * inset
-	var tail := start + along * (length - inset)
+static func _horizontal(top: int) -> Array[Rect2i]:
+	return [
+		Rect2i(3, top, GLYPH_SIZE.x - 6, 1),
+		Rect2i(2, top + 1, GLYPH_SIZE.x - 4, 1),
+		Rect2i(3, top + 2, GLYPH_SIZE.x - 6, 1),
+	]
 
-	return PackedVector2Array(
-		[
-			head,
-			head + along * half - across * half,
-			tail - along * half - across * half,
-			tail,
-			tail - along * half + across * half,
-			head + along * half + across * half,
-		]
-	)
+
+static func _vertical(left: int, top: int, length: int) -> Array[Rect2i]:
+	return [
+		Rect2i(left + 1, top, 1, length),
+		Rect2i(left, top + 1, 1, length - 2),
+		Rect2i(left + 2, top + 1, 1, length - 2),
+	]
