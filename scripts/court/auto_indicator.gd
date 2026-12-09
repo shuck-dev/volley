@@ -1,6 +1,6 @@
 ## The scoreboard's autoplay lamp, with a tag each time autoplay switches on or off.
 
-extends HBoxContainer
+extends VBoxContainer
 
 @export var court: Court
 

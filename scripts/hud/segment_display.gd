@@ -20,6 +20,9 @@ const DIGIT_SEGMENTS: Array[int] = [
 	0b1101111,
 ]
 
+## How far the dark backing reaches past the digits.
+const BACKING_MARGIN := 3.0
+
 ## The number shown, capped at the largest the digits can hold.
 @export var value: int = 0:
 	set(new_value):
@@ -59,6 +62,12 @@ const DIGIT_SEGMENTS: Array[int] = [
 		lit_colour = new_colour
 		queue_redraw()
 
+## The colour of the panel behind the digits.
+@export var backing_colour := Color(0.04, 0.03, 0.03):
+	set(new_colour):
+		backing_colour = new_colour
+		queue_redraw()
+
 ## The colour of an unlit segment.
 @export var unlit_colour := Color(1.0, 0.16, 0.1, 0.1):
 	set(new_colour):
@@ -86,6 +95,8 @@ func _get_minimum_size() -> Vector2:
 
 func _draw() -> void:
 	var lit := segments_for(value, digit_count)
+
+	draw_rect(Rect2(Vector2.ZERO, size).grow(BACKING_MARGIN), backing_colour)
 
 	for index in digit_count:
 		var origin := Vector2(index * (digit_size.x + digit_gap), 0)
