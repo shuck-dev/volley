@@ -30,10 +30,6 @@ static func vertical_centre(rect: Rect2) -> float:
 	return rect.position.y + rect.size.y * 0.5
 
 
-static func horizontal_centre(rect: Rect2) -> float:
-	return rect.position.x + rect.size.x * 0.5
-
-
 ## The space between inner and outer on each side, negative where inner pokes out.
 static func gaps(inner: Rect2, outer: Rect2) -> Dictionary:
 	return {

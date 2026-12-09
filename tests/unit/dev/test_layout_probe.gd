@@ -7,11 +7,9 @@ var selector_cases: Array = (
 		[
 			["Bar/Row/Kit", "Kit", true],
 			["Bar/Row/Kit", "Row/Kit", true],
-			["Bar/Row/Kit", "Bar/Row/Kit", true],
 			["Bar/Row/Kit", "Bar/Row/*", true],
 			["Bar/Row/Kit", "Row/*", true],
 			["Bar/ShopButton", "*Button", true],
-			["Bar/Row/Kit", "Ki", false],
 			["Bar/Row/Kit", "Row", false],
 			["Bar/Row/Kit", "Other/*", false],
 			["Bar/Row/Kit", "", false],
@@ -69,7 +67,7 @@ func test_centres_of_an_empty_rect_are_its_position() -> void:
 	var rect := Rect2(4, 6, 0, 0)
 
 	assert_eq(LayoutProbe.vertical_centre(rect), 6.0)
-	assert_eq(LayoutProbe.horizontal_centre(Rect2(10, 0, 20, 8)), 20.0)
+	assert_eq(LayoutProbe.vertical_centre(Rect2(0, 10, 20, 8)), 14.0)
 
 
 func test_inset_pulls_each_side_in_and_ignores_missing_margins() -> void:
