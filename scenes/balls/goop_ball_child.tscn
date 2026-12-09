@@ -9,7 +9,8 @@ script = ExtResource("2_1rsci")
 ball_key = "goop_child"
 
 [node name="Sprite" parent="." index="1" unique_id=429755372]
-scale = Vector2(0.0504, 0.0504)
+scale = Vector2(0.1008, 0.1008)
+texture_filter = 4
 texture = ExtResource("2_u5sck")
 
 [connection signal="tier_advanced" from="." to="." method="_on_tier_advanced"]
