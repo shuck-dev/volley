@@ -4,7 +4,7 @@ Zach's stall at the edge of the garden. The protagonist spends soul here on ball
 
 ## What the player does
 
-The shop is a table that slides in above the right end of the interface bar. The shop button on the bar, showing the soul count, slides the table out or pushes it back.
+The shop is a table that works as a drawer: it rises from the bottom edge, just left of the bottom-right interface. The shop button raises and lowers it, and shows the soul balance.
 
 The table shows a handful of balls, each with a price tag. Hovering a ball shows its one-line description on the table's front. The player buys a ball by holding it while motes fly from the shop button to the ball as the soul is spent, then taking it off the table. A bought ball leaves the table and stays bought, wherever the player releases it.
 

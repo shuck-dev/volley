@@ -196,7 +196,7 @@ Things that travel with the camera through every Construction venue. They are Co
 - **The ball.** The same ball at the centre of every rally. Item skins change its art; the size and presence are the same.
 - **The opposing returner.** A wall in the very first venue, a partner from the moment the first partner arrives. One returner across the rally, always.
 - **The friend at the stall.** Zach in his Construction-render. Behind the counter of a small wooden stall, leaning on his elbows, watching the rally. The stall lashes to whatever the venue gives it: a fence, a palm, a meteor edge. He is recognisable wherever he sits. Present in Construction up to the break, absent across Reconstruction, back on the bench at the cliff.
-- **The volley counter.** A wooden plaque in the garden, a coral-rimmed slate underwater, a hovering glyph in space. Same number, dressed for each venue. Diegetic everywhere.
+- **The volley counter.** A red pixel-art seven-segment board in the garden, a coral-rimmed slate underwater, a hovering glyph in space. Same number, dressed for each venue. Diegetic everywhere.
 - **The warm light style.** Colour temperature shifts venue by venue: afternoon yellow, submerged green, nebula pink, canopy gold. The warmth holds even when the colour does not.
 - **Soul.** The bond between the protagonist and each partner that channels through the rally. It deepens with shared rallies and small attentions. A long rally is soul at full breath; a miss is soul catching its breath again. Anything in the rally that bends physics is soul acting on the world. The art renders the place where this kind of motion is natural: the lift of the protagonist a beat longer than gravity wanted, the ball's little extra coast at the top of a hit, the venue light leaning warmer through a long rally.
 
@@ -214,7 +214,9 @@ Surfaces carry information without HUD. UI sits inside the same hand and voice a
 
 **The racks.** A ball feeder on one side of the play area, holding the balls not currently in play. A smaller equipment rack opposite, holding items the player can attach to the racquet. Both with visible age and use. Their presence in every venue is a constant; their forms are venue-dressed.
 
-**The volley counter.** Diegetic in every venue. A wooden plaque in the garden, a coral-rimmed slate underwater, a hovering glyph in space. Always a count; never a HUD number floating outside the world. In Construction the count is visible during the rally; in Reconstruction the count is hidden during the rally and only checkable in Reality.
+**The volley counter.** Diegetic in every venue. In the garden it is a red pixel-art seven-segment board on the court. Underwater the counter is a coral-rimmed slate, and in space a hovering glyph. It is always a tally in the world, never a HUD number floating outside it. In Construction the player sees it during the rally; in Reconstruction it is hidden during the rally and only checkable in Reality.
+
+The garden board carries a star lamp beside its digits. Hovering it shows the personal best with the star lit. The star stays lit while a rally runs past the best it started with.
 
 **Plaques and signs.** "Best volley: 47, set after the storm." Memory in place of HUD, where the world has a wall to write it on.
 
