@@ -8,6 +8,12 @@ extends RefCounted
 const SKIP_META := &"layout_probe_skip"
 
 const _SIDES: Array[Side] = [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]
+const _BUTTON_STYLES := {
+	BaseButton.DRAW_PRESSED: &"pressed",
+	BaseButton.DRAW_HOVER: &"hover",
+	BaseButton.DRAW_HOVER_PRESSED: &"hover_pressed",
+	BaseButton.DRAW_DISABLED: &"disabled",
+}
 const _SIDE_NAMES: Array[String] = ["left", "top", "right", "bottom"]
 
 
@@ -92,37 +98,22 @@ static func active_stylebox(control: Control) -> StyleBox:
 	return style
 
 
-## The stylebox's content margins and expand margins, and the rects they imply for a Control rect.
+## The stylebox's content and expand margins, and the content rect they leave inside a Control rect.
 static func stylebox_report(style: StyleBox, rect: Rect2) -> Dictionary:
 	var content_margins := {}
-	var expand_margins := {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}
+	var expand_margins := {}
+	var has_expand := style is StyleBoxFlat or style is StyleBoxTexture
 
 	for index in _SIDES.size():
-		content_margins[_SIDE_NAMES[index]] = style.get_margin(_SIDES[index])
-
-	if style is StyleBoxFlat:
-		var flat: StyleBoxFlat = style
-		expand_margins = {
-			"left": flat.expand_margin_left,
-			"top": flat.expand_margin_top,
-			"right": flat.expand_margin_right,
-			"bottom": flat.expand_margin_bottom,
-		}
-	elif style is StyleBoxTexture:
-		var textured: StyleBoxTexture = style
-		expand_margins = {
-			"left": textured.expand_margin_left,
-			"top": textured.expand_margin_top,
-			"right": textured.expand_margin_right,
-			"bottom": textured.expand_margin_bottom,
-		}
+		var side_name := _SIDE_NAMES[index]
+		content_margins[side_name] = style.get_margin(_SIDES[index])
+		expand_margins[side_name] = style.get("expand_margin_" + side_name) if has_expand else 0.0
 
 	return {
 		"class": style.get_class(),
 		"content_margins": content_margins,
 		"expand_margins": expand_margins,
 		"content_rect": inset(rect, content_margins),
-		"drawn_rect": inset(rect, _negated(expand_margins)),
 	}
 
 
@@ -241,30 +232,7 @@ static func _entry(control: Control, root: Node) -> Dictionary:
 
 
 static func _button_style_name(button: Button) -> StringName:
-	match button.get_draw_mode():
-		BaseButton.DRAW_PRESSED:
-			return &"pressed"
-
-		BaseButton.DRAW_HOVER:
-			return &"hover"
-
-		BaseButton.DRAW_HOVER_PRESSED:
-			return &"hover_pressed"
-
-		BaseButton.DRAW_DISABLED:
-			return &"disabled"
-
-	return &"normal"
-
-
-static func _negated(margins: Dictionary) -> Dictionary:
-	var negated := {}
-
-	for key: String in margins:
-		var margin: float = margins[key]
-		negated[key] = -margin
-
-	return negated
+	return _BUTTON_STYLES.get(button.get_draw_mode(), &"normal")
 
 
 # Reads the tallest glyph's outline, since the font's ascent is the line box and not the ink.

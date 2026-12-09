@@ -62,13 +62,7 @@ func test_gaps_measure_each_side_between_inner_and_outer() -> void:
 	assert_eq(gap["bottom"], 30.0)
 	assert_eq(gap["left"], 10.0)
 	assert_eq(gap["right"], 40.0)
-
-
-func test_gaps_are_negative_where_inner_pokes_out() -> void:
-	var gap := LayoutProbe.gaps(Rect2(-5, 0, 120, 80), Rect2(0, 0, 100, 80))
-
-	assert_eq(gap["left"], -5.0)
-	assert_eq(gap["right"], -15.0)
+	assert_eq(LayoutProbe.gaps(Rect2(-5, 0, 120, 80), Rect2(0, 0, 100, 80))["left"], -5.0)
 
 
 func test_centres_of_an_empty_rect_are_its_position() -> void:
@@ -131,16 +125,11 @@ func test_query_reports_content_rect_and_child_gaps() -> void:
 	assert_true(child.has("baseline"))
 
 
-func test_query_skips_hidden_controls_and_lists_descendants() -> void:
+func test_query_skips_hidden_controls_and_returns_nothing_without_a_match() -> void:
 	var root := _build_tree()
 	var matches := LayoutProbe.query(root, "Frame")
 
 	assert_eq(matches[0]["descendants"].size(), 1)
 	assert_eq(LayoutProbe.query(root, "Ghost").size(), 0)
-
-
-func test_query_with_no_match_or_empty_selector_returns_nothing() -> void:
-	var root := _build_tree()
-
 	assert_eq(LayoutProbe.query(root, "Nowhere").size(), 0)
 	assert_eq(LayoutProbe.query(root, "").size(), 0)

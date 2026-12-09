@@ -198,9 +198,8 @@ func _write_outputs(scenario: String, venue: Node) -> void:
 		"skipped_crops": skipped_crops,
 		"layout": LayoutProbe.snapshot(venue),
 	}
-	var file := FileAccess.open("%s/layout.json" % directory, FileAccess.WRITE)
 
-	file.store_string(JSON.stringify(LayoutReport.to_plain(report), "\t"))
+	_write_json("%s/layout.json" % directory, report)
 
 	for selector in _selectors:
 		_write_query(scenario, venue, directory, selector)
@@ -209,12 +208,17 @@ func _write_outputs(scenario: String, venue: Node) -> void:
 func _write_query(scenario: String, venue: Node, directory: String, selector: String) -> void:
 	var matches := LayoutProbe.query(venue, selector)
 	var file_name := selector.replace("/", "_").replace("*", "star").replace("?", "q")
-	var file := FileAccess.open("%s/layout.%s.json" % [directory, file_name], FileAccess.WRITE)
 
-	file.store_string(JSON.stringify(LayoutReport.to_plain(matches), "\t"))
+	_write_json("%s/layout.%s.json" % [directory, file_name], matches)
 
 	print("== %s: %s (%d matches)" % [scenario, selector, matches.size()])
 	print(LayoutReport.format_matches(matches))
+
+
+func _write_json(path: String, value: Variant) -> void:
+	FileAccess.open(path, FileAccess.WRITE).store_string(
+		JSON.stringify(LayoutReport.to_plain(value), "\t")
+	)
 
 
 func _screen_crop_rect(control: Control, image_size: Vector2i) -> Rect2i:

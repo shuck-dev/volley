@@ -100,12 +100,10 @@ side_by_side() {
 
 		mkdir -p "$(dirname "$target")"
 
-		magick \
-			\( "$before_image" -background '#202020' -fill white -pointsize 22 -gravity north \
-			-splice 0x34 -annotate +0+6 "before: $comparison_reference" \) \
-			\( "$after_image" -background '#202020' -fill white -pointsize 22 -gravity north \
-			-splice 0x34 -annotate +0+6 "after: working tree" \) \
-			-background '#202020' -gravity north +append "$target"
+		magick -background '#202020' -fill white -pointsize 22 -gravity north \
+			\( "$before_image" -splice 0x34 -annotate +0+6 "before: $comparison_reference" \) \
+			\( "$after_image" -splice 0x34 -annotate +0+6 "after: working tree" \) \
+			+append "$target"
 	done < <(find "$output_directory/after" -name '*.png' | sort)
 }
 
