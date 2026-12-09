@@ -66,36 +66,36 @@ variation_embolden = 0.4
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bar_button_hover"]
 content_margin_left = 22.0
-content_margin_top = 6.0
+content_margin_top = 5.0
 content_margin_right = 22.0
-content_margin_bottom = 18.0
+content_margin_bottom = 13.0
 texture = ExtResource("5_plank_hover")
-texture_margin_left = 14.0
+texture_margin_left = 13.0
 texture_margin_top = 8.0
-texture_margin_right = 14.0
-texture_margin_bottom = 12.0
+texture_margin_right = 13.0
+texture_margin_bottom = 10.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bar_button_normal"]
 content_margin_left = 22.0
-content_margin_top = 6.0
+content_margin_top = 5.0
 content_margin_right = 22.0
-content_margin_bottom = 18.0
+content_margin_bottom = 13.0
 texture = ExtResource("4_plank_normal")
-texture_margin_left = 14.0
+texture_margin_left = 13.0
 texture_margin_top = 8.0
-texture_margin_right = 14.0
-texture_margin_bottom = 12.0
+texture_margin_right = 13.0
+texture_margin_bottom = 10.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bar_button_pressed"]
 content_margin_left = 22.0
-content_margin_top = 10.0
+content_margin_top = 8.0
 content_margin_right = 22.0
-content_margin_bottom = 14.0
+content_margin_bottom = 10.0
 texture = ExtResource("6_plank_pressed")
-texture_margin_left = 14.0
+texture_margin_left = 13.0
 texture_margin_top = 8.0
-texture_margin_right = 14.0
-texture_margin_bottom = 12.0
+texture_margin_right = 13.0
+texture_margin_bottom = 10.0
 
 [sub_resource type="FontVariation" id="FontVariation_body_on_dark"]
 base_font = ExtResource("1_nunito")
@@ -105,7 +105,7 @@ variation_opentype = {
 variation_embolden = 0.4
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bar_text"]
-content_margin_bottom = 12.0
+content_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bar_groove"]
 texture = ExtResource("8_groove")

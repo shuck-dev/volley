@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="96" height="56" viewBox="0 0 96 56">
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="48" viewBox="0 0 96 48">
   
-  <polygon points="12,4 96,4 84,52 0,52" fill="#5e3a1f"/>
-  <polygon points="12,4 96,4 84,48 0,48" fill="#a3713f"/>
-  <polygon points="12,4 96,4 95.3,7 11.2,7" fill="#e2b083" opacity="0.8"/>
+  <polygon points="11,3 96,3 85,47 0,47" fill="#5e3a1f"/>
+  <polygon points="11,3 96,3 85,43 0,43" fill="#a3713f"/>
+  <polygon points="11,3 96,3 95.3,6 10.2,6" fill="#e2b083" opacity="0.8"/>
   <g stroke="#000" stroke-opacity="0.08" stroke-width="1" fill="none">
-    <path d="M10 19 C36 17 60 21 90 19"/>
-    <path d="M6 33 C32 35 58 31 86 33"/>
+    <path d="M10 16 C36 14 60 18 90 16"/>
+    <path d="M6 30 C32 32 58 28 86 30"/>
   </g>
 </svg>

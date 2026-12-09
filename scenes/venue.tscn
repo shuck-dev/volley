@@ -51,7 +51,7 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -80.0
+offset_top = -72.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
@@ -164,7 +164,7 @@ layout_mode = 2
 size_flags_vertical = 4
 
 [node name="UpgradesButton" type="Button" parent="InterfaceLayer/InterfaceBar/Row/ActionZone" unique_id=112404934]
-custom_minimum_size = Vector2(0, 56)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0

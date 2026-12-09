@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/items/ball_slot.tscn" id="2_ball_slot"]
 
 [node name="KitSlot" type="Control" unique_id=1708053144 node_paths=PackedStringArray("ball_slot")]
-custom_minimum_size = Vector2(60, 56)
+custom_minimum_size = Vector2(54, 48)
 layout_mode = 3
 anchors_preset = 0
 mouse_filter = 2
@@ -18,13 +18,13 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-offset_top = -8.0
-offset_bottom = -4.0
+offset_top = -7.0
+offset_bottom = -1.0
 mouse_filter = 2
 theme_type_variation = &"BarWell"
 
 [node name="BallSlot" parent="." instance=ExtResource("2_ball_slot")]
-custom_minimum_size = Vector2(60, 56)
+custom_minimum_size = Vector2(54, 48)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -37,6 +37,6 @@ visible = false
 
 [node name="Icon" parent="BallSlot" index="1"]
 offset_left = 4.0
-offset_top = -4.0
+offset_top = -3.0
 offset_right = -4.0
-offset_bottom = -8.0
+offset_bottom = -5.0
