@@ -15,6 +15,9 @@
 [ext_resource type="Script" uid="uid://bbrvypfsmukn" path="res://scripts/court/auto_indicator.gd" id="17_auto"]
 [ext_resource type="PackedScene" uid="uid://kyv43r8jy2b" path="res://scenes/hud/recruit_panel.tscn" id="18_recruit"]
 [ext_resource type="PackedScene" uid="uid://d10v80dgwe05p" path="res://scenes/shop/shop_button.tscn" id="19_shop_button"]
+[ext_resource type="Script" path="res://scripts/hud/segment_display.gd" id="20_segments"]
+[ext_resource type="Script" path="res://scripts/hud/scoreboard_lamp.gd" id="21_lamp"]
+[ext_resource type="PackedScene" path="res://scenes/hud/bar_tag.tscn" id="22_tag"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_j16ra"]
 size = Vector2(40, 4000)
@@ -45,6 +48,12 @@ left_anchor = NodePath("../VenueLeftBound")
 right_anchor = NodePath("../VenueRightBound")
 
 [node name="InterfaceLayer" type="CanvasLayer" parent="." unique_id=2057578900]
+
+[node name="BestTag" parent="InterfaceLayer" unique_id=1664829763 node_paths=PackedStringArray("interface_bar") instance=ExtResource("22_tag")]
+interface_bar = NodePath("../InterfaceBar")
+
+[node name="AutoplayTag" parent="InterfaceLayer" unique_id=325078023 node_paths=PackedStringArray("interface_bar") instance=ExtResource("22_tag")]
+interface_bar = NodePath("../InterfaceBar")
 
 [node name="InterfaceBar" type="PanelContainer" parent="InterfaceLayer" unique_id=1741007498]
 anchors_preset = 12
@@ -79,72 +88,80 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"BarGroove"
 
-[node name="Readouts" type="HBoxContainer" parent="InterfaceLayer/InterfaceBar/Row" unique_id=663197927]
+[node name="Scoreboard" type="PanelContainer" parent="InterfaceLayer/InterfaceBar/Row" unique_id=854274245]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-theme_override_constants/separation = 40
+theme_type_variation = &"Scoreboard"
 
-[node name="VolleyCount" type="HBoxContainer" parent="InterfaceLayer/InterfaceBar/Row/Readouts" unique_id=1644947756 node_paths=PackedStringArray("court", "value_label")]
+[node name="Readouts" type="HBoxContainer" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard" unique_id=663197927]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 28
+
+[node name="VolleyCount" type="HBoxContainer" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard/Readouts" unique_id=1644947756 node_paths=PackedStringArray("court", "display")]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
 script = ExtResource("15_volleys")
-court = NodePath("../../../../../Court")
-value_label = NodePath("Value")
+court = NodePath("../../../../../../Court")
+display = NodePath("Display")
 upgrade_key = &"volley_count_readout"
 
-[node name="Caption" type="Label" parent="InterfaceLayer/InterfaceBar/Row/Readouts/VolleyCount" unique_id=912415016]
+[node name="Caption" type="Label" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard/Readouts/VolleyCount" unique_id=127284780]
 layout_mode = 2
-theme_type_variation = &"BarCaptionLabel"
+theme_type_variation = &"ScoreboardCaptionLabel"
 text = "Volleys"
-vertical_alignment = 2
+vertical_alignment = 1
 
-[node name="Value" type="Label" parent="InterfaceLayer/InterfaceBar/Row/Readouts/VolleyCount" unique_id=258740234]
+[node name="Display" type="Control" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard/Readouts/VolleyCount" unique_id=591316153]
 layout_mode = 2
-theme_type_variation = &"BarValueLabel"
-text = "0"
-vertical_alignment = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("20_segments")
 
-[node name="PersonalBest" type="HBoxContainer" parent="InterfaceLayer/InterfaceBar/Row/Readouts" unique_id=2015920781 node_paths=PackedStringArray("court", "value_label")]
+[node name="PersonalBest" type="HBoxContainer" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard/Readouts" unique_id=2015920781 node_paths=PackedStringArray("court", "display", "tag")]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 10
 script = ExtResource("16_best")
-court = NodePath("../../../../../Court")
-value_label = NodePath("Value")
+court = NodePath("../../../../../../Court")
+display = NodePath("Display")
+tag = NodePath("../../../../../BestTag")
 upgrade_key = &"personal_best_readout"
 
-[node name="Caption" type="Label" parent="InterfaceLayer/InterfaceBar/Row/Readouts/PersonalBest" unique_id=890716046]
+[node name="Caption" type="Label" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard/Readouts/PersonalBest" unique_id=695670087]
 layout_mode = 2
-theme_type_variation = &"BarCaptionLabel"
+theme_type_variation = &"ScoreboardCaptionLabel"
 text = "Best"
-vertical_alignment = 2
+vertical_alignment = 1
 
-[node name="Value" type="Label" parent="InterfaceLayer/InterfaceBar/Row/Readouts/PersonalBest" unique_id=1426523218]
+[node name="Display" type="Control" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard/Readouts/PersonalBest" unique_id=894045443]
 layout_mode = 2
-theme_type_variation = &"BarValueLabel"
-text = "0"
-vertical_alignment = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("20_segments")
 
-[node name="Autoplay" type="HBoxContainer" parent="InterfaceLayer/InterfaceBar/Row/Readouts" unique_id=171294256 node_paths=PackedStringArray("court")]
+[node name="Autoplay" type="HBoxContainer" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard/Readouts" unique_id=171294256 node_paths=PackedStringArray("court", "lamp", "tag")]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 10
 script = ExtResource("17_auto")
-court = NodePath("../../../../../Court")
+court = NodePath("../../../../../../Court")
+lamp = NodePath("Lamp")
+tag = NodePath("../../../../../AutoplayTag")
 
-[node name="Caption" type="Label" parent="InterfaceLayer/InterfaceBar/Row/Readouts/Autoplay" unique_id=1720470390]
+[node name="Caption" type="Label" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard/Readouts/Autoplay" unique_id=1757471104]
 layout_mode = 2
-theme_type_variation = &"BarCaptionLabel"
-text = "Autoplay"
-vertical_alignment = 2
+theme_type_variation = &"ScoreboardCaptionLabel"
+text = "Auto"
+vertical_alignment = 1
 
-[node name="Value" type="Label" parent="InterfaceLayer/InterfaceBar/Row/Readouts/Autoplay" unique_id=2034733434]
+[node name="Lamp" type="Control" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard/Readouts/Autoplay" unique_id=177913109]
 layout_mode = 2
-theme_type_variation = &"BarValueLabel"
-text = "On"
-vertical_alignment = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("21_lamp")
 
 [node name="RightGroove" type="Panel" parent="InterfaceLayer/InterfaceBar/Row" unique_id=523032037]
 custom_minimum_size = Vector2(4, 0)

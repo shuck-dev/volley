@@ -3,8 +3,8 @@
 class_name UpgradeReadout
 extends HBoxContainer
 
-## The label that shows the readout's number, beside its caption.
-@export var value_label: Label
+## The segment display that shows the readout's number, beside its caption.
+@export var display: SegmentDisplay
 
 ## The key of the upgrade this readout tracks.
 @export var upgrade_key: StringName
@@ -16,7 +16,7 @@ func _notification(what: int) -> void:
 		return
 
 	assert(upgrade_key != &"", "%s needs an upgrade_key to know when to appear" % name)
-	assert(value_label != null, "%s needs a value_label to show its number" % name)
+	assert(display != null, "%s needs a display to show its number" % name)
 
 	UpgradeManager.upgrade_level_changed.connect(_on_upgrade_level_changed)
 	_show_if_owned()

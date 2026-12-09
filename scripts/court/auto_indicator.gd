@@ -1,12 +1,20 @@
+## The scoreboard's autoplay lamp, with a tag each time autoplay switches on or off.
+
 extends HBoxContainer
 
 @export var court: Court
 
+## The lamp that glows while autoplay is on.
+@export var lamp: ScoreboardLamp
+
+## The tag that pops out of the bar when autoplay switches.
+@export var tag: BarTag
+
 
 func _ready() -> void:
-	visible = false
 	court.auto_play_changed.connect(_on_auto_play_changed)
 
 
 func _on_auto_play_changed(is_active: bool) -> void:
-	visible = is_active
+	lamp.is_lit = is_active
+	tag.pop("Autoplay on" if is_active else "Autoplay off", self)

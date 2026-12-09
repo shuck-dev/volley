@@ -64,6 +64,7 @@ ENGINE_NAMES = {
     "_init",
     "add_theme_color_override",
     "dict_to_inst",
+    "draw_colored_polygon",
     "font_color",
     "get_center",
     "get_theme_color",
