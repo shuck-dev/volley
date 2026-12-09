@@ -86,9 +86,7 @@ prepare_comparison_worktree() {
 	cp -r "$project_directory/scripts/dev/capture" "$project_directory/scripts/dev/layout" \
 		"$comparison_worktree/scripts/dev/"
 
-	if [ -d "$project_directory/.godot" ]; then
-		cp -r "$project_directory/.godot" "$comparison_worktree/.godot"
-	fi
+	cp -r "$project_directory/.godot" "$comparison_worktree/" 2>/dev/null || true
 
 	import_tree "$comparison_worktree"
 }
