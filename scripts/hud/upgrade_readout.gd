@@ -9,6 +9,9 @@ extends VBoxContainer
 ## The key of the upgrade this readout tracks.
 @export var upgrade_key: StringName
 
+## The node shown and hidden with the readout, such as the frame it sits in.
+@export var frame: Control
+
 
 # A notification reaches every script level, so a subclass's own _ready cannot skip this setup.
 func _notification(what: int) -> void:
@@ -30,4 +33,6 @@ func _on_upgrade_level_changed(changed_key: StringName, _level: int) -> void:
 
 
 func _show_if_owned() -> void:
-	visible = UpgradeManager.get_level(upgrade_key) > 0
+	var shown := frame if frame != null else self
+
+	shown.visible = UpgradeManager.get_level(upgrade_key) > 0

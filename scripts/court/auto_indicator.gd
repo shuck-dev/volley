@@ -1,14 +1,16 @@
-## The scoreboard's autoplay lamp, with a tag each time autoplay switches on or off.
+## Pops a tag out of the bar each time autoplay switches on or off.
 
-extends VBoxContainer
+extends Node
 
 @export var court: Court
 
-## The lamp that glows while autoplay is on.
-@export var lamp: ScoreboardLamp
-
-## The tag that pops out of the bar when autoplay switches.
+## The tag that rises out of the bar when autoplay switches.
 @export var tag: BarTag
+
+## The control the tag rises above.
+@export var anchor: Control
+
+var _is_active: bool = false
 
 
 func _ready() -> void:
@@ -16,8 +18,8 @@ func _ready() -> void:
 
 
 func _on_auto_play_changed(is_active: bool) -> void:
-	if is_active == lamp.is_lit:
+	if is_active == _is_active:
 		return
 
-	lamp.is_lit = is_active
-	tag.pop("Autoplay on" if is_active else "Autoplay off", self)
+	_is_active = is_active
+	tag.pop("Autoplay on" if is_active else "Autoplay off", anchor)

@@ -16,9 +16,7 @@
 [ext_resource type="PackedScene" uid="uid://kyv43r8jy2b" path="res://scenes/hud/recruit_panel.tscn" id="18_recruit"]
 [ext_resource type="PackedScene" uid="uid://d10v80dgwe05p" path="res://scenes/shop/shop_button.tscn" id="19_shop_button"]
 [ext_resource type="Script" uid="uid://ch7pngojy7clf" path="res://scripts/hud/segment_display.gd" id="20_segments"]
-[ext_resource type="Script" uid="uid://dd6o8178gbxc0" path="res://scripts/hud/scoreboard_lamp.gd" id="21_lamp"]
 [ext_resource type="PackedScene" uid="uid://c4fy6f3iju06s" path="res://scenes/hud/bar_tag.tscn" id="22_tag"]
-[ext_resource type="Script" uid="uid://cjyaffcno8sen" path="res://scripts/hud/scoreboard_row.gd" id="23_row"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_j16ra"]
 size = Vector2(40, 4000)
@@ -55,6 +53,18 @@ interface_bar = NodePath("../InterfaceBar")
 
 [node name="AutoplayTag" parent="InterfaceLayer" unique_id=325078023 node_paths=PackedStringArray("interface_bar") instance=ExtResource("22_tag")]
 interface_bar = NodePath("../InterfaceBar")
+
+[node name="PersonalBest" type="Node" parent="InterfaceLayer" unique_id=2015920781 node_paths=PackedStringArray("court", "tag", "anchor")]
+script = ExtResource("16_best")
+court = NodePath("../../Court")
+tag = NodePath("../BestTag")
+anchor = NodePath("../InterfaceBar/Row/Scoreboard/VolleyCount")
+
+[node name="Autoplay" type="Node" parent="InterfaceLayer" unique_id=171294256 node_paths=PackedStringArray("court", "tag", "anchor")]
+script = ExtResource("17_auto")
+court = NodePath("../../Court")
+tag = NodePath("../AutoplayTag")
+anchor = NodePath("../InterfaceBar/Row/Scoreboard")
 
 [node name="InterfaceBar" type="PanelContainer" parent="InterfaceLayer" unique_id=1741007498]
 anchors_preset = 12
@@ -95,101 +105,33 @@ size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"Scoreboard"
 
-[node name="Readouts" type="HBoxContainer" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard" unique_id=663197927]
+[node name="VolleyCount" type="VBoxContainer" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard" unique_id=1644947756 node_paths=PackedStringArray("court", "display", "frame")]
 layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 18
-script = ExtResource("23_row")
-
-[node name="VolleyCount" type="VBoxContainer" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard/Readouts" unique_id=1644947756 node_paths=PackedStringArray("court", "display")]
-layout_mode = 2
-mouse_filter = 2
 theme_override_constants/separation = 2
 script = ExtResource("15_volleys")
-court = NodePath("../../../../../../Court")
+court = NodePath("../../../../../Court")
 display = NodePath("Display")
+frame = NodePath("..")
 upgrade_key = &"volley_count_readout"
 
-[node name="Caption" type="Label" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard/Readouts/VolleyCount" unique_id=127284780]
+[node name="Caption" type="Label" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard/VolleyCount" unique_id=127284780]
 layout_mode = 2
+mouse_filter = 1
 theme_type_variation = &"ScoreboardCaptionLabel"
 text = "Volleys"
 horizontal_alignment = 1
 uppercase = true
 
-[node name="Display" type="Control" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard/Readouts/VolleyCount" unique_id=591316153]
+[node name="Display" type="Control" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard/VolleyCount" unique_id=591316153]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-mouse_filter = 2
+mouse_filter = 1
 script = ExtResource("20_segments")
+digit_count = 2
 digit_size = Vector2(14, 24)
 digit_gap = 5.0
 segment_thickness = 3.5
-
-[node name="VolleyBestDivider" type="ColorRect" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard/Readouts" unique_id=870567880]
-custom_minimum_size = Vector2(2, 0)
-layout_mode = 2
-mouse_filter = 2
-color = Color(0.85, 0.78, 0.64, 0.8)
-
-[node name="PersonalBest" type="VBoxContainer" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard/Readouts" unique_id=2015920781 node_paths=PackedStringArray("court", "display", "tag")]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 2
-script = ExtResource("16_best")
-court = NodePath("../../../../../../Court")
-display = NodePath("Display")
-tag = NodePath("../../../../../BestTag")
-upgrade_key = &"personal_best_readout"
-
-[node name="Caption" type="Label" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard/Readouts/PersonalBest" unique_id=695670087]
-layout_mode = 2
-theme_type_variation = &"ScoreboardCaptionLabel"
-text = "Best"
-horizontal_alignment = 1
-uppercase = true
-
-[node name="Display" type="Control" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard/Readouts/PersonalBest" unique_id=894045443]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-mouse_filter = 2
-script = ExtResource("20_segments")
-digit_size = Vector2(14, 24)
-digit_gap = 5.0
-segment_thickness = 3.5
-
-[node name="BestAutoplayDivider" type="ColorRect" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard/Readouts" unique_id=1384254645]
-custom_minimum_size = Vector2(2, 0)
-layout_mode = 2
-mouse_filter = 2
-color = Color(0.85, 0.78, 0.64, 0.8)
-
-[node name="Autoplay" type="VBoxContainer" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard/Readouts" unique_id=171294256 node_paths=PackedStringArray("court", "lamp", "tag")]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 2
-script = ExtResource("17_auto")
-court = NodePath("../../../../../../Court")
-lamp = NodePath("Lamp")
-tag = NodePath("../../../../../AutoplayTag")
-
-[node name="Caption" type="Label" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard/Readouts/Autoplay" unique_id=1757471104]
-layout_mode = 2
-theme_type_variation = &"ScoreboardCaptionLabel"
-text = "Autoplay"
-horizontal_alignment = 1
-uppercase = true
-
-[node name="Lamp" type="Control" parent="InterfaceLayer/InterfaceBar/Row/Scoreboard/Readouts/Autoplay" unique_id=177913109]
-custom_minimum_size = Vector2(0, 24)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-mouse_filter = 2
-script = ExtResource("21_lamp")
-radius = 8.0
 
 [node name="RightGroove" type="Panel" parent="InterfaceLayer/InterfaceBar/Row" unique_id=523032037]
 custom_minimum_size = Vector2(4, 0)
