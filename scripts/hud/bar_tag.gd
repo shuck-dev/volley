@@ -19,6 +19,9 @@ var _tween: Tween
 
 
 func _ready() -> void:
+	assert(interface_bar != null, "%s needs an interface_bar to rise out of" % name)
+	assert(label != null, "%s needs a label for its words" % name)
+
 	visible = false
 
 
@@ -27,12 +30,15 @@ func pop(text: String, over: Control) -> void:
 	label.text = text
 	reset_size()
 
-	var bar_top := interface_bar.get_global_rect().position.y
-	var hidden_y := bar_top
-	var raised_y := bar_top - size.y
+	var hidden_y := interface_bar.get_global_rect().position.y
+	var raised_y := hidden_y - size.y
 
-	global_position = Vector2(over.get_global_rect().get_center().x - size.x * 0.5, hidden_y)
-	visible = true
+	global_position.x = over.get_global_rect().get_center().x - size.x * 0.5
+
+	# A tag already up rises from where it is, so a repeat pop holds it up without a jump.
+	if not visible:
+		global_position.y = hidden_y
+		visible = true
 
 	if _tween != null:
 		_tween.kill()
