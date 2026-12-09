@@ -216,7 +216,7 @@ Surfaces carry information without HUD. UI sits inside the same hand and voice a
 
 **The volley counter.** Diegetic in every venue. In the garden it is a red pixel-art seven-segment board on the court. Underwater the counter is a coral-rimmed slate, and in space a hovering glyph. It is always a tally in the world, never a HUD number floating outside it. In Construction the player sees it during the rally; in Reconstruction it is hidden during the rally and only checkable in Reality.
 
-The garden board carries a star lamp beside its digits. Hovering the board shows the personal best with the star lit. The star stays lit while a rally runs past the best it started with.
+The garden board carries a star lamp beside its digits. Hovering it shows the personal best with the star lit. The star stays lit while a rally runs past the best it started with.
 
 **Plaques and signs.** "Best volley: 47, set after the storm." Memory in place of HUD, where the world has a wall to write it on.
 
