@@ -1,4 +1,4 @@
-## The shop's button on the interface bar, carrying the soul balance as its text and the point soul motes fly from.
+## The shop's button on the interface bar, showing the soul balance as its text.
 
 class_name ShopButton
 extends Button
