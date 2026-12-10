@@ -7,6 +7,9 @@ extends Node
 var drag_controller: ItemDragController
 var aim_point: Vector2
 
+## The placer that stood the item, which knows the other items standing in the venue.
+var placer: CatalogueItemPlacer
+
 
 ## The link among the item's direct children, or null when the item needs nothing from the venue.
 static func find_in(item: Node) -> PlacementLink:
@@ -19,9 +22,18 @@ static func find_in(item: Node) -> PlacementLink:
 	return null
 
 
-## Hands over the drag controller that lifts balls out and the court centre the item aims at.
-func setup(controller: ItemDragController, court_centre: Vector2) -> void:
+## Hands over what the venue gives a placed item: its ball lifter, aim point and placer.
+func setup(
+	controller: ItemDragController, court_centre: Vector2, item_placer: CatalogueItemPlacer
+) -> void:
 	assert(controller != null, "%s needs a drag controller" % get_parent().name)
+	assert(item_placer != null, "%s needs its placer" % get_parent().name)
 
 	drag_controller = controller
 	aim_point = court_centre
+	placer = item_placer
+
+
+## The placed item standing in the venue for a catalogue key, or null until it is bought.
+func find_placed(key: StringName) -> Node2D:
+	return placer.find_placed(key)

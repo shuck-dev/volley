@@ -3,9 +3,12 @@ extends Node
 ## Raised once an item is paid for.
 signal item_bought(definition: CatalogueItemDefinition)
 
+const FEEDER_KEY: StringName = &"feeder"
+const FETCHER_DOG_KEY: StringName = &"dog"
 const _DEFINITION_PATHS: Array[String] = [
 	"res://resources/catalogue/placeholder_crate.tres",
 	"res://resources/catalogue/feeder.tres",
+	"res://resources/catalogue/fetcher_dog.tres",
 ]
 
 var definitions: Array[CatalogueItemDefinition] = []

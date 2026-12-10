@@ -17,7 +17,7 @@ func before_each() -> void:
 
 	add_child_autofree(_feeder)
 
-	_feeder.placement_link.setup(_drag, Vector2.ZERO)
+	_feeder.placement_link.setup(_drag, Vector2.ZERO, autofree(CatalogueItemPlacer.new()))
 	_feeder.serve_timer.stop()
 
 	await get_tree().process_frame

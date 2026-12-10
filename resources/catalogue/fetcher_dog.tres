@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CatalogueItemDefinition" format=3 uid="uid://n5c6tvpqk5eg"]
+
+[ext_resource type="Script" uid="uid://bc7to05y7bo6u" path="res://scripts/shop/catalogue/catalogue_item_definition.gd" id="1_definition"]
+[ext_resource type="PackedScene" uid="uid://b57vqxultx3td" path="res://scenes/entities/fetcher_dog.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_definition")
+key = &"dog"
+display_name = "Fetcher Dog"
+price = 800
+scene = ExtResource("2_scene")

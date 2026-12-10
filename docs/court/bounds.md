@@ -20,7 +20,7 @@ Player-side and partner-side share the same event. The ball got past a paddle, r
 
 ## Resting balls
 
-A ball rolled out of the court sits visibly on the venue floor wherever it stopped. Rested balls stay put across rallies, saves, and scene reloads.
+A ball rolled out of the court sits visibly on the venue floor wherever it stopped. Rested balls stay put across rallies, saves, and scene reloads, unless the dog fetches them.
 
 To put a rested ball back into play, the player drags it onto the court for a manual serve, or drags it onto the rack to re-enter the auto-serve loop. Either path is supported and already implemented.
 
@@ -34,6 +34,10 @@ A live ball pulled mid-rally back onto the rack is not a miss; the ball enters t
 
 Temporary balls clear on their authored expiry regardless of where they land. A missed temporary ball despawns on miss; it does not roll out to rest. This keeps the on-floor population bounded to owned balls only.
 
-## Helper upgrade (future)
+## Fetcher dog
 
-A court-role item, a dog that fetches rested balls and returns them to the rack. Reuses the existing court-role plumbing; whether it ships as a fixture or a lighter behavioural item is an implementation choice for its own ticket.
+The fetcher dog is a catalogue item that brings resting balls to the feeder, or to Sam without one. Once bought, it stands in the venue.
+
+The dog walks along the floor to the nearest settled ball, picks it up and carries it to its drop-off. With a feeder, the dog loads the ball into it. Without a feeder, the dog stacks the ball next to Sam, and leaves balls already resting next to Sam where they are. With nothing to fetch, the dog walks back to its spot and lies down.
+
+The dog also fetches between sessions. If it is bought, every ball left out at the last save starts in the feeder. Without a feeder, they wait next to Sam.

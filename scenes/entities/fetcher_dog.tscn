@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://b57vqxultx3td"]
+
+[ext_resource type="Script" uid="uid://n4rosurkfeav" path="res://scripts/court/fetcher_dog.gd" id="1_dog"]
+[ext_resource type="SpriteFrames" uid="uid://bui682q63jkdk" path="res://resources/animations/dog.tres" id="2_frames"]
+[ext_resource type="Script" uid="uid://bwflnunjkuy7w" path="res://scripts/items/placement_link.gd" id="3_link"]
+
+[node name="FetcherDog" type="Node2D" unique_id=1399808632 node_paths=PackedStringArray("placement_link", "sprite", "mouth", "carried")]
+script = ExtResource("1_dog")
+placement_link = NodePath("PlacementLink")
+sprite = NodePath("Sprite")
+mouth = NodePath("Mouth")
+carried = NodePath("CarriedBall")
+rest_scale = 0.9
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=841831866]
+position = Vector2(0, -32)
+scale = Vector2(0.8, 0.8)
+sprite_frames = ExtResource("2_frames")
+animation = &"run"
+
+[node name="Mouth" type="Marker2D" parent="." unique_id=1752938401]
+position = Vector2(66, -36)
+
+[node name="CarriedBall" type="Sprite2D" parent="." unique_id=1752938402]
+visible = false
+
+[node name="PlacementLink" type="Node" parent="." unique_id=1631605807]
+script = ExtResource("3_link")
