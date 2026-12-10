@@ -47,6 +47,23 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
+"texture": ExtResource("2_walk1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_walk2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_walk3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_walk4")
+}],
+"loop": true,
+"name": &"run",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": ExtResource("3_carry_walk1")
 }, {
 "duration": 1.0,
