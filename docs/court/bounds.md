@@ -36,8 +36,8 @@ Temporary balls clear on their authored expiry regardless of where they land. A 
 
 ## Fetcher dog
 
-The fetcher dog is a catalogue item that returns resting balls to play. Once bought, it stands in the venue.
+The fetcher dog is a catalogue item that brings resting balls to the feeder, or to Sam without one. Once bought, it stands in the venue.
 
-The dog walks along the floor to the nearest resting ball, picks it up and carries it back. With a feeder in the venue, the dog loads the ball into the feeder. Without a feeder, the dog drops the ball at the court ball spawn next to Sam. Balls already resting at the spawn stay where they are.
+The dog walks along the floor to the nearest settled ball, picks it up and carries it to its drop-off. With a feeder, the dog loads the ball into it. Without a feeder, the dog stacks the ball next to Sam, and leaves balls already resting next to Sam where they are.
 
-When a session starts with the dog bought, every ball left on the floor at the last save starts in the feeder, or next to Sam without a feeder.
+The dog also fetches between sessions. If it is bought, every ball left out at the last save starts in the feeder. Without a feeder, they wait next to Sam.
