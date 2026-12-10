@@ -5,17 +5,18 @@ extends Node2D
 
 enum Errand { IDLE, TO_BALL, PICKING_UP, CARRYING }
 
-## How much faster than its walk the dog runs while it is after a ball.
-const RUN_SPEED_SCALE: float = 1.75
-
 ## What the venue hands the dog when it places it.
 @export var placement_link: PlacementLink
 
-## The dog's idle, walk, carry and pick-up animations.
+## The dog's walk, run, rest, carry and pick-up animations.
 @export var sprite: AnimatedSprite2D
 
+@export_group("Movement")
 ## How fast the dog walks, in pixels per second.
 @export var walk_speed: float = 220.0
+
+## How much faster than its walk the dog runs while it is after a ball.
+@export var run_speed_scale: float = 1.75
 
 ## How close the dog walks to a ball or a drop-off before it stops.
 @export var reach: float = 12.0
@@ -146,13 +147,12 @@ func _walk_to(target_x: float, delta: float) -> bool:
 	return false
 
 
-# The dog runs while it is after a ball and walks the rest of the time.
 func _speed() -> float:
-	return walk_speed * RUN_SPEED_SCALE if _errand == Errand.TO_BALL else walk_speed
+	return walk_speed * run_speed_scale if _errand == Errand.TO_BALL else walk_speed
 
 
 func _play(animation: StringName) -> void:
-	if sprite.animation != animation:
+	if sprite.animation != animation or not sprite.is_playing():
 		sprite.play(animation)
 
 
