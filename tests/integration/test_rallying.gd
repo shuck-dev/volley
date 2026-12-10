@@ -15,6 +15,7 @@ func before_each() -> void:
 	InputTestHelpers.use_real_input(self)
 
 	_court = CourtScene.instantiate()
+	_court.drag_controller = autofree(ItemDragController.new())
 	add_child_autofree(_court)
 	_paddle = _court.player_paddle
 

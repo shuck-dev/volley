@@ -66,7 +66,7 @@ func test_a_feeder_serves_towards_its_aim_point() -> void:
 	var aim_point := Vector2(-400, -200)
 	var ball_key: String = BallManager.take("ball_alpha")
 
-	_feeder.setup(null, aim_point)
+	_feeder.setup(autofree(ItemDragController.new()), aim_point)
 	BallManager.load_into_feeder(ball_key)
 	_feeder.serve_if_short()
 

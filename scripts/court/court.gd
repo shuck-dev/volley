@@ -50,6 +50,8 @@ var _load_order_anchor: ItemDragController
 
 
 func _ready() -> void:
+	assert(drag_controller != null, "%s needs a drag controller for the items it places" % name)
+
 	_start_volley_tracking()
 	_spawn_player_paddle()
 	_wire_paddle()

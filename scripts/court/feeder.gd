@@ -60,6 +60,8 @@ func accept(item: HeldBall, _world_position: Vector2, _gesture_velocity: Vector2
 
 ## Hands the feeder the drag controller that lifts balls out and the point it serves towards.
 func setup(drag_controller: ItemDragController, aim_point: Vector2) -> void:
+	assert(drag_controller != null, "%s needs a drag controller to lift balls out" % name)
+
 	_drag_controller = drag_controller
 	_aim_point = aim_point
 
@@ -114,7 +116,7 @@ func _on_hopper_grabbed(_area: GrabArea) -> void:
 
 	var top_key: String = loaded[mini(loaded.size(), _HOPPER_SLOTS) - 1]
 
-	if _drag_controller == null or not _drag_controller.grab(top_key):
+	if not _drag_controller.grab(top_key):
 		return
 
 	_held_key = top_key
