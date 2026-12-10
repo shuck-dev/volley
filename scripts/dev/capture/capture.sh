@@ -109,7 +109,7 @@ assemble_animations() {
 
 		framerate=$(awk -v s="$frame_seconds" 'BEGIN { printf "%.4f", 1 / s }')
 
-		ffmpeg -loglevel error -y -framerate "$framerate" -i "$prepared/frame_%03d.png" \
+		ffmpeg -nostdin -loglevel error -y -framerate "$framerate" -i "$prepared/frame_%03d.png" \
 			-vf "split[a][b];[a]palettegen[p];[b][p]paletteuse" -loop 0 "$directory/animation.gif"
 
 		columns=$(awk -v n="$count" 'BEGIN { c = int(sqrt(n)); if (c * c < n) c++; print c }')
