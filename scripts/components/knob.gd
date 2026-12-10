@@ -81,7 +81,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if direction == 0:
 		return
 
-	_turn(direction)
+	if direction > 0:
+		turn_up()
+	else:
+		turn_down()
 
 	get_viewport().set_input_as_handled()
 
