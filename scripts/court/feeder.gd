@@ -4,7 +4,7 @@ class_name Feeder
 extends DropTarget
 
 ## The highest notch the knob turns to before any upgrade, one ball in play per notch.
-const BALLS_IN_PLAY: int = 1
+const STARTING_UNLOCKED_NOTCHES: int = 1
 
 const _LOADED_BALL_RADIUS: float = 10.0
 const _HOPPER_SLOTS: int = 3
@@ -48,7 +48,7 @@ func _ready() -> void:
 	hopper_grab.grabbed.connect(_on_hopper_grabbed)
 	BallManager.state_changed.connect(queue_redraw, CONNECT_DEFERRED)
 
-	knob.unlocked_notches = BALLS_IN_PLAY
+	knob.unlocked_notches = STARTING_UNLOCKED_NOTCHES
 	knob.turned.connect(_on_knob_turned)
 
 	gauge.highest_mark = knob.highest_notch
