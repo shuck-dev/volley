@@ -59,16 +59,19 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	var mouse_position: Vector2 = get_global_mouse_position()
 	var is_over_interface: bool = get_viewport().gui_get_hovered_control() != null
+	var is_holding_ball: bool = (
+		placement_link.drag_controller != null and placement_link.drag_controller.is_holding()
+	)
 	var is_hovered: bool = (
 		contains_point(mouse_position) or dial_inset.contains_point(mouse_position)
 	)
 
-	if is_hovered and not is_over_interface:
+	if is_hovered and not is_over_interface and not is_holding_ball:
 		_seconds_since_hovered = 0.0
 	else:
 		_seconds_since_hovered += delta
 
-	dial_inset.set_open(_seconds_since_hovered < _INSET_CLOSE_DELAY_SECONDS)
+	dial_inset.set_open(not is_holding_ball and _seconds_since_hovered < _INSET_CLOSE_DELAY_SECONDS)
 
 
 func _draw() -> void:

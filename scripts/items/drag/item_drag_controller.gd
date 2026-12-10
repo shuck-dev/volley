@@ -159,6 +159,11 @@ func find_accepting_site(
 	return winner
 
 
+## Whether the player is holding a ball.
+func is_holding() -> bool:
+	return _held != null
+
+
 ## A frozen stand-in that follows the cursor while the real ball does not exist.
 func _build_proxy(definition: BallDefinition, ball_key: String) -> Node2D:
 	var proxy := Node2D.new()
