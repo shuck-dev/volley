@@ -199,9 +199,11 @@ prepare_comparison_worktree() {
 side_by_side() {
 	local before_image after_image relative target
 
-	while IFS= read -r after_image; do
-		relative=${after_image#"$output_directory/after/"}
+	# Found from inside the directory, so a frames component in --out cannot hide every image.
+	while IFS= read -r relative; do
+		relative=${relative#./}
 		before_image="$output_directory/before/$relative"
+		after_image="$output_directory/after/$relative"
 		target="$output_directory/compare/$relative"
 
 		if [ ! -f "$before_image" ]; then
@@ -215,7 +217,7 @@ side_by_side() {
 			\( "$before_image" -splice 0x34 -annotate +0+6 "before: $comparison_reference" \) \
 			\( "$after_image" -splice 0x34 -annotate +0+6 "after: working tree" \) \
 			+append "$target"
-	done < <(find "$output_directory/after" -name '*.png' -not -path '*/frames/*' -not -name contact_sheet.png | sort)
+	done < <(cd "$output_directory/after" && find . -name '*.png' -not -path '*/frames/*' -not -name contact_sheet.png | sort)
 }
 
 import_tree "$project_directory"
