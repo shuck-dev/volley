@@ -15,17 +15,8 @@ const _JOLT_ANGLE: float = 0.2
 const _JOLT_SECONDS: float = 0.18
 const _SPARK_LIFT: float = 2.0
 
-## Whether a refused turn flashes a real light.
-static var is_flash_enabled: bool = false
-
-## Whether a refused turn warms its surroundings with a glow.
-static var is_glow_enabled: bool = false
-
 ## The sparks thrown off the pointer's tip when a turn is refused.
 @export var spark: CPUParticles2D
-
-## The light the sparks throw when a turn is refused.
-@export var flash: PointLight2D
 
 ## The warm glow the sparks cast when a turn is refused.
 @export var glow: ShaderMaterial
@@ -49,9 +40,8 @@ static var is_glow_enabled: bool = false
 ## The pointer line on the knob's face.
 @export var pointer_colour: Color = Color(0.94, 0.89, 0.78)
 
-@export_group("Spark light")
-## How long the flash and the glow take to die out.
-@export var light_seconds: float = 0.6
+## How long the glow takes to die out.
+@export var glow_seconds: float = 0.35
 
 ## The notch the knob is set to.
 var notch: int = 1:
@@ -69,7 +59,7 @@ var _jolt: float = 0.0:
 
 var _jolt_direction: float = 1.0
 var _jolt_tween: Tween
-var _flash_tween: Tween
+var _glow_tween: Tween
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -148,31 +138,13 @@ func _refuse(direction: float) -> void:
 	spark.direction = outward + outward.orthogonal() * direction + Vector2.UP * _SPARK_LIFT
 	spark.restart()
 
-	if is_flash_enabled:
-		_flash_light()
-
-	if is_glow_enabled:
-		_flash_glow()
-
-
-func _flash_light() -> void:
-	flash.position = spark.position
-	flash.texture_scale = 1.0
-	flash.enabled = true
-
-	# A mix light darkens as its energy drops, so the flash dies out by shrinking instead.
-	if _flash_tween != null:
-		_flash_tween.kill()
-
-	_flash_tween = create_tween()
-	_flash_tween.tween_property(flash, "texture_scale", 0.01, light_seconds).set_ease(Tween.EASE_IN)
-	_flash_tween.tween_callback(flash.set_enabled.bind(false))
-
-
-func _flash_glow() -> void:
 	glow.set_shader_parameter(&"light_position", spark.global_position)
 
-	create_tween().tween_method(_set_glow_energy, 1.0, 0.0, light_seconds)
+	if _glow_tween != null:
+		_glow_tween.kill()
+
+	_glow_tween = create_tween()
+	_glow_tween.tween_method(_set_glow_energy, 1.0, 0.0, glow_seconds)
 
 
 func _set_glow_energy(energy: float) -> void:

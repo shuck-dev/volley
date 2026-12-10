@@ -17,18 +17,6 @@ size = Vector2(80, 110)
 offsets = PackedFloat32Array(0, 0.25, 0.65, 1)
 colors = PackedColorArray(1, 1, 0.86, 1, 1, 0.9, 0.35, 1, 1, 0.68, 0.16, 0.9, 1, 0.6, 0.12, 0)
 
-[sub_resource type="Gradient" id="Gradient_flash_falloff"]
-offsets = PackedFloat32Array(0, 0.35, 1)
-colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.45, 1, 1, 1, 0)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_flash"]
-gradient = SubResource("Gradient_flash_falloff")
-width = 192
-height = 192
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 0.5)
-
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_warm_glow"]
 shader = ExtResource("9_warm")
 
@@ -92,24 +80,20 @@ position = Vector2(27, -22)
 z_index = 10
 position = Vector2(100, -120)
 script = ExtResource("5_dial")
-light_mask = 3
 material = SubResource("ShaderMaterial_warm_glow")
 dial_point = NodePath("../DialPoint")
 
 [node name="Gauge" type="Node2D" parent="DialInset" unique_id=1338008457]
-light_mask = 3
 use_parent_material = true
 position = Vector2(0, -2)
 script = ExtResource("6_gauge")
 
-[node name="Knob" type="Node2D" parent="DialInset" unique_id=2099917144 node_paths=PackedStringArray("spark", "hit_area", "flash")]
+[node name="Knob" type="Node2D" parent="DialInset" unique_id=2099917144 node_paths=PackedStringArray("spark", "hit_area")]
 position = Vector2(0, 32)
 script = ExtResource("7_knob")
 spark = NodePath("Spark")
-light_mask = 3
 use_parent_material = true
 hit_area = NodePath("..")
-flash = NodePath("Flash")
 glow = SubResource("ShaderMaterial_warm_glow")
 
 [node name="Spark" type="CPUParticles2D" parent="DialInset/Knob" unique_id=294462701]
@@ -132,10 +116,3 @@ particle_flag_align_y = true
 scale_amount_min = 1.5
 scale_amount_max = 2.5
 color_ramp = SubResource("Gradient_spark_cooling")
-
-[node name="Flash" type="PointLight2D" parent="DialInset/Knob" unique_id=1530927314]
-color = Color(1, 0.72, 0.3, 1)
-blend_mode = 2
-enabled = false
-range_item_cull_mask = 2
-texture = SubResource("GradientTexture2D_flash")

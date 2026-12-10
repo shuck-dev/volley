@@ -26,8 +26,6 @@ func _ready() -> void:
 	_add_art_toggle("Perspective guide", _on_perspective_guide_toggled)
 	_add_art_toggle("Sketch reference", _on_sketch_reference_toggled)
 	_add_art_toggle("Layout outlines", _on_layout_outlines_toggled)
-	_add_art_toggle("Spark light (A)", _on_spark_light_toggled)
-	_add_art_toggle("Spark glow (B)", _on_spark_glow_toggled)
 
 	get_tree().node_added.connect(_on_node_added)
 
@@ -158,14 +156,6 @@ func _on_layout_outlines_toggled(pressed: bool) -> void:
 
 	if pressed:
 		_layout_overlay = LayoutOverlay.attach(get_window())
-
-
-func _on_spark_light_toggled(pressed: bool) -> void:
-	Knob.is_flash_enabled = pressed
-
-
-func _on_spark_glow_toggled(pressed: bool) -> void:
-	Knob.is_glow_enabled = pressed
 
 
 func _release_layout_overlay() -> void:
