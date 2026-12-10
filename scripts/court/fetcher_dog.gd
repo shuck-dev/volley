@@ -107,6 +107,8 @@ func _look_for_ball() -> void:
 
 # With nothing to fetch, the dog goes back to where it was placed and lies down.
 func _rest(delta: float) -> void:
+	_face(_home.x - global_position.x)
+
 	var has_arrived: bool = _walk_to(_home.x, delta)
 
 	if not has_arrived:
@@ -246,6 +248,7 @@ func _on_animation_finished() -> void:
 		return
 
 	if not BallTracker.is_loose(_target):
+		_drop_from_mouth()
 		_go_idle()
 
 		return

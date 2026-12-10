@@ -18,7 +18,6 @@ animation = &"rest"
 
 [node name="CarriedBall" type="Sprite2D" parent="." unique_id=1752938401]
 visible = false
-position = Vector2(32.8, -32)
 
 [node name="PlacementLink" type="Node" parent="." unique_id=1631605807]
 script = ExtResource("3_link")
