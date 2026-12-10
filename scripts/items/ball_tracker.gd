@@ -55,14 +55,21 @@ func get_player_paddle_position() -> Variant:
 
 ## True when any tracked ball is in play, driving the rally-in-progress gate.
 func has_ball_in_play() -> bool:
+	return count_balls_in_play() > 0
+
+
+## How many tracked balls are in play, leaving out balls at rest.
+func count_balls_in_play() -> int:
+	var count := 0
+
 	for ball in _balls:
 		if (
 			ball.play_state == Ball.PlayState.PLAY_NORMAL
 			or ball.play_state == Ball.PlayState.PLAY_ARC
 		):
-			return true
+			count += 1
 
-	return false
+	return count
 
 
 ## Returns the tracked Ball for the exact `ball_key`.
@@ -240,8 +247,8 @@ func _create_ball(ball_key: String, spawn_position: Vector2, initial_velocity: V
 
 ## Spawns every live ball.
 func _load_resting_balls() -> void:
-	var court_keys: Array[String] = BallManager.get_court_balls()
-	var loose_keys: Array[String] = BallManager.get_loose_balls()
+	var court_keys: Array[String] = BallManager.get_balls_in(Placement.Location.ON_COURT)
+	var loose_keys: Array[String] = BallManager.get_balls_in(Placement.Location.LOOSE_IN_VENUE)
 
 	_load_court_balls(court_keys)
 	_load_loose_balls(loose_keys)

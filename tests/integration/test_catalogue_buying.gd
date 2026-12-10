@@ -4,9 +4,14 @@ const CourtScene: PackedScene = preload("res://scenes/court.tscn")
 const ShopScene: PackedScene = preload("res://scenes/shop/shop.tscn")
 const ShopButtonScene: PackedScene = preload("res://scenes/shop/shop_button.tscn")
 const CatalogueMenuScene: PackedScene = preload("res://scenes/shop/catalogue/catalogue_menu.tscn")
+const CatalogueItemPlacerScript: GDScript = preload(
+	"res://scripts/core/venue/catalogue_item_placer.gd"
+)
 const STREAM_TIMEOUT_SECONDS: float = 10.0
+const ITEM_SPAWN_POSITION: Vector2 = Vector2(300, 390)
 
 var _court: Court
+var _placer: CatalogueItemPlacer
 var _shop: Shop
 var _catalogue_menu: CatalogueMenu
 var _crate: CatalogueItemDefinition
@@ -20,6 +25,8 @@ func before_each() -> void:
 
 	_court = CourtScene.instantiate()
 	add_child_autofree(_court)
+
+	_placer = _make_placer()
 
 	await _open_shop()
 
@@ -47,7 +54,7 @@ func test_a_catalogue_item_bought_is_paid_for_stands_in_the_court_and_shows_sold
 	assert_eq(_crate_entry().buy_button.text, "Sold")
 	assert_true(_crate_entry().buy_button.disabled, "a sold item cannot be bought again")
 	assert_eq(_placed_crates().size(), 1, "the item stands in the court straight away")
-	assert_eq(_placed_crates()[0].position, _court.catalogue_item_spawn.position)
+	assert_eq(_placed_crates()[0].position, ITEM_SPAWN_POSITION)
 	assert_lt(
 		_placed_crates()[0].z_index, _court.player_paddle.z_index, "the item stands behind Sam"
 	)
@@ -72,12 +79,11 @@ func test_too_little_soul_cannot_buy_an_item() -> void:
 func test_a_bought_item_is_in_the_court_when_it_loads() -> void:
 	SaveManager.catalogue.bought = [_crate.key]
 
-	var reloaded_court: Court = CourtScene.instantiate()
-	add_child_autofree(reloaded_court)
+	var reloaded_placer: CatalogueItemPlacer = _make_placer()
 
 	await wait_physics_frames(2)
 
-	assert_eq(_placed_crates_in(reloaded_court).size(), 1)
+	assert_eq(_placed_crates_in(reloaded_placer).size(), 1)
 
 
 func test_pressing_the_backdrop_closes_the_catalogue() -> void:
@@ -86,6 +92,20 @@ func test_pressing_the_backdrop_closes_the_catalogue() -> void:
 	await InputTestHelpers.click_at(self, Vector2(4, 4))
 
 	assert_false(_catalogue_menu.visible)
+
+
+func _make_placer() -> CatalogueItemPlacer:
+	var placer: CatalogueItemPlacer = CatalogueItemPlacerScript.new()
+	placer.court = _court
+	placer.drag_controller = autofree(ItemDragController.new())
+	placer.item_spawn = Marker2D.new()
+	placer.item_spawn.position = ITEM_SPAWN_POSITION
+
+	placer.add_child(placer.item_spawn)
+
+	add_child_autofree(placer)
+
+	return placer
 
 
 func _open_shop() -> void:
@@ -137,13 +157,13 @@ func _crate_entry() -> CatalogueEntry:
 
 
 func _placed_crates() -> Array[Node2D]:
-	return _placed_crates_in(_court)
+	return _placed_crates_in(_placer)
 
 
-func _placed_crates_in(court: Court) -> Array[Node2D]:
+func _placed_crates_in(placer: CatalogueItemPlacer) -> Array[Node2D]:
 	var crates: Array[Node2D] = []
 
-	for child: Node in court.get_children():
+	for child: Node in placer.get_children():
 		if child.scene_file_path == _crate.scene.resource_path:
 			crates.append(child)
 

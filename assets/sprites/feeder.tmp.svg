@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="112" viewBox="0 0 80 112">
+  <defs>
+    <linearGradient id="front" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#66758a"/>
+      <stop offset="1" stop-color="#465160"/>
+    </linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8d9cb0"/>
+      <stop offset="1" stop-color="#a9b6c6"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#434c5c"/>
+      <stop offset="1" stop-color="#363a52"/>
+    </linearGradient>
+    <linearGradient id="tube" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2c333d"/>
+      <stop offset="0.5" stop-color="#1f242b"/>
+      <stop offset="1" stop-color="#171a20"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="42" cy="108" rx="37" ry="4.5" fill="#3b3552" opacity="0.35"/>
+  <rect x="11" y="104" width="6" height="7" fill="#2d3240"/>
+  <rect x="55" y="104" width="6" height="7" fill="#2d3240"/>
+  <polygon points="62,80 72,72 72,100 62,108" fill="url(#side)"/>
+  <rect x="8" y="80" width="54" height="28" fill="url(#front)"/>
+  <polygon points="8,80 62,80 72,72 18,72" fill="url(#top)"/>
+  <rect x="8" y="80" width="54" height="1.5" fill="#b8c4d2" opacity="0.6"/>
+  <rect x="14" y="88" width="20" height="12" rx="1.5" fill="#3e4755"/>
+  <circle cx="50" cy="94" r="3.5" fill="#c9a86a"/>
+  <circle cx="49.2" cy="93.2" r="1.2" fill="#f2deb0"/>
+  <polygon points="12,82 1,77 1,89 12,94" fill="#3b4451"/>
+  <polygon points="12,82 1,77 1,79 12,84" fill="#58657a"/>
+  <ellipse cx="1.5" cy="83" rx="1.5" ry="6" fill="#1b1f25"/>
+  <ellipse cx="40" cy="74" rx="17" ry="5" fill="#2f3642"/>
+  <rect x="26" y="12" width="28" height="61" fill="url(#tube)"/>
+  <ellipse cx="40" cy="73" rx="14" ry="4" fill="#1a1e24"/>
+  <rect x="29" y="14" width="3" height="57" fill="#ffffff" opacity="0.16"/>
+  <rect x="50" y="14" width="4" height="57" fill="#000000" opacity="0.2"/>
+  <ellipse cx="40" cy="12" rx="14" ry="4" fill="#14171c" stroke="#a7b6c8" stroke-width="1.5"/>
+</svg>
