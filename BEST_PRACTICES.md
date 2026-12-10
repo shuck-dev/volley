@@ -98,7 +98,7 @@ A node group holds a set: nodes that code acts on together. `drop_targets` is on
 
 A singleton group is a group with exactly one member, used to find that node from anywhere in the tree. Reach a single node through a direct reference instead:
 
-- **In the same scene,** wire an `@export` and check it with `assert(node != null)` in `_ready`, so a broken wire stops a debug run at the source.
+- **In the same scene,** wire an `@export`. The scene wiring test, described in [Every export is a scene wire](#every-export-is-a-scene-wire), fails on a missing wire.
 - **Across scenes, or for a node created at runtime,** the parent that instances the node passes the reference down, through a call such as `setup(court)` that asserts its argument.
 - **To tell a distant node that something happened,** emit a signal, and the parent that holds both ends connects them. Signals travel up the tree, calls travel down.
 - **For a tool that outlives scenes,** such as the dev HUD, watch `node_added` for the type it needs, and drop the reference on that node's `tree_exiting`.
@@ -106,8 +106,10 @@ A singleton group is a group with exactly one member, used to find that node fro
 Why a direct reference wins:
 
 - **The dependency is visible.** An `@export` shows in the inspector and in the scene file, and a `setup` call shows at the call site, so the dependency is explicit and easy to search for. A group is visible to the whole tree, so any script can reach into it, and the lookup hides the dependency inside a function body until it breaks.
-- **It fails at the source.** An asserted reference stops a debug run the moment it is missing. A group lookup that finds nothing hands back an empty array or a null with no error, so a renamed group, a typo in the name, or a node that has not entered the tree yet fails silently, somewhere later.
+- **It fails at the source.** A missing `@export` fails the scene wiring test, and an asserted `setup` argument stops a debug run the moment it is null. A group lookup that finds nothing hands back an empty array or a null with no error, so a renamed group, a typo in the name, or a node that has not entered the tree yet fails silently, somewhere later.
 - **It says what it is.** A group with one member reads like a set, and invites code that loops over it or takes the first match.
+
+`.ci/check_singleton_groups.py` enforces this by rejecting `get_first_node_in_group`, in the pre-commit hook and the CI lint job.
 
 ### Cast once with `as` and a null guard
 
