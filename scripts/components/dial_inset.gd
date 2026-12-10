@@ -1,4 +1,4 @@
-## A textbook-style magnified circle that grows out of a small spot on a machine, joined to it by leader lines.
+## A magnified circle that grows out of a small spot, joined to it by leader lines.
 ## Its children draw what the circle magnifies.
 
 class_name DialInset
@@ -16,8 +16,8 @@ const _CLOSED_SCALE: float = 0.08
 ## The inset circle's radius in pixels.
 @export var radius: float = 54.0
 
-## The circle's face.
-@export var face_colour: Color = Color(0.94, 0.89, 0.78)
+## The machine's panel, seen through the inset.
+@export var panel_colour: Color = Color(0.24, 0.28, 0.33)
 
 ## The rim and leader lines.
 @export var ink_colour: Color = Color(0.16, 0.18, 0.23)
@@ -42,7 +42,7 @@ func _notification(what: int) -> void:
 
 func _draw() -> void:
 	_draw_leader_lines()
-	draw_circle(Vector2.ZERO, radius, face_colour, true, -1.0, true)
+	draw_circle(Vector2.ZERO, radius, panel_colour, true, -1.0, true)
 	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 64, ink_colour, 3.0, true)
 
 
