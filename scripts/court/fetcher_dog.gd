@@ -21,10 +21,10 @@ enum Errand { IDLE, TO_BALL, PICKING_UP, CARRYING }
 @export var drop_off_clearance: float = 80.0
 
 @export_group("Rest")
-## How small the dog draws once it settles behind the court.
+## How small the dog draws once it settles out of the way.
 @export var rest_scale: float = 0.55
 
-## What the settled dog draws behind, which the standing dog takes back when it wakes.
+## The layer the settled dog draws on, behind the other placed items.
 @export var rest_z_index: int = -2
 
 ## How long the dog takes to settle down or stand back up, in seconds.
