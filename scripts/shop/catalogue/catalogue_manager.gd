@@ -6,6 +6,7 @@ signal item_bought(definition: CatalogueItemDefinition)
 const _DEFINITION_PATHS: Array[String] = [
 	"res://resources/catalogue/placeholder_crate.tres",
 	"res://resources/catalogue/feeder.tres",
+	"res://resources/catalogue/fetcher_dog.tres",
 ]
 
 var definitions: Array[CatalogueItemDefinition] = []

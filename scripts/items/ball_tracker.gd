@@ -53,6 +53,11 @@ func get_player_paddle_position() -> Variant:
 	return _player_paddle.global_position
 
 
+## Where balls left on the floor gather next to Sam.
+func get_court_ball_spawn() -> Vector2:
+	return _court_ball_spawn
+
+
 ## True when any tracked ball is in play, driving the rally-in-progress gate.
 func has_ball_in_play() -> bool:
 	return count_balls_in_play() > 0
@@ -250,8 +255,24 @@ func _load_resting_balls() -> void:
 	var court_keys: Array[String] = BallManager.get_balls_in(Placement.Location.ON_COURT)
 	var loose_keys: Array[String] = BallManager.get_balls_in(Placement.Location.LOOSE_IN_VENUE)
 
+	if CatalogueManager.is_bought(FetcherDog.CATALOGUE_KEY):
+		_load_fetched_balls(court_keys + loose_keys)
+
+		return
+
 	_load_court_balls(court_keys)
 	_load_loose_balls(loose_keys)
+
+
+# Between sessions the dog fetched every ball left out, into the feeder or next to Sam.
+func _load_fetched_balls(keys: Array[String]) -> void:
+	if not CatalogueManager.is_bought(Feeder.CATALOGUE_KEY):
+		_load_court_balls(keys)
+
+		return
+
+	for key in keys:
+		BallManager.load_into_feeder(key)
 
 
 ## Transitions on court balls to a resting position.

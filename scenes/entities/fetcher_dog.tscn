@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://b57vqxultx3td"]
+
+[ext_resource type="Script" uid="uid://n4rosurkfeav" path="res://scripts/court/fetcher_dog.gd" id="1_dog"]
+[ext_resource type="SpriteFrames" uid="uid://bui682q63jkdk" path="res://resources/animations/dog.tres" id="2_frames"]
+[ext_resource type="Script" uid="uid://bwflnunjkuy7w" path="res://scripts/items/placement_link.gd" id="3_link"]
+
+[node name="FetcherDog" type="Node2D" node_paths=PackedStringArray("placement_link", "sprite")]
+script = ExtResource("1_dog")
+placement_link = NodePath("PlacementLink")
+sprite = NodePath("Sprite")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -32)
+scale = Vector2(0.5, 0.5)
+sprite_frames = ExtResource("2_frames")
+animation = &"idle"
+
+[node name="PlacementLink" type="Node" parent="."]
+script = ExtResource("3_link")
