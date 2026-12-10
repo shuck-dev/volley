@@ -218,7 +218,11 @@ import_tree "$project_directory"
 
 if [ -z "$comparison_reference" ]; then
 	capture_tree "$project_directory" "$output_directory"
-	assemble_animations "$output_directory"
+
+	if [ "$frames" -gt 1 ]; then
+		assemble_animations "$output_directory"
+	fi
+
 	echo "captures written to $output_directory"
 
 	exit 0
@@ -229,7 +233,11 @@ rm -rf "$output_directory/before" "$output_directory/after" "$output_directory/c
 prepare_comparison_worktree
 capture_tree "$comparison_worktree" "$output_directory/before"
 capture_tree "$project_directory" "$output_directory/after"
-assemble_animations "$output_directory/before"
-assemble_animations "$output_directory/after"
+
+if [ "$frames" -gt 1 ]; then
+	assemble_animations "$output_directory/before"
+	assemble_animations "$output_directory/after"
+fi
+
 side_by_side
 echo "comparison written to $output_directory/compare"
