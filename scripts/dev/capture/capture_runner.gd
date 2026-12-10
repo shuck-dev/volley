@@ -4,7 +4,10 @@
 class_name CaptureRunner
 extends Node
 
-const SCENARIOS: Array[String] = ["fresh", "full_bar", "best_tag", "autoplay_tag", "shop_open"]
+const FEEDER_KEY: StringName = &"feeder"
+const SCENARIOS: Array[String] = [
+	"fresh", "full_bar", "best_tag", "autoplay_tag", "shop_open", "feeder_dial"
+]
 const CROPPED_NODES: Array[String] = ["InterfaceBar", "KitZone", "Scoreboard", "ActionZone", "Shop"]
 const CROP_MARGIN := 12.0
 const SETTLE_SECONDS := 0.6
@@ -116,6 +119,9 @@ func _stage_progress(scenario: String) -> void:
 	if scenario == "fresh" or scenario == "shop_open":
 		return
 
+	if scenario == "feeder_dial":
+		SaveManager.catalogue.bought.append(FEEDER_KEY)
+
 	for upgrade_key in READOUT_UPGRADES:
 		SaveManager.upgrades.levels[upgrade_key] = 1
 
@@ -142,6 +148,12 @@ func _stage_events(scenario: String, venue: Node) -> void:
 
 		"autoplay_tag":
 			court.auto_play_changed.emit(true)
+
+		"feeder_dial":
+			var feeder := venue.find_child("Feeder", true, false) as Feeder
+
+			feeder.set_process(false)
+			feeder.dial_inset.visible = true
 
 		"shop_open":
 			var shop := venue.find_child("Shop", true, false) as Shop

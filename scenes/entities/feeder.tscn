@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://bl0p5jlnp3ax8" path="res://assets/sprites/feeder.tmp.png" id="2_sprite"]
 [ext_resource type="Script" uid="uid://bsakcpqh60xqt" path="res://scripts/entities/ball/grab_area.gd" id="3_grab"]
 [ext_resource type="Script" uid="uid://bwflnunjkuy7w" path="res://scripts/items/placement_link.gd" id="4_link"]
+[ext_resource type="Script" uid="uid://b30kcckklq2tn" path="res://scripts/components/dial_inset.gd" id="5_dial"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feeder_drop"]
 size = Vector2(80, 110)
@@ -11,7 +12,7 @@ size = Vector2(80, 110)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hopper_grab"]
 size = Vector2(28, 60)
 
-[node name="Feeder" type="Area2D" unique_id=487295845 node_paths=PackedStringArray("serve_timer", "serve_point", "hopper_bottom", "hopper_grab", "placement_link")]
+[node name="Feeder" type="Area2D" unique_id=487295845 node_paths=PackedStringArray("serve_timer", "serve_point", "hopper_bottom", "hopper_grab", "placement_link", "dial_inset")]
 collision_layer = 0
 collision_mask = 3
 input_pickable = false
@@ -22,6 +23,7 @@ serve_point = NodePath("ServePoint")
 hopper_bottom = NodePath("HopperBottom")
 hopper_grab = NodePath("HopperGrab")
 placement_link = NodePath("PlacementLink")
+dial_inset = NodePath("DialInset")
 drop_priority = 20
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=403317428]
@@ -57,3 +59,12 @@ shape = SubResource("RectangleShape2D_hopper_grab")
 
 [node name="PlacementLink" type="Node" parent="." unique_id=1195206445]
 script = ExtResource("4_link")
+
+[node name="DialPoint" type="Marker2D" parent="." unique_id=282425649]
+position = Vector2(27, -22)
+
+[node name="DialInset" type="Node2D" parent="." unique_id=944745292 node_paths=PackedStringArray("dial_point")]
+z_index = 10
+position = Vector2(100, -120)
+script = ExtResource("5_dial")
+dial_point = NodePath("../DialPoint")

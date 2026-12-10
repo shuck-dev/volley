@@ -24,6 +24,9 @@ const _HOPPER_SLOTS: int = 3
 ## What the venue hands the feeder when it places it.
 @export var placement_link: PlacementLink
 
+## The magnified dial that shows how many balls the feeder keeps in play.
+@export var dial_inset: DialInset
+
 ## The colour a loaded ball shows in when its kind has no art.
 @export var loaded_ball_colour: Color = Color(0.93, 0.88, 0.74)
 
@@ -36,6 +39,13 @@ func _ready() -> void:
 	serve_timer.timeout.connect(serve_if_short)
 	hopper_grab.grabbed.connect(_on_hopper_grabbed)
 	BallManager.state_changed.connect(queue_redraw, CONNECT_DEFERRED)
+
+	dial_inset.reading = BALLS_IN_PLAY
+	dial_inset.visible = false
+
+
+func _process(_delta: float) -> void:
+	dial_inset.visible = contains_point(get_global_mouse_position())
 
 
 func _draw() -> void:

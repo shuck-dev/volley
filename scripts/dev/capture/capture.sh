@@ -5,7 +5,7 @@ set -euo pipefail
 
 project_directory=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)
 output_directory="$project_directory/build/layout-capture"
-scenarios="fresh,full_bar,best_tag,autoplay_tag,shop_open"
+scenarios="fresh,full_bar,best_tag,autoplay_tag,shop_open,feeder_dial"
 sizes=()
 overlay_flag=()
 query_flags=()
