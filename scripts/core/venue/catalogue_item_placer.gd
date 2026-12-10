@@ -18,12 +18,22 @@ const ITEM_Z_INDEX: int = -1
 ## The gap between placed items.
 @export var item_spacing: float = 140.0
 
+var _placed: Dictionary[StringName, Node2D] = {}
+
 
 func _ready() -> void:
 	for definition: CatalogueItemDefinition in CatalogueManager.bought_definitions():
 		_place(definition)
 
 	CatalogueManager.item_bought.connect(_place)
+
+
+## The item standing in the venue for a catalogue key, or null until it is bought.
+func find_placed(key: StringName) -> Node2D:
+	if not _placed.has(key):
+		return null
+
+	return _placed[key]
 
 
 func _place(definition: CatalogueItemDefinition) -> void:
@@ -34,7 +44,10 @@ func _place(definition: CatalogueItemDefinition) -> void:
 
 	add_child(item)
 
+	_placed[definition.key] = item
+
 	var link: PlacementLink = PlacementLink.find_in(item)
 
 	if link != null:
 		link.setup(drag_controller, court.global_position)
+		link.placer = self
