@@ -56,6 +56,35 @@ while [ $# -gt 0 ]; do
 	esac
 done
 
+fail() {
+	echo "capture: $1" >&2
+
+	exit 2
+}
+
+[[ "$frames" =~ ^[1-9][0-9]*$ ]] || fail "--frames needs a whole number of at least 1, got '$frames'"
+[[ "$zoom" =~ ^[1-9][0-9]*$ ]] || fail "--zoom needs a positive whole number, got '$zoom'"
+
+if ! [[ "$frame_seconds" =~ ^([0-9]+\.?[0-9]*|\.[0-9]+)$ ]] || ! awk -v s="$frame_seconds" 'BEGIN { exit !(s > 0) }'; then
+	fail "--frame-seconds needs a number above 0, got '$frame_seconds'"
+fi
+
+if [ -n "$crop" ]; then
+	[[ "$crop" =~ ^[0-9]+,[0-9]+,[0-9]+,[0-9]+$ ]] || fail "--crop needs four whole numbers x,y,w,h, got '$crop'"
+
+	IFS=, read -r _ _ crop_width crop_height <<<"$crop"
+
+	if [ "$crop_width" -eq 0 ] || [ "$crop_height" -eq 0 ]; then
+		fail "--crop needs a width and height above 0, got '$crop'"
+	fi
+fi
+
+if [ "$frames" -gt 1 ]; then
+	for tool in ffmpeg magick; do
+		command -v "$tool" >/dev/null || fail "--frames above 1 needs $tool on the PATH"
+	done
+fi
+
 IFS=, read -ra scenario_list <<<"$scenarios"
 
 if [ -n "$crop" ]; then

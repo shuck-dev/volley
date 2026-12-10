@@ -26,4 +26,4 @@ The runner swaps the save onto in-memory storage and never overwrites or clears 
 
 With `N > 1` the settle wait after the scenario's trigger is skipped, so frame 0 is the instant after the trigger and a short animation such as the shop sliding in is not over before the first frame.
 
-`--crop x,y,w,h` (screen pixels) crops every frame for the GIF and the contact sheet, and `--zoom K` (a whole number) upscales them with nearest-neighbour so a small effect reads. The files under `frames/` stay uncropped.
+`--crop x,y,w,h` (screen pixels) crops every frame for the GIF and the contact sheet, and `--zoom K` (a whole number) upscales them with nearest-neighbour so a small effect reads. The files under `frames/` stay uncropped. Both apply only when filming (`--frames` above 1), and a bad value or a missing `ffmpeg` or `magick` stops the run before Godot starts.
