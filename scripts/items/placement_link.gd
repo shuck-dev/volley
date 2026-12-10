@@ -3,6 +3,7 @@
 class_name PlacementLink
 extends Node
 
+## Lifts balls out of the item that carries this link.
 var drag_controller: ItemDragController
 var aim_point: Vector2
 
@@ -10,8 +11,10 @@ var aim_point: Vector2
 ## The link among the item's direct children, or null when the item needs nothing from the venue.
 static func find_in(item: Node) -> PlacementLink:
 	for child: Node in item.get_children():
-		if child is PlacementLink:
-			return child
+		var link := child as PlacementLink
+
+		if link != null:
+			return link
 
 	return null
 
