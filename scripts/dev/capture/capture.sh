@@ -80,9 +80,7 @@ if [ -n "$crop" ]; then
 fi
 
 if [ "$frames" -gt 1 ]; then
-	for tool in ffmpeg magick; do
-		command -v "$tool" >/dev/null || fail "--frames above 1 needs $tool on the PATH"
-	done
+	command -v magick >/dev/null || fail "--frames above 1 needs magick (ImageMagick) on the PATH"
 fi
 
 IFS=, read -ra scenario_list <<<"$scenarios"
@@ -123,14 +121,14 @@ prepare_frame() {
 # Turns each scenario's frames into an animation.gif and a labelled contact_sheet.png.
 # The runner stamps each frame's measured time in frames/times.txt, and both outputs follow those.
 assemble_animations() {
-	local frames_directory directory prepared prepared_frame frame row index label duration columns concat_list
-	local montage_arguments timings
+	local frames_directory directory prepared prepared_frame frame row index label delay columns
+	local montage_arguments gif_arguments timings
 
 	while IFS= read -r frames_directory; do
 		directory=$(dirname "$frames_directory")
 		prepared=$(mktemp -d -p "$scratch_directory")
-		concat_list="$prepared/frames.ffconcat"
 		montage_arguments=()
+		gif_arguments=()
 
 		if [ ! -f "$frames_directory/times.txt" ]; then
 			echo "no times.txt in $frames_directory" >&2
@@ -138,35 +136,31 @@ assemble_animations() {
 			return 1
 		fi
 
-		# One row per frame: index, label and how long it shows, the last repeating the gap before it.
+		# One row per frame: index, label and delay, the last frame repeating the gap before it.
+		# A GIF counts delays in hundredths of a second, so that is the precision.
 		mapfile -t timings < <(LC_ALL=C awk -v fallback="$frame_seconds" '
 			{ times[NR] = $2 }
 			END {
 				for (n = 1; n <= NR; n++) {
 					if (n < NR) { gap = times[n + 1] - times[n] } else if (n > 1) { gap = times[n] - times[n - 1] } else { gap = fallback }
-					printf "%d\t%02d · %.2fs\t%.4f\n", n - 1, n - 1, times[n], gap
+					hundredths = int(gap * 100 + 0.5)
+					if (hundredths < 1) { hundredths = 1 }
+					printf "%d\t%02d · %.2fs\t%d\n", n - 1, n - 1, times[n], hundredths
 				}
 			}' "$frames_directory/times.txt")
 
-		echo "ffconcat version 1.0" >"$concat_list"
-
 		for row in "${timings[@]}"; do
-			IFS=$'\t' read -r index label duration <<<"$row"
+			IFS=$'\t' read -r index label delay <<<"$row"
 			frame=$(printf '%s/frame_%03d.png' "$frames_directory" "$index")
-
 			prepared_frame="$prepared/$(basename "$frame")"
 
 			prepare_frame "$frame" "$prepared_frame"
 
 			montage_arguments+=(-label "$label" "$prepared_frame")
-			printf "file '%s'\nduration %s\n" "$prepared_frame" "$duration" >>"$concat_list"
+			gif_arguments+=(-delay "$delay" "$prepared_frame")
 		done
 
-		# The concat demuxer drops the last duration unless its file is named once more.
-		printf "file '%s'\n" "$prepared_frame" >>"$concat_list"
-
-		ffmpeg -nostdin -loglevel error -y -f concat -safe 0 -i "$concat_list" \
-			-vf "split[a][b];[a]palettegen[p];[b][p]paletteuse" -fps_mode vfr -loop 0 "$directory/animation.gif"
+		magick -loop 0 "${gif_arguments[@]}" -layers Optimize "$directory/animation.gif"
 
 		columns=$(awk -v n="${#timings[@]}" 'BEGIN { c = int(sqrt(n)); if (c * c < n) c++; print c }')
 

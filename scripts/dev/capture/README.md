@@ -22,8 +22,8 @@ The runner swaps the save onto in-memory storage and never overwrites or clears 
 
 ## Animation
 
-`--frames N` (default 1, one still) films N frames, `--frame-seconds S` apart (default 0.04). Each scenario directory gains `frames/frame_000.png` onward, where frame 0 is also `full.png`, plus `animation.gif` (looping, frame rate from `S`) and `contact_sheet.png` (a grid, each frame labelled with its index and time offset such as `03 · 0.12s`). The assembly needs `ffmpeg` and ImageMagick.
+`--frames N` (default 1, one still) films N frames, `--frame-seconds S` apart (default 0.04). Each scenario directory gains `frames/frame_000.png` onward, where frame 0 is also `full.png`, plus `animation.gif` (looping) and `contact_sheet.png` (a grid, each frame labelled with its index and time offset such as `03 · 0.12s`). Both follow the times the runner measured for each frame, kept in `frames/times.txt`, since a frame can take longer than `S` to render. The assembly needs ImageMagick.
 
 With `N > 1` the settle wait after the scenario's trigger is skipped, so frame 0 is the instant after the trigger and a short animation such as the shop sliding in is not over before the first frame.
 
-`--crop x,y,w,h` (screen pixels) crops every frame for the GIF and the contact sheet, and `--zoom K` (a whole number) upscales them with nearest-neighbour so a small effect reads. The files under `frames/` stay uncropped. Both apply only when filming (`--frames` above 1), and a bad value or a missing `ffmpeg` or `magick` stops the run before Godot starts.
+`--crop x,y,w,h` (screen pixels) crops every frame for the GIF and the contact sheet, and `--zoom K` (a whole number) upscales them with nearest-neighbour so a small effect reads. The files under `frames/` stay uncropped. Both apply only when filming (`--frames` above 1), and a bad value or a missing `magick` stops the run before Godot starts.
