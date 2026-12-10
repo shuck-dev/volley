@@ -190,8 +190,6 @@ func _write_outputs(scenario: String, venue: Node) -> void:
 
 	image.save_png("%s/full.png" % directory)
 
-	await _write_frames(directory, image)
-
 	for node_name in CROPPED_NODES:
 		var control := venue.find_child(node_name, true, false) as Control
 
@@ -219,6 +217,9 @@ func _write_outputs(scenario: String, venue: Node) -> void:
 
 	for selector in _selectors:
 		_write_query(scenario, venue, directory, selector)
+
+	# Filmed last, so the crops, layout and queries describe frame 0 and not the animation's end.
+	await _write_frames(directory, image)
 
 
 func _write_frames(directory: String, first_frame: Image) -> void:
