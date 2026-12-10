@@ -9,7 +9,6 @@ signal turned(notch: int)
 
 const _SWEEP_START: float = PI * 0.75
 const _SWEEP_END: float = PI * 2.25
-const _HIT_MARGIN: float = 4.0
 const _POINTER_INNER_RATIO: float = 0.2
 const _POINTER_OUTER_RATIO: float = 0.9
 const _JOLT_ANGLE: float = 0.2
@@ -18,6 +17,9 @@ const _SPARK_LIFT: float = 2.0
 
 ## The sparks thrown off the pointer's tip when a turn is refused.
 @export var spark: CPUParticles2D
+
+## The area a click or scroll turns the knob from.
+@export var hit_area: DialInset
 
 ## The highest notch on the knob.
 @export var highest_notch: int = 5
@@ -59,10 +61,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if mouse_button == null or not mouse_button.pressed or not is_visible_in_tree():
 		return
 
-	var local_position: Vector2 = to_local(get_global_mouse_position())
-
-	if local_position.length() > radius + _HIT_MARGIN:
+	if not hit_area.contains_point(get_global_mouse_position()):
 		return
+
+	var local_position: Vector2 = to_local(get_global_mouse_position())
 
 	match mouse_button.button_index:
 		MOUSE_BUTTON_WHEEL_UP:
