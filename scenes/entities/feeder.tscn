@@ -134,7 +134,8 @@ scale_amount_max = 2.5
 color_ramp = SubResource("Gradient_spark_cooling")
 
 [node name="Flash" type="PointLight2D" parent="DialInset/Knob" unique_id=1530927314]
-color = Color(1, 0.74, 0.36, 1)
+color = Color(1, 0.72, 0.3, 1)
+blend_mode = 2
 energy = 0.0
 range_item_cull_mask = 2
 texture = SubResource("GradientTexture2D_flash")

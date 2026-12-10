@@ -50,8 +50,8 @@ static var is_glow_enabled: bool = false
 @export var pointer_colour: Color = Color(0.94, 0.89, 0.78)
 
 @export_group("Spark light")
-## How bright the flash starts.
-@export var flash_energy: float = 2.5
+## How strongly the flash tints what it lights at first, from none at 0 to fully at 1.
+@export_range(0.0, 1.0) var flash_energy: float = 0.85
 
 ## How long the flash and the glow take to die out.
 @export var light_seconds: float = 0.6
