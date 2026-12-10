@@ -102,6 +102,7 @@ if [ "${#cache_files[@]}" -eq 0 ]; then
 	echo "rebuild-godot-cache: no filesystem cache in $editor_directory"
 fi
 
+# The cache line format read here was verified against Godot 4.7.2.
 if [ "$mode" = check ]; then
 	stale=0
 
