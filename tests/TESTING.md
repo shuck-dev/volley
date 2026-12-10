@@ -120,6 +120,8 @@ This is the GUT-native answer to fragmented input-table suites; collapse those r
 2. Functions only ever called together fold into one function, and their tests fold with them.
 3. Only if the class holds two concerns, split the class. Its tests follow, one file per class (`test_<class>.gd`).
 
+When one class's tests are split across files by concern, name each `test_<class_snake>.<concern>.gd`, for example `test_ball_manager.feeder_loading.gd`. Everything before the dot is the class under test, so a file for a whole class never carries a dot. GUT still discovers it, as it only checks that the name begins with `test_` and ends with `.gd`.
+
 `PaddleSwingMath` went from 20 test functions to 5 this way: three timing helpers only used in sequence (`speed_scale_for_contact_time`, `wind_up_fits` and `can_wait_for_wind_up`) folded into `anticipated_speed_scale`, while `time_to_contact` and `resolve_contact_frame` stayed, and the cases became a table.
 
 ### Driving and waiting (integration)
