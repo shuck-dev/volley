@@ -41,14 +41,18 @@ physics_interpolation_mode = 2
 layer = 2
 follow_viewport_enabled = true
 
-[node name="CatalogueItems" type="Node2D" parent="." unique_id=1861158723 node_paths=PackedStringArray("drag_controller", "court", "item_spawn")]
+[node name="CatalogueItems" type="Node2D" parent="." unique_id=1861158723 node_paths=PackedStringArray("drag_controller", "court", "item_spawn", "dog_rest")]
 script = ExtResource("23_placer")
 drag_controller = NodePath("../ItemDragController")
 court = NodePath("../Court")
 item_spawn = NodePath("ItemSpawn")
+dog_rest = NodePath("DogRest")
 
 [node name="ItemSpawn" type="Marker2D" parent="CatalogueItems" unique_id=1145010848]
 position = Vector2(300, 390)
+
+[node name="DogRest" type="Marker2D" parent="CatalogueItems" unique_id=1145010849]
+position = Vector2(-548, 306)
 
 [node name="Camera" type="Camera2D" parent="." unique_id=1084046387 node_paths=PackedStringArray("left_anchor", "right_anchor")]
 process_callback = 0
