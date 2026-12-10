@@ -9,12 +9,18 @@ scenarios="fresh,full_bar,best_tag,autoplay_tag,shop_open,feeder_dial,feeder_spa
 sizes=()
 overlay_flag=()
 query_flags=()
+frames=1
+frame_seconds=0.04
+crop=""
+crop_arguments=()
+zoom=1
 comparison_reference=""
 scratch_directory=$(mktemp -d)
 comparison_worktree=""
 
 usage() {
-	echo "usage: capture.sh [--out DIR] [--scenarios a,b] [--size WxH]... [--overlay] [--query SELECTOR]... [--compare GIT_REF]"
+	echo "usage: capture.sh [--out DIR] [--scenarios a,b] [--size WxH]... [--overlay] [--query SELECTOR]... [--compare GIT_REF]
+	             [--frames N] [--frame-seconds S] [--crop x,y,w,h] [--zoom K]"
 }
 
 cleanup() {
@@ -41,10 +47,43 @@ while [ $# -gt 0 ]; do
 	--overlay) overlay_flag=(--overlay); shift ;;
 	--query) query_flags+=(--query "$2"); shift 2 ;;
 	--compare) comparison_reference="$2"; shift 2 ;;
+	--frames) frames="$2"; shift 2 ;;
+	--frame-seconds) frame_seconds="$2"; shift 2 ;;
+	--crop) crop="$2"; shift 2 ;;
+	--zoom) zoom="$2"; shift 2 ;;
 	-h | --help) usage; exit 0 ;;
 	*) usage >&2; exit 2 ;;
 	esac
 done
+
+fail() {
+	echo "capture: $1" >&2
+
+	exit 2
+}
+
+[[ "$frames" =~ ^[1-9][0-9]*$ ]] || fail "--frames needs a whole number of at least 1, got '$frames'"
+[[ "$zoom" =~ ^[1-9][0-9]*$ ]] || fail "--zoom needs a positive whole number, got '$zoom'"
+
+if ! [[ "$frame_seconds" =~ ^([0-9]+\.?[0-9]*|\.[0-9]+)$ ]] || ! awk -v s="$frame_seconds" 'BEGIN { exit !(s > 0) }'; then
+	fail "--frame-seconds needs a number above 0, got '$frame_seconds'"
+fi
+
+if [ -n "$crop" ]; then
+	[[ "$crop" =~ ^[0-9]+,[0-9]+,[0-9]+,[0-9]+$ ]] || fail "--crop needs four whole numbers x,y,w,h, got '$crop'"
+
+	IFS=, read -r crop_x crop_y crop_width crop_height <<<"$crop"
+
+	if [ "$crop_width" -eq 0 ] || [ "$crop_height" -eq 0 ]; then
+		fail "--crop needs a width and height above 0, got '$crop'"
+	fi
+
+	crop_arguments=(-crop "${crop_width}x${crop_height}+${crop_x}+${crop_y}" +repage)
+fi
+
+if [ "$frames" -gt 1 ]; then
+	command -v magick >/dev/null || fail "--frames above 1 needs magick (ImageMagick) on the PATH"
+fi
 
 IFS=, read -ra scenario_list <<<"$scenarios"
 
@@ -65,9 +104,66 @@ capture_tree() {
 				--resolution "$size" --path "$tree" \
 				-s res://scripts/dev/capture/capture.gd -- \
 				--out "$destination" --scenarios "$scenario" ${overlay_flag[@]+"${overlay_flag[@]}"} \
-				${query_flags[@]+"${query_flags[@]}"}
+				${query_flags[@]+"${query_flags[@]}"} \
+				--frames "$frames" --frame-seconds "$frame_seconds"
 		done
 	done
+}
+
+# Crops (when asked) and upscales one frame with nearest-neighbour, so a small effect reads.
+prepare_frame() {
+	magick "$1" ${crop_arguments[@]+"${crop_arguments[@]}"} -filter point -resize "$((zoom * 100))%" "$2"
+}
+
+# Turns each scenario's frames into an animation.gif and a labelled contact_sheet.png.
+# The runner stamps each frame's measured time in frames/times.txt, and both outputs follow those.
+assemble_animations() {
+	local frames_directory directory prepared prepared_frame frame row index label delay columns
+	local montage_arguments gif_arguments timings
+
+	while IFS= read -r frames_directory; do
+		directory=$(dirname "$frames_directory")
+		prepared=$(mktemp -d -p "$scratch_directory")
+		montage_arguments=()
+		gif_arguments=()
+
+		if [ ! -f "$frames_directory/times.txt" ]; then
+			echo "no times.txt in $frames_directory" >&2
+
+			return 1
+		fi
+
+		# One row per frame: index, label and delay, the last frame repeating the gap before it.
+		# A GIF counts delays in hundredths of a second, so that is the precision.
+		mapfile -t timings < <(LC_ALL=C awk -v fallback="$frame_seconds" '
+			{ times[NR] = $2 }
+			END {
+				for (n = 1; n <= NR; n++) {
+					if (n < NR) { gap = times[n + 1] - times[n] } else if (n > 1) { gap = times[n] - times[n - 1] } else { gap = fallback }
+					hundredths = int(gap * 100 + 0.5)
+					if (hundredths < 1) { hundredths = 1 }
+					printf "%d\t%02d · %.2fs\t%d\n", n - 1, n - 1, times[n], hundredths
+				}
+			}' "$frames_directory/times.txt")
+
+		for row in "${timings[@]}"; do
+			IFS=$'\t' read -r index label delay <<<"$row"
+			frame=$(printf '%s/frame_%03d.png' "$frames_directory" "$index")
+			prepared_frame="$prepared/$(basename "$frame")"
+
+			prepare_frame "$frame" "$prepared_frame"
+
+			montage_arguments+=(-label "$label" "$prepared_frame")
+			gif_arguments+=(-delay "$delay" "$prepared_frame")
+		done
+
+		magick -loop 0 "${gif_arguments[@]}" -layers Optimize "$directory/animation.gif"
+
+		columns=$(awk -v n="${#timings[@]}" 'BEGIN { c = int(sqrt(n)); if (c * c < n) c++; print c }')
+
+		magick montage -background '#202020' -fill white -pointsize 22 "${montage_arguments[@]}" \
+			-tile "${columns}x" -geometry '960x>+4+4' "$directory/contact_sheet.png"
+	done < <(find "$1" -type d -name frames | sort)
 }
 
 # A headless import refreshes the class cache that LayoutProbe and LayoutOverlay load through.
@@ -94,9 +190,11 @@ prepare_comparison_worktree() {
 side_by_side() {
 	local before_image after_image relative target
 
-	while IFS= read -r after_image; do
-		relative=${after_image#"$output_directory/after/"}
+	# Found from inside the directory, so a frames component in --out cannot hide every image.
+	while IFS= read -r relative; do
+		relative=${relative#./}
 		before_image="$output_directory/before/$relative"
+		after_image="$output_directory/after/$relative"
 		target="$output_directory/compare/$relative"
 
 		if [ ! -f "$before_image" ]; then
@@ -110,13 +208,18 @@ side_by_side() {
 			\( "$before_image" -splice 0x34 -annotate +0+6 "before: $comparison_reference" \) \
 			\( "$after_image" -splice 0x34 -annotate +0+6 "after: working tree" \) \
 			+append "$target"
-	done < <(find "$output_directory/after" -name '*.png' | sort)
+	done < <(cd "$output_directory/after" && find . -name '*.png' -not -path '*/frames/*' -not -name contact_sheet.png | sort)
 }
 
 import_tree "$project_directory"
 
 if [ -z "$comparison_reference" ]; then
 	capture_tree "$project_directory" "$output_directory"
+
+	if [ "$frames" -gt 1 ]; then
+		assemble_animations "$output_directory"
+	fi
+
 	echo "captures written to $output_directory"
 
 	exit 0
@@ -127,5 +230,11 @@ rm -rf "$output_directory/before" "$output_directory/after" "$output_directory/c
 prepare_comparison_worktree
 capture_tree "$comparison_worktree" "$output_directory/before"
 capture_tree "$project_directory" "$output_directory/after"
+
+if [ "$frames" -gt 1 ]; then
+	assemble_animations "$output_directory/before"
+	assemble_animations "$output_directory/after"
+fi
+
 side_by_side
 echo "comparison written to $output_directory/compare"

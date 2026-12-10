@@ -20,8 +20,11 @@ const SPARK_CAPTURE_SECONDS := 0.1
 const CROPPED_NODES: Array[String] = ["InterfaceBar", "KitZone", "Scoreboard", "ActionZone", "Shop"]
 const CROP_MARGIN := 12.0
 const FEEDER_BODY_OFFSET := Vector2(0.0, -55.0)
+const STALE_FILES: Array[String] = ["animation.gif", "contact_sheet.png"]
 const SETTLE_SECONDS := 0.6
-const VALUE_FLAGS: Array[String] = ["--out", "--scenarios", "--query"]
+const VALUE_FLAGS: Array[String] = [
+	"--out", "--scenarios", "--query", "--frames", "--frame-seconds"
+]
 const READOUT_UPGRADES: Array[StringName] = [&"volley_count_readout", &"personal_best_readout"]
 const KIT_UPGRADE := &"kit_size"
 const KIT_BALLS: Array[String] = ["standard_ball", "cadence_ball"]
@@ -33,6 +36,8 @@ var _out_directory := ""
 var _scenario_names: Array[String] = SCENARIOS.duplicate()
 var _is_overlay_enabled := false
 var _selectors: Array[String] = []
+var _frame_count := 1
+var _frame_seconds := 0.04
 
 
 func _ready() -> void:
@@ -70,10 +75,23 @@ func _parse_arguments() -> bool:
 				index += 1
 				_selectors.append(arguments[index])
 
+			"--frames":
+				index += 1
+				_frame_count = arguments[index].to_int()
+
+			"--frame-seconds":
+				index += 1
+				_frame_seconds = arguments[index].to_float()
+
 			"--overlay":
 				_is_overlay_enabled = true
 
 		index += 1
+
+	if _frame_count < 1 or _frame_seconds <= 0.0:
+		push_error("capture: --frames needs at least 1 and --frame-seconds above 0")
+
+		return false
 
 	if _out_directory.is_empty() or not _out_directory.is_absolute_path():
 		push_error("capture: --out needs an absolute directory")
@@ -108,7 +126,7 @@ func _capture_scenario(scenario: String) -> void:
 	if _is_overlay_enabled:
 		overlay = LayoutOverlay.attach(get_window())
 
-	if scenario not in MOMENT_SCENARIOS:
+	if scenario not in MOMENT_SCENARIOS and not _is_filming():
 		await _settle()
 
 	await _write_outputs(scenario, venue)
@@ -188,7 +206,13 @@ func _stage_events(scenario: String, venue: Node) -> void:
 
 			shop.toggle_table()
 
-	await _settle()
+	# An animation is filmed from the trigger, so settling first would swallow it.
+	if not _is_filming():
+		await _settle()
+
+
+func _is_filming() -> bool:
+	return _frame_count > 1
 
 
 func _write_outputs(scenario: String, venue: Node) -> void:
@@ -198,13 +222,14 @@ func _write_outputs(scenario: String, venue: Node) -> void:
 
 	DirAccess.make_dir_recursive_absolute(directory)
 
+	_remove_stale_animation(directory)
+
 	await RenderingServer.frame_post_draw
 
+	var first_frame_usec := Time.get_ticks_usec()
 	var image := get_viewport().get_texture().get_image()
 	var crops := {}
 	var skipped_crops := {}
-
-	image.save_png("%s/full.png" % directory)
 
 	for node_name in CROPPED_NODES:
 		var control := venue.find_child(node_name, true, false) as Control
@@ -214,11 +239,7 @@ func _write_outputs(scenario: String, venue: Node) -> void:
 
 			continue
 
-		var crop_rect := _screen_crop_rect(control, image.get_size())
-
-		image.get_region(crop_rect).save_png("%s/%s.png" % [directory, node_name])
-
-		crops[node_name] = crop_rect
+		crops[node_name] = _screen_crop_rect(control, image.get_size())
 
 	var report := {
 		"scenario": scenario,
@@ -228,15 +249,70 @@ func _write_outputs(scenario: String, venue: Node) -> void:
 		"skipped_crops": skipped_crops,
 		"layout": LayoutProbe.snapshot(venue),
 	}
+	var query_matches := {}
+
+	for selector in _selectors:
+		query_matches[selector] = LayoutProbe.query(venue, selector)
+
+	# Everything above is measured on frame 0, and the saves wait so they do not delay the filming.
+	await _write_frames(directory, image, first_frame_usec)
+
+	image.save_png("%s/full.png" % directory)
+
+	for node_name: String in crops:
+		var crop_rect: Rect2i = crops[node_name]
+
+		image.get_region(crop_rect).save_png("%s/%s.png" % [directory, node_name])
 
 	_write_json("%s/layout.json" % directory, report)
 
-	for selector in _selectors:
-		_write_query(scenario, venue, directory, selector)
+	for selector: String in query_matches:
+		var matches: Array[Dictionary] = query_matches[selector]
+
+		_write_query(scenario, directory, selector, matches)
 
 
-func _write_query(scenario: String, venue: Node, directory: String, selector: String) -> void:
-	var matches := LayoutProbe.query(venue, selector)
+func _remove_stale_animation(directory: String) -> void:
+	var frames_directory := "%s/frames" % directory
+
+	if DirAccess.dir_exists_absolute(frames_directory):
+		for file_name in DirAccess.get_files_at(frames_directory):
+			DirAccess.remove_absolute("%s/%s" % [frames_directory, file_name])
+
+		DirAccess.remove_absolute(frames_directory)
+
+	for file_name in STALE_FILES:
+		DirAccess.remove_absolute("%s/%s" % [directory, file_name])
+
+
+func _write_frames(directory: String, first_frame: Image, first_frame_usec: int) -> void:
+	if not _is_filming():
+		return
+
+	var frames: Array[Image] = [first_frame]
+	var elapsed_seconds: Array[float] = [0.0]
+
+	for _frame in range(1, _frame_count):
+		await get_tree().create_timer(_frame_seconds).timeout
+
+		await RenderingServer.frame_post_draw
+
+		elapsed_seconds.append((Time.get_ticks_usec() - first_frame_usec) / 1_000_000.0)
+		frames.append(get_viewport().get_texture().get_image())
+
+	DirAccess.make_dir_recursive_absolute("%s/frames" % directory)
+
+	var times := FileAccess.open("%s/frames/times.txt" % directory, FileAccess.WRITE)
+
+	for frame_index in frames.size():
+		frames[frame_index].save_png("%s/frames/frame_%03d.png" % [directory, frame_index])
+
+		times.store_line("%d %.4f" % [frame_index, elapsed_seconds[frame_index]])
+
+
+func _write_query(
+	scenario: String, directory: String, selector: String, matches: Array[Dictionary]
+) -> void:
 	var file_name := selector.replace("/", "_").replace("*", "star").replace("?", "q")
 
 	_write_json("%s/layout.%s.json" % [directory, file_name], matches)
