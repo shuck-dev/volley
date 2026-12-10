@@ -23,17 +23,23 @@ enum Errand { IDLE, TO_BALL, PICKING_UP, CARRYING }
 var _errand: Errand = Errand.IDLE
 var _target: Ball
 var _carried_key: String = ""
+var _home: Vector2
 
 
 func _ready() -> void:
+	_home = global_position
+
 	sprite.animation_finished.connect(_on_animation_finished)
-	sprite.play(&"idle")
+	sprite.play(&"rest")
 
 
 func _physics_process(delta: float) -> void:
 	match _errand:
 		Errand.IDLE:
 			_look_for_ball()
+
+			if _errand == Errand.IDLE:
+				_rest(delta)
 
 		Errand.TO_BALL:
 			_walk_to_ball(delta)
@@ -85,6 +91,18 @@ func _look_for_ball() -> void:
 	_errand = Errand.TO_BALL
 
 	sprite.play(&"walk")
+
+
+# With nothing to fetch, the dog goes back to where it was placed and lies down.
+func _rest(delta: float) -> void:
+	var has_arrived: bool = _walk_to(_home.x, delta)
+
+	if not has_arrived:
+		sprite.play(&"walk")
+
+		return
+
+	sprite.play(&"rest")
 
 
 func _walk_to_ball(delta: float) -> void:
@@ -168,8 +186,6 @@ func _is_settled(ball: Ball) -> bool:
 func _go_idle() -> void:
 	_target = null
 	_errand = Errand.IDLE
-
-	sprite.play(&"idle")
 
 
 # A carried ball stays loose where it lay, so a save mid-carry keeps it.
