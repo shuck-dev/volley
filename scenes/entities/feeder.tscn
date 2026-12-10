@@ -5,6 +5,8 @@
 [ext_resource type="Script" uid="uid://bsakcpqh60xqt" path="res://scripts/entities/ball/grab_area.gd" id="3_grab"]
 [ext_resource type="Script" uid="uid://bwflnunjkuy7w" path="res://scripts/items/placement_link.gd" id="4_link"]
 [ext_resource type="Script" uid="uid://b30kcckklq2tn" path="res://scripts/components/dial_inset.gd" id="5_dial"]
+[ext_resource type="Script" uid="uid://xfrqonsieo7t" path="res://scripts/components/dial_gauge.gd" id="6_gauge"]
+[ext_resource type="Script" uid="uid://k8bv0nfcm1k" path="res://scripts/components/knob.gd" id="7_knob"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feeder_drop"]
 size = Vector2(80, 110)
@@ -12,7 +14,7 @@ size = Vector2(80, 110)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hopper_grab"]
 size = Vector2(28, 60)
 
-[node name="Feeder" type="Area2D" unique_id=487295845 node_paths=PackedStringArray("serve_timer", "serve_point", "hopper_bottom", "hopper_grab", "placement_link", "dial_inset")]
+[node name="Feeder" type="Area2D" unique_id=487295845 node_paths=PackedStringArray("serve_timer", "serve_point", "hopper_bottom", "hopper_grab", "placement_link", "dial_inset", "gauge", "knob")]
 collision_layer = 0
 collision_mask = 3
 input_pickable = false
@@ -24,6 +26,8 @@ hopper_bottom = NodePath("HopperBottom")
 hopper_grab = NodePath("HopperGrab")
 placement_link = NodePath("PlacementLink")
 dial_inset = NodePath("DialInset")
+gauge = NodePath("DialInset/Gauge")
+knob = NodePath("DialInset/Knob")
 drop_priority = 20
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=403317428]
@@ -68,3 +72,11 @@ z_index = 10
 position = Vector2(100, -120)
 script = ExtResource("5_dial")
 dial_point = NodePath("../DialPoint")
+
+[node name="Gauge" type="Node2D" parent="DialInset" unique_id=1338008457]
+position = Vector2(0, -2)
+script = ExtResource("6_gauge")
+
+[node name="Knob" type="Node2D" parent="DialInset" unique_id=2099917144]
+position = Vector2(0, 32)
+script = ExtResource("7_knob")

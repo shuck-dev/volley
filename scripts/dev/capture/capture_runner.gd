@@ -6,8 +6,10 @@ extends Node
 
 const FEEDER_KEY: StringName = &"feeder"
 const SCENARIOS: Array[String] = [
-	"fresh", "full_bar", "best_tag", "autoplay_tag", "shop_open", "feeder_dial"
+	"fresh", "full_bar", "best_tag", "autoplay_tag", "shop_open", "feeder_dial", "feeder_spark"
 ]
+const SPARK_CAPTURE_SECONDS := 0.05
+const MOMENT_SCENARIOS: Array[String] = ["feeder_spark"]
 const CROPPED_NODES: Array[String] = ["InterfaceBar", "KitZone", "Scoreboard", "ActionZone", "Shop"]
 const CROP_MARGIN := 12.0
 const SETTLE_SECONDS := 0.6
@@ -98,7 +100,8 @@ func _capture_scenario(scenario: String) -> void:
 	if _is_overlay_enabled:
 		overlay = LayoutOverlay.attach(get_window())
 
-	await _settle()
+	if scenario not in MOMENT_SCENARIOS:
+		await _settle()
 
 	await _write_outputs(scenario, venue)
 
@@ -119,7 +122,7 @@ func _stage_progress(scenario: String) -> void:
 	if scenario == "fresh" or scenario == "shop_open":
 		return
 
-	if scenario == "feeder_dial":
+	if scenario.begins_with("feeder_"):
 		SaveManager.catalogue.bought.append(FEEDER_KEY)
 
 	for upgrade_key in READOUT_UPGRADES:
@@ -150,10 +153,16 @@ func _stage_events(scenario: String, venue: Node) -> void:
 			court.auto_play_changed.emit(true)
 
 		"feeder_dial":
-			var feeder := venue.find_child("Feeder", true, false) as Feeder
+			await _hover_feeder(venue)
 
-			feeder.set_process(false)
-			feeder.dial_inset.visible = true
+		"feeder_spark":
+			var feeder: Feeder = await _hover_feeder(venue)
+
+			feeder.knob.turn(1)
+
+			await get_tree().create_timer(SPARK_CAPTURE_SECONDS).timeout
+
+			return
 
 		"shop_open":
 			var shop := venue.find_child("Shop", true, false) as Shop
@@ -230,6 +239,20 @@ func _screen_crop_rect(control: Control, image_size: Vector2i) -> Rect2i:
 	var grown := screen_rect.grow(margin)
 
 	return Rect2i(grown).intersection(Rect2i(Vector2i.ZERO, image_size))
+
+
+func _hover_feeder(venue: Node) -> Feeder:
+	var feeder := venue.find_child("Feeder", true, false) as Feeder
+
+	assert(feeder != null, "the feeder scenarios buy the feeder")
+
+	var feeder_body_centre: Vector2 = feeder.global_position + Vector2(0.0, -55.0)
+
+	get_viewport().warp_mouse(get_viewport().get_canvas_transform() * feeder_body_centre)
+
+	await _settle()
+
+	return feeder
 
 
 func _settle() -> void:

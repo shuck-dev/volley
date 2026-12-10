@@ -3,7 +3,7 @@
 class_name Feeder
 extends DropTarget
 
-## Balls the feeder keeps in play.
+## The most balls in play the dial turns to before any upgrade.
 const BALLS_IN_PLAY: int = 1
 
 const _LOADED_BALL_RADIUS: float = 10.0
@@ -24,8 +24,14 @@ const _HOPPER_SLOTS: int = 3
 ## What the venue hands the feeder when it places it.
 @export var placement_link: PlacementLink
 
-## The magnified dial that shows how many balls the feeder keeps in play.
+## The magnified view of the feeder's side panel, open while the player hovers.
 @export var dial_inset: DialInset
+
+## The gauge that reads how many balls the feeder keeps in play.
+@export var gauge: DialGauge
+
+## The knob the player turns to set how many balls the feeder keeps in play.
+@export var knob: Knob
 
 ## The colour a loaded ball shows in when its kind has no art.
 @export var loaded_ball_colour: Color = Color(0.93, 0.88, 0.74)
@@ -40,12 +46,18 @@ func _ready() -> void:
 	hopper_grab.grabbed.connect(_on_hopper_grabbed)
 	BallManager.state_changed.connect(queue_redraw, CONNECT_DEFERRED)
 
-	dial_inset.reading = BALLS_IN_PLAY
-	dial_inset.visible = false
+	knob.unlocked_notches = BALLS_IN_PLAY
+	knob.turned.connect(_on_knob_turned)
 
 
 func _process(_delta: float) -> void:
-	dial_inset.visible = contains_point(get_global_mouse_position())
+	var mouse_position: Vector2 = get_global_mouse_position()
+	var is_over_interface: bool = get_viewport().gui_get_hovered_control() != null
+	var is_hovered: bool = (
+		contains_point(mouse_position) or dial_inset.contains_point(mouse_position)
+	)
+
+	dial_inset.set_open(is_hovered and not is_over_interface)
 
 
 func _draw() -> void:
@@ -69,9 +81,9 @@ func accept(item: HeldBall, _world_position: Vector2, _gesture_velocity: Vector2
 	return BallManager.load_into_feeder(item.key)
 
 
-## Serves the next loaded ball when fewer balls than BALLS_IN_PLAY are in play.
+## Serves the next loaded ball when fewer balls are in play than the knob is set to.
 func serve_if_short() -> void:
-	if BallTracker.count_balls_in_play() >= BALLS_IN_PLAY:
+	if BallTracker.count_balls_in_play() >= knob.notch:
 		return
 
 	var loaded: Array[String] = _loaded_balls()
@@ -134,3 +146,7 @@ func _on_drop_completed(_ball_key: String, _release_position: Vector2) -> void:
 	_held_key = ""
 
 	queue_redraw()
+
+
+func _on_knob_turned(notch: int) -> void:
+	gauge.reading = notch
