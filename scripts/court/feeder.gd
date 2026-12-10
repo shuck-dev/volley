@@ -39,6 +39,7 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 
 var _held_key: String = ""
 var _seconds_since_hovered: float = INF
+var _is_shut_until_left: bool = false
 
 
 func _ready() -> void:
@@ -66,12 +67,20 @@ func _process(delta: float) -> void:
 		contains_point(mouse_position) or dial_inset.contains_point(mouse_position)
 	)
 
-	if is_hovered and not is_over_interface and not is_holding_ball:
+	# A drop on the feeder ends the hold under the cursor, so the inset waits for it to leave.
+	if is_holding_ball:
+		_is_shut_until_left = true
+	elif not is_hovered:
+		_is_shut_until_left = false
+
+	if is_hovered and not is_over_interface and not _is_shut_until_left:
 		_seconds_since_hovered = 0.0
 	else:
 		_seconds_since_hovered += delta
 
-	dial_inset.set_open(not is_holding_ball and _seconds_since_hovered < _INSET_CLOSE_DELAY_SECONDS)
+	dial_inset.set_open(
+		not _is_shut_until_left and _seconds_since_hovered < _INSET_CLOSE_DELAY_SECONDS
+	)
 
 
 func _draw() -> void:
