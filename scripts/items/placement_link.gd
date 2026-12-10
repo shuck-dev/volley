@@ -32,3 +32,8 @@ func setup(
 	drag_controller = controller
 	aim_point = court_centre
 	placer = item_placer
+
+
+## The placed item standing in the venue for a catalogue key, or null until it is bought.
+func find_placed(key: StringName) -> Node2D:
+	return placer.find_placed(key)
