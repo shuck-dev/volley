@@ -58,6 +58,24 @@ func get_court_ball_spawn() -> Vector2:
 	return _court_ball_spawn
 
 
+## Rests a ball on top of the stack next to Sam.
+func rest_next_to_sam(ball_key: String) -> void:
+	var stacked: int = 0
+
+	for ball in _balls:
+		var offset: float = absf(ball.global_position.x - _court_ball_spawn.x)
+
+		if ball.play_state == Ball.PlayState.OUT_REST and offset < _COURT_BALL_SPAWN_STACK_OFFSET:
+			stacked += 1
+
+	var position: Vector2 = (
+		_court_ball_spawn + Vector2(0.0, -_COURT_BALL_SPAWN_STACK_OFFSET * stacked)
+	)
+
+	release_into_rest(ball_key, position, Vector2.ZERO)
+	BallManager.mark_loose_in_venue(ball_key, position)
+
+
 ## True when any tracked ball is in play, driving the rally-in-progress gate.
 func has_ball_in_play() -> bool:
 	return count_balls_in_play() > 0
@@ -255,7 +273,7 @@ func _load_resting_balls() -> void:
 	var court_keys: Array[String] = BallManager.get_balls_in(Placement.Location.ON_COURT)
 	var loose_keys: Array[String] = BallManager.get_balls_in(Placement.Location.LOOSE_IN_VENUE)
 
-	if CatalogueManager.is_bought(FetcherDog.CATALOGUE_KEY):
+	if CatalogueManager.is_bought(CatalogueManager.FETCHER_DOG_KEY):
 		_load_fetched_balls(court_keys + loose_keys)
 
 		return
@@ -266,7 +284,7 @@ func _load_resting_balls() -> void:
 
 # Between sessions the dog fetched every ball left out, into the feeder or next to Sam.
 func _load_fetched_balls(keys: Array[String]) -> void:
-	if not CatalogueManager.is_bought(Feeder.CATALOGUE_KEY):
+	if not CatalogueManager.is_bought(CatalogueManager.FEEDER_KEY):
 		_load_court_balls(keys)
 
 		return
@@ -337,6 +355,7 @@ func _register_ball(ball: Ball) -> void:
 	if not ball.tier_advanced.is_connected(_on_ball_tier_advanced):
 		ball.tier_advanced.connect(_on_ball_tier_advanced)
 
+	# Godot matches a bound callable by method and bind count only, which is safe on a per-ball signal.
 	var on_settled: Callable = _on_ball_sleeping_state_changed.bind(ball)
 
 	if not ball.sleeping_state_changed.is_connected(on_settled):
@@ -356,7 +375,10 @@ func _on_ball_missed(ball: Ball) -> void:
 
 # A ball that settles on the floor keeps that spot, so a reload puts it back there.
 func _on_ball_sleeping_state_changed(ball: Ball) -> void:
-	if not ball.sleeping or ball.is_temporary or ball.play_state != Ball.PlayState.OUT_REST:
+	if not _balls.has(ball) or ball.is_temporary:
+		return
+
+	if not ball.sleeping or ball.play_state != Ball.PlayState.OUT_REST:
 		return
 
 	BallManager.mark_loose_in_venue(ball.ball_key, ball.global_position)

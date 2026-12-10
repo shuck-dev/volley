@@ -29,8 +29,8 @@ func test_without_the_dog_a_ball_left_on_the_floor_stays_there() -> void:
 
 
 func test_with_the_dog_and_a_feeder_a_floor_ball_starts_in_the_feeder() -> void:
-	SaveManager.catalogue.record_bought(FetcherDog.CATALOGUE_KEY)
-	SaveManager.catalogue.record_bought(Feeder.CATALOGUE_KEY)
+	SaveManager.catalogue.record_bought(CatalogueManager.FETCHER_DOG_KEY)
+	SaveManager.catalogue.record_bought(CatalogueManager.FEEDER_KEY)
 
 	await _start_session()
 
@@ -39,7 +39,7 @@ func test_with_the_dog_and_a_feeder_a_floor_ball_starts_in_the_feeder() -> void:
 
 
 func test_with_the_dog_and_no_feeder_a_floor_ball_starts_next_to_sam() -> void:
-	SaveManager.catalogue.record_bought(FetcherDog.CATALOGUE_KEY)
+	SaveManager.catalogue.record_bought(CatalogueManager.FETCHER_DOG_KEY)
 
 	var court: Court = await _start_session()
 	var ball: Ball = BallTracker.get_ball_for_key(_ball_key)

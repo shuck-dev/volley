@@ -5,8 +5,6 @@ extends Node2D
 
 enum Errand { IDLE, TO_BALL, PICKING_UP, CARRYING }
 
-const CATALOGUE_KEY: StringName = &"dog"
-
 ## What the venue hands the dog when it places it.
 @export var placement_link: PlacementLink
 
@@ -19,7 +17,7 @@ const CATALOGUE_KEY: StringName = &"dog"
 ## How close the dog walks to a ball or a drop-off before it stops.
 @export var reach: float = 12.0
 
-## Without a feeder, balls this close to where the dog drops them are left alone.
+## Without a feeder, balls this close along the floor to where the dog drops them are left alone.
 @export var drop_off_clearance: float = 80.0
 
 var _errand: Errand = Errand.IDLE
@@ -45,7 +43,7 @@ func _physics_process(delta: float) -> void:
 
 
 ## The index of the ball nearest `from_x` along the floor, or -1 when none is fetchable.
-## Balls within `clearance` of `drop_off` are skipped.
+## Balls within `clearance` of `drop_off` along the floor are skipped, however high they stack.
 static func nearest_fetchable(
 	from_x: float, ball_positions: Array[Vector2], drop_off: Vector2, clearance: float
 ) -> int:
@@ -55,7 +53,7 @@ static func nearest_fetchable(
 	for index in ball_positions.size():
 		var ball_position: Vector2 = ball_positions[index]
 
-		if ball_position.distance_to(drop_off) <= clearance:
+		if absf(ball_position.x - drop_off.x) <= clearance:
 			continue
 
 		var distance: float = absf(ball_position.x - from_x)
@@ -71,7 +69,7 @@ func _look_for_ball() -> void:
 	var resting: Array[Ball] = _resting_balls()
 	var positions: Array[Vector2] = []
 
-	for ball in resting:
+	for ball: Ball in resting:
 		positions.append(ball.global_position)
 
 	# With a feeder every floor ball goes in, so only the drop-off next to Sam is kept clear.
@@ -90,7 +88,7 @@ func _look_for_ball() -> void:
 
 
 func _walk_to_ball(delta: float) -> void:
-	if not _is_target_resting():
+	if not _is_settled(_target):
 		_go_idle()
 
 		return
@@ -111,7 +109,7 @@ func _carry(delta: float) -> void:
 	if not has_arrived:
 		return
 
-	_drop_off()
+	_deliver_carried_ball()
 	_go_idle()
 
 
@@ -127,14 +125,11 @@ func _walk_to(target_x: float, delta: float) -> bool:
 	return false
 
 
-func _drop_off() -> void:
+func _deliver_carried_ball() -> void:
 	if _feeder() != null:
 		BallManager.load_into_feeder(_carried_key)
 	else:
-		var drop_off: Vector2 = BallTracker.get_court_ball_spawn()
-
-		BallTracker.release_into_rest(_carried_key, drop_off, Vector2.ZERO)
-		BallManager.mark_loose_in_venue(_carried_key, drop_off)
+		BallTracker.rest_next_to_sam(_carried_key)
 
 	_carried_key = ""
 
@@ -149,24 +144,25 @@ func _drop_off_position() -> Vector2:
 
 
 func _feeder() -> Node2D:
-	if placement_link.placer == null:
-		return null
-
-	return placement_link.placer.find_placed(Feeder.CATALOGUE_KEY)
+	return placement_link.placer.find_placed(CatalogueManager.FEEDER_KEY)
 
 
 func _resting_balls() -> Array[Ball]:
 	var resting: Array[Ball] = []
 
 	for ball: Ball in BallTracker.get_balls():
-		if ball.play_state == Ball.PlayState.OUT_REST and not ball.is_temporary:
+		if not ball.is_temporary and _is_settled(ball):
 			resting.append(ball)
 
 	return resting
 
 
-func _is_target_resting() -> bool:
-	return is_instance_valid(_target) and _target.play_state == Ball.PlayState.OUT_REST
+# A ball the player grabs leaves the tracker that frame, before its node is freed.
+func _is_settled(ball: Ball) -> bool:
+	if not is_instance_valid(ball) or BallTracker.get_ball_for_key(ball.ball_key) != ball:
+		return false
+
+	return ball.play_state == Ball.PlayState.OUT_REST and ball.sleeping
 
 
 func _go_idle() -> void:
@@ -176,12 +172,12 @@ func _go_idle() -> void:
 	sprite.play(&"idle")
 
 
-# The ball leaves the floor only once the head is down, and stays loose where it lay while carried.
+# A carried ball stays loose where it lay, so a save mid-carry keeps it.
 func _on_animation_finished() -> void:
 	if _errand != Errand.PICKING_UP:
 		return
 
-	if not _is_target_resting():
+	if not _is_settled(_target):
 		_go_idle()
 
 		return

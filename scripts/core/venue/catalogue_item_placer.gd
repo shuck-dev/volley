@@ -30,7 +30,7 @@ func _ready() -> void:
 
 ## The item standing in the venue for a catalogue key, or null until it is bought.
 func find_placed(key: StringName) -> Node2D:
-	if not _placed.has(key):
+	if not _placed.has(key) or not is_instance_valid(_placed[key]):
 		return null
 
 	return _placed[key]
@@ -49,5 +49,4 @@ func _place(definition: CatalogueItemDefinition) -> void:
 	var link: PlacementLink = PlacementLink.find_in(item)
 
 	if link != null:
-		link.setup(drag_controller, court.global_position)
-		link.placer = self
+		link.setup(drag_controller, court.global_position, self)

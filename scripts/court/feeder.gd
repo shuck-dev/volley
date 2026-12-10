@@ -3,8 +3,6 @@
 class_name Feeder
 extends DropTarget
 
-const CATALOGUE_KEY: StringName = &"feeder"
-
 ## The highest notch the knob turns to before any upgrade, one ball in play per notch.
 const STARTING_UNLOCKED_NOTCHES: int = 1
 
