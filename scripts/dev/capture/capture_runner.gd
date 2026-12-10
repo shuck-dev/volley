@@ -7,6 +7,7 @@ extends Node
 const SCENARIOS: Array[String] = ["fresh", "full_bar", "best_tag", "autoplay_tag", "shop_open"]
 const CROPPED_NODES: Array[String] = ["InterfaceBar", "KitZone", "Scoreboard", "ActionZone", "Shop"]
 const CROP_MARGIN := 12.0
+const STALE_FILES: Array[String] = ["animation.gif", "contact_sheet.png"]
 const SETTLE_SECONDS := 0.6
 const VALUE_FLAGS: Array[String] = [
 	"--out", "--scenarios", "--query", "--frames", "--frame-seconds"
@@ -182,6 +183,8 @@ func _write_outputs(scenario: String, venue: Node) -> void:
 
 	DirAccess.make_dir_recursive_absolute(directory)
 
+	_remove_stale_animation(directory)
+
 	await RenderingServer.frame_post_draw
 
 	var image := get_viewport().get_texture().get_image()
@@ -220,6 +223,18 @@ func _write_outputs(scenario: String, venue: Node) -> void:
 
 	# Filmed last, so the crops, layout and queries describe frame 0 and not the animation's end.
 	await _write_frames(directory, image)
+
+
+func _remove_stale_animation(directory: String) -> void:
+	var frames_directory := "%s/frames" % directory
+
+	for file_name in DirAccess.get_files_at(frames_directory):
+		DirAccess.remove_absolute("%s/%s" % [frames_directory, file_name])
+
+	DirAccess.remove_absolute(frames_directory)
+
+	for file_name in STALE_FILES:
+		DirAccess.remove_absolute("%s/%s" % [directory, file_name])
 
 
 func _write_frames(directory: String, first_frame: Image) -> void:
