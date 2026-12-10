@@ -40,7 +40,7 @@ enum Errand { IDLE, TO_BALL, PICKING_UP, CARRYING }
 ## The layer the settled dog draws on, behind the other placed items.
 @export var rest_z_index: int = -2
 
-## How long the dog takes to settle down or stand back up, in seconds.
+## How long the dog takes to stand back up, in seconds.
 @export var settle_time: float = 0.35
 
 var _errand: Errand = Errand.IDLE
@@ -54,6 +54,7 @@ var _standing_z_index: int
 var _settled: bool = false
 var _settle_tween: Tween
 var _rest_start_distance: float = 0.0
+var _rest_start_scale: Vector2
 
 
 func _ready() -> void:
@@ -84,7 +85,6 @@ func _physics_process(delta: float) -> void:
 
 
 ## The index of the ball nearest `from_x` along the floor, or -1 when none is fetchable.
-## Balls within `clearance` of `drop_off` along the floor are skipped, however high they stack.
 static func nearest_fetchable(
 	from_x: float, ball_positions: Array[Vector2], drop_off: Vector2, clearance: float
 ) -> int:
@@ -130,7 +130,6 @@ func _look_for_ball() -> void:
 	_play(&"run")
 
 
-# With nothing to fetch, the dog returns to its rest point, shrinking as it recedes.
 func _rest(delta: float) -> void:
 	var to_home: Vector2 = _home - global_position
 	var distance: float = to_home.length()
@@ -142,14 +141,16 @@ func _rest(delta: float) -> void:
 		return
 
 	_play(&"walk")
-	sprite.flip_h = to_home.x < 0.0
+	_face(to_home.x)
 
 	if _rest_start_distance <= 0.0:
 		_rest_start_distance = distance
+		_kill_settle()
+		_rest_start_scale = scale
 
 	var progress: float = 1.0 - distance / _rest_start_distance
 
-	scale = _standing_scale.lerp(_standing_scale * rest_scale, progress)
+	scale = _rest_start_scale.lerp(_standing_scale * rest_scale, progress)
 	global_position = global_position.move_toward(_home, walk_speed * delta)
 
 
@@ -222,7 +223,6 @@ func _bob() -> float:
 	return -bob_amplitude if sprite.frame % 2 == 0 else bob_amplitude
 
 
-# The fetched ball's own sprite rides at the mouth while the floor copy goes out of sight.
 func _take_into_mouth(ball: Ball) -> void:
 	if ball.sprite == null:
 		return
@@ -233,12 +233,12 @@ func _take_into_mouth(ball: Ball) -> void:
 	carried.texture_filter = ball.sprite.texture_filter
 
 	carried.show()
-	ball.sprite.hide()
+	ball.hide_art()
 
 
 func _drop_from_mouth() -> void:
-	if is_instance_valid(_mouth_ball) and _mouth_ball.sprite != null:
-		_mouth_ball.sprite.show()
+	if is_instance_valid(_mouth_ball):
+		_mouth_ball.show_art()
 
 	_mouth_ball = null
 
@@ -300,8 +300,7 @@ func _settle(at_rest: bool) -> void:
 	_settled = at_rest
 	z_index = rest_z_index if at_rest else _standing_z_index
 
-	if _settle_tween != null and _settle_tween.is_valid():
-		_settle_tween.kill()
+	_kill_settle()
 
 	if at_rest:
 		scale = _standing_scale * rest_scale
@@ -314,12 +313,17 @@ func _settle(at_rest: bool) -> void:
 	_settle_tween.tween_property(self, "scale", _standing_scale, settle_time)
 
 
+# The settle tween and the rest walk both write scale, so whichever takes over ends the other.
+func _kill_settle() -> void:
+	if _settle_tween != null and _settle_tween.is_valid():
+		_settle_tween.kill()
+
+
 func _go_idle() -> void:
 	_target = null
 	_errand = Errand.IDLE
 
 
-# A carried ball stays loose where it lay, so a save mid-carry keeps it.
 func _on_animation_finished() -> void:
 	if _errand != Errand.PICKING_UP:
 		return
@@ -333,6 +337,7 @@ func _on_animation_finished() -> void:
 	_carried_key = _target.ball_key
 	_target = null
 
+	# A carried ball stays loose where it lay, so a save mid-carry keeps it.
 	BallTracker.release_ball(_carried_key)
 
 	_mouth_ball = null
