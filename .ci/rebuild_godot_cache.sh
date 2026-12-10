@@ -84,7 +84,8 @@ done < <(ps -axo 'pid=,args=' 2> /dev/null || true)
 
 cache_files=()
 
-for candidate in "$editor_directory"/filesystem_cache[0-9]*; do
+for candidate in "$editor_directory"/filesystem_cache*; do
+	[[ "${candidate##*/}" =~ ^filesystem_cache[0-9]+$ ]] || continue
 	{ [ -f "$candidate" ] && [ ! -L "$candidate" ]; } || continue
 	cache_files+=("$candidate")
 done
