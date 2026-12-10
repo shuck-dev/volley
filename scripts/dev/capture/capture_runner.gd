@@ -195,7 +195,7 @@ func _stage_events(scenario: String, venue: Node) -> void:
 		"feeder_spark":
 			var feeder: Feeder = await _hover_feeder(venue)
 
-			feeder.knob.turn(1)
+			feeder.knob.turn_up()
 
 			await get_tree().create_timer(SPARK_CAPTURE_SECONDS).timeout
 

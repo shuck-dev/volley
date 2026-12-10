@@ -76,12 +76,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not hit_area.contains_point(mouse_position):
 		return
 
-	var notches: int = _notches_for_press(mouse_button.button_index, mouse_position)
+	var direction: int = _direction_for_press(mouse_button.button_index, mouse_position)
 
-	if notches == 0:
+	if direction == 0:
 		return
 
-	turn(notches)
+	_turn(direction)
 
 	get_viewport().set_input_as_handled()
 
@@ -96,24 +96,17 @@ func _draw() -> void:
 	)
 
 
-## Turns the knob by a number of notches, refusing with a jolt when the notch is locked.
-func turn(notches: int) -> void:
-	var target: int = notch + notches
-
-	if target < 1 or target > highest_notch:
-		return
-
-	if target > unlocked_notches:
-		_refuse(signf(notches))
-
-		return
-
-	notch = target
-
-	turned.emit(notch)
+## Turns the knob one notch up, refusing with a jolt when that notch is locked.
+func turn_up() -> void:
+	_turn(1)
 
 
-func _notches_for_press(button: MouseButton, mouse_position: Vector2) -> int:
+## Turns the knob one notch down.
+func turn_down() -> void:
+	_turn(-1)
+
+
+func _direction_for_press(button: MouseButton, mouse_position: Vector2) -> int:
 	match button:
 		MOUSE_BUTTON_WHEEL_UP:
 			return 1
@@ -127,6 +120,22 @@ func _notches_for_press(button: MouseButton, mouse_position: Vector2) -> int:
 			return 1 if is_right_half else -1
 
 	return 0
+
+
+func _turn(direction: int) -> void:
+	var target: int = notch + direction
+
+	if target < 1 or target > highest_notch:
+		return
+
+	if target > unlocked_notches:
+		_refuse(direction)
+
+		return
+
+	notch = target
+
+	turned.emit(notch)
 
 
 func _pointer_angle() -> float:
