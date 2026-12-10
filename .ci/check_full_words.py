@@ -100,10 +100,16 @@ GD_TYPE = re.compile(rf"\b(?:class_name|class)\s+({NAME})")
 GD_ENUM = re.compile(rf"\benum\s*({NAME})?\s*\{{([^}}]*)\}}")
 GD_ACCESSOR = re.compile(r"(?:^|[:,])[ \t]*set\s*\(", re.MULTILINE)
 GD_CALLABLE = re.compile(rf"\b(func|signal)\s*({NAME})?\s*\(")
-SH_ASSIGNMENT = re.compile(rf"({NAME})\+?=")
+SH_ASSIGNMENT = re.compile(rf"({NAME})(?:\[[^\]]*\])?\+?=")
+SH_REDIRECT = re.compile(r"[<>&]+")
 SH_OPERATOR = re.compile(r"[;&|()]+")
 SH_KEYWORDS = {"if", "elif", "then", "else", "do", "while", "until", "!", "{", "time"}
 SH_DECLARERS = {"local", "declare", "typeset", "readonly", "export"}
+SH_FLAG_ARGUMENTS = {
+    "read": {"-p", "-d", "-n", "-N", "-t", "-u", "-i"},
+    "mapfile": {"-d", "-n", "-O", "-s", "-u", "-C", "-c"},
+    "readarray": {"-d", "-n", "-O", "-s", "-u", "-C", "-c"},
+}
 SH_FUNCTION = re.compile(rf"(?:^|[;&|(]\s*)(?:function\s+)?({NAME})\s*\(\s*\)|\bfunction\s+({NAME})")
 SH_LOOP = re.compile(rf"\bfor\s+({NAME})\s+in\b")
 
@@ -237,11 +243,16 @@ def shell_commands(code):
         tokens = code.split()
 
     command = []
+    redirected = False
 
     for token in tokens:
         if SH_OPERATOR.fullmatch(token):
             yield command
             command = []
+        elif SH_REDIRECT.fullmatch(token):
+            redirected = True
+        elif redirected:
+            redirected = False
         else:
             command.append(token)
 
@@ -259,12 +270,28 @@ def shell_command_names(command):
     if not command:
         return
 
-    if command[0] in SH_DECLARERS | {"read"}:
-        for word in command[1:]:
-            match = re.match(NAME, word)
+    if command[0] == "printf" and "-v" in command[1:-1]:
+        yield command[command.index("-v") + 1]
+    elif command[0] == "getopts" and len(command) > 2:
+        yield command[2]
+    elif command[0] in SH_FLAG_ARGUMENTS or command[0] in SH_DECLARERS:
+        yield from declared_words(command)
 
-            if not word.startswith("-") and match:
-                yield match.group(0)
+
+def declared_words(command):
+    skipped = SH_FLAG_ARGUMENTS.get(command[0], set())
+    words = iter(command[1:])
+
+    for word in words:
+        if word in skipped:
+            next(words, None)
+
+            continue
+
+        match = re.match(NAME, word)
+
+        if not word.startswith("-") and match:
+            yield match.group(0)
 
 
 def shell_names(path):
