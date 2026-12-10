@@ -15,6 +15,6 @@ void vertex() {
 void fragment() {
 	float falloff = 1.0 - smoothstep(0.0, light_radius, distance(world_position, light_position));
 	float amount = clamp(light_energy * falloff, 0.0, 1.0);
-	vec3 warmed = min(COLOR.rgb * light_colour + light_colour * light_lift, vec3(1.0));
-	COLOR.rgb = mix(COLOR.rgb, warmed, amount);
+	vec3 lit = min(COLOR.rgb * light_colour + light_colour * light_lift, vec3(1.0));
+	COLOR.rgb = mix(COLOR.rgb, lit, amount);
 }

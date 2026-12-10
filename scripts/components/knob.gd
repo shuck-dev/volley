@@ -21,7 +21,7 @@ static var _has_sparked: bool = false
 ## The sparks thrown off the pointer's tip when a turn is refused.
 @export var spark: CPUParticles2D
 
-## The warm glow the sparks cast when a turn is refused.
+## The glow the sparks cast when a turn is refused.
 @export var glow: ShaderMaterial
 
 ## The area a click or scroll turns the knob from.
@@ -155,7 +155,7 @@ func _refuse(direction: float) -> void:
 
 	_has_sparked = true
 	_throw_sparks(direction)
-	_warm_glow()
+	_glow()
 
 
 func _jolt_pointer(direction: float) -> void:
@@ -177,7 +177,7 @@ func _throw_sparks(direction: float) -> void:
 	spark.restart()
 
 
-func _warm_glow() -> void:
+func _glow() -> void:
 	glow.set_shader_parameter(&"light_position", spark.global_position)
 
 	if _glow_tween != null:
