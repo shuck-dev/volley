@@ -215,6 +215,10 @@ def gdscript_names(path):
             yield line_of(match.end()), name
 
 
+def is_self(node):
+    return isinstance(node, ast.Name) and node.id == "self"
+
+
 def python_names(path):
     with open(path, "rb") as handle:
         tree = ast.parse(handle.read(), path)
@@ -226,7 +230,7 @@ def python_names(path):
             yield node.lineno, node.arg
         elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
             yield node.lineno, node.id
-        elif isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store):
+        elif isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store) and is_self(node.value):
             yield node.lineno, node.attr
         elif isinstance(node, ast.ExceptHandler) and node.name:
             yield node.lineno, node.name
