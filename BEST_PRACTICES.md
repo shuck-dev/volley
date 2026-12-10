@@ -119,7 +119,7 @@ When one spawner places items of many kinds, and only some of them need a refere
 
 Why a link node:
 
-- **GDScript has no interfaces.** The `trait` keyword is reserved but not implemented in 4.7, and an item's class already extends its own base, such as `DropTarget`, so a shared base class cannot carry the contract.
+- **GDScript has no interfaces.** The `trait` keyword is reserved but not implemented in 4.7 ([godot-proposals#6416](https://github.com/godotengine/godot-proposals/issues/6416)), and an item's class already extends its own base, such as `DropTarget`, so a shared base class cannot carry the contract.
 - **The spawner stays closed.** A new item that needs the references adds a link to its scene, and the spawner does not change.
 - **The references stay typed.** The link declares each one, so the item reads them without `has_method` or an untyped call.
 
