@@ -166,6 +166,17 @@ func get_balls() -> Array[Ball]:
 	return _balls
 
 
+## True while `ball` is one this tracker owns, untemporary and asleep on the venue floor.
+func is_loose(ball: Ball) -> bool:
+	return (
+		is_instance_valid(ball)
+		and not ball.is_temporary
+		and _balls.has(ball)
+		and ball.play_state == Ball.PlayState.OUT_REST
+		and ball.sleeping
+	)
+
+
 ## Soonest-to-arrive in-play ball approaching a paddle at `paddle_x`, null when none qualifies.
 func get_closest_approaching_ball(paddle_x: float, lane_sign: float) -> Ball:
 	var best: Ball = null
@@ -322,17 +333,6 @@ func _detach(old_ball: Ball) -> void:
 	var was_tracked: bool = _balls.has(old_ball)
 	_balls.erase(old_ball)
 
-	if old_ball.missed.is_connected(_on_ball_missed):
-		old_ball.missed.disconnect(_on_ball_missed)
-
-	if old_ball.tier_advanced.is_connected(_on_ball_tier_advanced):
-		old_ball.tier_advanced.disconnect(_on_ball_tier_advanced)
-
-	var on_settled: Callable = _on_ball_sleeping_state_changed.bind(old_ball)
-
-	if old_ball.sleeping_state_changed.is_connected(on_settled):
-		old_ball.sleeping_state_changed.disconnect(on_settled)
-
 	if was_tracked:
 		ball_removed.emit(old_ball)
 
@@ -368,6 +368,9 @@ func _register_ball(ball: Ball) -> void:
 
 
 func _on_ball_missed(ball: Ball) -> void:
+	if not _balls.has(ball):
+		return
+
 	ball_missed.emit(ball)
 
 	free_temporary.call_deferred(ball)
@@ -375,10 +378,7 @@ func _on_ball_missed(ball: Ball) -> void:
 
 # A ball that settles on the floor keeps that spot, so a reload puts it back there.
 func _on_ball_sleeping_state_changed(ball: Ball) -> void:
-	if not _balls.has(ball) or ball.is_temporary:
-		return
-
-	if not ball.sleeping or ball.play_state != Ball.PlayState.OUT_REST:
+	if not is_loose(ball):
 		return
 
 	BallManager.mark_loose_in_venue(ball.ball_key, ball.global_position)
@@ -393,4 +393,7 @@ func _on_save_cleared() -> void:
 
 
 func _on_ball_tier_advanced(ball: Ball, new_tier: int) -> void:
+	if not _balls.has(ball):
+		return
+
 	ball_tier_advanced.emit(ball, new_tier)

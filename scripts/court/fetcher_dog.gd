@@ -106,7 +106,7 @@ func _rest(delta: float) -> void:
 
 
 func _walk_to_ball(delta: float) -> void:
-	if not _is_settled(_target):
+	if not BallTracker.is_loose(_target):
 		_go_idle()
 
 		return
@@ -162,25 +162,17 @@ func _drop_off_position() -> Vector2:
 
 
 func _feeder() -> Node2D:
-	return placement_link.placer.find_placed(CatalogueManager.FEEDER_KEY)
+	return placement_link.find_placed(CatalogueManager.FEEDER_KEY)
 
 
 func _resting_balls() -> Array[Ball]:
 	var resting: Array[Ball] = []
 
 	for ball: Ball in BallTracker.get_balls():
-		if not ball.is_temporary and _is_settled(ball):
+		if BallTracker.is_loose(ball):
 			resting.append(ball)
 
 	return resting
-
-
-# A ball the player grabs leaves the tracker that frame, before its node is freed.
-func _is_settled(ball: Ball) -> bool:
-	if not is_instance_valid(ball) or BallTracker.get_ball_for_key(ball.ball_key) != ball:
-		return false
-
-	return ball.play_state == Ball.PlayState.OUT_REST and ball.sleeping
 
 
 func _go_idle() -> void:
@@ -193,7 +185,7 @@ func _on_animation_finished() -> void:
 	if _errand != Errand.PICKING_UP:
 		return
 
-	if not _is_settled(_target):
+	if not BallTracker.is_loose(_target):
 		_go_idle()
 
 		return
