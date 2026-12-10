@@ -38,6 +38,7 @@ var _standing_scale: Vector2
 var _standing_z_index: int
 var _settled: bool = false
 var _settle_tween: Tween
+var _rest_start_distance: float = 0.0
 
 
 func _ready() -> void:
@@ -110,17 +111,27 @@ func _look_for_ball() -> void:
 	sprite.play(&"walk")
 
 
-# With nothing to fetch, the dog goes back to where it was placed and lies down.
+# With nothing to fetch, the dog returns to its rest point, shrinking as it recedes.
 func _rest(delta: float) -> void:
-	var has_arrived: bool = _walk_to(_home.x, delta)
+	var to_home: Vector2 = _home - global_position
+	var distance: float = to_home.length()
 
-	if not has_arrived:
-		sprite.play(&"walk")
+	if distance <= reach:
+		sprite.play(&"rest")
+		_settle(true)
 
 		return
 
-	sprite.play(&"rest")
-	_settle(true)
+	sprite.play(&"walk")
+	sprite.flip_h = to_home.x < 0.0
+
+	if _rest_start_distance <= 0.0:
+		_rest_start_distance = distance
+
+	var progress: float = 1.0 - distance / _rest_start_distance
+
+	scale = _standing_scale.lerp(_standing_scale * rest_scale, progress)
+	global_position = global_position.move_toward(_home, walk_speed * delta)
 
 
 func _walk_to_ball(delta: float) -> void:
@@ -194,7 +205,7 @@ func _resting_balls() -> Array[Ball]:
 
 
 func _settle(at_rest: bool) -> void:
-	if _settled == at_rest:
+	if at_rest and _settled:
 		return
 
 	_settled = at_rest
@@ -203,10 +214,15 @@ func _settle(at_rest: bool) -> void:
 	if _settle_tween != null and _settle_tween.is_valid():
 		_settle_tween.kill()
 
+	if at_rest:
+		scale = _standing_scale * rest_scale
+
+		return
+
+	_rest_start_distance = 0.0
+
 	_settle_tween = create_tween()
-	_settle_tween.tween_property(
-		self, "scale", _standing_scale * rest_scale if at_rest else _standing_scale, settle_time
-	)
+	_settle_tween.tween_property(self, "scale", _standing_scale, settle_time)
 
 
 func _go_idle() -> void:
