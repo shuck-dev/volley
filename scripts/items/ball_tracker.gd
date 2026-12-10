@@ -58,6 +58,7 @@ func has_ball_in_play() -> bool:
 	return count_balls_in_play() > 0
 
 
+## How many tracked balls are in play, leaving out balls at rest.
 func count_balls_in_play() -> int:
 	var count := 0
 
