@@ -38,7 +38,7 @@ def violations_in(path):
     if normalised.startswith("tests/") or "/tests/" in normalised:
         callbacks = ENGINE_CALLBACKS | TEST_CALLBACKS
 
-    with open(path) as handle:
+    with open(path, encoding="utf-8") as handle:
         lines = handle.read().split("\n")
 
     scopes = [{"body_indent": 0, "latest": None}]
