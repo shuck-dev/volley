@@ -54,6 +54,7 @@ var _standing_z_index: int
 var _settled: bool = false
 var _settle_tween: Tween
 var _rest_start_distance: float = 0.0
+var _rest_start_scale: Vector2
 
 
 func _ready() -> void:
@@ -146,10 +147,12 @@ func _rest(delta: float) -> void:
 
 	if _rest_start_distance <= 0.0:
 		_rest_start_distance = distance
+		_kill_settle()
+		_rest_start_scale = scale
 
 	var progress: float = 1.0 - distance / _rest_start_distance
 
-	scale = _standing_scale.lerp(_standing_scale * rest_scale, progress)
+	scale = _rest_start_scale.lerp(_standing_scale * rest_scale, progress)
 	global_position = global_position.move_toward(_home, walk_speed * delta)
 
 
@@ -300,8 +303,7 @@ func _settle(at_rest: bool) -> void:
 	_settled = at_rest
 	z_index = rest_z_index if at_rest else _standing_z_index
 
-	if _settle_tween != null and _settle_tween.is_valid():
-		_settle_tween.kill()
+	_kill_settle()
 
 	if at_rest:
 		scale = _standing_scale * rest_scale
@@ -312,6 +314,12 @@ func _settle(at_rest: bool) -> void:
 
 	_settle_tween = create_tween()
 	_settle_tween.tween_property(self, "scale", _standing_scale, settle_time)
+
+
+# The settle tween and the rest walk both write scale, so whichever takes over ends the other.
+func _kill_settle() -> void:
+	if _settle_tween != null and _settle_tween.is_valid():
+		_settle_tween.kill()
 
 
 func _go_idle() -> void:
