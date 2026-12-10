@@ -187,11 +187,10 @@ func _write_outputs(scenario: String, venue: Node) -> void:
 
 	await RenderingServer.frame_post_draw
 
+	var first_frame_usec := Time.get_ticks_usec()
 	var image := get_viewport().get_texture().get_image()
 	var crops := {}
 	var skipped_crops := {}
-
-	image.save_png("%s/full.png" % directory)
 
 	for node_name in CROPPED_NODES:
 		var control := venue.find_child(node_name, true, false) as Control
@@ -201,11 +200,7 @@ func _write_outputs(scenario: String, venue: Node) -> void:
 
 			continue
 
-		var crop_rect := _screen_crop_rect(control, image.get_size())
-
-		image.get_region(crop_rect).save_png("%s/%s.png" % [directory, node_name])
-
-		crops[node_name] = crop_rect
+		crops[node_name] = _screen_crop_rect(control, image.get_size())
 
 	var report := {
 		"scenario": scenario,
@@ -215,49 +210,68 @@ func _write_outputs(scenario: String, venue: Node) -> void:
 		"skipped_crops": skipped_crops,
 		"layout": LayoutProbe.snapshot(venue),
 	}
+	var query_matches := {}
+
+	for selector in _selectors:
+		query_matches[selector] = LayoutProbe.query(venue, selector)
+
+	# Everything above is measured on frame 0, and the saves wait so they do not delay the filming.
+	await _write_frames(directory, image, first_frame_usec)
+
+	image.save_png("%s/full.png" % directory)
+
+	for node_name: String in crops:
+		var crop_rect: Rect2i = crops[node_name]
+
+		image.get_region(crop_rect).save_png("%s/%s.png" % [directory, node_name])
 
 	_write_json("%s/layout.json" % directory, report)
 
-	for selector in _selectors:
-		_write_query(scenario, venue, directory, selector)
+	for selector: String in query_matches:
+		var matches: Array[Dictionary] = query_matches[selector]
 
-	# Filmed last, so the crops, layout and queries describe frame 0 and not the animation's end.
-	await _write_frames(directory, image)
+		_write_query(scenario, directory, selector, matches)
 
 
 func _remove_stale_animation(directory: String) -> void:
 	var frames_directory := "%s/frames" % directory
 
-	for file_name in DirAccess.get_files_at(frames_directory):
-		DirAccess.remove_absolute("%s/%s" % [frames_directory, file_name])
+	if DirAccess.dir_exists_absolute(frames_directory):
+		for file_name in DirAccess.get_files_at(frames_directory):
+			DirAccess.remove_absolute("%s/%s" % [frames_directory, file_name])
 
-	DirAccess.remove_absolute(frames_directory)
+		DirAccess.remove_absolute(frames_directory)
 
 	for file_name in STALE_FILES:
 		DirAccess.remove_absolute("%s/%s" % [directory, file_name])
 
 
-func _write_frames(directory: String, first_frame: Image) -> void:
+func _write_frames(directory: String, first_frame: Image, first_frame_usec: int) -> void:
 	if not _is_filming():
 		return
 
 	var frames: Array[Image] = [first_frame]
+	var elapsed_seconds: Array[float] = [0.0]
 
 	for _frame in range(1, _frame_count):
 		await get_tree().create_timer(_frame_seconds).timeout
 
 		await RenderingServer.frame_post_draw
 
+		elapsed_seconds.append((Time.get_ticks_usec() - first_frame_usec) / 1_000_000.0)
 		frames.append(get_viewport().get_texture().get_image())
 
 	DirAccess.make_dir_recursive_absolute("%s/frames" % directory)
 
+	var times := FileAccess.open("%s/frames/times.txt" % directory, FileAccess.WRITE)
+
 	for frame_index in frames.size():
 		frames[frame_index].save_png("%s/frames/frame_%03d.png" % [directory, frame_index])
 
+		times.store_line("%d %.4f" % [frame_index, elapsed_seconds[frame_index]])
 
-func _write_query(scenario: String, venue: Node, directory: String, selector: String) -> void:
-	var matches := LayoutProbe.query(venue, selector)
+
+func _write_query(scenario: String, directory: String, selector: String, matches: Array) -> void:
 	var file_name := selector.replace("/", "_").replace("*", "star").replace("?", "q")
 
 	_write_json("%s/layout.%s.json" % [directory, file_name], matches)

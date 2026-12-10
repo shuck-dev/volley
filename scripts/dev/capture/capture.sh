@@ -81,19 +81,39 @@ capture_tree() {
 }
 
 # Turns each scenario's frames into an animation.gif and a labelled contact_sheet.png.
+# The runner stamps each frame's measured time in frames/times.txt, and both outputs follow those.
 assemble_animations() {
-	local frames_directory directory prepared frame index count columns framerate montage_arguments
+	local frames_directory directory prepared frame row index label duration columns concat_list
 	local crop_x crop_y crop_width crop_height
+	local montage_arguments timings
 
 	while IFS= read -r frames_directory; do
 		directory=$(dirname "$frames_directory")
 		prepared=$(mktemp -d -p "$scratch_directory")
+		concat_list="$prepared/frames.ffconcat"
 		montage_arguments=()
-		count=0
 
-		for frame in "$frames_directory"/frame_*.png; do
-			index=${frame##*_}
-			index=$((10#${index%.png}))
+		if [ ! -f "$frames_directory/times.txt" ]; then
+			echo "no times.txt in $frames_directory" >&2
+
+			return 1
+		fi
+
+		# One row per frame: index, label and how long it shows, the last repeating the gap before it.
+		mapfile -t timings < <(LC_ALL=C awk -v fallback="$frame_seconds" '
+			{ times[NR] = $2 }
+			END {
+				for (n = 1; n <= NR; n++) {
+					if (n < NR) { gap = times[n + 1] - times[n] } else if (n > 1) { gap = times[n] - times[n - 1] } else { gap = fallback }
+					printf "%d\t%02d · %.2fs\t%.4f\n", n - 1, n - 1, times[n], gap
+				}
+			}' "$frames_directory/times.txt")
+
+		echo "ffconcat version 1.0" >"$concat_list"
+
+		for row in "${timings[@]}"; do
+			IFS=$'\t' read -r index label duration <<<"$row"
+			frame=$(printf '%s/frame_%03d.png' "$frames_directory" "$index")
 
 			if [ -n "$crop" ]; then
 				IFS=, read -r crop_x crop_y crop_width crop_height <<<"$crop"
@@ -103,16 +123,17 @@ assemble_animations() {
 				magick "$frame" -filter point -resize "$((zoom * 100))%" "$prepared/$(basename "$frame")"
 			fi
 
-			montage_arguments+=(-label "$(printf '%02d · %.2fs' "$index" "$(awk -v i="$index" -v s="$frame_seconds" 'BEGIN { print i * s }')")" "$prepared/$(basename "$frame")")
-			count=$((count + 1))
+			montage_arguments+=(-label "$label" "$prepared/$(basename "$frame")")
+			printf "file '%s'\nduration %s\n" "$prepared/$(basename "$frame")" "$duration" >>"$concat_list"
 		done
 
-		framerate=$(awk -v s="$frame_seconds" 'BEGIN { printf "%.4f", 1 / s }')
+		# The concat demuxer drops the last duration unless its file is named once more.
+		printf "file '%s'\n" "$prepared/$(basename "$frame")" >>"$concat_list"
 
-		ffmpeg -nostdin -loglevel error -y -framerate "$framerate" -i "$prepared/frame_%03d.png" \
-			-vf "split[a][b];[a]palettegen[p];[b][p]paletteuse" -loop 0 "$directory/animation.gif"
+		ffmpeg -nostdin -loglevel error -y -f concat -safe 0 -i "$concat_list" \
+			-vf "split[a][b];[a]palettegen[p];[b][p]paletteuse" -fps_mode vfr -loop 0 "$directory/animation.gif"
 
-		columns=$(awk -v n="$count" 'BEGIN { c = int(sqrt(n)); if (c * c < n) c++; print c }')
+		columns=$(awk -v n="${#timings[@]}" 'BEGIN { c = int(sqrt(n)); if (c * c < n) c++; print c }')
 
 		magick montage -background '#202020' -fill white -pointsize 22 "${montage_arguments[@]}" \
 			-tile "${columns}x" -geometry '960x>+4+4' "$directory/contact_sheet.png"
