@@ -258,18 +258,11 @@ def shell_names(path):
                     yield index + 1, word
 
 
-def abbreviations_in(name, allowed):
+def words_in(name, allowed, table):
     if name in allowed:
         return []
 
-    return [part.lower() for part in WORD_PARTS.findall(name) if part.lower() in ABBREVIATIONS]
-
-
-def americanisms_in(name, allowed):
-    if name in allowed:
-        return []
-
-    return [part.lower() for part in WORD_PARTS.findall(name) if part.lower() in AMERICAN_WORDS]
+    return [part.lower() for part in WORD_PARTS.findall(name) if part.lower() in table]
 
 
 def names_in(path):
@@ -289,11 +282,11 @@ def main(paths):
         allowed = ALLOWLIST[path[path.rindex(".") :]]
 
         for line_number, name in names_in(path):
-            for word in abbreviations_in(name, allowed):
+            for word in words_in(name, allowed, ABBREVIATIONS):
                 failed = True
                 print(f"{path}:{line_number}: spell out `{word}` as `{ABBREVIATIONS[word]}` in `{name}`")
 
-            for word in americanisms_in(name, allowed):
+            for word in words_in(name, allowed, AMERICAN_WORDS):
                 failed = True
                 print(f"{path}:{line_number}: spell `{word}` as `{AMERICAN_WORDS[word]}` in `{name}`")
 
