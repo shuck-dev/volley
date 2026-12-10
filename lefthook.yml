@@ -67,6 +67,11 @@ pre-commit:
       exclude:
         - "addons/**"
       run: python3 .ci/check_full_words.py {staged_files}
+    method-order:
+      glob: "*.gd"
+      exclude:
+        - "addons/**"
+      run: python3 .ci/check_method_order.py {staged_files}
     ext-resource-uids:
       glob: "*.{tscn,tres,import,uid}"
       exclude:

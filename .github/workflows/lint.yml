@@ -118,6 +118,9 @@ jobs:
       - name: full words
         run: git ls-files -z '*.gd' '*.sh' '*.py' ':(exclude)addons' | xargs -0 python3 .ci/check_full_words.py
 
+      - name: method order
+        run: git diff -z --name-only --diff-filter=d HEAD^1 HEAD -- '*.gd' ':(exclude)addons' | xargs -0 -r python3 .ci/check_method_order.py
+
       - name: comment sentences
         run: git ls-files -z '*.gd' '*.py' '*.sh' '*.yml' '*.yaml' ':(exclude)addons' ':(exclude)build' | xargs -0 python3 .ci/check_comments.py
 
