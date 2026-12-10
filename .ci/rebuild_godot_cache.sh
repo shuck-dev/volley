@@ -40,47 +40,49 @@ if [ -L "$root/.godot" ] || [ -L "$editor_directory" ] || [ ! -d "$editor_direct
 fi
 
 # An editor on this project rewrites the cache from memory when it exits.
-while read -r process_id command_line; do
-	binary=${command_line%% *}
+if [ "$mode" = apply ]; then
+	while read -r process_id command_line; do
+		binary=${command_line%% *}
 
-	case "${binary##*/}" in
-		[Gg]odot*) ;;
-		*) continue ;;
-	esac
-	working_directory=$(readlink -f "/proc/$process_id/cwd" 2> /dev/null || true)
-	read -ra words <<< "$command_line"
-	candidates=("$working_directory")
-	previous=
-
-	for word in "${words[@]}"; do
-		project_argument=
-
-		case "$word" in
-			--path=*) project_argument=${word#--path=} ;;
-			*/project.godot | project.godot) project_argument=$(dirname -- "$word") ;;
-			*) [ "$previous" = --path ] && project_argument=$word ;;
+		case "${binary##*/}" in
+			[Gg]odot*) ;;
+			*) continue ;;
 		esac
-		previous=$word
+		working_directory=$(readlink -f "/proc/$process_id/cwd" 2> /dev/null || true)
+		read -ra words <<< "$command_line"
+		candidates=("$working_directory")
+		previous=
 
-		[ -n "$project_argument" ] || continue
+		for word in "${words[@]}"; do
+			project_argument=
 
-		case "$project_argument" in
-			/*) ;;
-			*) project_argument="$working_directory/$project_argument" ;;
-		esac
-		candidates+=("$(readlink -f -- "$project_argument" 2> /dev/null || true)")
-	done
+			case "$word" in
+				--path=*) project_argument=${word#--path=} ;;
+				*/project.godot | project.godot) project_argument=$(dirname -- "$word") ;;
+				*) [ "$previous" = --path ] && project_argument=$word ;;
+			esac
+			previous=$word
 
-	for candidate in "${candidates[@]}"; do
-		case "$candidate" in
-			"$root" | "$root"/*)
-				echo "rebuild-godot-cache: refused, a Godot process (process $process_id) has this project open, quit it first" >&2
+			[ -n "$project_argument" ] || continue
 
-				exit 1
-				;;
-		esac
-	done
-done < <(ps -axo 'pid=,args=' 2> /dev/null || true)
+			case "$project_argument" in
+				/*) ;;
+				*) project_argument="$working_directory/$project_argument" ;;
+			esac
+			candidates+=("$(readlink -f -- "$project_argument" 2> /dev/null || true)")
+		done
+
+		for candidate in "${candidates[@]}"; do
+			case "$candidate" in
+				"$root" | "$root"/*)
+					echo "rebuild-godot-cache: refused, a Godot process (process $process_id) has this project open, quit it first" >&2
+
+					exit 1
+					;;
+			esac
+		done
+	done < <(ps -axo 'pid=,args=' 2> /dev/null || true)
+fi
 
 if [ "$mode" = apply ] && ! command -v godot > /dev/null 2>&1; then
 	echo "rebuild-godot-cache: refused, godot is not on PATH to rebuild the cache after deleting it" >&2
