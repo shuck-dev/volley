@@ -5,14 +5,14 @@ extends Node2D
 
 enum Errand { IDLE, TO_BALL, PICKING_UP, CARRYING }
 
-## Where the mouth sits ahead of the dog's feet and above the floor, read off the frames.
-const MOUTH_OFFSET := Vector2(32.8, -32.0)
-
 ## What the venue hands the dog when it places it.
 @export var placement_link: PlacementLink
 
 ## The dog's walk, run, rest, carry and pick-up animations.
 @export var sprite: AnimatedSprite2D
+
+## Where the mouth sits ahead of the dog's feet, which the held ball rides on.
+@export var mouth: Marker2D
 
 @export_group("Movement")
 ## How fast the dog walks, in pixels per second.
@@ -201,7 +201,7 @@ func _walk_to(target_x: float, delta: float) -> bool:
 
 # The dog's foot position that puts its mouth over `ball_x`.
 func _mouth_lands_on(ball_x: float) -> float:
-	return ball_x - MOUTH_OFFSET.x * _facing
+	return ball_x - mouth.position.x * _facing
 
 
 # Faces the dog along `direction`, carrying its mouth with it.
@@ -215,7 +215,7 @@ func _face(direction: float) -> void:
 
 # The world position of the dog's mouth, where the held ball sits.
 func _mouth_position() -> Vector2:
-	return global_position + Vector2(MOUTH_OFFSET.x * _facing, MOUTH_OFFSET.y)
+	return global_position + Vector2(mouth.position.x * _facing, mouth.position.y)
 
 
 # Keeps the held ball in the mouth while it is picked up and carried.
