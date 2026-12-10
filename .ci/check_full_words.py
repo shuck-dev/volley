@@ -93,6 +93,7 @@ ALLOWLIST = {
 
 WORD_PARTS = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+")
 TYPE_PARAMETERS = {"TypeVar", "ParamSpec", "TypeVarTuple"}
+DUNDER = re.compile(r"__\w+__")
 NAME = r"[A-Za-z_]\w*"
 GD_VALUE = re.compile(rf"\b(?:var|const)\s+({NAME})")
 GD_LOOP = re.compile(rf"\bfor\s+({NAME})")
@@ -322,7 +323,7 @@ def words_in(name, allowed, table):
 
 def names_in(path):
     if path.endswith(".py"):
-        return python_names(path)
+        return ((line, name) for line, name in python_names(path) if not DUNDER.fullmatch(name))
 
     if path.endswith(".gd"):
         return gdscript_names(path)
