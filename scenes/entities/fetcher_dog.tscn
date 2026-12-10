@@ -9,6 +9,7 @@ script = ExtResource("1_dog")
 placement_link = NodePath("PlacementLink")
 sprite = NodePath("Sprite")
 carried = NodePath("CarriedBall")
+rest_scale = 0.9
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=841831866]
 position = Vector2(0, -32)

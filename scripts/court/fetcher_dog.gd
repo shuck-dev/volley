@@ -11,14 +11,18 @@ const MOUTH_OFFSET := Vector2(32.8, -32.0)
 ## What the venue hands the dog when it places it.
 @export var placement_link: PlacementLink
 
-## The dog's idle, walk, run, carry and pick-up animations.
+## The dog's walk, run, rest, carry and pick-up animations.
 @export var sprite: AnimatedSprite2D
 
 ## The fetched ball drawn in the dog's mouth.
 @export var carried: Sprite2D
 
+@export_group("Movement")
 ## How fast the dog walks, in pixels per second.
 @export var walk_speed: float = 220.0
+
+## How much faster than its walk the dog runs while it is after a ball.
+@export var run_speed_scale: float = 1.75
 
 ## How close the dog walks to a ball or a drop-off before it stops.
 @export var reach: float = 12.0
@@ -26,16 +30,33 @@ const MOUTH_OFFSET := Vector2(32.8, -32.0)
 ## Without a feeder, balls this close along the floor to where the dog drops them are left alone.
 @export var drop_off_clearance: float = 80.0
 
+@export_group("Rest")
+## How small the dog draws once it settles out of the way.
+@export var rest_scale: float = 0.55
+
+## The layer the settled dog draws on, behind the other placed items.
+@export var rest_z_index: int = -2
+
+## How long the dog takes to settle down or stand back up, in seconds.
+@export var settle_time: float = 0.35
+
 var _errand: Errand = Errand.IDLE
 var _target: Ball
 var _mouth_ball: Ball
 var _carried_key: String = ""
 var _home: Vector2
 var _facing: float = 1.0
+var _standing_scale: Vector2
+var _standing_z_index: int
+var _settled: bool = false
+var _settle_tween: Tween
+var _rest_start_distance: float = 0.0
 
 
 func _ready() -> void:
 	_home = global_position
+	_standing_scale = scale
+	_standing_z_index = z_index
 
 	carried.hide()
 	sprite.animation_finished.connect(_on_animation_finished)
@@ -102,21 +123,31 @@ func _look_for_ball() -> void:
 	_errand = Errand.TO_BALL
 
 	_face(_target.global_position.x - global_position.x)
-	sprite.play(&"walk")
+	_settle(false)
+	_play(&"run")
 
 
-# With nothing to fetch, the dog goes back to where it was placed and lies down.
+# With nothing to fetch, the dog returns to its rest point, shrinking as it recedes.
 func _rest(delta: float) -> void:
-	_face(_home.x - global_position.x)
+	var to_home: Vector2 = _home - global_position
+	var distance: float = to_home.length()
 
-	var has_arrived: bool = _walk_to(_home.x, delta)
-
-	if not has_arrived:
-		sprite.play(&"walk")
+	if distance <= reach:
+		_play(&"rest")
+		_settle(true)
 
 		return
 
-	sprite.play(&"rest")
+	_play(&"walk")
+	sprite.flip_h = to_home.x < 0.0
+
+	if _rest_start_distance <= 0.0:
+		_rest_start_distance = distance
+
+	var progress: float = 1.0 - distance / _rest_start_distance
+
+	scale = _standing_scale.lerp(_standing_scale * rest_scale, progress)
+	global_position = global_position.move_toward(_home, walk_speed * delta)
 
 
 func _walk_to_ball(delta: float) -> void:
@@ -154,12 +185,13 @@ func _carry(delta: float) -> void:
 
 
 func _walk_to(target_x: float, delta: float) -> bool:
-	var offset: float = target_x - global_position.x
+	var target := Vector2(target_x, _floor_y())
+	var to_target: Vector2 = target - global_position
 
-	if absf(offset) <= reach:
+	if to_target.length() <= reach:
 		return true
 
-	global_position.x = move_toward(global_position.x, target_x, walk_speed * delta)
+	global_position = global_position.move_toward(target, _speed() * delta)
 
 	return false
 
@@ -203,6 +235,20 @@ func _drop_from_mouth() -> void:
 	carried.hide()
 
 
+# The balls' resting height is the floor the dog walks on.
+func _floor_y() -> float:
+	return BallTracker.get_court_ball_spawn().y
+
+
+func _speed() -> float:
+	return walk_speed * run_speed_scale if _errand == Errand.TO_BALL else walk_speed
+
+
+func _play(animation: StringName) -> void:
+	if sprite.animation != animation or not sprite.is_playing():
+		sprite.play(animation)
+
+
 func _deliver_carried_ball() -> void:
 	if _feeder() != null:
 		BallManager.load_into_feeder(_carried_key)
@@ -235,6 +281,27 @@ func _resting_balls() -> Array[Ball]:
 			resting.append(ball)
 
 	return resting
+
+
+func _settle(at_rest: bool) -> void:
+	if at_rest and _settled:
+		return
+
+	_settled = at_rest
+	z_index = rest_z_index if at_rest else _standing_z_index
+
+	if _settle_tween != null and _settle_tween.is_valid():
+		_settle_tween.kill()
+
+	if at_rest:
+		scale = _standing_scale * rest_scale
+
+		return
+
+	_rest_start_distance = 0.0
+
+	_settle_tween = create_tween()
+	_settle_tween.tween_property(self, "scale", _standing_scale, settle_time)
 
 
 func _go_idle() -> void:
