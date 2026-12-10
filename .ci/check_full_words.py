@@ -52,27 +52,10 @@ BRITISH_DICTIONARY = Path(__file__).with_name("dictionary_en_gb.txt")
 AMERICAN_WORDS = dict(line.split("->") for line in BRITISH_DICTIONARY.read_text().splitlines() if "->" in line)
 ABBREVIATIONS = {word: full for short, full in FULL_WORDS.items() for word in (short, short + "s")}
 
-# Names a file must declare as the engine or the standard library spells them.
+# Names a file must declare as the engine spells them.
 ENGINE_NAMES = {
     "_init",
     "_initialize",
-}
-STANDARD_LIBRARY_NAMES = {
-    "__init__",
-    "__str__",
-    "__repr__",
-    "__len__",
-    "__dict__",
-    "__enter__",
-    "__exit__",
-    "__iter__",
-    "__next__",
-    "__getitem__",
-    "__setitem__",
-    "__contains__",
-    "__eq__",
-    "__hash__",
-    "__call__",
 }
 
 # Game names that predate this check, kept until a gdscript-implementer pass spells them out.
@@ -103,7 +86,7 @@ LEGACY_GDSCRIPT_NAMES = {
 
 ALLOWLIST = {
     ".gd": ENGINE_NAMES | LEGACY_GDSCRIPT_NAMES,
-    ".py": STANDARD_LIBRARY_NAMES,
+    ".py": set(),
     ".sh": set(),
 }
 
