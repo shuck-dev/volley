@@ -4,11 +4,10 @@
 [ext_resource type="SpriteFrames" uid="uid://bui682q63jkdk" path="res://resources/animations/dog.tres" id="2_frames"]
 [ext_resource type="Script" uid="uid://bwflnunjkuy7w" path="res://scripts/items/placement_link.gd" id="3_link"]
 
-[node name="FetcherDog" type="Node2D" unique_id=1399808632 node_paths=PackedStringArray("placement_link", "sprite", "carried")]
+[node name="FetcherDog" type="Node2D" unique_id=1399808632 node_paths=PackedStringArray("placement_link", "sprite")]
 script = ExtResource("1_dog")
 placement_link = NodePath("PlacementLink")
 sprite = NodePath("Sprite")
-carried = NodePath("CarriedBall")
 rest_scale = 0.9
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=841831866]
@@ -16,9 +15,6 @@ position = Vector2(0, -32)
 scale = Vector2(0.8, 0.8)
 sprite_frames = ExtResource("2_frames")
 animation = &"rest"
-
-[node name="CarriedBall" type="Sprite2D" parent="." unique_id=1752938401]
-visible = false
 
 [node name="PlacementLink" type="Node" parent="." unique_id=1631605807]
 script = ExtResource("3_link")
