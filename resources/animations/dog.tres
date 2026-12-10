@@ -1,0 +1,86 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://bui682q63jkdk"]
+
+[ext_resource type="Texture2D" uid="uid://btdjx3u1vshn2" path="res://assets/sprites/dog/idle/dog_idle_01.tmp.png" id="1_idle1"]
+[ext_resource type="Texture2D" uid="uid://caur7fme16s03" path="res://assets/sprites/dog/idle/dog_idle_02.tmp.png" id="1_idle2"]
+[ext_resource type="Texture2D" uid="uid://bc5rcce3vgrak" path="res://assets/sprites/dog/walk/dog_walk_01.tmp.png" id="2_walk1"]
+[ext_resource type="Texture2D" uid="uid://dsfcbh8w6yif3" path="res://assets/sprites/dog/walk/dog_walk_02.tmp.png" id="2_walk2"]
+[ext_resource type="Texture2D" uid="uid://5il7xwrmdhs2" path="res://assets/sprites/dog/walk/dog_walk_03.tmp.png" id="2_walk3"]
+[ext_resource type="Texture2D" uid="uid://btct7a25cwul4" path="res://assets/sprites/dog/walk/dog_walk_04.tmp.png" id="2_walk4"]
+[ext_resource type="Texture2D" uid="uid://bm5emhr6j1t4d" path="res://assets/sprites/dog/carry_walk/dog_carry_walk_01.tmp.png" id="3_carry_walk1"]
+[ext_resource type="Texture2D" uid="uid://bggmve26hd2o2" path="res://assets/sprites/dog/carry_walk/dog_carry_walk_02.tmp.png" id="3_carry_walk2"]
+[ext_resource type="Texture2D" uid="uid://b464bvta2t2pb" path="res://assets/sprites/dog/carry_walk/dog_carry_walk_03.tmp.png" id="3_carry_walk3"]
+[ext_resource type="Texture2D" uid="uid://cotko6d6bfmsy" path="res://assets/sprites/dog/carry_walk/dog_carry_walk_04.tmp.png" id="3_carry_walk4"]
+[ext_resource type="Texture2D" uid="uid://dirr6no82f67b" path="res://assets/sprites/dog/pick_up/dog_pick_up_01.tmp.png" id="4_pick_up1"]
+[ext_resource type="Texture2D" uid="uid://cqrrxqq4wnkmw" path="res://assets/sprites/dog/pick_up/dog_pick_up_02.tmp.png" id="4_pick_up2"]
+[ext_resource type="Texture2D" uid="uid://bwnf23wchtaw1" path="res://assets/sprites/dog/rest/dog_rest_01.tmp.png" id="5_rest1"]
+[ext_resource type="Texture2D" uid="uid://xp0hfs672pih" path="res://assets/sprites/dog/rest/dog_rest_02.tmp.png" id="5_rest2"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_idle1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_idle2")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 2.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_walk1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_walk2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_walk3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_walk4")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_carry_walk1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_carry_walk2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_carry_walk3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_carry_walk4")
+}],
+"loop": true,
+"name": &"carry_walk",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_pick_up1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_pick_up2")
+}],
+"loop": false,
+"name": &"pick_up",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_rest1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_rest2")
+}],
+"loop": true,
+"name": &"rest",
+"speed": 2.0
+}]
