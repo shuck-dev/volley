@@ -55,11 +55,12 @@ corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
-[sub_resource type="FontVariation" id="FontVariation_body_bold"]
+[sub_resource type="FontVariation" id="FontVariation_body_bold_on_dark"]
 base_font = ExtResource("1_nunito")
 variation_opentype = {
 2003265652: 700
 }
+variation_embolden = 0.4
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bar_button_hover"]
 content_margin_left = 22.0
@@ -94,29 +95,15 @@ texture_margin_top = 8.0
 texture_margin_right = 13.0
 texture_margin_bottom = 10.0
 
-[sub_resource type="FontVariation" id="FontVariation_body"]
+[sub_resource type="FontVariation" id="FontVariation_body_on_dark"]
 base_font = ExtResource("1_nunito")
 variation_opentype = {
 2003265652: 500
 }
+variation_embolden = 0.4
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bar_text"]
 content_margin_bottom = 8.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_tag"]
-content_margin_left = 16.0
-content_margin_top = 6.0
-content_margin_right = 16.0
-content_margin_bottom = 10.0
-bg_color = Color(0.98, 0.95, 0.87, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_color = Color(0.72, 0.62, 0.46, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-shadow_color = Color(0, 0, 0, 0.18)
-shadow_size = 3
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bar_well"]
 content_margin_left = 14.0
@@ -128,6 +115,12 @@ texture_margin_left = 12.0
 texture_margin_top = 12.0
 texture_margin_right = 12.0
 texture_margin_bottom = 12.0
+
+[sub_resource type="FontVariation" id="FontVariation_body_bold"]
+base_font = ExtResource("1_nunito")
+variation_opentype = {
+2003265652: 700
+}
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
 
@@ -188,20 +181,6 @@ variation_opentype = {
 }
 variation_embolden = 0.3
 
-[sub_resource type="FontVariation" id="FontVariation_body_on_dark"]
-base_font = ExtResource("1_nunito")
-variation_opentype = {
-2003265652: 500
-}
-variation_embolden = 0.4
-
-[sub_resource type="FontVariation" id="FontVariation_body_bold_on_dark"]
-base_font = ExtResource("1_nunito")
-variation_opentype = {
-2003265652: 700
-}
-variation_embolden = 0.4
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header"]
 content_margin_left = 44.0
 content_margin_top = 22.0
@@ -216,6 +195,42 @@ base_font = ExtResource("2_fraunces")
 variation_opentype = {
 2003265652: 600
 }
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_scoreboard"]
+content_margin_left = 16.0
+content_margin_top = 0.0
+content_margin_right = 16.0
+content_margin_bottom = 4.0
+bg_color = Color(0.11, 0.09, 0.08, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85, 0.78, 0.64, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_color = Color(0, 0, 0, 0.3)
+shadow_size = 2
+shadow_offset = Vector2(0, 2)
+expand_margin_top = 2.0
+expand_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_tag"]
+content_margin_left = 16.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.98, 0.95, 0.87, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_color = Color(0.72, 0.62, 0.46, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+shadow_color = Color(0, 0, 0, 0.18)
+shadow_size = 3
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_price_tag"]
 content_margin_left = 6.0
@@ -233,26 +248,11 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_scoreboard"]
-content_margin_left = 16.0
-content_margin_top = 0.0
-content_margin_right = 16.0
-content_margin_bottom = 4.0
-bg_color = Color(0.11, 0.09, 0.08, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.85, 0.78, 0.64, 1)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
-expand_margin_top = 2.0
-expand_margin_bottom = 5.0
-shadow_color = Color(0, 0, 0, 0.3)
-shadow_size = 2
-shadow_offset = Vector2(0, 2)
+[sub_resource type="FontVariation" id="FontVariation_body"]
+base_font = ExtResource("1_nunito")
+variation_opentype = {
+2003265652: 500
+}
 
 [resource]
 default_font = SubResource("FontVariation_body")
