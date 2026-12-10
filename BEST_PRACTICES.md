@@ -109,6 +109,8 @@ Why a direct reference wins:
 - **It fails at the source.** An asserted reference stops a debug run the moment it is missing. A group lookup that finds nothing hands back an empty array or a null with no error, so a renamed group, a typo in the name, or a node that has not entered the tree yet fails silently, somewhere later.
 - **It says what it is.** A group with one member reads like a set, and invites code that loops over it or takes the first match.
 
+`.ci/check_singleton_groups.py` enforces this by rejecting `get_first_node_in_group`, in the pre-commit hook and the CI lint job.
+
 ### Cast once with `as` and a null guard
 
 Cast when a value's type is genuinely dynamic: an `InputEvent` arriving in `_input`, a body handed to a collision callback, or any base-typed argument an engine callback passes in. When the code is looking something up, hold a typed reference instead.
