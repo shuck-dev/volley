@@ -64,7 +64,17 @@ func serve_if_short() -> void:
 	BallTracker.bring_into_play(loaded[0], serve_point.global_position, _serve_velocity())
 
 
-static func _serve_velocity() -> Vector2:
-	var launch: Vector2 = BallManager.get_default_ball_launch_velocity()
+func _serve_velocity() -> Vector2:
+	var speed: float = BallManager.get_default_ball_launch_velocity().length()
 
-	return Vector2(-absf(launch.x), -absf(launch.y))
+	return serve_point.global_position.direction_to(_court_centre()) * speed
+
+
+func _court_centre() -> Vector2:
+	# The court places the feeder as its own child, and the court's origin is its centre.
+	var court := get_parent() as Node2D
+
+	if court == null:
+		return serve_point.global_position + Vector2.LEFT
+
+	return court.global_position
