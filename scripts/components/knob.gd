@@ -102,9 +102,11 @@ func _unhandled_input(event: InputEvent) -> void:
 func _draw() -> void:
 	var pointer := Vector2.from_angle(_pointer_angle()) * radius
 
-	draw_circle(Vector2.ZERO, radius, body_colour)
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 24, ink_colour, 2.0)
-	draw_line(pointer * _POINTER_INNER_RATIO, pointer * _POINTER_OUTER_RATIO, pointer_colour, 2.0)
+	draw_circle(Vector2.ZERO, radius, body_colour, true, -1.0, true)
+	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 32, ink_colour, 2.0, true)
+	draw_line(
+		pointer * _POINTER_INNER_RATIO, pointer * _POINTER_OUTER_RATIO, pointer_colour, 2.0, true
+	)
 
 
 ## Turns the knob by a number of notches, refusing with a jolt and sparks when the notch is locked.

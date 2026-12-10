@@ -57,7 +57,8 @@ func _draw_marks() -> void:
 			direction * radius * _TICK_INNER_RATIO,
 			direction * radius * _TICK_OUTER_RATIO,
 			ink_colour,
-			2.0
+			2.0,
+			true
 		)
 
 		var numeral := str(mark)
@@ -80,8 +81,8 @@ func _draw_marks() -> void:
 func _draw_needle() -> void:
 	var tip := Vector2.from_angle(_needle_angle(reading, highest_mark)) * radius * _NEEDLE_RATIO
 
-	draw_line(Vector2.ZERO, tip, needle_colour, 3.0)
-	draw_circle(Vector2.ZERO, 3.0, ink_colour)
+	draw_line(Vector2.ZERO, tip, needle_colour, 3.0, true)
+	draw_circle(Vector2.ZERO, 3.0, ink_colour, true, -1.0, true)
 
 
 func _draw_caption() -> void:

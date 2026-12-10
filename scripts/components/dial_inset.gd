@@ -42,8 +42,8 @@ func _notification(what: int) -> void:
 
 func _draw() -> void:
 	_draw_leader_lines()
-	draw_circle(Vector2.ZERO, radius, face_colour)
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, ink_colour, 3.0)
+	draw_circle(Vector2.ZERO, radius, face_colour, true, -1.0, true)
+	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 64, ink_colour, 3.0, true)
 
 
 ## Grows the inset out of the small spot into view, or shrinks it back into the spot.
@@ -89,7 +89,11 @@ func _draw_leader_lines() -> void:
 
 	for side: float in [1.0, -1.0]:
 		draw_line(
-			spot_centre + across * _SPOT_RADIUS * side, across * radius * side, ink_colour, 2.0
+			spot_centre + across * _SPOT_RADIUS * side,
+			across * radius * side,
+			ink_colour,
+			2.0,
+			true
 		)
 
-	draw_arc(spot_centre, _SPOT_RADIUS + 1.0, 0.0, TAU, 16, ink_colour, 2.0)
+	draw_arc(spot_centre, _SPOT_RADIUS + 1.0, 0.0, TAU, 24, ink_colour, 2.0, true)
