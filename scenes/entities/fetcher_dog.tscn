@@ -4,16 +4,17 @@
 [ext_resource type="SpriteFrames" uid="uid://bui682q63jkdk" path="res://resources/animations/dog.tres" id="2_frames"]
 [ext_resource type="Script" uid="uid://bwflnunjkuy7w" path="res://scripts/items/placement_link.gd" id="3_link"]
 
-[node name="FetcherDog" type="Node2D" node_paths=PackedStringArray("placement_link", "sprite")]
+[node name="FetcherDog" type="Node2D" unique_id=1741232774 node_paths=PackedStringArray("placement_link", "sprite")]
 script = ExtResource("1_dog")
 placement_link = NodePath("PlacementLink")
 sprite = NodePath("Sprite")
+rest_scale = 0.9
 
-[node name="Sprite" type="AnimatedSprite2D" parent="."]
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=664697589]
 position = Vector2(0, -32)
-scale = Vector2(0.5, 0.5)
+scale = Vector2(0.8, 0.8)
 sprite_frames = ExtResource("2_frames")
 animation = &"idle"
 
-[node name="PlacementLink" type="Node" parent="."]
+[node name="PlacementLink" type="Node" parent="." unique_id=542335338]
 script = ExtResource("3_link")
