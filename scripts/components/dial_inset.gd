@@ -5,9 +5,6 @@ class_name DialInset
 extends Node2D
 
 const _SPOT_RADIUS: float = 3.6
-const _OPEN_SECONDS: float = 0.18
-const _CLOSE_SECONDS: float = 0.1
-const _CLOSED_SCALE: float = 0.08
 
 ## The marker on the small spot this inset magnifies.
 @export var dial_point: Marker2D
@@ -21,6 +18,16 @@ const _CLOSED_SCALE: float = 0.08
 
 ## The rim and leader lines.
 @export var ink_colour: Color = Color(0.16, 0.18, 0.23)
+
+@export_group("Motion")
+## How long the inset takes to grow out of the spot, in seconds.
+@export var open_seconds: float = 0.18
+
+## How long the inset takes to shrink back into the spot, in seconds.
+@export var close_seconds: float = 0.1
+
+## The inset's scale while it sits shrunk into the spot.
+@export var closed_scale: float = 0.08
 
 var _is_open: bool = false
 var _rest_position: Vector2
@@ -63,18 +70,18 @@ func set_open(open: bool) -> void:
 	if open:
 		if not visible:
 			position = spot_position
-			scale = Vector2.ONE * _CLOSED_SCALE
+			scale = Vector2.ONE * closed_scale
 
 		visible = true
 
 		_open_tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		_open_tween.tween_property(self, "position", _rest_position, _OPEN_SECONDS)
-		_open_tween.tween_property(self, "scale", Vector2.ONE, _OPEN_SECONDS)
+		_open_tween.tween_property(self, "position", _rest_position, open_seconds)
+		_open_tween.tween_property(self, "scale", Vector2.ONE, open_seconds)
 
 		return
 
-	_open_tween.tween_property(self, "position", spot_position, _CLOSE_SECONDS)
-	_open_tween.tween_property(self, "scale", Vector2.ONE * _CLOSED_SCALE, _CLOSE_SECONDS)
+	_open_tween.tween_property(self, "position", spot_position, close_seconds)
+	_open_tween.tween_property(self, "scale", Vector2.ONE * closed_scale, close_seconds)
 	_open_tween.chain().tween_callback(hide)
 
 
