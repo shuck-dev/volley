@@ -5,7 +5,7 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feeder_drop"]
 size = Vector2(80, 110)
 
-[node name="Feeder" type="Area2D" node_paths=PackedStringArray("serve_timer", "serve_point", "hopper_bottom")]
+[node name="Feeder" type="Area2D" unique_id=487295845 node_paths=PackedStringArray("serve_timer", "serve_point", "hopper_bottom")]
 collision_layer = 0
 collision_mask = 3
 input_pickable = false
@@ -16,11 +16,12 @@ serve_timer = NodePath("ServeTimer")
 serve_point = NodePath("ServePoint")
 hopper_bottom = NodePath("HopperBottom")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=403317428]
 position = Vector2(0, -55)
 shape = SubResource("RectangleShape2D_feeder_drop")
 
-[node name="Base" type="ColorRect" parent="."]
+[node name="Base" type="ColorRect" parent="." unique_id=1119622527]
+show_behind_parent = true
 offset_left = -34.0
 offset_top = -40.0
 offset_right = 34.0
@@ -28,7 +29,7 @@ offset_bottom = 0.0
 mouse_filter = 2
 color = Color(0.3, 0.34, 0.4, 1)
 
-[node name="Hopper" type="ColorRect" parent="."]
+[node name="Hopper" type="ColorRect" parent="." unique_id=1120447012]
 show_behind_parent = true
 offset_left = -14.0
 offset_top = -104.0
@@ -37,12 +38,12 @@ offset_bottom = -40.0
 mouse_filter = 2
 color = Color(0.2, 0.22, 0.26, 1)
 
-[node name="HopperBottom" type="Marker2D" parent="."]
+[node name="HopperBottom" type="Marker2D" parent="." unique_id=64325359]
 position = Vector2(0, -48)
 
-[node name="ServePoint" type="Marker2D" parent="."]
+[node name="ServePoint" type="Marker2D" parent="." unique_id=339985621]
 position = Vector2(-40, -30)
 
-[node name="ServeTimer" type="Timer" parent="."]
+[node name="ServeTimer" type="Timer" parent="." unique_id=1338271763]
 wait_time = 2.0
 autostart = true
