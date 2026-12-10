@@ -6,6 +6,7 @@ The allowed short forms id, url, ui and ms are simply absent from FULL_WORDS."""
 import ast
 import bisect
 import re
+import shlex
 import sys
 from pathlib import Path
 
@@ -99,10 +100,12 @@ GD_TYPE = re.compile(rf"\b(?:class_name|class)\s+({NAME})")
 GD_ENUM = re.compile(rf"\benum\s*({NAME})?\s*\{{([^}}]*)\}}")
 GD_ACCESSOR = re.compile(r"(?:^|[:,])[ \t]*set\s*\(", re.MULTILINE)
 GD_CALLABLE = re.compile(rf"\b(func|signal)\s*({NAME})?\s*\(")
-SH_ASSIGNMENT = re.compile(rf"(?<![\w$.\-/]){{?({NAME})\+?=(?!=)")
+SH_ASSIGNMENT = re.compile(rf"({NAME})\+?=")
+SH_OPERATOR = re.compile(r"[;&|()]+")
+SH_KEYWORDS = {"if", "elif", "then", "else", "do", "while", "until", "!", "{", "time"}
+SH_DECLARERS = {"local", "declare", "typeset", "readonly", "export"}
 SH_FUNCTION = re.compile(rf"(?:^|[;&|(]\s*)(?:function\s+)?({NAME})\s*\(\s*\)|\bfunction\s+({NAME})")
 SH_LOOP = re.compile(rf"\bfor\s+({NAME})\s+in\b")
-SH_DECLARING = re.compile(r"\b(?:local|declare|typeset|readonly|export|read)\b([^;&|]*)")
 
 
 def split_top_level(text):
@@ -225,6 +228,45 @@ def python_names(path):
             yield node.lineno, node.name
 
 
+def shell_commands(code):
+    try:
+        lexer = shlex.shlex(code, posix=True, punctuation_chars=True)
+        lexer.whitespace_split = True
+        tokens = list(lexer)
+    except ValueError:
+        tokens = code.split()
+
+    command = []
+
+    for token in tokens:
+        if SH_OPERATOR.fullmatch(token):
+            yield command
+            command = []
+        else:
+            command.append(token)
+
+    yield command
+
+
+def shell_command_names(command):
+    while command and command[0] in SH_KEYWORDS:
+        command = command[1:]
+
+    while command and SH_ASSIGNMENT.match(command[0]):
+        yield SH_ASSIGNMENT.match(command[0]).group(1)
+        command = command[1:]
+
+    if not command:
+        return
+
+    if command[0] in SH_DECLARERS | {"read"}:
+        for word in command[1:]:
+            match = re.match(NAME, word)
+
+            if not word.startswith("-") and match:
+                yield match.group(0)
+
+
 def shell_names(path):
     with open(path) as handle:
         lines = handle.read().split("\n")
@@ -233,19 +275,15 @@ def shell_names(path):
         if inside and not code:
             continue
 
-        for match in SH_ASSIGNMENT.finditer(code):
-            yield index + 1, match.group(1)
-
         for match in SH_FUNCTION.finditer(code):
             yield index + 1, match.group(1) or match.group(2)
 
         for match in SH_LOOP.finditer(code):
             yield index + 1, match.group(1)
 
-        for match in SH_DECLARING.finditer(code):
-            for word in match.group(1).split():
-                if re.fullmatch(NAME, word):
-                    yield index + 1, word
+        for command in shell_commands(lines[index]):
+            for name in shell_command_names(command):
+                yield index + 1, name
 
 
 def words_in(name, allowed, table):
