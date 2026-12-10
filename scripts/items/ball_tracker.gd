@@ -289,6 +289,11 @@ func _detach(old_ball: Ball) -> void:
 	if old_ball.tier_advanced.is_connected(_on_ball_tier_advanced):
 		old_ball.tier_advanced.disconnect(_on_ball_tier_advanced)
 
+	var on_settled: Callable = _on_ball_sleeping_state_changed.bind(old_ball)
+
+	if old_ball.sleeping_state_changed.is_connected(on_settled):
+		old_ball.sleeping_state_changed.disconnect(on_settled)
+
 	if was_tracked:
 		ball_removed.emit(old_ball)
 
@@ -311,6 +316,11 @@ func _register_ball(ball: Ball) -> void:
 	if not ball.tier_advanced.is_connected(_on_ball_tier_advanced):
 		ball.tier_advanced.connect(_on_ball_tier_advanced)
 
+	var on_settled: Callable = _on_ball_sleeping_state_changed.bind(ball)
+
+	if not ball.sleeping_state_changed.is_connected(on_settled):
+		ball.sleeping_state_changed.connect(on_settled)
+
 	for zone in _miss_zones:
 		ball.register_miss_zone(zone)
 
@@ -321,6 +331,14 @@ func _on_ball_missed(ball: Ball) -> void:
 	ball_missed.emit(ball)
 
 	free_temporary.call_deferred(ball)
+
+
+# A ball that settles on the floor keeps that spot, so a reload puts it back there.
+func _on_ball_sleeping_state_changed(ball: Ball) -> void:
+	if not ball.sleeping or ball.is_temporary or ball.play_state != Ball.PlayState.OUT_REST:
+		return
+
+	BallManager.mark_loose_in_venue(ball.ball_key, ball.global_position)
 
 
 ## Free autoload children on save clear, since the reload doesn't touch them.
