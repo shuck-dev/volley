@@ -109,6 +109,18 @@ Why a direct reference wins:
 - **It fails at the source.** A missing `@export` fails the scene wiring test, and an asserted `setup` argument stops a debug run the moment it is null. A group lookup that finds nothing hands back an empty array or a null with no error, so a renamed group, a typo in the name, or a node that has not entered the tree yet fails silently, somewhere later.
 - **It says what it is.** A group with one member reads like a set, and invites code that loops over it or takes the first match.
 
+### Hand placed items their references through a link node
+
+When one spawner places items of many kinds, and only some of them need a reference from it, give those item scenes a link node: a small child whose script holds the references and takes them through an asserted `setup`. The item wires the link as an `@export` and reads the references off it. The spawner finds the link with a typed search of the item's direct children and fills it when there is one, so it never casts to each item type.
+
+`CatalogueItemPlacer` places every bought catalogue item in the venue. The feeder carries a `PlacementLink`, which the placer fills with the drag controller and the court centre. The placeholder item needs nothing, so it carries no link and the placer skips it.
+
+Why a link node:
+
+- **GDScript has no interfaces.** The `trait` keyword is reserved but not implemented in 4.7, and an item's class already extends its own base, such as `DropTarget`, so a shared base class cannot carry the contract.
+- **The spawner stays closed.** A new item that needs the references adds a link to its scene, and the spawner does not change.
+- **The references stay typed.** The link declares each one, so the item reads them without `has_method` or an untyped call.
+
 `.ci/check_singleton_groups.py` enforces this by rejecting `get_first_node_in_group`, in the pre-commit hook and the CI lint job.
 
 ### Cast once with `as` and a null guard
