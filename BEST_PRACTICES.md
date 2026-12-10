@@ -113,7 +113,7 @@ Why a direct reference wins:
 
 When one spawner places items of many kinds, and only some of them need a reference from it, give those item scenes a link node: a small child whose script holds the references and takes them through an asserted `setup`. The item wires the link as an `@export` and reads the references off it. The spawner finds the link with a typed search of the item's direct children and fills it when there is one, so it never casts to each item type.
 
-`CatalogueItemPlacer` places every bought catalogue item in the venue. The feeder carries a `PlacementLink`, which the placer fills with the drag controller and the court centre. The placeholder item needs nothing, so it carries no link and the placer skips it.
+`CatalogueItemPlacer` places every bought catalogue item in the venue. The feeder carries a `PlacementLink`, which the placer fills with the drag controller and the court centre. A jukebox needs nothing from the venue, so it would carry no link and the placer would skip it.
 
 Why a link node:
 
