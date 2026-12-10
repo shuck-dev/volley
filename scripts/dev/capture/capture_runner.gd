@@ -112,7 +112,7 @@ func _capture_scenario(scenario: String) -> void:
 	if _is_overlay_enabled:
 		overlay = LayoutOverlay.attach(get_window())
 
-	if _frame_count == 1:
+	if not _is_filming():
 		await _settle()
 
 	await _write_outputs(scenario, venue)
@@ -167,8 +167,12 @@ func _stage_events(scenario: String, venue: Node) -> void:
 			shop.toggle_table()
 
 	# An animation is filmed from the trigger, so settling first would swallow it.
-	if _frame_count == 1:
+	if not _is_filming():
 		await _settle()
+
+
+func _is_filming() -> bool:
+	return _frame_count > 1
 
 
 func _write_outputs(scenario: String, venue: Node) -> void:
@@ -218,12 +222,12 @@ func _write_outputs(scenario: String, venue: Node) -> void:
 
 
 func _write_frames(directory: String, first_frame: Image) -> void:
-	if _frame_count == 1:
+	if not _is_filming():
 		return
 
 	var frames: Array[Image] = [first_frame]
 
-	for frame_index in range(1, _frame_count):
+	for _frame in range(1, _frame_count):
 		await get_tree().create_timer(_frame_seconds).timeout
 
 		await RenderingServer.frame_post_draw
