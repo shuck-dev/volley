@@ -22,6 +22,8 @@ TEST_CALLBACKS = frozenset(["before_all", "before_each", "after_each", "after_al
 GROUP_NAMES = ("engine callback", "public", "private")
 DEFINITION = re.compile(r"^(\t*)(?:@\w+(?:\(.*?\))?\s+)*(?:(class)\s+\w+|(?:static\s+)?func\s+(\w+))")
 TRIPLE_QUOTE = '"""'
+# The sweep that reorders these files empties the list.
+BASELINE = ".ci/method_order_baseline.txt"
 
 
 def group_of(name, callbacks):
@@ -83,11 +85,27 @@ def violations_in(path):
             scope["latest"] = (group, name, number)
 
 
+def baseline():
+    with open(BASELINE, encoding="utf-8") as handle:
+        return {line.strip() for line in handle if line.strip()}
+
+
 def main(paths):
     failed = False
+    skipped = baseline()
 
     for path in paths:
-        for number, name, group, latest in violations_in(path):
+        found = list(violations_in(path))
+        key = path.removeprefix("./")
+
+        if key in skipped:
+            if not found:
+                failed = True
+                print(f"{path}:1: no method order violations left, delete it from {BASELINE}")
+
+            continue
+
+        for number, name, group, latest in found:
             failed = True
             print(
                 f"{path}:{number}: {GROUP_NAMES[group]} `{name}` belongs before the "
