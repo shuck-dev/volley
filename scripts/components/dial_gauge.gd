@@ -12,14 +12,15 @@ const _NEEDLE_RATIO: float = 0.75
 const _NUMERAL_FONT_SIZE: int = 11
 const _CAPTION_FONT_SIZE: int = 10
 
-## The gauge's radius in pixels.
-@export var radius: float = 38.0
-
 ## The highest number marked on the gauge.
 @export var highest_mark: int = 5
 
 ## The words under the needle's pivot.
 @export var caption: String = "IN PLAY"
+
+@export_group("Look")
+## The gauge's radius in pixels.
+@export var radius: float = 38.0
 
 ## The ticks, numerals and caption.
 @export var ink_colour: Color = Color(0.16, 0.18, 0.23)
@@ -40,8 +41,7 @@ func _draw() -> void:
 	_draw_caption()
 
 
-## The needle's angle for a reading, sweeping left to right across the top of the gauge.
-static func needle_angle(value: int, highest: int) -> float:
+static func _needle_angle(value: int, highest: int) -> float:
 	var weight: float = clampf(float(value - 1) / float(maxi(highest - 1, 1)), 0.0, 1.0)
 
 	return lerpf(_SWEEP_START, _SWEEP_END, weight)
@@ -51,7 +51,7 @@ func _draw_marks() -> void:
 	var font: Font = ThemeDB.fallback_font
 
 	for mark in range(1, highest_mark + 1):
-		var direction := Vector2.from_angle(needle_angle(mark, highest_mark))
+		var direction := Vector2.from_angle(_needle_angle(mark, highest_mark))
 
 		draw_line(
 			direction * radius * _TICK_INNER_RATIO,
@@ -78,7 +78,7 @@ func _draw_marks() -> void:
 
 
 func _draw_needle() -> void:
-	var tip := Vector2.from_angle(needle_angle(reading, highest_mark)) * radius * _NEEDLE_RATIO
+	var tip := Vector2.from_angle(_needle_angle(reading, highest_mark)) * radius * _NEEDLE_RATIO
 
 	draw_line(Vector2.ZERO, tip, needle_colour, 3.0)
 	draw_circle(Vector2.ZERO, 3.0, ink_colour)

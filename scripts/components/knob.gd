@@ -1,35 +1,39 @@
 ## A knob the player turns a notch at a time by click or scroll.
-## A notch past the unlocked ones refuses to turn and throws a spark.
+## A notch past the unlocked ones refuses to turn, jolting and throwing sparks off its pointer.
 
 class_name Knob
 extends Node2D
 
+## Emitted with the new notch each time the knob turns.
 signal turned(notch: int)
 
 const _SWEEP_START: float = PI * 0.75
 const _SWEEP_END: float = PI * 2.25
 const _HIT_MARGIN: float = 4.0
-const _SPARK_SECONDS: float = 0.45
-const _SPARK_RAYS: int = 7
-const _SPARK_REACH_RATIO: float = 1.1
+const _POINTER_INNER_RATIO: float = 0.2
+const _POINTER_OUTER_RATIO: float = 0.9
+const _JOLT_ANGLE: float = 0.2
+const _JOLT_SECONDS: float = 0.18
+const _SPARK_LIFT: float = 2.0
 
-## The knob's radius in pixels.
-@export var radius: float = 11.0
+## The sparks thrown off the pointer's tip when a turn is refused.
+@export var spark: CPUParticles2D
 
 ## The highest notch on the knob.
 @export var highest_notch: int = 5
 
+@export_group("Look")
+## The knob's radius in pixels.
+@export var radius: float = 11.0
+
 ## The knob's body.
 @export var body_colour: Color = Color(0.36, 0.4, 0.47)
 
-## The rim and the pointer groove.
+## The rim.
 @export var ink_colour: Color = Color(0.16, 0.18, 0.23)
 
 ## The pointer line on the knob's face.
 @export var pointer_colour: Color = Color(0.94, 0.89, 0.78)
-
-## The spark a refused turn throws.
-@export var spark_colour: Color = Color(1.0, 0.5, 0.08)
 
 ## The notch the knob is set to.
 var notch: int = 1:
@@ -37,13 +41,16 @@ var notch: int = 1:
 		notch = value
 		queue_redraw()
 
-## The highest notch the knob turns to, past which a turn sparks.
+## The highest notch the knob turns to, past which a turn is refused.
 var unlocked_notches: int = 1
 
-var _spark_strength: float = 0.0:
+var _jolt: float = 0.0:
 	set(value):
-		_spark_strength = value
+		_jolt = value
 		queue_redraw()
+
+var _jolt_direction: float = 1.0
+var _jolt_tween: Tween
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -74,15 +81,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	var pointer := Vector2.from_angle(_angle_for(notch)) * radius
+	var pointer := Vector2.from_angle(_pointer_angle()) * radius
 
 	draw_circle(Vector2.ZERO, radius, body_colour)
 	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 24, ink_colour, 2.0)
-	draw_line(pointer * 0.2, pointer * 0.9, pointer_colour, 2.0)
-	_draw_spark()
+	draw_line(pointer * _POINTER_INNER_RATIO, pointer * _POINTER_OUTER_RATIO, pointer_colour, 2.0)
 
 
-## Turns the knob by a number of notches, sparking instead when the target notch is still locked.
+## Turns the knob by a number of notches, refusing with a jolt and sparks when the notch is locked.
 func turn(notches: int) -> void:
 	var target: int = notch + notches
 
@@ -90,7 +96,7 @@ func turn(notches: int) -> void:
 		return
 
 	if target > unlocked_notches:
-		_spark()
+		_refuse(signf(notches))
 
 		return
 
@@ -99,26 +105,24 @@ func turn(notches: int) -> void:
 	turned.emit(notch)
 
 
-func _angle_for(value: int) -> float:
-	var weight: float = float(value - 1) / float(maxi(highest_notch - 1, 1))
+func _pointer_angle() -> float:
+	var weight: float = float(notch - 1) / float(maxi(highest_notch - 1, 1))
 
-	return lerpf(_SWEEP_START, _SWEEP_END, weight)
-
-
-func _spark() -> void:
-	_spark_strength = 1.0
-
-	create_tween().tween_property(self, "_spark_strength", 0.0, _SPARK_SECONDS)
+	return lerpf(_SWEEP_START, _SWEEP_END, weight) + _jolt * _JOLT_ANGLE * _jolt_direction
 
 
-func _draw_spark() -> void:
-	if _spark_strength <= 0.0:
-		return
+func _refuse(direction: float) -> void:
+	_jolt_direction = direction
+	_jolt = 1.0
 
-	var colour := Color(spark_colour, _spark_strength)
-	var reach: float = radius * _SPARK_REACH_RATIO * (1.5 - _spark_strength)
+	if _jolt_tween != null:
+		_jolt_tween.kill()
 
-	for ray in _SPARK_RAYS:
-		var direction := Vector2.from_angle(TAU * ray / _SPARK_RAYS + _spark_strength)
+	_jolt_tween = create_tween().set_trans(Tween.TRANS_BACK)
+	_jolt_tween.tween_property(self, "_jolt", 0.0, _JOLT_SECONDS)
 
-		draw_line(direction * radius, direction * (radius + reach), colour, 3.0)
+	var outward := Vector2.from_angle(_pointer_angle())
+
+	spark.position = outward * radius
+	spark.direction = outward + outward.orthogonal() * direction + Vector2.UP * _SPARK_LIFT
+	spark.restart()

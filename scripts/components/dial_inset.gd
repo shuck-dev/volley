@@ -61,9 +61,11 @@ func set_open(open: bool) -> void:
 	_open_tween = create_tween().set_parallel()
 
 	if open:
+		if not visible:
+			position = spot_position
+			scale = Vector2.ONE * _CLOSED_SCALE
+
 		visible = true
-		position = spot_position
-		scale = Vector2.ONE * _CLOSED_SCALE
 
 		_open_tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		_open_tween.tween_property(self, "position", _rest_position, _OPEN_SECONDS)

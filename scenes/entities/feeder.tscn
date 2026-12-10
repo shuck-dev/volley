@@ -7,9 +7,14 @@
 [ext_resource type="Script" uid="uid://b30kcckklq2tn" path="res://scripts/components/dial_inset.gd" id="5_dial"]
 [ext_resource type="Script" uid="uid://xfrqonsieo7t" path="res://scripts/components/dial_gauge.gd" id="6_gauge"]
 [ext_resource type="Script" uid="uid://k8bv0nfcm1k" path="res://scripts/components/knob.gd" id="7_knob"]
+[ext_resource type="Texture2D" uid="uid://crfli0huahv07" path="res://assets/effects/spark_streak.tmp.png" id="8_streak"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feeder_drop"]
 size = Vector2(80, 110)
+
+[sub_resource type="Gradient" id="Gradient_spark_cooling"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 0.97, 0.8, 1, 1, 0.72, 0.2, 1, 1, 0.4, 0.05, 0)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hopper_grab"]
 size = Vector2(28, 60)
@@ -77,6 +82,24 @@ dial_point = NodePath("../DialPoint")
 position = Vector2(0, -2)
 script = ExtResource("6_gauge")
 
-[node name="Knob" type="Node2D" parent="DialInset" unique_id=2099917144]
+[node name="Knob" type="Node2D" parent="DialInset" unique_id=2099917144 node_paths=PackedStringArray("spark")]
 position = Vector2(0, 32)
 script = ExtResource("7_knob")
+spark = NodePath("Spark")
+
+[node name="Spark" type="CPUParticles2D" parent="DialInset/Knob" unique_id=294462701]
+z_index = 1
+emitting = false
+amount = 14
+texture = ExtResource("8_streak")
+lifetime = 0.32
+one_shot = true
+explosiveness = 1.0
+spread = 50.0
+gravity = Vector2(0, 520)
+initial_velocity_min = 90.0
+initial_velocity_max = 200.0
+particle_flag_align_y = true
+scale_amount_min = 0.6
+scale_amount_max = 1.0
+color_ramp = SubResource("Gradient_spark_cooling")

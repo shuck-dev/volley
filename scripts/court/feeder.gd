@@ -3,7 +3,7 @@
 class_name Feeder
 extends DropTarget
 
-## The most balls in play the dial turns to before any upgrade.
+## The highest notch the knob turns to before any upgrade, one ball in play per notch.
 const BALLS_IN_PLAY: int = 1
 
 const _LOADED_BALL_RADIUS: float = 10.0
@@ -50,6 +50,9 @@ func _ready() -> void:
 
 	knob.unlocked_notches = BALLS_IN_PLAY
 	knob.turned.connect(_on_knob_turned)
+
+	gauge.highest_mark = knob.highest_notch
+	gauge.reading = knob.notch
 
 
 # The inset waits a moment before closing, so the cursor can cross from the feeder to the inset.
