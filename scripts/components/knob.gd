@@ -76,18 +76,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not hit_area.contains_point(mouse_position):
 		return
 
-	match mouse_button.button_index:
-		MOUSE_BUTTON_WHEEL_UP:
-			turn(1)
+	var notches: int = _notches_for_press(mouse_button.button_index, mouse_position)
 
-		MOUSE_BUTTON_WHEEL_DOWN:
-			turn(-1)
+	if notches == 0:
+		return
 
-		MOUSE_BUTTON_LEFT:
-			turn(1 if to_local(mouse_position).x >= 0.0 else -1)
-
-		_:
-			return
+	turn(notches)
 
 	get_viewport().set_input_as_handled()
 
@@ -117,6 +111,22 @@ func turn(notches: int) -> void:
 	notch = target
 
 	turned.emit(notch)
+
+
+func _notches_for_press(button: MouseButton, mouse_position: Vector2) -> int:
+	match button:
+		MOUSE_BUTTON_WHEEL_UP:
+			return 1
+
+		MOUSE_BUTTON_WHEEL_DOWN:
+			return -1
+
+		MOUSE_BUTTON_LEFT:
+			var is_right_half: bool = to_local(mouse_position).x >= 0.0
+
+			return 1 if is_right_half else -1
+
+	return 0
 
 
 func _pointer_angle() -> float:
