@@ -5,11 +5,17 @@ extends Node2D
 
 enum Errand { IDLE, TO_BALL, PICKING_UP, CARRYING }
 
+## Where the mouth sits ahead of the dog's feet and above the floor, read off the frames.
+const MOUTH_OFFSET := Vector2(32.8, -32.0)
+
 ## What the venue hands the dog when it places it.
 @export var placement_link: PlacementLink
 
-## The dog's idle, walk, carry and pick-up animations.
+## The dog's idle, walk, run, carry and pick-up animations.
 @export var sprite: AnimatedSprite2D
+
+## The fetched ball drawn in the dog's mouth.
+@export var carried: Sprite2D
 
 ## How fast the dog walks, in pixels per second.
 @export var walk_speed: float = 220.0
@@ -22,14 +28,19 @@ enum Errand { IDLE, TO_BALL, PICKING_UP, CARRYING }
 
 var _errand: Errand = Errand.IDLE
 var _target: Ball
+var _mouth_ball: Ball
 var _carried_key: String = ""
 var _home: Vector2
+var _facing: float = 1.0
 
 
 func _ready() -> void:
 	_home = global_position
 
+	carried.hide()
 	sprite.animation_finished.connect(_on_animation_finished)
+
+	_face(1.0)
 	sprite.play(&"rest")
 
 
@@ -90,6 +101,7 @@ func _look_for_ball() -> void:
 	_target = resting[index]
 	_errand = Errand.TO_BALL
 
+	_face(_target.global_position.x - global_position.x)
 	sprite.play(&"walk")
 
 
@@ -111,18 +123,26 @@ func _walk_to_ball(delta: float) -> void:
 
 		return
 
-	var has_arrived: bool = _walk_to(_target.global_position.x, delta)
+	var ball_x: float = _target.global_position.x
 
-	if not has_arrived:
+	# Facing the ball, never the standoff it implies, or the two chase each other frame to frame.
+	_face(ball_x - global_position.x)
+
+	if not _walk_to(_mouth_lands_on(ball_x), delta):
 		return
 
 	_errand = Errand.PICKING_UP
 
+	_take_into_mouth(_target)
 	sprite.play(&"pick_up")
 
 
 func _carry(delta: float) -> void:
-	var has_arrived: bool = _walk_to(_drop_off_position().x, delta)
+	var drop_off_x: float = _drop_off_position().x
+
+	_face(drop_off_x - global_position.x)
+
+	var has_arrived: bool = _walk_to(drop_off_x, delta)
 
 	if not has_arrived:
 		return
@@ -137,10 +157,48 @@ func _walk_to(target_x: float, delta: float) -> bool:
 	if absf(offset) <= reach:
 		return true
 
-	sprite.flip_h = offset < 0.0
 	global_position.x = move_toward(global_position.x, target_x, walk_speed * delta)
 
 	return false
+
+
+# The dog's foot position that puts its mouth over `ball_x`.
+func _mouth_lands_on(ball_x: float) -> float:
+	return ball_x - MOUTH_OFFSET.x * _facing
+
+
+# Faces the dog along `direction`, carrying its mouth with it.
+func _face(direction: float) -> void:
+	if is_zero_approx(direction):
+		return
+
+	_facing = signf(direction)
+	sprite.flip_h = _facing < 0.0
+	carried.flip_h = sprite.flip_h
+	carried.position = Vector2(MOUTH_OFFSET.x * _facing, MOUTH_OFFSET.y)
+
+
+# The fetched ball's own sprite rides at the mouth while the floor copy goes out of sight.
+func _take_into_mouth(ball: Ball) -> void:
+	if ball.sprite == null:
+		return
+
+	_mouth_ball = ball
+	carried.texture = ball.sprite.texture
+	carried.scale = ball.sprite.scale
+	carried.texture_filter = ball.sprite.texture_filter
+
+	carried.show()
+	ball.sprite.hide()
+
+
+func _drop_from_mouth() -> void:
+	if is_instance_valid(_mouth_ball) and _mouth_ball.sprite != null:
+		_mouth_ball.sprite.show()
+
+	_mouth_ball = null
+
+	carried.hide()
 
 
 func _deliver_carried_ball() -> void:
@@ -150,6 +208,8 @@ func _deliver_carried_ball() -> void:
 		BallTracker.rest_next_to_sam(_carried_key)
 
 	_carried_key = ""
+
+	_drop_from_mouth()
 
 
 func _drop_off_position() -> Vector2:
@@ -195,6 +255,7 @@ func _on_animation_finished() -> void:
 
 	BallTracker.release_ball(_carried_key)
 
+	_mouth_ball = null
 	_errand = Errand.CARRYING
 
 	sprite.play(&"carry_walk")
