@@ -8,11 +8,15 @@ enum Errand { IDLE, TO_BALL, PICKING_UP, CARRYING }
 ## What the venue hands the dog when it places it.
 @export var placement_link: PlacementLink
 
-## The dog's idle, walk, carry and pick-up animations.
+## The dog's walk, run, rest, carry and pick-up animations.
 @export var sprite: AnimatedSprite2D
 
+@export_group("Movement")
 ## How fast the dog walks, in pixels per second.
 @export var walk_speed: float = 220.0
+
+## How much faster than its walk the dog runs while it is after a ball.
+@export var run_speed_scale: float = 1.75
 
 ## How close the dog walks to a ball or a drop-off before it stops.
 @export var reach: float = 12.0
@@ -90,7 +94,7 @@ func _look_for_ball() -> void:
 	_target = resting[index]
 	_errand = Errand.TO_BALL
 
-	sprite.play(&"walk")
+	_play(&"run")
 
 
 # With nothing to fetch, the dog goes back to where it was placed and lies down.
@@ -98,11 +102,11 @@ func _rest(delta: float) -> void:
 	var has_arrived: bool = _walk_to(_home.x, delta)
 
 	if not has_arrived:
-		sprite.play(&"walk")
+		_play(&"walk")
 
 		return
 
-	sprite.play(&"rest")
+	_play(&"rest")
 
 
 func _walk_to_ball(delta: float) -> void:
@@ -138,9 +142,18 @@ func _walk_to(target_x: float, delta: float) -> bool:
 		return true
 
 	sprite.flip_h = offset < 0.0
-	global_position.x = move_toward(global_position.x, target_x, walk_speed * delta)
+	global_position.x = move_toward(global_position.x, target_x, _speed() * delta)
 
 	return false
+
+
+func _speed() -> float:
+	return walk_speed * run_speed_scale if _errand == Errand.TO_BALL else walk_speed
+
+
+func _play(animation: StringName) -> void:
+	if sprite.animation != animation or not sprite.is_playing():
+		sprite.play(animation)
 
 
 func _deliver_carried_ball() -> void:
