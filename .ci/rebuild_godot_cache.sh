@@ -82,6 +82,12 @@ while read -r process_id command_line; do
 	done
 done < <(ps -axo 'pid=,args=' 2> /dev/null || true)
 
+if [ "$mode" = apply ] && ! command -v godot > /dev/null 2>&1; then
+	echo "rebuild-godot-cache: refused, godot is not on PATH to rebuild the cache after deleting it" >&2
+
+	exit 1
+fi
+
 cache_files=()
 
 for candidate in "$editor_directory"/filesystem_cache*; do
@@ -130,12 +136,6 @@ if [ "$mode" != apply ]; then
 	echo "rebuild-godot-cache: dry run, pass --apply to delete and re-import"
 
 	exit 0
-fi
-
-if ! command -v godot > /dev/null 2>&1; then
-	echo "rebuild-godot-cache: godot is not on PATH, the cache is deleted but not rebuilt" >&2
-
-	exit 1
 fi
 
 limit=()
