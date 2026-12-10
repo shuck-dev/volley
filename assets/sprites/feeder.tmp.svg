@@ -22,6 +22,8 @@
   <rect x="11" y="104" width="6" height="7" fill="#2d3240"/>
   <rect x="55" y="104" width="6" height="7" fill="#2d3240"/>
   <polygon points="62,80 72,72 72,100 62,108" fill="url(#side)"/>
+  <ellipse cx="67" cy="90" rx="3" ry="3.6" fill="#efe4c8" stroke="#2a2f3a" stroke-width="0.8"/>
+  <line x1="67" y1="90" x2="64.6" y2="90" stroke="#b03a2e" stroke-width="0.8"/>
   <rect x="8" y="80" width="54" height="28" fill="url(#front)"/>
   <polygon points="8,80 62,80 72,72 18,72" fill="url(#top)"/>
   <rect x="8" y="80" width="54" height="1.5" fill="#b8c4d2" opacity="0.6"/>
