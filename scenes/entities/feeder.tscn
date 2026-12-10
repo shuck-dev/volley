@@ -13,8 +13,8 @@
 size = Vector2(80, 110)
 
 [sub_resource type="Gradient" id="Gradient_spark_cooling"]
-offsets = PackedFloat32Array(0, 0.35, 1)
-colors = PackedColorArray(1, 0.97, 0.8, 1, 1, 0.72, 0.2, 1, 1, 0.4, 0.05, 0)
+offsets = PackedFloat32Array(0, 0.12, 0.4, 0.75, 1)
+colors = PackedColorArray(1, 0.96, 0.62, 1, 1, 0.8, 0.22, 1, 0.98, 0.48, 0.08, 1, 0.82, 0.2, 0.04, 0.9, 0.6, 0.1, 0.02, 0)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hopper_grab"]
 size = Vector2(28, 60)
@@ -89,17 +89,21 @@ spark = NodePath("Spark")
 
 [node name="Spark" type="CPUParticles2D" parent="DialInset/Knob" unique_id=294462701]
 z_index = 1
+texture_filter = 1
 emitting = false
-amount = 14
+amount = 18
 texture = ExtResource("8_streak")
-lifetime = 0.32
+lifetime = 0.4
 one_shot = true
 explosiveness = 1.0
-spread = 50.0
-gravity = Vector2(0, 520)
-initial_velocity_min = 90.0
-initial_velocity_max = 200.0
+lifetime_randomness = 0.5
+spread = 40.0
+gravity = Vector2(0, 700)
+initial_velocity_min = 70.0
+initial_velocity_max = 160.0
+damping_min = 20.0
+damping_max = 40.0
 particle_flag_align_y = true
-scale_amount_min = 0.6
-scale_amount_max = 1.0
+scale_amount_min = 1.5
+scale_amount_max = 2.5
 color_ramp = SubResource("Gradient_spark_cooling")
