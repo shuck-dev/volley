@@ -161,15 +161,21 @@ func _carry(delta: float) -> void:
 
 
 func _walk_to(target_x: float, delta: float) -> bool:
-	var offset: float = target_x - global_position.x
+	var target := Vector2(target_x, _floor_y())
+	var to_target: Vector2 = target - global_position
 
-	if absf(offset) <= reach:
+	if to_target.length() <= reach:
 		return true
 
-	sprite.flip_h = offset < 0.0
-	global_position.x = move_toward(global_position.x, target_x, walk_speed * delta)
+	sprite.flip_h = to_target.x < 0.0
+	global_position = global_position.move_toward(target, walk_speed * delta)
 
 	return false
+
+
+# The floor the dog walks on while it is after a ball, the same height the balls rest at.
+func _floor_y() -> float:
+	return BallTracker.get_court_ball_spawn().y
 
 
 func _deliver_carried_ball() -> void:
