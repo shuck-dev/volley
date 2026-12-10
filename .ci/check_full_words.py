@@ -92,7 +92,7 @@ ALLOWLIST = {
 }
 
 WORD_PARTS = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+")
-TYPE_PARAMETERS = {"TypeVar", "ParamSpec", "TypeVarTuple"}
+NAMED_NODES = {"ExceptHandler", "MatchAs", "MatchStar", "TypeVar", "ParamSpec", "TypeVarTuple"}
 DUNDER = re.compile(r"__\w+__")
 NAME = r"[A-Za-z_]\w*"
 GD_VALUE = re.compile(rf"\b(?:var|const)\s+({NAME})")
@@ -225,13 +225,9 @@ def python_names(path):
             yield node.lineno, node.id
         elif isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store) and is_self(node.value):
             yield node.lineno, node.attr
-        elif isinstance(node, ast.ExceptHandler) and node.name:
-            yield node.lineno, node.name
         elif isinstance(node, ast.alias) and node.asname:
             yield node.lineno, node.asname
-        elif isinstance(node, (ast.MatchAs, ast.MatchStar)) and node.name:
-            yield node.lineno, node.name
-        elif type(node).__name__ in TYPE_PARAMETERS:
+        elif type(node).__name__ in NAMED_NODES and node.name:
             yield node.lineno, node.name
 
 
