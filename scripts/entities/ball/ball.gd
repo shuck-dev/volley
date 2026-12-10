@@ -218,7 +218,7 @@ func set_play_state(new_state: PlayState) -> void:
 
 
 # Grab area swallows clicks even while frozen.
-# Disable it when the ball isn't grabbable so the slot below stays reachable.
+# Disable it for a ball out of play or out of sight, so the slot below stays reachable.
 func _apply_grab_area_pickable() -> void:
 	if grab_area == null:
 		return

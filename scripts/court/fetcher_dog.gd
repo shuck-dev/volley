@@ -40,7 +40,7 @@ enum Errand { IDLE, TO_BALL, PICKING_UP, CARRYING }
 ## The layer the settled dog draws on, behind the other placed items.
 @export var rest_z_index: int = -2
 
-## How long the dog takes to settle down or stand back up, in seconds.
+## How long the dog takes to stand back up, in seconds.
 @export var settle_time: float = 0.35
 
 var _errand: Errand = Errand.IDLE
@@ -85,7 +85,6 @@ func _physics_process(delta: float) -> void:
 
 
 ## The index of the ball nearest `from_x` along the floor, or -1 when none is fetchable.
-## Balls within `clearance` of `drop_off` along the floor are skipped, however high they stack.
 static func nearest_fetchable(
 	from_x: float, ball_positions: Array[Vector2], drop_off: Vector2, clearance: float
 ) -> int:
@@ -131,7 +130,6 @@ func _look_for_ball() -> void:
 	_play(&"run")
 
 
-# With nothing to fetch, the dog returns to its rest point, shrinking as it recedes.
 func _rest(delta: float) -> void:
 	var to_home: Vector2 = _home - global_position
 	var distance: float = to_home.length()
@@ -225,7 +223,6 @@ func _bob() -> float:
 	return -bob_amplitude if sprite.frame % 2 == 0 else bob_amplitude
 
 
-# The fetched ball's own sprite rides at the mouth while the floor copy goes out of sight.
 func _take_into_mouth(ball: Ball) -> void:
 	if ball.sprite == null:
 		return
@@ -327,7 +324,6 @@ func _go_idle() -> void:
 	_errand = Errand.IDLE
 
 
-# A carried ball stays loose where it lay, so a save mid-carry keeps it.
 func _on_animation_finished() -> void:
 	if _errand != Errand.PICKING_UP:
 		return
@@ -341,6 +337,7 @@ func _on_animation_finished() -> void:
 	_carried_key = _target.ball_key
 	_target = null
 
+	# A carried ball stays loose where it lay, so a save mid-carry keeps it.
 	BallTracker.release_ball(_carried_key)
 
 	_mouth_ball = null
