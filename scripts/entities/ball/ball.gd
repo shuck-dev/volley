@@ -27,6 +27,9 @@ const OUT_REST_CONFIG: BallStateConfig = preload("res://resources/ball/states/ou
 ## Item key this ball represents, read on adoption to find its BallDefinition.
 @export var ball_key: String = ""
 
+## The sprite that draws this ball's item art.
+@export var sprite: Sprite2D
+
 ## Authored Area2D, wired from the scene, that routes pointer presses to the grab hit-box.
 @export var grab_area: GrabArea
 
@@ -325,8 +328,6 @@ func _wire_grab_area() -> void:
 
 # Reads the visible sprite so the grab area tracks what the player sees, not the physics shape.
 func _baseline_collision_radius() -> float:
-	var sprite: Sprite2D = get_node_or_null("Sprite") as Sprite2D
-
 	if sprite == null or sprite.texture == null:
 		return 0.0
 
