@@ -111,4 +111,4 @@ post-checkout:
       skip:
         - merge
         - rebase
-      run: ./.ci/import_on_checkout.sh {1} {2} {3}
+      run: ./tools/import_on_checkout.sh {1} {2} {3}
