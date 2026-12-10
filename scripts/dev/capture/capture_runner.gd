@@ -15,7 +15,7 @@ const SCENARIOS: Array[String] = [
 	"feeder_spark",
 	"feeder_reach",
 ]
-const SPARK_CAPTURE_SECONDS := 0.05
+const SPARK_CAPTURE_SECONDS := 0.1
 const MOMENT_SCENARIOS: Array[String] = ["feeder_spark"]
 const CROPPED_NODES: Array[String] = ["InterfaceBar", "KitZone", "Scoreboard", "ActionZone", "Shop"]
 const CROP_MARGIN := 12.0
