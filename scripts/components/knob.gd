@@ -50,9 +50,6 @@ static var is_glow_enabled: bool = false
 @export var pointer_colour: Color = Color(0.94, 0.89, 0.78)
 
 @export_group("Spark light")
-## How strongly the flash tints what it lights at first, from none at 0 to fully at 1.
-@export_range(0.0, 1.0) var flash_energy: float = 0.85
-
 ## How long the flash and the glow take to die out.
 @export var light_seconds: float = 0.6
 
@@ -72,6 +69,7 @@ var _jolt: float = 0.0:
 
 var _jolt_direction: float = 1.0
 var _jolt_tween: Tween
+var _flash_tween: Tween
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -157,9 +155,16 @@ func _refuse(direction: float) -> void:
 
 func _flash_light() -> void:
 	flash.position = spark.position
-	flash.energy = flash_energy
+	flash.texture_scale = 1.0
+	flash.enabled = true
 
-	create_tween().tween_property(flash, "energy", 0.0, light_seconds).set_ease(Tween.EASE_OUT)
+	# A mix light darkens as its energy drops, so the flash dies out by shrinking instead.
+	if _flash_tween != null:
+		_flash_tween.kill()
+
+	_flash_tween = create_tween()
+	_flash_tween.tween_property(flash, "texture_scale", 0.01, light_seconds).set_ease(Tween.EASE_IN)
+	_flash_tween.tween_callback(flash.set_enabled.bind(false))
 
 
 func _flash_glow() -> void:
