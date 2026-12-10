@@ -4,14 +4,27 @@
 [ext_resource type="Texture2D" uid="uid://bl0p5jlnp3ax8" path="res://assets/sprites/feeder.tmp.png" id="2_sprite"]
 [ext_resource type="Script" uid="uid://bsakcpqh60xqt" path="res://scripts/entities/ball/grab_area.gd" id="3_grab"]
 [ext_resource type="Script" uid="uid://bwflnunjkuy7w" path="res://scripts/items/placement_link.gd" id="4_link"]
+[ext_resource type="Script" uid="uid://b30kcckklq2tn" path="res://scripts/components/dial_inset.gd" id="5_dial"]
+[ext_resource type="Script" uid="uid://xfrqonsieo7t" path="res://scripts/components/dial_gauge.gd" id="6_gauge"]
+[ext_resource type="Script" uid="uid://k8bv0nfcm1k" path="res://scripts/components/knob.gd" id="7_knob"]
+[ext_resource type="Texture2D" uid="uid://crfli0huahv07" path="res://assets/effects/spark_streak.tmp.png" id="8_streak"]
+[ext_resource type="Shader" uid="uid://d4iuvwtborv6p" path="res://assets/shaders/glow.gdshader" id="9_glow"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feeder_drop"]
 size = Vector2(80, 110)
 
+[sub_resource type="Gradient" id="Gradient_spark_cooling"]
+offsets = PackedFloat32Array(0, 0.25, 0.65, 1)
+colors = PackedColorArray(1, 1, 0.86, 1, 1, 0.9, 0.35, 1, 1, 0.68, 0.16, 0.9, 1, 0.6, 0.12, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_glow"]
+resource_local_to_scene = true
+shader = ExtResource("9_glow")
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hopper_grab"]
 size = Vector2(28, 60)
 
-[node name="Feeder" type="Area2D" unique_id=487295845 node_paths=PackedStringArray("serve_timer", "serve_point", "hopper_bottom", "hopper_grab", "placement_link")]
+[node name="Feeder" type="Area2D" unique_id=487295845 node_paths=PackedStringArray("serve_timer", "serve_point", "hopper_bottom", "hopper_grab", "placement_link", "dial_inset", "gauge", "knob")]
 collision_layer = 0
 collision_mask = 3
 input_pickable = false
@@ -22,6 +35,9 @@ serve_point = NodePath("ServePoint")
 hopper_bottom = NodePath("HopperBottom")
 hopper_grab = NodePath("HopperGrab")
 placement_link = NodePath("PlacementLink")
+dial_inset = NodePath("DialInset")
+gauge = NodePath("DialInset/Gauge")
+knob = NodePath("DialInset/Knob")
 drop_priority = 20
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=403317428]
@@ -57,3 +73,48 @@ shape = SubResource("RectangleShape2D_hopper_grab")
 
 [node name="PlacementLink" type="Node" parent="." unique_id=1195206445]
 script = ExtResource("4_link")
+
+[node name="DialPoint" type="Marker2D" parent="." unique_id=282425649]
+position = Vector2(27, -22)
+
+[node name="DialInset" type="Node2D" parent="." unique_id=944745292 node_paths=PackedStringArray("dial_point")]
+z_index = 10
+position = Vector2(100, -120)
+script = ExtResource("5_dial")
+material = SubResource("ShaderMaterial_glow")
+dial_point = NodePath("../DialPoint")
+
+[node name="Gauge" type="Node2D" parent="DialInset" unique_id=1338008457]
+use_parent_material = true
+position = Vector2(0, -12)
+script = ExtResource("6_gauge")
+radius = 30.0
+
+[node name="Knob" type="Node2D" parent="DialInset" unique_id=2099917144 node_paths=PackedStringArray("spark", "hit_area")]
+position = Vector2(0, 34)
+script = ExtResource("7_knob")
+spark = NodePath("Spark")
+use_parent_material = true
+hit_area = NodePath("..")
+glow = SubResource("ShaderMaterial_glow")
+
+[node name="Spark" type="CPUParticles2D" parent="DialInset/Knob" unique_id=294462701]
+z_index = 1
+texture_filter = 1
+emitting = false
+amount = 18
+texture = ExtResource("8_streak")
+lifetime = 0.28
+one_shot = true
+explosiveness = 1.0
+lifetime_randomness = 0.4
+spread = 40.0
+gravity = Vector2(0, 350)
+initial_velocity_min = 130.0
+initial_velocity_max = 230.0
+damping_min = 60.0
+damping_max = 100.0
+particle_flag_align_y = true
+scale_amount_min = 1.5
+scale_amount_max = 2.5
+color_ramp = SubResource("Gradient_spark_cooling")

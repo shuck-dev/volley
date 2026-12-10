@@ -3,11 +3,12 @@
 class_name Feeder
 extends DropTarget
 
-## Balls the feeder keeps in play.
-const BALLS_IN_PLAY: int = 1
+## The highest notch the knob turns to before any upgrade, one ball in play per notch.
+const STARTING_UNLOCKED_NOTCHES: int = 1
 
 const _LOADED_BALL_RADIUS: float = 10.0
 const _HOPPER_SLOTS: int = 3
+const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 
 ## Fires each chance to serve.
 @export var serve_timer: Timer
@@ -24,10 +25,21 @@ const _HOPPER_SLOTS: int = 3
 ## What the venue hands the feeder when it places it.
 @export var placement_link: PlacementLink
 
+## The magnified view of the feeder's side panel, open while the player hovers.
+@export var dial_inset: DialInset
+
+## The gauge that reads how many balls the feeder keeps in play.
+@export var gauge: DialGauge
+
+## The knob the player turns to set how many balls the feeder keeps in play.
+@export var knob: Knob
+
 ## The colour a loaded ball shows in when its kind has no art.
 @export var loaded_ball_colour: Color = Color(0.93, 0.88, 0.74)
 
 var _held_key: String = ""
+var _seconds_since_hovered: float = INF
+var _is_shut_until_left: bool = false
 
 
 func _ready() -> void:
@@ -36,6 +48,39 @@ func _ready() -> void:
 	serve_timer.timeout.connect(serve_if_short)
 	hopper_grab.grabbed.connect(_on_hopper_grabbed)
 	BallManager.state_changed.connect(queue_redraw, CONNECT_DEFERRED)
+
+	knob.unlocked_notches = STARTING_UNLOCKED_NOTCHES
+	knob.turned.connect(_on_knob_turned)
+
+	gauge.highest_mark = knob.highest_notch
+	gauge.reading = knob.notch
+
+
+# The inset waits a moment before closing, so the cursor can cross from the feeder to the inset.
+func _process(delta: float) -> void:
+	var mouse_position: Vector2 = get_global_mouse_position()
+	var is_over_interface: bool = get_viewport().gui_get_hovered_control() != null
+	var is_holding_ball: bool = (
+		placement_link.drag_controller != null and placement_link.drag_controller.is_holding()
+	)
+	var is_hovered: bool = (
+		contains_point(mouse_position) or dial_inset.contains_point(mouse_position)
+	)
+
+	# A drop on the feeder ends the hold under the cursor, so the inset waits for it to leave.
+	if is_holding_ball:
+		_is_shut_until_left = true
+	elif not is_hovered:
+		_is_shut_until_left = false
+
+	if is_hovered and not is_over_interface and not _is_shut_until_left:
+		_seconds_since_hovered = 0.0
+	else:
+		_seconds_since_hovered += delta
+
+	dial_inset.set_open(
+		not _is_shut_until_left and _seconds_since_hovered < _INSET_CLOSE_DELAY_SECONDS
+	)
 
 
 func _draw() -> void:
@@ -59,9 +104,9 @@ func accept(item: HeldBall, _world_position: Vector2, _gesture_velocity: Vector2
 	return BallManager.load_into_feeder(item.key)
 
 
-## Serves the next loaded ball when fewer balls than BALLS_IN_PLAY are in play.
+## Serves the next loaded ball when fewer balls are in play than the knob is set to.
 func serve_if_short() -> void:
-	if BallTracker.count_balls_in_play() >= BALLS_IN_PLAY:
+	if BallTracker.count_balls_in_play() >= knob.notch:
 		return
 
 	var loaded: Array[String] = _loaded_balls()
@@ -124,3 +169,7 @@ func _on_drop_completed(_ball_key: String, _release_position: Vector2) -> void:
 	_held_key = ""
 
 	queue_redraw()
+
+
+func _on_knob_turned(notch: int) -> void:
+	gauge.reading = notch

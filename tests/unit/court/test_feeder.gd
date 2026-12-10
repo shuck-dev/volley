@@ -41,7 +41,7 @@ func test_a_feeder_serves_nothing_while_enough_balls_are_in_play() -> void:
 
 	BallManager.load_into_feeder(loaded_key)
 
-	for _index in Feeder.BALLS_IN_PLAY:
+	for _index in Feeder.STARTING_UNLOCKED_NOTCHES:
 		BallTestHelpers.put_ball_in_play("ball_alpha", Vector2.ZERO)
 
 	_feeder.serve_if_short()

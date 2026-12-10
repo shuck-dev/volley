@@ -4,9 +4,22 @@
 class_name CaptureRunner
 extends Node
 
-const SCENARIOS: Array[String] = ["fresh", "full_bar", "best_tag", "autoplay_tag", "shop_open"]
+const FEEDER_KEY: StringName = &"feeder"
+const SCENARIOS: Array[String] = [
+	"fresh",
+	"full_bar",
+	"best_tag",
+	"autoplay_tag",
+	"shop_open",
+	"feeder_dial",
+	"feeder_spark",
+	"feeder_reach",
+]
+const MOMENT_SCENARIOS: Array[String] = ["feeder_spark"]
+const SPARK_CAPTURE_SECONDS := 0.1
 const CROPPED_NODES: Array[String] = ["InterfaceBar", "KitZone", "Scoreboard", "ActionZone", "Shop"]
 const CROP_MARGIN := 12.0
+const FEEDER_BODY_OFFSET := Vector2(0.0, -55.0)
 const STALE_FILES: Array[String] = ["animation.gif", "contact_sheet.png"]
 const SETTLE_SECONDS := 0.6
 const VALUE_FLAGS: Array[String] = [
@@ -113,7 +126,7 @@ func _capture_scenario(scenario: String) -> void:
 	if _is_overlay_enabled:
 		overlay = LayoutOverlay.attach(get_window())
 
-	if not _is_filming():
+	if scenario not in MOMENT_SCENARIOS and not _is_filming():
 		await _settle()
 
 	await _write_outputs(scenario, venue)
@@ -134,6 +147,9 @@ func _reset_progress() -> void:
 func _stage_progress(scenario: String) -> void:
 	if scenario == "fresh" or scenario == "shop_open":
 		return
+
+	if scenario.begins_with("feeder_"):
+		SaveManager.catalogue.bought.append(FEEDER_KEY)
 
 	for upgrade_key in READOUT_UPGRADES:
 		SaveManager.upgrades.levels[upgrade_key] = 1
@@ -161,6 +177,29 @@ func _stage_events(scenario: String, venue: Node) -> void:
 
 		"autoplay_tag":
 			court.auto_play_changed.emit(true)
+
+		"feeder_dial":
+			await _hover_feeder(venue)
+
+		"feeder_reach":
+			var feeder: Feeder = await _hover_feeder(venue)
+
+			_warp_mouse_to_world(feeder.dial_inset.global_position)
+
+			await _settle()
+
+			var hovered_control: Control = get_viewport().gui_get_hovered_control()
+
+			print("feeder_reach: control under the inset: %s" % hovered_control)
+
+		"feeder_spark":
+			var feeder: Feeder = await _hover_feeder(venue)
+
+			feeder.knob.turn_up()
+
+			await get_tree().create_timer(SPARK_CAPTURE_SECONDS).timeout
+
+			return
 
 		"shop_open":
 			var shop := venue.find_child("Shop", true, false) as Shop
@@ -295,6 +334,22 @@ func _screen_crop_rect(control: Control, image_size: Vector2i) -> Rect2i:
 	var grown := screen_rect.grow(margin)
 
 	return Rect2i(grown).intersection(Rect2i(Vector2i.ZERO, image_size))
+
+
+func _hover_feeder(venue: Node) -> Feeder:
+	var feeder := venue.find_child("Feeder", true, false) as Feeder
+
+	assert(feeder != null, "the feeder scenarios buy the feeder")
+
+	_warp_mouse_to_world(feeder.global_position + FEEDER_BODY_OFFSET)
+
+	await _settle()
+
+	return feeder
+
+
+func _warp_mouse_to_world(world_position: Vector2) -> void:
+	get_viewport().warp_mouse(get_viewport().get_canvas_transform() * world_position)
 
 
 func _settle() -> void:
