@@ -74,7 +74,7 @@ func _get_placement(ball_key: String) -> Placement.Location:
 	return _state.ball_placement.get(ball_key, Placement.Location.LOOSE_IN_VENUE)
 
 
-## Returns the current placement: one of STORED, ON_COURT, LOOSE_IN_VENUE, or IN_KIT.
+## Returns the current placement: one of STORED, ON_COURT, LOOSE_IN_VENUE, IN_KIT or IN_FEEDER.
 func get_placement(ball_key: String) -> Placement.Location:
 	return _get_placement(ball_key)
 
@@ -108,27 +108,23 @@ func is_on_court(ball_key: String) -> bool:
 	return _get_placement(ball_key) == Placement.Location.ON_COURT
 
 
-## Returns ON_COURT balls.
-func get_court_balls() -> Array[String]:
-	return _items_with_placement(Placement.Location.ON_COURT)
-
-
-## Returns LOOSE_IN_VENUE balls.
-func get_loose_balls() -> Array[String]:
-	return _items_with_placement(Placement.Location.LOOSE_IN_VENUE)
-
-
 ## Where a loose ball was left, or `fallback` if it has no recorded spot.
 func get_venue_position(ball_key: String, fallback: Vector2 = Vector2.ZERO) -> Vector2:
 	return _state.ball_venue_position.get(ball_key, fallback)
 
 
-## Returns owned items whose placement is IN_KIT (the Ball Kit staging area).
-func get_kit_items() -> Array[String]:
-	return _items_with_placement(Placement.Location.IN_KIT)
+## Loads an owned item into the feeder, false if unowned.
+func load_into_feeder(ball_key: String) -> bool:
+	if get_level(ball_key) <= 0:
+		return false
+
+	_set_item_placement(ball_key, Placement.Location.IN_FEEDER)
+
+	return true
 
 
-func _items_with_placement(placement: Placement.Location) -> Array[String]:
+## Returns owned balls with `placement`.
+func get_balls_in(placement: Placement.Location) -> Array[String]:
 	var result: Array[String] = []
 
 	for key in _state.ball_levels:
@@ -146,7 +142,7 @@ func _items_with_placement(placement: Placement.Location) -> Array[String]:
 
 ## The owned item occupying `slot_index`, or "" when that Kit slot is empty.
 func get_ball_in_kit_slot(slot_index: int) -> String:
-	for key: String in get_kit_items():
+	for key: String in get_balls_in(Placement.Location.IN_KIT):
 		if _state.ball_slot.get(key, -1) == slot_index:
 			return key
 

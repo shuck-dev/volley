@@ -103,7 +103,7 @@ func _release_balls_past(capacity: int) -> void:
 
 	var released := false
 
-	for ball_key: String in BallManager.get_kit_items():
+	for ball_key: String in BallManager.get_balls_in(Placement.Location.IN_KIT):
 		if kept_keys.has(ball_key):
 			continue
 

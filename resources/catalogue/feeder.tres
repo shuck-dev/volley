@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CatalogueItemDefinition" format=3 uid="uid://bfqdhvdhw7ced"]
+
+[ext_resource type="Script" uid="uid://bc7to05y7bo6u" path="res://scripts/shop/catalogue/catalogue_item_definition.gd" id="1_definition"]
+[ext_resource type="PackedScene" uid="uid://bxmlkfhnfavmh" path="res://scenes/entities/feeder.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_definition")
+key = &"feeder"
+display_name = "Feeder"
+price = 500
+scene = ExtResource("2_scene")

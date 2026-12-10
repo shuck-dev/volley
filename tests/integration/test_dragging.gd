@@ -115,7 +115,9 @@ class TestKit:
 		var ball_key: String = live_ball.ball_key
 
 		assert_eq(
-			BallManager.get_kit_items().size(), 1, "precondition: the single Kit slot is full"
+			BallManager.get_balls_in(Placement.Location.IN_KIT).size(),
+			1,
+			"precondition: the single Kit slot is full"
 		)
 
 		await InputTestHelpers.drag_ball(self, live_ball, _slot_screen_position())
