@@ -236,12 +236,12 @@ func _take_into_mouth(ball: Ball) -> void:
 	carried.texture_filter = ball.sprite.texture_filter
 
 	carried.show()
-	ball.sprite.hide()
+	ball.hide_art()
 
 
 func _drop_from_mouth() -> void:
-	if is_instance_valid(_mouth_ball) and _mouth_ball.sprite != null:
-		_mouth_ball.sprite.show()
+	if is_instance_valid(_mouth_ball):
+		_mouth_ball.show_art()
 
 	_mouth_ball = null
 

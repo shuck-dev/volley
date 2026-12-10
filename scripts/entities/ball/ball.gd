@@ -223,11 +223,14 @@ func _apply_grab_area_pickable() -> void:
 	if grab_area == null:
 		return
 
-	grab_area.input_pickable = (
+	var in_sight: bool = sprite == null or sprite.visible
+	var grabbable: bool = (
 		play_state == PlayState.PLAY_NORMAL
 		or play_state == PlayState.PLAY_ARC
 		or play_state == PlayState.OUT_REST
 	)
+
+	grab_area.input_pickable = in_sight and grabbable
 
 
 # STORED: body frozen, collision off. Position handled by the caller.
@@ -271,6 +274,24 @@ func enter_out_held() -> void:
 	linear_velocity = Vector2.ZERO
 	angular_velocity = 0.0
 	set_play_state(PlayState.OUT_HELD)
+
+
+## Takes the ball's art out of sight and stops the pointer reaching it.
+func hide_art() -> void:
+	if sprite == null:
+		return
+
+	sprite.hide()
+	_apply_grab_area_pickable()
+
+
+## Draws the ball's art again and lets the pointer reach it as its state allows.
+func show_art() -> void:
+	if sprite == null:
+		return
+
+	sprite.show()
+	_apply_grab_area_pickable()
 
 
 func increase_speed() -> void:
