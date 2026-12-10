@@ -6,7 +6,14 @@ extends Node
 
 const FEEDER_KEY: StringName = &"feeder"
 const SCENARIOS: Array[String] = [
-	"fresh", "full_bar", "best_tag", "autoplay_tag", "shop_open", "feeder_dial", "feeder_spark"
+	"fresh",
+	"full_bar",
+	"best_tag",
+	"autoplay_tag",
+	"shop_open",
+	"feeder_dial",
+	"feeder_spark",
+	"feeder_reach",
 ]
 const SPARK_CAPTURE_SECONDS := 0.05
 const MOMENT_SCENARIOS: Array[String] = ["feeder_spark"]
@@ -154,6 +161,20 @@ func _stage_events(scenario: String, venue: Node) -> void:
 
 		"feeder_dial":
 			await _hover_feeder(venue)
+
+		"feeder_reach":
+			var feeder: Feeder = await _hover_feeder(venue)
+			var inset_on_screen: Vector2 = (
+				get_viewport().get_canvas_transform() * feeder.dial_inset.global_position
+			)
+
+			get_viewport().warp_mouse(inset_on_screen)
+
+			await _settle()
+
+			var hovered_control: Control = get_viewport().gui_get_hovered_control()
+
+			print("feeder_reach: control under the inset: %s" % hovered_control)
 
 		"feeder_spark":
 			var feeder: Feeder = await _hover_feeder(venue)
