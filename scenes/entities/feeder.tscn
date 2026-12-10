@@ -11,10 +11,10 @@ collision_mask = 3
 input_pickable = false
 monitoring = false
 script = ExtResource("1_feeder")
-drop_priority = 20
 serve_timer = NodePath("ServeTimer")
 serve_point = NodePath("ServePoint")
 hopper_bottom = NodePath("HopperBottom")
+drop_priority = 20
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=403317428]
 position = Vector2(0, -55)
@@ -25,7 +25,6 @@ show_behind_parent = true
 offset_left = -34.0
 offset_top = -40.0
 offset_right = 34.0
-offset_bottom = 0.0
 mouse_filter = 2
 color = Color(0.3, 0.34, 0.4, 1)
 
@@ -45,5 +44,5 @@ position = Vector2(0, -48)
 position = Vector2(-40, -30)
 
 [node name="ServeTimer" type="Timer" parent="." unique_id=1338271763]
-wait_time = 2.0
+wait_time = 10.0
 autostart = true
