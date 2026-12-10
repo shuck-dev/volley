@@ -9,12 +9,17 @@ scenarios="fresh,full_bar,best_tag,autoplay_tag,shop_open"
 sizes=()
 overlay_flag=()
 query_flags=()
+frames=1
+frame_seconds=0.04
+crop=""
+zoom=1
 comparison_reference=""
 scratch_directory=$(mktemp -d)
 comparison_worktree=""
 
 usage() {
-	echo "usage: capture.sh [--out DIR] [--scenarios a,b] [--size WxH]... [--overlay] [--query SELECTOR]... [--compare GIT_REF]"
+	echo "usage: capture.sh [--out DIR] [--scenarios a,b] [--size WxH]... [--overlay] [--query SELECTOR]... [--compare GIT_REF]
+	             [--frames N] [--frame-seconds S] [--crop x,y,w,h] [--zoom K]"
 }
 
 cleanup() {
@@ -41,6 +46,10 @@ while [ $# -gt 0 ]; do
 	--overlay) overlay_flag=(--overlay); shift ;;
 	--query) query_flags+=(--query "$2"); shift 2 ;;
 	--compare) comparison_reference="$2"; shift 2 ;;
+	--frames) frames="$2"; shift 2 ;;
+	--frame-seconds) frame_seconds="$2"; shift 2 ;;
+	--crop) crop="$2"; shift 2 ;;
+	--zoom) zoom="$2"; shift 2 ;;
 	-h | --help) usage; exit 0 ;;
 	*) usage >&2; exit 2 ;;
 	esac
@@ -65,9 +74,49 @@ capture_tree() {
 				--resolution "$size" --path "$tree" \
 				-s res://scripts/dev/capture/capture.gd -- \
 				--out "$destination" --scenarios "$scenario" ${overlay_flag[@]+"${overlay_flag[@]}"} \
-				${query_flags[@]+"${query_flags[@]}"}
+				${query_flags[@]+"${query_flags[@]}"} \
+				--frames "$frames" --frame-seconds "$frame_seconds"
 		done
 	done
+}
+
+# Turns each scenario's frames into an animation.gif and a labelled contact_sheet.png.
+assemble_animations() {
+	local frames_directory directory prepared frame index count columns framerate montage_arguments
+	local crop_x crop_y crop_width crop_height
+
+	while IFS= read -r frames_directory; do
+		directory=$(dirname "$frames_directory")
+		prepared=$(mktemp -d -p "$scratch_directory")
+		montage_arguments=()
+		count=0
+
+		for frame in "$frames_directory"/frame_*.png; do
+			index=${frame##*_}
+			index=$((10#${index%.png}))
+
+			if [ -n "$crop" ]; then
+				IFS=, read -r crop_x crop_y crop_width crop_height <<<"$crop"
+				magick "$frame" -crop "${crop_width}x${crop_height}+${crop_x}+${crop_y}" +repage \
+					-filter point -resize "$((zoom * 100))%" "$prepared/$(basename "$frame")"
+			else
+				magick "$frame" -filter point -resize "$((zoom * 100))%" "$prepared/$(basename "$frame")"
+			fi
+
+			montage_arguments+=(-label "$(printf '%02d · %.2fs' "$index" "$(awk -v i="$index" -v s="$frame_seconds" 'BEGIN { print i * s }')")" "$prepared/$(basename "$frame")")
+			count=$((count + 1))
+		done
+
+		framerate=$(awk -v s="$frame_seconds" 'BEGIN { printf "%.4f", 1 / s }')
+
+		ffmpeg -loglevel error -y -framerate "$framerate" -i "$prepared/frame_%03d.png" \
+			-vf "split[a][b];[a]palettegen[p];[b][p]paletteuse" -loop 0 "$directory/animation.gif"
+
+		columns=$(awk -v n="$count" 'BEGIN { c = int(sqrt(n)); if (c * c < n) c++; print c }')
+
+		magick montage -background '#202020' -fill white -pointsize 22 "${montage_arguments[@]}" \
+			-tile "${columns}x" -geometry '960x>+4+4' "$directory/contact_sheet.png"
+	done < <(find "$1" -type d -name frames | sort)
 }
 
 # A headless import refreshes the class cache that LayoutProbe and LayoutOverlay load through.
@@ -110,13 +159,14 @@ side_by_side() {
 			\( "$before_image" -splice 0x34 -annotate +0+6 "before: $comparison_reference" \) \
 			\( "$after_image" -splice 0x34 -annotate +0+6 "after: working tree" \) \
 			+append "$target"
-	done < <(find "$output_directory/after" -name '*.png' | sort)
+	done < <(find "$output_directory/after" -name '*.png' -not -path '*/frames/*' -not -name contact_sheet.png | sort)
 }
 
 import_tree "$project_directory"
 
 if [ -z "$comparison_reference" ]; then
 	capture_tree "$project_directory" "$output_directory"
+	assemble_animations "$output_directory"
 	echo "captures written to $output_directory"
 
 	exit 0
@@ -127,5 +177,7 @@ rm -rf "$output_directory/before" "$output_directory/after" "$output_directory/c
 prepare_comparison_worktree
 capture_tree "$comparison_worktree" "$output_directory/before"
 capture_tree "$project_directory" "$output_directory/after"
+assemble_animations "$output_directory/before"
+assemble_animations "$output_directory/after"
 side_by_side
 echo "comparison written to $output_directory/compare"

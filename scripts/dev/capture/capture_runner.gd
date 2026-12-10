@@ -8,7 +8,9 @@ const SCENARIOS: Array[String] = ["fresh", "full_bar", "best_tag", "autoplay_tag
 const CROPPED_NODES: Array[String] = ["InterfaceBar", "KitZone", "Scoreboard", "ActionZone", "Shop"]
 const CROP_MARGIN := 12.0
 const SETTLE_SECONDS := 0.6
-const VALUE_FLAGS: Array[String] = ["--out", "--scenarios", "--query"]
+const VALUE_FLAGS: Array[String] = [
+	"--out", "--scenarios", "--query", "--frames", "--frame-seconds"
+]
 const READOUT_UPGRADES: Array[StringName] = [&"volley_count_readout", &"personal_best_readout"]
 const KIT_UPGRADE := &"kit_size"
 const KIT_BALLS: Array[String] = ["standard_ball", "cadence_ball"]
@@ -20,6 +22,8 @@ var _out_directory := ""
 var _scenario_names: Array[String] = SCENARIOS.duplicate()
 var _is_overlay_enabled := false
 var _selectors: Array[String] = []
+var _frame_count := 1
+var _frame_seconds := 0.04
 
 
 func _ready() -> void:
@@ -57,10 +61,23 @@ func _parse_arguments() -> bool:
 				index += 1
 				_selectors.append(arguments[index])
 
+			"--frames":
+				index += 1
+				_frame_count = arguments[index].to_int()
+
+			"--frame-seconds":
+				index += 1
+				_frame_seconds = arguments[index].to_float()
+
 			"--overlay":
 				_is_overlay_enabled = true
 
 		index += 1
+
+	if _frame_count < 1 or _frame_seconds <= 0.0:
+		push_error("capture: --frames needs at least 1 and --frame-seconds above 0")
+
+		return false
 
 	if _out_directory.is_empty() or not _out_directory.is_absolute_path():
 		push_error("capture: --out needs an absolute directory")
@@ -95,7 +112,8 @@ func _capture_scenario(scenario: String) -> void:
 	if _is_overlay_enabled:
 		overlay = LayoutOverlay.attach(get_window())
 
-	await _settle()
+	if _frame_count == 1:
+		await _settle()
 
 	await _write_outputs(scenario, venue)
 
@@ -148,7 +166,9 @@ func _stage_events(scenario: String, venue: Node) -> void:
 
 			shop.toggle_table()
 
-	await _settle()
+	# An animation is filmed from the trigger, so settling first would swallow it.
+	if _frame_count == 1:
+		await _settle()
 
 
 func _write_outputs(scenario: String, venue: Node) -> void:
@@ -165,6 +185,8 @@ func _write_outputs(scenario: String, venue: Node) -> void:
 	var skipped_crops := {}
 
 	image.save_png("%s/full.png" % directory)
+
+	await _write_frames(directory, image)
 
 	for node_name in CROPPED_NODES:
 		var control := venue.find_child(node_name, true, false) as Control
@@ -193,6 +215,25 @@ func _write_outputs(scenario: String, venue: Node) -> void:
 
 	for selector in _selectors:
 		_write_query(scenario, venue, directory, selector)
+
+
+func _write_frames(directory: String, first_frame: Image) -> void:
+	if _frame_count == 1:
+		return
+
+	var frames: Array[Image] = [first_frame]
+
+	for frame_index in range(1, _frame_count):
+		await get_tree().create_timer(_frame_seconds).timeout
+
+		await RenderingServer.frame_post_draw
+
+		frames.append(get_viewport().get_texture().get_image())
+
+	DirAccess.make_dir_recursive_absolute("%s/frames" % directory)
+
+	for frame_index in frames.size():
+		frames[frame_index].save_png("%s/frames/frame_%03d.png" % [directory, frame_index])
 
 
 func _write_query(scenario: String, venue: Node, directory: String, selector: String) -> void:
