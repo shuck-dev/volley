@@ -29,7 +29,8 @@ shop = NodePath("InterfaceLayer/Shop")
 
 [node name="GardenBackground" parent="." unique_id=1764201431 instance=ExtResource("11_garden")]
 
-[node name="Court" parent="." unique_id=1153872822 instance=ExtResource("2_01afa")]
+[node name="Court" parent="." unique_id=1153872822 node_paths=PackedStringArray("drag_controller") instance=ExtResource("2_01afa")]
+drag_controller = NodePath("../ItemDragController")
 
 [node name="ItemDragController" type="Node2D" parent="." unique_id=1902001002 node_paths=PackedStringArray("held_layer")]
 script = ExtResource("12_drag")

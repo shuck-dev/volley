@@ -27,8 +27,6 @@ var _elapsed_seconds: float = 0.0
 
 
 func _ready() -> void:
-	add_to_group(&"item_drag_controller")
-
 	if not BallTracker.ball_added.is_connected(_on_tracker_ball_added):
 		BallTracker.ball_added.connect(_on_tracker_ball_added)
 

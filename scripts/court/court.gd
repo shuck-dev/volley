@@ -19,6 +19,9 @@ const CATALOGUE_ITEM_Z_INDEX: int = -1
 @export var tier_reward_handler: TierRewardHandler
 @export var soul_burst_handler: SoulBurstHandler
 
+## Lifts balls out of the catalogue items placed in the court.
+@export var drag_controller: ItemDragController
+
 @export_group("Bounds")
 @export var soul_bound: Marker2D
 
@@ -109,6 +112,11 @@ func _place_catalogue_item(definition: CatalogueItemDefinition) -> void:
 	item.z_index = CATALOGUE_ITEM_Z_INDEX
 
 	add_child(item)
+
+	var feeder := item as Feeder
+
+	if feeder != null:
+		feeder.setup(drag_controller, global_position)
 
 
 func _connect_progression_signals() -> void:

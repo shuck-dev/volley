@@ -17,6 +17,7 @@ func before_each() -> void:
 
 	add_child_autofree(_feeder)
 
+	_feeder.setup(_drag, Vector2.ZERO)
 	_feeder.serve_timer.stop()
 
 	await get_tree().process_frame
