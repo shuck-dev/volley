@@ -164,7 +164,7 @@ func get_balls() -> Array[Ball]:
 	return _balls
 
 
-## True while `ball` is one this tracker owns, untemporary and asleep on the venue floor.
+## True while `ball` is a tracked, non-temporary ball asleep on the venue floor.
 func is_loose(ball: Ball) -> bool:
 	return (
 		is_instance_valid(ball)
