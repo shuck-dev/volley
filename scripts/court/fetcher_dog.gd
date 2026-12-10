@@ -143,7 +143,7 @@ func _rest(delta: float) -> void:
 		return
 
 	_play(&"walk")
-	sprite.flip_h = to_home.x < 0.0
+	_face(to_home.x)
 
 	if _rest_start_distance <= 0.0:
 		_rest_start_distance = distance
