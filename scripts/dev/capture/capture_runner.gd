@@ -15,10 +15,11 @@ const SCENARIOS: Array[String] = [
 	"feeder_spark",
 	"feeder_reach",
 ]
-const SPARK_CAPTURE_SECONDS := 0.1
 const MOMENT_SCENARIOS: Array[String] = ["feeder_spark"]
+const SPARK_CAPTURE_SECONDS := 0.1
 const CROPPED_NODES: Array[String] = ["InterfaceBar", "KitZone", "Scoreboard", "ActionZone", "Shop"]
 const CROP_MARGIN := 12.0
+const FEEDER_BODY_OFFSET := Vector2(0.0, -55.0)
 const SETTLE_SECONDS := 0.6
 const VALUE_FLAGS: Array[String] = ["--out", "--scenarios", "--query"]
 const READOUT_UPGRADES: Array[StringName] = [&"volley_count_readout", &"personal_best_readout"]
@@ -164,11 +165,8 @@ func _stage_events(scenario: String, venue: Node) -> void:
 
 		"feeder_reach":
 			var feeder: Feeder = await _hover_feeder(venue)
-			var inset_on_screen: Vector2 = (
-				get_viewport().get_canvas_transform() * feeder.dial_inset.global_position
-			)
 
-			get_viewport().warp_mouse(inset_on_screen)
+			_warp_mouse_to_world(feeder.dial_inset.global_position)
 
 			await _settle()
 
@@ -267,13 +265,15 @@ func _hover_feeder(venue: Node) -> Feeder:
 
 	assert(feeder != null, "the feeder scenarios buy the feeder")
 
-	var feeder_body_centre: Vector2 = feeder.global_position + Vector2(0.0, -55.0)
-
-	get_viewport().warp_mouse(get_viewport().get_canvas_transform() * feeder_body_centre)
+	_warp_mouse_to_world(feeder.global_position + FEEDER_BODY_OFFSET)
 
 	await _settle()
 
 	return feeder
+
+
+func _warp_mouse_to_world(world_position: Vector2) -> void:
+	get_viewport().warp_mouse(get_viewport().get_canvas_transform() * world_position)
 
 
 func _settle() -> void:
