@@ -72,11 +72,13 @@ fi
 if [ -n "$crop" ]; then
 	[[ "$crop" =~ ^[0-9]+,[0-9]+,[0-9]+,[0-9]+$ ]] || fail "--crop needs four whole numbers x,y,w,h, got '$crop'"
 
-	IFS=, read -r _ _ crop_width crop_height <<<"$crop"
+	IFS=, read -r crop_x crop_y crop_width crop_height <<<"$crop"
 
 	if [ "$crop_width" -eq 0 ] || [ "$crop_height" -eq 0 ]; then
 		fail "--crop needs a width and height above 0, got '$crop'"
 	fi
+
+	crop_arguments=(-crop "${crop_width}x${crop_height}+${crop_x}+${crop_y}" +repage)
 fi
 
 if [ "$frames" -gt 1 ]; then
@@ -84,11 +86,6 @@ if [ "$frames" -gt 1 ]; then
 fi
 
 IFS=, read -ra scenario_list <<<"$scenarios"
-
-if [ -n "$crop" ]; then
-	IFS=, read -r crop_x crop_y crop_width crop_height <<<"$crop"
-	crop_arguments=(-crop "${crop_width}x${crop_height}+${crop_x}+${crop_y}" +repage)
-fi
 
 if [ ${#sizes[@]} -eq 0 ]; then
 	sizes=(1920x1080)
