@@ -15,7 +15,6 @@ const _JOLT_ANGLE: float = 0.2
 const _JOLT_SECONDS: float = 0.18
 const _SPARK_LIFT: float = 2.0
 
-# Sparks are a one-time surprise, so every knob shares whether the session has seen them.
 static var _has_sparked: bool = false
 
 ## The sparks thrown off the pointer's tip when a turn is refused.
