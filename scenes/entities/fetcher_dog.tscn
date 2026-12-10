@@ -19,7 +19,7 @@ sprite_frames = ExtResource("2_frames")
 animation = &"run"
 
 [node name="Mouth" type="Marker2D" parent="." unique_id=1752938401]
-position = Vector2(59, -36)
+position = Vector2(66, -36)
 
 [node name="CarriedBall" type="Sprite2D" parent="." unique_id=1752938402]
 visible = false

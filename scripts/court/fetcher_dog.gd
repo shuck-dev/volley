@@ -15,7 +15,7 @@ enum Errand { IDLE, TO_BALL, PICKING_UP, CARRYING }
 @export var mouth: Marker2D
 
 ## How far the carried ball rises and falls with the walk, in the dog's own pixels.
-@export var bob_amplitude: float = 1.0
+@export var bob_amplitude: float = 0.8
 
 ## The fetched ball drawn in the dog's mouth.
 @export var carried: Sprite2D
@@ -217,9 +217,9 @@ func _face(direction: float) -> void:
 	carried.position = Vector2(mouth.position.x * _facing, mouth.position.y + _bob())
 
 
-# The head drops on every other walk frame, so the ball rides it instead of floating.
+# The head holds one height for a whole frame, so the ball steps with the frame instead of sliding.
 func _bob() -> float:
-	return sin((sprite.frame + sprite.frame_progress) * PI) * bob_amplitude
+	return -bob_amplitude if sprite.frame % 2 == 0 else bob_amplitude
 
 
 # The fetched ball's own sprite rides at the mouth while the floor copy goes out of sight.
