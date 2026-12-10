@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Reject abbreviated words and American spellings in .gd, .py and .sh identifiers, so names are spelled out in full.
+"""Reject abbreviated words and American spellings in the names .gd, .py and .sh files declare, so names are spelled out in full.
+Names a file only uses, such as engine calls or names declared elsewhere, are not checked.
 The allowed short forms id, url, ui and ms are simply absent from FULL_WORDS."""
 
+import ast
+import bisect
 import re
 import sys
-import tokenize
 from pathlib import Path
 
 from check_gd_spacing import scan_script
@@ -50,31 +52,10 @@ BRITISH_DICTIONARY = Path(__file__).with_name("dictionary_en_gb.txt")
 AMERICAN_WORDS = dict(line.split("->") for line in BRITISH_DICTIONARY.read_text().splitlines() if "->" in line)
 ABBREVIATIONS = {word: full for short, full in FULL_WORDS.items() for word in (short, short + "s")}
 
-# Names an engine or the standard library defines, which the code must spell as they are.
+# Names a file must declare as the engine or the standard library spells them.
 ENGINE_NAMES = {
-    "ANCHOR_MODE_DRAG_CENTER",
-    "Color",
-    "Color8",
-    "ColorRect",
-    "ERR_FILE_EOF",
-    "HORIZONTAL_ALIGNMENT_CENTER",
-    "PRESET_CENTER",
-    "RefCounted",
-    "VERTICAL_ALIGNMENT_CENTER",
     "_init",
     "_initialize",
-    "add_theme_color_override",
-    "dict_to_inst",
-    "draw_colored_polygon",
-    "font_color",
-    "get_center",
-    "get_theme_color",
-    "inst_to_dict",
-    "len",
-    "randomize",
-    "str",
-    "str_to_var",
-    "var_to_str",
 }
 STANDARD_LIBRARY_NAMES = {
     "__init__",
@@ -92,33 +73,6 @@ STANDARD_LIBRARY_NAMES = {
     "__eq__",
     "__hash__",
     "__call__",
-    "cwd",
-    "dict",
-    "len",
-    "str",
-}
-# Names the shell receives from GitHub Actions and the runner.
-ENVIRONMENT_NAMES = {
-    "GITHUB_ACTION",
-    "GITHUB_ACTOR",
-    "GITHUB_BASE_REF",
-    "GITHUB_ENV",
-    "GITHUB_EVENT_NAME",
-    "GITHUB_EVENT_PATH",
-    "GITHUB_HEAD_REF",
-    "GITHUB_OUTPUT",
-    "GITHUB_PATH",
-    "GITHUB_REF",
-    "GITHUB_REF_NAME",
-    "GITHUB_REPOSITORY",
-    "GITHUB_RUN_ID",
-    "GITHUB_SHA",
-    "GITHUB_STEP_SUMMARY",
-    "GITHUB_WORKSPACE",
-    "RUNNER_OS",
-    "RUNNER_TEMP",
-    "RUNNER_TOOL_CACHE",
-    "RUNNER_WORKSPACE",
 }
 
 # Game names that predate this check, kept until a gdscript-implementer pass spells them out.
@@ -150,11 +104,144 @@ LEGACY_GDSCRIPT_NAMES = {
 ALLOWLIST = {
     ".gd": ENGINE_NAMES | LEGACY_GDSCRIPT_NAMES,
     ".py": STANDARD_LIBRARY_NAMES,
-    ".sh": ENVIRONMENT_NAMES,
+    ".sh": set(),
 }
 
-IDENTIFIER = re.compile(r"(?<![\w$.\-/])\$?\{?([A-Za-z_]\w*)")
 WORD_PARTS = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+")
+NAME = r"[A-Za-z_]\w*"
+GD_VALUE = re.compile(rf"\b(?:var|const)\s+({NAME})")
+GD_LOOP = re.compile(rf"\bfor\s+({NAME})")
+GD_TYPE = re.compile(rf"\b(?:class_name|class)\s+({NAME})")
+GD_ENUM = re.compile(rf"\benum\s*({NAME})?\s*\{{([^}}]*)\}}")
+GD_CALLABLE = re.compile(rf"\b(func|signal)\s*({NAME})?\s*\(")
+SH_ASSIGNMENT = re.compile(rf"(?<![\w$.\-/]){{?({NAME})\+?=(?!=)")
+SH_FUNCTION = re.compile(rf"(?:^|[;&|(]\s*)(?:function\s+)?({NAME})\s*\(\s*\)|\bfunction\s+({NAME})")
+SH_LOOP = re.compile(rf"\bfor\s+({NAME})\s+in\b")
+SH_DECLARING = re.compile(r"\b(?:local|declare|typeset|readonly|export|read)\b([^;&|]*)")
+
+
+def split_top_level(text):
+    pieces = []
+    depth = 0
+    start = 0
+
+    for index, character in enumerate(text):
+        if character in "([{":
+            depth += 1
+        elif character in ")]}":
+            depth -= 1
+        elif character == "," and depth == 0:
+            pieces.append(text[start:index])
+            start = index + 1
+
+    pieces.append(text[start:])
+
+    return pieces
+
+
+def parameter_names(text):
+    for piece in split_top_level(text):
+        match = re.match(rf"\s*({NAME})", piece)
+
+        if match:
+            yield match.group(1)
+
+
+def closing_parenthesis(text, start):
+    depth = 1
+
+    for index in range(start, len(text)):
+        if text[index] == "(":
+            depth += 1
+        elif text[index] == ")":
+            depth -= 1
+
+            if depth == 0:
+                return index
+
+    return len(text)
+
+
+def gdscript_names(path):
+    with open(path) as handle:
+        lines = handle.read().split("\n")
+
+    code = [line for line, _ in scan_script(lines, python=True)]
+    text = "\n".join(code)
+    starts = [0]
+
+    for line in code:
+        starts.append(starts[-1] + len(line) + 1)
+
+    def line_of(offset):
+        return bisect.bisect_right(starts, offset)
+
+    for pattern in (GD_VALUE, GD_LOOP, GD_TYPE):
+        for match in pattern.finditer(text):
+            yield line_of(match.start(1)), match.group(1)
+
+    for match in GD_ENUM.finditer(text):
+        if match.group(1):
+            yield line_of(match.start(1)), match.group(1)
+
+        for member in split_top_level(match.group(2)):
+            name = re.match(rf"\s*({NAME})", member)
+
+            if name:
+                yield line_of(match.start(2)), name.group(1)
+
+    for match in GD_CALLABLE.finditer(text):
+        if match.group(2):
+            yield line_of(match.start(2)), match.group(2)
+
+        end = closing_parenthesis(text, match.end())
+
+        for name in parameter_names(text[match.end() : end]):
+            yield line_of(match.end()), name
+
+
+def python_names(path):
+    with open(path, "rb") as handle:
+        tree = ast.parse(handle.read(), path)
+
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            yield node.lineno, node.name
+        elif isinstance(node, ast.arg):
+            yield node.lineno, node.arg
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+            yield node.lineno, node.id
+        elif isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store):
+            yield node.lineno, node.attr
+        elif isinstance(node, ast.ExceptHandler) and node.name:
+            yield node.lineno, node.name
+        elif isinstance(node, ast.alias) and node.asname:
+            yield node.lineno, node.asname
+        elif isinstance(node, (ast.MatchAs, ast.MatchStar)) and node.name:
+            yield node.lineno, node.name
+
+
+def shell_names(path):
+    with open(path) as handle:
+        lines = handle.read().split("\n")
+
+    for index, (code, inside) in enumerate(scan_script(lines, python=False)):
+        if inside and not code:
+            continue
+
+        for match in SH_ASSIGNMENT.finditer(code):
+            yield index + 1, match.group(1)
+
+        for match in SH_FUNCTION.finditer(code):
+            yield index + 1, match.group(1) or match.group(2)
+
+        for match in SH_LOOP.finditer(code):
+            yield index + 1, match.group(1)
+
+        for match in SH_DECLARING.finditer(code):
+            for word in match.group(1).split():
+                if re.fullmatch(NAME, word):
+                    yield index + 1, word
 
 
 def abbreviations_in(name, allowed):
@@ -171,30 +258,14 @@ def americanisms_in(name, allowed):
     return [part.lower() for part in WORD_PARTS.findall(name) if part.lower() in AMERICAN_WORDS]
 
 
-def python_names(path):
-    with open(path, "rb") as handle:
-        for token in tokenize.tokenize(handle.readline):
-            if token.type == tokenize.NAME:
-                yield token.start[0], token.string
-
-
-def script_names(path, python):
-    with open(path) as handle:
-        lines = handle.read().split("\n")
-
-    for index, (code, inside) in enumerate(scan_script(lines, python)):
-        if inside and not code:
-            continue
-
-        for match in IDENTIFIER.finditer(code):
-            yield index + 1, match.group(1)
-
-
 def names_in(path):
     if path.endswith(".py"):
         return python_names(path)
 
-    return script_names(path, python=path.endswith(".gd"))
+    if path.endswith(".gd"):
+        return gdscript_names(path)
+
+    return shell_names(path)
 
 
 def main(paths):
