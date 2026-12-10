@@ -49,7 +49,7 @@ func _draw() -> void:
 	_draw_caption()
 
 
-## How far `value` sits along a sweep marked 1 to `highest`, from 0 at the first mark to 1 at the last.
+## How far along a sweep marked 1 to `highest` a value sits, from 0 to 1.
 static func sweep_weight(value: int, highest: int) -> float:
 	return clampf(float(value - 1) / float(maxi(highest - 1, 1)), 0.0, 1.0)
 
