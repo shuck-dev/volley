@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://br3slm52quq3m" path="res://scripts/court/feeder.gd" id="1_feeder"]
 [ext_resource type="Texture2D" uid="uid://bl0p5jlnp3ax8" path="res://assets/sprites/feeder.tmp.png" id="2_sprite"]
 [ext_resource type="Script" uid="uid://bsakcpqh60xqt" path="res://scripts/entities/ball/grab_area.gd" id="3_grab"]
+[ext_resource type="Script" uid="uid://bwflnunjkuy7w" path="res://scripts/items/placement_link.gd" id="4_link"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feeder_drop"]
 size = Vector2(80, 110)
@@ -10,7 +11,7 @@ size = Vector2(80, 110)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hopper_grab"]
 size = Vector2(28, 60)
 
-[node name="Feeder" type="Area2D" unique_id=487295845 node_paths=PackedStringArray("serve_timer", "serve_point", "hopper_bottom", "hopper_grab")]
+[node name="Feeder" type="Area2D" unique_id=487295845 node_paths=PackedStringArray("serve_timer", "serve_point", "hopper_bottom", "hopper_grab", "placement_link")]
 collision_layer = 0
 collision_mask = 3
 input_pickable = false
@@ -20,6 +21,7 @@ serve_timer = NodePath("ServeTimer")
 serve_point = NodePath("ServePoint")
 hopper_bottom = NodePath("HopperBottom")
 hopper_grab = NodePath("HopperGrab")
+placement_link = NodePath("PlacementLink")
 drop_priority = 20
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=403317428]
@@ -52,3 +54,6 @@ collision_shape = NodePath("CollisionShape2D")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HopperGrab" unique_id=687496462]
 shape = SubResource("RectangleShape2D_hopper_grab")
+
+[node name="PlacementLink" type="Node" parent="." unique_id=1195206445]
+script = ExtResource("4_link")

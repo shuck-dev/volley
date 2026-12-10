@@ -21,11 +21,12 @@ const _HOPPER_SLOTS: int = 3
 ## The press area over the hopper that lifts its top ball out.
 @export var hopper_grab: GrabArea
 
+## What the venue hands the feeder when it places it.
+@export var placement_link: PlacementLink
+
 ## The colour a loaded ball shows in when its kind has no art.
 @export var loaded_ball_colour: Color = Color(0.93, 0.88, 0.74)
 
-var _drag_controller: ItemDragController
-var _aim_point: Vector2
 var _held_key: String = ""
 
 
@@ -58,14 +59,6 @@ func accept(item: HeldBall, _world_position: Vector2, _gesture_velocity: Vector2
 	return BallManager.load_into_feeder(item.key)
 
 
-## Hands the feeder the drag controller that lifts balls out and the point it serves towards.
-func setup(drag_controller: ItemDragController, aim_point: Vector2) -> void:
-	assert(drag_controller != null, "%s needs a drag controller to lift balls out" % name)
-
-	_drag_controller = drag_controller
-	_aim_point = aim_point
-
-
 ## Serves the next loaded ball when fewer balls than BALLS_IN_PLAY are in play.
 func serve_if_short() -> void:
 	if BallTracker.count_balls_in_play() >= BALLS_IN_PLAY:
@@ -92,7 +85,7 @@ func _loaded_balls() -> Array[String]:
 func _serve_velocity() -> Vector2:
 	var speed: float = BallManager.get_default_ball_launch_velocity().length()
 
-	return serve_point.global_position.direction_to(_aim_point) * speed
+	return serve_point.global_position.direction_to(placement_link.aim_point) * speed
 
 
 func _draw_loaded_ball(ball_key: String, centre: Vector2) -> void:
@@ -116,11 +109,13 @@ func _on_hopper_grabbed(_area: GrabArea) -> void:
 
 	var top_key: String = loaded[mini(loaded.size(), _HOPPER_SLOTS) - 1]
 
-	if not _drag_controller.grab(top_key):
+	var drag_controller: ItemDragController = placement_link.drag_controller
+
+	if not drag_controller.grab(top_key):
 		return
 
 	_held_key = top_key
-	_drag_controller.drop_completed.connect(_on_drop_completed, CONNECT_ONE_SHOT)
+	drag_controller.drop_completed.connect(_on_drop_completed, CONNECT_ONE_SHOT)
 
 	queue_redraw()
 
