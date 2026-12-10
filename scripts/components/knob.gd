@@ -1,5 +1,5 @@
 ## A knob the player turns a notch at a time by click or scroll.
-## A notch past the unlocked ones refuses to turn, jolting and throwing sparks off its pointer.
+## A notch past the unlocked ones refuses to turn with a jolt, throwing sparks the first time in a session.
 
 class_name Knob
 extends Node2D
@@ -14,6 +14,9 @@ const _POINTER_OUTER_RATIO: float = 0.9
 const _JOLT_ANGLE: float = 0.2
 const _JOLT_SECONDS: float = 0.18
 const _SPARK_LIFT: float = 2.0
+
+# Sparks are a one-time surprise, so every knob shares whether the session has seen them.
+static var _has_sparked: bool = false
 
 ## The sparks thrown off the pointer's tip when a turn is refused.
 @export var spark: CPUParticles2D
@@ -99,7 +102,7 @@ func _draw() -> void:
 	)
 
 
-## Turns the knob by a number of notches, refusing with a jolt and sparks when the notch is locked.
+## Turns the knob by a number of notches, refusing with a jolt when the notch is locked.
 func turn(notches: int) -> void:
 	var target: int = notch + notches
 
@@ -124,6 +127,11 @@ func _pointer_angle() -> float:
 
 func _refuse(direction: float) -> void:
 	_jolt_pointer(direction)
+
+	if _has_sparked:
+		return
+
+	_has_sparked = true
 	_throw_sparks(direction)
 	_warm_glow()
 
