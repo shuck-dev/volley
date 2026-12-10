@@ -15,8 +15,20 @@ const _JOLT_ANGLE: float = 0.2
 const _JOLT_SECONDS: float = 0.18
 const _SPARK_LIFT: float = 2.0
 
+## Whether a refused turn flashes a real light.
+static var is_flash_enabled: bool = false
+
+## Whether a refused turn warms its surroundings with a glow.
+static var is_glow_enabled: bool = false
+
 ## The sparks thrown off the pointer's tip when a turn is refused.
 @export var spark: CPUParticles2D
+
+## The light the sparks throw when a turn is refused.
+@export var flash: PointLight2D
+
+## The warm glow the sparks cast when a turn is refused.
+@export var glow: ShaderMaterial
 
 ## The area a click or scroll turns the knob from.
 @export var hit_area: DialInset
@@ -36,6 +48,13 @@ const _SPARK_LIFT: float = 2.0
 
 ## The pointer line on the knob's face.
 @export var pointer_colour: Color = Color(0.94, 0.89, 0.78)
+
+@export_group("Spark light")
+## How bright the flash starts.
+@export var flash_energy: float = 2.5
+
+## How long the flash and the glow take to die out.
+@export var light_seconds: float = 0.6
 
 ## The notch the knob is set to.
 var notch: int = 1:
@@ -128,3 +147,26 @@ func _refuse(direction: float) -> void:
 	spark.position = outward * radius
 	spark.direction = outward + outward.orthogonal() * direction + Vector2.UP * _SPARK_LIFT
 	spark.restart()
+
+	if is_flash_enabled:
+		_flash_light()
+
+	if is_glow_enabled:
+		_flash_glow()
+
+
+func _flash_light() -> void:
+	flash.position = spark.position
+	flash.energy = flash_energy
+
+	create_tween().tween_property(flash, "energy", 0.0, light_seconds).set_ease(Tween.EASE_OUT)
+
+
+func _flash_glow() -> void:
+	glow.set_shader_parameter(&"light_position", spark.global_position)
+
+	create_tween().tween_method(_set_glow_energy, 1.0, 0.0, light_seconds)
+
+
+func _set_glow_energy(energy: float) -> void:
+	glow.set_shader_parameter(&"light_energy", energy)
