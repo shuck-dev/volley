@@ -12,6 +12,7 @@ query_flags=()
 frames=1
 frame_seconds=0.04
 crop=""
+crop_arguments=()
 zoom=1
 comparison_reference=""
 scratch_directory=$(mktemp -d)
@@ -57,6 +58,11 @@ done
 
 IFS=, read -ra scenario_list <<<"$scenarios"
 
+if [ -n "$crop" ]; then
+	IFS=, read -r crop_x crop_y crop_width crop_height <<<"$crop"
+	crop_arguments=(-crop "${crop_width}x${crop_height}+${crop_x}+${crop_y}" +repage)
+fi
+
 if [ ${#sizes[@]} -eq 0 ]; then
 	sizes=(1920x1080)
 fi
@@ -80,11 +86,15 @@ capture_tree() {
 	done
 }
 
+# Crops (when asked) and upscales one frame with nearest-neighbour, so a small effect reads.
+prepare_frame() {
+	magick "$1" ${crop_arguments[@]+"${crop_arguments[@]}"} -filter point -resize "$((zoom * 100))%" "$2"
+}
+
 # Turns each scenario's frames into an animation.gif and a labelled contact_sheet.png.
 # The runner stamps each frame's measured time in frames/times.txt, and both outputs follow those.
 assemble_animations() {
-	local frames_directory directory prepared frame row index label duration columns concat_list
-	local crop_x crop_y crop_width crop_height
+	local frames_directory directory prepared prepared_frame frame row index label duration columns concat_list
 	local montage_arguments timings
 
 	while IFS= read -r frames_directory; do
@@ -115,20 +125,16 @@ assemble_animations() {
 			IFS=$'\t' read -r index label duration <<<"$row"
 			frame=$(printf '%s/frame_%03d.png' "$frames_directory" "$index")
 
-			if [ -n "$crop" ]; then
-				IFS=, read -r crop_x crop_y crop_width crop_height <<<"$crop"
-				magick "$frame" -crop "${crop_width}x${crop_height}+${crop_x}+${crop_y}" +repage \
-					-filter point -resize "$((zoom * 100))%" "$prepared/$(basename "$frame")"
-			else
-				magick "$frame" -filter point -resize "$((zoom * 100))%" "$prepared/$(basename "$frame")"
-			fi
+			prepared_frame="$prepared/$(basename "$frame")"
 
-			montage_arguments+=(-label "$label" "$prepared/$(basename "$frame")")
-			printf "file '%s'\nduration %s\n" "$prepared/$(basename "$frame")" "$duration" >>"$concat_list"
+			prepare_frame "$frame" "$prepared_frame"
+
+			montage_arguments+=(-label "$label" "$prepared_frame")
+			printf "file '%s'\nduration %s\n" "$prepared_frame" "$duration" >>"$concat_list"
 		done
 
 		# The concat demuxer drops the last duration unless its file is named once more.
-		printf "file '%s'\n" "$prepared/$(basename "$frame")" >>"$concat_list"
+		printf "file '%s'\n" "$prepared_frame" >>"$concat_list"
 
 		ffmpeg -nostdin -loglevel error -y -f concat -safe 0 -i "$concat_list" \
 			-vf "split[a][b];[a]palettegen[p];[b][p]paletteuse" -fps_mode vfr -loop 0 "$directory/animation.gif"
