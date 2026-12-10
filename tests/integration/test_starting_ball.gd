@@ -18,7 +18,6 @@ func test_a_new_game_starts_with_the_old_ball_on_the_court() -> void:
 	ProgressionManager.grant_starting_balls()
 
 	var court: Court = CourtScene.instantiate()
-	court.drag_controller = autofree(ItemDragController.new())
 	add_child_autofree(court)
 
 	await wait_physics_frames(2)

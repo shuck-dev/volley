@@ -19,7 +19,6 @@ func before_each() -> void:
 	_crate = CatalogueManager.definitions[0]
 
 	_court = CourtScene.instantiate()
-	_court.drag_controller = autofree(ItemDragController.new())
 	add_child_autofree(_court)
 
 	await _open_shop()
@@ -74,7 +73,6 @@ func test_a_bought_item_is_in_the_court_when_it_loads() -> void:
 	SaveManager.catalogue.bought = [_crate.key]
 
 	var reloaded_court: Court = CourtScene.instantiate()
-	reloaded_court.drag_controller = autofree(ItemDragController.new())
 	add_child_autofree(reloaded_court)
 
 	await wait_physics_frames(2)
