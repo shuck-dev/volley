@@ -185,11 +185,15 @@ def gdscript_names(path):
         if match.group(1):
             yield line_of(match.start(1)), match.group(1)
 
+        offset = match.start(2)
+
         for member in split_top_level(match.group(2)):
             name = re.match(rf"\s*({NAME})", member)
 
             if name:
-                yield line_of(match.start(2)), name.group(1)
+                yield line_of(offset + name.start(1)), name.group(1)
+
+            offset += len(member) + 1
 
     for match in GD_ACCESSOR.finditer(text):
         end = closing_parenthesis(text, match.end())
