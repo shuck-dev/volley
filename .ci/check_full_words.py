@@ -108,6 +108,7 @@ ALLOWLIST = {
 }
 
 WORD_PARTS = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+")
+TYPE_PARAMETERS = {"TypeVar", "ParamSpec", "TypeVarTuple"}
 NAME = r"[A-Za-z_]\w*"
 GD_VALUE = re.compile(rf"\b(?:var|const)\s+({NAME})")
 GD_LOOP = re.compile(rf"\bfor\s+({NAME})")
@@ -232,6 +233,8 @@ def python_names(path):
         elif isinstance(node, ast.alias) and node.asname:
             yield node.lineno, node.asname
         elif isinstance(node, (ast.MatchAs, ast.MatchStar)) and node.name:
+            yield node.lineno, node.name
+        elif type(node).__name__ in TYPE_PARAMETERS:
             yield node.lineno, node.name
 
 
