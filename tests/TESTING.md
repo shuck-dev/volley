@@ -122,6 +122,12 @@ This is the GUT-native answer to fragmented input-table suites; collapse those r
 
 `PaddleSwingMath` went from 20 test functions to 5 this way: three timing helpers only used in sequence (`speed_scale_for_contact_time`, `wind_up_fits` and `can_wait_for_wind_up`) folded into `anticipated_speed_scale`, while `time_to_contact` and `resolve_contact_frame` stayed, and the cases became a table.
 
+### Naming a test file
+
+A test file for a whole class is `test_<class>.gd`. A test file that covers one concern of a class is `test_<class>.<concern>.gd`, with the class in snake_case before the dot. A concern file needs no whole-class sibling, for example `tests/unit/shop/test_shop_shelf.sellable.gd`.
+
+The dot keeps the class under test readable from the file name, and a class's files sort together. GUT loads any file whose name begins with `test_` and ends with `.gd` (`_get_files` in `addons/gut/gut.gd`).
+
 ### Driving and waiting (integration)
 
 Wait on what the player would see: `wait_until`, `wait_for_signal`, `wait_physics_frames`, `await get_tree().physics_frame`. The suite runs one fixed frame per physics tick (see How the suite runs), so these waits count game time and cost almost no wall-clock time. Leave `simulate(obj, times, delta)` to unit tests: it calls `_process`/`_physics_process` directly and never steps the physics server, so nothing collides.
