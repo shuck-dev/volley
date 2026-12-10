@@ -5,15 +5,6 @@ extends Node2D
 
 enum Errand { IDLE, TO_BALL, PICKING_UP, CARRYING }
 
-## How small the dog draws once it settles behind the court.
-const REST_SCALE: float = 0.55
-
-## What the settled dog draws behind, which the standing dog takes back when it wakes.
-const REST_Z_INDEX: int = -2
-
-## How long the dog takes to settle down or stand back up, in seconds.
-const SETTLE_TIME: float = 0.35
-
 ## What the venue hands the dog when it places it.
 @export var placement_link: PlacementLink
 
@@ -28,6 +19,16 @@ const SETTLE_TIME: float = 0.35
 
 ## Without a feeder, balls this close along the floor to where the dog drops them are left alone.
 @export var drop_off_clearance: float = 80.0
+
+@export_group("Rest")
+## How small the dog draws once it settles behind the court.
+@export var rest_scale: float = 0.55
+
+## What the settled dog draws behind, which the standing dog takes back when it wakes.
+@export var rest_z_index: int = -2
+
+## How long the dog takes to settle down or stand back up, in seconds.
+@export var settle_time: float = 0.35
 
 var _errand: Errand = Errand.IDLE
 var _target: Ball
@@ -192,20 +193,19 @@ func _resting_balls() -> Array[Ball]:
 	return resting
 
 
-# Settles the dog small and behind the court, or stands it back up for an errand.
 func _settle(at_rest: bool) -> void:
 	if _settled == at_rest:
 		return
 
 	_settled = at_rest
-	z_index = REST_Z_INDEX if at_rest else _standing_z_index
+	z_index = rest_z_index if at_rest else _standing_z_index
 
 	if _settle_tween != null and _settle_tween.is_valid():
 		_settle_tween.kill()
 
 	_settle_tween = create_tween()
 	_settle_tween.tween_property(
-		self, "scale", Vector2.ONE * REST_SCALE if at_rest else _standing_scale, SETTLE_TIME
+		self, "scale", _standing_scale * rest_scale if at_rest else _standing_scale, settle_time
 	)
 
 
