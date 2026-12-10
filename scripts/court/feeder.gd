@@ -8,6 +8,7 @@ const BALLS_IN_PLAY: int = 1
 
 const _LOADED_BALL_RADIUS: float = 10.0
 const _HOPPER_SLOTS: int = 3
+const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 
 ## Fires each chance to serve.
 @export var serve_timer: Timer
@@ -37,6 +38,7 @@ const _HOPPER_SLOTS: int = 3
 @export var loaded_ball_colour: Color = Color(0.93, 0.88, 0.74)
 
 var _held_key: String = ""
+var _seconds_since_hovered: float = INF
 
 
 func _ready() -> void:
@@ -50,14 +52,20 @@ func _ready() -> void:
 	knob.turned.connect(_on_knob_turned)
 
 
-func _process(_delta: float) -> void:
+# The inset waits a moment before closing, so the cursor can cross from the feeder to the inset.
+func _process(delta: float) -> void:
 	var mouse_position: Vector2 = get_global_mouse_position()
 	var is_over_interface: bool = get_viewport().gui_get_hovered_control() != null
 	var is_hovered: bool = (
 		contains_point(mouse_position) or dial_inset.contains_point(mouse_position)
 	)
 
-	dial_inset.set_open(is_hovered and not is_over_interface)
+	if is_hovered and not is_over_interface:
+		_seconds_since_hovered = 0.0
+	else:
+		_seconds_since_hovered += delta
+
+	dial_inset.set_open(_seconds_since_hovered < _INSET_CLOSE_DELAY_SECONDS)
 
 
 func _draw() -> void:
