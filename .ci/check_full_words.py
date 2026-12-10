@@ -113,6 +113,7 @@ GD_VALUE = re.compile(rf"\b(?:var|const)\s+({NAME})")
 GD_LOOP = re.compile(rf"\bfor\s+({NAME})")
 GD_TYPE = re.compile(rf"\b(?:class_name|class)\s+({NAME})")
 GD_ENUM = re.compile(rf"\benum\s*({NAME})?\s*\{{([^}}]*)\}}")
+GD_ACCESSOR = re.compile(r"(?:^|[:,])[ \t]*set\s*\(", re.MULTILINE)
 GD_CALLABLE = re.compile(rf"\b(func|signal)\s*({NAME})?\s*\(")
 SH_ASSIGNMENT = re.compile(rf"(?<![\w$.\-/]){{?({NAME})\+?=(?!=)")
 SH_FUNCTION = re.compile(rf"(?:^|[;&|(]\s*)(?:function\s+)?({NAME})\s*\(\s*\)|\bfunction\s+({NAME})")
@@ -189,6 +190,15 @@ def gdscript_names(path):
 
             if name:
                 yield line_of(match.start(2)), name.group(1)
+
+    for match in GD_ACCESSOR.finditer(text):
+        end = closing_parenthesis(text, match.end())
+
+        if not text[end + 1 :].lstrip(" \t").startswith(":"):
+            continue
+
+        for name in parameter_names(text[match.end() : end]):
+            yield line_of(match.end()), name
 
     for match in GD_CALLABLE.finditer(text):
         if match.group(2):
