@@ -68,10 +68,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if mouse_button == null or not mouse_button.pressed or not is_visible_in_tree():
 		return
 
-	if not hit_area.contains_point(get_global_mouse_position()):
-		return
+	var mouse_position: Vector2 = get_global_mouse_position()
 
-	var local_position: Vector2 = to_local(get_global_mouse_position())
+	if not hit_area.contains_point(mouse_position):
+		return
 
 	match mouse_button.button_index:
 		MOUSE_BUTTON_WHEEL_UP:
@@ -81,7 +81,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			turn(-1)
 
 		MOUSE_BUTTON_LEFT:
-			turn(1 if local_position.x >= 0.0 else -1)
+			turn(1 if to_local(mouse_position).x >= 0.0 else -1)
 
 		_:
 			return
@@ -117,12 +117,18 @@ func turn(notches: int) -> void:
 
 
 func _pointer_angle() -> float:
-	var weight: float = float(notch - 1) / float(maxi(highest_notch - 1, 1))
+	var weight: float = DialGauge.sweep_weight(notch, highest_notch)
 
 	return lerpf(_SWEEP_START, _SWEEP_END, weight) + _jolt * _JOLT_ANGLE * _jolt_direction
 
 
 func _refuse(direction: float) -> void:
+	_jolt_pointer(direction)
+	_throw_sparks(direction)
+	_warm_glow()
+
+
+func _jolt_pointer(direction: float) -> void:
 	_jolt_direction = direction
 	_jolt = 1.0
 
@@ -132,12 +138,16 @@ func _refuse(direction: float) -> void:
 	_jolt_tween = create_tween().set_trans(Tween.TRANS_BACK)
 	_jolt_tween.tween_property(self, "_jolt", 0.0, _JOLT_SECONDS)
 
+
+func _throw_sparks(direction: float) -> void:
 	var outward := Vector2.from_angle(_pointer_angle())
 
 	spark.position = outward * radius
 	spark.direction = outward + outward.orthogonal() * direction + Vector2.UP * _SPARK_LIFT
 	spark.restart()
 
+
+func _warm_glow() -> void:
 	glow.set_shader_parameter(&"light_position", spark.global_position)
 
 	if _glow_tween != null:
