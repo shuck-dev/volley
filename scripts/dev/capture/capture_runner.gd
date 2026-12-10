@@ -271,7 +271,9 @@ func _write_frames(directory: String, first_frame: Image, first_frame_usec: int)
 		times.store_line("%d %.4f" % [frame_index, elapsed_seconds[frame_index]])
 
 
-func _write_query(scenario: String, directory: String, selector: String, matches: Array) -> void:
+func _write_query(
+	scenario: String, directory: String, selector: String, matches: Array[Dictionary]
+) -> void:
 	var file_name := selector.replace("/", "_").replace("*", "star").replace("?", "q")
 
 	_write_json("%s/layout.%s.json" % [directory, file_name], matches)
