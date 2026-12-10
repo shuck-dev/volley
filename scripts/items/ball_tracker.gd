@@ -68,9 +68,7 @@ func rest_next_to_sam(ball_key: String) -> void:
 		if ball.play_state == Ball.PlayState.OUT_REST and offset < _COURT_BALL_SPAWN_STACK_OFFSET:
 			stacked += 1
 
-	var position: Vector2 = (
-		_court_ball_spawn + Vector2(0.0, -_COURT_BALL_SPAWN_STACK_OFFSET * stacked)
-	)
+	var position: Vector2 = _stack_position(stacked)
 
 	release_into_rest(ball_key, position, Vector2.ZERO)
 	BallManager.mark_loose_in_venue(ball_key, position)
@@ -304,13 +302,16 @@ func _load_fetched_balls(keys: Array[String]) -> void:
 		BallManager.load_into_feeder(key)
 
 
+## The spot at `stack_index` up the stack next to Sam.
+func _stack_position(stack_index: int) -> Vector2:
+	return _court_ball_spawn + Vector2(0.0, -_COURT_BALL_SPAWN_STACK_OFFSET * stack_index)
+
+
 ## Transitions on court balls to a resting position.
 func _load_court_balls(keys: Array[String]) -> void:
 	for stack_index in keys.size():
 		var key: String = keys[stack_index]
-		var position: Vector2 = (
-			_court_ball_spawn + Vector2(0.0, -_COURT_BALL_SPAWN_STACK_OFFSET * stack_index)
-		)
+		var position: Vector2 = _stack_position(stack_index)
 
 		BallManager.mark_loose_in_venue(key, position)
 		_spawn_resting_ball(key, position)
