@@ -14,6 +14,9 @@ enum Errand { IDLE, TO_BALL, PICKING_UP, CARRYING }
 ## Where the mouth sits ahead of the dog's feet, which the held ball rides on.
 @export var mouth: Marker2D
 
+## The fetched ball drawn in the dog's mouth.
+@export var carried: Sprite2D
+
 @export_group("Movement")
 ## How fast the dog walks, in pixels per second.
 @export var walk_speed: float = 220.0
@@ -55,6 +58,7 @@ func _ready() -> void:
 	_standing_scale = scale
 	_standing_z_index = z_index
 
+	carried.hide()
 	sprite.animation_finished.connect(_on_animation_finished)
 
 	_face(1.0)
@@ -71,9 +75,6 @@ func _physics_process(delta: float) -> void:
 
 		Errand.TO_BALL:
 			_walk_to_ball(delta)
-
-		Errand.PICKING_UP:
-			_hold_ball_at_mouth()
 
 		Errand.CARRYING:
 			_carry(delta)
@@ -170,8 +171,6 @@ func _walk_to_ball(delta: float) -> void:
 
 
 func _carry(delta: float) -> void:
-	_hold_ball_at_mouth()
-
 	var drop_off_x: float = _drop_off_position().x
 
 	_face(drop_off_x - global_position.x)
@@ -211,24 +210,31 @@ func _face(direction: float) -> void:
 
 	_facing = signf(direction)
 	sprite.flip_h = _facing < 0.0
+	carried.flip_h = sprite.flip_h
+	carried.position = Vector2(mouth.position.x * _facing, mouth.position.y)
 
 
-# The world position of the dog's mouth, where the held ball sits.
-func _mouth_position() -> Vector2:
-	return global_position + Vector2(mouth.position.x * _facing, mouth.position.y)
-
-
-# Keeps the held ball in the mouth while it is picked up and carried.
-func _hold_ball_at_mouth() -> void:
-	if _mouth_ball != null and is_instance_valid(_mouth_ball):
-		_mouth_ball.global_position = _mouth_position()
-
-
-# The dog freezes the ball and holds it in its mouth from here.
+# The fetched ball's own sprite rides at the mouth while the floor copy goes out of sight.
 func _take_into_mouth(ball: Ball) -> void:
-	_mouth_ball = ball
+	if ball.sprite == null:
+		return
 
-	ball.enter_out_held()
+	_mouth_ball = ball
+	carried.texture = ball.sprite.texture
+	carried.scale = ball.sprite.scale
+	carried.texture_filter = ball.sprite.texture_filter
+
+	carried.show()
+	ball.sprite.hide()
+
+
+func _drop_from_mouth() -> void:
+	if is_instance_valid(_mouth_ball) and _mouth_ball.sprite != null:
+		_mouth_ball.sprite.show()
+
+	_mouth_ball = null
+
+	carried.hide()
 
 
 # The balls' resting height is the floor the dog walks on.
@@ -246,16 +252,14 @@ func _play(animation: StringName) -> void:
 
 
 func _deliver_carried_ball() -> void:
-	BallTracker.release_ball(_carried_key)
-
-	_mouth_ball = null
-
 	if _feeder() != null:
 		BallManager.load_into_feeder(_carried_key)
 	else:
 		BallTracker.rest_next_to_sam(_carried_key)
 
 	_carried_key = ""
+
+	_drop_from_mouth()
 
 
 func _drop_off_position() -> Vector2:
@@ -313,14 +317,17 @@ func _on_animation_finished() -> void:
 		return
 
 	if not BallTracker.is_loose(_target):
-		_mouth_ball = null
-		_target = null
+		_drop_from_mouth()
 		_go_idle()
 
 		return
 
 	_carried_key = _target.ball_key
 	_target = null
+
+	BallTracker.release_ball(_carried_key)
+
+	_mouth_ball = null
 	_errand = Errand.CARRYING
 
 	_play(&"carry_walk")
