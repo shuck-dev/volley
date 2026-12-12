@@ -11,11 +11,8 @@ func toggle() -> void:
 	autoplay_toggled.emit(_enabled)
 
 
-## Silent no-op when no ball is bound, so a dead-ball key press cannot lock out manual control.
+## Turns autoplay on or off, even with no ball in play, so the player can arm it before a serve.
 func set_enabled(value: bool) -> void:
-	if value and ball == null:
-		return
-
 	_enabled = value
 
 	if not _enabled:
