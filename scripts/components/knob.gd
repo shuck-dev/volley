@@ -35,6 +35,7 @@ static var _has_sparked: bool = false
 ## The rim.
 @export var ink_colour: Color = Color(0.16, 0.18, 0.23)
 
+@export_group("Pointer")
 ## The pointer line on the knob's face.
 @export var pointer_colour: Color = Color(0.94, 0.89, 0.78)
 

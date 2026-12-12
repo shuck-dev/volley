@@ -9,7 +9,7 @@ const _SPOT_RADIUS: float = 3.6
 ## The marker on the small spot this inset magnifies.
 @export var dial_point: Marker2D
 
-@export_group("Look")
+@export_group("Circle")
 ## The inset circle's radius in pixels.
 @export var radius: float = 54.0
 
