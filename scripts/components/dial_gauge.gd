@@ -3,15 +3,17 @@
 class_name DialGauge
 extends Node2D
 
-const _SWEEP_START: float = PI * 1.1
-const _SWEEP_END: float = PI * 1.9
+const _SWEEP_START: float = PI * 0.8
+const _SWEEP_END: float = PI * 2.2
 const _TICK_INNER_RATIO: float = 0.78
+const _MINOR_TICK_INNER_RATIO: float = 0.87
 const _TICK_OUTER_RATIO: float = 0.95
 const _NUMERAL_RATIO: float = 0.58
 const _NEEDLE_RATIO: float = 0.75
 const _SET_POINT_RATIO: float = 0.9
-const _NUMERAL_FONT_SIZE: int = 11
-const _CAPTION_FONT_SIZE: int = 10
+const _NUMERAL_FONT_SIZE: int = 12
+const _CAPTION_FONT_SIZE: int = 8
+const _CAPTION_RATIO: float = 0.66
 
 ## The highest number marked on the gauge.
 @export var highest_mark: int = 60:
@@ -19,13 +21,13 @@ const _CAPTION_FONT_SIZE: int = 10
 		highest_mark = value
 		queue_redraw()
 
-## The gap between numbered marks.
-@export var mark_step: int = 20:
+## The gap between unnumbered ticks.
+@export var minor_step: int = 5:
 	set(value):
-		mark_step = value
+		minor_step = value
 		queue_redraw()
 
-## The words under the needles' pivot.
+## The words in the gap at the foot of the gauge.
 @export var caption: String = ""
 
 @export_group("Look")
@@ -40,6 +42,12 @@ const _CAPTION_FONT_SIZE: int = 10
 
 ## The reading needle.
 @export var needle_colour: Color = Color(0.69, 0.23, 0.18)
+
+## The values marked with a number and a long tick.
+var numbered_marks: Array[float] = []:
+	set(value):
+		numbered_marks = value
+		queue_redraw()
 
 ## The value the set-point needle marks.
 var set_point: float = 0.0:
@@ -74,18 +82,28 @@ func _needle_angle(value: float) -> float:
 
 
 func _draw_marks() -> void:
-	for mark in range(0, highest_mark + 1, maxi(mark_step, 1)):
+	for mark in range(0, highest_mark + 1, maxi(minor_step, 1)):
+		_draw_tick(mark, _MINOR_TICK_INNER_RATIO, 1.0)
+
+	for mark in numbered_marks:
 		var direction := Vector2.from_angle(_needle_angle(mark))
 
-		draw_line(
-			direction * radius * _TICK_INNER_RATIO,
-			direction * radius * _TICK_OUTER_RATIO,
-			ink_colour,
-			2.0,
-			true
+		_draw_tick(mark, _TICK_INNER_RATIO, 2.0)
+		_draw_centred_text(
+			str(roundi(mark)), direction * radius * _NUMERAL_RATIO, 0.3, _NUMERAL_FONT_SIZE
 		)
 
-		_draw_centred_text(str(mark), direction * radius * _NUMERAL_RATIO, 0.3, _NUMERAL_FONT_SIZE)
+
+func _draw_tick(value: float, inner_ratio: float, width: float) -> void:
+	var direction := Vector2.from_angle(_needle_angle(value))
+
+	draw_line(
+		direction * radius * inner_ratio,
+		direction * radius * _TICK_OUTER_RATIO,
+		ink_colour,
+		width,
+		true
+	)
 
 
 func _draw_needle(value: float, length_ratio: float, colour: Color, width: float) -> void:
@@ -95,7 +113,7 @@ func _draw_needle(value: float, length_ratio: float, colour: Color, width: float
 
 
 func _draw_caption() -> void:
-	_draw_centred_text(caption, Vector2.ZERO, 1.4, _CAPTION_FONT_SIZE)
+	_draw_centred_text(caption, Vector2.DOWN * radius * _CAPTION_RATIO, 0.3, _CAPTION_FONT_SIZE)
 
 
 # The baseline sits `drop` text heights below `anchor`, so text centres across it and hangs below.

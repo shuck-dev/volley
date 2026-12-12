@@ -61,6 +61,7 @@ func _ready() -> void:
 	knob.turned.connect(_on_knob_turned)
 
 	gauge.highest_mark = ceili(serve_intervals[0])
+	gauge.numbered_marks = serve_intervals
 
 	_restart_countdown()
 
