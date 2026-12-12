@@ -5,6 +5,10 @@ extends DropTarget
 
 const _LOADED_BALL_RADIUS: float = 10.0
 const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
+const _BODY_HEIGHT: float = 112.0
+const _BODY_TOP: float = -_BODY_HEIGHT
+const _BODY_MIDDLE_LEFT: float = 34.0
+const _BODY_MIDDLE_RIGHT: float = 46.0
 
 ## What the venue hands the feeder when it places it.
 @export var placement_link: PlacementLink
@@ -31,6 +35,10 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 
 ## How many balls the feeder holds before any capacity upgrade.
 @export var starting_capacity: int = 3
+
+@export_group("Body")
+## The chassis, drawn with one bay per tube so the deck always carries the whole row.
+@export var body_texture: Texture2D
 
 @export_group("Tubes")
 ## How many balls stack in one tube of the hopper.
@@ -125,6 +133,8 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	_draw_body()
+
 	var loaded: Array[String] = _loaded_balls()
 	var visible_count: int = _visible_count(loaded)
 
@@ -237,6 +247,41 @@ func _draw_centred(texture: Texture2D, centre_x: float, top_y: float) -> void:
 		return
 
 	draw_texture_rect(texture, Rect2(Vector2(centre_x - size.x * 0.5, top_y), size), false)
+
+
+# The row gains a tube with every capacity level, so the chassis gains a bay to match.
+func _draw_body() -> void:
+	var size: Vector2 = _half_size(body_texture)
+
+	if size == Vector2.ZERO:
+		return
+
+	var width: float = _row_width() + size.x - tube_width
+	var left: float = -width * 0.5
+	var bay: float = width - size.x
+	var middle_width: float = _BODY_MIDDLE_RIGHT - _BODY_MIDDLE_LEFT
+	var right_width: float = size.x - _BODY_MIDDLE_RIGHT
+
+	_draw_body_slice(
+		0.0, _BODY_MIDDLE_LEFT, Rect2(left, _BODY_TOP, _BODY_MIDDLE_LEFT, _BODY_HEIGHT)
+	)
+	_draw_body_slice(
+		_BODY_MIDDLE_LEFT,
+		middle_width,
+		Rect2(left + _BODY_MIDDLE_LEFT, _BODY_TOP, middle_width + bay, _BODY_HEIGHT)
+	)
+	_draw_body_slice(
+		_BODY_MIDDLE_RIGHT,
+		right_width,
+		Rect2(left + _BODY_MIDDLE_RIGHT + bay, _BODY_TOP, right_width, _BODY_HEIGHT)
+	)
+
+
+# The body art is at twice its size, so a slice reads its source pixels at half.
+func _draw_body_slice(source_start: float, source_width: float, target: Rect2) -> void:
+	draw_texture_rect_region(
+		body_texture, target, Rect2(source_start * 2.0, 0.0, source_width * 2.0, _BODY_HEIGHT * 2.0)
+	)
 
 
 # CI checks out without the LFS art, so a missing texture draws nothing.
