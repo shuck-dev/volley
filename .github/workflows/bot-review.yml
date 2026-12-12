@@ -40,7 +40,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Mint installation token and post or dismiss review
+      - name: Check out the script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Post or dismiss the review
         env:
           APP_ID: ${{ secrets.BOT_APP_ID }}
           APP_KEY: ${{ secrets.BOT_APP_PRIVATE_KEY }}
@@ -49,84 +55,4 @@ jobs:
           BODY: ${{ inputs.body }}
           REPO: ${{ github.repository }}
           BOT_LOGIN: volley-reviewer[bot]
-        run: |
-          set -euo pipefail
-
-          case "$PR" in ''|*[!0-9]*) echo "PR must be a number, got: $PR" >&2; exit 1 ;; esac
-
-          b64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
-
-          keyfile="$(mktemp)"
-          trap 'rm -f "$keyfile"' EXIT
-          printf '%s' "$APP_KEY" > "$keyfile"
-
-          header="$(printf '{"alg":"RS256","typ":"JWT"}' | b64url)"
-          now="$(date +%s)"
-          payload="$(printf '{"iat":%d,"exp":%d,"iss":"%s"}' "$((now - 10))" "$((now + 300))" "$APP_ID" | b64url)"
-          sig="$(printf '%s.%s' "$header" "$payload" | openssl dgst -sha256 -sign "$keyfile" -binary | b64url)"
-          jwt="$header.$payload.$sig"
-
-          iid="$(curl -sf -H "Authorization: Bearer $jwt" -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/$REPO/installation" | jq -r '.id')"
-          tok="$(curl -sf -X POST -H "Authorization: Bearer $jwt" -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/app/installations/$iid/access_tokens" | jq -r '.token')"
-
-          if [ "$EVENT" = "DISMISS" ]; then
-            msg="${BODY:-Changes requested}"
-
-            reviews=""
-            page=1
-            while :; do
-              chunk="$(curl -sf -H "Authorization: token $tok" -H "Accept: application/vnd.github+json" \
-                "https://api.github.com/repos/$REPO/pulls/$PR/reviews?per_page=100&page=$page")"
-              reviews="$reviews$(jq -c --arg bot "$BOT_LOGIN" \
-                '.[] | select(.user.login == $bot and .state == "APPROVED") | {id, node_id}' <<< "$chunk")"$'\n'
-              [ "$(jq 'length' <<< "$chunk")" -lt 100 ] && break
-              page=$((page + 1))
-            done
-            reviews="$(printf '%s' "$reviews" | sed '/^$/d')"
-
-            if [ -z "$reviews" ]; then
-              echo "No APPROVED reviews by $BOT_LOGIN on PR #$PR; nothing to dismiss."
-              exit 0
-            fi
-
-            failed=0
-            while IFS= read -r review; do
-              id="$(jq -r '.id' <<< "$review")"
-              node="$(jq -r '.node_id' <<< "$review")"
-
-              if jq -n --arg msg "$msg" '{message: $msg, event: "DISMISS"}' \
-                | curl -sf -X PUT -H "Authorization: token $tok" -H "Accept: application/vnd.github+json" \
-                  "https://api.github.com/repos/$REPO/pulls/$PR/reviews/$id/dismissals" --data @- > /dev/null; then
-                echo "Dismissed review $id on PR #$PR."
-              else
-                echo "Failed to dismiss review $id on PR #$PR." >&2
-                failed=1
-                continue
-              fi
-
-              hidden="$(jq -n --arg node "$node" \
-                '{query: "mutation($id: ID!) { minimizeComment(input: {subjectId: $id, classifier: OUTDATED}) { minimizedComment { isMinimized } } }", variables: {id: $node}}' \
-                | curl -sf -X POST -H "Authorization: token $tok" -H "Accept: application/vnd.github+json" \
-                  "https://api.github.com/graphql" --data @- \
-                | jq -r 'if .errors then "error" else .data.minimizeComment.minimizedComment.isMinimized end' || echo "error")"
-              if [ "$hidden" = "true" ]; then
-                echo "Hid review $id on PR #$PR as outdated."
-              else
-                echo "Dismissed review $id but failed to hide it on PR #$PR." >&2
-                failed=1
-              fi
-            done <<< "$reviews"
-            exit "$failed"
-          fi
-
-          headsha="$(curl -sf -H "Authorization: token $tok" -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/$REPO/pulls/$PR" | jq -r '.head.sha')"
-
-          jq -n --arg sha "$headsha" --arg ev "$EVENT" --arg body "$BODY" \
-            '{commit_id: $sha, event: $ev, body: $body}' \
-            | curl -sf -X POST -H "Authorization: token $tok" -H "Accept: application/vnd.github+json" \
-              "https://api.github.com/repos/$REPO/pulls/$PR/reviews" --data @- > /dev/null
-
-          echo "Posted $EVENT review on PR #$PR as $BOT_LOGIN (head $headsha)."
+        run: python3 .github/scripts/bot_review.py
