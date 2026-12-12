@@ -22,6 +22,9 @@ static var _has_sparked: bool = false
 ## The highest notch on the knob.
 @export var highest_notch: int = 5
 
+## How long clicks keep a reversed direction after the last click, in seconds.
+@export var click_memory_seconds: float = 10.0
+
 @export_group("Body")
 ## The knob's radius in pixels.
 @export var radius: float = 11.0
@@ -83,6 +86,7 @@ var _jolt: float = 0.0:
 
 var _jolt_direction: float = 1.0
 var _are_clicks_reversed: bool = false
+var _last_click_msec: int = 0
 var _jolt_tween: Tween
 var _glow_tween: Tween
 
@@ -106,6 +110,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 	var is_click: bool = mouse_button.button_index == MOUSE_BUTTON_LEFT
+
+	if is_click:
+		_forget_reversal_if_idle()
 
 	if is_click and _are_clicks_reversed:
 		clockwise = -clockwise
@@ -183,6 +190,15 @@ func _notch_weight(at_notch: int) -> float:
 		return notch_weights[at_notch - 1]
 
 	return DialGauge.sweep_weight(at_notch, 1.0, highest_notch)
+
+
+func _forget_reversal_if_idle() -> void:
+	var now_msec: int = Time.get_ticks_msec()
+
+	if now_msec - _last_click_msec > click_memory_seconds * 1000.0:
+		_are_clicks_reversed = false
+
+	_last_click_msec = now_msec
 
 
 func _clockwise_per_notch() -> int:
