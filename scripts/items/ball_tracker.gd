@@ -282,7 +282,7 @@ func _load_resting_balls() -> void:
 	var court_keys: Array[String] = BallManager.get_balls_in(Placement.Location.ON_COURT)
 	var loose_keys: Array[String] = BallManager.get_balls_in(Placement.Location.LOOSE_IN_VENUE)
 
-	if CatalogueManager.is_bought(CatalogueManager.FETCHER_DOG_KEY):
+	if UpgradeManager.is_owned(UpgradeManager.FETCHER_DOG_KEY):
 		_load_fetched_balls(court_keys + loose_keys)
 
 		return
@@ -293,7 +293,7 @@ func _load_resting_balls() -> void:
 
 # Between sessions the dog fetched every ball left out, into the feeder or next to Sam.
 func _load_fetched_balls(keys: Array[String]) -> void:
-	if not CatalogueManager.is_bought(CatalogueManager.FEEDER_KEY):
+	if not UpgradeManager.is_owned(UpgradeManager.FEEDER_KEY):
 		_load_court_balls(keys)
 
 		return
