@@ -130,9 +130,9 @@ func _clockwise_for_press(button: MouseButton, mouse_position: Vector2) -> int:
 			return -1
 
 		MOUSE_BUTTON_LEFT:
-			var is_right_half: bool = to_local(mouse_position).x >= 0.0
+			var press_weight: float = DialGauge.sweep_weight_at(to_local(mouse_position).angle())
 
-			return 1 if is_right_half else -1
+			return int(signf(press_weight - _notch_weight(notch)))
 
 	return 0
 
