@@ -7,9 +7,15 @@ const VenueScene: PackedScene = preload("res://scenes/venue.tscn")
 
 
 ## Stands the venue up on empty autoloads that know these balls, and waits for it to settle.
-static func open_venue(test: GutTest, items: Array[BallDefinition]) -> Venue:
+## A shop that is not unlocked stays hidden, as in a new save.
+static func open_venue(
+	test: GutTest, items: Array[BallDefinition], shop_unlocked: bool = false
+) -> Venue:
 	BallTestHelpers.use_autoloads(test, items)
 	InputTestHelpers.use_real_input(test)
+
+	if shop_unlocked:
+		ProgressionManager.unlock_shop()
 
 	var venue: Venue = VenueScene.instantiate()
 	test.add_child_autofree(venue)

@@ -29,18 +29,20 @@ const VENUE_PRIORITY: int = 50
 const DROP_BLOCKING_MASK: int = 3
 
 
-## Swaps BallManager, BallTracker and SaveManager state for empty state, restoring it on free.
+## Swaps BallManager, BallTracker and SaveManager state (economy, upgrades, unlocks) for empty state, restoring it on free.
 ## The drag code reads the autoloads directly, so a test must drive those, not a double.
 static func use_autoloads(test: GutTest, items: Array[BallDefinition]) -> void:
 	var previous_state: BallState = BallManager._state
 	var previous_economy: EconomyState = SaveManager.economy
 	var previous_upgrades: UpgradesState = SaveManager.upgrades
+	var previous_unlocks: UnlocksState = SaveManager.unlocks
 	var previous_items: Array[BallDefinition] = BallManager.items.duplicate()
 
 	BallManager._state = BallState.new()
 	SaveManager.economy = EconomyState.new()
 	SaveManager.economy.soul_balance = 10000
 	SaveManager.upgrades = UpgradesState.new()
+	SaveManager.unlocks = UnlocksState.new()
 	BallManager.items.assign(items)
 
 	var restore: Callable = func() -> void:
@@ -54,6 +56,7 @@ static func use_autoloads(test: GutTest, items: Array[BallDefinition]) -> void:
 		BallManager._state = previous_state
 		SaveManager.economy = previous_economy
 		SaveManager.upgrades = previous_upgrades
+		SaveManager.unlocks = previous_unlocks
 		BallManager.items.assign(previous_items)
 
 	test.add_child_autofree(RestoreOnFree.new(restore))
