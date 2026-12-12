@@ -1,4 +1,4 @@
-## A read-only gauge marked evenly from zero, with needles for a set point and a reading.
+## A read-only gauge marked evenly from zero, with a needle for its reading.
 
 class_name DialGauge
 extends Node2D
@@ -10,10 +10,9 @@ const _MINOR_TICK_INNER_RATIO: float = 0.87
 const _TICK_OUTER_RATIO: float = 0.95
 const _NUMERAL_RATIO: float = 0.58
 const _NEEDLE_RATIO: float = 0.75
-const _SET_POINT_RATIO: float = 0.9
 const _NUMERAL_FONT_SIZE: int = 14
 const _CAPTION_FONT_SIZE: int = 10
-const _CAPTION_RATIO: float = 0.16
+const _CAPTION_RATIO: float = 0.62
 
 ## The gap between unnumbered ticks.
 @export var minor_step: int = 5:
@@ -21,7 +20,7 @@ const _CAPTION_RATIO: float = 0.16
 		minor_step = value
 		queue_redraw()
 
-## The words above the needles' pivot.
+## The words in the gap at the foot of the gauge.
 @export var caption: String = ""
 
 @export_group("Look")
@@ -31,7 +30,7 @@ const _CAPTION_RATIO: float = 0.16
 ## The gauge's face.
 @export var face_colour: Color = Color(0.94, 0.89, 0.78)
 
-## The rim, ticks, numerals, caption and set-point needle.
+## The rim, ticks, numerals and caption.
 @export var ink_colour: Color = Color(0.16, 0.18, 0.23)
 
 ## The reading needle.
@@ -42,12 +41,6 @@ var numbered_marks: Array[float] = []:
 	set(value):
 		numbered_marks = value.duplicate()
 		numbered_marks.sort()
-		queue_redraw()
-
-## The value the set-point needle marks.
-var set_point: float = 0.0:
-	set(value):
-		set_point = value
 		queue_redraw()
 
 ## The value the reading needle points at.
@@ -61,7 +54,6 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, radius, face_colour, true, -1.0, true)
 	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, ink_colour, 2.0, true)
 	_draw_marks()
-	_draw_needle(set_point, _SET_POINT_RATIO, ink_colour, 2.0)
 	_draw_needle(reading, _NEEDLE_RATIO, needle_colour, 3.0)
 	draw_circle(Vector2.ZERO, 3.0, ink_colour, true, -1.0, true)
 	_draw_caption()
@@ -89,10 +81,13 @@ static func scale_weight(value: float, marks: Array[float]) -> float:
 	return 1.0
 
 
-func _direction_of(value: float) -> Vector2:
-	var weight: float = scale_weight(value, numbered_marks)
+## The angle a needle points at for a weight along the sweep, from 0 to 1.
+static func sweep_angle(weight: float) -> float:
+	return lerpf(_SWEEP_START, _SWEEP_END, weight)
 
-	return Vector2.from_angle(lerpf(_SWEEP_START, _SWEEP_END, weight))
+
+func _direction_of(value: float) -> Vector2:
+	return Vector2.from_angle(sweep_angle(scale_weight(value, numbered_marks)))
 
 
 func _draw_marks() -> void:
@@ -132,7 +127,7 @@ func _draw_needle(value: float, length_ratio: float, colour: Color, width: float
 
 
 func _draw_caption() -> void:
-	_draw_centred_text(caption, Vector2.UP * radius * _CAPTION_RATIO, 0.3, _CAPTION_FONT_SIZE)
+	_draw_centred_text(caption, Vector2.DOWN * radius * _CAPTION_RATIO, 0.3, _CAPTION_FONT_SIZE)
 
 
 # The baseline sits `drop` text heights below `anchor`, so text centres across it and hangs below.

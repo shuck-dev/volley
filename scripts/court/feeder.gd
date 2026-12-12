@@ -61,6 +61,7 @@ func _ready() -> void:
 	knob.turned.connect(_on_knob_turned)
 
 	gauge.numbered_marks = serve_intervals
+	knob.notch_weights = _notch_weights()
 
 	_restart_countdown()
 
@@ -193,11 +194,19 @@ func _on_drop_completed(_ball_key: String, _release_position: Vector2) -> void:
 	queue_redraw()
 
 
+func _notch_weights() -> Array[float]:
+	var weights: Array[float] = []
+
+	for interval in serve_intervals:
+		weights.append(DialGauge.scale_weight(interval, gauge.numbered_marks))
+
+	return weights
+
+
 func _restart_countdown() -> void:
 	var interval: float = serve_interval()
 
 	_is_serve_due = false
-	gauge.set_point = interval
 	serve_timer.start(interval)
 
 

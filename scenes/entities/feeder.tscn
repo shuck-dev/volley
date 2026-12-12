@@ -91,13 +91,13 @@ radius = 64.0
 caption = "SECONDS"
 
 [node name="Knob" type="Node2D" parent="DialInset" unique_id=2099917144 node_paths=PackedStringArray("spark", "hit_area")]
-position = Vector2(0, 42)
 script = ExtResource("7_knob")
 spark = NodePath("Spark")
 use_parent_material = true
 hit_area = NodePath("..")
-is_mirrored = true
 glow = SubResource("ShaderMaterial_glow")
+radius = 14.0
+hand_length = 56.0
 
 [node name="Spark" type="CPUParticles2D" parent="DialInset/Knob" unique_id=294462701]
 z_index = 1

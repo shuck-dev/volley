@@ -89,7 +89,7 @@ func test_a_temporary_ball_is_refused() -> void:
 
 func test_a_fresh_feeder_counts_down_from_its_slowest_interval() -> void:
 	assert_eq(_feeder.serve_interval(), _feeder.serve_intervals[0])
-	assert_eq(_feeder.gauge.set_point, _feeder.serve_intervals[0])
+	assert_eq(_feeder.serve_timer.wait_time, _feeder.serve_intervals[0])
 
 
 func test_turning_the_knob_up_restarts_the_countdown_at_the_next_interval() -> void:

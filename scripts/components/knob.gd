@@ -1,5 +1,5 @@
-## A knob the player turns a notch at a time by click or scroll.
-## A notch past the unlocked ones refuses to turn, jolting and throwing sparks off its pointer.
+## A knob the player turns a notch at a time by click or scroll, its hand pointing at the setting.
+## A notch past the unlocked ones refuses to turn, jolting and throwing sparks off its hand.
 
 class_name Knob
 extends Node2D
@@ -7,8 +7,6 @@ extends Node2D
 ## Emitted with the new notch each time the knob turns.
 signal turned(notch: int)
 
-const _SWEEP_START: float = PI * 0.75
-const _SWEEP_END: float = PI * 2.25
 const _POINTER_INNER_RATIO: float = 0.2
 const _POINTER_OUTER_RATIO: float = 0.9
 const _JOLT_ANGLE: float = 0.2
@@ -18,7 +16,7 @@ const _SPARK_LIFT: float = 2.0
 # Sparks are a one-time surprise, so every knob shares whether the session has seen them.
 static var _has_sparked: bool = false
 
-## The sparks thrown off the pointer's tip when a turn is refused.
+## The sparks thrown off the hand's tip when a turn is refused.
 @export var spark: CPUParticles2D
 
 ## The glow the sparks cast when a turn is refused.
@@ -30,12 +28,12 @@ static var _has_sparked: bool = false
 ## The highest notch on the knob.
 @export var highest_notch: int = 5
 
-## Whether the notches climb anticlockwise, so the first notch sits at the clockwise end.
-@export var is_mirrored: bool = false
-
 @export_group("Look")
 ## The knob's radius in pixels.
 @export var radius: float = 11.0
+
+## How far the hand reaches from the knob's centre, in pixels.
+@export var hand_length: float = 40.0
 
 ## The knob's body.
 @export var body_colour: Color = Color(0.36, 0.4, 0.47)
@@ -45,6 +43,9 @@ static var _has_sparked: bool = false
 
 ## The pointer line on the knob's face.
 @export var pointer_colour: Color = Color(0.94, 0.89, 0.78)
+
+## The hand that reaches out from the knob to the setting.
+@export var hand_colour: Color = Color(0.16, 0.18, 0.23)
 
 ## How long the glow takes to die out.
 @export var glow_seconds: float = 0.35
@@ -57,6 +58,12 @@ var notch: int = 1:
 
 ## The highest notch the knob turns to, past which a turn is refused.
 var unlocked_notches: int = 1
+
+## How far along the dial's sweep each notch points, from 0 to 1, first notch first.
+var notch_weights: Array[float] = []:
+	set(value):
+		notch_weights = value
+		queue_redraw()
 
 var _jolt: float = 0.0:
 	set(value):
@@ -79,15 +86,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not hit_area.contains_point(mouse_position):
 		return
 
-	var direction: int = _direction_for_press(mouse_button.button_index, mouse_position)
+	var clockwise: int = _clockwise_for_press(mouse_button.button_index, mouse_position)
 
-	if is_mirrored:
-		direction = -direction
-
-	if direction == 0:
+	if clockwise == 0:
 		return
 
-	if direction > 0:
+	if clockwise * _clockwise_per_notch() > 0:
 		turn_up()
 	else:
 		turn_down()
@@ -96,8 +100,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	var pointer := Vector2.from_angle(_pointer_angle()) * radius
+	var outward := Vector2.from_angle(_pointer_angle())
+	var pointer: Vector2 = outward * radius
 
+	draw_line(Vector2.ZERO, outward * hand_length, hand_colour, 2.0, true)
 	draw_circle(Vector2.ZERO, radius, body_colour, true, -1.0, true)
 	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 32, ink_colour, 2.0, true)
 	draw_line(
@@ -115,7 +121,7 @@ func turn_down() -> void:
 	_turn(-1)
 
 
-func _direction_for_press(button: MouseButton, mouse_position: Vector2) -> int:
+func _clockwise_for_press(button: MouseButton, mouse_position: Vector2) -> int:
 	match button:
 		MOUSE_BUTTON_WHEEL_UP:
 			return 1
@@ -147,17 +153,26 @@ func _turn(direction: int) -> void:
 	turned.emit(notch)
 
 
+func _notch_weight(at_notch: int) -> float:
+	if notch_weights.size() >= highest_notch:
+		return notch_weights[at_notch - 1]
+
+	return DialGauge.sweep_weight(at_notch, 1.0, highest_notch)
+
+
+# Turning up a notch moves the hand clockwise when the notches climb the dial, else anticlockwise.
+func _clockwise_per_notch() -> int:
+	return 1 if _notch_weight(highest_notch) >= _notch_weight(1) else -1
+
+
 func _pointer_angle() -> float:
-	var weight: float = DialGauge.sweep_weight(notch, 1.0, highest_notch)
+	var jolt_angle: float = _jolt * _JOLT_ANGLE * _jolt_direction
 
-	if is_mirrored:
-		weight = 1.0 - weight
-
-	return lerpf(_SWEEP_START, _SWEEP_END, weight) + _jolt * _JOLT_ANGLE * _jolt_direction
+	return DialGauge.sweep_angle(_notch_weight(notch)) + jolt_angle
 
 
-func _refuse(notch_direction: float) -> void:
-	var direction: float = -notch_direction if is_mirrored else notch_direction
+func _refuse(notch_direction: int) -> void:
+	var direction: float = notch_direction * _clockwise_per_notch()
 
 	_jolt_pointer(direction)
 
@@ -183,7 +198,7 @@ func _jolt_pointer(direction: float) -> void:
 func _throw_sparks(direction: float) -> void:
 	var outward := Vector2.from_angle(_pointer_angle())
 
-	spark.position = outward * radius
+	spark.position = outward * hand_length
 	spark.direction = outward + outward.orthogonal() * direction + Vector2.UP * _SPARK_LIFT
 	spark.restart()
 
