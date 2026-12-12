@@ -5,7 +5,7 @@ func before_each() -> void:
 	BallTestHelpers.use_autoloads(self, [BallTestHelpers.make_ball_item("ball_alpha")])
 
 
-func test_an_owned_ball_loaded_into_the_feeder_is_in_the_feeder() -> void:
+func test_an_owned_ball_is_in_the_feeder_when_it_is_loaded_into_it() -> void:
 	var ball_key: String = BallManager.take("ball_alpha")
 
 	assert_true(BallManager.load_into_feeder(ball_key))
@@ -13,7 +13,7 @@ func test_an_owned_ball_loaded_into_the_feeder_is_in_the_feeder() -> void:
 	assert_eq(BallManager.get_balls_in(Placement.Location.IN_FEEDER), [ball_key])
 
 
-func test_an_unowned_ball_is_refused_by_the_feeder() -> void:
+func test_the_feeder_refuses_an_unowned_ball() -> void:
 	assert_false(BallManager.load_into_feeder("ball_alpha_99"))
 	assert_eq(BallManager.get_balls_in(Placement.Location.IN_FEEDER).size(), 0)
 
@@ -28,7 +28,7 @@ func test_get_balls_in_lists_only_balls_at_that_location() -> void:
 	assert_eq(BallManager.get_balls_in(Placement.Location.LOOSE_IN_VENUE), [loose_key])
 
 
-func test_nothing_loaded_lists_no_feeder_balls() -> void:
+func test_get_balls_in_lists_no_feeder_balls_when_nothing_is_loaded() -> void:
 	BallManager.take("ball_alpha")
 
 	assert_eq(BallManager.get_balls_in(Placement.Location.IN_FEEDER), [] as Array[String])
