@@ -1,6 +1,6 @@
-# Bot identity: shuck-volley-bot
+# Bot identity: volley-reviewer
 
-The project's automated review actions on this repo run under a GitHub App, `shuck-volley-bot[bot]`, so AI-driven reviews are attributed to a distinct identity in the Reviews tab rather than appearing as the maintainer's own actions.
+The project's automated review actions on this repo run under a GitHub App, `volley-reviewer[bot]`, so AI-driven reviews are attributed to a distinct identity in the Reviews tab rather than appearing as the maintainer's own actions.
 
 ## Account
 
@@ -19,4 +19,4 @@ Workflows mint a short-lived installation token (five minutes) from the App ID a
 
 ## Rotation
 
-To rotate the private key: generate a new key in the App settings (Organisation settings, Developer settings, GitHub Apps, shuck-volley-bot, Private keys), update the `BOT_APP_PRIVATE_KEY` secret, then revoke the old key. The App ID does not change.
+To rotate the private key: generate a new key in the App settings (Organisation settings, Developer settings, GitHub Apps, volley-reviewer, Private keys), update the `BOT_APP_PRIVATE_KEY` secret, then revoke the old key. The App ID does not change.
