@@ -30,6 +30,16 @@ static func open_venue(
 	return venue
 
 
+## The court the venue holds, whose centre is the world origin of every drop point a test names.
+static func court_of(venue: Venue) -> Court:
+	return venue.find_child("Court", true, false)
+
+
+## The one drag controller every drag in the venue runs through.
+static func drag_controller_of(venue: Venue) -> ItemDragController:
+	return venue.find_child("ItemDragController", true, false)
+
+
 ## The control of the shipped venue's interface layer called `node_name`.
 static func find_control(venue: Venue, node_name: String) -> Control:
 	return venue.find_child(node_name, true, false)

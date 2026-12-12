@@ -16,7 +16,7 @@ func before_each() -> void:
 		false,
 		[UpgradeManager.FEEDER_KEY] as Array[StringName]
 	)
-	_drag = _venue.find_child("ItemDragController", true, false)
+	_drag = VenueTestHelpers.drag_controller_of(_venue)
 	_feeder = _venue.find_child("VenueItems", true, false).find_placed(UpgradeManager.FEEDER_KEY)
 
 	# The dial counts a minute down at its first notch, so the test sets the serve due soon after a load.
@@ -114,7 +114,7 @@ func _put_held_ball_back() -> void:
 # A ball the player owns, served onto the court and dragged into the hopper.
 func _drag_ball_into_hopper() -> String:
 	var live_ball: Ball = BallTestHelpers.put_ball_in_play(
-		"ball_alpha", _venue.find_child("Court", true, false).global_position
+		"ball_alpha", VenueTestHelpers.court_of(_venue).global_position
 	)
 	var ball_key: String = live_ball.ball_key
 
@@ -124,7 +124,7 @@ func _drag_ball_into_hopper() -> String:
 
 
 func _court_screen_position() -> Vector2:
-	var court: Court = _venue.find_child("Court", true, false)
+	var court: Court = VenueTestHelpers.court_of(_venue)
 
 	return InputTestHelpers.screen_position_of(self, court.global_position + COURT_OFFSET)
 

@@ -20,7 +20,7 @@ func before_each() -> void:
 	second_ball.description = "A second ball for sale."
 
 	_venue = await VenueTestHelpers.open_venue(self, [StandardBall, second_ball], true)
-	_drag = _venue.find_child("ItemDragController", true, false)
+	_drag = VenueTestHelpers.drag_controller_of(_venue)
 	_shop = _venue.shop
 
 	watch_signals(_drag)
@@ -127,7 +127,7 @@ func _screen_position_of_item(item: ShopItem) -> Vector2:
 
 
 func _court_position(offset: Vector2) -> Vector2:
-	return _venue.find_child("Court", true, false).global_position + offset
+	return VenueTestHelpers.court_of(_venue).global_position + offset
 
 
 func _press_item(item: ShopItem) -> void:
