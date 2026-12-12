@@ -82,44 +82,33 @@ func unlock_save() -> void:
 	_save_locks = maxi(0, _save_locks - 1)
 
 
+## Picks the first save that parses to a Dictionary, or null when none does.
+static func first_readable_save(primary: String, fallbacks: Array[String]) -> Variant:
+	for content: String in [primary] + fallbacks:
+		var json := JSON.new()
+
+		if json.parse(content) == OK and json.data is Dictionary:
+			return json.data
+
+	return null
+
+
 ## Loads from storage, falling back to rolling backups if primary fails to parse.
 ## Mutates each slice in place so cached refs across the project stay valid.
 func load_from_disk() -> bool:
-	if _apply_loaded_content(_storage.read()):
-		return true
+	var save: Variant = first_readable_save(_storage.read(), _storage.read_fallbacks())
 
-	var fallbacks: Variant = _storage.read_fallbacks()
+	if save == null:
+		return false
 
-	if fallbacks is Array:
-		for content: Variant in fallbacks:
-			if not content is String:
-				continue
+	var data: Dictionary = save
+	_dispatch_save_dict(data)
 
-			var text: String = content
-
-			if _apply_loaded_content(text):
-				return true
-
-	return false
+	return true
 
 
 func _write_to_disk() -> bool:
 	return _storage.write(JSON.stringify(_assemble_save_dict()))
-
-
-func _apply_loaded_content(content: String) -> bool:
-	if content == "":
-		return false
-
-	var parsed: Variant = JSON.parse_string(content)
-
-	if not parsed is Dictionary:
-		return false
-
-	var data: Dictionary = parsed
-	_dispatch_save_dict(data)
-
-	return true
 
 
 func _assemble_save_dict() -> Dictionary:
