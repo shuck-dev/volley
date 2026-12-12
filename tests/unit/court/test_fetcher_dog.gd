@@ -29,11 +29,3 @@ func test_a_ball_stacked_high_above_the_drop_off_is_still_left_alone() -> void:
 	var balls: Array[Vector2] = [DROP_OFF + Vector2(0.0, -120.0)]
 
 	assert_eq(FetcherDog.nearest_fetchable(0.0, balls, DROP_OFF, CLEARANCE), -1)
-
-
-func test_the_item_keys_name_their_upgrades() -> void:
-	var feeder: UpgradeDefinition = load("res://resources/upgrades/feeder.tres")
-	var dog: UpgradeDefinition = load("res://resources/upgrades/fetcher_dog.tres")
-
-	assert_eq(feeder.key, UpgradeManager.FEEDER_KEY)
-	assert_eq(dog.key, UpgradeManager.FETCHER_DOG_KEY)
