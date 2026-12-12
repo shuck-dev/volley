@@ -110,21 +110,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	get_viewport().set_input_as_handled()
 
-	var is_click: bool = mouse_button.button_index == MOUSE_BUTTON_LEFT
-
-	if is_click:
-		_forget_reversal_if_idle()
-
-	if is_click and _are_clicks_reversed:
-		clockwise = -clockwise
-
 	var notch_direction: int = clockwise * _clockwise_per_notch()
-	var target: int = notch + notch_direction
 
-	# Clicks bounce off either end and keep the new way until the other end, so they never stall.
-	if is_click and (target < 1 or target > highest_notch):
-		_are_clicks_reversed = not _are_clicks_reversed
-		notch_direction = -notch_direction
+	if mouse_button.button_index == MOUSE_BUTTON_LEFT:
+		notch_direction = _click_notch_direction(clockwise)
 
 	if notch_direction > 0:
 		turn_up()
@@ -193,6 +182,21 @@ func _notch_weight(at_notch: int) -> float:
 	return DialGauge.sweep_weight(at_notch, 1.0, highest_notch)
 
 
+# Clicks bounce off either end and keep the new way until the far end, so they never dead-stop.
+func _click_notch_direction(clockwise: int) -> int:
+	_forget_reversal_if_idle()
+
+	var clicked_clockwise: int = -clockwise if _are_clicks_reversed else clockwise
+	var notch_direction: int = clicked_clockwise * _clockwise_per_notch()
+	var target: int = notch + notch_direction
+
+	if target < 1 or target > highest_notch:
+		_are_clicks_reversed = not _are_clicks_reversed
+		notch_direction = -notch_direction
+
+	return notch_direction
+
+
 func _forget_reversal_if_idle() -> void:
 	var now_msec: int = Time.get_ticks_msec()
 
@@ -207,9 +211,9 @@ func _clockwise_per_notch() -> int:
 
 
 func _pointer_angle() -> float:
-	var jolt_angle: float = _jolt * jolt_angle * _jolt_direction
+	var jolt_offset: float = _jolt * jolt_angle * _jolt_direction
 
-	return DialGauge.sweep_angle(_notch_weight(notch)) + jolt_angle
+	return DialGauge.sweep_angle(_notch_weight(notch)) + jolt_offset
 
 
 func _refuse(notch_direction: int) -> void:
