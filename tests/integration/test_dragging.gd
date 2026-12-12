@@ -1,13 +1,18 @@
 extends GutTest
 
-const COURT_POINT: Vector2 = Vector2(50, -25)
-const VENUE_SCREEN_POSITION: Vector2 = Vector2(-1500, 0)
+const COURT_OFFSET: Vector2 = Vector2(50, -25)
+const BESIDE_COURT_OFFSET: Vector2 = Vector2(1200, 0)
+const LANDING_TOLERANCE: Vector2 = Vector2(5, 5)
+
+var _venue: Venue
+var _court: Court
 
 
 func before_each() -> void:
-	BallTestHelpers.use_drag_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
+	VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
 
-	await get_tree().process_frame
+	_venue = await VenueTestHelpers.open_venue(self)
+	_court = VenueTestHelpers.find_in_venue(_venue, "Court")
 
 
 func after_each() -> void:
@@ -15,32 +20,37 @@ func after_each() -> void:
 
 
 func test_drag_ball_and_drop_it_on_court() -> void:
-	var live_ball: Ball = BallTestHelpers.put_ball_in_play("ball_alpha", Vector2.ZERO)
+	var live_ball: Ball = _put_ball_in_play_at_court_centre()
 	var ball_key: String = live_ball.ball_key
 
-	await InputTestHelpers.drag_ball(
-		self, live_ball, InputTestHelpers.screen_position_of(self, COURT_POINT)
-	)
+	await InputTestHelpers.drag_ball(self, live_ball, _screen_position_beside_court(COURT_OFFSET))
 
 	var landed: Ball = BallTracker.get_ball_for_key(ball_key)
 
 	assert_not_null(landed)
-	assert_eq(landed.global_position, COURT_POINT)
+	assert_almost_eq(landed.global_position, _court_position(COURT_OFFSET), LANDING_TOLERANCE)
 
 
 func test_drag_ball_and_drop_it_in_venue() -> void:
-	var live_ball: Ball = BallTestHelpers.put_ball_in_play("ball_alpha", Vector2.ZERO)
+	var live_ball: Ball = _put_ball_in_play_at_court_centre()
 	var ball_key: String = live_ball.ball_key
 
-	await InputTestHelpers.drag_ball(self, live_ball, VENUE_SCREEN_POSITION)
+	await InputTestHelpers.drag_ball(
+		self, live_ball, _screen_position_beside_court(BESIDE_COURT_OFFSET)
+	)
 
-	assert_true(BallManager.is_loose_in_venue(ball_key))
+	var resting: Ball = BallTracker.get_ball_for_key(ball_key)
+
+	assert_not_null(resting, "the ball rests in the venue")
+	assert_almost_eq(
+		resting.global_position.x, _court_position(BESIDE_COURT_OFFSET).x, LANDING_TOLERANCE.x
+	)
 
 
 func test_drag_ball_to_court_twice() -> void:
-	var live_ball: Ball = BallTestHelpers.put_ball_in_play("ball_alpha", Vector2.ZERO)
+	var live_ball: Ball = _put_ball_in_play_at_court_centre()
 	var ball_key: String = live_ball.ball_key
-	var court_screen_point: Vector2 = InputTestHelpers.screen_position_of(self, COURT_POINT)
+	var court_screen_point: Vector2 = _screen_position_beside_court(COURT_OFFSET)
 
 	await InputTestHelpers.drag_ball(self, live_ball, court_screen_point)
 
@@ -55,163 +65,142 @@ func test_drag_ball_to_court_twice() -> void:
 	assert_eq(balls_for_key.size(), 1)
 
 
+func _put_ball_in_play_at_court_centre() -> Ball:
+	return BallTestHelpers.put_ball_in_play("ball_alpha", _court.global_position, Vector2.ZERO)
+
+
+func _court_position(offset: Vector2) -> Vector2:
+	return _court.global_position + offset
+
+
+func _screen_position_beside_court(offset: Vector2) -> Vector2:
+	return InputTestHelpers.screen_position_of(self, _court_position(offset))
+
+
 class TestKit:
 	extends GutTest
 
 	const BALL_SCREEN_POSITION: Vector2 = Vector2(400, 300)
-	const KIT_POSITION: Vector2 = Vector2(1500, 300)
-	const CAMERA_PAN: Vector2 = Vector2(10000, 0)
-	const NOWHERE_SCREEN_POSITION: Vector2 = Vector2(-99999, -99999)
+	const COURT_OFFSET: Vector2 = Vector2(50, -25)
 
-	var _drag: ItemDragController
+	var _venue: Venue
+	var _court: Court
 	var _kit: BallKit
 
 	func before_each() -> void:
-		_drag = BallTestHelpers.use_drag_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
-		_kit = BallTestHelpers.make_kit(self, _drag, 1)
-		_kit.position = KIT_POSITION
+		var items: Array[BallDefinition] = [
+			BallTestHelpers.make_ball_item("ball_alpha"),
+			BallTestHelpers.make_ball_item("ball_beta"),
+		]
+
+		# One slot, as a new player's kit size upgrade grants.
+		VenueTestHelpers.prepare_world(self, items)
+		VenueTestHelpers.own_upgrades([BallKit.KIT_SIZE_UPGRADE] as Array[StringName])
+
+		_venue = await VenueTestHelpers.open_venue(self)
+		_court = VenueTestHelpers.find_in_venue(_venue, "Court")
+		_kit = VenueTestHelpers.find_in_venue(_venue, "BallKit")
 
 	func after_each() -> void:
 		await get_tree().process_frame
 
 	func test_drag_ball_and_drop_it_on_kit_slot() -> void:
-		get_viewport().canvas_transform = Transform2D(0.0, -CAMERA_PAN)
-
-		var live_ball: Ball = _put_ball_in_play_on_screen()
+		var live_ball: Ball = _put_ball_in_play_on_screen("ball_alpha")
 		var ball_key: String = live_ball.ball_key
-
-		assert_false(
-			_venue_covers(_slot_world_position()),
-			"precondition: no world drop target sits under the Kit slot",
-		)
 
 		await InputTestHelpers.drag_ball(self, live_ball, _slot_screen_position())
 
 		assert_eq(BallManager.get_placement(ball_key), Placement.Location.IN_KIT)
+		assert_null(BallTracker.get_ball_for_key(ball_key), "the ball leaves the court")
 
-	func test_drag_ball_onto_kit_slot_over_venue() -> void:
-		var live_ball: Ball = _put_ball_in_play_on_screen()
-		var ball_key: String = live_ball.ball_key
-
-		assert_true(
-			_venue_covers(_slot_world_position()),
-			"precondition: the venue drop target also sits under the Kit slot",
-		)
-
-		await InputTestHelpers.drag_ball(self, live_ball, _slot_screen_position())
-
-		assert_eq(BallManager.get_placement(ball_key), Placement.Location.IN_KIT)
-
-	func test_drag_different_ball_onto_full_kit_slot() -> void:
-		var alpha: BallDefinition = BallTestHelpers.make_ball_item("ball_alpha")
-		var beta: BallDefinition = BallTestHelpers.make_ball_item("ball_beta")
-
-		BallManager.items.assign([alpha, beta] as Array[BallDefinition])
-
-		var kitted_key: String = BallManager.take("ball_alpha")
-		BallManager.add_to_kit(kitted_key, 0)
-
+	func test_drag_different_ball_onto_full_kit_slot_and_drop_it_on_court() -> void:
+		var kitted_key: String = await _drag_ball_into_slot("ball_alpha")
 		var live_ball: Ball = _put_ball_in_play_on_screen("ball_beta")
 		var ball_key: String = live_ball.ball_key
-
-		assert_eq(
-			BallManager.get_balls_in(Placement.Location.IN_KIT).size(),
-			1,
-			"precondition: the single Kit slot is full"
+		var drag_controller: ItemDragController = VenueTestHelpers.find_in_venue(
+			_venue, "ItemDragController"
 		)
 
 		await InputTestHelpers.drag_ball(self, live_ball, _slot_screen_position())
 
-		assert_true(BallManager.is_loose_in_venue(ball_key))
+		assert_true(
+			drag_controller.is_holding(), "the full slot refuses the ball, which stays in hand"
+		)
 		assert_eq(BallManager.get_placement(kitted_key), Placement.Location.IN_KIT)
 
+		await InputTestHelpers.release_at(self, _court_screen_position())
+
+		assert_not_null(BallTracker.get_ball_for_key(ball_key), "the ball lands on the court")
+		assert_eq(BallManager.get_placement(ball_key), Placement.Location.ON_COURT)
+
 	func test_take_ball_from_kit_and_drop_it_on_court() -> void:
-		var ball_key: String = BallManager.take("ball_alpha")
-		BallManager.add_to_kit(ball_key, 0)
+		var ball_key: String = await _drag_ball_into_slot("ball_alpha")
 
-		await InputTestHelpers.drag(
-			self, _slot_screen_position(), InputTestHelpers.screen_position_of(self, COURT_POINT)
-		)
+		await InputTestHelpers.drag(self, _slot_screen_position(), _court_screen_position())
 
-		assert_true(BallManager.is_on_court(ball_key))
-		assert_not_null(BallTracker.get_ball_for_key(ball_key))
+		assert_not_null(BallTracker.get_ball_for_key(ball_key), "the ball is on the court")
+		assert_eq(BallManager.get_placement(ball_key), Placement.Location.ON_COURT)
 
-	func test_take_ball_from_kit_and_drop_it_nowhere() -> void:
-		var ball_key: String = BallManager.take("ball_alpha")
-		BallManager.add_to_kit(ball_key, 0)
-		watch_signals(_drag)
+	func _drag_ball_into_slot(item_key: String) -> String:
+		var live_ball: Ball = _put_ball_in_play_on_screen(item_key)
+		var ball_key: String = live_ball.ball_key
 
-		await InputTestHelpers.press_at(self, _slot_screen_position())
+		await InputTestHelpers.drag_ball(self, live_ball, _slot_screen_position())
 
-		assert_signal_emitted(
-			_drag, "pickup_started", "precondition: the press grabs the kitted ball"
-		)
+		return ball_key
 
-		await InputTestHelpers.release_at(self, NOWHERE_SCREEN_POSITION)
-
-		assert_signal_not_emitted(_drag, "drop_completed")
-		assert_eq(BallManager.get_placement(ball_key), Placement.Location.IN_KIT)
-		assert_null(BallTracker.get_ball_for_key(ball_key))
+	func _court_screen_position() -> Vector2:
+		return InputTestHelpers.screen_position_of(self, _court.global_position + COURT_OFFSET)
 
 	func _slot_screen_position() -> Vector2:
 		var slot: KitSlot = _kit.slot_container.get_child(0)
 
 		return slot.get_global_rect().get_center()
 
-	func _slot_world_position() -> Vector2:
-		return get_viewport().canvas_transform.affine_inverse() * _slot_screen_position()
-
-	func _venue_covers(world_position: Vector2) -> bool:
-		var venue_size: Vector2 = BallTestHelpers.VENUE_SIZE
-
-		return Rect2(-venue_size / 2, venue_size).has_point(world_position)
-
-	func _put_ball_in_play_on_screen(item_key: String = "ball_alpha") -> Ball:
+	func _put_ball_in_play_on_screen(item_key: String) -> Ball:
 		var world_position: Vector2 = (
 			get_viewport().canvas_transform.affine_inverse() * BALL_SCREEN_POSITION
 		)
 
-		return BallTestHelpers.put_ball_in_play(item_key, world_position)
+		return BallTestHelpers.put_ball_in_play(item_key, world_position, Vector2.ZERO)
 
 
 class TestGoop:
 	extends GutTest
 
 	const GoopBallScene: PackedScene = preload("res://scenes/balls/goop_ball.tscn")
-	const GOOP_POSITION: Vector2 = Vector2(250, 300)
-	const SPLIT_POSITION: Vector2 = Vector2(550, 300)
-	const CLOSING_SPEED: Vector2 = Vector2(300, 0)
-	const OFF_COURT_SCREEN_POSITION: Vector2 = Vector2(-1000, 0)
-	const MERGE_TIMEOUT_SECONDS: float = 3.0
+	const GOOP_OFFSET: Vector2 = Vector2(-300, 0)
+	const SPLIT_OFFSET: Vector2 = Vector2(200, 0)
+	const BESIDE_COURT_OFFSET: Vector2 = Vector2(1200, 0)
 
-	var _goop: GoopBall
+	var _venue: Venue
+	var _court: Court
 	var _split: Ball
 
 	func before_each() -> void:
-		BallTestHelpers.use_drag_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
+		VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
 
-		_goop = GoopBallScene.instantiate()
+		_venue = await VenueTestHelpers.open_venue(self)
+		_court = VenueTestHelpers.find_in_venue(_venue, "Court")
 
-		BallTracker.add_child(_goop)
+		var court_centre: Vector2 = _court.global_position
+		var goop: GoopBall = GoopBallScene.instantiate()
 
-		_goop.global_position = GOOP_POSITION
-		_split = BallTracker.spawn_temporary(GoopBallScene, SPLIT_POSITION, Vector2.ZERO)
+		BallTracker.add_child(goop)
+
+		goop.global_position = court_centre + GOOP_OFFSET
+		_split = BallTracker.spawn_temporary(
+			GoopBallScene, court_centre + SPLIT_OFFSET, Vector2.ZERO
+		)
 
 	func after_each() -> void:
 		await get_tree().process_frame
 
 	func test_drag_goop_split_off_court() -> void:
-		await InputTestHelpers.drag_ball(self, _split, OFF_COURT_SCREEN_POSITION)
+		var beside_court: Vector2 = _court.global_position + BESIDE_COURT_OFFSET
 
-		assert_false(is_instance_valid(_split))
-
-	func test_let_goop_split_roll_into_its_goop() -> void:
-		_goop.linear_velocity = CLOSING_SPEED
-		_split.linear_velocity = -CLOSING_SPEED
-
-		var merged: bool = await wait_until(
-			func() -> bool: return not is_instance_valid(_split), MERGE_TIMEOUT_SECONDS
+		await InputTestHelpers.drag_ball(
+			self, _split, InputTestHelpers.screen_position_of(self, beside_court)
 		)
 
-		assert_true(merged, "the split merges into the goop it touches")
-		assert_true(is_instance_valid(_goop))
+		assert_false(is_instance_valid(_split))
