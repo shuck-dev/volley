@@ -193,7 +193,7 @@ func _tube_count() -> int:
 
 # The art is drawn at twice its size, so it shows at half its pixels.
 func _tube_width() -> float:
-	return tube_texture.get_size().x * 0.5
+	return _half_size(tube_texture).x
 
 
 func _tube_centre_x(tube: int) -> float:
@@ -223,15 +223,26 @@ func _draw_tube(tube: int, loaded: Array[String], visible_count: int) -> void:
 		if index < visible_count:
 			_draw_loaded_ball(loaded[index], _ball_centre(tube, slot))
 
-	var rim_height: float = tube_rim_texture.get_size().y * 0.5
+	var rim_height: float = _half_size(tube_rim_texture).y
 
 	_draw_centred(tube_rim_texture, _tube_centre_x(tube), _tube_top_y() - rim_height * 0.5)
 
 
 func _draw_centred(texture: Texture2D, centre_x: float, top_y: float) -> void:
-	var size: Vector2 = texture.get_size() * 0.5
+	var size: Vector2 = _half_size(texture)
+
+	if size == Vector2.ZERO:
+		return
 
 	draw_texture_rect(texture, Rect2(Vector2(centre_x - size.x * 0.5, top_y), size), false)
+
+
+# A headless test run has no imported art, so a missing texture draws nothing.
+func _half_size(texture: Texture2D) -> Vector2:
+	if texture == null:
+		return Vector2.ZERO
+
+	return texture.get_size() * 0.5
 
 
 func _draw_loaded_ball(ball_key: String, centre: Vector2) -> void:
