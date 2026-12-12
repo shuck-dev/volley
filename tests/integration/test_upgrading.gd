@@ -18,7 +18,7 @@ func before_each() -> void:
 	add_child_autofree(_court)
 
 
-func test_the_board_spends_the_feeder_price_and_places_it_when_the_feeder_is_clicked() -> void:
+func test_click_feeder_on_upgrade_board_to_buy_it() -> void:
 	var placer: VenueItemPlacer = _make_placer()
 	var menu: UpgradeMenu = await _open_board()
 	var feeder_node: UpgradeNode = menu.find_child("FeederNode", true, false)
