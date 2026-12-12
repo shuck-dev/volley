@@ -39,12 +39,12 @@ Nodes call autoloads by name (`EconomyManager.get_soul_balance()`), with no fiel
 
 The function name is the whole title GUT shows, so it carries the meaning.
 
-- **Tests an internal value or mechanism, no player in sight.** Name the input and the literal result: `condition_<verb>_value`. Right for a pure-logic unit where the thing under test is the internals: `test_apex_below_ceiling_returns_arc_bend`, `test_apex_above_ceiling_exceeds_arc_bend`, `test_zero_bend_returns_zero`.
+- **Tests an internal value or mechanism, no player in sight.** Name the input and the literal result, leading with the statement. Right for a pure-logic unit where the thing under test is the internals: `test_apex_returns_arc_bend_when_below_ceiling`, `test_apex_exceeds_arc_bend_when_above_ceiling`. A test with no scenario stays a bare statement: `test_zero_bend_returns_zero`.
 - **Tests a player-observable behaviour** (integration). Name the behaviour the player would see: `test_second_hit_does_not_change_pitch`, `test_streak_break_resets_the_counter`.
 
-Keep the name to the input and the outcome. `test_steep_entry_bends_harder` describes a feel; `test_apex_above_ceiling_exceeds_arc_bend` says the input and the result. And follow the names already in the file: a new test matches its siblings.
+Keep the name to the input and the outcome. `test_steep_entry_bends_harder` describes a feel; `test_apex_exceeds_arc_bend_when_above_ceiling` says the result and the input.
 
-Lead the name with its statement, the claim the test checks: `test_ball_goes_down`. A scenario the test sets up follows as a `when` modifier: `test_ball_goes_down_when_sam_hits_down`. A leading `with ...` clause frames the whole test and leaves no statement. The subject is the thing under test, and its verb is something that subject can do: a setting drives a character, who acts. Setup words name the exact condition, and the name claims no more than the test sets up. So a test of autoplay is `test_autoplay_drives_sam_to_return_ball_when_switched_on_with_no_ball_in_play`, not `test_autoplay_returns_the_next_ball_when_switched_on_with_an_empty_court`.
+Lead the name with its statement, the claim the test checks: `test_ball_goes_down`. A scenario the test arranges follows as a `when` modifier: `test_ball_goes_down_when_sam_hits_down`. A leading `with ...` clause frames the whole test and leaves no statement. The subject is the thing under test, and its verb is something that subject can do. A setting such as autoplay drives the character, Sam, who acts. Setup words name the exact condition, and the name claims no more than the test sets up. So `test_autoplay_returns_the_next_ball_when_switched_on_with_an_empty_court` is rejected, and `test_autoplay_drives_sam_to_return_ball_when_switched_on_with_no_ball_in_play` is accepted.
 
 ### Format the body as arrange / act / assert
 
