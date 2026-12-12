@@ -44,7 +44,7 @@ func test_pressing_the_autoplay_key_with_no_ball_in_play_raises_the_autoplay_tag
 	assert_eq(_tag.label.text, "Autoplay on")
 
 
-func test_autoplay_moves_sam_to_return_a_ball_put_into_play_above_him() -> void:
+func test_sam_moves_to_return_a_ball_above_him_when_autoplay_is_on() -> void:
 	await InputTestHelpers.hold_key(self, KEY_SPACE, 1)
 
 	var ball: Ball = BallTestHelpers.put_ball_in_play(
