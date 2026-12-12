@@ -7,14 +7,17 @@ extends PanelContainer
 @export var description_label: Label
 @export var divider: Control
 @export var level_label: Label
+
+@export_group("Cost")
 @export var cost_row: Control
 @export var cost_label: Label
 
-## Space between the node and the card.
-@export var gap := 14.0
-
 ## The cost colour for a level the player cannot afford.
 @export var short_cost_colour := Color(1.0, 0.663, 0.561)
+
+@export_group("Placement")
+## Space between the node and the card.
+@export var gap := 14.0
 
 var _upgrade: UpgradeDefinition
 var _node_rect: Rect2

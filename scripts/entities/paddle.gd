@@ -4,9 +4,6 @@ extends CharacterBody2D
 ## Emits the ball that triggered the hit.
 signal paddle_hit(ball: Ball)
 
-## Top of the paddle's vertical travel.
-@export var top_y: float = -540.0
-
 ## Played on a successful hit.
 @export var hit_sound: AudioStreamPlayer
 
@@ -18,6 +15,10 @@ signal paddle_hit(ball: Ball)
 
 ## Detects the court floor, falling back to CharacterBody2D.is_on_floor() when null.
 @export var ground_ray: RayCast2D
+
+@export_group("Travel")
+## Top of the paddle's vertical travel.
+@export var top_y: float = -540.0
 
 ## Absent on partner paddles, which have no early-swing zone.
 @export_group("Optional")

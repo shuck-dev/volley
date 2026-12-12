@@ -18,19 +18,23 @@ const _SHAKE_SWINGS: Array[float] = [-1.0, 1.0, -0.5, 0.0]
 @export var halo: Control
 @export var pips: UpgradePips
 
-@export_group("Looks")
+@export_group("Face")
 @export var owned_face: Texture2D
 @export var open_face: Texture2D
 
 ## The face for a level the player cannot afford.
 @export var unaffordable_face: Texture2D
 @export var locked_face: Texture2D
-@export var lock_icon: Texture2D
-@export var light_ink := Color(1.0, 0.98, 0.94)
-@export var locked_ink := Color(0.71, 0.667, 0.573)
 
 ## Radius of the drawn circle as a share of the node width.
 @export var face_radius_ratio := 0.43
+
+@export_group("Ink")
+@export var light_ink := Color(1.0, 0.98, 0.94)
+@export var locked_ink := Color(0.71, 0.667, 0.573)
+
+@export_group("Lock")
+@export var lock_icon: Texture2D
 
 @export_group("Refusal")
 ## How far the node swings each way.

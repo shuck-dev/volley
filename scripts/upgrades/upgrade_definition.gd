@@ -7,17 +7,19 @@ extends Resource
 ## Card text, with {per_level} and {top} filled from percentages of stat_base_value.
 @export_multiline var description: String
 
-## The stat the level values act on, where zero leaves the text as written.
-@export var stat_base_value := 0.0
-
 ## The icon texture as a uid string, loaded on demand so a missing file cannot break the definition.
 @export_file("*.png") var icon_path: String
 
+@export_group("Levels")
+## The stat the level values act on, where zero leaves the text as written.
+@export var stat_base_value := 0.0
 @export var levels: Array[UpgradeLevel] = []
 
+@export_group("Unlock")
 ## Must be owned at level one or more before this upgrade can be bought, empty for the root.
 @export var required_upgrade: StringName
 
+@export_group("Venue")
 ## Stood in the venue once the upgrade is owned, empty for an upgrade that only changes a stat.
 @export var scene: PackedScene
 
