@@ -6,23 +6,23 @@
 [sub_resource type="Resource" id="UpgradeLevel_capacity1"]
 script = ExtResource("2_upglvl")
 cost = 750
-value = 1.0
+value = 3.0
 
 [sub_resource type="Resource" id="UpgradeLevel_capacity2"]
 script = ExtResource("2_upglvl")
 cost = 1500
-value = 2.0
+value = 6.0
 
 [sub_resource type="Resource" id="UpgradeLevel_capacity3"]
 script = ExtResource("2_upglvl")
 cost = 3000
-value = 3.0
+value = 9.0
 
 [resource]
 script = ExtResource("1_upgdef")
 key = &"feeder_capacity"
 display_name = "Feeder Capacity"
-description = "Holds another ball in the feeder"
+description = "Adds a tube of three balls to the feeder"
 icon_path = "uid://bq5dog7qh3r43"
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_capacity1"), SubResource("UpgradeLevel_capacity2"), SubResource("UpgradeLevel_capacity3")])
 required_upgrade = &"feeder"

@@ -32,14 +32,14 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 ## How many balls the feeder holds before any capacity upgrade.
 @export var starting_capacity: int = 3
 
-@export_group("Tube")
-## The glass tube that holds the starting capacity.
+## How many balls stack in one tube of the hopper.
+@export var balls_per_tube: int = 3
+
+@export_group("Tubes")
+## One glass tube of the hopper.
 @export var tube_texture: Texture2D
 
-## The tube section each capacity level adds on top.
-@export var tube_extension_texture: Texture2D
-
-## The rim that caps the tube.
+## The rim that caps each tube.
 @export var tube_rim_texture: Texture2D
 
 @export_group("Dial")
@@ -56,6 +56,7 @@ var _held_key: String = ""
 var _seconds_since_hovered: float = INF
 var _is_shut_until_left: bool = false
 var _is_serve_due: bool = false
+var _starting_drop_width: float = 0.0
 
 
 func _ready() -> void:
@@ -64,7 +65,7 @@ func _ready() -> void:
 	serve_timer.timeout.connect(_on_serve_timer_timeout)
 	hopper_grab.grabbed.connect(_on_hopper_grabbed)
 	BallManager.state_changed.connect(queue_redraw, CONNECT_DEFERRED)
-	UpgradeManager.upgrade_level_changed.connect(queue_redraw.unbind(2))
+	UpgradeManager.upgrade_level_changed.connect(_on_upgrade_level_changed)
 
 	knob.highest_notch = serve_intervals.size()
 	knob.unlocked_notches = serve_intervals.size()
@@ -73,6 +74,8 @@ func _ready() -> void:
 	gauge.numbered_marks = serve_intervals
 	knob.notch_weights = _notch_weights()
 
+	_take_own_hit_shapes()
+	_fit_hit_shapes_to_tubes()
 	_restart_countdown()
 
 
@@ -112,16 +115,21 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var loaded: Array[String] = _loaded_balls()
 
-	_draw_tube()
+	var visible_count: int = _visible_count(loaded)
 
-	for index in _visible_count(loaded):
-		var centre: Vector2 = (
-			hopper_bottom.position + Vector2(0.0, -2.0 * _LOADED_BALL_RADIUS * index)
-		)
+	# Each tube draws behind its balls, and its rim on top of them.
+	for tube in _tube_count():
+		_draw_centred(tube_texture, _tube_centre_x(tube), _tube_top_y())
 
-		_draw_loaded_ball(loaded[index], centre)
+		for slot in balls_per_tube:
+			var index: int = tube * balls_per_tube + slot
 
-	_draw_tube_rim()
+			if index < visible_count:
+				_draw_loaded_ball(loaded[index], _ball_centre(tube, slot))
+
+		var rim_height: float = tube_rim_texture.get_size().y * 0.5
+
+		_draw_centred(tube_rim_texture, _tube_centre_x(tube), _tube_top_y() - rim_height * 0.5)
 
 
 func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vector2) -> bool:
@@ -179,44 +187,37 @@ func _serve_velocity() -> Vector2:
 	return serve_point.global_position.direction_to(placement_link.aim_point) * speed
 
 
-# The tube holds the starting balls, and each capacity level stacks one ball-tall section on it.
-func _draw_tube() -> void:
-	_draw_tube_piece(tube_texture, _tube_top_y())
-
-	for level in _extension_count():
-		var section_top: float = _tube_top_y() - _ball_height() * (level + 1)
-
-		_draw_tube_piece(tube_extension_texture, section_top)
+func _tube_count() -> int:
+	return ceili(float(capacity()) / balls_per_tube)
 
 
-func _draw_tube_rim() -> void:
-	var rim_height: float = tube_rim_texture.get_size().y * 0.5
-
-	_draw_tube_piece(tube_rim_texture, _rim_y() - rim_height * 0.5)
-
-
-# The art is drawn at twice its size, so it shows at half its pixels, centred on the hopper.
-func _draw_tube_piece(texture: Texture2D, top_y: float) -> void:
-	var size: Vector2 = texture.get_size() * 0.5
-	var top_left := Vector2(hopper_bottom.position.x - size.x * 0.5, top_y)
-
-	draw_texture_rect(texture, Rect2(top_left, size), false)
+# The art is drawn at twice its size, so it shows at half its pixels.
+func _tube_width() -> float:
+	return tube_texture.get_size().x * 0.5
 
 
-func _rim_y() -> float:
-	return _tube_top_y() - _extension_count() * _ball_height()
+func _tube_centre_x(tube: int) -> float:
+	return hopper_bottom.position.x + (tube - (_tube_count() - 1) * 0.5) * _tube_width()
 
 
 func _tube_top_y() -> float:
-	return hopper_bottom.position.y - _LOADED_BALL_RADIUS * (2 * starting_capacity - 1)
+	return hopper_bottom.position.y - _LOADED_BALL_RADIUS * (2 * balls_per_tube - 1)
 
 
-func _extension_count() -> int:
-	return capacity() - starting_capacity
+func _tube_floor_y() -> float:
+	return hopper_bottom.position.y + _LOADED_BALL_RADIUS
 
 
-func _ball_height() -> float:
-	return 2.0 * _LOADED_BALL_RADIUS
+func _ball_centre(tube: int, slot: int) -> Vector2:
+	var centre_y: float = hopper_bottom.position.y - slot * 2.0 * _LOADED_BALL_RADIUS
+
+	return Vector2(_tube_centre_x(tube), centre_y)
+
+
+func _draw_centred(texture: Texture2D, centre_x: float, top_y: float) -> void:
+	var size: Vector2 = texture.get_size() * 0.5
+
+	draw_texture_rect(texture, Rect2(Vector2(centre_x - size.x * 0.5, top_y), size), false)
 
 
 func _draw_loaded_ball(ball_key: String, centre: Vector2) -> void:
@@ -275,6 +276,32 @@ func _restart_countdown() -> void:
 
 func _on_serve_timer_timeout() -> void:
 	_is_serve_due = true
+
+
+# The scene's shapes are shared resources, so the feeder resizes its own copies.
+func _take_own_hit_shapes() -> void:
+	hopper_grab.collision_shape.shape = hopper_grab.collision_shape.shape.duplicate()
+	_get_collision_shape().shape = _get_collision_shape().shape.duplicate()
+	_starting_drop_width = (_get_collision_shape().shape as RectangleShape2D).size.x
+
+
+# The press and drop areas widen to cover every tube in the row.
+func _fit_hit_shapes_to_tubes() -> void:
+	var row_width: float = _tube_count() * _tube_width()
+	var tube_height: float = _tube_floor_y() - _tube_top_y()
+	var grab_rectangle := hopper_grab.collision_shape.shape as RectangleShape2D
+
+	grab_rectangle.size = Vector2(row_width, tube_height)
+	hopper_grab.position = Vector2(hopper_bottom.position.x, _tube_top_y() + tube_height * 0.5)
+
+	var drop_rectangle := _get_collision_shape().shape as RectangleShape2D
+
+	drop_rectangle.size.x = maxf(_starting_drop_width, row_width)
+
+
+func _on_upgrade_level_changed(_upgrade_key: StringName, _level: int) -> void:
+	_fit_hit_shapes_to_tubes()
+	queue_redraw()
 
 
 func _on_knob_turned(_notch: int) -> void:
