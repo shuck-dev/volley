@@ -129,9 +129,6 @@ func _draw() -> void:
 	var visible_count: int = _visible_count(loaded)
 
 	for tube in _tube_count():
-		_draw_centred(manifold_texture, _tube_centre_x(tube), _tube_bottom_y() - manifold_overlap)
-
-	for tube in _tube_count():
 		_draw_tube(tube, loaded, visible_count)
 
 
@@ -218,6 +215,9 @@ func _ball_centre(tube: int, slot: int) -> Vector2:
 
 func _draw_tube(tube: int, loaded: Array[String], visible_count: int) -> void:
 	_draw_centred(tube_texture, _tube_centre_x(tube), _tube_top_y())
+
+	# The pipe draws over the glass foot, so the tube reads as plugged into it.
+	_draw_centred(manifold_texture, _tube_centre_x(tube), _tube_bottom_y() - manifold_overlap)
 
 	for slot in balls_per_tube:
 		var index: int = tube * balls_per_tube + slot
