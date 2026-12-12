@@ -185,6 +185,16 @@ const _DEFINITION_PATHS: Array[String] = [
 
 Split a folder once it holds more than 10 direct files, counting `.gd`, `.tscn` and `.tres` but not their `.uid` or `.import` sidecars. Each subfolder takes at least 3 files and a cohesive noun for a name, such as `scripts/dev/overlays` or `scripts/dev/panels`, never `misc` or `utils`. Move a file with `git mv` and carry its sidecar with it so its uid stays stable. Nothing shipped moves under a `dev/` prefix, because release exports exclude `scripts/dev/*` and `scenes/dev/*`.
 
+### Scripts and workflows
+
+A workflow's `run:` step calls a named script. It does not hold logic inline. A step of a few lines is fine. Scripts live in `.github/scripts/` when CI alone uses them, and in `.ci/` when lefthook calls them too.
+
+Reach for the tool that does the plumbing. `gh api --paginate` pages for you, and `gh` handles the auth, so a hand-rolled `curl` loop with its own paging and headers is not needed.
+
+Where shell gets dense, write the script in Python with small named functions. Dense means a long `jq` filter, or a pipeline of more than three stages.
+
+The test for every script is whether someone new to it can read it once and say what it does.
+
 ## GDScript
 
 ### `@abstract` on the declaration's line
