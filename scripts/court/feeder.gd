@@ -3,9 +3,6 @@
 class_name Feeder
 extends DropTarget
 
-## The highest notch the knob turns to before any upgrade.
-const STARTING_UNLOCKED_NOTCHES: int = 1
-
 ## The most balls in play the feeder serves up to.
 const BALLS_IN_PLAY_CAP: int = 1
 
@@ -57,7 +54,7 @@ func _ready() -> void:
 	BallManager.state_changed.connect(queue_redraw, CONNECT_DEFERRED)
 
 	knob.highest_notch = serve_intervals.size()
-	knob.unlocked_notches = STARTING_UNLOCKED_NOTCHES
+	knob.unlocked_notches = serve_intervals.size()
 	knob.turned.connect(_on_knob_turned)
 
 	gauge.numbered_marks = serve_intervals
