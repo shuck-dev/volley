@@ -11,7 +11,7 @@
 [ext_resource type="Shader" uid="uid://d4iuvwtborv6p" path="res://assets/shaders/glow.gdshader" id="9_glow"]
 [ext_resource type="Texture2D" uid="uid://c6vp4qb1fnnsi" path="res://assets/sprites/feeder_tube.tmp.png" id="10_tube"]
 [ext_resource type="Texture2D" uid="uid://xcvju0syhd1m" path="res://assets/sprites/feeder_tube_rim.tmp.png" id="11_rim"]
-[ext_resource type="Texture2D" uid="uid://bi83q5h7adbni" path="res://assets/sprites/feeder_manifold.tmp.png" id="12_manifold"]
+[ext_resource type="Texture2D" uid="uid://daefe3wocff7p" path="res://assets/sprites/feeder_intake.tmp.png" id="12_intake"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feeder_drop"]
 size = Vector2(80, 110)
@@ -44,7 +44,7 @@ knob = NodePath("DialInset/Knob")
 drop_priority = 20
 tube_texture = ExtResource("10_tube")
 tube_rim_texture = ExtResource("11_rim")
-manifold_texture = ExtResource("12_manifold")
+intake_texture = ExtResource("12_intake")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=403317428]
 position = Vector2(0, -55)

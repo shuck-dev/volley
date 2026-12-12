@@ -46,12 +46,12 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 ## The rim that caps each tube.
 @export var tube_rim_texture: Texture2D
 
-@export_group("Manifold")
-## The stretch of manifold each tube stands on.
-@export var manifold_texture: Texture2D
+@export_group("Intakes")
+## The socket on the deck that one tube drops into.
+@export var intake_texture: Texture2D
 
-## How far the manifold rises behind the foot of each tube, in pixels.
-@export var manifold_overlap: float = 4.0
+## How far the socket rises behind the foot of the tube, in pixels.
+@export var intake_overlap: float = 4.0
 
 @export_group("Dial")
 ## The magnified view of the feeder's side panel, open while the player hovers.
@@ -202,7 +202,7 @@ func _tube_top_y() -> float:
 	return hopper_bottom.position.y - _LOADED_BALL_RADIUS * (2 * balls_per_tube - 1)
 
 
-# The foot of the glass, where the manifold tucks behind it.
+# The foot of the glass, where the socket takes it.
 func _tube_bottom_y() -> float:
 	return _tube_top_y() + _half_size(tube_texture).y
 
@@ -216,8 +216,8 @@ func _ball_centre(tube: int, slot: int) -> Vector2:
 func _draw_tube(tube: int, loaded: Array[String], visible_count: int) -> void:
 	_draw_centred(tube_texture, _tube_centre_x(tube), _tube_top_y())
 
-	# The pipe draws over the glass foot, so the tube reads as plugged into it.
-	_draw_centred(manifold_texture, _tube_centre_x(tube), _tube_bottom_y() - manifold_overlap)
+	# The socket draws over the glass foot, so the tube reads as dropped into the deck.
+	_draw_centred(intake_texture, _tube_centre_x(tube), _tube_bottom_y() - intake_overlap)
 
 	for slot in balls_per_tube:
 		var index: int = tube * balls_per_tube + slot
