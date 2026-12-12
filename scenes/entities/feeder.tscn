@@ -58,8 +58,7 @@ position = Vector2(0, -50)
 position = Vector2(-40, -30)
 
 [node name="ServeTimer" type="Timer" parent="." unique_id=1338271763]
-wait_time = 10.0
-autostart = true
+one_shot = true
 
 [node name="HopperGrab" type="Area2D" parent="." unique_id=596232473 node_paths=PackedStringArray("collision_shape")]
 position = Vector2(0, -70)
@@ -83,20 +82,22 @@ position = Vector2(100, -120)
 script = ExtResource("5_dial")
 material = SubResource("ShaderMaterial_glow")
 dial_point = NodePath("../DialPoint")
+radius = 74.0
 
 [node name="Gauge" type="Node2D" parent="DialInset" unique_id=1338008457]
 use_parent_material = true
-position = Vector2(0, -12)
 script = ExtResource("6_gauge")
-radius = 30.0
+radius = 64.0
+caption = "SECONDS"
 
 [node name="Knob" type="Node2D" parent="DialInset" unique_id=2099917144 node_paths=PackedStringArray("spark", "hit_area")]
-position = Vector2(0, 34)
 script = ExtResource("7_knob")
 spark = NodePath("Spark")
 use_parent_material = true
 hit_area = NodePath("..")
 glow = SubResource("ShaderMaterial_glow")
+radius = 14.0
+hand_length = 56.0
 
 [node name="Spark" type="CPUParticles2D" parent="DialInset/Knob" unique_id=294462701]
 z_index = 1

@@ -65,12 +65,25 @@ func test_a_held_hopper_ball_is_not_served() -> void:
 
 	await wait_for_signal(_feeder.serve_timer.timeout, SERVE_INTERVAL_SECONDS * 4)
 
-	_feeder.serve_timer.stop()
+	await get_tree().process_frame
 
 	assert_null(BallTracker.get_ball_for_key(ball_key))
 	assert_eq(BallTracker.count_balls_in_play(), 0)
 
 	await _put_held_ball_back()
+
+
+func test_a_loaded_ball_is_served_when_the_countdown_ends() -> void:
+	var ball_key: String = _load_ball()
+
+	_feeder.serve_timer.start()
+
+	await wait_for_signal(_feeder.serve_timer.timeout, SERVE_INTERVAL_SECONDS * 4)
+
+	await get_tree().process_frame
+
+	assert_not_null(BallTracker.get_ball_for_key(ball_key))
+	assert_eq(BallManager.get_placement(ball_key), Placement.Location.ON_COURT)
 
 
 func test_a_hopper_ball_dropped_on_the_court_comes_into_play_and_leaves_the_feeder() -> void:
