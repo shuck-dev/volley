@@ -47,8 +47,8 @@ The function name is the whole title GUT shows, so it carries the meaning. A uni
 - **Exact setup words.** A condition names one state: `no_ball_in_play` names the court when autoplay switches on, where `empty_court` could mean no items.
 - **Claim what the test arranges.** A test that serves one ball has no "next" ball in its name.
 - **Input and result.** A test of a value or mechanism names the input and the literal result: `test_arc_acceleration_returns_the_arc_bend_when_under_the_cap`.
-- **No feel words.** Words such as `gentle` or `harder` describe a feel. Name the input and the literal result.
-- **A check with no outcome is a unit test.** A test where the player acts and nothing happens belongs here, with a statement name.
+- **Literal words.** Name the value the test sets and the result it checks, not how the result feels: `test_arc_acceleration_returns_the_arc_bend_when_under_the_cap`, not `test_steep_entry_bends_harder`.
+- **Nothing-happens checks.** When the player acts and nothing should change, the guard is a unit test of the system that holds it, named for what it prevents: `test_bought_ball_is_not_refunded_when_dropped_on_shop`.
 
 #### Integration tests
 
