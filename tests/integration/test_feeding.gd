@@ -117,6 +117,19 @@ func test_pressing_an_empty_hopper_picks_up_nothing() -> void:
 	assert_signal_not_emitted(_drag, "pickup_started")
 
 
+func test_a_lifted_ball_goes_back_into_the_feeder_when_it_is_over_capacity() -> void:
+	for _index in _feeder.capacity() + 1:
+		_load_ball()
+
+	await InputTestHelpers.press_at(self, _hopper_screen_position())
+
+	await InputTestHelpers.release_at(self, _hopper_screen_position())
+
+	var loaded_count: int = BallManager.get_balls_in(Placement.Location.IN_FEEDER).size()
+
+	assert_eq(loaded_count, _feeder.capacity() + 1)
+
+
 # A ball still held when the test ends would be dropped after the autoloads are restored.
 func _put_held_ball_back() -> void:
 	await InputTestHelpers.release_at(self, _hopper_screen_position())

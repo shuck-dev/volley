@@ -102,7 +102,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var loaded: Array[String] = _loaded_balls()
 
-	for index in mini(loaded.size(), capacity()):
+	for index in _visible_count(loaded):
 		var centre: Vector2 = (
 			hopper_bottom.position + Vector2(0.0, -2.0 * _LOADED_BALL_RADIUS * index)
 		)
@@ -111,12 +111,12 @@ func _draw() -> void:
 
 
 func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vector2) -> bool:
-	var has_room: bool = _loaded_balls().size() < capacity()
+	var is_returning: bool = item.key == _held_key
+	var has_room: bool = is_returning or _loaded_balls().size() < capacity()
 
 	return not item.is_temporary() and has_room and contains_point(world_position)
 
 
-## How many balls the feeder holds.
 func capacity() -> int:
 	return starting_capacity + int(UpgradeManager.get_bonus(UpgradeManager.FEEDER_CAPACITY_KEY))
 
@@ -154,6 +154,11 @@ func _loaded_balls() -> Array[String]:
 	return loaded
 
 
+# A save from before the cap can hold more balls than fit, so the stack shows only the capacity.
+func _visible_count(loaded: Array[String]) -> int:
+	return mini(loaded.size(), capacity())
+
+
 func _serve_velocity() -> Vector2:
 	var speed: float = BallManager.get_default_ball_launch_velocity().length()
 
@@ -179,7 +184,7 @@ func _on_hopper_grabbed(_area: GrabArea) -> void:
 	if loaded.is_empty():
 		return
 
-	var top_key: String = loaded[mini(loaded.size(), capacity()) - 1]
+	var top_key: String = loaded[_visible_count(loaded) - 1]
 
 	var drag_controller: ItemDragController = placement_link.drag_controller
 
