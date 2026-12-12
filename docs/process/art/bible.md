@@ -208,7 +208,7 @@ Reality's constants are its own. The kitchen, the photograph, the back walking d
 
 Surfaces carry information without HUD. UI sits inside the same hand and voice as the rest of the world. A catalogue, a rack, a pinboard, a clipboard are better than a menu. Where a menu is unavoidable, it is made by the same hand as everything else.
 
-**The shop kiosk.** A corner of the venue, hidden until the friend unlocks. The shop reads as a small kiosk. It has a table with items resting on it and a counter where boxes briefly sit before they go on their way.
+**The shop kiosk.** A corner of the venue, hidden until the friend unlocks. It has a table with items resting on it and a counter where boxes briefly sit before they go on their way.
 
 **The workshop bench.** The tinkerer's place. A done tray for finished items. Tools in known places. The rhythm of the room is part of her personality. She makes tea, stares out the window, reads, tidies, settles into the work in her own time.
 
