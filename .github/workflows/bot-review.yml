@@ -22,7 +22,7 @@ on:
           - COMMENT
           - DISMISS
       body:
-        description: Synthesis summary (review body); dismissal message for DISMISS (default Changes in progress)
+        description: Synthesis summary (review body); dismissal message for DISMISS (default Changes requested)
         required: false
         type: string
         default: ""
@@ -72,7 +72,7 @@ jobs:
             "https://api.github.com/app/installations/$iid/access_tokens" | jq -r '.token')"
 
           if [ "$EVENT" = "DISMISS" ]; then
-            msg="${BODY:-Changes in progress}"
+            msg="${BODY:-Changes requested}"
 
             reviews=""
             page=1
