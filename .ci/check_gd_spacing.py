@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check or fix the blank-line rules in GDScript function bodies, above documented and commented members, around assert blocks, after var-built steps, around tree entry, and after the file doc.
+"""Check or fix the blank-line rules in GDScript function bodies, above documented and commented members, around assert blocks, after var-built steps, around tree entry, around top-level declarations whose value spans several lines, and after the file doc.
 Shell and Python files get the shorter rule: a blank line above a control keyword that follows another statement in its block.
 """
 
@@ -8,6 +8,7 @@ import sys
 
 SPACED = re.compile(r"^\s+(if|for|while|match|return|await)\b")
 SPREAD_DECLARATION = re.compile(r"^(?:@export\w*\s+)?(const|var|enum)\b")
+TOP_ANNOTATION = re.compile(r"^@\w+(\(.*\))?\s*$")
 EMIT = re.compile(r"^\s+[\w.\[\]]*\.emit\(")
 ASSERT = re.compile(r"^\s+assert\w*\(")
 CONTINUATION = re.compile(r"^\s+(elif\b|else\s*:)")
@@ -287,8 +288,13 @@ def find_spread_declaration_inserts(lines):
             end += 1
             depth += bracket_delta(lines[end])
 
-        if index > 0 and bunches(lines[index - 1]):
-            inserts.append(index)
+        start = index
+
+        while start > 0 and TOP_ANNOTATION.match(lines[start - 1]):
+            start -= 1
+
+        if start > 0 and bunches(lines[start - 1]):
+            inserts.append(start)
 
         if end + 1 < len(lines) and bunches(lines[end + 1]):
             inserts.append(end + 1)
