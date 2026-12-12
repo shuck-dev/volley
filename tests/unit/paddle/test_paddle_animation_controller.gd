@@ -22,7 +22,7 @@ func _swing_frames() -> SpriteFrames:
 	return frames
 
 
-func test_anticipated_swing_speed_scale_is_negative_one_without_sprite_frames() -> void:
+func test_anticipated_swing_speed_scale_is_negative_one_when_there_are_no_sprite_frames() -> void:
 	var controller = ControllerScript.new(0.0, null)
 
 	assert_eq(
@@ -48,7 +48,7 @@ func test_anticipated_swing_speed_scale_is_negative_one_when_the_swing_animation
 	)
 
 
-func test_anticipated_swing_waits_while_the_ball_is_further_than_the_wind_up() -> void:
+func test_anticipated_swing_waits_when_the_ball_is_further_than_the_wind_up() -> void:
 	var controller = ControllerScript.new(0.0, _swing_frames())
 
 	assert_eq(
