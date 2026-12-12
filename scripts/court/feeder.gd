@@ -32,6 +32,16 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 ## How many balls the feeder holds before any capacity upgrade.
 @export var starting_capacity: int = 3
 
+@export_group("Tube")
+## The glass tube that holds the starting capacity.
+@export var tube_texture: Texture2D
+
+## The tube section each capacity level adds on top.
+@export var tube_extension_texture: Texture2D
+
+## The rim that caps the tube.
+@export var tube_rim_texture: Texture2D
+
 @export_group("Dial")
 ## The magnified view of the feeder's side panel, open while the player hovers.
 @export var dial_inset: DialInset
@@ -102,12 +112,16 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var loaded: Array[String] = _loaded_balls()
 
+	_draw_tube()
+
 	for index in _visible_count(loaded):
 		var centre: Vector2 = (
 			hopper_bottom.position + Vector2(0.0, -2.0 * _LOADED_BALL_RADIUS * index)
 		)
 
 		_draw_loaded_ball(loaded[index], centre)
+
+	_draw_tube_piece(tube_rim_texture, _tube_top_y() - _extension_count() * _ball_height(), 0.5)
 
 
 func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vector2) -> bool:
@@ -163,6 +177,38 @@ func _serve_velocity() -> Vector2:
 	var speed: float = BallManager.get_default_ball_launch_velocity().length()
 
 	return serve_point.global_position.direction_to(placement_link.aim_point) * speed
+
+
+# The tube holds the starting balls, and each capacity level stacks one ball-tall section on it.
+func _draw_tube() -> void:
+	_draw_tube_piece(tube_texture, _tube_top_y(), 0.0)
+
+	for level in _extension_count():
+		var section_top: float = _tube_top_y() - _ball_height() * (level + 1)
+
+		_draw_tube_piece(tube_extension_texture, section_top, 0.0)
+
+
+# The art is drawn at twice its size, so it shows at half its pixels, centred on the hopper.
+func _draw_tube_piece(texture: Texture2D, anchor_y: float, anchor_ratio: float) -> void:
+	var size: Vector2 = texture.get_size() * 0.5
+	var top_left := Vector2(
+		hopper_bottom.position.x - size.x * 0.5, anchor_y - size.y * anchor_ratio
+	)
+
+	draw_texture_rect(texture, Rect2(top_left, size), false)
+
+
+func _tube_top_y() -> float:
+	return hopper_bottom.position.y - _LOADED_BALL_RADIUS * (2 * starting_capacity - 1)
+
+
+func _extension_count() -> int:
+	return capacity() - starting_capacity
+
+
+func _ball_height() -> float:
+	return 2.0 * _LOADED_BALL_RADIUS
 
 
 func _draw_loaded_ball(ball_key: String, centre: Vector2) -> void:
