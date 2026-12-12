@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Reject abbreviated words and American spellings in the names .gd, .py and .sh files declare, so names are spelled out in full.
+A .gd file also may not declare a single-letter name, a loop index or lambda parameter included.
 Names a file only uses, such as engine calls or names declared elsewhere, are not checked.
 The allowed short forms id, url, ui and ms are simply absent from FULL_WORDS."""
 
@@ -84,6 +85,8 @@ LEGACY_GDSCRIPT_NAMES = {
     "to_save_dict",
     "world_pos",
 }
+
+UNUSED_NAME = "_"
 
 ALLOWLIST = {
     ".gd": ENGINE_NAMES | LEGACY_GDSCRIPT_NAMES,
@@ -334,6 +337,10 @@ def main(paths):
         allowed = ALLOWLIST[path[path.rindex(".") :]]
 
         for line_number, name in names_in(path):
+            if path.endswith(".gd") and len(name) == 1 and name != UNUSED_NAME:
+                failed = True
+                print(f"{path}:{line_number}: spell out the single-letter name `{name}` as a word")
+
             for word in words_in(name, allowed, ABBREVIATIONS):
                 failed = True
                 print(f"{path}:{line_number}: spell out `{word}` as `{ABBREVIATIONS[word]}` in `{name}`")

@@ -15,12 +15,12 @@ static func is_instance(item_type: String, key: String) -> bool:
 
 
 static func generate(item_type: String, existing_keys: Dictionary) -> String:
-	var n := 1
+	var suffix := 1
 
-	while existing_keys.has("%s_%d" % [item_type, n]):
-		n += 1
+	while existing_keys.has("%s_%d" % [item_type, suffix]):
+		suffix += 1
 
-	return "%s_%d" % [item_type, n]
+	return "%s_%d" % [item_type, suffix]
 
 
 static func base_key(instance_key: String) -> String:

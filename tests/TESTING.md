@@ -87,7 +87,7 @@ Prefer the signal asserts for behaviour that other systems hear; prefer public-s
 
 For a behaviour that is one rule over a table of inputs, use `use_parameters` instead of N near-identical functions. One function runs once per row.
 
-Build the table with `ParameterFactory.named_parameters` so each row reads by column name (`p.time_to_contact`) instead of index (`p[0]`). Declare it at script level, one comment per row saying what the case is:
+Build the table with `ParameterFactory.named_parameters` so each row reads by column name (`row.time_to_contact`) instead of index (`row[0]`). Declare it at script level, one comment per row saying what the case is:
 
 ```gdscript
 # A 3-frame wind-up at 4 fps takes 0.75s.
@@ -102,12 +102,12 @@ var speed_scale_cases: Array = ParameterFactory.named_parameters(
 )
 
 
-func test_anticipated_speed_scale(p = use_parameters(speed_scale_cases)) -> void:
+func test_anticipated_speed_scale(row = use_parameters(speed_scale_cases)) -> void:
 	assert_eq(
 		PaddleSwingMath.anticipated_speed_scale(
-			p.time_to_contact, p.contact_frame, p.fps, MAX_SPEED_SCALE
+			row.time_to_contact, row.contact_frame, row.fps, MAX_SPEED_SCALE
 		),
-		p.expected
+		row.expected
 	)
 ```
 

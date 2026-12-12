@@ -66,19 +66,19 @@ func test_time_to_contact_returns_negative_one_when_ball_is_effectively_stationa
 	assert_eq(seconds, -1.0)
 
 
-func test_anticipated_speed_scale(p = use_parameters(speed_scale_cases)) -> void:
+func test_anticipated_speed_scale(row = use_parameters(speed_scale_cases)) -> void:
 	assert_eq(
 		PaddleSwingMath.anticipated_speed_scale(
-			p.time_to_contact, p.contact_frame, p.fps, MAX_SPEED_SCALE
+			row.time_to_contact, row.contact_frame, row.fps, MAX_SPEED_SCALE
 		),
-		p.expected
+		row.expected
 	)
 
 
-func test_resolve_contact_frame(p = use_parameters(contact_frame_cases)) -> void:
+func test_resolve_contact_frame(row = use_parameters(contact_frame_cases)) -> void:
 	var table: Dictionary[StringName, int] = {}
 
-	if p.table_entry != null:
-		table[&"swing_flying"] = p.table_entry
+	if row.table_entry != null:
+		table[&"swing_flying"] = row.table_entry
 
-	assert_eq(PaddleSwingMath.resolve_contact_frame(table, &"swing_flying", 1, 5), p.expected)
+	assert_eq(PaddleSwingMath.resolve_contact_frame(table, &"swing_flying", 1, 5), row.expected)

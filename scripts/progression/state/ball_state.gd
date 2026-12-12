@@ -58,8 +58,8 @@ static func _serialise_positions(positions: Dictionary[String, Vector2]) -> Dict
 	var raw: Dictionary = {}
 
 	for key: String in positions:
-		var v: Vector2 = positions[key]
-		raw[key] = {"x": v.x, "y": v.y}
+		var ball_position: Vector2 = positions[key]
+		raw[key] = {"x": ball_position.x, "y": ball_position.y}
 
 	return raw
 
