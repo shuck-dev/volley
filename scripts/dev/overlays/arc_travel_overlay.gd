@@ -90,30 +90,30 @@ func _draw() -> void:
 			for sample_index in range(arc.size() - 1):
 				var from_point: Vector2 = arc[sample_index]
 				var to_point: Vector2 = arc[sample_index + 1]
-				var start_point: Vector2 = _project_to_canvas(from_point)
-				var end_point: Vector2 = _project_to_canvas(to_point)
-				draw_line(start_point, end_point, colour, LINE_WIDTH)
+				var canvas_from_point: Vector2 = _project_to_canvas(from_point)
+				var canvas_to_point: Vector2 = _project_to_canvas(to_point)
+				draw_line(canvas_from_point, canvas_to_point, colour, LINE_WIDTH)
 
 		var current: Array[Vector2] = entry.current
 		var curr_sz: int = current.size()
 
 		if curr_sz >= 2:
 			for sample_index in range(curr_sz - 1):
-				var start_point: Vector2 = _project_to_canvas(current[sample_index])
-				var end_point: Vector2 = _project_to_canvas(current[sample_index + 1])
+				var canvas_from_point: Vector2 = _project_to_canvas(current[sample_index])
+				var canvas_to_point: Vector2 = _project_to_canvas(current[sample_index + 1])
 				var alpha: float = float(sample_index) / float(curr_sz)
 				var colour := Color(0.4, 0.9, 0.4, alpha)
-				draw_line(start_point, end_point, colour, LINE_WIDTH)
+				draw_line(canvas_from_point, canvas_to_point, colour, LINE_WIDTH)
 
 	var all_positions: Array[Vector2] = []
 
 	for entry: BallArcs in _arcs_by_ball_id.values():
 		for arc: Array in entry.completed:
-			for arc_position: Vector2 in arc:
-				all_positions.append(arc_position)
+			for sample_position: Vector2 in arc:
+				all_positions.append(sample_position)
 
-		for arc_position: Vector2 in entry.current:
-			all_positions.append(arc_position)
+		for sample_position: Vector2 in entry.current:
+			all_positions.append(sample_position)
 
 	if all_positions.size() < 2:
 		return
@@ -132,31 +132,37 @@ func _draw() -> void:
 	var min_x: float = all_positions[0].x
 	var max_x: float = all_positions[0].x
 
-	for arc_position: Vector2 in all_positions:
-		if arc_position.x < min_x:
-			min_x = arc_position.x
+	for sample_position: Vector2 in all_positions:
+		if sample_position.x < min_x:
+			min_x = sample_position.x
 
-		if arc_position.x > max_x:
-			max_x = arc_position.x
+		if sample_position.x > max_x:
+			max_x = sample_position.x
 
 	var left: Vector2 = _project_to_canvas(Vector2(min_x, apex_y))
 	var right: Vector2 = _project_to_canvas(Vector2(max_x, apex_y))
-	var sx: float = left.x
-	var ex: float = right.x
+	var envelope_start_x: float = left.x
+	var envelope_end_x: float = right.x
 	var envelope_y: float = left.y
-	var direction: float = signf(ex - sx)
-	var dash_x: float = sx
+	var direction: float = signf(envelope_end_x - envelope_start_x)
+	var dash_x: float = envelope_start_x
 
-	while absf(dash_x - ex) > DASH_LENGTH * 0.5:
+	while absf(dash_x - envelope_end_x) > DASH_LENGTH * 0.5:
 		var dash_end: float = dash_x + direction * DASH_LENGTH
 
-		if (direction > 0 and dash_end > ex) or (direction < 0 and dash_end < ex):
-			dash_end = ex
+		if (
+			(direction > 0 and dash_end > envelope_end_x)
+			or (direction < 0 and dash_end < envelope_end_x)
+		):
+			dash_end = envelope_end_x
 
 		draw_line(Vector2(dash_x, envelope_y), Vector2(dash_end, envelope_y), ENVELOPE_COLOUR, 1.0)
 		dash_x = dash_end + direction * DASH_GAP
 
-		if (direction > 0 and dash_x > ex) or (direction < 0 and dash_x < ex):
+		if (
+			(direction > 0 and dash_x > envelope_end_x)
+			or (direction < 0 and dash_x < envelope_end_x)
+		):
 			break
 
 
