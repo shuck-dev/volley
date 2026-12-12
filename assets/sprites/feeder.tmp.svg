@@ -35,9 +35,4 @@
   <polygon points="12,82 1,77 1,79 12,84" fill="#58657a"/>
   <ellipse cx="1.5" cy="83" rx="1.5" ry="6" fill="#1b1f25"/>
   <ellipse cx="40" cy="74" rx="17" ry="5" fill="#2f3642"/>
-  <rect x="26" y="12" width="28" height="61" fill="url(#tube)"/>
-  <ellipse cx="40" cy="73" rx="14" ry="4" fill="#1a1e24"/>
-  <rect x="29" y="14" width="3" height="57" fill="#ffffff" opacity="0.16"/>
-  <rect x="50" y="14" width="4" height="57" fill="#000000" opacity="0.2"/>
-  <ellipse cx="40" cy="12" rx="14" ry="4" fill="#14171c" stroke="#a7b6c8" stroke-width="1.5"/>
 </svg>
