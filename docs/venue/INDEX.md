@@ -22,8 +22,7 @@ venue.tscn
 │   ├── ActionZone             (recruit panel, upgrades button, shop button; floating in the bottom-right corner)
 │   ├── Shop                   (table raised from the bottom edge, just left of ActionZone; hidden until friend unlocked; see docs/shop/INDEX.md)
 │   ├── AutoplayTag            (autoplay status tag that rises from Scoreboard)
-│   ├── UpgradeMenu
-│   └── CatalogueMenu
+│   └── UpgradeMenu
 ├── Workshop                   (see 08-tinkerer.md; hidden until tinkerer unlocked)
 │   ├── TinkererCharacter
 │   ├── Workbench

@@ -18,7 +18,7 @@ func before_each() -> void:
 
 	add_child_autofree(_feeder)
 
-	_feeder.placement_link.setup(_drag, Vector2.ZERO, autofree(CatalogueItemPlacer.new()))
+	_feeder.placement_link.setup(_drag, Vector2.ZERO, autofree(VenueItemPlacer.new()))
 	_feeder.serve_timer.wait_time = SERVE_INTERVAL_SECONDS
 	_feeder.serve_timer.stop()
 
