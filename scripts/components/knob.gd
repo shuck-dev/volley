@@ -22,9 +22,6 @@ static var _has_sparked: bool = false
 ## The highest notch on the knob.
 @export var highest_notch: int = 5
 
-## The shortest gap between two turns by click or scroll, in seconds.
-@export var turn_cooldown_seconds: float = 0.08
-
 @export_group("Body")
 ## The knob's radius in pixels.
 @export var radius: float = 11.0
@@ -85,7 +82,7 @@ var _jolt: float = 0.0:
 		queue_redraw()
 
 var _jolt_direction: float = 1.0
-var _last_turn_msec: int = -1000000
+var _are_clicks_reversed: bool = false
 var _jolt_tween: Tween
 var _glow_tween: Tween
 
@@ -108,19 +105,17 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	get_viewport().set_input_as_handled()
 
-	var now_msec: int = Time.get_ticks_msec()
+	var is_click: bool = mouse_button.button_index == MOUSE_BUTTON_LEFT
 
-	if now_msec - _last_turn_msec < turn_cooldown_seconds * 1000.0:
-		return
-
-	_last_turn_msec = now_msec
+	if is_click and _are_clicks_reversed:
+		clockwise = -clockwise
 
 	var notch_direction: int = clockwise * _clockwise_per_notch()
 	var target: int = notch + notch_direction
-	var is_past_end: bool = target < 1 or target > highest_notch
 
-	# A click at either end turns back, so the player never clicks into a dead stop.
-	if mouse_button.button_index == MOUSE_BUTTON_LEFT and is_past_end:
+	# Clicks bounce off either end and keep the new way until the other end, so they never stall.
+	if is_click and (target < 1 or target > highest_notch):
+		_are_clicks_reversed = not _are_clicks_reversed
 		notch_direction = -notch_direction
 
 	if notch_direction > 0:
