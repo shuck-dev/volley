@@ -8,7 +8,6 @@
 [ext_resource type="PackedScene" uid="uid://8io0ud3icrww" path="res://scenes/hud/upgrade_menu.tscn" id="10_upgrades"]
 [ext_resource type="PackedScene" uid="uid://ufqy57eqguc1" path="res://scenes/backgrounds/garden.tscn" id="11_garden"]
 [ext_resource type="Script" uid="uid://ddo3h77danynw" path="res://scripts/items/drag/item_drag_controller.gd" id="12_drag"]
-[ext_resource type="PackedScene" uid="uid://74nqfmb7hmav" path="res://scenes/shop/catalogue/catalogue_menu.tscn" id="13_catalogue"]
 [ext_resource type="Theme" uid="uid://drdkx1tyfocn0" path="res://resources/themes/daylight_theme.tres" id="14_theme"]
 [ext_resource type="Script" uid="uid://b8611ynp8yggm" path="res://scripts/court/volley_counter.gd" id="15_volleys"]
 [ext_resource type="Script" uid="uid://bbrvypfsmukn" path="res://scripts/court/auto_indicator.gd" id="17_auto"]
@@ -16,7 +15,7 @@
 [ext_resource type="PackedScene" uid="uid://d10v80dgwe05p" path="res://scenes/shop/shop_button.tscn" id="19_shop_button"]
 [ext_resource type="Script" uid="uid://ch7pngojy7clf" path="res://scripts/hud/segment_display.gd" id="20_segments"]
 [ext_resource type="PackedScene" uid="uid://c4fy6f3iju06s" path="res://scenes/hud/bar_tag.tscn" id="22_tag"]
-[ext_resource type="Script" uid="uid://bw3d40qejvwsn" path="res://scripts/core/venue/catalogue_item_placer.gd" id="23_placer"]
+[ext_resource type="Script" uid="uid://bw3d40qejvwsn" path="res://scripts/core/venue/venue_item_placer.gd" id="23_placer"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_j16ra"]
 size = Vector2(40, 4000)
@@ -41,17 +40,17 @@ physics_interpolation_mode = 2
 layer = 2
 follow_viewport_enabled = true
 
-[node name="CatalogueItems" type="Node2D" parent="." unique_id=1861158723 node_paths=PackedStringArray("drag_controller", "court", "item_spawn", "dog_rest")]
+[node name="VenueItems" type="Node2D" parent="." unique_id=1861158723 node_paths=PackedStringArray("drag_controller", "court", "item_spawn", "dog_rest")]
 script = ExtResource("23_placer")
 drag_controller = NodePath("../ItemDragController")
 court = NodePath("../Court")
 item_spawn = NodePath("ItemSpawn")
 dog_rest = NodePath("DogRest")
 
-[node name="ItemSpawn" type="Marker2D" parent="CatalogueItems" unique_id=1145010848]
+[node name="ItemSpawn" type="Marker2D" parent="VenueItems" unique_id=1145010848]
 position = Vector2(300, 390)
 
-[node name="DogRest" type="Marker2D" parent="CatalogueItems" unique_id=1145010849]
+[node name="DogRest" type="Marker2D" parent="VenueItems" unique_id=1145010849]
 position = Vector2(-548, 306)
 
 [node name="Camera" type="Camera2D" parent="." unique_id=1084046387 node_paths=PackedStringArray("left_anchor", "right_anchor")]
@@ -158,17 +157,14 @@ text = "Upgrades"
 [node name="ShopButton" parent="InterfaceLayer/ActionZone" unique_id=610879901 instance=ExtResource("19_shop_button")]
 layout_mode = 2
 
-[node name="Shop" parent="InterfaceLayer" unique_id=1688593906 node_paths=PackedStringArray("shop_button", "beside", "drag_controller", "catalogue_menu") instance=ExtResource("3_shop")]
+[node name="Shop" parent="InterfaceLayer" unique_id=1688593906 node_paths=PackedStringArray("shop_button", "beside", "drag_controller") instance=ExtResource("3_shop")]
 layout_mode = 3
 shop_button = NodePath("../ActionZone/ShopButton")
 beside = NodePath("../ActionZone")
 drag_controller = NodePath("../../ItemDragController")
-catalogue_menu = NodePath("../CatalogueMenu")
 
 [node name="UpgradeMenu" parent="InterfaceLayer" unique_id=1718889559 node_paths=PackedStringArray("open_button") instance=ExtResource("10_upgrades")]
 open_button = NodePath("../ActionZone/UpgradesButton")
-
-[node name="CatalogueMenu" parent="InterfaceLayer" unique_id=528078747 instance=ExtResource("13_catalogue")]
 
 [node name="VenueLeftBound" type="StaticBody2D" parent="." unique_id=1925147373]
 position = Vector2(-1140, 0)

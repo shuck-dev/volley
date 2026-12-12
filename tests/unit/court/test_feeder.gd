@@ -67,7 +67,7 @@ func test_a_feeder_serves_towards_its_aim_point() -> void:
 	var ball_key: String = BallManager.take("ball_alpha")
 
 	_feeder.placement_link.setup(
-		autofree(ItemDragController.new()), aim_point, autofree(CatalogueItemPlacer.new())
+		autofree(ItemDragController.new()), aim_point, autofree(VenueItemPlacer.new())
 	)
 	BallManager.load_into_feeder(ball_key)
 	_feeder.serve_if_short()

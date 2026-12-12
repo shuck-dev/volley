@@ -2,12 +2,17 @@ extends Node
 
 signal upgrade_level_changed(upgrade_key: StringName, level: int)
 
+const FEEDER_KEY: StringName = &"feeder"
+const FETCHER_DOG_KEY: StringName = &"fetcher_dog"
+
 const _DEFINITION_PATHS: Array[String] = [
 	"res://resources/upgrades/movement_speed.tres",
 	"res://resources/upgrades/return_angle.tres",
 	"res://resources/upgrades/kit_size.tres",
 	"res://resources/upgrades/volley_count_readout.tres",
 	"res://resources/upgrades/personal_best_readout.tres",
+	"res://resources/upgrades/feeder.tres",
+	"res://resources/upgrades/fetcher_dog.tres",
 ]
 
 var definitions: Dictionary[StringName, UpgradeDefinition] = {}
@@ -21,6 +26,29 @@ func _ready() -> void:
 
 func get_level(upgrade_key: StringName) -> int:
 	return SaveManager.upgrades.levels.get(upgrade_key, 0)
+
+
+## Whether at least one level of the upgrade is owned.
+func is_owned(upgrade_key: StringName) -> bool:
+	return get_level(upgrade_key) > 0
+
+
+## The upgrades that stand a scene in the venue, in definition order.
+func item_definitions() -> Array[UpgradeDefinition]:
+	var items: Array[UpgradeDefinition] = []
+
+	for definition: UpgradeDefinition in definitions.values():
+		if definition.scene != null:
+			items.append(definition)
+
+	return items
+
+
+## The owned upgrades that stand a scene in the venue, in definition order.
+func owned_item_definitions() -> Array[UpgradeDefinition]:
+	return item_definitions().filter(
+		func(definition: UpgradeDefinition) -> bool: return is_owned(definition.key)
+	)
 
 
 ## Whether the upgrade is at its last level.
