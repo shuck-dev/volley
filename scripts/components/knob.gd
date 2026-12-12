@@ -1,5 +1,5 @@
-## A knob the player turns a notch at a time by click or scroll.
-## A notch past the unlocked ones refuses to turn, jolting and throwing sparks off its pointer.
+## A knob the player turns a notch at a time by click or scroll, its hand pointing at the setting.
+## A notch past the unlocked ones refuses to turn, jolting and throwing sparks off its hand.
 
 class_name Knob
 extends Node2D
@@ -7,18 +7,10 @@ extends Node2D
 ## Emitted with the new notch each time the knob turns.
 signal turned(notch: int)
 
-const _SWEEP_START: float = PI * 0.75
-const _SWEEP_END: float = PI * 2.25
-const _POINTER_INNER_RATIO: float = 0.2
-const _POINTER_OUTER_RATIO: float = 0.9
-const _JOLT_ANGLE: float = 0.2
-const _JOLT_SECONDS: float = 0.18
-const _SPARK_LIFT: float = 2.0
-
 # Sparks are a one-time surprise, so every knob shares whether the session has seen them.
 static var _has_sparked: bool = false
 
-## The sparks thrown off the pointer's tip when a turn is refused.
+## The sparks thrown off the hand's tip when a turn is refused.
 @export var spark: CPUParticles2D
 
 ## The glow the sparks cast when a turn is refused.
@@ -30,7 +22,10 @@ static var _has_sparked: bool = false
 ## The highest notch on the knob.
 @export var highest_notch: int = 5
 
-@export_group("Look")
+## How long clicks keep a reversed direction after the last click, in seconds.
+@export var click_memory_seconds: float = 5.0
+
+@export_group("Body")
 ## The knob's radius in pixels.
 @export var radius: float = 11.0
 
@@ -40,8 +35,32 @@ static var _has_sparked: bool = false
 ## The rim.
 @export var ink_colour: Color = Color(0.16, 0.18, 0.23)
 
+@export_group("Pointer")
 ## The pointer line on the knob's face.
 @export var pointer_colour: Color = Color(0.94, 0.89, 0.78)
+
+## Where the pointer line starts, as a fraction of the radius.
+@export var pointer_inner_ratio: float = 0.2
+
+## Where the pointer line ends, as a fraction of the radius.
+@export var pointer_outer_ratio: float = 0.9
+
+@export_group("Hand")
+## How far the hand reaches from the knob's centre, in pixels.
+@export var hand_length: float = 40.0
+
+## The hand that reaches out from the knob to the setting.
+@export var hand_colour: Color = Color(0.16, 0.18, 0.23)
+
+@export_group("Spark")
+## How far a refused turn jolts the hand, in radians.
+@export var jolt_angle: float = 0.2
+
+## How long a refused turn's jolt takes to settle, in seconds.
+@export var jolt_seconds: float = 0.18
+
+## How strongly the sparks fly upward.
+@export var spark_lift: float = 2.0
 
 ## How long the glow takes to die out.
 @export var glow_seconds: float = 0.35
@@ -55,12 +74,20 @@ var notch: int = 1:
 ## The highest notch the knob turns to, past which a turn is refused.
 var unlocked_notches: int = 1
 
+## How far along the dial's sweep each notch points, from 0 to 1, first notch first.
+var notch_weights: Array[float] = []:
+	set(value):
+		notch_weights = value
+		queue_redraw()
+
 var _jolt: float = 0.0:
 	set(value):
 		_jolt = value
 		queue_redraw()
 
 var _jolt_direction: float = 1.0
+var _are_clicks_reversed: bool = false
+var _last_click_msec: int = 0
 var _jolt_tween: Tween
 var _glow_tween: Tween
 
@@ -76,26 +103,44 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not hit_area.contains_point(mouse_position):
 		return
 
-	var direction: int = _direction_for_press(mouse_button.button_index, mouse_position)
+	var clockwise: int = _clockwise_for_press(mouse_button.button_index, mouse_position)
 
-	if direction == 0:
+	if clockwise == 0:
 		return
 
-	if direction > 0:
+	get_viewport().set_input_as_handled()
+
+	var is_click: bool = mouse_button.button_index == MOUSE_BUTTON_LEFT
+
+	if is_click:
+		_forget_reversal_if_idle()
+
+	if is_click and _are_clicks_reversed:
+		clockwise = -clockwise
+
+	var notch_direction: int = clockwise * _clockwise_per_notch()
+	var target: int = notch + notch_direction
+
+	# Clicks bounce off either end and keep the new way until the other end, so they never stall.
+	if is_click and (target < 1 or target > highest_notch):
+		_are_clicks_reversed = not _are_clicks_reversed
+		notch_direction = -notch_direction
+
+	if notch_direction > 0:
 		turn_up()
 	else:
 		turn_down()
 
-	get_viewport().set_input_as_handled()
-
 
 func _draw() -> void:
-	var pointer := Vector2.from_angle(_pointer_angle()) * radius
+	var outward := Vector2.from_angle(_pointer_angle())
+	var pointer: Vector2 = outward * radius
 
+	draw_line(Vector2.ZERO, outward * hand_length, hand_colour, 2.0, true)
 	draw_circle(Vector2.ZERO, radius, body_colour, true, -1.0, true)
 	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 32, ink_colour, 2.0, true)
 	draw_line(
-		pointer * _POINTER_INNER_RATIO, pointer * _POINTER_OUTER_RATIO, pointer_colour, 2.0, true
+		pointer * pointer_inner_ratio, pointer * pointer_outer_ratio, pointer_colour, 2.0, true
 	)
 
 
@@ -109,7 +154,7 @@ func turn_down() -> void:
 	_turn(-1)
 
 
-func _direction_for_press(button: MouseButton, mouse_position: Vector2) -> int:
+func _clockwise_for_press(button: MouseButton, mouse_position: Vector2) -> int:
 	match button:
 		MOUSE_BUTTON_WHEEL_UP:
 			return 1
@@ -141,13 +186,35 @@ func _turn(direction: int) -> void:
 	turned.emit(notch)
 
 
+func _notch_weight(at_notch: int) -> float:
+	if notch_weights.size() >= highest_notch:
+		return notch_weights[at_notch - 1]
+
+	return DialGauge.sweep_weight(at_notch, 1.0, highest_notch)
+
+
+func _forget_reversal_if_idle() -> void:
+	var now_msec: int = Time.get_ticks_msec()
+
+	if now_msec - _last_click_msec > click_memory_seconds * 1000.0:
+		_are_clicks_reversed = false
+
+	_last_click_msec = now_msec
+
+
+func _clockwise_per_notch() -> int:
+	return 1 if _notch_weight(highest_notch) >= _notch_weight(1) else -1
+
+
 func _pointer_angle() -> float:
-	var weight: float = DialGauge.sweep_weight(notch, highest_notch)
+	var jolt_angle: float = _jolt * jolt_angle * _jolt_direction
 
-	return lerpf(_SWEEP_START, _SWEEP_END, weight) + _jolt * _JOLT_ANGLE * _jolt_direction
+	return DialGauge.sweep_angle(_notch_weight(notch)) + jolt_angle
 
 
-func _refuse(direction: float) -> void:
+func _refuse(notch_direction: int) -> void:
+	var direction: float = notch_direction * _clockwise_per_notch()
+
 	_jolt_pointer(direction)
 
 	if _has_sparked:
@@ -166,14 +233,14 @@ func _jolt_pointer(direction: float) -> void:
 		_jolt_tween.kill()
 
 	_jolt_tween = create_tween().set_trans(Tween.TRANS_BACK)
-	_jolt_tween.tween_property(self, "_jolt", 0.0, _JOLT_SECONDS)
+	_jolt_tween.tween_property(self, "_jolt", 0.0, jolt_seconds)
 
 
 func _throw_sparks(direction: float) -> void:
 	var outward := Vector2.from_angle(_pointer_angle())
 
-	spark.position = outward * radius
-	spark.direction = outward + outward.orthogonal() * direction + Vector2.UP * _SPARK_LIFT
+	spark.position = outward * hand_length
+	spark.direction = outward + outward.orthogonal() * direction + Vector2.UP * spark_lift
 	spark.restart()
 
 
