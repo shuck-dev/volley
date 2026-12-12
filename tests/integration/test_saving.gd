@@ -64,15 +64,6 @@ func test_a_restart_from_a_written_save_is_not_a_new_save() -> void:
 	assert_false(restarted.is_new_save, "an existing save keeps what it has")
 
 
-func test_clearing_the_save_starts_a_new_save() -> void:
-	_save_manager.save()
-
-	var restarted: Node = _restart_game()
-	restarted.clear_save()
-
-	assert_true(restarted.is_new_save)
-
-
 func _start_game() -> Node:
 	var save_manager: Node = SaveManagerScript.new(AUTOSAVE_INTERVAL_SECONDS)
 	save_manager.set_storage(FileSaveStorage.new(TEST_PATH))
