@@ -8,10 +8,15 @@ This project uses [GUT 9.x](https://github.com/bitwes/Gut) for testing, run via 
 tests/
 ├── unit/           # Pure-logic tests: no Node, no scene tree, no stub
 ├── integration/    # Core-loop tests driven through simulated user input
+├── node/           # Real logic that needs nodes or physics to run, with no player flow
 └── smoke/          # Checks that load the project's scenes and fail on broken setup
 ```
 
 ## Principles
+
+### Node tests hold logic that needs the scene tree but has no player flow
+
+`tests/node/` holds tests of real logic that needs nodes or physics to run and has no player flow to drive it. `test_goop_ball.gd` is the example: a split goop merges into the goop it touches through a physics contact, and no player action triggers that. Unit tests stay pure logic.
 
 ### Unit tests are pure logic only
 
