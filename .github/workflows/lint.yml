@@ -39,7 +39,7 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: gdformat
-        run: find scripts tests -name '*.gd' -print0 | xargs -0 gdformat --line-length=100 --check
+        run: find scripts tests -name '*.gd' -print0 | xargs -0 gdformat --check
 
   gdlint:
     name: gdlint

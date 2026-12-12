@@ -1,7 +1,7 @@
 default: check
 
 format:
-    find scripts tests -name '*.gd' -not -path 'addons/*' | xargs gdformat --line-length=100
+    find scripts tests -name '*.gd' -not -path 'addons/*' | xargs gdformat
 
 lint:
     find scripts tests -name '*.gd' -not -path 'addons/*' | xargs gdlint
