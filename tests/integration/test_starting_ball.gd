@@ -8,14 +8,11 @@ const ProgressionManagerScript: GDScript = preload(
 	"res://scripts/progression/progression_manager.gd"
 )
 
+const BALL_TIMEOUT_SECONDS: float = 1.0
+
 
 func before_each() -> void:
 	BallTestHelpers.use_autoloads(self, [OldBall, StandardBall])
-	InputTestHelpers.use_real_input(self)
-
-
-func after_each() -> void:
-	await get_tree().process_frame
 
 
 func test_start_new_game() -> void:
@@ -29,7 +26,9 @@ func test_start_new_game() -> void:
 	var court: Court = CourtScene.instantiate()
 	add_child_autofree(court)
 
-	await wait_physics_frames(2)
+	await wait_until(
+		func() -> bool: return BallTracker.get_balls().size() > 0, BALL_TIMEOUT_SECONDS
+	)
 
 	assert_eq(BallManager.get_owned_count(OldBall.key), 1, "the old ball is owned")
 	assert_eq(BallManager.get_owned_count(StandardBall.key), 0, "only starting balls are given")
