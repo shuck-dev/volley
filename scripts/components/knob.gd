@@ -23,7 +23,7 @@ static var _has_sparked: bool = false
 @export var highest_notch: int = 5
 
 ## How long clicks keep a reversed direction after the last click, in seconds.
-@export var click_memory_seconds: float = 10.0
+@export var click_memory_seconds: float = 5.0
 
 @export_group("Body")
 ## The knob's radius in pixels.
