@@ -44,6 +44,8 @@ The function name is the whole title GUT shows, so it carries the meaning.
 
 Keep the name to the input and the outcome. `test_steep_entry_bends_harder` describes a feel; `test_apex_above_ceiling_exceeds_arc_bend` says the input and the result. And follow the names already in the file: a new test matches its siblings.
 
+Lead the name with its statement, the claim the test checks: `test_ball_goes_down`. A scenario the test sets up follows as a `when` modifier: `test_ball_goes_down_when_sam_hits_down`. A leading `with ...` clause frames the whole test and leaves no statement. The subject is the thing under test, and its verb is something that subject can do: a setting drives a character, who acts. Setup words name the exact condition, and the name claims no more than the test sets up. So a test of autoplay is `test_autoplay_drives_sam_to_return_ball_when_switched_on_with_no_ball_in_play`, not `test_autoplay_returns_the_next_ball_when_switched_on_with_an_empty_court`.
+
 ### Format the body as arrange / act / assert
 
 Split the test body into its testing-lifecycle chunks, one blank line between them: arrange (fixtures and preconditions), act (the single action under test), assert (the checks). A block of asserts starts on its own line, separated from the step above it.
