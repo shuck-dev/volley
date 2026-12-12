@@ -18,7 +18,7 @@ func after_each() -> void:
 	await get_tree().process_frame
 
 
-func test_a_new_game_starts_with_the_old_ball_on_the_court() -> void:
+func test_start_new_game() -> void:
 	var previous_is_new_save: bool = SaveManager.is_new_save
 	SaveManager.is_new_save = true
 
