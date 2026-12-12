@@ -34,7 +34,7 @@ func test_get_balls_in_lists_no_feeder_balls_when_nothing_is_loaded() -> void:
 	assert_eq(BallManager.get_balls_in(Placement.Location.IN_FEEDER), [] as Array[String])
 
 
-func test_a_loaded_ball_stays_in_the_feeder_after_a_save_and_reload() -> void:
+func test_a_loaded_ball_stays_in_the_feeder_when_the_save_is_reloaded() -> void:
 	var ball_key: String = BallManager.take("ball_alpha")
 
 	BallManager.load_into_feeder(ball_key)
