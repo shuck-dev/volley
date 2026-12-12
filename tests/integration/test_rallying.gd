@@ -1,51 +1,40 @@
 extends GutTest
 
-const CourtScene: PackedScene = preload("res://scenes/court.tscn")
 const SERVE_POSITION: Vector2 = Vector2(-200, 0)
 const SERVE_VELOCITY: Vector2 = Vector2(-600, 0)
 const MOVE_FRAMES: int = 10
 const RALLY_TIMEOUT_SECONDS: float = 5.0
 
+var _venue: Venue
 var _court: Court
 var _paddle: PlayerPaddle
 
 
 func before_each() -> void:
-	BallTestHelpers.use_autoloads(self, [BallTestHelpers.make_ball_item("ball_alpha")])
-	InputTestHelpers.use_real_input(self)
-
-	_court = CourtScene.instantiate()
-	add_child_autofree(_court)
+	_venue = await VenueTestHelpers.open_venue(self, [BallTestHelpers.make_ball_item("ball_alpha")])
+	_court = VenueTestHelpers.court_of(_venue)
 	_paddle = _court.player_paddle
-
-	await get_tree().physics_frame
 
 
 func after_each() -> void:
 	await get_tree().process_frame
 
 
-func test_hold_up_key_to_move_paddle_up() -> void:
+func test_hold_up_key_then_down_key_to_move_paddle() -> void:
 	var start_y: float = _paddle.global_position.y
 
 	await InputTestHelpers.hold_key(self, KEY_UP, MOVE_FRAMES)
 
-	assert_lt(_paddle.global_position.y, start_y)
+	var raised_y: float = _paddle.global_position.y
 
-
-func test_hold_down_key_to_move_paddle_down() -> void:
-	await InputTestHelpers.hold_key(self, KEY_UP, MOVE_FRAMES)
-
-	var start_y: float = _paddle.global_position.y
+	assert_lt(raised_y, start_y, "the paddle rises with the Up key")
 
 	await InputTestHelpers.hold_key(self, KEY_DOWN, MOVE_FRAMES)
 
-	assert_gt(_paddle.global_position.y, start_y)
+	assert_gt(_paddle.global_position.y, raised_y, "the paddle drops with the Down key")
 
 
 func test_serve_ball_at_paddle_and_return_it() -> void:
-	watch_signals(_court)
-
 	var ball: Ball = _serve_at_paddle()
 
 	var returned: bool = await wait_until(
@@ -54,7 +43,10 @@ func test_serve_ball_at_paddle_and_return_it() -> void:
 	)
 
 	assert_true(returned, "the paddle sends the ball back across the court")
-	assert_signal_emitted_with_parameters(_court, "volley_count_changed", [1])
+
+	var scoreboard: SegmentDisplay = _venue.find_child("Display", true, false)
+
+	assert_eq(scoreboard.value, 1, "the scoreboard counts the return")
 
 
 func test_serve_ball_and_dodge_it_with_paddle() -> void:
@@ -62,14 +54,13 @@ func test_serve_ball_and_dodge_it_with_paddle() -> void:
 	watch_signals(BallTracker)
 	_serve_at_paddle()
 
+	# The test harness lets the held key go when the test ends.
 	InputTestHelpers.press_key(KEY_UP)
 
 	var missed: bool = await wait_until(
 		func() -> bool: return get_signal_emit_count(BallTracker, "ball_missed") > 0,
 		RALLY_TIMEOUT_SECONDS
 	)
-
-	InputTestHelpers.release_key(KEY_UP)
 
 	assert_true(missed, "the ball gets past the paddle")
 	assert_signal_not_emitted(_paddle, "paddle_hit")
