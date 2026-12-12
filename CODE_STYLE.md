@@ -169,7 +169,7 @@ A documented member starts its own block: leave a blank line above its `##` doc 
 @export var glow_pulse := 0.15
 ```
 
-**A declaration whose value runs past one line starts its own block.** A long array or dictionary literal gets a blank line above it and one below its last line, so it does not bunch with the short declarations around it.
+**A declaration whose value runs past one line starts its own block.** A top-level declaration whose value spans several lines through brackets, such as a long array or dictionary literal, gets a blank line above it (above its annotations, when it has them) and one below its last line, so it does not bunch with the short declarations around it.
 
 ```gdscript
 const FEEDER_KEY: StringName = &"feeder"
