@@ -25,7 +25,7 @@ func after_each() -> void:
 	await get_tree().process_frame
 
 
-func test_the_paddle_moves_up_when_the_up_key_is_held() -> void:
+func test_hold_up_key_to_move_paddle_up() -> void:
 	var start_y: float = _paddle.global_position.y
 
 	await InputTestHelpers.hold_key(self, KEY_UP, MOVE_FRAMES)
@@ -33,7 +33,7 @@ func test_the_paddle_moves_up_when_the_up_key_is_held() -> void:
 	assert_lt(_paddle.global_position.y, start_y)
 
 
-func test_the_paddle_moves_down_when_the_down_key_is_held() -> void:
+func test_hold_down_key_to_move_paddle_down() -> void:
 	await InputTestHelpers.hold_key(self, KEY_UP, MOVE_FRAMES)
 
 	var start_y: float = _paddle.global_position.y
@@ -43,7 +43,7 @@ func test_the_paddle_moves_down_when_the_down_key_is_held() -> void:
 	assert_gt(_paddle.global_position.y, start_y)
 
 
-func test_a_ball_comes_back_and_counts_a_volley_when_the_paddle_meets_it() -> void:
+func test_serve_ball_at_paddle_and_return_it() -> void:
 	watch_signals(_court)
 
 	var ball: Ball = _serve_at_paddle()
@@ -57,7 +57,7 @@ func test_a_ball_comes_back_and_counts_a_volley_when_the_paddle_meets_it() -> vo
 	assert_signal_emitted_with_parameters(_court, "volley_count_changed", [1])
 
 
-func test_a_ball_is_missed_when_the_paddle_dodges_it() -> void:
+func test_serve_ball_and_dodge_it_with_paddle() -> void:
 	watch_signals(_paddle)
 	watch_signals(BallTracker)
 	_serve_at_paddle()
