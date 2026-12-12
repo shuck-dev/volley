@@ -39,15 +39,11 @@ const BESIDE_GAP: float = 16.0
 ## Moves soul between the shop button and the balls as motes.
 @export var purchase_handler: SoulPurchaseHandler
 
-## The catalogue menu opened over the venue.
-@export var catalogue_menu: CatalogueMenu
-
 ## How long the table takes to rise or sink.
 @export var slide_seconds: float = 0.25
 
 var _refresh_count: int = 0
 var _purchasing_item: ShopItem = null
-var _purchasing_catalogue_item: CatalogueItemDefinition = null
 var _is_open: bool = false
 var _slide: float = 0.0
 var _slide_tween: Tween
@@ -77,9 +73,6 @@ func _ready() -> void:
 
 	restock_button.focus_mode = Control.FOCUS_NONE
 	restock_button.pressed.connect(_on_restock_pressed)
-
-	shelf.catalogue_button.pressed.connect(catalogue_menu.open)
-	catalogue_menu.buy_pressed.connect(_on_catalogue_buy_pressed)
 
 	_show_restock()
 	_update_purchase_controls()
@@ -139,7 +132,7 @@ func is_carrying(ball_key: String) -> bool:
 
 ## Rolls a fresh offering onto the shelf, charging for every restock after the first.
 func restock() -> void:
-	if _is_purchasing():
+	if _purchasing_item != null:
 		return
 
 	var cost: int = _calculate_restock_cost()
@@ -174,7 +167,7 @@ func _on_item_added(item: ShopItem) -> void:
 
 
 func _on_item_grabbed(item: ShopItem) -> void:
-	if _is_purchasing():
+	if _purchasing_item != null:
 		return
 
 	_purchasing_item = item
@@ -196,11 +189,6 @@ func _on_item_dropped(item: ShopItem) -> void:
 
 
 func _on_purchase_completed() -> void:
-	if _purchasing_catalogue_item != null:
-		_complete_catalogue_purchase()
-
-		return
-
 	if _purchasing_item == null:
 		return
 
@@ -222,32 +210,6 @@ func _on_drop_completed(ball_key: String, _release_position: Vector2) -> void:
 	_show_restock()
 
 	_update_purchase_controls()
-
-
-func _on_catalogue_buy_pressed(definition: CatalogueItemDefinition) -> void:
-	if _is_purchasing():
-		return
-
-	_purchasing_catalogue_item = definition
-
-	_update_purchase_controls()
-
-	purchase_handler.drain_soul_purchase(catalogue_menu.soul_target(definition), definition.price)
-
-
-func _complete_catalogue_purchase() -> void:
-	var definition: CatalogueItemDefinition = _purchasing_catalogue_item
-
-	_purchasing_catalogue_item = null
-
-	purchase_handler.settle_purchase()
-	CatalogueManager.record_bought(definition)
-
-	_update_purchase_controls()
-
-
-func _is_purchasing() -> bool:
-	return _purchasing_item != null or _purchasing_catalogue_item != null
 
 
 func _on_item_refund_owed(item: ShopItem) -> void:
@@ -285,8 +247,6 @@ func _on_restock_pressed() -> void:
 
 
 func _update_purchase_controls() -> void:
-	catalogue_menu.set_purchasing(_is_purchasing())
-
 	var cost: int = _calculate_restock_cost()
 
 	if cost == 0:
@@ -294,7 +254,7 @@ func _update_purchase_controls() -> void:
 	else:
 		restock_button.text = "Restock (%d Soul)" % cost
 
-	restock_button.disabled = EconomyManager.get_soul_balance() < cost or _is_purchasing()
+	restock_button.disabled = EconomyManager.get_soul_balance() < cost or _purchasing_item != null
 
 
 ## Shows or hides the shop, its button included.

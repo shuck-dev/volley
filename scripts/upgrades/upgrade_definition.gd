@@ -18,6 +18,9 @@ extends Resource
 ## Must be owned at level one or more before this upgrade can be bought, empty for the root.
 @export var required_upgrade: StringName
 
+## Stood in the venue once the upgrade is owned, empty for an upgrade that only changes a stat.
+@export var scene: PackedScene
+
 
 func get_max_level() -> int:
 	return levels.size()

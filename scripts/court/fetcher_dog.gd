@@ -280,7 +280,7 @@ func _drop_off_position() -> Vector2:
 
 
 func _feeder() -> Node2D:
-	return placement_link.find_placed(CatalogueManager.FEEDER_KEY)
+	return placement_link.find_placed(UpgradeManager.FEEDER_KEY)
 
 
 func _resting_balls() -> Array[Ball]:

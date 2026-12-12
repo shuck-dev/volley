@@ -31,9 +31,9 @@ func test_a_ball_stacked_high_above_the_drop_off_is_still_left_alone() -> void:
 	assert_eq(FetcherDog.nearest_fetchable(0.0, balls, DROP_OFF, CLEARANCE), -1)
 
 
-func test_the_catalogue_keys_name_their_definitions() -> void:
-	var feeder: CatalogueItemDefinition = load("res://resources/catalogue/feeder.tres")
-	var dog: CatalogueItemDefinition = load("res://resources/catalogue/fetcher_dog.tres")
+func test_the_item_keys_name_their_upgrades() -> void:
+	var feeder: UpgradeDefinition = load("res://resources/upgrades/feeder.tres")
+	var dog: UpgradeDefinition = load("res://resources/upgrades/fetcher_dog.tres")
 
-	assert_eq(feeder.key, CatalogueManager.FEEDER_KEY)
-	assert_eq(dog.key, CatalogueManager.FETCHER_DOG_KEY)
+	assert_eq(feeder.key, UpgradeManager.FEEDER_KEY)
+	assert_eq(dog.key, UpgradeManager.FETCHER_DOG_KEY)

@@ -4,7 +4,6 @@
 class_name CaptureRunner
 extends Node
 
-const FEEDER_KEY: StringName = &"feeder"
 const SCENARIOS: Array[String] = [
 	"fresh",
 	"full_bar",
@@ -149,7 +148,7 @@ func _stage_progress(scenario: String) -> void:
 		return
 
 	if scenario.begins_with("feeder_"):
-		SaveManager.catalogue.bought.append(FEEDER_KEY)
+		SaveManager.upgrades.levels[UpgradeManager.FEEDER_KEY] = 1
 
 	for upgrade_key in READOUT_UPGRADES:
 		SaveManager.upgrades.levels[upgrade_key] = 1
