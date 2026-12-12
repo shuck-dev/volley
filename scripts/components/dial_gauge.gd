@@ -1,4 +1,4 @@
-## A read-only gauge marked from zero, with a needle for a set point and one for a reading.
+## A read-only gauge marked evenly from zero, with needles for a set point and a reading.
 
 class_name DialGauge
 extends Node2D
@@ -14,12 +14,6 @@ const _SET_POINT_RATIO: float = 0.9
 const _NUMERAL_FONT_SIZE: int = 12
 const _CAPTION_FONT_SIZE: int = 8
 const _CAPTION_RATIO: float = 0.66
-
-## The highest number marked on the gauge.
-@export var highest_mark: int = 60:
-	set(value):
-		highest_mark = value
-		queue_redraw()
 
 ## The gap between unnumbered ticks.
 @export var minor_step: int = 5:
@@ -43,10 +37,11 @@ const _CAPTION_RATIO: float = 0.66
 ## The reading needle.
 @export var needle_colour: Color = Color(0.69, 0.23, 0.18)
 
-## The values marked with a number and a long tick.
+## The values marked with a number and a long tick, evenly spaced along the sweep.
 var numbered_marks: Array[float] = []:
 	set(value):
-		numbered_marks = value
+		numbered_marks = value.duplicate()
+		numbered_marks.sort()
 		queue_redraw()
 
 ## The value the set-point needle marks.
@@ -77,26 +72,50 @@ static func sweep_weight(value: float, lowest: float, highest: float) -> float:
 	return clampf((value - lowest) / maxf(highest - lowest, 1.0), 0.0, 1.0)
 
 
-func _needle_angle(value: float) -> float:
-	return lerpf(_SWEEP_START, _SWEEP_END, sweep_weight(value, 0.0, highest_mark))
+## How far along the sweep a value sits, from 0 to 1, with zero and each mark evenly spaced.
+static func scale_weight(value: float, marks: Array[float]) -> float:
+	var lower: float = 0.0
+
+	for index in marks.size():
+		var upper: float = marks[index]
+
+		if value <= upper:
+			var within: float = (maxf(value, lower) - lower) / maxf(upper - lower, 0.001)
+
+			return (index + within) / marks.size()
+
+		lower = upper
+
+	return 1.0
+
+
+func _direction_of(value: float) -> Vector2:
+	var weight: float = scale_weight(value, numbered_marks)
+
+	return Vector2.from_angle(lerpf(_SWEEP_START, _SWEEP_END, weight))
 
 
 func _draw_marks() -> void:
-	for mark in range(0, highest_mark + 1, maxi(minor_step, 1)):
-		_draw_tick(mark, _MINOR_TICK_INNER_RATIO, 1.0)
+	_draw_tick(_direction_of(0.0), _TICK_INNER_RATIO, 2.0)
+
+	if numbered_marks.is_empty():
+		return
+
+	var top_mark: float = numbered_marks[numbered_marks.size() - 1]
+
+	for mark in range(minor_step, ceili(top_mark), maxi(minor_step, 1)):
+		if not numbered_marks.has(float(mark)):
+			_draw_tick(_direction_of(mark), _MINOR_TICK_INNER_RATIO, 1.0)
 
 	for mark in numbered_marks:
-		var direction := Vector2.from_angle(_needle_angle(mark))
+		var direction: Vector2 = _direction_of(mark)
+		var numeral: String = String.num(mark).trim_suffix(".0")
 
-		_draw_tick(mark, _TICK_INNER_RATIO, 2.0)
-		_draw_centred_text(
-			str(roundi(mark)), direction * radius * _NUMERAL_RATIO, 0.3, _NUMERAL_FONT_SIZE
-		)
+		_draw_tick(direction, _TICK_INNER_RATIO, 2.0)
+		_draw_centred_text(numeral, direction * radius * _NUMERAL_RATIO, 0.3, _NUMERAL_FONT_SIZE)
 
 
-func _draw_tick(value: float, inner_ratio: float, width: float) -> void:
-	var direction := Vector2.from_angle(_needle_angle(value))
-
+func _draw_tick(direction: Vector2, inner_ratio: float, width: float) -> void:
 	draw_line(
 		direction * radius * inner_ratio,
 		direction * radius * _TICK_OUTER_RATIO,
@@ -107,7 +126,7 @@ func _draw_tick(value: float, inner_ratio: float, width: float) -> void:
 
 
 func _draw_needle(value: float, length_ratio: float, colour: Color, width: float) -> void:
-	var tip := Vector2.from_angle(_needle_angle(value)) * radius * length_ratio
+	var tip: Vector2 = _direction_of(value) * radius * length_ratio
 
 	draw_line(Vector2.ZERO, tip, colour, width, true)
 
