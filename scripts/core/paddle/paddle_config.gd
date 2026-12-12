@@ -4,6 +4,7 @@ extends Resource
 ## Maximum paddle travel speed in pixels per second.
 @export var paddle_speed := 560.0
 
+@export_group("Bounce")
 ## Maximum return-angle magnitude (degrees off horizontal) when the ball strikes the paddle edge.
 @export_range(0.0, 90.0) var paddle_return_angle_max_degrees := 0.0
 
@@ -16,6 +17,7 @@ extends Resource
 ## Ceiling (degrees off horizontal), so bounces never land closer to pure vertical.
 @export_range(0.0, 90.0) var paddle_bounce_max_angle_degrees := 87.0
 
+@export_group("Swing")
 ## Frames played before contact, 0 to the frame count, by swing animation name.
 @export var swing_contact_frames: Dictionary[StringName, int] = {}
 

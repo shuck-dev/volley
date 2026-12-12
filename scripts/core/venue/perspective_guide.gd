@@ -6,6 +6,7 @@ extends Node2D
 
 const GRAB_RADIUS: float = 32.0
 
+@export_group("Horizon")
 ## When on, dragging only slides the vanishing point along the horizon at horizon_y.
 @export var lock_horizon: bool = true:
 	set(value):
@@ -17,12 +18,16 @@ const GRAB_RADIUS: float = 32.0
 		horizon_y = value
 		_snap_to_horizon()
 
+@export_group("Ground")
 ## The line the players stand on, drawn in its own colour as the scale reference.
 @export var ground_y: float = 390.0:
 	set(value):
 		ground_y = value
 		queue_redraw()
 
+@export var ground_colour: Color = Color(1.0, 0.3, 0.3, 0.8)
+
+@export_group("Bounds")
 @export var half_width: float = 1920.0:
 	set(value):
 		half_width = value
@@ -38,6 +43,7 @@ const GRAB_RADIUS: float = 32.0
 		bottom_y = value
 		queue_redraw()
 
+@export_group("Lines")
 @export_range(4, 180) var ray_count: int = 72:
 	set(value):
 		ray_count = value
@@ -49,7 +55,6 @@ const GRAB_RADIUS: float = 32.0
 		queue_redraw()
 
 @export var guide_colour: Color = Color(0.0, 1.0, 1.0, 0.5)
-@export var ground_colour: Color = Color(1.0, 0.3, 0.3, 0.8)
 
 var _dragging: bool = false
 

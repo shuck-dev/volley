@@ -5,10 +5,12 @@ const PADDLE_DEV_OVERLAY_SCENE := "res://scenes/dev/paddle_dev_overlay.tscn"
 
 @export var clearance_button: Button
 @export var dev_panel_container: PanelContainer
-@export var dev_bounce_overlay: DevBounceOverlay
-@export var player_sprite: PlayerSprite
-@export var soul_bound_overlay: SoulBoundOverlay
 @export var art_panel: VBoxContainer
+@export var player_sprite: PlayerSprite
+
+@export_group("Overlay")
+@export var dev_bounce_overlay: DevBounceOverlay
+@export var soul_bound_overlay: SoulBoundOverlay
 
 var _court: Court
 var _perspective_guide: PerspectiveGuide

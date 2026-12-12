@@ -15,9 +15,17 @@ const BESIDE_GAP: float = 16.0
 ## The controls the table rises beside, standing just to their left wherever they sit.
 @export var beside: Control
 
+@export_group("Table")
 ## The table the shelf, poster and restock button sit on.
 @export var table: Control
 
+## The restock button on the table front.
+@export var restock_button: Button
+
+## How long the table takes to rise or sink.
+@export var slide_seconds: float = 0.25
+
+@export_group("Poster")
 ## The sale poster on the table front.
 @export var poster: Control
 
@@ -27,20 +35,15 @@ const BESIDE_GAP: float = 16.0
 ## The description on the poster.
 @export var banner: Label
 
-## The restock button on the table front.
-@export var restock_button: Button
+@export_group("Shelf")
+## The row of balls for sale.
+@export var shelf: ShopShelf
 
 ## The drag controller that carries bought balls.
 @export var drag_controller: ItemDragController
 
-## The row of balls for sale.
-@export var shelf: ShopShelf
-
 ## Moves soul between the shop button and the balls as motes.
 @export var purchase_handler: SoulPurchaseHandler
-
-## How long the table takes to rise or sink.
-@export var slide_seconds: float = 0.25
 
 var _refresh_count: int = 0
 var _purchasing_item: ShopItem = null

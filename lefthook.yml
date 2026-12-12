@@ -77,6 +77,11 @@ pre-commit:
       exclude:
         - "addons/**"
       run: python3 .ci/check_singleton_groups.py {staged_files}
+    export-groups:
+      glob: "*.gd"
+      exclude:
+        - "addons/**"
+      run: python3 .ci/check_export_groups.py {staged_files}
     ext-resource-uids:
       glob: "*.{tscn,tres,import,uid}"
       exclude:

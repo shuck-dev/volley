@@ -13,18 +13,22 @@ const TRAIL_LENGTH := 20
 @export var glow: Sprite2D
 @export var colour := Color.WHITE
 
+@export_group("Flight")
 ## Half the sway and half the rise of the flight, at DESIGN_HEIGHT.
 @export var path_extent := Vector2(1.5, 7.0)
 
 ## Full rise-and-fall loops per second.
 @export var loops_per_second := 1.0
 
+@export_group("Glow")
 ## How much the glow swells at the top of its pulse, as a share of its size.
 @export var glow_pulse := 0.15
 
+@export_group("Core")
 ## Radius of the core, at DESIGN_HEIGHT.
 @export var core_radius := 3.5
 
+@export_group("Trail")
 ## Width of the tail where it meets the core, at DESIGN_HEIGHT.
 @export var trail_width := 7.0
 

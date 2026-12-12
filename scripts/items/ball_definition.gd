@@ -13,12 +13,14 @@ extends Resource
 ## The scene instanced as the ball's body.
 @export var scene: PackedScene
 
+@export_group("Shop")
 ## Soul the first copy costs, before duplicates raise the price.
 @export var base_cost: int
 
 ## Given to every new save on the court, and never offered in the shop.
 @export var is_starting_ball: bool = false
 
+@export_group("Speed")
 ## Speed and consolidation stats the ball plays with.
 @export var stats: BaseBallStats = load("res://resources/base_ball_stats.tres")
 

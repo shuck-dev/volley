@@ -52,22 +52,24 @@ const BACKING_MARGIN := 2
 		update_minimum_size()
 		queue_redraw()
 
+@export_group("Segment")
 ## The colour of a lit segment.
 @export var lit_colour := Color(1.0, 0.16, 0.1):
 	set(new_colour):
 		lit_colour = new_colour
 		queue_redraw()
 
-## The colour of the panel behind the digits.
-@export var backing_colour := Color(0.04, 0.03, 0.03):
-	set(new_colour):
-		backing_colour = new_colour
-		queue_redraw()
-
 ## The colour of an unlit segment.
 @export var unlit_colour := Color(1.0, 0.16, 0.1, 0.1):
 	set(new_colour):
 		unlit_colour = new_colour
+		queue_redraw()
+
+@export_group("Backing")
+## The colour of the panel behind the digits.
+@export var backing_colour := Color(0.04, 0.03, 0.03):
+	set(new_colour):
+		backing_colour = new_colour
 		queue_redraw()
 
 var _segment_pixels: Array[Array] = _build_segment_pixels()

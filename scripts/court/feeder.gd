@@ -7,21 +7,30 @@ const _LOADED_BALL_RADIUS: float = 10.0
 const _HOPPER_SLOTS: int = 3
 const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 
+## What the venue hands the feeder when it places it.
+@export var placement_link: PlacementLink
+
+@export_group("Serve")
 ## Counts down to the next serve.
 @export var serve_timer: Timer
 
 ## Where a served ball leaves the feeder.
 @export var serve_point: Marker2D
 
+## The seconds between serves at each knob notch, slowest first.
+@export var serve_intervals: Array[float] = [60.0, 45.0, 30.0, 20.0, 10.0, 1.0]
+
+@export_group("Hopper")
 ## Where the first loaded ball shows, with the rest stacked above it.
 @export var hopper_bottom: Marker2D
 
 ## The press area over the hopper that lifts its top ball out.
 @export var hopper_grab: GrabArea
 
-## What the venue hands the feeder when it places it.
-@export var placement_link: PlacementLink
+## The colour a loaded ball shows in when its kind has no art.
+@export var loaded_ball_colour: Color = Color(0.93, 0.88, 0.74)
 
+@export_group("Dial")
 ## The magnified view of the feeder's side panel, open while the player hovers.
 @export var dial_inset: DialInset
 
@@ -30,12 +39,6 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 
 ## The knob the player turns to set how often the feeder serves.
 @export var knob: Knob
-
-## The seconds between serves at each knob notch, slowest first.
-@export var serve_intervals: Array[float] = [60.0, 45.0, 30.0, 20.0, 10.0, 1.0]
-
-## The colour a loaded ball shows in when its kind has no art.
-@export var loaded_ball_colour: Color = Color(0.93, 0.88, 0.74)
 
 var _held_key: String = ""
 var _seconds_since_hovered: float = INF
