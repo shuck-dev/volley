@@ -1,4 +1,4 @@
-## A read-only gauge whose needle points at a number marked across its top.
+## A read-only gauge marked from zero, with a needle for a set point and one for a reading.
 
 class_name DialGauge
 extends Node2D
@@ -9,17 +9,24 @@ const _TICK_INNER_RATIO: float = 0.78
 const _TICK_OUTER_RATIO: float = 0.95
 const _NUMERAL_RATIO: float = 0.58
 const _NEEDLE_RATIO: float = 0.75
-const _NUMERAL_FONT_SIZE: int = 11
+const _SET_POINT_RATIO: float = 0.9
+const _NUMERAL_FONT_SIZE: int = 9
 const _CAPTION_FONT_SIZE: int = 10
 
 ## The highest number marked on the gauge.
-@export var highest_mark: int = 5:
+@export var highest_mark: int = 60:
 	set(value):
 		highest_mark = value
 		queue_redraw()
 
-## The words under the needle's pivot.
-@export var caption: String = "IN PLAY"
+## The gap between numbered marks.
+@export var mark_step: int = 20:
+	set(value):
+		mark_step = value
+		queue_redraw()
+
+## The words under the needles' pivot.
+@export var caption: String = ""
 
 @export_group("Look")
 ## The gauge's radius in pixels.
@@ -28,14 +35,20 @@ const _CAPTION_FONT_SIZE: int = 10
 ## The gauge's face.
 @export var face_colour: Color = Color(0.94, 0.89, 0.78)
 
-## The rim, ticks, numerals and caption.
+## The rim, ticks, numerals, caption and set-point needle.
 @export var ink_colour: Color = Color(0.16, 0.18, 0.23)
 
-## The needle.
+## The reading needle.
 @export var needle_colour: Color = Color(0.69, 0.23, 0.18)
 
-## The number the needle points at.
-var reading: int = 1:
+## The value the set-point needle marks.
+var set_point: float = 0.0:
+	set(value):
+		set_point = value
+		queue_redraw()
+
+## The value the reading needle points at.
+var reading: float = 0.0:
 	set(value):
 		reading = value
 		queue_redraw()
@@ -44,23 +57,25 @@ var reading: int = 1:
 func _draw() -> void:
 	draw_circle(Vector2.ZERO, radius, face_colour, true, -1.0, true)
 	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, ink_colour, 2.0, true)
-	_draw_needle()
 	_draw_marks()
+	_draw_needle(set_point, _SET_POINT_RATIO, ink_colour, 2.0)
+	_draw_needle(reading, _NEEDLE_RATIO, needle_colour, 3.0)
+	draw_circle(Vector2.ZERO, 3.0, ink_colour, true, -1.0, true)
 	_draw_caption()
 
 
-## How far along a sweep marked 1 to `highest` a value sits, from 0 to 1.
-static func sweep_weight(value: int, highest: int) -> float:
-	return clampf(float(value - 1) / float(maxi(highest - 1, 1)), 0.0, 1.0)
+## How far along a sweep from `lowest` to `highest` a value sits, from 0 to 1.
+static func sweep_weight(value: float, lowest: float, highest: float) -> float:
+	return clampf((value - lowest) / maxf(highest - lowest, 1.0), 0.0, 1.0)
 
 
-static func _needle_angle(value: int, highest: int) -> float:
-	return lerpf(_SWEEP_START, _SWEEP_END, sweep_weight(value, highest))
+func _needle_angle(value: float) -> float:
+	return lerpf(_SWEEP_START, _SWEEP_END, sweep_weight(value, 0.0, highest_mark))
 
 
 func _draw_marks() -> void:
-	for mark in range(1, highest_mark + 1):
-		var direction := Vector2.from_angle(_needle_angle(mark, highest_mark))
+	for mark in range(0, highest_mark + 1, maxi(mark_step, 1)):
+		var direction := Vector2.from_angle(_needle_angle(mark))
 
 		draw_line(
 			direction * radius * _TICK_INNER_RATIO,
@@ -73,11 +88,10 @@ func _draw_marks() -> void:
 		_draw_centred_text(str(mark), direction * radius * _NUMERAL_RATIO, 0.3, _NUMERAL_FONT_SIZE)
 
 
-func _draw_needle() -> void:
-	var tip := Vector2.from_angle(_needle_angle(reading, highest_mark)) * radius * _NEEDLE_RATIO
+func _draw_needle(value: float, length_ratio: float, colour: Color, width: float) -> void:
+	var tip := Vector2.from_angle(_needle_angle(value)) * radius * length_ratio
 
-	draw_line(Vector2.ZERO, tip, needle_colour, 3.0, true)
-	draw_circle(Vector2.ZERO, 3.0, ink_colour, true, -1.0, true)
+	draw_line(Vector2.ZERO, tip, colour, width, true)
 
 
 func _draw_caption() -> void:

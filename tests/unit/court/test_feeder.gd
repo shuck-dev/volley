@@ -41,7 +41,7 @@ func test_a_feeder_serves_nothing_while_enough_balls_are_in_play() -> void:
 
 	BallManager.load_into_feeder(loaded_key)
 
-	for _index in Feeder.STARTING_UNLOCKED_NOTCHES:
+	for _index in Feeder.BALLS_IN_PLAY_CAP:
 		BallTestHelpers.put_ball_in_play("ball_alpha", Vector2.ZERO)
 
 	_feeder.serve_if_short()
@@ -85,3 +85,21 @@ func test_a_temporary_ball_is_refused() -> void:
 
 	assert_false(_feeder.can_accept(temporary, inside, inside))
 	assert_true(_feeder.can_accept(keyed, inside, inside), "precondition: the point is inside")
+
+
+func test_a_fresh_feeder_counts_down_from_its_slowest_interval() -> void:
+	assert_eq(_feeder.serve_interval(), _feeder.serve_intervals.max())
+	assert_eq(_feeder.gauge.set_point, _feeder.serve_intervals.max())
+
+
+func test_turning_the_knob_up_restarts_the_countdown_at_the_next_interval() -> void:
+	_feeder.knob.unlocked_notches = 2
+	_feeder.knob.turn_up()
+
+	assert_eq(_feeder.serve_interval(), _feeder.serve_intervals[1])
+	assert_eq(_feeder.serve_timer.wait_time, _feeder.serve_intervals[1])
+	assert_false(_feeder.serve_timer.is_stopped())
+
+
+func test_the_knob_has_a_notch_for_each_interval() -> void:
+	assert_eq(_feeder.knob.highest_notch, _feeder.serve_intervals.size())

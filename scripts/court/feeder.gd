@@ -1,16 +1,19 @@
-## A court machine the player loads with balls, which serves them to keep a ball in play.
+## A court machine the player loads with balls, which serves one each time its dial counts down.
 
 class_name Feeder
 extends DropTarget
 
-## The highest notch the knob turns to before any upgrade, one ball in play per notch.
+## The highest notch the knob turns to before any upgrade.
 const STARTING_UNLOCKED_NOTCHES: int = 1
+
+## The most balls in play the feeder serves up to.
+const BALLS_IN_PLAY_CAP: int = 1
 
 const _LOADED_BALL_RADIUS: float = 10.0
 const _HOPPER_SLOTS: int = 3
 const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 
-## Fires each chance to serve.
+## Counts down to the next serve.
 @export var serve_timer: Timer
 
 ## Where a served ball leaves the feeder.
@@ -28,11 +31,14 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 ## The magnified view of the feeder's side panel, open while the player hovers.
 @export var dial_inset: DialInset
 
-## The gauge that reads how many balls the feeder keeps in play.
+## The gauge that reads the countdown to the next serve.
 @export var gauge: DialGauge
 
-## The knob the player turns to set how many balls the feeder keeps in play.
+## The knob the player turns to set how often the feeder serves.
 @export var knob: Knob
+
+## The seconds between serves at each knob notch, slowest first.
+@export var serve_intervals: Array[float] = [60.0, 45.0, 30.0, 20.0, 10.0, 1.0]
 
 ## The colour a loaded ball shows in when its kind has no art.
 @export var loaded_ball_colour: Color = Color(0.93, 0.88, 0.74)
@@ -40,20 +46,23 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 var _held_key: String = ""
 var _seconds_since_hovered: float = INF
 var _is_shut_until_left: bool = false
+var _is_serve_due: bool = false
 
 
 func _ready() -> void:
 	super._ready()
 
-	serve_timer.timeout.connect(serve_if_short)
+	serve_timer.timeout.connect(_on_serve_timer_timeout)
 	hopper_grab.grabbed.connect(_on_hopper_grabbed)
 	BallManager.state_changed.connect(queue_redraw, CONNECT_DEFERRED)
 
+	knob.highest_notch = serve_intervals.size()
 	knob.unlocked_notches = STARTING_UNLOCKED_NOTCHES
 	knob.turned.connect(_on_knob_turned)
 
-	gauge.highest_mark = knob.highest_notch
-	gauge.reading = knob.notch
+	gauge.highest_mark = ceili(serve_intervals[0])
+
+	_restart_countdown()
 
 
 # The inset waits a moment before closing, so the cursor can cross from the feeder to the inset.
@@ -82,6 +91,11 @@ func _process(delta: float) -> void:
 		not _is_shut_until_left and _seconds_since_hovered < _INSET_CLOSE_DELAY_SECONDS
 	)
 
+	gauge.reading = serve_timer.time_left
+
+	if _is_serve_due and serve_if_short():
+		_restart_countdown()
+
 
 func _draw() -> void:
 	var loaded: Array[String] = _loaded_balls()
@@ -104,18 +118,25 @@ func accept(item: HeldBall, _world_position: Vector2, _gesture_velocity: Vector2
 	return BallManager.load_into_feeder(item.key)
 
 
-## Serves the next loaded ball when fewer balls are in play than the knob is set to.
-func serve_if_short() -> void:
-	if BallTracker.count_balls_in_play() >= knob.notch:
-		return
+## Serves the next loaded ball when the court is under the cap, returning whether it served.
+func serve_if_short() -> bool:
+	if BallTracker.count_balls_in_play() >= BALLS_IN_PLAY_CAP:
+		return false
 
 	var loaded: Array[String] = _loaded_balls()
 
 	if loaded.is_empty():
-		return
+		return false
 
 	# Bringing the ball into play moves it onto the court, which takes it out of the hopper.
 	BallTracker.bring_into_play(loaded[0], serve_point.global_position, _serve_velocity())
+
+	return true
+
+
+## The seconds between serves at the knob's current notch.
+func serve_interval() -> float:
+	return serve_intervals[knob.notch - 1]
 
 
 # A ball lifted out stays loaded until its drop lands, so the hopper skips it meanwhile.
@@ -171,5 +192,16 @@ func _on_drop_completed(_ball_key: String, _release_position: Vector2) -> void:
 	queue_redraw()
 
 
-func _on_knob_turned(notch: int) -> void:
-	gauge.reading = notch
+func _restart_countdown() -> void:
+	_is_serve_due = false
+	gauge.set_point = serve_interval()
+	serve_timer.start(serve_interval())
+
+
+# The needle rests at zero until the feeder can serve, so the dial reads as ready.
+func _on_serve_timer_timeout() -> void:
+	_is_serve_due = true
+
+
+func _on_knob_turned(_notch: int) -> void:
+	_restart_countdown()

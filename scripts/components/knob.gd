@@ -142,7 +142,7 @@ func _turn(direction: int) -> void:
 
 
 func _pointer_angle() -> float:
-	var weight: float = DialGauge.sweep_weight(notch, highest_notch)
+	var weight: float = DialGauge.sweep_weight(notch, 1.0, highest_notch)
 
 	return lerpf(_SWEEP_START, _SWEEP_END, weight) + _jolt * _JOLT_ANGLE * _jolt_direction
 
