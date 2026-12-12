@@ -29,7 +29,7 @@ const VENUE_PRIORITY: int = 50
 const DROP_BLOCKING_MASK: int = 3
 
 
-## Swaps BallManager, BallTracker and SaveManager state for empty state with saving locked, restoring it on free.
+## Swaps BallManager, BallTracker and SaveManager for empty state with saving locked, until freed.
 ## The drag code reads the autoloads directly, so a test must drive those, not a double.
 static func use_autoloads(test: GutTest, items: Array[BallDefinition]) -> void:
 	var previous_state: BallState = BallManager._state
@@ -48,7 +48,7 @@ static func use_autoloads(test: GutTest, items: Array[BallDefinition]) -> void:
 	SaveManager.records = RecordsState.new()
 	SaveManager.partners = PartnersState.new()
 
-	# Every manager saves on a change, and a save here would write the swapped state over the real file.
+	# Every manager saves on a change, and a save here would write the swapped state over the file.
 	SaveManager.lock_save()
 	BallManager.items.assign(items)
 
@@ -72,7 +72,7 @@ static func use_autoloads(test: GutTest, items: Array[BallDefinition]) -> void:
 	test.add_child_autofree(RestoreOnFree.new(restore))
 
 
-## The world a drag plays out in: the autoloads, real mouse input, a drag controller, and the court and venue.
+## The world a drag plays out in: autoloads, real mouse input, a drag controller, court and venue.
 static func use_drag_world(test: GutTest, items: Array[BallDefinition]) -> ItemDragController:
 	use_autoloads(test, items)
 	InputTestHelpers.use_real_input(test)

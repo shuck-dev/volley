@@ -1,6 +1,6 @@
 @tool
 
-## A row of pixel-art seven-segment digits, drawn in whole real screen pixels so they stay crisp at any window size.
+## A row of pixel-art seven-segment digits, drawn in whole screen pixels so they stay crisp.
 
 class_name SegmentDisplay
 extends Control
@@ -89,7 +89,7 @@ static func segments_for(number: int, digits: int) -> Array[int]:
 	return segments
 
 
-## How many real screen pixels one glyph pixel takes at `screen_scale`, rounded up so the digits never shrink.
+## Screen pixels one glyph pixel takes at `screen_scale`, rounded up so digits never shrink.
 static func pixels_per_glyph_pixel(screen_scale: float) -> int:
 	# The tolerance keeps float noise on an exact scale from adding a whole extra pixel.
 	return maxi(1, ceili(screen_scale - SCALE_TOLERANCE))
@@ -109,7 +109,7 @@ func _get_minimum_size() -> Vector2:
 	return Vector2(_glyph_row_size()) * pixels_per_glyph_pixel(screen_scale) / screen_scale
 
 
-# Pixel art reads only on whole pixels, so the drawing runs in real screen pixels from a snapped corner.
+# Pixel art reads only on whole pixels, so the drawing runs in screen pixels from a snapped corner.
 func _draw() -> void:
 	var to_screen := _to_screen()
 	var screen_scale := _screen_scale()

@@ -1,7 +1,7 @@
 class_name VenueTestHelpers
 extends RefCounted
 
-## The shipped venue with real input, so a test reaches every system through the player's own controls.
+## The shipped venue with real input, so a test reaches every system through the player's controls.
 
 const VenueScene: PackedScene = preload("res://scenes/venue.tscn")
 
@@ -38,7 +38,7 @@ static func find_in_venue(venue: Venue, node_name: String) -> Node:
 	return venue.find_child(node_name, true, false)
 
 
-## Clicks a control at its centre, then waits until `opened` holds, so no fixed frame count stands in.
+## Clicks a control at its centre, then waits until `opened` holds, with no fixed frame count.
 static func click_until(
 	test: GutTest, control: Control, opened: Callable, timeout_seconds: float = 2.0
 ) -> bool:

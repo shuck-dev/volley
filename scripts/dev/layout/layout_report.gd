@@ -5,7 +5,7 @@ class_name LayoutReport
 extends RefCounted
 
 
-## Rect2, Rect2i, Vector2 and Vector2i values as plain dictionaries and arrays, so JSON keeps them readable.
+## Rect2, Rect2i, Vector2 and Vector2i values as plain dictionaries and arrays, so JSON reads well.
 static func to_plain(value: Variant) -> Variant:
 	if value is Rect2i:
 		var whole_rect: Rect2i = value

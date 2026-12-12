@@ -22,7 +22,7 @@ func before_each() -> void:
 
 	_feeder = placer.find_placed(UpgradeManager.FEEDER_KEY)
 
-	# The dial counts a minute down at its first notch, so the test sets the serve due soon after a load.
+	# The dial counts a minute down at its first notch, so the test sets the serve due soon after load.
 	_feeder.serve_timer.stop()
 
 	await get_tree().process_frame

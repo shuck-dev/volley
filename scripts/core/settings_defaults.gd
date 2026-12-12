@@ -2,7 +2,7 @@ class_name SettingsDefaults
 extends Resource
 
 @export_group("Window")
-## Default window mode index into DisplayServer.WindowMode (0=windowed, 1=minimized, 2=maximized, 3=fullscreen, 4=exclusive_fullscreen).
+## Default DisplayServer.WindowMode index: 0 windowed, 3 fullscreen, 4 exclusive fullscreen.
 @export var default_window_mode: int = 0
 
 ## Default VSync enabled, as the compatibility renderer only supports on/off.
