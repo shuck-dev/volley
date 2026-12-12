@@ -16,5 +16,5 @@ func test_first_copy_costs_the_base_cost() -> void:
 	assert_eq(ShopPricing.price_of_next_copy(120, 0, MULTIPLIER), 120)
 
 
-func test_free_ball_stays_free_with_copies_owned() -> void:
+func test_free_ball_stays_free_when_copies_are_owned() -> void:
 	assert_eq(ShopPricing.price_of_next_copy(0, 5, MULTIPLIER), 0)
