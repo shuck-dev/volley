@@ -77,7 +77,7 @@ The project has no `@onready` in production code today, including the deferred-c
 
 ### Every export is a scene wire
 
-An `@export` node or resource reference is a promise that the scene wires it. A null one means the wire is missing, and `tests/integration/test_scene_wiring.gd` fails on it: the test instantiates every root scene and reports each exported node or resource that is still null outside an optional group.
+An `@export` node or resource reference is a promise that the scene wires it. A null one means the wire is missing, and `tests/checks/test_scene_wiring.gd` fails on it: the test instantiates every root scene and reports each exported node or resource that is still null outside an optional group.
 
 When code assigns a reference at runtime instead of the scene, declare a plain `var`. The court gives its autoplay controller the paddle it spawns, and the dev HUD hands each overlay the sprite or hitbox it draws. Those are injections, not scene wires, so an `@export` on them would make a null export ambiguous.
 
