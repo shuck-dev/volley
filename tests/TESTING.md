@@ -37,18 +37,25 @@ Nodes call autoloads by name (`EconomyManager.get_soul_balance()`), with no fiel
 
 ### Name a test by what it tests
 
-The function name is the whole title GUT shows, so it carries the meaning. A test name is a statement, then an optional `when` condition.
+The function name is the whole title GUT shows, so it carries the meaning. A unit test name is a statement, then an optional `when` condition. An integration test name is the player's flow.
+
+#### Unit tests
 
 - **Statement first.** The name opens on the claim the test checks: `test_apex_stays_under_the_cap_for_every_shot`.
 - **Condition as `when`.** A scenario the test arranges follows the statement: `test_apex_stays_under_the_cap_when_the_bound_is_crossed_mid_frame`. A leading `with ...` clause leaves no statement.
 - **Subject and verb.** The subject is the thing under test, and its verb is something that subject can do. Autoplay drives Sam; Sam returns the ball.
 - **Exact setup words.** A condition names one state: `no_ball_in_play` names the court when autoplay switches on, where `empty_court` could mean no items.
-- **Claim what the test arranges.** The autoplay test serves one ball, so its name has no "next" ball.
-- **Internal test.** A test of a value or mechanism with no player in sight names the input and the literal result: `test_arc_acceleration_returns_the_arc_bend_when_under_the_cap`.
-- **Player-observable test.** An integration test names the behaviour the player sees: `test_a_ball_goes_into_the_kit_when_dropped_on_a_slot`.
+- **Claim what the test arranges.** A test that serves one ball has no "next" ball in its name.
+- **Input and result.** A test of a value or mechanism names the input and the literal result: `test_arc_acceleration_returns_the_arc_bend_when_under_the_cap`.
 - **No feel words.** Words such as `gentle` or `harder` describe a feel. Name the input and the literal result.
+- **A check with no outcome is a unit test.** A test where the player acts and nothing happens belongs here, with a statement name.
 
-The worked example is `test_autoplay_drives_sam_to_return_ball_when_switched_on_with_no_ball_in_play`.
+#### Integration tests
+
+- **Name the flow.** The name starts at the player's action: `test_buy_ball_and_drop_it_on_court`.
+- **The player is implied.** The name drops articles and states no player.
+- **No expectation, no `when`.** The name says what the player does, not what the test expects: `test_let_go_before_paying_and_get_soul_back`.
+- **Several checks along one flow.** A flow test asserts at each step of the flow.
 
 ### Format the body as arrange / act / assert
 
