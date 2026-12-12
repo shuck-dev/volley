@@ -35,7 +35,7 @@ pre-commit:
       glob: "*.gd"
       exclude:
         - "addons/**"
-      run: gdformat {staged_files}
+      run: gdformat --line-length=100 {staged_files}
       stage_fixed: true
     gdlint:
       glob: "*.gd"
