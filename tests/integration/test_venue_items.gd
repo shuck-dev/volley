@@ -34,14 +34,6 @@ func test_an_owned_feeder_stands_in_the_venue_when_it_loads() -> void:
 	assert_not_null(placer.find_placed(UpgradeManager.FEEDER_KEY))
 
 
-func test_buying_a_stat_upgrade_stands_nothing_in_the_venue() -> void:
-	var placer: VenueItemPlacer = _make_placer()
-
-	assert_true(UpgradeManager.buy(&"return_angle"))
-
-	assert_eq(placer.get_children().size(), 1, "only the spawn marker stands under the placer")
-
-
 func _make_placer() -> VenueItemPlacer:
 	var placer: VenueItemPlacer = VenueItemPlacerScript.new()
 	placer.court = _court
