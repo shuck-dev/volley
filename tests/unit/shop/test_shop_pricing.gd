@@ -3,7 +3,9 @@ extends GutTest
 const MULTIPLIER := 2.0
 
 
-func test_owning_one_more_copy_raises_the_price(owned_count = use_parameters([0, 1, 2, 5])) -> void:
+func test_price_of_the_next_copy_rises_when_one_more_copy_is_owned(
+	owned_count = use_parameters([0, 1, 2, 5])
+) -> void:
 	var price: int = ShopPricing.price_of_next_copy(10, owned_count, MULTIPLIER)
 	var next_price: int = ShopPricing.price_of_next_copy(10, owned_count + 1, MULTIPLIER)
 
