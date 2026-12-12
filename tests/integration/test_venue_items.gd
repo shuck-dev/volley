@@ -1,6 +1,7 @@
 extends GutTest
 
 const CourtScene: PackedScene = preload("res://scenes/court.tscn")
+const UpgradeMenuScene: PackedScene = preload("res://scenes/hud/upgrade_menu.tscn")
 const VenueItemPlacerScript: GDScript = preload("res://scripts/core/venue/venue_item_placer.gd")
 const ITEM_SPAWN_POSITION: Vector2 = Vector2(300, 390)
 
@@ -9,6 +10,7 @@ var _court: Court
 
 func before_each() -> void:
 	BallTestHelpers.use_autoloads(self, [BallTestHelpers.make_ball_item("ball_alpha")])
+	InputTestHelpers.use_real_input(self)
 	SaveManager.upgrades.levels[&"movement_speed"] = 1
 
 	_court = CourtScene.instantiate()
@@ -16,12 +18,14 @@ func before_each() -> void:
 	add_child_autofree(_court)
 
 
-func test_buying_the_feeder_upgrade_places_the_feeder_in_the_venue() -> void:
+func test_clicking_the_feeder_on_the_board_places_the_feeder_in_the_venue() -> void:
 	var placer: VenueItemPlacer = _make_placer()
+	var menu: UpgradeMenu = await _open_board()
+	var feeder_node: UpgradeNode = menu.find_child("FeederNode", true, false)
 
 	assert_null(placer.find_placed(UpgradeManager.FEEDER_KEY), "no feeder is placed before the buy")
 
-	assert_true(UpgradeManager.buy(UpgradeManager.FEEDER_KEY))
+	await InputTestHelpers.click_at(self, feeder_node.face.get_global_rect().get_center())
 
 	assert_not_null(placer.find_placed(UpgradeManager.FEEDER_KEY))
 
@@ -46,3 +50,23 @@ func _make_placer() -> VenueItemPlacer:
 	add_child_autofree(placer)
 
 	return placer
+
+
+func _open_board() -> UpgradeMenu:
+	var interface_layer := CanvasLayer.new()
+	var menu: UpgradeMenu = UpgradeMenuScene.instantiate()
+	menu.open_button = Button.new()
+	menu.open_button.size = Vector2(40, 40)
+
+	interface_layer.add_child(menu.open_button)
+	interface_layer.add_child(menu)
+
+	add_child_autofree(interface_layer)
+
+	await wait_physics_frames(2)
+
+	await InputTestHelpers.click_at(self, menu.open_button.get_global_rect().get_center())
+
+	await wait_physics_frames(2)
+
+	return menu
