@@ -132,6 +132,19 @@ func turn_down() -> void:
 	_turn(-1)
 
 
+## The notch whose setting sits nearest a weight along the dial's sweep.
+func nearest_notch(weight: float) -> int:
+	var nearest: int = 1
+
+	for candidate in range(2, highest_notch + 1):
+		var gap: float = absf(_notch_weight(candidate) - weight)
+
+		if gap < absf(_notch_weight(nearest) - weight):
+			nearest = candidate
+
+	return nearest
+
+
 func _clockwise_for_press(button: MouseButton, mouse_position: Vector2) -> int:
 	match button:
 		MOUSE_BUTTON_WHEEL_UP:
@@ -142,8 +155,9 @@ func _clockwise_for_press(button: MouseButton, mouse_position: Vector2) -> int:
 
 		MOUSE_BUTTON_LEFT:
 			var press_weight: float = DialGauge.sweep_weight_at(to_local(mouse_position).angle())
+			var target_weight: float = _notch_weight(nearest_notch(press_weight))
 
-			return int(signf(press_weight - _notch_weight(notch)))
+			return int(signf(target_weight - _notch_weight(notch)))
 
 	return 0
 
