@@ -1,21 +1,21 @@
 extends GutTest
 
 
-func test_payout_returns_one_mote_per_soul() -> void:
+func test_split_returns_one_mote_per_soul_when_payout_is_under_the_cap() -> void:
 	assert_eq(SoulMath.split(3), [1, 1, 1])
 
 
-func test_payout_at_the_cap_still_returns_single_souls() -> void:
+func test_split_returns_single_souls_when_payout_is_at_the_cap() -> void:
 	var cap: int = SoulMath.MOTE_CAP
 
 	assert_eq(SoulMath.split(cap).size(), cap)
 
 
-func test_payout_just_over_the_cap_trades_one_mote_up() -> void:
+func test_split_trades_one_mote_up_when_payout_is_just_over_the_cap() -> void:
 	assert_eq(SoulMath.split(SoulMath.MOTE_CAP + 1).count(10), 1)
 
 
-func test_payout_over_the_cap_keeps_most_motes_single() -> void:
+func test_split_keeps_most_motes_single_when_payout_is_over_the_cap() -> void:
 	var parts: Array[int] = SoulMath.split(SoulMath.MOTE_CAP * 2)
 
 	assert_gt(parts.count(1), parts.count(10), "the overflow should be the smaller share")

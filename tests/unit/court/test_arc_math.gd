@@ -4,23 +4,23 @@ const ARC_HEIGHT_MAX := 120.0
 const DELTA := 1.0 / 60.0
 
 
-func test_arc_under_the_cap_keeps_the_arc_bend() -> void:
+func test_arc_acceleration_returns_the_arc_bend_when_under_the_cap() -> void:
 	assert_almost_eq(
 		ArcMath.arc_acceleration(_launch(300.0, 20.0), ARC_HEIGHT_MAX), ArcMath.ARC_BEND, 0.001
 	)
 
 
-func test_downward_entry_gets_the_arc_bend() -> void:
+func test_arc_acceleration_returns_the_arc_bend_when_entry_is_downward() -> void:
 	assert_almost_eq(
 		ArcMath.arc_acceleration(Vector2(300.0, 50.0), ARC_HEIGHT_MAX), ArcMath.ARC_BEND, 0.001
 	)
 
 
-func test_zero_height_max_gets_no_bend() -> void:
+func test_arc_acceleration_returns_zero_when_height_max_is_zero() -> void:
 	assert_eq(ArcMath.arc_acceleration(_launch(300.0, 45.0), 0.0), 0.0)
 
 
-func test_climb_at_the_cap_gets_a_finite_bend() -> void:
+func test_arc_acceleration_returns_a_finite_bend_when_climbing_at_the_cap() -> void:
 	var bend: float = ArcMath.arc_acceleration(_launch(720.0, 45.0), ARC_HEIGHT_MAX, ARC_HEIGHT_MAX)
 
 	assert_gt(bend, ArcMath.ARC_BEND)
@@ -39,19 +39,19 @@ func test_apex_stays_under_the_cap_after_crossing_the_bound_mid_frame() -> void:
 	assert_lte(apex, ARC_HEIGHT_MAX)
 
 
-func test_capped_steep_shot_peaks_near_the_cap() -> void:
+func test_apex_peaks_near_the_cap_when_a_steep_shot_is_capped() -> void:
 	var apex: float = _fly_to_apex(_launch(720.0, 70.0), 0.0)
 
 	assert_gt(apex, ARC_HEIGHT_MAX * 0.9, "a capped arc should reach most of the way up")
 
 
-func test_arc_under_the_cap_keeps_its_natural_height() -> void:
+func test_apex_keeps_its_natural_height_when_the_arc_is_under_the_cap() -> void:
 	var apex: float = _fly_to_apex(_launch(300.0, 20.0), 0.0)
 
 	assert_lt(apex, ARC_HEIGHT_MAX * 0.5, "a low drive should stay well under the cap")
 
 
-func test_mid_arc_resolve_counts_the_height_already_climbed() -> void:
+func test_apex_counts_the_height_already_climbed_when_resolving_mid_arc() -> void:
 	var apex: float = _fly_to_apex(_launch(720.0, 60.0), 100.0)
 
 	assert_lte(apex, ARC_HEIGHT_MAX)
