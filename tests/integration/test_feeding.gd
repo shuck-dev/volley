@@ -117,7 +117,7 @@ func test_pressing_an_empty_hopper_picks_up_nothing() -> void:
 	assert_signal_not_emitted(_drag, "pickup_started")
 
 
-func test_a_lifted_ball_goes_back_into_the_feeder_when_it_is_over_capacity() -> void:
+func test_lift_ball_from_overfull_feeder_and_put_it_back() -> void:
 	for _index in _feeder.capacity() + 1:
 		_load_ball()
 
