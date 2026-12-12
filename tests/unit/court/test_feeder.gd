@@ -105,3 +105,14 @@ func test_feeder_holds_one_more_tube_for_each_capacity_level() -> void:
 	SaveManager.upgrades.levels[UpgradeManager.FEEDER_CAPACITY_KEY] = 2
 
 	assert_eq(_feeder.capacity(), _feeder.starting_capacity + 2 * _feeder.balls_per_tube)
+
+
+func test_hopper_grab_area_widens_by_a_tube_for_each_capacity_level() -> void:
+	var grab_shape := _feeder.hopper_grab.collision_shape.shape as RectangleShape2D
+	var one_tube_width: float = grab_shape.size.x
+
+	SaveManager.upgrades.levels[UpgradeManager.FEEDER_CAPACITY_KEY] = 2
+
+	UpgradeManager.upgrade_level_changed.emit(UpgradeManager.FEEDER_CAPACITY_KEY, 2)
+
+	assert_eq(grab_shape.size.x, one_tube_width * 3)
