@@ -36,12 +36,17 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 ## How many balls stack in one tube of the hopper.
 @export var balls_per_tube: int = 3
 
+## The width one tube takes in the row, in pixels.
+@export var tube_width: float = 28.0
+
+@export_group("Tube art")
 ## One glass tube of the hopper.
 @export var tube_texture: Texture2D
 
 ## The rim that caps each tube.
 @export var tube_rim_texture: Texture2D
 
+@export_group("Manifold")
 ## The stretch of manifold each tube stands on.
 @export var manifold_texture: Texture2D
 
@@ -191,13 +196,9 @@ func _tube_count() -> int:
 	return ceili(float(capacity()) / balls_per_tube)
 
 
-# The art is drawn at twice its size, so it shows at half its pixels.
-func _tube_width() -> float:
-	return _half_size(tube_texture).x
-
-
+# Layout reads the tube width, never the art, so a headless run still holds balls.
 func _tube_centre_x(tube: int) -> float:
-	return hopper_bottom.position.x + (tube - (_tube_count() - 1) * 0.5) * _tube_width()
+	return hopper_bottom.position.x + (tube - (_tube_count() - 1) * 0.5) * tube_width
 
 
 func _tube_top_y() -> float:
@@ -237,7 +238,7 @@ func _draw_centred(texture: Texture2D, centre_x: float, top_y: float) -> void:
 	draw_texture_rect(texture, Rect2(Vector2(centre_x - size.x * 0.5, top_y), size), false)
 
 
-# A headless test run has no imported art, so a missing texture draws nothing.
+# CI checks out without the LFS art, so a missing texture draws nothing.
 func _half_size(texture: Texture2D) -> Vector2:
 	if texture == null:
 		return Vector2.ZERO
@@ -325,7 +326,7 @@ func _fit_drop_area() -> void:
 
 
 func _row_width() -> float:
-	return _tube_count() * _tube_width()
+	return _tube_count() * tube_width
 
 
 func _on_upgrade_level_changed(_upgrade_key: StringName, _level: int) -> void:
