@@ -14,11 +14,13 @@ In file names, variable names, function names, and comments, write the word out.
 
 A handful of project-wide abbreviations have stuck (`id`, `url`, `ui`, `ms`) and are fine. If you are about to invent a new one, spell it out instead.
 
+No single-letter names, loop indexes and lambda parameters included.
+
 ### Descriptive variable names
 
 Name variables for what they represent in the system. `spawned_ball`, `elapsed_seconds`, `remaining_descent` will tell a reader what they are looking at; `b`, `t`, `n` will not.
 
-Loop counters in a five-line block where the iteration variable is obvious (`for i in range(...)`) are fine as is. Longer or nested loops earn a real name.
+Loop counters get a real name too: `for sample_index in range(...)`, not `for i in range(...)`.
 
 ### Comments
 
