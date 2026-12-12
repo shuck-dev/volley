@@ -79,7 +79,6 @@ func test_a_fresh_feeder_counts_down_from_its_slowest_interval() -> void:
 
 
 func test_turning_the_knob_up_restarts_the_countdown_at_the_next_interval() -> void:
-	_feeder.knob.unlocked_notches = 2
 	_feeder.knob.turn_up()
 
 	assert_eq(_feeder.serve_interval(), _feeder.serve_intervals[1])

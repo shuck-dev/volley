@@ -64,7 +64,7 @@ static func sweep_weight(value: float, lowest: float, highest: float) -> float:
 	return clampf((value - lowest) / maxf(highest - lowest, 1.0), 0.0, 1.0)
 
 
-## How far along the sweep a value sits, from 0 to 1, with zero and each mark evenly spaced.
+## How far along the sweep a value sits, from 0 to 1, with zero and ascending marks evenly spaced.
 static func scale_weight(value: float, marks: Array[float]) -> float:
 	var lower: float = 0.0
 

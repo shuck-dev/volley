@@ -160,7 +160,6 @@ func _notch_weight(at_notch: int) -> float:
 	return DialGauge.sweep_weight(at_notch, 1.0, highest_notch)
 
 
-# Turning up a notch moves the hand clockwise when the notches climb the dial, else anticlockwise.
 func _clockwise_per_notch() -> int:
 	return 1 if _notch_weight(highest_notch) >= _notch_weight(1) else -1
 
