@@ -32,15 +32,21 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 ## How many balls the feeder holds before any capacity upgrade.
 @export var starting_capacity: int = 3
 
+@export_group("Tubes")
 ## How many balls stack in one tube of the hopper.
 @export var balls_per_tube: int = 3
 
-@export_group("Tubes")
 ## One glass tube of the hopper.
 @export var tube_texture: Texture2D
 
 ## The rim that caps each tube.
 @export var tube_rim_texture: Texture2D
+
+## The stretch of manifold each tube stands on.
+@export var manifold_texture: Texture2D
+
+## How far the manifold rises behind the foot of each tube, in pixels.
+@export var manifold_overlap: float = 4.0
 
 @export_group("Dial")
 ## The magnified view of the feeder's side panel, open while the player hovers.
@@ -75,7 +81,8 @@ func _ready() -> void:
 	knob.notch_weights = _notch_weights()
 
 	_take_own_hit_shapes()
-	_fit_hit_shapes_to_tubes()
+	_fit_grab_area()
+	_fit_drop_area()
 	_restart_countdown()
 
 
@@ -114,22 +121,13 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var loaded: Array[String] = _loaded_balls()
-
 	var visible_count: int = _visible_count(loaded)
 
-	# Each tube draws behind its balls, and its rim on top of them.
 	for tube in _tube_count():
-		_draw_centred(tube_texture, _tube_centre_x(tube), _tube_top_y())
+		_draw_centred(manifold_texture, _tube_centre_x(tube), _tube_floor_y() - manifold_overlap)
 
-		for slot in balls_per_tube:
-			var index: int = tube * balls_per_tube + slot
-
-			if index < visible_count:
-				_draw_loaded_ball(loaded[index], _ball_centre(tube, slot))
-
-		var rim_height: float = tube_rim_texture.get_size().y * 0.5
-
-		_draw_centred(tube_rim_texture, _tube_centre_x(tube), _tube_top_y() - rim_height * 0.5)
+	for tube in _tube_count():
+		_draw_tube(tube, loaded, visible_count)
 
 
 func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vector2) -> bool:
@@ -140,7 +138,9 @@ func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vecto
 
 
 func capacity() -> int:
-	return starting_capacity + int(UpgradeManager.get_bonus(UpgradeManager.FEEDER_CAPACITY_KEY))
+	var added_tubes: int = UpgradeManager.get_level(UpgradeManager.FEEDER_CAPACITY_KEY)
+
+	return starting_capacity + added_tubes * balls_per_tube
 
 
 func accept(item: HeldBall, _world_position: Vector2, _gesture_velocity: Vector2) -> bool:
@@ -214,6 +214,20 @@ func _ball_centre(tube: int, slot: int) -> Vector2:
 	return Vector2(_tube_centre_x(tube), centre_y)
 
 
+func _draw_tube(tube: int, loaded: Array[String], visible_count: int) -> void:
+	_draw_centred(tube_texture, _tube_centre_x(tube), _tube_top_y())
+
+	for slot in balls_per_tube:
+		var index: int = tube * balls_per_tube + slot
+
+		if index < visible_count:
+			_draw_loaded_ball(loaded[index], _ball_centre(tube, slot))
+
+	var rim_height: float = tube_rim_texture.get_size().y * 0.5
+
+	_draw_centred(tube_rim_texture, _tube_centre_x(tube), _tube_top_y() - rim_height * 0.5)
+
+
 func _draw_centred(texture: Texture2D, centre_x: float, top_y: float) -> void:
 	var size: Vector2 = texture.get_size() * 0.5
 
@@ -285,22 +299,27 @@ func _take_own_hit_shapes() -> void:
 	_starting_drop_width = (_get_collision_shape().shape as RectangleShape2D).size.x
 
 
-# The press and drop areas widen to cover every tube in the row.
-func _fit_hit_shapes_to_tubes() -> void:
-	var row_width: float = _tube_count() * _tube_width()
+func _fit_grab_area() -> void:
 	var tube_height: float = _tube_floor_y() - _tube_top_y()
 	var grab_rectangle := hopper_grab.collision_shape.shape as RectangleShape2D
 
-	grab_rectangle.size = Vector2(row_width, tube_height)
+	grab_rectangle.size = Vector2(_row_width(), tube_height)
 	hopper_grab.position = Vector2(hopper_bottom.position.x, _tube_top_y() + tube_height * 0.5)
 
+
+func _fit_drop_area() -> void:
 	var drop_rectangle := _get_collision_shape().shape as RectangleShape2D
 
-	drop_rectangle.size.x = maxf(_starting_drop_width, row_width)
+	drop_rectangle.size.x = maxf(_starting_drop_width, _row_width())
+
+
+func _row_width() -> float:
+	return _tube_count() * _tube_width()
 
 
 func _on_upgrade_level_changed(_upgrade_key: StringName, _level: int) -> void:
-	_fit_hit_shapes_to_tubes()
+	_fit_grab_area()
+	_fit_drop_area()
 	queue_redraw()
 
 
