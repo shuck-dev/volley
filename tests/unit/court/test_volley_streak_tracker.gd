@@ -9,7 +9,7 @@ func before_each() -> void:
 	_tracker = VolleyStreakTrackerScript.new()
 
 
-func test_miss_with_ball_still_in_play_does_not_reset_streak() -> void:
+func test_streak_survives_a_miss_when_a_ball_is_still_in_play() -> void:
 	_tracker.record_hit()
 	_tracker.record_hit()
 	watch_signals(_tracker)
@@ -20,7 +20,7 @@ func test_miss_with_ball_still_in_play_does_not_reset_streak() -> void:
 	assert_signal_not_emitted(_tracker, "volley_count_changed")
 
 
-func test_miss_with_no_ball_in_play_resets_streak_to_zero() -> void:
+func test_streak_resets_to_zero_when_a_miss_leaves_no_ball_in_play() -> void:
 	_tracker.record_hit()
 	_tracker.record_hit()
 	watch_signals(_tracker)

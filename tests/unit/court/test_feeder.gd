@@ -64,7 +64,7 @@ func test_a_feeder_serves_towards_its_aim_point() -> void:
 	assert_almost_eq(served.linear_velocity.normalized().dot(towards_aim), 1.0, 0.001)
 
 
-func test_a_temporary_ball_is_refused() -> void:
+func test_a_feeder_refuses_a_temporary_ball() -> void:
 	var inside: Vector2 = _feeder.global_position + Vector2(0, -55)
 	var temporary := HeldBall.new("goop_ball", null, true)
 	var keyed := HeldBall.new(BallManager.take("ball_alpha"), null, false)
@@ -78,7 +78,7 @@ func test_a_fresh_feeder_counts_down_from_its_slowest_interval() -> void:
 	assert_eq(_feeder.serve_timer.wait_time, _feeder.serve_intervals[0])
 
 
-func test_turning_the_knob_up_restarts_the_countdown_at_the_next_interval() -> void:
+func test_a_feeder_restarts_its_countdown_at_the_next_interval_when_its_knob_turns_up() -> void:
 	_feeder.knob.turn_up()
 
 	assert_eq(_feeder.serve_interval(), _feeder.serve_intervals[1])

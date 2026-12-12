@@ -30,7 +30,7 @@ func test_read_returns_empty_when_no_file() -> void:
 
 
 # --- rolling backups ---
-func test_second_write_moves_primary_to_backup_one() -> void:
+func test_write_moves_primary_to_backup_one_when_two_saves_are_written() -> void:
 	_storage.write("one")
 	_storage.write("two")
 
@@ -38,7 +38,7 @@ func test_second_write_moves_primary_to_backup_one() -> void:
 	assert_eq(_read_raw(BACKUP_1), "one")
 
 
-func test_third_write_shifts_backups() -> void:
+func test_write_shifts_backups_when_three_saves_are_written() -> void:
 	_storage.write("one")
 	_storage.write("two")
 	_storage.write("three")
@@ -48,7 +48,7 @@ func test_third_write_shifts_backups() -> void:
 	assert_eq(_read_raw(BACKUP_2), "one")
 
 
-func test_fourth_write_fills_all_three_backup_slots() -> void:
+func test_write_fills_all_three_backup_slots_when_four_saves_are_written() -> void:
 	_storage.write("one")
 	_storage.write("two")
 	_storage.write("three")
@@ -60,7 +60,7 @@ func test_fourth_write_fills_all_three_backup_slots() -> void:
 	assert_eq(_read_raw(BACKUP_3), "one")
 
 
-func test_fifth_write_drops_oldest_backup() -> void:
+func test_write_drops_oldest_backup_when_five_saves_are_written() -> void:
 	_storage.write("one")
 	_storage.write("two")
 	_storage.write("three")
