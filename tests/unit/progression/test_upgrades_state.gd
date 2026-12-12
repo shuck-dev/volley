@@ -25,7 +25,7 @@ func test_levels_load_as_an_empty_set_when_not_a_dictionary() -> void:
 	assert_true(state.levels.is_empty())
 
 
-func test_levels_load_as_string_names_with_integers_when_keys_are_plain_strings() -> void:
+func test_levels_load_as_string_names_with_integer_levels_when_keys_are_plain_strings() -> void:
 	var state := UpgradesState.new()
 	state.apply_save_dict({"levels": {"movement_speed": 2.0}})
 

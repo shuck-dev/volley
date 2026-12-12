@@ -45,7 +45,7 @@ func test_apex_peaks_near_the_cap_when_a_steep_shot_is_capped() -> void:
 	assert_gt(apex, ARC_HEIGHT_MAX * 0.9, "a capped arc should reach most of the way up")
 
 
-func test_apex_keeps_its_natural_height_when_the_arc_is_under_the_cap() -> void:
+func test_apex_is_below_half_the_cap_when_a_low_drive_is_launched() -> void:
 	var apex: float = _fly_to_apex(_launch(300.0, 20.0), 0.0)
 
 	assert_lt(apex, ARC_HEIGHT_MAX * 0.5, "a low drive should stay well under the cap")

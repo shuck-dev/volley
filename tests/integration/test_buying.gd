@@ -123,7 +123,7 @@ func test_a_bought_ball_is_not_refunded_when_dropped_on_the_shop() -> void:
 	assert_eq(EconomyManager.get_soul_balance(), _starting_balance - price)
 
 
-func test_the_purchase_is_called_off_when_the_ball_is_let_go_before_the_price_streams_in() -> void:
+func test_the_purchase_is_cancelled_when_the_ball_is_let_go_before_the_price_streams_in() -> void:
 	var item: ShopItem = _shelf_item()
 
 	await _press_item(item)

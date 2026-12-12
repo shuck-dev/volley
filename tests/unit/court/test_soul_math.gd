@@ -5,7 +5,7 @@ func test_split_returns_one_mote_per_soul_when_payout_is_under_the_cap() -> void
 	assert_eq(SoulMath.split(3), [1, 1, 1])
 
 
-func test_split_returns_single_souls_when_payout_is_at_the_cap() -> void:
+func test_split_returns_cap_many_motes_when_payout_is_at_the_cap() -> void:
 	var cap: int = SoulMath.MOTE_CAP
 
 	assert_eq(SoulMath.split(cap).size(), cap)

@@ -109,7 +109,7 @@ func test_a_hopper_ball_stays_loaded_when_dropped_back_on_the_feeder() -> void:
 	assert_null(BallTracker.get_ball_for_key(ball_key))
 
 
-func test_an_empty_hopper_gives_up_no_ball_when_pressed() -> void:
+func test_an_empty_hopper_starts_no_pickup_when_pressed() -> void:
 	watch_signals(_drag)
 
 	await InputTestHelpers.press_at(self, _hopper_screen_position())
