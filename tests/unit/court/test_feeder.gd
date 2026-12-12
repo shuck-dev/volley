@@ -88,3 +88,20 @@ func test_turning_the_knob_up_restarts_the_countdown_at_the_next_interval() -> v
 
 func test_the_knob_has_a_notch_for_each_interval() -> void:
 	assert_eq(_feeder.knob.highest_notch, _feeder.serve_intervals.size())
+
+
+func test_a_feeder_refuses_a_ball_when_full() -> void:
+	var inside: Vector2 = _feeder.global_position + Vector2(0, -55)
+
+	for _index in _feeder.starting_capacity:
+		BallManager.load_into_feeder(BallManager.take("ball_alpha"))
+
+	var another := HeldBall.new(BallManager.take("ball_alpha"), null, false)
+
+	assert_false(_feeder.can_accept(another, inside, inside))
+
+
+func test_a_feeder_holds_one_more_ball_for_each_capacity_level() -> void:
+	SaveManager.upgrades.levels[UpgradeManager.FEEDER_CAPACITY_KEY] = 2
+
+	assert_eq(_feeder.capacity(), _feeder.starting_capacity + 2)

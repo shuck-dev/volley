@@ -4,7 +4,6 @@ class_name Feeder
 extends DropTarget
 
 const _LOADED_BALL_RADIUS: float = 10.0
-const _HOPPER_SLOTS: int = 3
 const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 
 ## What the venue hands the feeder when it places it.
@@ -30,6 +29,9 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 ## The colour a loaded ball shows in when its kind has no art.
 @export var loaded_ball_colour: Color = Color(0.93, 0.88, 0.74)
 
+## How many balls the feeder holds before any capacity upgrade.
+@export var starting_capacity: int = 3
+
 @export_group("Dial")
 ## The magnified view of the feeder's side panel, open while the player hovers.
 @export var dial_inset: DialInset
@@ -52,6 +54,7 @@ func _ready() -> void:
 	serve_timer.timeout.connect(_on_serve_timer_timeout)
 	hopper_grab.grabbed.connect(_on_hopper_grabbed)
 	BallManager.state_changed.connect(queue_redraw, CONNECT_DEFERRED)
+	UpgradeManager.upgrade_level_changed.connect(queue_redraw.unbind(2))
 
 	knob.highest_notch = serve_intervals.size()
 	knob.unlocked_notches = serve_intervals.size()
@@ -99,7 +102,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var loaded: Array[String] = _loaded_balls()
 
-	for index in mini(loaded.size(), _HOPPER_SLOTS):
+	for index in mini(loaded.size(), capacity()):
 		var centre: Vector2 = (
 			hopper_bottom.position + Vector2(0.0, -2.0 * _LOADED_BALL_RADIUS * index)
 		)
@@ -108,7 +111,14 @@ func _draw() -> void:
 
 
 func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vector2) -> bool:
-	return not item.is_temporary() and contains_point(world_position)
+	var has_room: bool = _loaded_balls().size() < capacity()
+
+	return not item.is_temporary() and has_room and contains_point(world_position)
+
+
+## How many balls the feeder holds.
+func capacity() -> int:
+	return starting_capacity + int(UpgradeManager.get_bonus(UpgradeManager.FEEDER_CAPACITY_KEY))
 
 
 func accept(item: HeldBall, _world_position: Vector2, _gesture_velocity: Vector2) -> bool:
@@ -169,7 +179,7 @@ func _on_hopper_grabbed(_area: GrabArea) -> void:
 	if loaded.is_empty():
 		return
 
-	var top_key: String = loaded[mini(loaded.size(), _HOPPER_SLOTS) - 1]
+	var top_key: String = loaded[mini(loaded.size(), capacity()) - 1]
 
 	var drag_controller: ItemDragController = placement_link.drag_controller
 
