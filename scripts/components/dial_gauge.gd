@@ -106,20 +106,6 @@ static func sweep_angle(weight: float) -> float:
 	return lerpf(_SWEEP_START, _SWEEP_END, weight)
 
 
-## The weight along the sweep an angle points at, with angles in the gap going to the nearer end.
-static func sweep_weight_at(angle: float) -> float:
-	var span: float = _SWEEP_END - _SWEEP_START
-	var past_start: float = fposmod(angle - _SWEEP_START, TAU)
-
-	if past_start <= span:
-		return past_start / span
-
-	var past_end: float = past_start - span
-	var gap: float = TAU - span
-
-	return 1.0 if past_end < gap * 0.5 else 0.0
-
-
 func _direction_of(value: float) -> Vector2:
 	return Vector2.from_angle(sweep_angle(scale_weight(value, numbered_marks)))
 

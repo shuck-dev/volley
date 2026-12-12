@@ -22,6 +22,9 @@ static var _has_sparked: bool = false
 ## The highest notch on the knob.
 @export var highest_notch: int = 5
 
+## The shortest gap between two turns by click or scroll, in seconds.
+@export var turn_cooldown_seconds: float = 0.08
+
 @export_group("Body")
 ## The knob's radius in pixels.
 @export var radius: float = 11.0
@@ -82,6 +85,7 @@ var _jolt: float = 0.0:
 		queue_redraw()
 
 var _jolt_direction: float = 1.0
+var _last_turn_msec: int = -1000000
 var _jolt_tween: Tween
 var _glow_tween: Tween
 
@@ -102,12 +106,27 @@ func _unhandled_input(event: InputEvent) -> void:
 	if clockwise == 0:
 		return
 
-	if clockwise * _clockwise_per_notch() > 0:
+	get_viewport().set_input_as_handled()
+
+	var now_msec: int = Time.get_ticks_msec()
+
+	if now_msec - _last_turn_msec < turn_cooldown_seconds * 1000.0:
+		return
+
+	_last_turn_msec = now_msec
+
+	var notch_direction: int = clockwise * _clockwise_per_notch()
+	var target: int = notch + notch_direction
+	var is_past_end: bool = target < 1 or target > highest_notch
+
+	# A click at either end turns back, so the player never clicks into a dead stop.
+	if mouse_button.button_index == MOUSE_BUTTON_LEFT and is_past_end:
+		notch_direction = -notch_direction
+
+	if notch_direction > 0:
 		turn_up()
 	else:
 		turn_down()
-
-	get_viewport().set_input_as_handled()
 
 
 func _draw() -> void:
@@ -132,19 +151,6 @@ func turn_down() -> void:
 	_turn(-1)
 
 
-## The notch whose setting sits nearest a weight along the dial's sweep.
-func nearest_notch(weight: float) -> int:
-	var nearest: int = 1
-
-	for candidate in range(2, highest_notch + 1):
-		var gap: float = absf(_notch_weight(candidate) - weight)
-
-		if gap < absf(_notch_weight(nearest) - weight):
-			nearest = candidate
-
-	return nearest
-
-
 func _clockwise_for_press(button: MouseButton, mouse_position: Vector2) -> int:
 	match button:
 		MOUSE_BUTTON_WHEEL_UP:
@@ -154,10 +160,9 @@ func _clockwise_for_press(button: MouseButton, mouse_position: Vector2) -> int:
 			return -1
 
 		MOUSE_BUTTON_LEFT:
-			var press_weight: float = DialGauge.sweep_weight_at(to_local(mouse_position).angle())
-			var target_weight: float = _notch_weight(nearest_notch(press_weight))
+			var is_right_half: bool = to_local(mouse_position).x >= 0.0
 
-			return int(signf(target_weight - _notch_weight(notch)))
+			return 1 if is_right_half else -1
 
 	return 0
 
