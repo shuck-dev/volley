@@ -22,17 +22,17 @@ func test_payout_over_the_cap_keeps_most_motes_single() -> void:
 
 
 func test_split_stays_within_a_mote_of_the_cap(
-	p = use_parameters([251, 300, 500, 999, 2429, 2510, 25100, 250001])
+	payout = use_parameters([251, 300, 500, 999, 2429, 2510, 25100, 250001])
 ) -> void:
-	assert_lte(SoulMath.split(p).size(), SoulMath.MOTE_CAP + 1)
+	assert_lte(SoulMath.split(payout).size(), SoulMath.MOTE_CAP + 1)
 
 
 func test_split_only_mixes_neighbouring_denominations(
-	p = use_parameters([251, 300, 999, 2510, 5000, 6000, 25100])
+	payout = use_parameters([251, 300, 999, 2510, 5000, 6000, 25100])
 ) -> void:
 	var counts := {}
 
-	for value in SoulMath.split(p):
+	for value in SoulMath.split(payout):
 		counts[value] = counts.get(value, 0) + 1
 
 	# One mote may carry an odd remainder. The rest are the two neighbouring sizes.
@@ -57,28 +57,28 @@ func test_split_sum_survives_an_uneven_trade_up() -> void:
 
 
 func test_split_holds_past_the_largest_listed_denomination(
-	p = use_parameters([2510000, 2600000, 30000000])
+	payout = use_parameters([2510000, 2600000, 30000000])
 ) -> void:
-	var parts: Array[int] = SoulMath.split(p)
+	var parts: Array[int] = SoulMath.split(payout)
 	var total := 0
 
 	for value in parts:
 		total += value
 
-	assert_eq(total, p, "a payout above the listed denominations must still balance")
+	assert_eq(total, payout, "a payout above the listed denominations must still balance")
 	assert_lte(parts.size(), SoulMath.MOTE_CAP + 1, "and must still respect the cap")
 
 
 func test_split_sum_always_equals_payout(
-	p = use_parameters([1, 99, 100, 101, 234, 999, 2429, 2510, 2517, 25100, 250001])
+	payout = use_parameters([1, 99, 100, 101, 234, 999, 2429, 2510, 2517, 25100, 250001])
 ) -> void:
-	var parts: Array[int] = SoulMath.split(p)
+	var parts: Array[int] = SoulMath.split(payout)
 	var total := 0
 
 	for value in parts:
 		total += value
 
-	assert_eq(total, p)
+	assert_eq(total, payout)
 
 
 func test_zero_payout_returns_empty() -> void:

@@ -84,14 +84,14 @@ func _build_tab_row() -> void:
 
 	tab_row.add_child(_toggle_button)
 
-	for i in _panels.size():
+	for index in _panels.size():
 		var btn := Button.new()
-		btn.text = DISPLAY_NAMES.get(_panels[i].name, str(_panels[i].name))
+		btn.text = DISPLAY_NAMES.get(_panels[index].name, str(_panels[index].name))
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.toggle_mode = true
 		btn.custom_minimum_size.x = TAB_MIN_WIDTH
 		btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		btn.pressed.connect(_on_tab_pressed.bind(i))
+		btn.pressed.connect(_on_tab_pressed.bind(index))
 
 		tab_row.add_child(btn)
 
@@ -142,14 +142,14 @@ func _switch_tab(index: int) -> void:
 	if index < 0 or index >= _panels.size():
 		return
 
-	for i in _tab_buttons.size():
-		_tab_buttons[i].button_pressed = (i == index)
+	for button_index in _tab_buttons.size():
+		_tab_buttons[button_index].button_pressed = (button_index == index)
 
 	_active_panel = _panels[index]
 
-	for p in _panels:
-		if is_instance_valid(p) and p.get_parent() == content_area:
-			p.visible = (p == _active_panel)
+	for panel in _panels:
+		if is_instance_valid(panel) and panel.get_parent() == content_area:
+			panel.visible = (panel == _active_panel)
 
 	if not _collapsed:
 		content_area.visible = true
@@ -235,9 +235,9 @@ func _on_toggle_pressed() -> void:
 
 
 func _collapse_container() -> void:
-	for i in tab_row.get_child_count():
-		var tab: Control = tab_row.get_child(i)
-		tab.visible = (i == 0)
+	for index in tab_row.get_child_count():
+		var tab: Control = tab_row.get_child(index)
+		tab.visible = (index == 0)
 
 	content_area.visible = false
 	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
@@ -277,8 +277,8 @@ func get_panel_by_name(name_str: String) -> Control:
 
 
 func switch_tab_by_name(name_str: String) -> void:
-	for i in _panels.size():
-		if _panels[i].name == name_str:
-			_switch_tab(i)
+	for index in _panels.size():
+		if _panels[index].name == name_str:
+			_switch_tab(index)
 
 			return

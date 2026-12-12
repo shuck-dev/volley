@@ -41,12 +41,12 @@ var base_key_cases: Array = (
 )
 
 
-func test_is_instance_matches_key_shape(p = use_parameters(is_instance_cases)) -> void:
-	assert_eq(BallKey.is_instance(p.item_type, p.key), p.expected)
+func test_is_instance_matches_key_shape(row = use_parameters(is_instance_cases)) -> void:
+	assert_eq(BallKey.is_instance(row.item_type, row.key), row.expected)
 
 
-func test_base_key_strips_numeric_suffix(p = use_parameters(base_key_cases)) -> void:
-	assert_eq(BallKey.base_key(p.key), p.expected)
+func test_base_key_strips_numeric_suffix(row = use_parameters(base_key_cases)) -> void:
+	assert_eq(BallKey.base_key(row.key), row.expected)
 
 
 func test_generate_skips_taken_numbers() -> void:
