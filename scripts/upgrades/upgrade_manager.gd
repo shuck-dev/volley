@@ -4,6 +4,7 @@ signal upgrade_level_changed(upgrade_key: StringName, level: int)
 
 const FEEDER_KEY: StringName = &"feeder"
 const FETCHER_DOG_KEY: StringName = &"fetcher_dog"
+const FEEDER_CAPACITY_KEY: StringName = &"feeder_capacity"
 
 const _DEFINITION_PATHS: Array[String] = [
 	"res://resources/upgrades/movement_speed.tres",
@@ -12,6 +13,7 @@ const _DEFINITION_PATHS: Array[String] = [
 	"res://resources/upgrades/volley_count_readout.tres",
 	"res://resources/upgrades/personal_best_readout.tres",
 	"res://resources/upgrades/feeder.tres",
+	"res://resources/upgrades/feeder_capacity.tres",
 	"res://resources/upgrades/fetcher_dog.tres",
 ]
 

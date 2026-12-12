@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="UpgradeDefinition" format=3 uid="uid://b43i3h77ad4jt"]
+
+[ext_resource type="Script" uid="uid://co8js53j400t4" path="res://scripts/upgrades/upgrade_definition.gd" id="1_upgdef"]
+[ext_resource type="Script" uid="uid://2pjv5h4r2ls1" path="res://scripts/upgrades/upgrade_level.gd" id="2_upglvl"]
+
+[sub_resource type="Resource" id="UpgradeLevel_capacity1"]
+script = ExtResource("2_upglvl")
+cost = 750
+value = 1.0
+
+[sub_resource type="Resource" id="UpgradeLevel_capacity2"]
+script = ExtResource("2_upglvl")
+cost = 1500
+value = 2.0
+
+[sub_resource type="Resource" id="UpgradeLevel_capacity3"]
+script = ExtResource("2_upglvl")
+cost = 3000
+value = 3.0
+
+[resource]
+script = ExtResource("1_upgdef")
+key = &"feeder_capacity"
+display_name = "Feeder Capacity"
+description = "Holds another ball in the feeder"
+icon_path = "uid://bq5dog7qh3r43"
+levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_capacity1"), SubResource("UpgradeLevel_capacity2"), SubResource("UpgradeLevel_capacity3")])
+required_upgrade = &"feeder"
