@@ -43,6 +43,24 @@ The script holds the defaults; the `.tres` holds whatever values are in play. De
 
 A useful diagnostic: count the degrees of freedom. If most of the resource's fields are exercised by the live use cases, it earns its `Resource`. If only one or two ever vary, the `Resource` is premature: use a group or loose exports.
 
+### An `@export` for a tuned value, a `const` for a fixed one
+
+A value tuned by eye or by play is an `@export`, never a `const`. A `const` holds only a value nothing should tune. That is a value other code relies on, such as a sweep angle two scripts share, or a fixed fact, such as a slot count the save format depends on.
+
+Name each `@export_group` after the part it shapes: Face, Hand, Spark. The engine names its own groups the same way (Transform, Texture, Collision). A catch-all such as Look, Looks or Appearance names no part.
+
+```gdscript
+@export_group("Hand")
+@export var hand_length := 48.0
+
+@export_group("Spark")
+@export var spark_count := 8
+```
+
+A group holds at most five exports. Past five, split it by part. The ungrouped exports at the top of a script, before the first group, count as one group too. Node wiring and the like sit there.
+
+`.ci/check_export_groups.py` enforces the count and the catch-all names, in the pre-commit hook and the CI lint job. An `@export_subgroup` starts a new counted group.
+
 ### A `Resource` answers questions about its own fields
 
 A `Resource` may hold pure methods: they read its own fields, take any outside state as arguments, and return an answer. `UpgradeDefinition.can_buy_at` in `scripts/upgrades/upgrade_definition.gd` takes the owned level, the required level and the soul balance, so the definition never reaches for them.
