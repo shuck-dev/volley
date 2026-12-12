@@ -3,7 +3,6 @@ extends GutTest
 const FeederScene: PackedScene = preload("res://scenes/entities/feeder.tscn")
 const FEEDER_POSITION: Vector2 = Vector2(300, 300)
 const HOPPER_OFFSET: Vector2 = Vector2(0, -55)
-const HOPPER_GRAB_OFFSET: Vector2 = Vector2(0, -70)
 const COURT_POINT: Vector2 = Vector2(50, -25)
 const SERVE_INTERVAL_SECONDS: float = 0.05
 
@@ -144,4 +143,4 @@ func _load_ball() -> String:
 
 
 func _hopper_screen_position() -> Vector2:
-	return InputTestHelpers.screen_position_of(self, FEEDER_POSITION + HOPPER_GRAB_OFFSET)
+	return InputTestHelpers.screen_position_of(self, _feeder.hopper_grab.global_position)

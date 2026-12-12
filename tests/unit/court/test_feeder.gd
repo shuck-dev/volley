@@ -101,7 +101,7 @@ func test_feeder_refuses_ball_when_full() -> void:
 	assert_false(_feeder.can_accept(another, inside, inside))
 
 
-func test_feeder_holds_one_more_ball_for_each_capacity_level() -> void:
+func test_feeder_holds_one_more_tube_for_each_capacity_level() -> void:
 	SaveManager.upgrades.levels[UpgradeManager.FEEDER_CAPACITY_KEY] = 2
 
-	assert_eq(_feeder.capacity(), _feeder.starting_capacity + 2)
+	assert_eq(_feeder.capacity(), _feeder.starting_capacity + 2 * _feeder.balls_per_tube)

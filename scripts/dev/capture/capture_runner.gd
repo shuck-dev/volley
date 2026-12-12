@@ -161,9 +161,8 @@ func _stage_progress(scenario: String) -> void:
 		SaveManager.upgrades.levels[UpgradeManager.FEEDER_CAPACITY_KEY] = FULL_CAPACITY_LEVELS
 
 	if scenario.begins_with("feeder_hopper"):
-		var loaded_count: int = (
-			HOPPER_BALLS + (FULL_CAPACITY_LEVELS if scenario == "feeder_hopper_full" else 0)
-		)
+		var extra_tiers: int = FULL_CAPACITY_LEVELS if scenario == "feeder_hopper_full" else 0
+		var loaded_count: int = HOPPER_BALLS * (1 + extra_tiers)
 
 		for _index in loaded_count:
 			BallManager.load_into_feeder(BallManager.take(KIT_BALLS[0]))
