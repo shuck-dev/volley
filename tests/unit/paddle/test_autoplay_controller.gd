@@ -34,7 +34,7 @@ func test_autoplay_tracks_ball_put_into_play() -> void:
 	assert_eq(_controller.ball, served)
 
 
-func test_turning_autoplay_off_hands_control_back() -> void:
+func test_autoplay_hands_control_back_when_turned_off() -> void:
 	_controller.toggle()
 
 	assert_true(_paddle.input_blocked, "precondition: autoplay is on")
