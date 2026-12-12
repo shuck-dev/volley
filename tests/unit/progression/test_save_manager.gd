@@ -18,9 +18,9 @@ var first_readable_save_cases: Array = (
 
 
 func test_first_readable_save_picks_the_first_dictionary(
-	p = use_parameters(first_readable_save_cases)
+	row = use_parameters(first_readable_save_cases)
 ) -> void:
 	var fallbacks: Array[String] = []
-	fallbacks.assign(p.fallbacks)
+	fallbacks.assign(row.fallbacks)
 
-	assert_eq(SaveManagerScript.first_readable_save(p.primary, fallbacks), p.expected)
+	assert_eq(SaveManagerScript.first_readable_save(row.primary, fallbacks), row.expected)
