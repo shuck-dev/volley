@@ -97,6 +97,7 @@ script = ExtResource("7_knob")
 spark = NodePath("Spark")
 use_parent_material = true
 hit_area = NodePath("..")
+is_mirrored = true
 glow = SubResource("ShaderMaterial_glow")
 
 [node name="Spark" type="CPUParticles2D" parent="DialInset/Knob" unique_id=294462701]

@@ -30,6 +30,9 @@ static var _has_sparked: bool = false
 ## The highest notch on the knob.
 @export var highest_notch: int = 5
 
+## Whether the notches climb anticlockwise, so the first notch sits at the clockwise end.
+@export var is_mirrored: bool = false
+
 @export_group("Look")
 ## The knob's radius in pixels.
 @export var radius: float = 11.0
@@ -77,6 +80,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	var direction: int = _direction_for_press(mouse_button.button_index, mouse_position)
+
+	if is_mirrored:
+		direction = -direction
 
 	if direction == 0:
 		return
@@ -144,10 +150,15 @@ func _turn(direction: int) -> void:
 func _pointer_angle() -> float:
 	var weight: float = DialGauge.sweep_weight(notch, 1.0, highest_notch)
 
+	if is_mirrored:
+		weight = 1.0 - weight
+
 	return lerpf(_SWEEP_START, _SWEEP_END, weight) + _jolt * _JOLT_ANGLE * _jolt_direction
 
 
-func _refuse(direction: float) -> void:
+func _refuse(notch_direction: float) -> void:
+	var direction: float = -notch_direction if is_mirrored else notch_direction
+
 	_jolt_pointer(direction)
 
 	if _has_sparked:
