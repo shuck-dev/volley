@@ -5,6 +5,7 @@ signal partner_recruit_available(partner: PartnerDefinition)
 signal partner_recruited(partner_key: StringName)
 
 const _CONFIG_PATH := "res://resources/progression_config.tres"
+
 const _PARTNER_PATHS: Array[String] = [
 	"res://resources/partners/martha.tres",
 ]

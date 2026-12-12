@@ -4,6 +4,7 @@ extends GutErrorTracker
 ## GUT fails any test that raises one, though the art never affects what a test checks.
 
 const _ART_EXTENSIONS := "png|webp|exr|hdr|gif|apng|wav|ogg|mp3|flac|mp4|webm|mov|ogv|psd|aseprite|ase|kra|svg"
+
 const _MISSING_ART := (
 	"^(Failed loading resource: |.*\\[ext_resource\\] referenced non-existent resource at: )"
 	+ "res://assets/\\S*\\.("

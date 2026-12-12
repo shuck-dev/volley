@@ -3,9 +3,11 @@ extends GutTest
 const SaveManagerScript: GDScript = preload("res://scripts/progression/save/save_manager.gd")
 
 const TEST_PATH: String = "user://test_saving.json"
+
 const BACKUPS: Array[String] = [
 	"user://test_saving.1.json", "user://test_saving.2.json", "user://test_saving.3.json"
 ]
+
 const AUTOSAVE_INTERVAL_SECONDS: float = 0.05
 const AUTOSAVE_TIMEOUT_SECONDS: float = 1.0
 const KITTED_BALL_KEY: String = "ball_alpha_1"
