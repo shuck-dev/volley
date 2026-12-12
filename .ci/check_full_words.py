@@ -139,7 +139,7 @@ def split_top_level(text):
 
 def parameter_names(text):
     for piece in split_top_level(text):
-        match = re.match(rf"\s*({NAME})", piece)
+        match = re.match(rf"\s*(?:\.\.\.)?\s*({NAME})", piece)
 
         if match:
             yield match.group(1)
