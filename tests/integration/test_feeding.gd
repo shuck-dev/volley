@@ -29,7 +29,7 @@ func after_each() -> void:
 	await get_tree().process_frame
 
 
-func test_a_ball_dropped_on_the_feeder_is_loaded_into_it() -> void:
+func test_a_ball_is_loaded_into_the_feeder_when_dropped_on_it() -> void:
 	var live_ball: Ball = BallTestHelpers.put_ball_in_play("ball_alpha", Vector2.ZERO)
 	var ball_key: String = live_ball.ball_key
 
@@ -41,7 +41,7 @@ func test_a_ball_dropped_on_the_feeder_is_loaded_into_it() -> void:
 	assert_null(BallTracker.get_ball_for_key(ball_key))
 
 
-func test_pressing_the_hopper_picks_up_the_top_shown_ball() -> void:
+func test_the_top_shown_ball_is_picked_up_when_the_hopper_is_pressed() -> void:
 	var bottom_key: String = _load_ball()
 	var top_key: String = _load_ball()
 	var picked_up: Array[String] = []
@@ -56,7 +56,7 @@ func test_pressing_the_hopper_picks_up_the_top_shown_ball() -> void:
 	await _put_held_ball_back()
 
 
-func test_a_held_hopper_ball_is_not_served() -> void:
+func test_a_hopper_ball_is_not_served_when_held() -> void:
 	var ball_key: String = _load_ball()
 
 	await InputTestHelpers.press_at(self, _hopper_screen_position())
@@ -86,7 +86,7 @@ func test_a_loaded_ball_is_served_when_the_countdown_ends() -> void:
 	assert_eq(BallManager.get_placement(ball_key), Placement.Location.ON_COURT)
 
 
-func test_a_hopper_ball_dropped_on_the_court_comes_into_play_and_leaves_the_feeder() -> void:
+func test_a_hopper_ball_comes_into_play_and_leaves_the_feeder_when_dropped_on_the_court() -> void:
 	var ball_key: String = _load_ball()
 
 	await InputTestHelpers.press_at(self, _hopper_screen_position())
@@ -98,7 +98,7 @@ func test_a_hopper_ball_dropped_on_the_court_comes_into_play_and_leaves_the_feed
 	assert_eq(BallManager.get_balls_in(Placement.Location.IN_FEEDER).size(), 0)
 
 
-func test_a_hopper_ball_dropped_back_on_the_feeder_stays_loaded() -> void:
+func test_a_hopper_ball_stays_loaded_when_dropped_back_on_the_feeder() -> void:
 	var ball_key: String = _load_ball()
 
 	await InputTestHelpers.press_at(self, _hopper_screen_position())
@@ -109,7 +109,7 @@ func test_a_hopper_ball_dropped_back_on_the_feeder_stays_loaded() -> void:
 	assert_null(BallTracker.get_ball_for_key(ball_key))
 
 
-func test_pressing_an_empty_hopper_picks_up_nothing() -> void:
+func test_an_empty_hopper_gives_up_no_ball_when_pressed() -> void:
 	watch_signals(_drag)
 
 	await InputTestHelpers.press_at(self, _hopper_screen_position())

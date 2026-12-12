@@ -56,7 +56,7 @@ func after_each() -> void:
 	await get_tree().process_frame
 
 
-func test_a_ball_bought_and_dropped_on_the_court_is_owned_and_paid_for() -> void:
+func test_a_ball_is_owned_and_paid_for_when_bought_and_dropped_on_the_court() -> void:
 	var item: ShopItem = _shelf_item()
 	var price: int = item.purchase_price()
 	var row_before: Array[Rect2] = _shelf_rects()
@@ -90,7 +90,7 @@ func test_a_ball_bought_and_dropped_on_the_court_is_owned_and_paid_for() -> void
 	assert_false(_shop.poster.visible, "the emptied slot describes nothing")
 
 
-func test_a_second_ball_bought_after_a_restock_joins_the_first_on_the_court() -> void:
+func test_a_second_ball_joins_the_first_on_the_court_when_bought_after_a_restock() -> void:
 	var first_key: String = await _buy_and_drop_at(FIRST_DROP_POSITION)
 	var first_ball: Ball = BallTracker.get_ball_for_key(first_key)
 
@@ -105,7 +105,7 @@ func test_a_second_ball_bought_after_a_restock_joins_the_first_on_the_court() ->
 	assert_ne(first_ball.global_position, SECOND_DROP_POSITION)
 
 
-func test_a_bought_ball_dropped_on_the_shop_is_not_refunded() -> void:
+func test_a_bought_ball_is_not_refunded_when_dropped_on_the_shop() -> void:
 	var item: ShopItem = _shelf_item()
 	var price: int = item.purchase_price()
 	var shelf_screen_position: Vector2 = _screen_position_of_item(item)
@@ -123,7 +123,7 @@ func test_a_bought_ball_dropped_on_the_shop_is_not_refunded() -> void:
 	assert_eq(EconomyManager.get_soul_balance(), _starting_balance - price)
 
 
-func test_letting_go_before_the_price_streams_in_calls_the_purchase_off() -> void:
+func test_the_purchase_is_called_off_when_the_ball_is_let_go_before_the_price_streams_in() -> void:
 	var item: ShopItem = _shelf_item()
 
 	await _press_item(item)

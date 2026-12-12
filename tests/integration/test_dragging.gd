@@ -14,7 +14,7 @@ func after_each() -> void:
 	await get_tree().process_frame
 
 
-func test_a_ball_dropped_on_the_court_lands_where_it_was_dropped() -> void:
+func test_a_ball_lands_where_it_was_dropped_when_dropped_on_the_court() -> void:
 	var live_ball: Ball = BallTestHelpers.put_ball_in_play("ball_alpha", Vector2.ZERO)
 	var ball_key: String = live_ball.ball_key
 
@@ -28,7 +28,7 @@ func test_a_ball_dropped_on_the_court_lands_where_it_was_dropped() -> void:
 	assert_eq(landed.global_position, COURT_POINT)
 
 
-func test_a_ball_dropped_in_the_venue_stays_loose_there() -> void:
+func test_a_ball_stays_loose_in_the_venue_when_dropped_there() -> void:
 	var live_ball: Ball = BallTestHelpers.put_ball_in_play("ball_alpha", Vector2.ZERO)
 	var ball_key: String = live_ball.ball_key
 
@@ -37,7 +37,7 @@ func test_a_ball_dropped_in_the_venue_stays_loose_there() -> void:
 	assert_true(BallManager.is_loose_in_venue(ball_key))
 
 
-func test_a_ball_grabbed_twice_stays_one_ball() -> void:
+func test_a_ball_stays_one_ball_when_grabbed_twice() -> void:
 	var live_ball: Ball = BallTestHelpers.put_ball_in_play("ball_alpha", Vector2.ZERO)
 	var ball_key: String = live_ball.ball_key
 	var court_screen_point: Vector2 = InputTestHelpers.screen_position_of(self, COURT_POINT)
@@ -74,7 +74,7 @@ class TestKit:
 	func after_each() -> void:
 		await get_tree().process_frame
 
-	func test_a_ball_dropped_on_a_slot_goes_into_the_kit() -> void:
+	func test_a_ball_goes_into_the_kit_when_dropped_on_a_slot() -> void:
 		get_viewport().canvas_transform = Transform2D(0.0, -CAMERA_PAN)
 
 		var live_ball: Ball = _put_ball_in_play_on_screen()
@@ -125,7 +125,7 @@ class TestKit:
 		assert_true(BallManager.is_loose_in_venue(ball_key))
 		assert_eq(BallManager.get_placement(kitted_key), Placement.Location.IN_KIT)
 
-	func test_a_ball_taken_from_the_kit_and_dropped_on_the_court_comes_into_play() -> void:
+	func test_a_ball_comes_into_play_when_taken_from_the_kit_and_dropped_on_the_court() -> void:
 		var ball_key: String = BallManager.take("ball_alpha")
 		BallManager.add_to_kit(ball_key, 0)
 
@@ -136,7 +136,7 @@ class TestKit:
 		assert_true(BallManager.is_on_court(ball_key))
 		assert_not_null(BallTracker.get_ball_for_key(ball_key))
 
-	func test_a_ball_taken_from_the_kit_and_dropped_nowhere_stays_in_the_kit() -> void:
+	func test_a_ball_stays_in_the_kit_when_taken_from_it_and_dropped_nowhere() -> void:
 		var ball_key: String = BallManager.take("ball_alpha")
 		BallManager.add_to_kit(ball_key, 0)
 		watch_signals(_drag)
@@ -200,12 +200,12 @@ class TestGoop:
 	func after_each() -> void:
 		await get_tree().process_frame
 
-	func test_a_goop_split_dragged_off_the_court_disappears() -> void:
+	func test_a_goop_split_disappears_when_dragged_off_the_court() -> void:
 		await InputTestHelpers.drag_ball(self, _split, OFF_COURT_SCREEN_POSITION)
 
 		assert_false(is_instance_valid(_split))
 
-	func test_a_goop_split_that_meets_its_goop_merges_back() -> void:
+	func test_a_goop_split_merges_back_when_it_meets_its_goop() -> void:
 		_goop.linear_velocity = CLOSING_SPEED
 		_split.linear_velocity = -CLOSING_SPEED
 
