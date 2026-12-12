@@ -37,7 +37,7 @@ Nodes call autoloads by name (`EconomyManager.get_soul_balance()`), with no fiel
 
 ### Name a test by what it tests
 
-The function name is the whole title GUT shows, so it carries the meaning. A unit test name is a statement, then an optional `when` condition. An integration test name is the player's flow. Each test checks the effect of an action: a ball lands on the court, soul is spent, an upgrade unlocks. An action with no effect, such as dropping a bought ball back on the shop, has no test.
+The function name is the whole title GUT shows, so it carries the meaning. A unit test name is a statement, then an optional `when` condition. An integration test name is the player's flow. Each test checks the effect of an action: a ball lands on the court, soul is spent, an upgrade unlocks. Write no test for an action with no effect, such as dropping a bought ball back on the shop.
 
 #### Unit tests
 
