@@ -32,7 +32,7 @@ func start_swing(grounded: bool, crouching: bool = false) -> void:
 	_state_machine.start_swing(grounded, _vertical_motion, crouching)
 
 
-## Playback speed for a swing starting now to meet the ball, or -1.0 when it should wait or fast-react on contact.
+## Playback speed for a swing starting now to meet the ball, or -1.0 to wait or react on contact.
 func anticipated_swing_speed_scale(
 	ball_position: Vector2,
 	ball_velocity: Vector2,

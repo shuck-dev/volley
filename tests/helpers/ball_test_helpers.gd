@@ -59,7 +59,7 @@ static func use_autoloads(test: GutTest, items: Array[BallDefinition]) -> void:
 	test.add_child_autofree(RestoreOnFree.new(restore))
 
 
-## The world a drag plays out in: the autoloads, real mouse input, a drag controller, and the court and venue.
+## The world a drag plays out in: autoloads, real mouse input, a drag controller, court and venue.
 static func use_drag_world(test: GutTest, items: Array[BallDefinition]) -> ItemDragController:
 	use_autoloads(test, items)
 	InputTestHelpers.use_real_input(test)

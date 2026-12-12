@@ -12,7 +12,7 @@ static func time_to_contact(
 	return hitbox_position.distance_to(ball_position) / ball_velocity.length()
 
 
-## Speed for a swing starting now so its contact frame meets the ball, or -1.0 to wait or leave it to contact.
+## Speed for a swing starting now so its contact frame meets the ball, or -1.0 to wait or defer.
 static func anticipated_speed_scale(
 	time_to_contact_seconds: float,
 	contact_frame_index: int,
@@ -32,7 +32,7 @@ static func anticipated_speed_scale(
 	return speed_scale
 
 
-## Frames played before contact for `animation`, kept within 0 to `frame_count` (the animation's end).
+## Frames played before contact for `animation`, kept within 0 to `frame_count`.
 static func resolve_contact_frame(
 	table: Dictionary[StringName, int],
 	animation: StringName,

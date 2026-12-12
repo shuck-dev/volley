@@ -2,7 +2,7 @@ class_name PaddleAIMath
 extends RefCounted
 
 
-## Predicts ball intercept y at target_x under PLAY-ARC physics, clamped to the paddle's travel range.
+## Predicts the ball's intercept y at target_x under PLAY-ARC physics, within the paddle's travel.
 static func predict_intercept(
 	ball_position: Vector2,
 	ball_velocity: Vector2,

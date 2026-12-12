@@ -1,7 +1,7 @@
 class_name ArcMath
 extends RefCounted
 
-## Least downward bend in px/s^2 (+y down) an arc gets, the whole bend for arcs that peak under the cap.
+## Least downward bend in px/s^2 (+y down) an arc gets, the whole bend for arcs under the cap.
 const ARC_BEND: float = 600.0
 
 ## Floor on the climb's cosine, so a near-vertical climb gets a large but finite bend.

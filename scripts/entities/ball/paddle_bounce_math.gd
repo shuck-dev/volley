@@ -4,7 +4,7 @@ extends RefCounted
 const BOUNCE_MAX_ANGLE_DEGREES := 87.0
 
 
-## Returns the direction a bounce sends the ball in, or null if it has no horizontal motion to bounce off of.
+## Returns the direction a bounce sends the ball in, or null if it has no horizontal motion.
 static func bounce_direction(
 	ball_velocity: Vector2,
 	ball_position: Vector2,
@@ -34,7 +34,7 @@ static func bounce_direction(
 	return launch_direction(target_angle, horizontal_sign)
 
 
-## Returns the horizontal direction a bounce should send the ball in, opposite its incoming direction.
+## Returns the horizontal direction a bounce sends the ball in, opposite its incoming direction.
 static func reverse_incoming_direction(ball_velocity: Vector2) -> float:
 	return -signf(ball_velocity.x)
 

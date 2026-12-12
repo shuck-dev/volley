@@ -31,7 +31,7 @@ func release_burst(ball: Ball, payout: int) -> void:
 		tween.tween_callback(_spawn_mote.bind(ball, values[mote_index], angle_step * mote_index))
 
 
-# Variant, since the ball can be freed before its tween step fires and a typed parameter rejects that.
+# Variant, since the ball can be freed before its tween step fires and a typed parameter rejects it.
 func _spawn_mote(source: Variant, soul_value: int, angle: float) -> void:
 	if not is_instance_valid(source):
 		return

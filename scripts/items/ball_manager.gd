@@ -3,7 +3,7 @@ extends Node
 signal item_level_changed(ball_key: String)
 signal item_placement_changed(ball_key: String, placement: Placement.Location)
 
-## Emitted after any state mutation (level, placement, or initial load) so consumers derive from one signal.
+## Emitted after any state mutation (level, placement, initial load) so consumers read one signal.
 signal state_changed
 
 const _ITEM_PATHS: Array[String] = [
@@ -15,7 +15,7 @@ const _ITEM_PATHS: Array[String] = [
 	"res://resources/items/comeback_ball.tres",
 ]
 
-## Populated in _ready via load() rather than a preload initialiser, avoiding a parse-time cycle the web export can't tolerate.
+## Populated in _ready via load() rather than a preload initialiser, which cycles at parse on web.
 var items: Array[BallDefinition] = []
 
 var _state: BallState
