@@ -6,8 +6,9 @@ and HEAD up to HEAD, merge commits excluded. The merge base is read fresh from
 the base branch, so merging newer main into the PR does not drag main's commits
 into the range.
 
-Matching follows the DCO GitHub App: a commit passes when a Signed-off-by line's
-name and email both equal, ignoring case and surrounding whitespace, the
+Matching is stricter than the DCO GitHub App's independent name and email
+match: a commit passes when one Signed-off-by line's name and email both equal,
+ignoring case and surrounding whitespace, those of the same person, either the
 commit's author or its committer.
 
 Run from inside the checkout: dco_check.py --base-branch main --head-sha <sha>
@@ -21,10 +22,11 @@ import subprocess
 import sys
 from dataclasses import dataclass
 
+# Control characters that cannot appear in a commit message, so they split git's output safely.
 FIELD_SEP = "\x1f"
 RECORD_SEP = "\x1e"
 SIGNOFF_LINE = re.compile(
-    r"^Signed-off-by:\s*(.*?)\s*<([^<>]*)>\s*$", re.IGNORECASE | re.MULTILINE
+    r"^Signed-off-by:[ \t]*(.*?)[ \t]*<([^<>]*)>[ \t]*$", re.IGNORECASE | re.MULTILINE
 )
 BOT_SUFFIX = "[bot]"
 
@@ -51,7 +53,13 @@ class Commit:
 
 
 def git(*args: str) -> str:
-    result = subprocess.run(["git", *args], check=True, capture_output=True, text=True)
+    try:
+        result = subprocess.run(
+            ["git", *args], check=True, capture_output=True, text=True
+        )
+    except subprocess.CalledProcessError as error:
+        print(f"::error::git {args[0]} failed: {error.stderr.strip()}")
+        sys.exit(1)
 
     return result.stdout
 
@@ -85,6 +93,13 @@ def find_signoffs(body: str) -> list[Person]:
     return [Person(name, email) for name, email in SIGNOFF_LINE.findall(body)]
 
 
+def describe_signoffs(found: list[Person]) -> str:
+    if not found:
+        return "(no Signed-off-by lines)"
+
+    return ", ".join(str(person) for person in found)
+
+
 def is_signed(commit: Commit) -> bool:
     accepted = {commit.author.key(), commit.committer.key()}
 
@@ -107,10 +122,7 @@ def report_commit(commit: Commit) -> bool:
 
     print(f"  MISS  {short}  {commit.subject}")
     print(f"        expected: Signed-off-by: {commit.author}")
-    found = find_signoffs(commit.body)
-    print(
-        f"        found:    {', '.join(str(s) for s in found) if found else '(no Signed-off-by lines)'}"
-    )
+    print(f"        found:    {describe_signoffs(find_signoffs(commit.body))}")
 
     return False
 
@@ -153,8 +165,8 @@ def main() -> int:
         print()
         print(
             f"::error::{missing} commit(s) missing a matching Signed-off-by. "
-            "Run `git commit --amend -s` on each, or `git rebase --signoff` for a range, "
-            "then force-push."
+            f"Run `git rebase --signoff origin/{args.base_branch}` to sign off every "
+            "commit, or `git commit --amend -s` for the last one, then force-push."
         )
 
         return 1
