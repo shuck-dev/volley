@@ -3,6 +3,7 @@ extends Node
 const _CONFIG_PATH := "user://settings.cfg"
 const _SECTION_DISPLAY := "display"
 const _SECTION_AUDIO := "audio"
+
 const _AUDIO_BUSES: Dictionary[String, String] = {
 	"master_volume": "Master",
 	"music_volume": "Music",

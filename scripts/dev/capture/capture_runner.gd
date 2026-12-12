@@ -14,6 +14,7 @@ const SCENARIOS: Array[String] = [
 	"feeder_spark",
 	"feeder_reach",
 ]
+
 const MOMENT_SCENARIOS: Array[String] = ["feeder_spark"]
 const SPARK_CAPTURE_SECONDS := 0.1
 const CROPPED_NODES: Array[String] = ["InterfaceBar", "KitZone", "Scoreboard", "ActionZone", "Shop"]
@@ -21,9 +22,11 @@ const CROP_MARGIN := 12.0
 const FEEDER_BODY_OFFSET := Vector2(0.0, -55.0)
 const STALE_FILES: Array[String] = ["animation.gif", "contact_sheet.png"]
 const SETTLE_SECONDS := 0.6
+
 const VALUE_FLAGS: Array[String] = [
 	"--out", "--scenarios", "--query", "--frames", "--frame-seconds"
 ]
+
 const READOUT_UPGRADES: Array[StringName] = [&"volley_count_readout", &"personal_best_readout"]
 const KIT_UPGRADE := &"kit_size"
 const KIT_BALLS: Array[String] = ["standard_ball", "cadence_ball"]
