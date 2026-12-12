@@ -3,9 +3,6 @@
 class_name Feeder
 extends DropTarget
 
-## The most balls in play the feeder serves up to.
-const BALLS_IN_PLAY_CAP: int = 1
-
 const _LOADED_BALL_RADIUS: float = 10.0
 const _HOPPER_SLOTS: int = 3
 const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
@@ -91,8 +88,8 @@ func _process(delta: float) -> void:
 
 	gauge.reading = serve_timer.time_left
 
-	# The needle rests at zero until the feeder can serve, so the dial reads as ready.
-	if _is_serve_due and serve_if_short():
+	# The needle rests at zero until a ball is loaded, so the dial reads as ready.
+	if _is_serve_due and serve_next():
 		_restart_countdown()
 
 
@@ -117,11 +114,8 @@ func accept(item: HeldBall, _world_position: Vector2, _gesture_velocity: Vector2
 	return BallManager.load_into_feeder(item.key)
 
 
-## Serves the next loaded ball when the court is under the cap, returning whether it served.
-func serve_if_short() -> bool:
-	if BallTracker.count_balls_in_play() >= BALLS_IN_PLAY_CAP:
-		return false
-
+## Serves the next loaded ball, returning whether one was loaded to serve.
+func serve_next() -> bool:
 	var loaded: Array[String] = _loaded_balls()
 
 	if loaded.is_empty():

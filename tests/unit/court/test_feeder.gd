@@ -15,11 +15,11 @@ func before_each() -> void:
 	_feeder.serve_timer.stop()
 
 
-func test_a_short_feeder_serves_its_loaded_ball_into_play() -> void:
+func test_a_feeder_serves_its_loaded_ball_into_play() -> void:
 	var ball_key: String = BallManager.take("ball_alpha")
 
 	BallManager.load_into_feeder(ball_key)
-	_feeder.serve_if_short()
+	_feeder.serve_next()
 
 	var served: Ball = BallTracker.get_ball_for_key(ball_key)
 
@@ -31,23 +31,9 @@ func test_a_short_feeder_serves_its_loaded_ball_into_play() -> void:
 func test_an_empty_feeder_serves_nothing() -> void:
 	BallManager.take("ball_alpha")
 
-	_feeder.serve_if_short()
+	_feeder.serve_next()
 
 	assert_eq(BallTracker.count_balls_in_play(), 0)
-
-
-func test_a_feeder_serves_nothing_while_enough_balls_are_in_play() -> void:
-	var loaded_key: String = BallManager.take("ball_alpha")
-
-	BallManager.load_into_feeder(loaded_key)
-
-	for _index in Feeder.BALLS_IN_PLAY_CAP:
-		BallTestHelpers.put_ball_in_play("ball_alpha", Vector2.ZERO)
-
-	_feeder.serve_if_short()
-
-	assert_eq(BallManager.get_placement(loaded_key), Placement.Location.IN_FEEDER)
-	assert_null(BallTracker.get_ball_for_key(loaded_key))
 
 
 func test_a_feeder_serves_the_first_loaded_ball_first() -> void:
@@ -56,7 +42,7 @@ func test_a_feeder_serves_the_first_loaded_ball_first() -> void:
 
 	BallManager.load_into_feeder(first_key)
 	BallManager.load_into_feeder(second_key)
-	_feeder.serve_if_short()
+	_feeder.serve_next()
 
 	assert_not_null(BallTracker.get_ball_for_key(first_key))
 	assert_eq(BallManager.get_placement(second_key), Placement.Location.IN_FEEDER)
@@ -70,7 +56,7 @@ func test_a_feeder_serves_towards_its_aim_point() -> void:
 		autofree(ItemDragController.new()), aim_point, autofree(VenueItemPlacer.new())
 	)
 	BallManager.load_into_feeder(ball_key)
-	_feeder.serve_if_short()
+	_feeder.serve_next()
 
 	var served: Ball = BallTracker.get_ball_for_key(ball_key)
 	var towards_aim: Vector2 = _feeder.serve_point.global_position.direction_to(aim_point)
