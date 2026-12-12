@@ -5,6 +5,7 @@
 import base64
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -27,7 +28,7 @@ def base64url(raw: bytes) -> str:
 
 
 def require_number(pr: str) -> None:
-    if not pr.isdigit():
+    if not re.fullmatch(r"[0-9]+", pr):
         sys.exit(f"PR must be a number, got: {pr}")
 
 
@@ -57,26 +58,43 @@ def sign_app_jwt(app_id: str, private_key: str) -> str:
     return f"{header}.{payload}.{base64url(signature)}"
 
 
-def github_api(token: str, *arguments: str, bearer: bool = False):
-    """Call `gh api` with this token and return the parsed JSON response."""
+class GithubError(Exception):
+    """A failed `gh api` call. It carries gh's stderr and never the command line."""
+
+
+def github_api(credential: str, *arguments: str, bearer: bool = False):
+    """Call `gh api` with a JWT or installation token and return the parsed JSON response."""
     command = ["gh", "api", *arguments]
 
     if bearer:
-        command += ["-H", f"Authorization: Bearer {token}"]
+        command += ["-H", f"Authorization: Bearer {credential}"]
 
-    result = subprocess.run(
-        command,
-        env={**os.environ, "GH_TOKEN": token},
-        capture_output=True,
-        text=True,
-        check=True,
-    )
+    # The App key is not needed past signing, so the child never sees it.
+    child_environment = {
+        name: value for name, value in os.environ.items() if name not in ("APP_ID", "APP_KEY")
+    }
+    child_environment["GH_TOKEN"] = credential
+
+    try:
+        result = subprocess.run(
+            command,
+            env=child_environment,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+    except subprocess.CalledProcessError as error:
+        # The command line holds the JWT, so only the stderr is passed on.
+        raise GithubError(error.stderr.strip() or "gh api failed") from None
 
     return json.loads(result.stdout) if result.stdout.strip() else None
 
 
 def mint_installation_token(app_id: str, private_key: str, repo: str) -> str:
     app_jwt = sign_app_jwt(app_id, private_key)
+    # Masked before the first gh call, so a failure cannot leak it.
+    print(f"::add-mask::{app_jwt}", flush=True)
+
     installation = github_api(app_jwt, f"repos/{repo}/installation", bearer=True)
     minted = github_api(
         app_jwt,
@@ -96,7 +114,7 @@ def approvals_by(token: str, repo: str, pr: str, bot_login: str) -> list[dict]:
     return [
         review
         for review in reviews
-        if review["user"]["login"] == bot_login and review["state"] == "APPROVED"
+        if (review["user"] or {}).get("login") == bot_login and review["state"] == "APPROVED"
     ]
 
 
@@ -112,7 +130,7 @@ def dismiss_review(token: str, repo: str, pr: str, review_id: int, message: str)
             "-f",
             f"event={DISMISS}",
         )
-    except subprocess.CalledProcessError:
+    except GithubError:
         return False
 
     return True
@@ -123,7 +141,7 @@ def hide_review(token: str, node_id: str) -> bool:
         response = github_api(
             token, "graphql", "-f", f"query={HIDE_MUTATION}", "-f", f"id={node_id}"
         )
-    except subprocess.CalledProcessError:
+    except GithubError:
         return False
 
     if not response or "errors" in response:
@@ -202,7 +220,7 @@ def main() -> int:
 
     token = mint_installation_token(os.environ["APP_ID"], os.environ["APP_KEY"], repo)
     # Tells the runner to hide the token in every later log line.
-    print(f"::add-mask::{token}")
+    print(f"::add-mask::{token}", flush=True)
 
     if event == DISMISS:
         return dismiss_own_approvals(token, repo, pr, bot_login, body)
@@ -211,4 +229,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except GithubError as error:
+        sys.exit(f"gh api failed: {error}")
