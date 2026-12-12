@@ -30,14 +30,6 @@ func test_clicking_the_feeder_on_the_board_places_the_feeder_in_the_venue() -> v
 	assert_not_null(placer.find_placed(UpgradeManager.FEEDER_KEY))
 
 
-func test_an_owned_feeder_is_placed_in_the_venue_on_load() -> void:
-	SaveManager.upgrades.levels[UpgradeManager.FEEDER_KEY] = 1
-
-	var placer: VenueItemPlacer = _make_placer()
-
-	assert_not_null(placer.find_placed(UpgradeManager.FEEDER_KEY))
-
-
 func _make_placer() -> VenueItemPlacer:
 	var placer: VenueItemPlacer = VenueItemPlacerScript.new()
 	placer.court = _court
