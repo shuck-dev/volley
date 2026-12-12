@@ -93,6 +93,7 @@ func _process(delta: float) -> void:
 
 	gauge.reading = serve_timer.time_left
 
+	# The needle rests at zero until the feeder can serve, so the dial reads as ready.
 	if _is_serve_due and serve_if_short():
 		_restart_countdown()
 
@@ -193,12 +194,13 @@ func _on_drop_completed(_ball_key: String, _release_position: Vector2) -> void:
 
 
 func _restart_countdown() -> void:
+	var interval: float = serve_interval()
+
 	_is_serve_due = false
-	gauge.set_point = serve_interval()
-	serve_timer.start(serve_interval())
+	gauge.set_point = interval
+	serve_timer.start(interval)
 
 
-# The needle rests at zero until the feeder can serve, so the dial reads as ready.
 func _on_serve_timer_timeout() -> void:
 	_is_serve_due = true
 
