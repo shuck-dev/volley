@@ -8,7 +8,7 @@ This project uses [GUT 9.x](https://github.com/bitwes/Gut) for testing, run via 
 tests/
 ├── unit/           # Pure-logic tests: no Node, no scene tree, no stub
 ├── integration/    # Core-loop tests driven through simulated user input
-└── checks/         # Whole-project wiring checks, not player flows
+└── smoke/          # Checks that load the project's scenes and fail on broken setup
 ```
 
 ## Principles

@@ -4,6 +4,10 @@ const CourtScene: PackedScene = preload("res://scenes/court.tscn")
 const OldBall: BallDefinition = preload("res://resources/items/old_ball.tres")
 const StandardBall: BallDefinition = preload("res://resources/items/standard_ball.tres")
 
+const ProgressionManagerScript: GDScript = preload(
+	"res://scripts/progression/progression_manager.gd"
+)
+
 
 func before_each() -> void:
 	BallTestHelpers.use_autoloads(self, [OldBall, StandardBall])
@@ -15,7 +19,12 @@ func after_each() -> void:
 
 
 func test_a_new_game_starts_with_the_old_ball_on_the_court() -> void:
-	ProgressionManager.grant_starting_balls()
+	var previous_is_new_save: bool = SaveManager.is_new_save
+	SaveManager.is_new_save = true
+
+	add_child_autofree(ProgressionManagerScript.new())
+
+	SaveManager.is_new_save = previous_is_new_save
 
 	var court: Court = CourtScene.instantiate()
 	add_child_autofree(court)

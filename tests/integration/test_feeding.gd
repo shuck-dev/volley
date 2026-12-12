@@ -5,6 +5,7 @@ const FEEDER_POSITION: Vector2 = Vector2(300, 300)
 const HOPPER_OFFSET: Vector2 = Vector2(0, -55)
 const HOPPER_GRAB_OFFSET: Vector2 = Vector2(0, -70)
 const COURT_POINT: Vector2 = Vector2(50, -25)
+const SERVE_INTERVAL_SECONDS: float = 0.05
 
 var _feeder: Feeder
 var _drag: ItemDragController
@@ -18,6 +19,7 @@ func before_each() -> void:
 	add_child_autofree(_feeder)
 
 	_feeder.placement_link.setup(_drag, Vector2.ZERO, autofree(VenueItemPlacer.new()))
+	_feeder.serve_timer.wait_time = SERVE_INTERVAL_SECONDS
 	_feeder.serve_timer.stop()
 
 	await get_tree().process_frame
@@ -59,7 +61,11 @@ func test_a_held_hopper_ball_is_not_served() -> void:
 
 	await InputTestHelpers.press_at(self, _hopper_screen_position())
 
-	_feeder.serve_if_short()
+	_feeder.serve_timer.start()
+
+	await wait_for_signal(_feeder.serve_timer.timeout, SERVE_INTERVAL_SECONDS * 4)
+
+	_feeder.serve_timer.stop()
 
 	assert_null(BallTracker.get_ball_for_key(ball_key))
 	assert_eq(BallTracker.count_balls_in_play(), 0)
