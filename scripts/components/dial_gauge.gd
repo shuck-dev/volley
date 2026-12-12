@@ -10,7 +10,7 @@ const _TICK_OUTER_RATIO: float = 0.95
 const _NUMERAL_RATIO: float = 0.58
 const _NEEDLE_RATIO: float = 0.75
 const _SET_POINT_RATIO: float = 0.9
-const _NUMERAL_FONT_SIZE: int = 9
+const _NUMERAL_FONT_SIZE: int = 11
 const _CAPTION_FONT_SIZE: int = 10
 
 ## The highest number marked on the gauge.

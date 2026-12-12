@@ -82,16 +82,17 @@ position = Vector2(100, -120)
 script = ExtResource("5_dial")
 material = SubResource("ShaderMaterial_glow")
 dial_point = NodePath("../DialPoint")
+radius = 70.0
 
 [node name="Gauge" type="Node2D" parent="DialInset" unique_id=1338008457]
 use_parent_material = true
-position = Vector2(0, -12)
+position = Vector2(0, -14)
 script = ExtResource("6_gauge")
-radius = 30.0
+radius = 44.0
 caption = "SECONDS"
 
 [node name="Knob" type="Node2D" parent="DialInset" unique_id=2099917144 node_paths=PackedStringArray("spark", "hit_area")]
-position = Vector2(0, 34)
+position = Vector2(0, 46)
 script = ExtResource("7_knob")
 spark = NodePath("Spark")
 use_parent_material = true
