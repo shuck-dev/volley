@@ -55,4 +55,4 @@ jobs:
           BODY: ${{ inputs.body }}
           REPO: ${{ github.repository }}
           BOT_LOGIN: volley-reviewer[bot]
-        run: python3 .github/scripts/bot_review.py
+        run: python3 -u .github/scripts/bot_review.py
