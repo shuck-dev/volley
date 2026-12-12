@@ -13,6 +13,8 @@ const SCENARIOS: Array[String] = [
 	"feeder_dial",
 	"feeder_spark",
 	"feeder_reach",
+	"feeder_hopper",
+	"feeder_hopper_full",
 ]
 
 const MOMENT_SCENARIOS: Array[String] = ["feeder_spark"]
@@ -30,6 +32,8 @@ const VALUE_FLAGS: Array[String] = [
 const READOUT_UPGRADES: Array[StringName] = [&"volley_count_readout", &"personal_best_readout"]
 const KIT_UPGRADE := &"kit_size"
 const KIT_BALLS: Array[String] = ["standard_ball", "cadence_ball"]
+const HOPPER_BALLS := 3
+const FULL_CAPACITY_LEVELS := 3
 const STAGED_VOLLEY_COUNT := 12
 const STAGED_PERSONAL_BEST := 34
 const TAG_PERSONAL_BEST := 47
@@ -152,6 +156,17 @@ func _stage_progress(scenario: String) -> void:
 
 	if scenario.begins_with("feeder_"):
 		SaveManager.upgrades.levels[UpgradeManager.FEEDER_KEY] = 1
+
+	if scenario == "feeder_hopper_full":
+		SaveManager.upgrades.levels[UpgradeManager.FEEDER_CAPACITY_KEY] = FULL_CAPACITY_LEVELS
+
+	if scenario.begins_with("feeder_hopper"):
+		var loaded_count: int = (
+			HOPPER_BALLS + (FULL_CAPACITY_LEVELS if scenario == "feeder_hopper_full" else 0)
+		)
+
+		for _index in loaded_count:
+			BallManager.load_into_feeder(BallManager.take(KIT_BALLS[0]))
 
 	for upgrade_key in READOUT_UPGRADES:
 		SaveManager.upgrades.levels[upgrade_key] = 1
