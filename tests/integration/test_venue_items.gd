@@ -16,17 +16,17 @@ func before_each() -> void:
 	add_child_autofree(_court)
 
 
-func test_buying_the_feeder_upgrade_stands_the_feeder_in_the_venue() -> void:
+func test_buying_the_feeder_upgrade_places_the_feeder_in_the_venue() -> void:
 	var placer: VenueItemPlacer = _make_placer()
 
-	assert_null(placer.find_placed(UpgradeManager.FEEDER_KEY), "nothing stands before the buy")
+	assert_null(placer.find_placed(UpgradeManager.FEEDER_KEY), "no feeder is placed before the buy")
 
 	assert_true(UpgradeManager.buy(UpgradeManager.FEEDER_KEY))
 
 	assert_not_null(placer.find_placed(UpgradeManager.FEEDER_KEY))
 
 
-func test_an_owned_feeder_stands_in_the_venue_when_it_loads() -> void:
+func test_an_owned_feeder_is_placed_in_the_venue_on_load() -> void:
 	SaveManager.upgrades.levels[UpgradeManager.FEEDER_KEY] = 1
 
 	var placer: VenueItemPlacer = _make_placer()
