@@ -5,16 +5,14 @@ const BESIDE_COURT_OFFSET: Vector2 = Vector2(1200, 0)
 const LANDING_TOLERANCE: Vector2 = Vector2(5, 5)
 
 var _venue: Venue
+var _court: Court
 
 
 func before_each() -> void:
-	_venue = await (
-		VenueTestHelpers
-		. open_venue(
-			self,
-			[BallTestHelpers.make_ball_item("ball_alpha")],
-		)
-	)
+	VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
+
+	_venue = await VenueTestHelpers.open_venue(self)
+	_court = VenueTestHelpers.find_in_venue(_venue, "Court")
 
 
 func after_each() -> void:
@@ -44,7 +42,9 @@ func test_drag_ball_and_drop_it_in_venue() -> void:
 	var resting: Ball = BallTracker.get_ball_for_key(ball_key)
 
 	assert_not_null(resting, "the ball rests in the venue")
-	assert_almost_eq(resting.global_position.x, _court_position(BESIDE_COURT_OFFSET).x, 5.0)
+	assert_almost_eq(
+		resting.global_position.x, _court_position(BESIDE_COURT_OFFSET).x, LANDING_TOLERANCE.x
+	)
 
 
 func test_drag_ball_to_court_twice() -> void:
@@ -66,13 +66,11 @@ func test_drag_ball_to_court_twice() -> void:
 
 
 func _put_ball_in_play_at_court_centre() -> Ball:
-	return BallTestHelpers.put_ball_in_play(
-		"ball_alpha", VenueTestHelpers.court_of(_venue).global_position, Vector2.ZERO
-	)
+	return BallTestHelpers.put_ball_in_play("ball_alpha", _court.global_position, Vector2.ZERO)
 
 
 func _court_position(offset: Vector2) -> Vector2:
-	return VenueTestHelpers.court_of(_venue).global_position + offset
+	return _court.global_position + offset
 
 
 func _screen_position_beside_court(offset: Vector2) -> Vector2:
@@ -86,6 +84,7 @@ class TestKit:
 	const COURT_OFFSET: Vector2 = Vector2(50, -25)
 
 	var _venue: Venue
+	var _court: Court
 	var _kit: BallKit
 
 	func before_each() -> void:
@@ -95,10 +94,12 @@ class TestKit:
 		]
 
 		# One slot, as a new player's kit size upgrade grants.
-		_venue = await VenueTestHelpers.open_venue(
-			self, items, false, [BallKit.KIT_SIZE_UPGRADE] as Array[StringName]
-		)
-		_kit = _venue.find_child("BallKit", true, false)
+		VenueTestHelpers.prepare_world(self, items)
+		VenueTestHelpers.own_upgrades([BallKit.KIT_SIZE_UPGRADE] as Array[StringName])
+
+		_venue = await VenueTestHelpers.open_venue(self)
+		_court = VenueTestHelpers.find_in_venue(_venue, "Court")
+		_kit = VenueTestHelpers.find_in_venue(_venue, "BallKit")
 
 	func after_each() -> void:
 		await get_tree().process_frame
@@ -116,7 +117,9 @@ class TestKit:
 		var kitted_key: String = await _drag_ball_into_slot("ball_alpha")
 		var live_ball: Ball = _put_ball_in_play_on_screen("ball_beta")
 		var ball_key: String = live_ball.ball_key
-		var drag_controller: ItemDragController = VenueTestHelpers.drag_controller_of(_venue)
+		var drag_controller: ItemDragController = VenueTestHelpers.find_in_venue(
+			_venue, "ItemDragController"
+		)
 
 		await InputTestHelpers.drag_ball(self, live_ball, _slot_screen_position())
 
@@ -147,11 +150,7 @@ class TestKit:
 		return ball_key
 
 	func _court_screen_position() -> Vector2:
-		var court_position: Vector2 = (
-			VenueTestHelpers.court_of(_venue).global_position + COURT_OFFSET
-		)
-
-		return InputTestHelpers.screen_position_of(self, court_position)
+		return InputTestHelpers.screen_position_of(self, _court.global_position + COURT_OFFSET)
 
 	func _slot_screen_position() -> Vector2:
 		var slot: KitSlot = _kit.slot_container.get_child(0)
@@ -175,14 +174,16 @@ class TestGoop:
 	const BESIDE_COURT_OFFSET: Vector2 = Vector2(1200, 0)
 
 	var _venue: Venue
+	var _court: Court
 	var _split: Ball
 
 	func before_each() -> void:
-		_venue = await VenueTestHelpers.open_venue(
-			self, [BallTestHelpers.make_ball_item("ball_alpha")]
-		)
+		VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
 
-		var court_centre: Vector2 = VenueTestHelpers.court_of(_venue).global_position
+		_venue = await VenueTestHelpers.open_venue(self)
+		_court = VenueTestHelpers.find_in_venue(_venue, "Court")
+
+		var court_centre: Vector2 = _court.global_position
 		var goop: GoopBall = GoopBallScene.instantiate()
 
 		BallTracker.add_child(goop)
@@ -196,9 +197,7 @@ class TestGoop:
 		await get_tree().process_frame
 
 	func test_drag_goop_split_off_court() -> void:
-		var beside_court: Vector2 = (
-			VenueTestHelpers.court_of(_venue).global_position + BESIDE_COURT_OFFSET
-		)
+		var beside_court: Vector2 = _court.global_position + BESIDE_COURT_OFFSET
 
 		await InputTestHelpers.drag_ball(
 			self, _split, InputTestHelpers.screen_position_of(self, beside_court)

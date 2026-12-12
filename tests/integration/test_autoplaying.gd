@@ -8,7 +8,9 @@ var _venue: Venue
 
 
 func before_each() -> void:
-	_venue = await VenueTestHelpers.open_venue(self, [BallTestHelpers.make_ball_item("ball_alpha")])
+	VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
+
+	_venue = await VenueTestHelpers.open_venue(self)
 
 
 func after_each() -> void:
@@ -16,7 +18,7 @@ func after_each() -> void:
 
 
 func test_press_autoplay_key() -> void:
-	var tag: BarTag = _venue.find_child("AutoplayTag", true, false)
+	var tag: BarTag = VenueTestHelpers.find_in_venue(_venue, "AutoplayTag")
 
 	assert_eq(BallTracker.count_balls_in_play(), 0, "precondition: no ball is in play")
 

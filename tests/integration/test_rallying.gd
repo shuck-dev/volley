@@ -11,8 +11,10 @@ var _paddle: PlayerPaddle
 
 
 func before_each() -> void:
-	_venue = await VenueTestHelpers.open_venue(self, [BallTestHelpers.make_ball_item("ball_alpha")])
-	_court = VenueTestHelpers.court_of(_venue)
+	VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
+
+	_venue = await VenueTestHelpers.open_venue(self)
+	_court = VenueTestHelpers.find_in_venue(_venue, "Court")
 	_paddle = _court.player_paddle
 
 
@@ -44,9 +46,12 @@ func test_serve_ball_at_paddle_and_return_it() -> void:
 
 	assert_true(returned, "the paddle sends the ball back across the court")
 
-	var scoreboard: SegmentDisplay = _venue.find_child("Display", true, false)
+	var scoreboard: SegmentDisplay = VenueTestHelpers.find_in_venue(_venue, "Display")
+	var counted: bool = await wait_until(
+		func() -> bool: return scoreboard.value == 1, RALLY_TIMEOUT_SECONDS
+	)
 
-	assert_eq(scoreboard.value, 1, "the scoreboard counts the return")
+	assert_true(counted, "the scoreboard counts the return")
 
 
 func test_serve_ball_and_dodge_it_with_paddle() -> void:

@@ -6,7 +6,9 @@ var _venue: Venue
 
 
 func before_each() -> void:
-	_venue = await VenueTestHelpers.open_venue(self, [BallTestHelpers.make_ball_item("ball_alpha")])
+	VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
+
+	_venue = await VenueTestHelpers.open_venue(self)
 
 
 func after_each() -> void:
@@ -14,20 +16,20 @@ func after_each() -> void:
 
 
 func test_open_upgrade_board_and_buy_movement_speed_then_feeder() -> void:
-	var menu: UpgradeMenu = VenueTestHelpers.find_control(_venue, "UpgradeMenu")
-	var placer: VenueItemPlacer = _venue.find_child("VenueItems", true, false)
+	var menu: UpgradeMenu = VenueTestHelpers.find_in_venue(_venue, "UpgradeMenu")
+	var placer: VenueItemPlacer = VenueTestHelpers.find_in_venue(_venue, "VenueItems")
 
 	var opened: bool = await VenueTestHelpers.click_until(
 		self,
-		VenueTestHelpers.find_control(_venue, "UpgradesButton"),
+		VenueTestHelpers.find_in_venue(_venue, "UpgradesButton"),
 		func() -> bool: return menu.screen.visible,
 		BOARD_TIMEOUT_SECONDS
 	)
 
 	assert_true(opened, "the Upgrades button opens the board")
 
-	var movement_node: UpgradeNode = menu.find_child("MovementSpeedNode", true, false)
-	var feeder_node: UpgradeNode = menu.find_child("FeederNode", true, false)
+	var movement_node: UpgradeNode = VenueTestHelpers.find_in_venue(_venue, "MovementSpeedNode")
+	var feeder_node: UpgradeNode = VenueTestHelpers.find_in_venue(_venue, "FeederNode")
 	var balance_before_movement: int = EconomyManager.get_soul_balance()
 	var movement_price: int = movement_node.upgrade.get_next_cost_at(0)
 

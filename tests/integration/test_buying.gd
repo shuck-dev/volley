@@ -10,6 +10,7 @@ const STREAM_TIMEOUT_SECONDS: float = 10.0
 const UI_TIMEOUT_SECONDS: float = 2.0
 
 var _venue: Venue
+var _court: Court
 var _drag: ItemDragController
 var _shop: Shop
 var _starting_balance: int
@@ -19,8 +20,12 @@ func before_each() -> void:
 	var second_ball: BallDefinition = BallTestHelpers.make_ball_item("ball_beta")
 	second_ball.description = "A second ball for sale."
 
-	_venue = await VenueTestHelpers.open_venue(self, [StandardBall, second_ball], true)
-	_drag = VenueTestHelpers.drag_controller_of(_venue)
+	VenueTestHelpers.prepare_world(self, [StandardBall, second_ball])
+	VenueTestHelpers.unlock_shop()
+
+	_venue = await VenueTestHelpers.open_venue(self)
+	_court = VenueTestHelpers.find_in_venue(_venue, "Court")
+	_drag = VenueTestHelpers.find_in_venue(_venue, "ItemDragController")
 	_shop = _venue.shop
 
 	watch_signals(_drag)
@@ -69,6 +74,16 @@ func test_buy_ball_and_drop_it_on_court() -> void:
 	assert_null(item.ball_slot.icon.texture, "the bought ball's slot hides it")
 	assert_false(item.price_label.visible, "the bought ball's price tag is hidden")
 
+	InputTestHelpers.move_to(InputTestHelpers.PARK_POSITION)
+
+	await get_tree().process_frame
+
+	InputTestHelpers.move_to(_screen_position_of_item(item))
+
+	await get_tree().process_frame
+
+	assert_false(_shop.poster.visible, "the emptied slot describes nothing")
+
 
 func test_buy_two_balls_and_drop_both_on_court() -> void:
 	var first_item: ShopItem = _shelf_item()
@@ -88,6 +103,46 @@ func test_buy_two_balls_and_drop_both_on_court() -> void:
 	assert_almost_eq(second_ball.global_position, second_position, LANDING_TOLERANCE)
 	assert_not_null(BallTracker.get_ball_for_key(first_key), "the first ball stays on the court")
 	assert_eq(EconomyManager.get_soul_balance(), _starting_balance - first_price - second_price)
+
+
+func test_restock_shelf_and_buy_ball() -> void:
+	var first_key: String = await _buy_and_drop_at(_court_position(FIRST_DROP_OFFSET))
+
+	assert_not_null(await _wait_for_ball(first_key), "the first ball is on the court")
+
+	var balance_before_first_restock: int = EconomyManager.get_soul_balance()
+
+	await _press_restock()
+
+	var refilled: bool = await wait_until(
+		func() -> bool: return _stocked_count() == 2, UI_TIMEOUT_SECONDS
+	)
+
+	assert_true(refilled, "the restock refills the emptied slot")
+	assert_eq(EconomyManager.get_soul_balance(), balance_before_first_restock, "the first is free")
+
+	var item: ShopItem = _shelf_item()
+	var item_key: String = item.ball_definition.key
+	var owned_before: int = BallManager.get_owned_count(item_key)
+	var second_key: String = await _buy_and_drop_at(_court_position(SECOND_DROP_OFFSET))
+
+	assert_not_null(await _wait_for_ball(second_key), "the restocked ball is on the court")
+	assert_eq(BallManager.get_owned_count(item_key), owned_before + 1, "the ball is owned")
+
+	var balance_before_second_restock: int = EconomyManager.get_soul_balance()
+	var restock_cost: int = maxi(
+		1, ceili(_shop.shelf.total_base_cost() * _shop.config.restock_cost_multiplier)
+	)
+
+	await _press_restock()
+
+	var charged: bool = await wait_until(
+		func() -> bool:
+			return EconomyManager.get_soul_balance() == balance_before_second_restock - restock_cost,
+		UI_TIMEOUT_SECONDS
+	)
+
+	assert_true(charged, "the second restock costs soul")
 
 
 func test_let_go_before_paying_and_get_soul_back() -> void:
@@ -122,12 +177,24 @@ func _shelf_item() -> ShopItem:
 	return null
 
 
+func _stocked_count() -> int:
+	return (
+		_shop
+		. shelf
+		. get_children()
+		. filter(
+			func(child: Node) -> bool: return child is ShopItem and child.ball_definition != null
+		)
+		. size()
+	)
+
+
 func _screen_position_of_item(item: ShopItem) -> Vector2:
 	return item.ball_slot.get_global_rect().get_center()
 
 
 func _court_position(offset: Vector2) -> Vector2:
-	return VenueTestHelpers.court_of(_venue).global_position + offset
+	return _court.global_position + offset
 
 
 func _press_item(item: ShopItem) -> void:
@@ -154,6 +221,10 @@ func _buy_and_drop_at(world_position: Vector2) -> String:
 	)
 
 	return ball_key
+
+
+func _press_restock() -> void:
+	await InputTestHelpers.click_at(self, _shop.restock_button.get_global_rect().get_center())
 
 
 func _wait_for_ball(ball_key: String) -> Ball:

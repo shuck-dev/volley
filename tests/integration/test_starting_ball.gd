@@ -17,6 +17,13 @@ func before_each() -> void:
 
 func test_start_new_game() -> void:
 	var previous_is_new_save: bool = SaveManager.is_new_save
+
+	add_child_autofree(
+		BallTestHelpers.RestoreOnFree.new(
+			func() -> void: SaveManager.is_new_save = previous_is_new_save
+		)
+	)
+
 	SaveManager.is_new_save = true
 
 	add_child_autofree(ProgressionManagerScript.new())

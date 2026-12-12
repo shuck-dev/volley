@@ -6,22 +6,25 @@ extends RefCounted
 const VenueScene: PackedScene = preload("res://scenes/venue.tscn")
 
 
-## Stands the venue up on empty autoloads that know these balls, with the shop and upgrades asked for, and waits for it to settle.
-static func open_venue(
-	test: GutTest,
-	items: Array[BallDefinition],
-	shop_unlocked: bool = false,
-	owned_upgrade_keys: Array[StringName] = []
-) -> Venue:
+## Swaps in empty autoloads that know these balls, and real input, ready for the venue to open on.
+static func prepare_world(test: GutTest, items: Array[BallDefinition]) -> void:
 	BallTestHelpers.use_autoloads(test, items)
 	InputTestHelpers.use_real_input(test)
 
-	for upgrade_key: StringName in owned_upgrade_keys:
+
+## Opens the shop for the save, as a new save has it hidden until the player earns it.
+static func unlock_shop() -> void:
+	SaveManager.unlocks.shop_unlocked = true
+
+
+## Gives the save these upgrades at level one, so they stand in the venue when it opens.
+static func own_upgrades(upgrade_keys: Array[StringName]) -> void:
+	for upgrade_key: StringName in upgrade_keys:
 		SaveManager.upgrades.levels[upgrade_key] = 1
 
-	if shop_unlocked:
-		ProgressionManager.unlock_shop()
 
+## Stands the shipped venue up on the prepared world and waits for it to settle.
+static func open_venue(test: GutTest) -> Venue:
 	var venue: Venue = VenueScene.instantiate()
 	test.add_child_autofree(venue)
 
@@ -30,18 +33,8 @@ static func open_venue(
 	return venue
 
 
-## The court the venue holds, whose centre is the world origin of every drop point a test names.
-static func court_of(venue: Venue) -> Court:
-	return venue.find_child("Court", true, false)
-
-
-## The one drag controller every drag in the venue runs through.
-static func drag_controller_of(venue: Venue) -> ItemDragController:
-	return venue.find_child("ItemDragController", true, false)
-
-
-## The control of the shipped venue's interface layer called `node_name`.
-static func find_control(venue: Venue, node_name: String) -> Control:
+## The node of the venue called `node_name`, wherever it sits in the venue's scenes.
+static func find_in_venue(venue: Venue, node_name: String) -> Node:
 	return venue.find_child(node_name, true, false)
 
 
