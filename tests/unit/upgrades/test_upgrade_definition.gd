@@ -72,7 +72,7 @@ func test_owned_level_is_the_level_resource_owned() -> void:
 	assert_eq(definition.get_owned_level_at(2), definition.levels[1])
 
 
-func test_owned_level_past_the_last_caps_at_the_last() -> void:
+func test_owned_level_is_the_last_level_when_owned_past_the_last() -> void:
 	var definition := _priced([20, 60], &"")
 
 	assert_eq(definition.get_owned_level_at(5), definition.levels[1])
