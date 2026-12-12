@@ -16,7 +16,7 @@ func before_each() -> void:
 	add_child_autofree(_controller)
 
 
-func test_autoplay_turns_on_with_no_ball_in_play() -> void:
+func test_autoplay_turns_on_when_no_ball_is_in_play() -> void:
 	watch_signals(_controller)
 
 	_controller.toggle()
