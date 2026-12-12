@@ -121,7 +121,7 @@ func _draw() -> void:
 
 		_draw_loaded_ball(loaded[index], centre)
 
-	_draw_tube_piece(tube_rim_texture, _tube_top_y() - _extension_count() * _ball_height(), 0.5)
+	_draw_tube_rim()
 
 
 func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vector2) -> bool:
@@ -181,22 +181,30 @@ func _serve_velocity() -> Vector2:
 
 # The tube holds the starting balls, and each capacity level stacks one ball-tall section on it.
 func _draw_tube() -> void:
-	_draw_tube_piece(tube_texture, _tube_top_y(), 0.0)
+	_draw_tube_piece(tube_texture, _tube_top_y())
 
 	for level in _extension_count():
 		var section_top: float = _tube_top_y() - _ball_height() * (level + 1)
 
-		_draw_tube_piece(tube_extension_texture, section_top, 0.0)
+		_draw_tube_piece(tube_extension_texture, section_top)
+
+
+func _draw_tube_rim() -> void:
+	var rim_height: float = tube_rim_texture.get_size().y * 0.5
+
+	_draw_tube_piece(tube_rim_texture, _rim_y() - rim_height * 0.5)
 
 
 # The art is drawn at twice its size, so it shows at half its pixels, centred on the hopper.
-func _draw_tube_piece(texture: Texture2D, anchor_y: float, anchor_ratio: float) -> void:
+func _draw_tube_piece(texture: Texture2D, top_y: float) -> void:
 	var size: Vector2 = texture.get_size() * 0.5
-	var top_left := Vector2(
-		hopper_bottom.position.x - size.x * 0.5, anchor_y - size.y * anchor_ratio
-	)
+	var top_left := Vector2(hopper_bottom.position.x - size.x * 0.5, top_y)
 
 	draw_texture_rect(texture, Rect2(top_left, size), false)
+
+
+func _rim_y() -> float:
+	return _tube_top_y() - _extension_count() * _ball_height()
 
 
 func _tube_top_y() -> float:
