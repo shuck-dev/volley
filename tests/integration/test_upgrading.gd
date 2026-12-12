@@ -18,15 +18,18 @@ func before_each() -> void:
 	add_child_autofree(_court)
 
 
-func test_clicking_the_feeder_on_the_board_places_the_feeder_in_the_venue() -> void:
+func test_clicking_the_feeder_on_the_board_spends_its_price_and_places_it() -> void:
 	var placer: VenueItemPlacer = _make_placer()
 	var menu: UpgradeMenu = await _open_board()
 	var feeder_node: UpgradeNode = menu.find_child("FeederNode", true, false)
+	var starting_balance: int = EconomyManager.get_soul_balance()
+	var price: int = feeder_node.upgrade.get_next_cost_at(0)
 
 	assert_null(placer.find_placed(UpgradeManager.FEEDER_KEY), "no feeder is placed before the buy")
 
 	await InputTestHelpers.click_at(self, feeder_node.face.get_global_rect().get_center())
 
+	assert_eq(EconomyManager.get_soul_balance(), starting_balance - price)
 	assert_not_null(placer.find_placed(UpgradeManager.FEEDER_KEY))
 
 
