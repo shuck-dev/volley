@@ -5,7 +5,7 @@ name: DCO
 
 on:
   pull_request:
-    types: [opened, reopened, synchronize, edited]
+    types: [opened, reopened, synchronize]
 
 permissions:
   contents: read
@@ -32,42 +32,6 @@ jobs:
 
       - name: Verify Signed-off-by on every PR commit
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_BRANCH: ${{ github.event.pull_request.base.ref }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          set -euo pipefail
-          # Merge commits are skipped because they are not authored content.
-          # The upstream DCO app skips them too.
-          commits=$(git log --no-merges --format='%H' "${BASE_SHA}..${HEAD_SHA}")
-          if [[ -z "$commits" ]]; then
-              echo "No new commits in PR; nothing to check."
-              exit 0
-          fi
-          missing=0
-          while IFS= read -r sha; do
-              author_name=$(git log -1 --format='%an' "$sha")
-              author_email=$(git log -1 --format='%ae' "$sha")
-              # Skip bot authors (dependabot[bot], github-actions[bot], etc.).
-              # GitHub bots commit via API and don't add Signed-off-by.
-              if [[ "$author_name" == *"[bot]" ]]; then
-                  printf '  skip  %s  %s  (bot author: %s)\n' "${sha:0:7}" "$(git log -1 --format='%s' "$sha")" "$author_name"
-                  continue
-              fi
-              expected="Signed-off-by: ${author_name} <${author_email}>"
-              # Match the author's exact Signed-off-by line anywhere in the subject or body.
-              if git log -1 --format='%B' "$sha" | grep -Fxq "$expected"; then
-                  printf '  ok    %s  %s\n' "${sha:0:7}" "$(git log -1 --format='%s' "$sha")"
-              else
-                  printf '  MISS  %s  %s\n' "${sha:0:7}" "$(git log -1 --format='%s' "$sha")"
-                  printf '        expected: %s\n' "$expected"
-                  missing=$((missing + 1))
-              fi
-          done <<< "$commits"
-
-          if (( missing > 0 )); then
-              echo ""
-              echo "::error::${missing} commit(s) missing Signed-off-by. Run \`git commit --amend -s\` on each and force-push, or use \`git rebase -i --signoff\` for a range."
-              exit 1
-          fi
-          echo ""
-          echo "All commits signed off."
+        run: python3 -u .github/scripts/dco_check.py
