@@ -6,13 +6,18 @@ extends RefCounted
 const VenueScene: PackedScene = preload("res://scenes/venue.tscn")
 
 
-## Stands the venue up on empty autoloads that know these balls, and waits for it to settle.
-## A shop that is not unlocked stays hidden, as in a new save.
+## Stands the venue up on empty autoloads that know these balls, with the shop and upgrades asked for, and waits for it to settle.
 static func open_venue(
-	test: GutTest, items: Array[BallDefinition], shop_unlocked: bool = false
+	test: GutTest,
+	items: Array[BallDefinition],
+	shop_unlocked: bool = false,
+	owned_upgrade_keys: Array[StringName] = []
 ) -> Venue:
 	BallTestHelpers.use_autoloads(test, items)
 	InputTestHelpers.use_real_input(test)
+
+	for upgrade_key: StringName in owned_upgrade_keys:
+		SaveManager.upgrades.levels[upgrade_key] = 1
 
 	if shop_unlocked:
 		ProgressionManager.unlock_shop()
