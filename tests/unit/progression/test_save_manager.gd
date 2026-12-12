@@ -4,6 +4,17 @@ const SaveManagerScript: GDScript = preload("res://scripts/progression/save/save
 
 const BACKUP_SOUL_BALANCE: int = 100
 
+var load_result_cases: Array = (
+	ParameterFactory
+	. named_parameters(
+		["primary", "expected"],
+		[
+			["", false],  # no save content at all: a new save
+			["{}", true],  # a readable save: not a new save
+		]
+	)
+)
+
 
 class StubStorage:
 	extends SaveStorage
@@ -32,6 +43,14 @@ func test_corrupt_primary_loads_the_backup() -> void:
 
 	assert_true(loaded)
 	assert_eq(save_manager.economy.soul_balance, BACKUP_SOUL_BALANCE)
+
+
+func test_load_reports_whether_any_save_content_was_found(
+	p = use_parameters(load_result_cases)
+) -> void:
+	var save_manager := _make_save_manager(p.primary, [])
+
+	assert_eq(save_manager.load_from_disk(), p.expected)
 
 
 func _make_save_manager(primary: String, backups: Array[String]) -> Node:

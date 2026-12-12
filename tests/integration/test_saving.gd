@@ -40,18 +40,6 @@ func test_progress_survives_a_restart_after_an_autosave() -> void:
 	assert_eq(restarted.items.ball_placement.get(KITTED_BALL_KEY), Placement.Location.IN_KIT)
 
 
-func test_a_first_start_with_no_save_is_a_new_save() -> void:
-	assert_true(_save_manager.is_new_save)
-
-
-func test_a_restart_from_a_written_save_is_not_a_new_save() -> void:
-	_save_manager.save()
-
-	var restarted: Node = _restart_game()
-
-	assert_false(restarted.is_new_save, "an existing save keeps what it has")
-
-
 func test_clearing_the_save_starts_a_new_save() -> void:
 	_save_manager.save()
 
