@@ -33,7 +33,7 @@ func test_apex_stays_under_the_cap_for_every_shot(params = use_parameters(_shots
 	assert_lte(apex, ARC_HEIGHT_MAX, "%s px/s at %s degrees" % params)
 
 
-func test_apex_stays_under_the_cap_after_crossing_the_bound_mid_frame() -> void:
+func test_apex_stays_under_the_cap_when_the_bound_is_crossed_mid_frame() -> void:
 	var apex: float = _fly_to_apex(_launch(720.0, 70.0), 12.0)
 
 	assert_lte(apex, ARC_HEIGHT_MAX)
