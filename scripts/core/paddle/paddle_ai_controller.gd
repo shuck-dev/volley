@@ -138,7 +138,7 @@ func _track() -> void:
 	paddle.drive(smoothed_velocity)
 
 
-## Switches between grounded and low stance by the predicted ball height and middle racket position.
+## Switches between grounded and low stance by predicted ball height and the player's middle racket.
 func _update_low_stance(predicted_y: float) -> void:
 	if not paddle.is_grounded():
 		paddle.wants_low_stance = false

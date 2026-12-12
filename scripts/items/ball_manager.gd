@@ -15,7 +15,7 @@ const _ITEM_PATHS: Array[String] = [
 	"res://resources/items/comeback_ball.tres",
 ]
 
-## Populated in _ready via load() rather than a preload initialiser, which cycles at parse on web.
+## Loaded in _ready, not preloaded, because a preload is a parse-time cycle the web export rejects.
 var items: Array[BallDefinition] = []
 
 var _state: BallState

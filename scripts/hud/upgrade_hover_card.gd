@@ -98,7 +98,7 @@ func _place_after_layout() -> void:
 	_place()
 
 	if not get_tree().process_frame.is_connected(_settle):
-		# An autowrap label has no width when it measures height, so place after layout, godot#47005.
+		# An autowrap label has no width at first measure, so place again after layout, godot#47005.
 		get_tree().process_frame.connect(_settle, CONNECT_ONE_SHOT)
 
 

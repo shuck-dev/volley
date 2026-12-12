@@ -1,6 +1,6 @@
 extends GutHookScript
 
-## Lets audio finish before exit, since headless audio mixes in real time and fixed frames end it.
+## Lets audio finish before exit, as headless audio mixes in real time and fixed frames end the run.
 
 ## Wall-clock time the audio thread gets to release the last sounds tests started.
 const AUDIO_DRAIN_MSEC: int = 250
