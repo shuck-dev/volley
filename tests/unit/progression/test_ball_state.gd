@@ -13,7 +13,7 @@ func test_venue_position_round_trip() -> void:
 	assert_eq(restored.ball_venue_position, {"ball_a": Vector2(-865.0, 385.0)})
 
 
-func test_null_venue_position_clears_the_entry() -> void:
+func test_record_venue_position_clears_the_entry_when_given_null() -> void:
 	var items := BallState.new()
 	items.record_venue_position("ball_a", Vector2(1.0, 2.0))
 	items.record_venue_position("ball_a", null)
@@ -21,7 +21,7 @@ func test_null_venue_position_clears_the_entry() -> void:
 	assert_false(items.ball_venue_position.has("ball_a"))
 
 
-func test_null_venue_position_on_unknown_key_is_a_no_op() -> void:
+func test_record_venue_position_changes_nothing_when_given_null_for_an_unknown_key() -> void:
 	var items := BallState.new()
 	items.record_venue_position("ball_a", null)
 

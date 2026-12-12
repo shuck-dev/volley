@@ -24,7 +24,7 @@ func after_each() -> void:
 	_remove_save_files()
 
 
-func test_progress_survives_a_restart_after_an_autosave() -> void:
+func test_autosave_and_restart_game() -> void:
 	_save_manager.economy.soul_balance = 300
 	_save_manager.items.ball_placement[KITTED_BALL_KEY] = Placement.Location.IN_KIT
 

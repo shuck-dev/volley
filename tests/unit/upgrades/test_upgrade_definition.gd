@@ -21,25 +21,25 @@ func test_description_uses_the_first_step_not_the_first_total() -> void:
 	assert_eq(definition.format_description(), "+100% per level")
 
 
-func test_description_without_placeholders_stays_as_written() -> void:
+func test_description_stays_as_written_when_it_has_no_placeholders() -> void:
 	var definition := _definition(12.0, [4.0, 8.0, 12.0], "Makes shots straighter")
 
 	assert_eq(definition.format_description(), "Makes shots straighter")
 
 
-func test_description_without_a_base_stays_as_written() -> void:
+func test_description_stays_as_written_when_it_has_no_base() -> void:
 	var definition := _definition(0.0, [80.0], "Reach balls that used to get past.")
 
 	assert_eq(definition.format_description(), "Reach balls that used to get past.")
 
 
-func test_description_with_only_per_level_leaves_no_token() -> void:
+func test_description_leaves_no_token_when_it_has_only_per_level() -> void:
 	var definition := _definition(560.0, [80.0, 160.0, 240.0], "+{per_level}% movement speed")
 
 	assert_eq(definition.format_description(), "+14% movement speed")
 
 
-func test_root_is_unlocked_with_nothing_owned() -> void:
+func test_root_is_unlocked_when_nothing_is_owned() -> void:
 	assert_true(_priced([20], &"").is_unlocked_by(0))
 
 
@@ -72,7 +72,7 @@ func test_owned_level_is_the_level_resource_owned() -> void:
 	assert_eq(definition.get_owned_level_at(2), definition.levels[1])
 
 
-func test_owned_level_past_the_last_caps_at_the_last() -> void:
+func test_owned_level_is_the_last_level_when_owned_past_the_last() -> void:
 	var definition := _priced([20, 60], &"")
 
 	assert_eq(definition.get_owned_level_at(5), definition.levels[1])

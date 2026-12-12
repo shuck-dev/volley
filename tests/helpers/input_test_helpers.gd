@@ -112,6 +112,7 @@ static func hold_key(test: GutTest, physical_keycode: Key, physics_frames: int) 
 static func _send_key(physical_keycode: Key, pressed: bool) -> void:
 	var event := InputEventKey.new()
 	event.physical_keycode = physical_keycode
+	event.keycode = physical_keycode
 	event.pressed = pressed
 
 	Input.parse_input_event(event)

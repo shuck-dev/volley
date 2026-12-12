@@ -11,21 +11,21 @@ func test_save_round_trip_restores_every_level() -> void:
 	assert_eq(loaded.levels, saved.levels)
 
 
-func test_missing_levels_load_as_an_empty_set() -> void:
+func test_levels_load_as_an_empty_set_when_missing() -> void:
 	var state := _state_with_a_level()
 	state.apply_save_dict({})
 
 	assert_true(state.levels.is_empty())
 
 
-func test_non_dictionary_levels_load_as_an_empty_set() -> void:
+func test_levels_load_as_an_empty_set_when_not_a_dictionary() -> void:
 	var state := _state_with_a_level()
 	state.apply_save_dict({"levels": [1, 2]})
 
 	assert_true(state.levels.is_empty())
 
 
-func test_plain_string_keys_load_as_string_names_with_integer_levels() -> void:
+func test_levels_load_as_string_names_with_integer_levels_when_keys_are_plain_strings() -> void:
 	var state := UpgradesState.new()
 	state.apply_save_dict({"levels": {"movement_speed": 2.0}})
 

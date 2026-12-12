@@ -16,7 +16,7 @@ func test_predicts_ball_y_when_travelling_straight() -> void:
 	assert_almost_eq(intercept, 200.0, 0.1)
 
 
-func test_predicts_ball_y_with_vertical_component_below_bound() -> void:
+func test_predicts_ball_y_when_ball_has_vertical_speed_and_stays_below_bound() -> void:
 	# Both start and end below bound (vy small enough to stay below over 1s).
 	var intercept: float = PaddleAIMath.predict_intercept(
 		Vector2(200.0, 0.0), Vector2(-200.0, 100.0), 0.0, BOUND_Y, GRAVITY, PADDLE_TRAVEL_BOUND
