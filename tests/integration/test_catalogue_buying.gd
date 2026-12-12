@@ -4,9 +4,11 @@ const CourtScene: PackedScene = preload("res://scenes/court.tscn")
 const ShopScene: PackedScene = preload("res://scenes/shop/shop.tscn")
 const ShopButtonScene: PackedScene = preload("res://scenes/shop/shop_button.tscn")
 const CatalogueMenuScene: PackedScene = preload("res://scenes/shop/catalogue/catalogue_menu.tscn")
+
 const CatalogueItemPlacerScript: GDScript = preload(
 	"res://scripts/core/venue/catalogue_item_placer.gd"
 )
+
 const STREAM_TIMEOUT_SECONDS: float = 10.0
 const ITEM_SPAWN_POSITION: Vector2 = Vector2(300, 390)
 

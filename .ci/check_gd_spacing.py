@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check or fix the blank-line rules in GDScript function bodies, above documented and commented members, around assert blocks, after var-built steps, around tree entry, and after the file doc.
+"""Check or fix the blank-line rules in GDScript function bodies, above documented and commented members, around assert blocks, after var-built steps, around tree entry, around top-level declarations whose value spans several lines, and after the file doc.
 Shell and Python files get the shorter rule: a blank line above a control keyword that follows another statement in its block.
 """
 
@@ -7,6 +7,8 @@ import re
 import sys
 
 SPACED = re.compile(r"^\s+(if|for|while|match|return|await)\b")
+SPREAD_DECLARATION = re.compile(r"^(?:(?:@\w+(?:\([^)]*\))?|static)\s+)*(const|var|enum)\b")
+TOP_ANNOTATION = re.compile(r"^@\w+(\(.*\))?\s*$")
 EMIT = re.compile(r"^\s+[\w.\[\]]*\.emit\(")
 ASSERT = re.compile(r"^\s+assert\w*\(")
 CONTINUATION = re.compile(r"^\s+(elif\b|else\s*:)")
@@ -258,6 +260,50 @@ def find_file_doc_wedges(lines):
     return [index]
 
 
+def bunches(line):
+    return bool(line.strip()) and not line.startswith("#")
+
+
+def find_spread_declaration_inserts(lines):
+    """Return indexes needing a blank line around a top-level declaration whose value runs over several lines."""
+    inserts = []
+    index = 0
+
+    while index < len(lines):
+        line = lines[index]
+
+        if not line.strip() or indent_of(line) > 0 or not SPREAD_DECLARATION.match(line):
+            index += 1
+            continue
+
+        depth = bracket_delta(line)
+
+        if depth <= 0:
+            index += 1
+            continue
+
+        end = index
+
+        while depth > 0 and end + 1 < len(lines):
+            end += 1
+            depth += bracket_delta(lines[end])
+
+        start = index
+
+        while start > 0 and TOP_ANNOTATION.match(lines[start - 1]):
+            start -= 1
+
+        if start > 0 and bunches(lines[start - 1]):
+            inserts.append(start)
+
+        if end + 1 < len(lines) and bunches(lines[end + 1]):
+            inserts.append(end + 1)
+
+        index = end + 1
+
+    return inserts
+
+
 def find_inserts(lines):
     inserts = set()
     depth = 0
@@ -478,7 +524,14 @@ def main(arguments):
         if path.endswith((".sh", ".py")):
             inserts = find_script_inserts(lines, path.endswith(".py"))
         else:
-            inserts = sorted(set(find_inserts(lines) + find_file_doc_wedges(lines)) | find_build_use_inserts(lines))
+            inserts = sorted(
+                set(
+                    find_inserts(lines)
+                    + find_file_doc_wedges(lines)
+                    + find_spread_declaration_inserts(lines)
+                )
+                | find_build_use_inserts(lines)
+            )
 
         if not inserts:
             continue

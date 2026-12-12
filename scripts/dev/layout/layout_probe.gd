@@ -8,12 +8,14 @@ extends RefCounted
 const SKIP_META := &"layout_probe_skip"
 
 const _SIDES: Array[Side] = [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]
+
 const _BUTTON_STYLES := {
 	BaseButton.DRAW_PRESSED: &"pressed",
 	BaseButton.DRAW_HOVER: &"hover",
 	BaseButton.DRAW_HOVER_PRESSED: &"hover_pressed",
 	BaseButton.DRAW_DISABLED: &"disabled",
 }
+
 const _SIDE_NAMES: Array[String] = ["left", "top", "right", "bottom"]
 
 

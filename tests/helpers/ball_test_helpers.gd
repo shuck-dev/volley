@@ -4,12 +4,15 @@ extends RefCounted
 ## Shared fixtures for ball-drag and ball_tracker test suites.
 
 const BallKitScript: GDScript = preload("res://scripts/items/kit/ball_kit.gd")
+
 const ItemDragControllerScript: GDScript = preload(
 	"res://scripts/items/drag/item_drag_controller.gd"
 )
+
 const CourtDropTargetScript: GDScript = preload(
 	"res://scripts/items/drop_targets/court_drop_target.gd"
 )
+
 const VenueDropTargetScript: GDScript = preload(
 	"res://scripts/items/drop_targets/venue_drop_target.gd"
 )
