@@ -39,14 +39,14 @@ Nodes call autoloads by name (`EconomyManager.get_soul_balance()`), with no fiel
 
 The function name is the whole title GUT shows, so it carries the meaning. A test name is a statement, then an optional `when` condition.
 
-- **Statement first.** The name opens on the claim the test checks: `test_ball_goes_down`.
-- **Condition as `when`.** A scenario the test arranges follows the statement: `test_ball_goes_down_when_sam_hits_down`. A leading `with ...` clause leaves no statement.
+- **Statement first.** The name opens on the claim the test checks: `test_apex_stays_under_the_cap_for_every_shot`.
+- **Condition as `when`.** A scenario the test arranges follows the statement: `test_apex_stays_under_the_cap_when_the_bound_is_crossed_mid_frame`. A leading `with ...` clause leaves no statement.
 - **Subject and verb.** The subject is the thing under test, and its verb is something that subject can do. Autoplay drives Sam; Sam returns the ball.
-- **Exact setup words.** A condition names one state: `no_ball_in_play`, not `empty_court`, which could mean no items.
-- **Claim what the test arranges.** A test with one ball has no "next" ball.
-- **Internal test.** A test of a value or mechanism with no player in sight names the input and the literal result: `test_apex_returns_arc_bend_when_below_ceiling`. A test with no scenario stays a bare statement: `test_zero_bend_returns_zero`.
-- **Player-observable test.** An integration test names the behaviour the player sees: `test_second_hit_does_not_change_pitch`.
-- **No feel words.** `test_steep_entry_bends_harder` describes a feel; `test_apex_exceeds_arc_bend_when_above_ceiling` states the result and the input.
+- **Exact setup words.** A condition names one state: `no_ball_in_play` names the court when autoplay switches on, where `empty_court` could mean no items.
+- **Claim what the test arranges.** The autoplay test serves one ball, so its name has no "next" ball.
+- **Internal test.** A test of a value or mechanism with no player in sight names the input and the literal result: `test_arc_acceleration_returns_the_arc_bend_when_under_the_cap`.
+- **Player-observable test.** An integration test names the behaviour the player sees: `test_a_ball_goes_into_the_kit_when_dropped_on_a_slot`.
+- **No feel words.** Words such as `gentle` or `harder` describe a feel. Name the input and the literal result.
 
 The worked example is `test_autoplay_drives_sam_to_return_ball_when_switched_on_with_no_ball_in_play`.
 
