@@ -90,7 +90,7 @@ func test_a_ball_is_owned_and_paid_for_when_bought_and_dropped_on_the_court() ->
 	assert_false(_shop.poster.visible, "the emptied slot describes nothing")
 
 
-func test_a_second_ball_joins_the_first_on_the_court_when_bought_after_a_restock() -> void:
+func test_a_second_ball_joins_the_first_on_the_court_when_the_shop_is_restocked() -> void:
 	var first_key: String = await _buy_and_drop_at(FIRST_DROP_POSITION)
 	var first_ball: Ball = BallTracker.get_ball_for_key(first_key)
 
