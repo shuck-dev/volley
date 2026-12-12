@@ -29,7 +29,7 @@ const VENUE_PRIORITY: int = 50
 const DROP_BLOCKING_MASK: int = 3
 
 
-## Swaps BallManager, BallTracker and SaveManager state, with saving locked for empty state, restoring it on free.
+## Swaps BallManager, BallTracker and SaveManager state for empty state with saving locked, restoring it on free.
 ## The drag code reads the autoloads directly, so a test must drive those, not a double.
 static func use_autoloads(test: GutTest, items: Array[BallDefinition]) -> void:
 	var previous_state: BallState = BallManager._state
