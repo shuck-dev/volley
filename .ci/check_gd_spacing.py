@@ -259,6 +259,10 @@ def find_file_doc_wedges(lines):
     return [index]
 
 
+def bunches(line):
+    return bool(line.strip()) and not line.startswith("#")
+
+
 def find_spread_declaration_inserts(lines):
     """Return indexes needing a blank line around a top-level declaration whose value runs over several lines."""
     inserts = []
@@ -283,10 +287,10 @@ def find_spread_declaration_inserts(lines):
             end += 1
             depth += bracket_delta(lines[end])
 
-        if index > 0 and lines[index - 1].strip() and not lines[index - 1].startswith("#"):
+        if index > 0 and bunches(lines[index - 1]):
             inserts.append(index)
 
-        if end + 1 < len(lines) and lines[end + 1].strip() and not lines[end + 1].startswith("#"):
+        if end + 1 < len(lines) and bunches(lines[end + 1]):
             inserts.append(end + 1)
 
         index = end + 1
