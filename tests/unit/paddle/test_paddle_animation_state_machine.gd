@@ -104,7 +104,7 @@ func test_flying_swing_cancels_when_landing() -> void:
 	assert_false(_machine.is_swing_pending())
 
 
-func test_flying_swing_landing_with_down_held_crouches() -> void:
+func test_flying_swing_cancels_into_crouch_when_landing_with_down_held() -> void:
 	_machine.start_swing(false, 100.0)
 	_machine.update(true, 0.0, true)
 
