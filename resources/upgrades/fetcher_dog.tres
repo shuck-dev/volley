@@ -11,7 +11,7 @@ value = 1.0
 
 [resource]
 script = ExtResource("1_upgdef")
-key = &"dog"
+key = &"fetcher_dog"
 display_name = "Fetcher Dog"
 description = "Brings resting balls back to the feeder or Sam"
 icon_path = "uid://386o1ltltgsb"

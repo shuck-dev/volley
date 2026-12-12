@@ -3,7 +3,7 @@ extends Node
 signal upgrade_level_changed(upgrade_key: StringName, level: int)
 
 const FEEDER_KEY: StringName = &"feeder"
-const FETCHER_DOG_KEY: StringName = &"dog"
+const FETCHER_DOG_KEY: StringName = &"fetcher_dog"
 
 const _DEFINITION_PATHS: Array[String] = [
 	"res://resources/upgrades/movement_speed.tres",
