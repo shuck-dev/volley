@@ -7,12 +7,6 @@ extends Node2D
 ## Emitted with the new notch each time the knob turns.
 signal turned(notch: int)
 
-const _POINTER_INNER_RATIO: float = 0.2
-const _POINTER_OUTER_RATIO: float = 0.9
-const _JOLT_ANGLE: float = 0.2
-const _JOLT_SECONDS: float = 0.18
-const _SPARK_LIFT: float = 2.0
-
 # Sparks are a one-time surprise, so every knob shares whether the session has seen them.
 static var _has_sparked: bool = false
 
@@ -28,12 +22,9 @@ static var _has_sparked: bool = false
 ## The highest notch on the knob.
 @export var highest_notch: int = 5
 
-@export_group("Look")
+@export_group("Body")
 ## The knob's radius in pixels.
 @export var radius: float = 11.0
-
-## How far the hand reaches from the knob's centre, in pixels.
-@export var hand_length: float = 40.0
 
 ## The knob's body.
 @export var body_colour: Color = Color(0.36, 0.4, 0.47)
@@ -44,8 +35,28 @@ static var _has_sparked: bool = false
 ## The pointer line on the knob's face.
 @export var pointer_colour: Color = Color(0.94, 0.89, 0.78)
 
+## Where the pointer line starts, as a fraction of the radius.
+@export var pointer_inner_ratio: float = 0.2
+
+## Where the pointer line ends, as a fraction of the radius.
+@export var pointer_outer_ratio: float = 0.9
+
+@export_group("Hand")
+## How far the hand reaches from the knob's centre, in pixels.
+@export var hand_length: float = 40.0
+
 ## The hand that reaches out from the knob to the setting.
 @export var hand_colour: Color = Color(0.16, 0.18, 0.23)
+
+@export_group("Spark")
+## How far a refused turn jolts the hand, in radians.
+@export var jolt_angle: float = 0.2
+
+## How long a refused turn's jolt takes to settle, in seconds.
+@export var jolt_seconds: float = 0.18
+
+## How strongly the sparks fly upward.
+@export var spark_lift: float = 2.0
 
 ## How long the glow takes to die out.
 @export var glow_seconds: float = 0.35
@@ -107,7 +118,7 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, radius, body_colour, true, -1.0, true)
 	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 32, ink_colour, 2.0, true)
 	draw_line(
-		pointer * _POINTER_INNER_RATIO, pointer * _POINTER_OUTER_RATIO, pointer_colour, 2.0, true
+		pointer * pointer_inner_ratio, pointer * pointer_outer_ratio, pointer_colour, 2.0, true
 	)
 
 
@@ -165,7 +176,7 @@ func _clockwise_per_notch() -> int:
 
 
 func _pointer_angle() -> float:
-	var jolt_angle: float = _jolt * _JOLT_ANGLE * _jolt_direction
+	var jolt_angle: float = _jolt * jolt_angle * _jolt_direction
 
 	return DialGauge.sweep_angle(_notch_weight(notch)) + jolt_angle
 
@@ -191,14 +202,14 @@ func _jolt_pointer(direction: float) -> void:
 		_jolt_tween.kill()
 
 	_jolt_tween = create_tween().set_trans(Tween.TRANS_BACK)
-	_jolt_tween.tween_property(self, "_jolt", 0.0, _JOLT_SECONDS)
+	_jolt_tween.tween_property(self, "_jolt", 0.0, jolt_seconds)
 
 
 func _throw_sparks(direction: float) -> void:
 	var outward := Vector2.from_angle(_pointer_angle())
 
 	spark.position = outward * hand_length
-	spark.direction = outward + outward.orthogonal() * direction + Vector2.UP * _SPARK_LIFT
+	spark.direction = outward + outward.orthogonal() * direction + Vector2.UP * spark_lift
 	spark.restart()
 
 

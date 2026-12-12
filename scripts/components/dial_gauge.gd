@@ -5,25 +5,8 @@ extends Node2D
 
 const _SWEEP_START: float = PI * 0.8
 const _SWEEP_END: float = PI * 2.2
-const _TICK_INNER_RATIO: float = 0.78
-const _MINOR_TICK_INNER_RATIO: float = 0.87
-const _TICK_OUTER_RATIO: float = 0.95
-const _NUMERAL_RATIO: float = 0.58
-const _NEEDLE_RATIO: float = 0.75
-const _NUMERAL_FONT_SIZE: int = 14
-const _CAPTION_FONT_SIZE: int = 10
-const _CAPTION_RATIO: float = 0.62
 
-## The gap between unnumbered ticks.
-@export var minor_step: int = 5:
-	set(value):
-		minor_step = value
-		queue_redraw()
-
-## The words in the gap at the foot of the gauge.
-@export var caption: String = ""
-
-@export_group("Look")
+@export_group("Face")
 ## The gauge's radius in pixels.
 @export var radius: float = 38.0
 
@@ -33,8 +16,45 @@ const _CAPTION_RATIO: float = 0.62
 ## The rim, ticks, numerals and caption.
 @export var ink_colour: Color = Color(0.16, 0.18, 0.23)
 
+@export_group("Ticks")
+## The gap between unnumbered ticks.
+@export var minor_step: int = 5:
+	set(value):
+		minor_step = value
+		queue_redraw()
+
+## Where a numbered tick starts, as a fraction of the radius.
+@export var tick_inner_ratio: float = 0.78
+
+## Where an unnumbered tick starts, as a fraction of the radius.
+@export var minor_tick_inner_ratio: float = 0.87
+
+## Where every tick ends, as a fraction of the radius.
+@export var tick_outer_ratio: float = 0.95
+
+@export_group("Numerals")
+## How far out the numerals sit, as a fraction of the radius.
+@export var numeral_ratio: float = 0.58
+
+## The numerals' font size.
+@export var numeral_font_size: int = 14
+
+@export_group("Needle")
+## The reading needle's length, as a fraction of the radius.
+@export var needle_ratio: float = 0.75
+
 ## The reading needle.
 @export var needle_colour: Color = Color(0.69, 0.23, 0.18)
+
+@export_group("Caption")
+## The words in the gap at the foot of the gauge.
+@export var caption: String = ""
+
+## How far below the centre the caption sits, as a fraction of the radius.
+@export var caption_ratio: float = 0.62
+
+## The caption's font size.
+@export var caption_font_size: int = 10
 
 ## The values marked with a number and a long tick, evenly spaced along the sweep.
 var numbered_marks: Array[float] = []:
@@ -54,7 +74,7 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, radius, face_colour, true, -1.0, true)
 	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, ink_colour, 2.0, true)
 	_draw_marks()
-	_draw_needle(reading, _NEEDLE_RATIO, needle_colour, 3.0)
+	_draw_needle(reading, needle_ratio, needle_colour, 3.0)
 	draw_circle(Vector2.ZERO, 3.0, ink_colour, true, -1.0, true)
 	_draw_caption()
 
@@ -105,7 +125,7 @@ func _direction_of(value: float) -> Vector2:
 
 
 func _draw_marks() -> void:
-	_draw_tick(_direction_of(0.0), _TICK_INNER_RATIO, 2.0)
+	_draw_tick(_direction_of(0.0), tick_inner_ratio, 2.0)
 
 	if numbered_marks.is_empty():
 		return
@@ -114,20 +134,20 @@ func _draw_marks() -> void:
 
 	for mark in range(minor_step, ceili(top_mark), maxi(minor_step, 1)):
 		if not numbered_marks.has(float(mark)):
-			_draw_tick(_direction_of(mark), _MINOR_TICK_INNER_RATIO, 1.0)
+			_draw_tick(_direction_of(mark), minor_tick_inner_ratio, 1.0)
 
 	for mark in numbered_marks:
 		var direction: Vector2 = _direction_of(mark)
 		var numeral: String = String.num(mark).trim_suffix(".0")
 
-		_draw_tick(direction, _TICK_INNER_RATIO, 2.0)
-		_draw_centred_text(numeral, direction * radius * _NUMERAL_RATIO, 0.3, _NUMERAL_FONT_SIZE)
+		_draw_tick(direction, tick_inner_ratio, 2.0)
+		_draw_centred_text(numeral, direction * radius * numeral_ratio, 0.3, numeral_font_size)
 
 
 func _draw_tick(direction: Vector2, inner_ratio: float, width: float) -> void:
 	draw_line(
 		direction * radius * inner_ratio,
-		direction * radius * _TICK_OUTER_RATIO,
+		direction * radius * tick_outer_ratio,
 		ink_colour,
 		width,
 		true
@@ -141,7 +161,7 @@ func _draw_needle(value: float, length_ratio: float, colour: Color, width: float
 
 
 func _draw_caption() -> void:
-	_draw_centred_text(caption, Vector2.DOWN * radius * _CAPTION_RATIO, 0.3, _CAPTION_FONT_SIZE)
+	_draw_centred_text(caption, Vector2.DOWN * radius * caption_ratio, 0.3, caption_font_size)
 
 
 # The baseline sits `drop` text heights below `anchor`, so text centres across it and hangs below.
