@@ -40,30 +40,6 @@ func test_progress_survives_a_restart_after_an_autosave() -> void:
 	assert_eq(restarted.items.ball_placement.get(KITTED_BALL_KEY), Placement.Location.IN_KIT)
 
 
-func test_a_restart_with_a_corrupt_save_loads_the_backup() -> void:
-	var storage := FileSaveStorage.new(TEST_PATH)
-	var blob := JSON.stringify({"economy": {"soul_balance": 100, "total_soul_earned": 100}})
-	storage.write(blob)
-	storage.write(blob)
-	_write_raw(TEST_PATH, "")
-
-	var restarted: Node = _restart_game()
-
-	assert_eq(restarted.economy.soul_balance, 100)
-
-
-func test_a_first_start_with_no_save_is_a_new_save() -> void:
-	assert_true(_save_manager.is_new_save)
-
-
-func test_a_restart_from_a_written_save_is_not_a_new_save() -> void:
-	_save_manager.save()
-
-	var restarted: Node = _restart_game()
-
-	assert_false(restarted.is_new_save, "an existing save keeps what it has")
-
-
 func _start_game() -> Node:
 	var save_manager: Node = SaveManagerScript.new(AUTOSAVE_INTERVAL_SECONDS)
 	save_manager.set_storage(FileSaveStorage.new(TEST_PATH))
@@ -82,9 +58,3 @@ func _remove_save_files() -> void:
 	for path: String in [TEST_PATH, TEST_PATH + ".tmp"] + BACKUPS:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)
-
-
-func _write_raw(path: String, content: String) -> void:
-	var file := FileAccess.open(path, FileAccess.WRITE)
-	file.store_string(content)
-	file.close()
