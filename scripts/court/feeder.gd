@@ -129,7 +129,7 @@ func _draw() -> void:
 	var visible_count: int = _visible_count(loaded)
 
 	for tube in _tube_count():
-		_draw_centred(manifold_texture, _tube_centre_x(tube), _tube_floor_y() - manifold_overlap)
+		_draw_centred(manifold_texture, _tube_centre_x(tube), _tube_bottom_y() - manifold_overlap)
 
 	for tube in _tube_count():
 		_draw_tube(tube, loaded, visible_count)
@@ -205,8 +205,9 @@ func _tube_top_y() -> float:
 	return hopper_bottom.position.y - _LOADED_BALL_RADIUS * (2 * balls_per_tube - 1)
 
 
-func _tube_floor_y() -> float:
-	return hopper_bottom.position.y + _LOADED_BALL_RADIUS
+# The foot of the glass, where the manifold tucks behind it.
+func _tube_bottom_y() -> float:
+	return _tube_top_y() + _half_size(tube_texture).y
 
 
 func _ball_centre(tube: int, slot: int) -> Vector2:
@@ -312,7 +313,8 @@ func _take_own_hit_shapes() -> void:
 
 
 func _fit_grab_area() -> void:
-	var tube_height: float = _tube_floor_y() - _tube_top_y()
+	# The grab area spans the ball stack, never the glass, so a headless run still holds balls.
+	var tube_height: float = 2.0 * _LOADED_BALL_RADIUS * balls_per_tube
 	var grab_rectangle := hopper_grab.collision_shape.shape as RectangleShape2D
 
 	grab_rectangle.size = Vector2(_row_width(), tube_height)
