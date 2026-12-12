@@ -1,4 +1,4 @@
-## Stands each owned upgrade that has a scene in the venue and fills the placement link of those that have one.
+## Stands the scene of each owned upgrade in the venue and fills the placement link of those that have one.
 
 class_name VenueItemPlacer
 extends Node2D
