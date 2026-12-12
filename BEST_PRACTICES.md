@@ -59,7 +59,7 @@ Name each `@export_group` after the part it shapes: Face, Hand, Spark. The engin
 
 A group holds at most five exports. Past five, split it by part. The ungrouped exports at the top of a script, before the first group, count as one group too. Node wiring and the like sit there.
 
-`.ci/check_export_groups.py` enforces the count and the catch-all names, in the pre-commit hook and the CI lint job. An `@export_subgroup` starts a new counted group.
+`.ci/check_export_groups.py` enforces the count and the catch-all names, in the pre-commit hook and the CI lint job. A subgroup or category starts a new counted group, and an empty group name returns to the ungrouped exports.
 
 ### A `Resource` answers questions about its own fields
 
