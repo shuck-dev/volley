@@ -8,10 +8,15 @@ This project uses [GUT 9.x](https://github.com/bitwes/Gut) for testing, run via 
 tests/
 ├── unit/           # Pure-logic tests: no Node, no scene tree, no stub
 ├── integration/    # Core-loop tests driven through simulated user input
+├── node/           # Real logic that needs nodes or physics to run, with no player flow
 └── smoke/          # Checks that load the project's scenes and fail on broken setup
 ```
 
 ## Principles
+
+### Node tests hold logic that needs the scene tree but has no player flow
+
+`tests/node/` holds tests of real logic that needs nodes or physics to run and has no player flow to drive it. `test_goop_ball.gd` is the example: a split goop merges into the goop it touches through a physics contact, and no player action triggers that. Unit tests stay pure logic.
 
 ### Unit tests are pure logic only
 
@@ -37,12 +42,24 @@ Nodes call autoloads by name (`EconomyManager.get_soul_balance()`), with no fiel
 
 ### Name a test by what it tests
 
-The function name is the whole title GUT shows, so it carries the meaning.
+The function name is the whole title GUT shows, so it carries the meaning. A unit test name is a statement, then an optional `when` condition. An integration test name is the player's flow. Each test checks the effect of an action: a ball lands on the court, soul is spent, an upgrade unlocks. Write no test for an action with no effect, such as dropping a bought ball back on the shop.
 
-- **Tests an internal value or mechanism, no player in sight.** Name the input and the literal result: `condition_<verb>_value`. Right for a pure-logic unit where the thing under test is the internals: `test_apex_below_ceiling_returns_arc_bend`, `test_apex_above_ceiling_exceeds_arc_bend`, `test_zero_bend_returns_zero`.
-- **Tests a player-observable behaviour** (integration). Name the behaviour the player would see: `test_second_hit_does_not_change_pitch`, `test_streak_break_resets_the_counter`.
+#### Unit tests
 
-Keep the name to the input and the outcome. `test_steep_entry_bends_harder` describes a feel; `test_apex_above_ceiling_exceeds_arc_bend` says the input and the result. And follow the names already in the file: a new test matches its siblings.
+- **Statement first.** The name opens on the claim the test checks: `test_apex_stays_under_the_cap_for_every_shot`.
+- **Condition as `when`.** A scenario the test arranges follows the statement: `test_apex_stays_under_the_cap_when_the_bound_is_crossed_mid_frame`. A leading `with ...` clause leaves no statement.
+- **Subject and verb.** The subject is the thing under test, and its verb is something that subject can do. Autoplay drives Sam; Sam returns the ball.
+- **Exact setup words.** A condition names one state: `no_ball_in_play` names the court when autoplay switches on, where `empty_court` could mean no items.
+- **Claim what the test arranges.** A test that serves one ball has no "next" ball in its name.
+- **Input and result.** A test of a value or mechanism names the input and the literal result: `test_arc_acceleration_returns_the_arc_bend_when_under_the_cap`.
+- **Literal words.** Name the value the test sets and the result it checks, not how the result feels: `test_apex_is_below_half_the_cap_when_a_low_drive_is_launched`, not `test_steep_entry_bends_harder`.
+
+#### Integration tests
+
+- **Name the flow.** The name starts at the player's action: `test_buy_ball_and_drop_it_on_court`.
+- **The player is implied.** The name drops articles and states no player.
+- **No expectation, no `when`.** The name says what the player does, not what the test expects: `test_let_go_before_paying_and_get_soul_back`.
+- **Several checks along one flow.** A flow test asserts at each step of the flow.
 
 ### Format the body as arrange / act / assert
 
