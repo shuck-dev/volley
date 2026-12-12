@@ -65,6 +65,8 @@ func test_a_held_hopper_ball_is_not_served() -> void:
 
 	await wait_for_signal(_feeder.serve_timer.timeout, SERVE_INTERVAL_SECONDS * 4)
 
+	_feeder.serve_timer.stop()
+
 	assert_null(BallTracker.get_ball_for_key(ball_key))
 	assert_eq(BallTracker.count_balls_in_play(), 0)
 
