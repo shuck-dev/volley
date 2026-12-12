@@ -11,9 +11,9 @@ const _TICK_OUTER_RATIO: float = 0.95
 const _NUMERAL_RATIO: float = 0.58
 const _NEEDLE_RATIO: float = 0.75
 const _SET_POINT_RATIO: float = 0.9
-const _NUMERAL_FONT_SIZE: int = 12
-const _CAPTION_FONT_SIZE: int = 8
-const _CAPTION_RATIO: float = 0.66
+const _NUMERAL_FONT_SIZE: int = 14
+const _CAPTION_FONT_SIZE: int = 10
+const _CAPTION_RATIO: float = 0.16
 
 ## The gap between unnumbered ticks.
 @export var minor_step: int = 5:
@@ -21,7 +21,7 @@ const _CAPTION_RATIO: float = 0.66
 		minor_step = value
 		queue_redraw()
 
-## The words in the gap at the foot of the gauge.
+## The words above the needles' pivot.
 @export var caption: String = ""
 
 @export_group("Look")
@@ -132,7 +132,7 @@ func _draw_needle(value: float, length_ratio: float, colour: Color, width: float
 
 
 func _draw_caption() -> void:
-	_draw_centred_text(caption, Vector2.DOWN * radius * _CAPTION_RATIO, 0.3, _CAPTION_FONT_SIZE)
+	_draw_centred_text(caption, Vector2.UP * radius * _CAPTION_RATIO, 0.3, _CAPTION_FONT_SIZE)
 
 
 # The baseline sits `drop` text heights below `anchor`, so text centres across it and hangs below.
