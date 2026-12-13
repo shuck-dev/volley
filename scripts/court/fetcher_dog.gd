@@ -107,12 +107,12 @@ static func trip_size(capacity: int, feeder_room: int) -> int:
 
 
 func _look_for_ball() -> bool:
-	var out_of_play: Array[Ball] = []
+	var out_at_rest: Array[Ball] = []
 	var positions: Array[Vector2] = []
 
-	out_of_play.assign(BallTracker.get_balls().filter(_is_out_of_play))
+	out_at_rest.assign(BallTracker.get_balls().filter(_is_out_at_rest))
 
-	for ball: Ball in out_of_play:
+	for ball: Ball in out_at_rest:
 		positions.append(ball.global_position)
 
 	# Without feeder room the dog restacks next to Sam, so only balls already on the stack stay put.
@@ -125,12 +125,12 @@ func _look_for_ball() -> bool:
 	if index < 0:
 		return false
 
-	_target = out_of_play[index]
+	_target = out_at_rest[index]
 	_errand = Errand.TO_BALL
 
 	_face(_target.global_position.x - global_position.x)
 	_settle(false)
-	_play(&"run" if _carried_keys.is_empty() else &"carry_walk")
+	_play(_chase_animation())
 
 	return true
 
@@ -160,7 +160,7 @@ func _rest(delta: float) -> void:
 
 
 func _walk_to_ball(delta: float) -> void:
-	if not _is_out_of_play(_target):
+	if not _is_out_at_rest(_target):
 		_continue_trip()
 
 		return
@@ -171,7 +171,7 @@ func _walk_to_ball(delta: float) -> void:
 	_face(ball_x - global_position.x)
 
 	if not _walk_to(_mouth_lands_on(ball_x), delta):
-		_play(&"run" if _carried_keys.is_empty() else &"carry_walk")
+		_play(_chase_animation())
 
 		return
 
@@ -266,6 +266,10 @@ func _floor_y() -> float:
 	return BallTracker.get_court_ball_spawn().y
 
 
+func _chase_animation() -> StringName:
+	return &"run" if _carried_keys.is_empty() else &"carry_walk"
+
+
 func _speed() -> float:
 	var speed: float = walk_speed * (1.0 + UpgradeManager.get_bonus(UpgradeManager.DOG_SPEED_KEY))
 
@@ -316,7 +320,7 @@ func _feeder_room() -> int:
 
 # A missed ball counts while it still bounces, so the dog sets off at the miss, not once it settles.
 # Freeing a picked-up ball wakes those near it, so the chase also holds through that, godot#64890.
-func _is_out_of_play(ball: Ball) -> bool:
+func _is_out_at_rest(ball: Ball) -> bool:
 	return (
 		is_instance_valid(ball)
 		and not ball.is_temporary
@@ -360,7 +364,7 @@ func _on_animation_finished() -> void:
 	if _errand != Errand.PICKING_UP:
 		return
 
-	if not _is_out_of_play(_target):
+	if not _is_out_at_rest(_target):
 		_drop_from_mouth()
 		_continue_trip()
 
