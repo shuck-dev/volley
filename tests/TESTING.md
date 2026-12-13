@@ -109,17 +109,16 @@ Prefer the signal asserts for behaviour that other systems hear; prefer public-s
 
 For a behaviour that is one rule over a table of inputs, use `use_parameters` instead of N near-identical functions. One function runs once per row.
 
-Build the table with `ParameterFactory.named_parameters` so each row reads by column name (`row.time_to_contact`) instead of index (`row[0]`). Declare it at script level, one comment per row saying what the case is:
+Build the table with `ParameterFactory.named_parameters` so each row reads by column name (`row.time_to_contact`) instead of index (`row[0]`). Declare it at script level. A test file carries no comments, so a row that needs explaining is a row to split into a test with a name:
 
 ```gdscript
-# A 3-frame wind-up at 4 fps takes 0.75s.
 var speed_scale_cases: Array = ParameterFactory.named_parameters(
 	["time_to_contact", "contact_frame", "fps", "expected"],
 	[
-		[1.0, 3, 4.0, -1.0],  # further than a wind-up away: wait
-		[0.75, 3, 4.0, 1.0],  # one wind-up away: start at normal speed
-		[0.25, 3, 4.0, 3.0],  # exactly the cap
-		[0.5, 0, 4.0, -1.0],  # no wind-up to play
+		[1.0, 3, 4.0, -1.0],
+		[0.75, 3, 4.0, 1.0],
+		[0.25, 3, 4.0, 3.0],
+		[0.5, 0, 4.0, -1.0],
 	]
 )
 
@@ -147,7 +146,7 @@ This is the GUT-native answer to fragmented input-table suites; collapse those r
 
 ### Naming a test file
 
-A test file for a whole class is `test_<class>.gd`. A test file that covers one concern of a class is `test_<class>.<concern>.gd`, with the class in snake_case before the dot. A concern file needs no whole-class sibling, for example `tests/unit/shop/test_shop_shelf.sellable.gd`.
+A test file for a whole class is `test_<class>.gd`. A test file that covers one concern of a class is `test_<class>.<concern>.gd`, with the class in snake_case before the dot. The part before the dot is the stem of a script under `scripts/`, and `.ci/check_test_names.py` checks it for `tests/unit` and `tests/node`, bar `tests/unit/build`. A concern file needs no whole-class sibling, for example `tests/unit/shop/test_shop_shelf.sellable.gd`.
 
 The dot keeps the class under test readable from the file name, and a class's files sort together. GUT loads any file whose name begins with `test_` and ends with `.gd` (`_get_files` in `addons/gut/gut.gd`).
 
