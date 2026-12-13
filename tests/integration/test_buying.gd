@@ -185,35 +185,34 @@ func test_let_go_before_paying_and_get_soul_back() -> void:
 	assert_eq(BallTracker.count_balls_in_play(), 0, "no ball reaches the court")
 
 
-func _shelf_item() -> ShopItem:
+func _stocked_items() -> Array[ShopItem]:
+	var stocked: Array[ShopItem] = []
+
 	for child: Node in _shop.shelf.get_children():
 		if child is ShopItem and child.ball_definition != null:
-			return child
+			stocked.append(child)
 
-	return null
+	return stocked
+
+
+func _shelf_item() -> ShopItem:
+	var stocked: Array[ShopItem] = _stocked_items()
+
+	return null if stocked.is_empty() else stocked[0]
 
 
 # Measured from the shop, which slides beside the balance button as the balance changes width.
 func _slot_positions_in_shop() -> Dictionary:
 	var positions: Dictionary = {}
 
-	for child: Node in _shop.shelf.get_children():
-		if child is ShopItem and child.ball_definition != null:
-			positions[child] = child.get_global_rect().position - _shop.global_position
+	for item: ShopItem in _stocked_items():
+		positions[item] = item.get_global_rect().position - _shop.global_position
 
 	return positions
 
 
 func _stocked_count() -> int:
-	return (
-		_shop
-		. shelf
-		. get_children()
-		. filter(
-			func(child: Node) -> bool: return child is ShopItem and child.ball_definition != null
-		)
-		. size()
-	)
+	return _stocked_items().size()
 
 
 func _screen_position_of_item(item: ShopItem) -> Vector2:
