@@ -12,11 +12,18 @@ signal pressed
 ## The press area the player takes the ball in the mouth from.
 @export var mouth_grab: GrabArea
 
+## How long the next ball takes to roll from the cheeks into the mouth, in seconds.
+@export var surface_seconds: float = 0.25
+
+@export_group("Cheeks")
 ## The cheeks, one frame of swelling for each ball held behind the one in the mouth.
 @export var cheeks: AnimatedSprite2D
 
-## How long the next ball takes to roll from the cheeks into the mouth, in seconds.
-@export var surface_seconds: float = 0.25
+## How far the cheeks overshoot their new size when a ball goes in or comes out.
+@export var cheek_squash: float = 0.15
+
+## How long the cheeks take to settle at their new size, in seconds.
+@export var cheek_squash_seconds: float = 0.15
 
 var _balls: Array[CarriedBall] = []
 var _cheek_rest: Vector2
@@ -25,10 +32,13 @@ var _cheek_position: Vector2
 var _mouth_position: Vector2
 var _surface_progress: float = 1.0
 var _surface_tween: Tween
+var _cheek_scale: Vector2
+var _squash_tween: Tween
 
 
 func _ready() -> void:
 	_cheek_rest = cheeks.position
+	_cheek_scale = cheeks.scale
 	_mouth_rest = mouth_ball.position
 
 	mouth_ball.hide()
@@ -60,7 +70,7 @@ func keys() -> Array[String]:
 	return carried_keys
 
 
-## Takes `ball` in, into the mouth when it is empty and into the cheeks after that.
+## Takes `ball` into the mouth, pushing any ball already there back into the cheeks.
 func hold(ball: Ball) -> void:
 	var carried_ball := CarriedBall.new()
 	carried_ball.key = ball.ball_key
@@ -70,12 +80,13 @@ func hold(ball: Ball) -> void:
 		carried_ball.scale = ball.sprite.scale
 		carried_ball.texture_filter = ball.sprite.texture_filter
 
-	_balls.append(carried_ball)
+	_balls.push_front(carried_ball)
 
-	if _balls.size() == 1:
-		_show_in_mouth(carried_ball)
-
+	_show_in_mouth(carried_ball)
 	_refresh_cheeks()
+
+	if _balls.size() > 1:
+		_squash_cheeks(1.0 + cheek_squash)
 
 
 ## Where the ball in the mouth sits in the world.
@@ -97,6 +108,7 @@ func release_front() -> void:
 
 	_show_in_mouth(_balls[0])
 	_refresh_cheeks()
+	_squash_cheeks(1.0 - cheek_squash)
 	_roll_forward()
 
 
@@ -136,6 +148,7 @@ func _empty_mouth() -> void:
 	mouth_grab.input_pickable = false
 
 	_stop_roll()
+	_squash_cheeks(1.0)
 	_refresh_cheeks()
 
 
@@ -148,6 +161,20 @@ func _refresh_cheeks() -> void:
 		var step_count: int = cheeks.sprite_frames.get_frame_count(cheeks.animation)
 
 		cheeks.frame = mini(held_behind, step_count) - 1
+
+
+# The cheeks jump to `ratio` of their size and spring back, so a step in or out reads at a glance.
+func _squash_cheeks(ratio: float) -> void:
+	if _squash_tween != null and _squash_tween.is_valid():
+		_squash_tween.kill()
+
+	cheeks.scale = _cheek_scale * ratio
+
+	if is_equal_approx(ratio, 1.0):
+		return
+
+	_squash_tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_squash_tween.tween_property(cheeks, "scale", _cheek_scale, cheek_squash_seconds)
 
 
 func _roll_forward() -> void:
