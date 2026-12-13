@@ -18,6 +18,28 @@ static func bounce_direction(
 	if horizontal_sign == 0.0:
 		return null
 
+	return return_direction(
+		horizontal_sign,
+		signf(ball_velocity.y),
+		ball_position,
+		paddle_position,
+		paddle_half_height,
+		return_angle_max_degrees,
+		return_angle_floor_degrees,
+	)
+
+
+## Returns a hit's direction along `horizontal_sign`, angled by where the ball met the paddle.
+## A zero `incoming_y_sign` (a resting ball) breaks a dead-centre contact downward.
+static func return_direction(
+	horizontal_sign: float,
+	incoming_y_sign: float,
+	ball_position: Vector2,
+	paddle_position: Vector2,
+	paddle_half_height: float,
+	return_angle_max_degrees: float,
+	return_angle_floor_degrees: float,
+) -> Vector2:
 	var placement_angle: float = (
 		contact_placement(
 			ball_position, paddle_position, paddle_half_height, return_angle_max_degrees
@@ -26,12 +48,30 @@ static func bounce_direction(
 	)
 	var target_angle: float = clamp_to_legal_bounce_range(
 		placement_angle,
-		signf(ball_velocity.y),
+		incoming_y_sign,
 		return_angle_floor_degrees,
 		BOUNCE_MAX_ANGLE_DEGREES,
 	)
 
 	return launch_direction(target_angle, horizontal_sign)
+
+
+## Returns the horizontal direction a swing from lane `paddle_x` drives a ball: toward the court.
+static func court_facing_sign(paddle_x: float) -> float:
+	return -signf(paddle_x)
+
+
+## Returns a free ball's velocity after a swing along `direction`, capped at `max_speed`.
+## Motion back toward the paddle is cancelled first, so a struck ball always leaves the paddle.
+static func free_launch_velocity(
+	ball_velocity: Vector2, direction: Vector2, swing_speed: float, max_speed: float
+) -> Vector2:
+	var kept_velocity: Vector2 = ball_velocity
+
+	if signf(kept_velocity.x) == -signf(direction.x):
+		kept_velocity.x = 0.0
+
+	return (kept_velocity + direction * swing_speed).limit_length(max_speed)
 
 
 ## Returns the horizontal direction a bounce sends the ball in, opposite its incoming direction.
