@@ -140,6 +140,7 @@ func _empty_mouth() -> void:
 
 	mouth_grab.input_pickable = false
 
+	_stop_roll()
 	_refresh_cheeks()
 
 
@@ -153,13 +154,19 @@ func _refresh_cheeks() -> void:
 
 
 func _roll_forward() -> void:
-	if _surface_tween != null and _surface_tween.is_valid():
-		_surface_tween.kill()
-
+	_stop_roll()
 	_set_surface_progress(0.0)
 
 	_surface_tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_surface_tween.tween_method(_set_surface_progress, 0.0, 1.0, surface_seconds)
+
+
+# A roll cut short settles at the mouth, so the next ball held never starts partway along it.
+func _stop_roll() -> void:
+	if _surface_tween != null and _surface_tween.is_valid():
+		_surface_tween.kill()
+
+	_set_surface_progress(1.0)
 
 
 func _set_surface_progress(progress: float) -> void:
