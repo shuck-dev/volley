@@ -181,7 +181,7 @@ func _hit_free_ball(ball: Ball) -> void:
 			ball.linear_velocity,
 			direction,
 			GameRules.paddle.free_hit_swing_speed,
-			ball.ball_world_max_speed,
+			GameRules.BALL_WORLD_MAX_SPEED,
 		)
 	)
 
