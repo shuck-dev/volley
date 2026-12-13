@@ -88,7 +88,7 @@ pre-commit:
         - "addons/**"
       run: python3 .ci/check_ext_resource_uids.py
     test-names:
-      glob: "tests/{unit,node}/**/*.gd"
+      glob: "tests/{unit,node}/**.gd"
       exclude:
         - "addons/**"
       run: python3 .ci/check_test_names.py {staged_files}
