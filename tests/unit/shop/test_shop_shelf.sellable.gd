@@ -11,7 +11,7 @@ func test_sellable_excludes_starting_balls() -> void:
 	)
 
 
-func test_real_old_ball_is_never_sellable() -> void:
+func test_sellable_excludes_old_ball_when_extra_copies_allowed() -> void:
 	var old_ball: BallDefinition = load("res://resources/items/old_ball.tres")
 
 	assert_false(ShopShelf.sellable([old_ball] as Array[BallDefinition], {}, 3).has(old_ball))
