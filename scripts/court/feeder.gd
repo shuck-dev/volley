@@ -77,6 +77,8 @@ var _starting_drop_width: float = 0.0
 func _ready() -> void:
 	super._ready()
 
+	assert(starting_capacity >= 1 and balls_per_tube >= 1, "a feeder needs a tube of slots")
+
 	serve_timer.timeout.connect(_on_serve_timer_timeout)
 	hopper_grab.grabbed.connect(_on_hopper_grabbed)
 	BallManager.state_changed.connect(queue_redraw, CONNECT_DEFERRED)
@@ -148,7 +150,7 @@ func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vecto
 
 
 func capacity() -> int:
-	var added_tubes: int = UpgradeManager.get_level(UpgradeManager.FEEDER_CAPACITY_KEY)
+	var added_tubes: int = roundi(UpgradeManager.get_bonus(UpgradeManager.FEEDER_CAPACITY_KEY))
 
 	return starting_capacity + added_tubes * balls_per_tube
 
@@ -257,6 +259,7 @@ func _fit_hopper() -> void:
 	_hopper.foot = hopper_bottom.position
 
 	_fit_hit_shapes()
+	_fit_body_ends()
 
 
 func _fit_hit_shapes() -> void:
@@ -266,10 +269,19 @@ func _fit_hit_shapes() -> void:
 
 	grab_rectangle.size = grab_rect.size
 	hopper_grab.position = grab_rect.get_center()
-	drop_rectangle.size.x = maxf(_starting_drop_width, _hopper.row_width())
+	drop_rectangle.size.x = maxf(_starting_drop_width, _hopper.body_width())
 
 
-func _on_upgrade_level_changed(_upgrade_key: StringName, _level: int) -> void:
+# The dial cap and the serve mouth are painted on the chassis ends, so they move as it grows.
+func _fit_body_ends() -> void:
+	serve_point.position = _hopper.serve_mouth()
+	dial_inset.dial_point.position = _hopper.dial_cap()
+
+
+func _on_upgrade_level_changed(upgrade_key: StringName, _level: int) -> void:
+	if upgrade_key != UpgradeManager.FEEDER_CAPACITY_KEY:
+		return
+
 	_fit_hopper()
 	queue_redraw()
 

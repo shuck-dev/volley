@@ -101,6 +101,20 @@ func test_feeder_refuses_ball_when_full() -> void:
 	assert_false(_feeder.can_accept(another, inside, inside))
 
 
+func test_feeder_accepts_one_more_tube_when_a_capacity_level_is_owned() -> void:
+	var inside: Vector2 = _feeder.global_position + Vector2(0, -55)
+
+	SaveManager.upgrades.levels[UpgradeManager.FEEDER_CAPACITY_KEY] = 1
+
+	for _index in _feeder.starting_capacity:
+		BallManager.load_into_feeder(BallManager.take("ball_alpha"))
+
+	var another := HeldBall.new(BallManager.take("ball_alpha"), null, false)
+
+	assert_eq(_feeder.capacity(), _feeder.starting_capacity + _feeder.balls_per_tube)
+	assert_true(_feeder.can_accept(another, inside, inside), "the fourth ball fits a second tube")
+
+
 func test_feeder_holds_one_more_tube_for_each_capacity_level() -> void:
 	SaveManager.upgrades.levels[UpgradeManager.FEEDER_CAPACITY_KEY] = 2
 
@@ -116,3 +130,17 @@ func test_hopper_grab_area_widens_by_a_tube_for_each_capacity_level() -> void:
 	UpgradeManager.upgrade_level_changed.emit(UpgradeManager.FEEDER_CAPACITY_KEY, 2)
 
 	assert_eq(grab_shape.size.x, one_tube_width * 3)
+
+
+func test_the_chassis_ends_move_out_with_the_body() -> void:
+	var serve_left: float = _feeder.serve_point.position.x
+	var dial_right: float = _feeder.dial_inset.dial_point.position.x
+
+	SaveManager.upgrades.levels[UpgradeManager.FEEDER_CAPACITY_KEY] = 2
+
+	UpgradeManager.upgrade_level_changed.emit(UpgradeManager.FEEDER_CAPACITY_KEY, 2)
+
+	var bay: float = 2.0 * _feeder.tube_width
+
+	assert_almost_eq(_feeder.serve_point.position.x, serve_left - bay * 0.5, 0.01)
+	assert_almost_eq(_feeder.dial_inset.dial_point.position.x, dial_right + bay * 0.5, 0.01)

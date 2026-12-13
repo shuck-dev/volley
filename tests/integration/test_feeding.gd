@@ -110,16 +110,24 @@ func test_take_ball_from_hopper_and_drop_it_back_on_feeder() -> void:
 
 
 func test_lift_ball_from_overfull_feeder_and_put_it_back() -> void:
+	var loaded_keys: Array[String] = []
+	var picked_up: Array[String] = []
+
 	for _index in _feeder.capacity() + 1:
-		BallManager.load_into_feeder(BallManager.take("ball_alpha"))
+		var ball_key: String = BallManager.take("ball_alpha")
+
+		loaded_keys.append(ball_key)
+		BallManager.load_into_feeder(ball_key)
+
+	_drag.pickup_started.connect(func(ball_key: String) -> void: picked_up.append(ball_key))
 
 	await InputTestHelpers.press_at(self, _hopper_screen_position())
 
+	assert_eq(picked_up, [loaded_keys[_feeder.capacity() - 1]], "the drawn top ball lifts")
+
 	await InputTestHelpers.release_at(self, _hopper_screen_position())
 
-	var loaded_count: int = BallManager.get_balls_in(Placement.Location.IN_FEEDER).size()
-
-	assert_eq(loaded_count, _feeder.capacity() + 1)
+	assert_eq(BallManager.get_balls_in(Placement.Location.IN_FEEDER).size(), _feeder.capacity() + 1)
 
 
 # A ball still held when the test ends would be dropped after the autoloads are restored.
