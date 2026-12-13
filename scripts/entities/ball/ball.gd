@@ -23,7 +23,7 @@ enum PlayState {
 const STORED_CONFIG: BallStateConfig = preload("res://resources/ball/states/stored.tres")
 const PLAY_ACTIVE_CONFIG: BallStateConfig = preload("res://resources/ball/states/play_active.tres")
 const OUT_REST_CONFIG: BallStateConfig = preload("res://resources/ball/states/out_rest.tres")
-const OUT_STRUCK_CONFIG: BallStateConfig = preload("res://resources/ball/states/out_struck.tres")
+const OUT_FREE_HIT_CONFIG: BallStateConfig = preload("res://resources/ball/states/free_hit.tres")
 
 ## Item key this ball represents, read on adoption to find its BallDefinition.
 @export var ball_key: String = ""
@@ -180,7 +180,7 @@ func hit() -> void:
 
 ## Sends a ball out of play flying at `launch_velocity`, light and lively until its next state.
 func take_free_hit(launch_velocity: Vector2) -> void:
-	OUT_STRUCK_CONFIG.apply(self)
+	OUT_FREE_HIT_CONFIG.apply(self)
 	sleeping = false
 	linear_velocity = launch_velocity
 
