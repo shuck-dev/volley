@@ -125,8 +125,8 @@ func _process(delta: float) -> void:
 
 	_swing_needle(delta)
 
-	# The needle rests at zero until a ball is loaded and Sam has room, so the dial reads as ready.
-	if _is_serve_due and SamRoom.has_room(1 if is_holding_ball else 0) and serve_next():
+	# The needle rests at zero until a ball is loaded and Sam has capacity, so the dial reads as ready.
+	if _is_serve_due and not LevitationCapacity.is_full(_held_count()) and serve_next():
 		_restart_countdown()
 
 
@@ -230,6 +230,16 @@ func _notch_weights() -> Array[float]:
 		weights.append(DialGauge.scale_weight(interval, gauge.numbered_marks))
 
 	return weights
+
+
+# A ball the player carries is still Sam's, so it holds one of his levitation slots.
+func _held_count() -> int:
+	var drag_controller: ItemDragController = placement_link.drag_controller
+	var is_holding_own_ball: bool = (
+		drag_controller != null and drag_controller.is_holding_own_ball()
+	)
+
+	return 1 if is_holding_own_ball else 0
 
 
 # A restarted countdown is a jump up, so the needle swings back to it rather than snapping.
