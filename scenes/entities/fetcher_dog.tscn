@@ -43,10 +43,12 @@ scale = Vector2(0.8, 0.8)
 
 [node name="CarriedBall" type="Sprite2D" parent="CarriedBalls" unique_id=1752938402]
 visible = false
+position = Vector2(66, -36)
 
 [node name="MouthGrab" type="Area2D" parent="CarriedBalls" unique_id=504630763 node_paths=PackedStringArray("collision_shape")]
 monitoring = false
 monitorable = false
+position = Vector2(66, -36)
 script = ExtResource("4_grab")
 collision_shape = NodePath("CollisionShape2D")
 
