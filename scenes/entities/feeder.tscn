@@ -34,6 +34,7 @@ monitoring = false
 script = ExtResource("1_feeder")
 serve_timer = NodePath("ServeTimer")
 serve_point = NodePath("ServePoint")
+quick_turns_to_break = 20
 hopper_bottom = NodePath("HopperBottom")
 hopper_grab = NodePath("HopperGrab")
 placement_link = NodePath("PlacementLink")
