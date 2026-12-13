@@ -1,4 +1,5 @@
-## The hopper's shape: how many tubes stand in its row, where each ball sits, and how wide the chassis is to carry them.
+## The hopper's shape: how many tubes stand in its row and where each ball sits.
+## It also says how wide the chassis must be to carry them.
 
 class_name HopperLayout
 extends RefCounted
@@ -62,6 +63,11 @@ func grab_rect() -> Rect2:
 ## The chassis carries one bay per tube, so it spans the row plus the art's own two ends.
 func body_width() -> float:
 	return row_width() + BODY_WIDTH - tube_width
+
+
+## How much wider than the art's own bay the stretched middle band draws.
+func bay_width() -> float:
+	return body_width() - BODY_WIDTH
 
 
 func body_left() -> float:

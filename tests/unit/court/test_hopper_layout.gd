@@ -100,3 +100,18 @@ func test_the_chassis_ends_stay_clear_of_the_glass_at_full_capacity() -> void:
 
 	assert_lt(_layout.serve_mouth().x, row_left)
 	assert_gt(_layout.dial_cap().x, row_right)
+
+
+func test_an_even_row_keeps_its_half_tube_offset() -> void:
+	_layout.capacity = 12
+
+	assert_almost_eq(_layout.tube_centre_x(0), -42.0, 0.001)
+	assert_almost_eq(_layout.tube_centre_x(3), 42.0, 0.001)
+
+
+func test_the_middle_band_stretches_a_tube_wider_per_extra_tube() -> void:
+	assert_almost_eq(_layout.bay_width(), 0.0, 0.001)
+
+	_layout.capacity = 12
+
+	assert_almost_eq(_layout.bay_width(), 84.0, 0.001)

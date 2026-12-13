@@ -22,24 +22,29 @@ var intake_overlap: float = 4.0
 var loaded_ball_colour: Color = Color(0.93, 0.88, 0.74)
 
 
-func paint(canvas: CanvasItem, layout: HopperLayout, loaded: Array[String], visible: int) -> void:
+## Paints the chassis and the tubes, showing the first `visible_count` balls.
+func paint(
+	canvas: CanvasItem, layout: HopperLayout, loaded: Array[String], visible_count: int
+) -> void:
 	_paint_body(canvas, layout)
 
 	for tube in layout.tube_count():
-		_paint_tube(canvas, layout, tube, loaded, visible)
+		_paint_tube(canvas, layout, tube, loaded, visible_count)
 
 
 func _paint_body(canvas: CanvasItem, layout: HopperLayout) -> void:
-	var art: Vector2 = _half_size(body_texture)
+	var art_size: Vector2 = _half_size(body_texture)
 
-	if art == Vector2.ZERO:
+	if art_size == Vector2.ZERO:
 		return
 
+	assert(art_size.x == HopperLayout.BODY_WIDTH, "the chassis art is 80 wide at its drawn size")
+
 	var left: float = layout.body_left()
-	var bay: float = layout.body_width() - art.x
+	var bay: float = layout.bay_width()
 	var middle_left: float = HopperLayout.BODY_MIDDLE_LEFT
 	var middle_width: float = HopperLayout.BODY_MIDDLE_RIGHT - middle_left
-	var right_width: float = art.x - HopperLayout.BODY_MIDDLE_RIGHT
+	var right_width: float = art_size.x - HopperLayout.BODY_MIDDLE_RIGHT
 	var height: float = HopperLayout.BODY_HEIGHT
 
 	_paint_slice(canvas, 0.0, middle_left, Rect2(left, HopperLayout.BODY_TOP, middle_left, height))
@@ -67,7 +72,7 @@ func _paint_slice(canvas: CanvasItem, start: float, width: float, target: Rect2)
 
 
 func _paint_tube(
-	canvas: CanvasItem, layout: HopperLayout, tube: int, loaded: Array[String], visible: int
+	canvas: CanvasItem, layout: HopperLayout, tube: int, loaded: Array[String], visible_count: int
 ) -> void:
 	var centre_x: float = layout.tube_centre_x(tube)
 	var top_y: float = layout.tube_top_y()
@@ -80,12 +85,12 @@ func _paint_tube(
 	for slot in layout.balls_per_tube:
 		var index: int = tube * layout.balls_per_tube + slot
 
-		if index < visible:
+		if index < visible_count:
 			_paint_ball(canvas, loaded[index], layout.ball_centre(tube, slot))
 
-	var rim_height: float = _half_size(tube_rim_texture).y
+	var rim_half_height: float = _half_size(tube_rim_texture).y
 
-	_centred(canvas, tube_rim_texture, centre_x, top_y - rim_height * 0.5)
+	_centred(canvas, tube_rim_texture, centre_x, top_y - rim_half_height * 0.5)
 
 
 func _centred(canvas: CanvasItem, texture: Texture2D, centre_x: float, top_y: float) -> void:
@@ -110,7 +115,7 @@ func _paint_ball(canvas: CanvasItem, ball_key: String, centre: Vector2) -> void:
 	canvas.draw_texture_rect(art, Rect2(centre - extent, extent * 2.0), false)
 
 
-# CI checks out without the LFS art, so a missing texture draws nothing.
+# The test checkout has no LFS blobs, so art loads null and must draw nothing.
 func _half_size(texture: Texture2D) -> Vector2:
 	if texture == null:
 		return Vector2.ZERO
