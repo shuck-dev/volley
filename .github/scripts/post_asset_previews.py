@@ -84,15 +84,15 @@ def post_comment(environment: Environment, review_comments: list[dict], png_path
     comment_id = existing_comment_id(review_comments, png_path)
 
     if comment_id is not None:
-        gh_api(f"repos/{environment.repository}/pulls/comments/{comment_id}", "-X", "PATCH", "-F", f"body={body}")
+        gh_api(f"repos/{environment.repository}/pulls/comments/{comment_id}", "-X", "PATCH", "-f", f"body={body}")
 
         return
 
     gh_api(
         f"repos/{environment.repository}/pulls/{environment.pull_request_number}/comments",
-        "-F", f"commit_id={environment.commit_sha}",
-        "-F", f"path={png_path}",
-        "-F", f"body={body}",
+        "-f", f"commit_id={environment.commit_sha}",
+        "-f", f"path={png_path}",
+        "-f", f"body={body}",
         "-F", "subject_type=file",
     )
 
