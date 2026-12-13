@@ -30,6 +30,7 @@ static func bounce_direction(
 
 
 ## Returns a hit's direction along `horizontal_sign`, angled by where the ball met the paddle.
+## A zero `incoming_y_sign` (a resting ball) breaks a dead-centre contact downward.
 static func return_direction(
 	horizontal_sign: float,
 	incoming_y_sign: float,
