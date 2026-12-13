@@ -52,6 +52,7 @@ func after_each() -> void:
 func test_buy_ball_and_drop_it_on_court() -> void:
 	var item: ShopItem = _shelf_item()
 	var price: int = item.purchase_price()
+	var slots_before: Dictionary = _slot_positions_in_shop()
 
 	InputTestHelpers.move_to(_screen_position_of_item(item))
 
@@ -73,6 +74,11 @@ func test_buy_ball_and_drop_it_on_court() -> void:
 	assert_eq(EconomyManager.get_soul_balance(), _starting_balance - price)
 	assert_null(item.ball_slot.icon.texture, "the bought ball's slot hides it")
 	assert_false(item.price_label.visible, "the bought ball's price tag is hidden")
+
+	var slots_after: Dictionary = _slot_positions_in_shop()
+
+	for unsold: ShopItem in slots_after:
+		assert_eq(slots_after[unsold], slots_before[unsold], "an unsold slot holds its place")
 
 	InputTestHelpers.move_to(InputTestHelpers.PARK_POSITION)
 
@@ -175,6 +181,17 @@ func _shelf_item() -> ShopItem:
 			return child
 
 	return null
+
+
+# Measured from the shop, which slides beside the balance button as the balance changes width.
+func _slot_positions_in_shop() -> Dictionary:
+	var positions: Dictionary = {}
+
+	for child: Node in _shop.shelf.get_children():
+		if child is ShopItem and child.ball_definition != null:
+			positions[child] = child.get_global_rect().position - _shop.global_position
+
+	return positions
 
 
 func _stocked_count() -> int:
