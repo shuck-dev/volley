@@ -1,13 +1,10 @@
 extends GutTest
 
-# Tests for PaddleAIMath: pure math functions for prediction and noise.
-
 const BOUND_Y := -351.6
 const GRAVITY := 980.0
 const PADDLE_TRAVEL_BOUND := 330.0
 
 
-# --- predict_intercept: below bound, no gravity ---
 func test_predicts_ball_y_when_travelling_straight() -> void:
 	var intercept: float = PaddleAIMath.predict_intercept(
 		Vector2(100.0, 200.0), Vector2(-200.0, 0.0), 0.0, BOUND_Y, GRAVITY, PADDLE_TRAVEL_BOUND
@@ -17,7 +14,6 @@ func test_predicts_ball_y_when_travelling_straight() -> void:
 
 
 func test_predicts_ball_y_when_ball_has_vertical_speed_and_stays_below_bound() -> void:
-	# Both start and end below bound (vy small enough to stay below over 1s).
 	var intercept: float = PaddleAIMath.predict_intercept(
 		Vector2(200.0, 0.0), Vector2(-200.0, 100.0), 0.0, BOUND_Y, GRAVITY, PADDLE_TRAVEL_BOUND
 	)
@@ -25,9 +21,7 @@ func test_predicts_ball_y_when_ball_has_vertical_speed_and_stays_below_bound() -
 	assert_almost_eq(intercept, 100.0, 1.0)
 
 
-# --- predict_intercept: above bound, gravity acts ---
 func test_gravity_pulls_ball_back_when_above_bound() -> void:
-	# Start above the bound moving up: gravity decelerates vy and pulls it back.
 	var no_gravity: float = PaddleAIMath.predict_intercept(
 		Vector2(200.0, BOUND_Y - 100.0),
 		Vector2(-200.0, -200.0),
@@ -45,8 +39,6 @@ func test_gravity_pulls_ball_back_when_above_bound() -> void:
 		PADDLE_TRAVEL_BOUND
 	)
 
-	# Under gravity, ball comes back down.
-	# Predicted y is larger (further down screen) than under no gravity.
 	assert_gt(with_gravity, no_gravity)
 
 
@@ -69,7 +61,6 @@ func test_returns_ball_y_when_barely_moving_horizontally() -> void:
 	assert_almost_eq(intercept, 300.0, 0.1)
 
 
-# --- random_offset ---
 func test_noise_zero_returns_zero() -> void:
 	assert_eq(PaddleAIMath.random_offset(0.0), 0.0)
 

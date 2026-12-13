@@ -3,7 +3,6 @@ extends GutTest
 const SCRIPTS_ROOT := "res://scripts"
 
 
-## Loading every script compiles it, so the project's warning levels gate scripts no test reaches.
 func test_every_script_compiles() -> void:
 	var script_paths := _find_scripts(SCRIPTS_ROOT)
 

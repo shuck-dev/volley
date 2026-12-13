@@ -22,7 +22,6 @@ func before_each() -> void:
 
 	_feeder = placer.find_placed(UpgradeManager.FEEDER_KEY)
 
-	# The dial counts a minute down at its first notch, so the test sets the serve due soon after load.
 	_feeder.serve_timer.stop()
 
 	await get_tree().process_frame
@@ -109,12 +108,10 @@ func test_take_ball_from_hopper_and_drop_it_back_on_feeder() -> void:
 	assert_null(BallTracker.get_ball_for_key(ball_key))
 
 
-# A ball still held when the test ends would be dropped after the autoloads are restored.
 func _put_held_ball_back() -> void:
 	await InputTestHelpers.release_at(self, _hopper_screen_position())
 
 
-# A ball the player owns, served onto the court and dragged into the hopper.
 func _drag_ball_into_hopper() -> String:
 	var live_ball: Ball = BallTestHelpers.put_ball_in_play("ball_alpha", _court.global_position)
 	var ball_key: String = live_ball.ball_key

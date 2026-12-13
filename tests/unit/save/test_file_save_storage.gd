@@ -1,7 +1,5 @@
 extends GutTest
 
-# Exercises FileSaveStorage rotation + fallback with real files in user://.
-
 const TEST_PATH := "user://test_save_data.json"
 const BACKUP_1 := "user://test_save_data.1.json"
 const BACKUP_2 := "user://test_save_data.2.json"
@@ -19,7 +17,6 @@ func after_each() -> void:
 	_remove_all()
 
 
-# --- write / read ---
 func test_write_creates_primary_file() -> void:
 	assert_true(_storage.write("one"))
 	assert_eq(_storage.read(), "one")
@@ -29,7 +26,6 @@ func test_read_returns_empty_when_no_file() -> void:
 	assert_eq(_storage.read(), "")
 
 
-# --- rolling backups ---
 func test_write_moves_primary_to_backup_one_when_two_saves_are_written() -> void:
 	_storage.write("one")
 	_storage.write("two")
@@ -79,7 +75,6 @@ func test_write_drops_oldest_backup_when_five_saves_are_written() -> void:
 	)
 
 
-# --- read_fallbacks ---
 func test_read_fallbacks_empty_when_no_backups() -> void:
 	assert_eq(_storage.read_fallbacks(), [] as Array[String])
 
@@ -92,7 +87,6 @@ func test_read_fallbacks_returns_backups_newest_first() -> void:
 	assert_eq(_storage.read_fallbacks(), ["two", "one"] as Array[String])
 
 
-# --- helpers ---
 func _remove_all() -> void:
 	for path in [TEST_PATH, BACKUP_1, BACKUP_2, BACKUP_3, TEST_PATH + ".tmp"]:
 		if FileAccess.file_exists(path):

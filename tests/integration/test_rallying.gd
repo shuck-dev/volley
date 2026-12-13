@@ -59,7 +59,6 @@ func test_serve_ball_and_dodge_it_with_paddle() -> void:
 	watch_signals(BallTracker)
 	_serve_at_paddle()
 
-	# The test harness lets the held key go when the test ends.
 	InputTestHelpers.press_key(KEY_UP)
 
 	var missed: bool = await wait_until(

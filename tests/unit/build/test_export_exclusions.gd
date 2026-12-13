@@ -2,7 +2,6 @@ extends GutTest
 
 const EXPORT_PRESETS_PATH := "res://export_presets.cfg"
 
-## Deliberately ships dev-only content (scripts/dev/*, scenes/dev/*) for internal preview builds.
 const DEV_PRESET_NAMES := ["WebDev"]
 
 

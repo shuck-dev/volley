@@ -35,7 +35,6 @@ func test_split_only_mixes_neighbouring_denominations(
 	for value in SoulMath.split(payout):
 		counts[value] = counts.get(value, 0) + 1
 
-	# One mote may carry an odd remainder. The rest are the two neighbouring sizes.
 	var sizes: Array = counts.keys().filter(func(value: int) -> bool: return counts[value] > 1)
 
 	sizes.sort()
