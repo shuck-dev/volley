@@ -1,13 +1,10 @@
 extends GutTest
 
-# Tests the free hit: a paddle strike on a ball with no rally direction to reverse.
-
 const PADDLE_HALF_HEIGHT := 27.0
 const MAX_DEGREES := 30.0
 const MIN_DEGREES := 3.0
 
 
-# --- direction ---
 func test_return_direction_points_right_when_horizontal_sign_positive() -> void:
 	var direction: Vector2 = _free_direction(1.0, Vector2(0, 10))
 
@@ -32,7 +29,6 @@ func test_return_direction_matches_bounce_direction_angle_when_given_its_sign() 
 	assert_almost_eq(direction.y, bounced.y, 0.001)
 
 
-# --- facing ---
 func test_left_lane_faces_right() -> void:
 	assert_eq(PaddleBounceMath.court_facing_sign(-300.0), 1.0)
 
@@ -45,7 +41,6 @@ func test_zero_lane_faces_right() -> void:
 	assert_eq(PaddleBounceMath.court_facing_sign(0.0), 1.0)
 
 
-# --- launch velocity ---
 func test_still_ball_takes_swing_speed_along_direction() -> void:
 	var velocity: Vector2 = PaddleBounceMath.free_launch_velocity(
 		Vector2.ZERO, Vector2.RIGHT, 200.0, 1000.0
