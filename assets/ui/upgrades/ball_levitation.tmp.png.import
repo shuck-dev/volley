@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://psvheh3alcli"
-path="res://.godot/imported/balls_in_play.tmp.png-8ab9d6cfa2494078b6ebd9af29337419.ctex"
+path="res://.godot/imported/ball_levitation.tmp.png-31e305e71a26c745cfc648511912a491.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/upgrades/balls_in_play.tmp.png"
-dest_files=["res://.godot/imported/balls_in_play.tmp.png-8ab9d6cfa2494078b6ebd9af29337419.ctex"]
+source_file="res://assets/ui/upgrades/ball_levitation.tmp.png"
+dest_files=["res://.godot/imported/ball_levitation.tmp.png-31e305e71a26c745cfc648511912a491.ctex"]
 
 [params]
 

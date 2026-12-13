@@ -1,4 +1,4 @@
-## How many balls Sam can levitate at once, which the Balls in Play upgrade raises.
+## How many balls Sam can levitate at once, which the Ball Levitation upgrade raises.
 
 class_name LevitationCapacity
 extends RefCounted
@@ -18,6 +18,6 @@ static func is_full(held_count: int) -> bool:
 		if ball.is_in_play() and not ball.is_temporary:
 			levitating += 1
 
-	var extra_balls: float = UpgradeManager.get_bonus(UpgradeManager.BALLS_IN_PLAY_KEY)
+	var extra_balls: float = UpgradeManager.get_bonus(UpgradeManager.BALL_LEVITATION_KEY)
 
 	return is_full_at(levitating, extra_balls)

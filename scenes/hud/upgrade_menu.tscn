@@ -20,7 +20,7 @@
 [ext_resource type="Resource" uid="uid://w7hja5oeh0a2" path="res://resources/upgrades/autoplay.tres" id="u10_autoplay"]
 [ext_resource type="Resource" uid="uid://brnurj7wkere1" path="res://resources/upgrades/autoplay_speed.tres" id="u11_autoplay_speed"]
 [ext_resource type="Resource" uid="uid://wd3k0yr5hfwn" path="res://resources/upgrades/shop_copies.tres" id="u12_shop_copies"]
-[ext_resource type="Resource" uid="uid://gomiu3j8bug" path="res://resources/upgrades/balls_in_play.tres" id="u13_balls_in_play"]
+[ext_resource type="Resource" uid="uid://gomiu3j8bug" path="res://resources/upgrades/ball_levitation.tres" id="u13_ball_levitation"]
 
 [sub_resource type="Gradient" id="Gradient_ground"]
 colors = PackedColorArray(0.973, 0.949, 0.89, 1, 0.91, 0.867, 0.769, 1)
@@ -145,9 +145,9 @@ upgrade = ExtResource("u11_autoplay_speed")
 layout_mode = 0
 upgrade = ExtResource("u12_shop_copies")
 
-[node name="BallsInPlayNode" parent="Screen/Graph/Board" unique_id=1530774218 instance=ExtResource("6_node")]
+[node name="BallLevitationNode" parent="Screen/Graph/Board" unique_id=1530774218 instance=ExtResource("6_node")]
 layout_mode = 0
-upgrade = ExtResource("u13_balls_in_play")
+upgrade = ExtResource("u13_ball_levitation")
 
 [node name="HoverCard" type="PanelContainer" parent="Screen/Graph" unique_id=429122785 node_paths=PackedStringArray("name_label", "description_label", "divider", "level_label", "cost_row", "cost_label")]
 visible = false

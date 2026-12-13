@@ -3,26 +3,26 @@
 [ext_resource type="Script" uid="uid://co8js53j400t4" path="res://scripts/upgrades/upgrade_definition.gd" id="1_upgdef"]
 [ext_resource type="Script" uid="uid://2pjv5h4r2ls1" path="res://scripts/upgrades/upgrade_level.gd" id="2_upglvl"]
 
-[sub_resource type="Resource" id="UpgradeLevel_in_play1"]
+[sub_resource type="Resource" id="UpgradeLevel_levitation1"]
 script = ExtResource("2_upglvl")
 cost = 400
 value = 1.0
 
-[sub_resource type="Resource" id="UpgradeLevel_in_play2"]
+[sub_resource type="Resource" id="UpgradeLevel_levitation2"]
 script = ExtResource("2_upglvl")
 cost = 1200
 value = 2.0
 
-[sub_resource type="Resource" id="UpgradeLevel_in_play3"]
+[sub_resource type="Resource" id="UpgradeLevel_levitation3"]
 script = ExtResource("2_upglvl")
 cost = 3000
 value = 3.0
 
 [resource]
 script = ExtResource("1_upgdef")
-key = &"balls_in_play"
-display_name = "Balls in Play"
+key = &"ball_levitation"
+display_name = "Ball Levitation"
 description = "Sam keeps one more ball in play"
 icon_path = "uid://psvheh3alcli"
-levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_in_play1"), SubResource("UpgradeLevel_in_play2"), SubResource("UpgradeLevel_in_play3")])
+levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_levitation1"), SubResource("UpgradeLevel_levitation2"), SubResource("UpgradeLevel_levitation3")])
 required_upgrade = &"movement_speed"
