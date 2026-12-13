@@ -1,6 +1,6 @@
 # Code Style
 
-This is the short list of conventions for how Volley! code reads, with the rules for all code first and then the ones specific to GDScript. `gdformat` and `gdlint` handle most of the mechanical rules for GDScript; this file is for the project-specific calls those tools cannot make. How the code is put together lives in [`BEST_PRACTICES.md`](BEST_PRACTICES.md).
+This is the short list of conventions for how Volley! code reads, with the rules for all code first, then the ones specific to Python, then the ones specific to GDScript. `gdformat` and `gdlint` handle most of the mechanical rules for GDScript; this file is for the project-specific calls those tools cannot make. How the code is put together lives in [`BEST_PRACTICES.md`](BEST_PRACTICES.md).
 
 These patterns exist because they have repeatedly made the code easier to read, easier to refactor, and easier to onboard new contributors onto. If one feels wrong for your situation, open the PR and we will work it out.
 
@@ -194,6 +194,28 @@ Reach for the tool that does the plumbing. `gh api --paginate` pages for you, an
 Where shell gets dense, write the script in Python with small named functions. Dense means a long `jq` filter, or a pipeline of more than three stages.
 
 The test for every script is whether someone new to it can read it once and say what it does.
+
+## Python
+
+### Helpers, then `main()`, then the guard
+
+A Python script defines its helpers first, then `main()`, then ends with `if __name__ == "__main__":` calling `main()`. A reader meets the pieces before the function that composes them. Importing the module runs nothing.
+
+```python
+def tracked_files():
+    ...
+
+
+def main():
+    files = tracked_files()
+    ...
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+```
 
 ## GDScript
 
