@@ -26,4 +26,4 @@ extends Resource
 
 @export_group("Free Hit")
 ## Speed a swing gives a ball out of play, in pixels per second, added to its own motion.
-@export var free_hit_swing_speed := 450.0
+@export var free_hit_swing_speed := 1200.0
