@@ -314,7 +314,16 @@ def render_body(results: list[Result], support: list[AddonSupport]) -> str:
     ]
 
     for result in results:
-        if not result.behind:
+        if not (result.behind or result.error):
+            continue
+
+        files = ", ".join(f"`{file}`" for file in result.pin.files)
+
+        if result.error:
+            lines.append(
+                f"| {result.pin.name} | {result.ours} | could not check | {files} | |"
+            )
+
             continue
 
         note = result.pin.bump_note
@@ -322,7 +331,6 @@ def render_body(results: list[Result], support: list[AddonSupport]) -> str:
         if result.pin.name == "Godot":
             note = f"{godot_status(support, result.latest)} {note}"
 
-        files = ", ".join(f"`{file}`" for file in result.pin.files)
         lines.append(
             f"| {result.pin.name} | {result.ours} | {result.latest} | {files} | {note} |"
         )
@@ -419,6 +427,8 @@ def run(root: Path, dry_run: bool) -> int:
     if godot.behind:
         support = check_addon_support(results, parse_version(godot.latest)[:2])
 
+    failures = [result for result in results if result.error]
+
     if any(result.behind for result in results):
         body = render_body(results, support)
 
@@ -426,10 +436,8 @@ def run(root: Path, dry_run: bool) -> int:
             print("\n" + body)
         else:
             publish_issue(body)
-    elif not dry_run:
+    elif not dry_run and not failures:
         close_issue_if_open()
-
-    failures = [result for result in results if result.error]
 
     for result in failures:
         print(f"::error::{result.pin.name}: could not read upstream: {result.error}")
