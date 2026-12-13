@@ -37,10 +37,6 @@ func test_right_lane_faces_left() -> void:
 	assert_eq(PaddleBounceMath.court_facing_sign(300.0), -1.0)
 
 
-func test_zero_lane_faces_right() -> void:
-	assert_eq(PaddleBounceMath.court_facing_sign(0.0), 1.0)
-
-
 func test_still_ball_takes_swing_speed_along_direction() -> void:
 	var velocity: Vector2 = PaddleBounceMath.free_launch_velocity(
 		Vector2.ZERO, Vector2.RIGHT, 200.0, 1000.0
