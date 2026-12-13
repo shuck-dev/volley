@@ -279,7 +279,11 @@ def check_addon_support(
         try:
             readme = readme_text(result.pin.repository)
         except RuntimeError:
-            readme = ""
+            support.append(
+                AddonSupport(result.pin.name, result.latest, "could not check", False)
+            )
+
+            continue
 
         declared = declared_godot_range(readme, result.latest)
         support.append(
