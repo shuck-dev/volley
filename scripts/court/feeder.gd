@@ -126,7 +126,7 @@ func _process(delta: float) -> void:
 	_swing_needle(delta)
 
 	# The needle rests at zero until a ball is loaded and Sam has room, so the dial reads as ready.
-	if _is_serve_due and _sam_has_room() and serve_next():
+	if _is_serve_due and SamRoom.has_room(1 if is_holding_ball else 0) and serve_next():
 		_restart_countdown()
 
 
@@ -141,11 +141,6 @@ func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vecto
 	var has_room: bool = is_returning or room() > 0
 
 	return not item.is_temporary() and has_room and contains_point(world_position)
-
-
-## Whether Sam can take another ball, holding one in play plus one for each extra ball bought.
-static func sam_has_room(balls_in_play: int, extra_balls: float) -> bool:
-	return balls_in_play < 1 + roundi(extra_balls)
 
 
 func capacity() -> int:
@@ -235,12 +230,6 @@ func _notch_weights() -> Array[float]:
 		weights.append(DialGauge.scale_weight(interval, gauge.numbered_marks))
 
 	return weights
-
-
-func _sam_has_room() -> bool:
-	var extra_balls: float = UpgradeManager.get_bonus(UpgradeManager.BALLS_IN_PLAY_KEY)
-
-	return sam_has_room(BallTracker.count_balls_in_play(), extra_balls)
 
 
 # A restarted countdown is a jump up, so the needle swings back to it rather than snapping.
