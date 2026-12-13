@@ -72,9 +72,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	match _errand:
 		Errand.IDLE:
-			_look_for_ball()
-
-			if _errand == Errand.IDLE:
+			if not _look_for_ball():
 				_rest(delta)
 
 		Errand.TO_BALL:
@@ -111,7 +109,6 @@ static func trip_size(carry: int, feeder_room: int) -> int:
 	return mini(carry, feeder_room) if feeder_room > 0 else carry
 
 
-# Sends the dog after the nearest fetchable ball, returning whether there was one.
 func _look_for_ball() -> bool:
 	var resting: Array[Ball] = _resting_balls()
 	var positions: Array[Vector2] = []
@@ -164,7 +161,7 @@ func _rest(delta: float) -> void:
 
 func _walk_to_ball(delta: float) -> void:
 	if not _is_still_resting(_target):
-		_after_pickup()
+		_continue_trip()
 
 		return
 
@@ -238,15 +235,13 @@ func _take_into_mouth(ball: Ball) -> void:
 	_mouth_ball = ball
 	ball.hide_art()
 
-	# The mouth shows the trip's first ball for the whole trip.
-	if not _carried_keys.is_empty():
-		return
+	# The mouth shows the trip's first ball until the trip's keys are cleared on delivery.
+	if _carried_keys.is_empty():
+		carried.texture = ball.sprite.texture
+		carried.scale = ball.sprite.scale
+		carried.texture_filter = ball.sprite.texture_filter
 
-	carried.texture = ball.sprite.texture
-	carried.scale = ball.sprite.scale
-	carried.texture_filter = ball.sprite.texture_filter
-
-	carried.show()
+		carried.show()
 
 
 func _drop_from_mouth() -> void:
@@ -293,8 +288,10 @@ func _deliver_carried_balls() -> void:
 
 
 func _drop_off_position() -> Vector2:
-	if _feeder_room() > 0:
-		return _feeder().global_position
+	var feeder: Feeder = _feeder()
+
+	if feeder != null and feeder.room() > 0:
+		return feeder.global_position
 
 	return BallTracker.get_court_ball_spawn()
 
@@ -305,10 +302,12 @@ func _feeder() -> Feeder:
 
 # Without a feeder there is no room, so the dog carries to Sam.
 func _feeder_room() -> int:
-	return 0 if _feeder() == null else _feeder().room()
+	var feeder: Feeder = _feeder()
+
+	return 0 if feeder == null else feeder.room()
 
 
-# Freeing a picked-up ball wakes the balls resting near it, so a chase holds through the wake.
+# Freeing a picked-up ball wakes those resting near it, so a chase holds through it, godot#64890.
 func _is_still_resting(ball: Ball) -> bool:
 	return (
 		is_instance_valid(ball)
@@ -364,7 +363,7 @@ func _on_animation_finished() -> void:
 
 	if not _is_still_resting(_target):
 		_drop_from_mouth()
-		_after_pickup()
+		_continue_trip()
 
 		return
 
@@ -376,11 +375,10 @@ func _on_animation_finished() -> void:
 	BallTracker.release_ball(picked_key)
 
 	_mouth_ball = null
-	_after_pickup()
+	_continue_trip()
 
 
-# With room left in the trip the dog goes after the next ball, otherwise it carries what it holds.
-func _after_pickup() -> void:
+func _continue_trip() -> void:
 	_target = null
 
 	if _carried_keys.is_empty():
