@@ -58,12 +58,7 @@ static func return_direction(
 
 ## Returns the horizontal direction a swing from lane `paddle_x` drives a ball: toward the court.
 static func court_facing_sign(paddle_x: float) -> float:
-	var facing: float = -signf(paddle_x)
-
-	if facing == 0.0:
-		return 1.0
-
-	return facing
+	return -signf(paddle_x)
 
 
 ## Returns a free ball's velocity after a swing along `direction`, capped at `max_speed`.
