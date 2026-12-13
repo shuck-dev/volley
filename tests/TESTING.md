@@ -113,16 +113,16 @@ Prefer the signal asserts for behaviour that other systems hear; prefer public-s
 
 For a behaviour that is one rule over a table of inputs, use `use_parameters` instead of N near-identical functions. One function runs once per row.
 
-Build the table with `ParameterFactory.named_parameters` so each row reads by column name (`row.time_to_contact`) instead of index (`row[0]`). Declare it at script level. A row carries a one-line comment only when its numbers need a derivation, such as why `0.75` is a 3-frame wind-up at 4 fps. A comment that only narrates the case goes, and a row that needs more is a row to split into a test with a name:
+Build the table with `ParameterFactory.named_parameters` so each row reads by column name (`row.time_to_contact`) instead of index (`row[0]`). Declare it at script level. A row may carry a short trailing comment naming the case it proves, such as `# one wind-up away: start at normal speed`. A row that needs more than that is a row to split into a test with a name:
 
 ```gdscript
 var speed_scale_cases: Array = ParameterFactory.named_parameters(
 	["time_to_contact", "contact_frame", "fps", "expected"],
 	[
-		[1.0, 3, 4.0, -1.0],
-		[0.75, 3, 4.0, 1.0],
-		[0.25, 3, 4.0, 3.0],
-		[0.5, 0, 4.0, -1.0],
+		[1.0, 3, 4.0, -1.0],  # further than a wind-up away: wait
+		[0.75, 3, 4.0, 1.0],  # one wind-up away: start at normal speed
+		[0.25, 3, 4.0, 3.0],  # exactly the cap
+		[0.5, 0, 4.0, -1.0],  # no wind-up to play
 	]
 )
 
