@@ -193,14 +193,14 @@ func _notch_weight(at_notch: int) -> float:
 	return DialGauge.sweep_weight(at_notch, 1.0, highest_notch)
 
 
-# Clicks bounce off either open end and keep the new way until the far end, so they never dead-stop.
+# Clicks bounce off the open ends and keep the new way until the far one, so they never dead-stop.
 func _click_notch_direction(clockwise: int) -> int:
 	_forget_reversal_if_idle()
 
 	var clicked_clockwise: int = -clockwise if _are_clicks_reversed else clockwise
 	var notch_direction: int = clicked_clockwise * _clockwise_per_notch()
 
-	# With nowhere open either way, the click keeps its way so a locked notch refuses it.
+	# A click bounces only when the way back is open, so with nowhere open a locked notch refuses it.
 	if not _is_open(notch + notch_direction) and _is_open(notch - notch_direction):
 		_are_clicks_reversed = not _are_clicks_reversed
 		notch_direction = -notch_direction
