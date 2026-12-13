@@ -6,23 +6,24 @@
 [sub_resource type="Resource" id="UpgradeLevel_retu1"]
 script = ExtResource("2_upglvl")
 cost = 40
-value = 4.0
+value = 3.0
 
 [sub_resource type="Resource" id="UpgradeLevel_retu2"]
 script = ExtResource("2_upglvl")
 cost = 100
-value = 8.0
+value = 6.0
 
 [sub_resource type="Resource" id="UpgradeLevel_retu3"]
 script = ExtResource("2_upglvl")
 cost = 220
-value = 12.0
+value = 9.0
 
 [resource]
 script = ExtResource("1_upgdef")
 key = &"return_angle"
 display_name = "Return Angle"
-description = "Makes shots straighter"
+description = "+{per_level}% straighter shots"
+stat_base_value = 12.0
 icon_path = "uid://djkisxpftjxgp"
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_retu1"), SubResource("UpgradeLevel_retu2"), SubResource("UpgradeLevel_retu3")])
 required_upgrade = &"movement_speed"

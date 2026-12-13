@@ -9,6 +9,12 @@ func test_description_fills_percentages_from_levels() -> void:
 	assert_eq(definition.format_description(), "+14% per level, up to +43%.")
 
 
+func test_description_reads_multiplier_levels_as_percentages() -> void:
+	var definition := _definition(1.0, [0.25, 0.5, 0.75], "+{per_level}% dog speed")
+
+	assert_eq(definition.format_description(), "+25% dog speed")
+
+
 func test_description_rounds_half_percent_up() -> void:
 	var definition := _definition(8.0, [1.0], "+{per_level}% speed")
 
