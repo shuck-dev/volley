@@ -49,7 +49,7 @@ func test_time_to_contact_computes_seconds_from_distance_and_speed() -> void:
 	assert_almost_eq(seconds, 0.6, 0.001)
 
 
-func test_time_to_contact_accounts_for_a_diagonal_approach() -> void:
+func test_time_to_contact_accounts_for_diagonal_approach() -> void:
 	# 60-80-100 triangle: straight-line distance 100 at speed 100 gives 1.0s.
 	var seconds: float = PaddleSwingMath.time_to_contact(
 		Vector2(-700.0, 0.0), Vector2(-640.0, -80.0), Vector2(-60.0, 80.0)

@@ -19,7 +19,7 @@ func test_in_play_count_includes_balls_in_normal_and_arc_play() -> void:
 	assert_eq(BallTracker.count_balls_in_play(), 2)
 
 
-func test_in_play_count_excludes_a_resting_ball() -> void:
+func test_in_play_count_excludes_resting_ball() -> void:
 	var ball_key: String = BallManager.take("ball_alpha")
 
 	BallTracker.release_into_rest(ball_key, Vector2.ZERO, Vector2.ZERO)
