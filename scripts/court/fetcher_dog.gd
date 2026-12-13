@@ -30,6 +30,9 @@ enum Errand { IDLE, TO_BALL, PICKING_UP, CARRYING }
 ## How close the dog walks to a ball or a drop-off before it stops.
 @export var reach: float = 12.0
 
+## How far past its reach a ball the dog waits under may drift before the dog moves again.
+@export var wait_slack: float = 24.0
+
 @export_group("Rest")
 ## How small the dog draws once it settles out of the way.
 @export var rest_scale: float = 0.55
@@ -43,6 +46,7 @@ enum Errand { IDLE, TO_BALL, PICKING_UP, CARRYING }
 var _errand: Errand = Errand.IDLE
 var _target: Ball
 var _mouth_ball: Ball
+var _is_waiting: bool = false
 var _carried_keys: Array[String] = []
 var _home: Vector2
 var _facing: float = 1.0
@@ -99,6 +103,7 @@ func _look_for_ball() -> bool:
 
 	_target = out_at_rest[index]
 	_errand = Errand.TO_BALL
+	_is_waiting = false
 
 	_face(_target.global_position.x - global_position.x)
 	_settle(false)
@@ -138,16 +143,24 @@ func _walk_to_ball(delta: float) -> void:
 		return
 
 	var ball_x: float = _target.global_position.x
+	var stray: float = absf(_mouth_lands_on(ball_x) - global_position.x)
+	var is_loose: bool = BallTracker.is_loose(_target)
 
-	# Facing the ball, never the standoff it implies, or the two chase each other frame to frame.
-	_face(ball_x - global_position.x)
+	# A falling ball drifts, so the waiting dog holds its spot and facing until the ball strays far.
+	var holds_still: bool = _is_waiting and not is_loose and stray <= reach + wait_slack
 
-	if not _walk_to(_mouth_lands_on(ball_x), delta):
-		_play(_chase_animation())
+	if not holds_still:
+		# Facing the ball, never the standoff it implies, or the two chase each other frame to frame.
+		_face(ball_x - global_position.x)
 
-		return
+		if not _walk_to(_mouth_lands_on(ball_x), delta):
+			_is_waiting = false
+			_play(_chase_animation())
 
-	if not BallTracker.is_loose(_target):
+			return
+
+	if not is_loose:
+		_is_waiting = true
 		_play(&"idle")
 
 		return
