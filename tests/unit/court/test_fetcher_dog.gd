@@ -31,13 +31,13 @@ func test_the_dog_leaves_a_ball_alone_when_it_is_stacked_high_above_the_drop_off
 	assert_eq(FetcherDog.nearest_fetchable(0.0, balls, DROP_OFF, CLEARANCE), -1)
 
 
-func test_the_dog_fills_a_trip_to_its_carry_when_the_feeder_has_room_for_more() -> void:
+func test_the_dog_takes_all_the_balls_it_can_carry_when_the_feeder_has_room_for_more() -> void:
 	assert_eq(FetcherDog.trip_size(3, 5), 3)
 
 
-func test_the_dog_fills_a_trip_only_to_the_feeder_room_when_its_carry_would_overfill_it() -> void:
+func test_the_dog_takes_only_what_fits_when_it_can_carry_more_than_the_feeder_holds() -> void:
 	assert_eq(FetcherDog.trip_size(4, 2), 2)
 
 
-func test_the_dog_fills_a_trip_to_its_carry_when_the_feeder_has_no_room() -> void:
+func test_the_dog_takes_all_the_balls_it_can_carry_when_the_feeder_has_no_room() -> void:
 	assert_eq(FetcherDog.trip_size(4, 0), 4)

@@ -104,9 +104,9 @@ static func nearest_fetchable(
 	return nearest_index
 
 
-## How many balls one trip takes: `carry`, held to `feeder_room` while the feeder has any room.
-static func trip_size(carry: int, feeder_room: int) -> int:
-	return mini(carry, feeder_room) if feeder_room > 0 else carry
+## How many balls one trip takes: `carry_limit`, held to `feeder_room` while the feeder has room.
+static func trip_size(carry_limit: int, feeder_room: int) -> int:
+	return mini(carry_limit, feeder_room) if feeder_room > 0 else carry_limit
 
 
 func _look_for_ball() -> bool:
