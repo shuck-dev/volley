@@ -27,6 +27,7 @@ func after_each() -> void:
 
 
 func test_autosave_and_restart_game() -> void:
+	# The managers write the autoloaded save, so this save's slices take the state they would leave.
 	_save_manager.economy.soul_balance = SOUL_EARNED
 	_save_manager.items.ball_levels[KITTED_BALL_KEY] = 2
 	_save_manager.items.ball_placement[KITTED_BALL_KEY] = Placement.Location.IN_KIT

@@ -2,6 +2,7 @@ extends GutTest
 
 const SCENES_DIR := "res://scenes"
 
+# Media resources the headless suite cannot load, so a null one says nothing about the wire.
 const COLD_MEDIA_CLASSES: Array[String] = [
 	"Texture2D", "AudioStream", "Font", "Image", "VideoStream"
 ]
@@ -52,12 +53,14 @@ func _mark_cold_errors_handled() -> void:
 			assets_cold = true
 			break
 
+	# Cold art and audio log engine errors, marked handled so only a real script error fails.
 	for error: GutTrackedError in errors:
 		if not error.is_engine_error():
 			continue
 
 		if _is_cold_load_failure(error):
 			error.handled = true
+		# A stale UID is only forgiven in a cold run, where media UIDs cannot resolve.
 		elif (
 			assets_cold
 			and error.contains_text("invalid UID")

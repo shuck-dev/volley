@@ -93,6 +93,7 @@ class TestKit:
 			BallTestHelpers.make_ball_item("ball_beta"),
 		]
 
+		# One slot, as a new player's kit size upgrade grants.
 		VenueTestHelpers.prepare_world(self, items)
 		VenueTestHelpers.own_upgrades([BallKit.KIT_SIZE_UPGRADE] as Array[StringName])
 

@@ -4,8 +4,10 @@ const StandardBall: BallDefinition = preload("res://resources/items/standard_bal
 const FIRST_DROP_OFFSET: Vector2 = Vector2(100, 50)
 const SECOND_DROP_OFFSET: Vector2 = Vector2(200, 60)
 
+# The ball is released a frame before it is read, so gravity has already moved it a little.
 const LANDING_TOLERANCE: Vector2 = Vector2(5, 5)
 
+# Slots are laid out on whole pixels, so a slot that moved is off by more than a pixel.
 const SLOT_TOLERANCE: Vector2 = Vector2(1, 1)
 const STREAM_TIMEOUT_SECONDS: float = 10.0
 const UI_TIMEOUT_SECONDS: float = 2.0
@@ -200,6 +202,7 @@ func _shelf_item() -> ShopItem:
 	return null if stocked.is_empty() else stocked[0]
 
 
+# Measured from the shop, which slides beside the balance button as the balance changes width.
 func _slot_positions_in_shop() -> Dictionary:
 	var positions: Dictionary = {}
 
