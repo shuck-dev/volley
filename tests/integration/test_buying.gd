@@ -25,6 +25,7 @@ func before_each() -> void:
 
 	VenueTestHelpers.prepare_world(self, [StandardBall, second_ball])
 	VenueTestHelpers.unlock_shop()
+	VenueTestHelpers.own_upgrades([UpgradeManager.SHOP_COPIES_KEY])
 
 	_venue = await VenueTestHelpers.open_venue(self)
 	_court = VenueTestHelpers.find_in_venue(_venue, "Court")
