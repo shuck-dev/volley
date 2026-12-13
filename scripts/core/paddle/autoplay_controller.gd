@@ -25,3 +25,7 @@ func _court_side_sign() -> float:
 
 func _get_paddle_speed() -> float:
 	return paddle.get_speed()
+
+
+func _speed_scale() -> float:
+	return config.speed_scale + UpgradeManager.get_bonus(UpgradeManager.AUTOPLAY_SPEED_KEY)
