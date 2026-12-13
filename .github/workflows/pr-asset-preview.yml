@@ -41,48 +41,12 @@ jobs:
           include=$(paste -sd, /tmp/changed.txt)
           git lfs pull --include="${include}"
 
-      - name: Generate and upload previews
-        if: steps.changed.outputs.count != '0'
-        run: |
-          while read -r file; do
-            name=$(basename "$file" .png)
-            webp="/tmp/${name}.webp"
-            cwebp -q 80 -m 6 -mt "$file" -o "$webp" -quiet
-
-            key="pr-previews/${{ github.event.pull_request.number }}/${name}.webp"
-            curl -sSf -X PUT \
-              -H "Authorization: Basic $(echo -n "volley:${{ secrets.LFS_UPLOAD_KEY }}" | base64 -w0)" \
-              -H "Content-Type: image/webp" \
-              --data-binary "@${webp}" \
-              "https://volley-lfs-proxy.volcanoem.workers.dev/${key}"
-          done < /tmp/changed.txt
-
-      - name: Post previews on files
+      - name: Post previews
         if: steps.changed.outputs.count != '0'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          commit_id=$(gh api "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}" --jq '.head.sha')
-
-          while read -r file; do
-            name=$(basename "$file" .png)
-            key="pr-previews/${{ github.event.pull_request.number }}/${name}.webp"
-            url="https://volley-lfs-proxy.volcanoem.workers.dev/${key}"
-
-            body="**\`${file}\`**"$'\n'"![${name}](${url})"
-
-            existing=$(gh api "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/comments" \
-              --jq '.[] | select(.path == "'"${file}"'") | .id' | head -1)
-
-            if [ -n "$existing" ]; then
-              gh api "repos/${{ github.repository }}/pulls/comments/$existing" \
-                -X PATCH \
-                -F body="$body" > /dev/null
-            else
-              gh api "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/comments" \
-                -F commit_id="$commit_id" \
-                -F path="$file" \
-                -F body="$body" \
-                -F subject_type=file > /dev/null
-            fi
-          done < /tmp/changed.txt
+          LFS_UPLOAD_KEY: ${{ secrets.LFS_UPLOAD_KEY }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          REPO: ${{ github.repository }}
+        run: python3 .github/scripts/post_asset_previews.py /tmp/changed.txt
