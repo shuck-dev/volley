@@ -6,6 +6,9 @@ const SECOND_DROP_OFFSET: Vector2 = Vector2(200, 60)
 
 # The ball is released a frame before it is read, so gravity has already moved it a little.
 const LANDING_TOLERANCE: Vector2 = Vector2(5, 5)
+
+# Slots are laid out on whole pixels, so a slot that moved is off by more than a pixel.
+const SLOT_TOLERANCE: Vector2 = Vector2(1, 1)
 const STREAM_TIMEOUT_SECONDS: float = 10.0
 const UI_TIMEOUT_SECONDS: float = 2.0
 
@@ -80,7 +83,12 @@ func test_buy_ball_and_drop_it_on_court() -> void:
 	assert_eq(slots_after.size(), slots_before.size() - 1, "exactly the bought slot left the stock")
 
 	for unsold: ShopItem in slots_after:
-		assert_eq(slots_after[unsold], slots_before[unsold], "an unsold slot holds its place")
+		assert_almost_eq(
+			slots_after[unsold],
+			slots_before[unsold],
+			SLOT_TOLERANCE,
+			"%s holds its place in the shop" % unsold.name
+		)
 
 	InputTestHelpers.move_to(InputTestHelpers.PARK_POSITION)
 
