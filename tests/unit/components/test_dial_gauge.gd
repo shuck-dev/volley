@@ -26,3 +26,15 @@ func test_scale_weight_is_at_end_of_sweep_when_value_is_past_top_mark() -> void:
 
 func test_scale_weight_is_at_start_of_sweep_when_value_is_negative() -> void:
 	assert_eq(DialGauge.scale_weight(-3.0, MARKS), 0.0)
+
+
+func test_needle_reads_countdown_when_countdown_falls() -> void:
+	assert_eq(DialGauge.next_reading(30.0, 9.0, 1.0), 9.0)
+
+
+func test_needle_climbs_by_max_rise_when_countdown_restarts() -> void:
+	assert_eq(DialGauge.next_reading(0.0, 30.0, 5.0), 5.0)
+
+
+func test_needle_stops_at_countdown_when_climb_would_pass_it() -> void:
+	assert_eq(DialGauge.next_reading(28.0, 30.0, 5.0), 30.0)
