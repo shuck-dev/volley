@@ -29,12 +29,12 @@ func test_scale_weight_is_at_start_of_sweep_when_value_is_negative() -> void:
 
 
 func test_needle_falls_to_countdown_at_once() -> void:
-	assert_eq(DialGauge.swung_reading(10.0, 9.0, 1.0), 9.0)
+	assert_eq(DialGauge.next_reading(10.0, 9.0, 1.0), 9.0)
 
 
 func test_needle_climbs_part_way_when_countdown_restarts() -> void:
-	assert_eq(DialGauge.swung_reading(0.0, 30.0, 5.0), 5.0)
+	assert_eq(DialGauge.next_reading(0.0, 30.0, 5.0), 5.0)
 
 
 func test_needle_stops_at_countdown_when_climb_would_pass_it() -> void:
-	assert_eq(DialGauge.swung_reading(28.0, 30.0, 5.0), 30.0)
+	assert_eq(DialGauge.next_reading(28.0, 30.0, 5.0), 30.0)

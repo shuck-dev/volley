@@ -80,7 +80,7 @@ func _draw() -> void:
 
 
 ## The next reading towards `target`, landing a fall at once and climbing at most `max_rise`.
-static func swung_reading(current: float, target: float, max_rise: float) -> float:
+static func next_reading(current: float, target: float, max_rise: float) -> float:
 	return target if target <= current else minf(current + max_rise, target)
 
 

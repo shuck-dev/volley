@@ -59,7 +59,7 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 @export var knob: Knob
 
 ## How long the needle takes to swing back up from zero to the set interval, in seconds.
-@export var needle_return_seconds: float = 0.6
+@export_range(0.05, 5.0, 0.05, "or_greater") var needle_return_seconds: float = 0.6
 
 var _hopper := HopperLayout.new()
 var _painter := HopperPainter.new()
@@ -123,10 +123,7 @@ func _process(delta: float) -> void:
 		not _is_shut_until_left and _seconds_since_hovered < _INSET_CLOSE_DELAY_SECONDS
 	)
 
-	# A restarted countdown is a jump up, so the needle swings back to it rather than snapping.
-	var max_rise: float = serve_timer.wait_time / needle_return_seconds * delta
-
-	gauge.reading = DialGauge.swung_reading(gauge.reading, serve_timer.time_left, max_rise)
+	_swing_needle(delta)
 
 	# The needle rests at zero until a ball is loaded, so the dial reads as ready.
 	if _is_serve_due and serve_next():
@@ -233,6 +230,13 @@ func _notch_weights() -> Array[float]:
 		weights.append(DialGauge.scale_weight(interval, gauge.numbered_marks))
 
 	return weights
+
+
+# A restarted countdown is a jump up, so the needle swings back to it rather than snapping.
+func _swing_needle(delta: float) -> void:
+	var max_rise: float = serve_timer.wait_time / needle_return_seconds * delta
+
+	gauge.reading = DialGauge.next_reading(gauge.reading, serve_timer.time_left, max_rise)
 
 
 func _restart_countdown() -> void:
