@@ -20,7 +20,7 @@ signal pressed
 @export var cheeks: AnimatedSprite2D
 
 ## How far the cheeks overshoot their new size when a ball goes in or comes out.
-@export var swell_overshoot: float = 0.15
+@export_range(0.0, 0.9) var swell_overshoot: float = 0.15
 
 ## How long the cheeks take to settle at their new size, in seconds.
 @export var swell_seconds: float = 0.15
@@ -82,6 +82,7 @@ func hold(ball: Ball) -> void:
 
 	_balls.push_front(carried_ball)
 
+	_stop_roll()
 	_show_in_mouth(carried_ball)
 	_refresh_cheeks()
 
@@ -148,7 +149,7 @@ func _empty_mouth() -> void:
 	mouth_grab.input_pickable = false
 
 	_stop_roll()
-	_bounce_cheeks(1.0)
+	_rest_cheeks()
 	_refresh_cheeks()
 
 
@@ -165,16 +166,22 @@ func _refresh_cheeks() -> void:
 
 # The cheeks jump to `start_ratio` of their size and spring back, so a step reads at a glance.
 func _bounce_cheeks(start_ratio: float) -> void:
-	if _swell_tween != null and _swell_tween.is_valid():
-		_swell_tween.kill()
+	_rest_cheeks()
+
+	if not cheeks.visible:
+		return
 
 	cheeks.scale = _cheek_scale * start_ratio
 
-	if is_equal_approx(start_ratio, 1.0):
-		return
-
 	_swell_tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_swell_tween.tween_property(cheeks, "scale", _cheek_scale, swell_seconds)
+
+
+func _rest_cheeks() -> void:
+	if _swell_tween != null and _swell_tween.is_valid():
+		_swell_tween.kill()
+
+	cheeks.scale = _cheek_scale
 
 
 func _roll_forward() -> void:
