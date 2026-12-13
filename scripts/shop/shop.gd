@@ -250,6 +250,12 @@ func _on_restock_pressed() -> void:
 
 
 func _update_purchase_controls() -> void:
+	if not shelf.has_stock():
+		restock_button.text = "Sold out"
+		restock_button.disabled = true
+
+		return
+
 	var cost: int = _calculate_restock_cost()
 
 	if cost == 0:

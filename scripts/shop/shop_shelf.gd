@@ -49,6 +49,11 @@ func total_base_cost() -> int:
 	return total
 
 
+## Whether any ball is left for a restock to offer.
+func has_stock() -> bool:
+	return not sellable(BallManager.items, _owned_counts(), _extra_copies()).is_empty()
+
+
 ## The balls the shop may offer, leaving out the starting balls every save is given.
 ## A ball is left out once the player owns one more of it than the extra copies allowed.
 static func sellable(
