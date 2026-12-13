@@ -16,6 +16,9 @@ LABEL_DESCRIPTION = "volley-reviewer's approval stands on the current head; info
 # A COMMENTED review leaves an earlier approval standing, as GitHub treats it.
 NON_VERDICT_STATES = ("COMMENTED", "PENDING")
 
+# A run that read the PR before a verdict landed may write stale state, so each write is re-checked.
+MAX_PASSES = 3
+
 ADD = "add"
 REMOVE = "remove"
 KEEP = "keep"
@@ -66,17 +69,23 @@ def gh_environment(token: str) -> dict[str, str]:
     return environment
 
 
-def github_api(token: str, *arguments: str):
-    """Call `gh api` and return the parsed JSON response, or None for an empty one."""
+def github_api(token: str, *arguments: str, bearer: bool = False):
+    """Call `gh api` with an installation token or App JWT and return the parsed JSON response."""
+    command = ["gh", "api", *arguments]
+
+    if bearer:
+        command += ["-H", f"Authorization: Bearer {token}"]
+
     try:
         result = subprocess.run(
-            ["gh", "api", *arguments],
+            command,
             env=gh_environment(token),
             capture_output=True,
             text=True,
             check=True,
         )
     except subprocess.CalledProcessError as error:
+        # The command line can hold the JWT, so only the stderr is passed on.
         raise GithubError(error.stderr.strip() or "gh api failed") from None
 
     return json.loads(result.stdout) if result.stdout.strip() else None
@@ -130,8 +139,7 @@ def remove_label(token: str, repo: str, pr: str) -> None:
     github_api(token, "--method", "DELETE", f"repos/{repo}/issues/{pr}/labels/{LABEL_NAME}")
 
 
-def sync_label(token: str, repo: str, pr: str, bot_login: str) -> str:
-    """Bring the label in line with the bot's approval and return what was done."""
+def sync_once(token: str, repo: str, pr: str, bot_login: str) -> str:
     pull_request = fetch_pull_request(token, repo, pr)
     has_label = any(label["name"] == LABEL_NAME for label in pull_request["labels"])
     reviews = fetch_reviews(token, repo, pr)
@@ -144,6 +152,25 @@ def sync_label(token: str, repo: str, pr: str, bot_login: str) -> str:
         remove_label(token, repo, pr)
 
     print(f"PR #{pr}: {LABEL_NAME} label {change} (approval stands: {should_have_label}).")
+
+    return change
+
+
+def sync_label(token: str, repo: str, pr: str, bot_login: str) -> str:
+    """Bring the label in line with the bot's approval and return the last pass's action.
+
+    Passes repeat until one finds nothing to change, so whichever run writes last has
+    re-read the PR after every earlier write and ends on the derived state.
+    """
+    change = KEEP
+
+    for _ in range(MAX_PASSES):
+        change = sync_once(token, repo, pr, bot_login)
+
+        if change == KEEP:
+            return change
+
+    print(f"PR #{pr}: label still changing after {MAX_PASSES} passes.", file=sys.stderr)
 
     return change
 
