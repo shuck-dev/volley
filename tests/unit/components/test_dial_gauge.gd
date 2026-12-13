@@ -29,7 +29,7 @@ func test_scale_weight_is_at_start_of_sweep_when_value_is_negative() -> void:
 
 
 func test_needle_reads_countdown_when_countdown_falls() -> void:
-	assert_eq(DialGauge.next_reading(10.0, 9.0, 1.0), 9.0)
+	assert_eq(DialGauge.next_reading(30.0, 9.0, 1.0), 9.0)
 
 
 func test_needle_climbs_by_max_rise_when_countdown_restarts() -> void:
