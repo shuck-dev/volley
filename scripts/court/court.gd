@@ -49,7 +49,10 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("toggle_autoplay"):
+	if (
+		event.is_action_pressed(&"toggle_autoplay")
+		and UpgradeManager.is_owned(UpgradeManager.AUTOPLAY_KEY)
+	):
 		autoplay_controller.toggle()
 
 

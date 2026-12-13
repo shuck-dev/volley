@@ -9,6 +9,7 @@ var _venue: Venue
 
 func before_each() -> void:
 	VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
+	VenueTestHelpers.own_upgrades([UpgradeManager.AUTOPLAY_KEY])
 
 	_venue = await VenueTestHelpers.open_venue(self)
 
