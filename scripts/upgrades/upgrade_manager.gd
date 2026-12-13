@@ -10,6 +10,7 @@ const DOG_CAPACITY_KEY: StringName = &"dog_capacity"
 const AUTOPLAY_KEY: StringName = &"autoplay"
 const AUTOPLAY_SPEED_KEY: StringName = &"autoplay_speed"
 const SHOP_COPIES_KEY: StringName = &"shop_copies"
+const BALL_LEVITATION_KEY: StringName = &"ball_levitation"
 
 const _DEFINITION_PATHS: Array[String] = [
 	"res://resources/upgrades/movement_speed.tres",
@@ -25,6 +26,7 @@ const _DEFINITION_PATHS: Array[String] = [
 	"res://resources/upgrades/autoplay.tres",
 	"res://resources/upgrades/autoplay_speed.tres",
 	"res://resources/upgrades/shop_copies.tres",
+	"res://resources/upgrades/ball_levitation.tres",
 ]
 
 var definitions: Dictionary[StringName, UpgradeDefinition] = {}

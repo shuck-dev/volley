@@ -84,10 +84,7 @@ func count_balls_in_play() -> int:
 	var count := 0
 
 	for ball in _balls:
-		if (
-			ball.play_state == Ball.PlayState.PLAY_NORMAL
-			or ball.play_state == Ball.PlayState.PLAY_ARC
-		):
+		if ball.is_in_play():
 			count += 1
 
 	return count
@@ -181,9 +178,7 @@ func get_closest_approaching_ball(paddle_x: float, lane_sign: float) -> Ball:
 	var best_time: float = INF
 
 	for candidate in _balls:
-		var state: Ball.PlayState = candidate.play_state
-
-		if state != Ball.PlayState.PLAY_NORMAL and state != Ball.PlayState.PLAY_ARC:
+		if not candidate.is_in_play():
 			continue
 
 		if lane_sign * candidate.linear_velocity.x >= 0:

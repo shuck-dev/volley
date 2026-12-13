@@ -164,6 +164,11 @@ func is_holding() -> bool:
 	return _held != null
 
 
+## Whether the player is holding one of Sam's own balls, not an effect's temporary one.
+func is_holding_own_ball() -> bool:
+	return _held != null and not _held.is_temporary()
+
+
 ## A frozen stand-in that follows the cursor while the real ball does not exist.
 func _build_proxy(definition: BallDefinition, ball_key: String) -> Node2D:
 	var proxy := Node2D.new()

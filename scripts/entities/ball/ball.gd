@@ -166,6 +166,11 @@ func _emit_speed_changed() -> void:
 	speed_changed.emit(speed, tier_floor, tier_ceiling)
 
 
+## Whether the ball is in a rally, flying flat or arcing.
+func is_in_play() -> bool:
+	return play_state == PlayState.PLAY_NORMAL or play_state == PlayState.PLAY_ARC
+
+
 ## Bumps speed and accumulates soul.
 func hit() -> void:
 	increase_speed()
