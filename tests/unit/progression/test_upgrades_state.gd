@@ -11,6 +11,25 @@ func test_save_round_trip_restores_every_level() -> void:
 	assert_eq(loaded.levels, saved.levels)
 
 
+func test_save_round_trip_restores_revealed_upgrades_as_string_names() -> void:
+	var saved := UpgradesState.new()
+	saved.revealed = [&"feed_rate"]
+
+	var loaded := UpgradesState.new()
+	loaded.apply_save_dict(JSON.parse_string(JSON.stringify(saved.to_save_dict())))
+
+	assert_eq(loaded.revealed, saved.revealed)
+	assert_typeof(loaded.revealed[0], TYPE_STRING_NAME)
+
+
+func test_revealed_loads_empty_when_missing() -> void:
+	var state := UpgradesState.new()
+	state.revealed = [&"feed_rate"]
+	state.apply_save_dict({})
+
+	assert_true(state.revealed.is_empty())
+
+
 func test_levels_load_as_empty_set_when_missing() -> void:
 	var state := _state_with_a_level()
 	state.apply_save_dict({})

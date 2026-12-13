@@ -143,6 +143,17 @@ func turn_down() -> void:
 	_turn(-1)
 
 
+## Snaps the knob back to its first notch, throwing sparks off its hand.
+func spring_back() -> void:
+	var direction: float = -_clockwise_per_notch()
+
+	notch = 1
+
+	_jolt_pointer(direction)
+	_throw_sparks(direction)
+	_glow()
+
+
 func _clockwise_for_press(button: MouseButton, mouse_position: Vector2) -> int:
 	match button:
 		MOUSE_BUTTON_WHEEL_UP:
@@ -182,19 +193,23 @@ func _notch_weight(at_notch: int) -> float:
 	return DialGauge.sweep_weight(at_notch, 1.0, highest_notch)
 
 
-# Clicks bounce off either end and keep the new way until the far end, so they never dead-stop.
+# Clicks bounce off the open ends and keep the new way until the far one, so they never dead-stop.
 func _click_notch_direction(clockwise: int) -> int:
 	_forget_reversal_if_idle()
 
 	var clicked_clockwise: int = -clockwise if _are_clicks_reversed else clockwise
 	var notch_direction: int = clicked_clockwise * _clockwise_per_notch()
-	var target: int = notch + notch_direction
 
-	if target < 1 or target > highest_notch:
+	# A click bounces only when the way back is open, so with nowhere open a locked notch refuses it.
+	if not _is_open(notch + notch_direction) and _is_open(notch - notch_direction):
 		_are_clicks_reversed = not _are_clicks_reversed
 		notch_direction = -notch_direction
 
 	return notch_direction
+
+
+func _is_open(at_notch: int) -> bool:
+	return at_notch >= 1 and at_notch <= unlocked_notches
 
 
 func _forget_reversal_if_idle() -> void:

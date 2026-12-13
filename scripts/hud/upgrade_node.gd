@@ -52,6 +52,7 @@ func _ready() -> void:
 		visual.offset_transform_enabled = true
 
 	UpgradeManager.upgrade_level_changed.connect(_refresh.unbind(2))
+	UpgradeManager.upgrade_revealed.connect(_refresh.unbind(1))
 	EconomyManager.soul_balance_changed.connect(_refresh.unbind(1))
 
 	face.pressed.connect(_on_face_pressed)
@@ -87,6 +88,7 @@ func _refresh() -> void:
 	var look := get_look()
 	var ink := _ink_for(look)
 
+	visible = UpgradeManager.is_revealed(upgrade.key)
 	face.texture_normal = unaffordable_face if _is_unaffordable() else _face_for(look)
 	icon_rect.texture = lock_icon if look == Look.LOCKED else _load_icon()
 	icon_rect.modulate = ink
