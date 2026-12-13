@@ -77,6 +77,8 @@ func test_buy_ball_and_drop_it_on_court() -> void:
 
 	var slots_after: Dictionary = _slot_positions_in_shop()
 
+	assert_eq(slots_after.size(), slots_before.size() - 1, "exactly the bought slot left the stock")
+
 	for unsold: ShopItem in slots_after:
 		assert_eq(slots_after[unsold], slots_before[unsold], "an unsold slot holds its place")
 
