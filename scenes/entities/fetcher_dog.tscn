@@ -27,9 +27,9 @@ animation = &"run"
 [node name="Mouth" type="Marker2D" parent="." unique_id=1752938401]
 position = Vector2(66, -36)
 
-[node name="CarriedBalls" type="Node2D" parent="." unique_id=481543247 node_paths=PackedStringArray("mouth_ball", "mouth_grab", "cheeks")]
+[node name="CarriedBalls" type="Node2D" parent="." unique_id=481543247 node_paths=PackedStringArray("mouth_sprite", "mouth_grab", "cheeks")]
 script = ExtResource("6_carried")
-mouth_ball = NodePath("CarriedBall")
+mouth_sprite = NodePath("CarriedBall")
 mouth_grab = NodePath("MouthGrab")
 cheeks = NodePath("Cheeks")
 

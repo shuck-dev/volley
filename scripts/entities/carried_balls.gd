@@ -7,41 +7,41 @@ extends Node2D
 signal pressed
 
 ## The ball drawn in the mouth.
-@export var mouth_ball: Sprite2D
+@export var mouth_sprite: Sprite2D
 
 ## The press area the player takes the ball in the mouth from.
 @export var mouth_grab: GrabArea
 
 ## How long the next ball takes to roll from the cheeks into the mouth, in seconds.
-@export var surface_seconds: float = 0.25
+@export var roll_seconds: float = 0.25
 
 @export_group("Cheeks")
 ## The cheeks, one frame of swelling for each ball held behind the one in the mouth.
 @export var cheeks: AnimatedSprite2D
 
 ## How far the cheeks overshoot their new size when a ball goes in or comes out.
-@export var cheek_squash: float = 0.15
+@export var swell_overshoot: float = 0.15
 
 ## How long the cheeks take to settle at their new size, in seconds.
-@export var cheek_squash_seconds: float = 0.15
+@export var swell_seconds: float = 0.15
 
 var _balls: Array[CarriedBall] = []
 var _cheek_rest: Vector2
 var _mouth_rest: Vector2
 var _cheek_position: Vector2
 var _mouth_position: Vector2
-var _surface_progress: float = 1.0
-var _surface_tween: Tween
+var _roll_progress: float = 1.0
+var _roll_tween: Tween
 var _cheek_scale: Vector2
-var _squash_tween: Tween
+var _swell_tween: Tween
 
 
 func _ready() -> void:
 	_cheek_rest = cheeks.position
 	_cheek_scale = cheeks.scale
-	_mouth_rest = mouth_ball.position
+	_mouth_rest = mouth_sprite.position
 
-	mouth_ball.hide()
+	mouth_sprite.hide()
 	cheeks.hide()
 
 	mouth_grab.input_pickable = false
@@ -57,7 +57,7 @@ func is_empty() -> bool:
 
 
 ## The key of the ball in the mouth, empty when the dog carries none.
-func front_key() -> String:
+func mouth_ball_key() -> String:
 	return "" if _balls.is_empty() else _balls[0].key
 
 
@@ -86,16 +86,16 @@ func hold(ball: Ball) -> void:
 	_refresh_cheeks()
 
 	if _balls.size() > 1:
-		_squash_cheeks(1.0 + cheek_squash)
+		_bounce_cheeks(1.0 + swell_overshoot)
 
 
 ## Where the ball in the mouth sits in the world.
 func mouth_global_position() -> Vector2:
-	return mouth_ball.global_position
+	return mouth_sprite.global_position
 
 
 ## Lets go of the ball in the mouth, and the next one rolls forward out of the cheeks.
-func release_front() -> void:
+func release_mouth_ball() -> void:
 	if _balls.is_empty():
 		return
 
@@ -108,12 +108,12 @@ func release_front() -> void:
 
 	_show_in_mouth(_balls[0])
 	_refresh_cheeks()
-	_squash_cheeks(1.0 - cheek_squash)
+	_bounce_cheeks(1.0 - swell_overshoot)
 	_roll_forward()
 
 
 ## Lets go of every ball at once.
-func clear() -> void:
+func release_all() -> void:
 	_balls.clear()
 
 	_empty_mouth()
@@ -123,7 +123,7 @@ func clear() -> void:
 func place(facing: float, bob: float) -> void:
 	var is_flipped: bool = facing < 0.0
 
-	mouth_ball.flip_h = is_flipped
+	mouth_sprite.flip_h = is_flipped
 	cheeks.flip_h = is_flipped
 
 	_cheek_position = Vector2(_cheek_rest.x * facing, _cheek_rest.y + bob)
@@ -133,22 +133,22 @@ func place(facing: float, bob: float) -> void:
 
 
 func _show_in_mouth(carried_ball: CarriedBall) -> void:
-	mouth_ball.texture = carried_ball.texture
-	mouth_ball.scale = carried_ball.scale
-	mouth_ball.texture_filter = carried_ball.texture_filter
+	mouth_sprite.texture = carried_ball.texture
+	mouth_sprite.scale = carried_ball.scale
+	mouth_sprite.texture_filter = carried_ball.texture_filter
 
-	mouth_ball.show()
+	mouth_sprite.show()
 
 	mouth_grab.input_pickable = true
 
 
 func _empty_mouth() -> void:
-	mouth_ball.hide()
+	mouth_sprite.hide()
 
 	mouth_grab.input_pickable = false
 
 	_stop_roll()
-	_squash_cheeks(1.0)
+	_bounce_cheeks(1.0)
 	_refresh_cheeks()
 
 
@@ -163,38 +163,38 @@ func _refresh_cheeks() -> void:
 		cheeks.frame = mini(held_behind, step_count) - 1
 
 
-# The cheeks jump to `ratio` of their size and spring back, so a step in or out reads at a glance.
-func _squash_cheeks(ratio: float) -> void:
-	if _squash_tween != null and _squash_tween.is_valid():
-		_squash_tween.kill()
+# The cheeks jump to `start_ratio` of their size and spring back, so a step reads at a glance.
+func _bounce_cheeks(start_ratio: float) -> void:
+	if _swell_tween != null and _swell_tween.is_valid():
+		_swell_tween.kill()
 
-	cheeks.scale = _cheek_scale * ratio
+	cheeks.scale = _cheek_scale * start_ratio
 
-	if is_equal_approx(ratio, 1.0):
+	if is_equal_approx(start_ratio, 1.0):
 		return
 
-	_squash_tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_squash_tween.tween_property(cheeks, "scale", _cheek_scale, cheek_squash_seconds)
+	_swell_tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_swell_tween.tween_property(cheeks, "scale", _cheek_scale, swell_seconds)
 
 
 func _roll_forward() -> void:
 	_stop_roll()
-	_set_surface_progress(0.0)
+	_set_roll_progress(0.0)
 
-	_surface_tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_surface_tween.tween_method(_set_surface_progress, 0.0, 1.0, surface_seconds)
+	_roll_tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_roll_tween.tween_method(_set_roll_progress, 0.0, 1.0, roll_seconds)
 
 
 # A roll cut short settles at the mouth, so the next ball held never starts partway along it.
 func _stop_roll() -> void:
-	if _surface_tween != null and _surface_tween.is_valid():
-		_surface_tween.kill()
+	if _roll_tween != null and _roll_tween.is_valid():
+		_roll_tween.kill()
 
-	_set_surface_progress(1.0)
+	_set_roll_progress(1.0)
 
 
-func _set_surface_progress(progress: float) -> void:
-	_surface_progress = progress
+func _set_roll_progress(progress: float) -> void:
+	_roll_progress = progress
 
 	_place_parts()
 
@@ -202,8 +202,8 @@ func _set_surface_progress(progress: float) -> void:
 # The cheeks and press area follow the dog, and a surfacing ball rides out of the cheeks.
 func _place_parts() -> void:
 	cheeks.position = _cheek_position
-	mouth_ball.position = _cheek_position.lerp(_mouth_position, _surface_progress)
-	mouth_grab.position = mouth_ball.position
+	mouth_sprite.position = _cheek_position.lerp(_mouth_position, _roll_progress)
+	mouth_grab.position = mouth_sprite.position
 
 
 # A carried ball keeps its art, since its node is freed once the dog picks it up.

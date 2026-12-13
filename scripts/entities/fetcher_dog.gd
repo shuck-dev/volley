@@ -264,7 +264,7 @@ func _deliver_carried_balls() -> void:
 		else:
 			BallTracker.rest_next_to_sam(ball_key)
 
-	carried.clear()
+	carried.release_all()
 
 	_drop_from_mouth()
 
@@ -386,10 +386,10 @@ func _on_carried_pressed() -> void:
 
 	var drag_controller: ItemDragController = placement_link.drag_controller
 
-	if drag_controller == null or not drag_controller.grab(carried.front_key()):
+	if drag_controller == null or not drag_controller.grab(carried.mouth_ball_key()):
 		return
 
-	carried.release_front()
+	carried.release_mouth_ball()
 
 	if carried.is_empty() and _errand == Errand.CARRYING:
 		_continue_trip()
