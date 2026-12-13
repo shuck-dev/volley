@@ -6,7 +6,7 @@ const FEEDER_KEY: StringName = &"feeder"
 const FETCHER_DOG_KEY: StringName = &"fetcher_dog"
 const FEEDER_CAPACITY_KEY: StringName = &"feeder_capacity"
 const DOG_SPEED_KEY: StringName = &"dog_speed"
-const DOG_CARRY_KEY: StringName = &"dog_carry"
+const DOG_CAPACITY_KEY: StringName = &"dog_capacity"
 
 const _DEFINITION_PATHS: Array[String] = [
 	"res://resources/upgrades/movement_speed.tres",
@@ -18,7 +18,7 @@ const _DEFINITION_PATHS: Array[String] = [
 	"res://resources/upgrades/feeder_capacity.tres",
 	"res://resources/upgrades/fetcher_dog.tres",
 	"res://resources/upgrades/dog_speed.tres",
-	"res://resources/upgrades/dog_carry.tres",
+	"res://resources/upgrades/dog_capacity.tres",
 ]
 
 var definitions: Dictionary[StringName, UpgradeDefinition] = {}

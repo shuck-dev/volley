@@ -104,9 +104,9 @@ static func nearest_fetchable(
 	return nearest_index
 
 
-## How many balls one trip takes: `carry_limit`, held to `feeder_room` while the feeder has room.
-static func trip_size(carry_limit: int, feeder_room: int) -> int:
-	return mini(carry_limit, feeder_room) if feeder_room > 0 else carry_limit
+## How many balls one trip takes: `capacity`, held to `feeder_room` while the feeder has room.
+static func trip_size(capacity: int, feeder_room: int) -> int:
+	return mini(capacity, feeder_room) if feeder_room > 0 else capacity
 
 
 func _look_for_ball() -> bool:
@@ -265,8 +265,8 @@ func _speed() -> float:
 	return speed * run_speed_scale if _errand == Errand.TO_BALL else speed
 
 
-func _carry_limit() -> int:
-	return 1 + roundi(UpgradeManager.get_bonus(UpgradeManager.DOG_CARRY_KEY))
+func _capacity() -> int:
+	return 1 + roundi(UpgradeManager.get_bonus(UpgradeManager.DOG_CAPACITY_KEY))
 
 
 func _play(animation: StringName) -> void:
@@ -386,7 +386,7 @@ func _continue_trip() -> void:
 
 		return
 
-	var has_room_in_trip: bool = _carried_keys.size() < trip_size(_carry_limit(), _feeder_room())
+	var has_room_in_trip: bool = _carried_keys.size() < trip_size(_capacity(), _feeder_room())
 
 	if has_room_in_trip and _look_for_ball():
 		return
