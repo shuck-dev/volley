@@ -23,10 +23,10 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 @export var seconds_at_full_speed_to_break: float = 10.0
 
 ## How many knob turns in quick succession break the feeder.
-@export var quick_turns_to_break: int = 3
+@export var quick_turns_to_break: int = 10
 
 ## The span quick turns fall within to break the feeder, in seconds.
-@export var quick_turn_window_seconds: float = 1.0
+@export var quick_turn_window_seconds: float = 2.0
 
 @export_group("Hopper")
 ## Where the first loaded ball shows, with the rest stacked above it.
