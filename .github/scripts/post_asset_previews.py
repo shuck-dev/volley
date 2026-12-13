@@ -14,6 +14,7 @@ from pathlib import Path
 
 PROXY = "https://volley-lfs-proxy.volcanoem.workers.dev"
 SHORT_COMMIT_SHA_LENGTH = 8
+COMMENT_MARKER = "<!-- asset-preview -->"
 
 
 @dataclass(frozen=True)
@@ -73,7 +74,7 @@ def fetch_review_comments(environment: Environment) -> list[dict]:
 
 def existing_comment_id(review_comments: list[dict], png_path: str) -> int | None:
     for comment in review_comments:
-        if comment["path"] == png_path:
+        if comment["path"] == png_path and COMMENT_MARKER in comment["body"]:
             return comment["id"]
 
     return None
@@ -103,7 +104,7 @@ def preview_one(png_path: str, environment: Environment, review_comments: list[d
     render_webp(png_path, webp_path)
     upload(webp_path, key, environment.lfs_upload_key)
 
-    body = f"**`{png_path}`**\n![{Path(png_path).stem}]({preview_url(key)})"
+    body = f"{COMMENT_MARKER}\n**`{png_path}`**\n![{Path(png_path).stem}]({preview_url(key)})"
     post_comment(environment, review_comments, png_path, body)
 
 
