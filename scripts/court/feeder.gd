@@ -135,7 +135,7 @@ func _draw() -> void:
 
 func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vector2) -> bool:
 	var is_returning: bool = item.key == _held_key
-	var has_room: bool = is_returning or _loaded_balls().size() < capacity()
+	var has_room: bool = is_returning or room() > 0
 
 	return not item.is_temporary() and has_room and contains_point(world_position)
 
@@ -144,6 +144,11 @@ func capacity() -> int:
 	var added_tubes: int = roundi(UpgradeManager.get_bonus(UpgradeManager.FEEDER_CAPACITY_KEY))
 
 	return starting_capacity + added_tubes * balls_per_tube
+
+
+## How many more balls fit before the feeder is full.
+func room() -> int:
+	return maxi(capacity() - _loaded_balls().size(), 0)
 
 
 func accept(item: HeldBall, _world_position: Vector2, _gesture_velocity: Vector2) -> bool:
