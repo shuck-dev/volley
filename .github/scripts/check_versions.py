@@ -145,6 +145,19 @@ def fetch_latest(pin: Pin) -> str:
     raise ValueError(f"unknown source {pin.source!r} for {pin.name}")
 
 
+def tracked_plugin_files(root: Path) -> list[Path]:
+    """Addons git tracks; a gitignored local addon has no upstream to compare."""
+    listing = subprocess.run(
+        ["git", "ls-files", "addons/*/plugin.cfg"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+    return [root / line for line in sorted(listing.stdout.splitlines())]
+
+
 def build_pins(root: Path) -> list[Pin]:
     pins = [
         Pin(
@@ -182,7 +195,7 @@ def build_pins(root: Path) -> list[Pin]:
         ),
     ]
 
-    for plugin_file in sorted(root.glob("addons/*/plugin.cfg")):
+    for plugin_file in tracked_plugin_files(root):
         directory = plugin_file.parent.name
 
         if directory not in ADDON_REPOSITORIES:
