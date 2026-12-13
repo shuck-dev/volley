@@ -11,14 +11,15 @@ enum Errand { IDLE, TO_BALL, PICKING_UP, CARRYING }
 ## The dog's walk, run, rest, carry and pick-up animations.
 @export var sprite: AnimatedSprite2D
 
+@export_group("Mouth")
 ## Where the mouth sits ahead of the dog's feet, which the held ball rides on.
 @export var mouth: Marker2D
 
 ## How far the carried ball rises and falls with the walk, in the dog's own pixels.
 @export var bob_amplitude: float = 0.8
 
-## The fetched ball drawn in the dog's mouth.
-@export var carried: Sprite2D
+## The balls the dog carries, in its mouth and cheeks.
+@export var carried: CarriedBalls
 
 @export_group("Movement")
 ## How fast the dog walks, in pixels per second.
@@ -47,7 +48,6 @@ var _errand: Errand = Errand.IDLE
 var _target: Ball
 var _mouth_ball: Ball
 var _is_waiting: bool = false
-var _carried_keys: Array[String] = []
 var _home: Vector2
 var _facing: float = 1.0
 var _standing_scale: Vector2
@@ -63,8 +63,8 @@ func _ready() -> void:
 	_standing_scale = scale
 	_standing_z_index = z_index
 
-	carried.hide()
 	sprite.animation_finished.connect(_on_animation_finished)
+	carried.pressed.connect(_on_carried_pressed)
 	sprite.frame_changed.connect(_on_frame_changed)
 
 	_face(1.0)
@@ -209,8 +209,8 @@ func _face(direction: float) -> void:
 
 	_facing = signf(direction)
 	sprite.flip_h = _facing < 0.0
-	carried.flip_h = sprite.flip_h
-	carried.position = Vector2(mouth.position.x * _facing, mouth.position.y + _bob())
+
+	carried.place(_facing, mouth.position, _bob())
 
 
 # The head holds one height for a whole frame, so the ball steps with the frame instead of sliding.
@@ -225,26 +225,11 @@ func _reach_for_ball(ball: Ball) -> void:
 	_mouth_ball = ball
 
 
-# The mouth shows the trip's first ball until the trip's keys are cleared on delivery.
-func _take_into_mouth(ball: Ball) -> void:
-	ball.hide_art()
-
-	if ball.sprite != null and _carried_keys.is_empty():
-		carried.texture = ball.sprite.texture
-		carried.scale = ball.sprite.scale
-		carried.texture_filter = ball.sprite.texture_filter
-
-		carried.show()
-
-
 func _drop_from_mouth() -> void:
 	if is_instance_valid(_mouth_ball):
 		_mouth_ball.sprite.position = Vector2.ZERO
 
 	_mouth_ball = null
-
-	if _carried_keys.is_empty():
-		carried.hide()
 
 
 # The balls' resting height is the floor the dog walks on.
@@ -253,7 +238,7 @@ func _floor_y() -> float:
 
 
 func _chase_animation() -> StringName:
-	return &"run" if _carried_keys.is_empty() else &"carry_walk"
+	return &"run" if carried.is_empty() else &"carry_walk"
 
 
 func _speed() -> float:
@@ -273,13 +258,13 @@ func _play(animation: StringName) -> void:
 
 # A ball that no longer fits, when the feeder filled during the trip, rests next to Sam.
 func _deliver_carried_balls() -> void:
-	for ball_key: String in _carried_keys:
+	for ball_key: String in carried.keys():
 		if _feeder_room() > 0:
 			BallManager.load_into_feeder(ball_key)
 		else:
 			BallTracker.rest_next_to_sam(ball_key)
 
-	_carried_keys.clear()
+	carried.clear()
 
 	_drop_from_mouth()
 
@@ -349,7 +334,7 @@ func _go_idle() -> void:
 # The head is down on the pick-up's first frame and lifts after it, so the ball rises with it.
 func _on_frame_changed() -> void:
 	if _errand == Errand.PICKING_UP and sprite.frame > 0 and is_instance_valid(_mouth_ball):
-		_mouth_ball.sprite.global_position = carried.global_position
+		_mouth_ball.sprite.global_position = carried.mouth_ball.global_position
 
 
 func _on_animation_finished() -> void:
@@ -364,8 +349,8 @@ func _on_animation_finished() -> void:
 
 	var picked_key: String = _target.ball_key
 
-	_take_into_mouth(_target)
-	_carried_keys.append(picked_key)
+	_target.hide_art()
+	carried.hold(_target)
 
 	# A carried ball stays loose where it lay, so a save mid-carry keeps it.
 	BallTracker.release_ball(picked_key)
@@ -377,13 +362,13 @@ func _on_animation_finished() -> void:
 func _continue_trip() -> void:
 	_target = null
 
-	if _carried_keys.is_empty():
+	if carried.is_empty():
 		_go_idle()
 
 		return
 
 	var has_room_in_trip: bool = (
-		_carried_keys.size() < FetchPlanner.trip_size(_capacity(), _feeder_room())
+		carried.count() < FetchPlanner.trip_size(_capacity(), _feeder_room())
 	)
 
 	if has_room_in_trip and _look_for_ball():
@@ -392,3 +377,19 @@ func _continue_trip() -> void:
 	_errand = Errand.CARRYING
 
 	_play(&"carry_walk")
+
+
+# A ball taken mid-trip leaves the dog, and the next one surfaces or the trip ends empty.
+func _on_carried_pressed() -> void:
+	if _errand == Errand.PICKING_UP or carried.is_empty():
+		return
+
+	var drag_controller: ItemDragController = placement_link.drag_controller
+
+	if drag_controller == null or not drag_controller.grab(carried.front_key()):
+		return
+
+	carried.release_front()
+
+	if carried.is_empty() and _errand == Errand.CARRYING:
+		_continue_trip()
