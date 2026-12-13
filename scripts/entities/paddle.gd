@@ -130,6 +130,11 @@ func hit(ball: Ball) -> void:
 	if ball.freeze:
 		return
 
+	if not ball.is_in_play():
+		_hit_free_ball(ball)
+
+		return
+
 	if tracker.try_hit():
 		hit_sound.play()
 
@@ -146,7 +151,8 @@ func _on_racket_body_entered(body: Node) -> void:
 	if ball == null:
 		return
 
-	if _lane_x * ball.linear_velocity.x <= 0:
+	# A free ball can be struck lying still or rolling away, so only a rally ball must be incoming.
+	if ball.is_in_play() and _lane_x * ball.linear_velocity.x <= 0:
 		return
 
 	# A ball still inside the racket from its last hit is not a new contact.
@@ -160,6 +166,41 @@ func _on_racket_body_entered(body: Node) -> void:
 func _on_racket_body_exited(body: Node) -> void:
 	if body.get_instance_id() == _last_hit_ball_id:
 		_last_hit_ball_id = 0
+
+
+# A free ball takes a full hit but stays out of play, so the hit counts toward no volley.
+func _hit_free_ball(ball: Ball) -> void:
+	if tracker.try_hit():
+		hit_sound.play()
+		_start_hit_swing()
+
+	var direction := _free_hit_direction(ball)
+	var launch_velocity: Vector2 = (
+		PaddleBounceMath
+		. free_launch_velocity(
+			ball.linear_velocity,
+			direction,
+			GameRules.paddle.free_hit_swing_speed,
+			ball.get_stats().free_ball_speed_max,
+		)
+	)
+
+	ball.take_free_hit(launch_velocity)
+
+
+func _free_hit_direction(ball: Ball) -> Vector2:
+	return (
+		PaddleBounceMath
+		. return_direction(
+			PaddleBounceMath.court_facing_sign(_lane_x),
+			signf(ball.linear_velocity.y),
+			ball.global_position,
+			global_position,
+			get_half_height(),
+			get_return_angle_max_degrees(),
+			get_return_angle_floor_degrees(),
+		)
+	)
 
 
 func _hit_ball(ball: Ball) -> void:
@@ -260,7 +301,11 @@ func _on_swing_zone_exited(body: Node) -> void:
 
 func _try_anticipated_swing() -> void:
 	for ball in _balls_in_swing_zone:
-		if not is_instance_valid(ball) or _lane_x * ball.linear_velocity.x <= 0:
+		# Only a rally ball draws an early swing. A free ball is struck on contact.
+		if not is_instance_valid(ball) or not ball.is_in_play():
+			continue
+
+		if _lane_x * ball.linear_velocity.x <= 0:
 			continue
 
 		var speed_scale: float = (
@@ -284,6 +329,10 @@ func _try_anticipated_swing() -> void:
 
 
 func _on_paddle_hit_for_swing(_ball: Ball) -> void:
+	_start_hit_swing()
+
+
+func _start_hit_swing() -> void:
 	if _animation_controller.is_swing_pending():
 		return
 
