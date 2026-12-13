@@ -14,7 +14,7 @@ IMPORT_UID = re.compile(r'^uid="(uid://[^"]+)"', re.MULTILINE)
 def tracked_files():
     result = subprocess.run(["git", "ls-files", "-z", "*.tscn", "*.tres"], capture_output=True, text=True, check=True)
 
-    return [p for p in result.stdout.split("\0") if p and not p.startswith("addons/")]
+    return [path for path in result.stdout.split("\0") if path and not path.startswith("addons/")]
 
 
 def read(path):

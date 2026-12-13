@@ -63,7 +63,7 @@ pre-commit:
         - "addons/**"
       run: command -v codespell >/dev/null || { echo "codespell not installed, skipping" >&2; exit 0; }; python3 .ci/check_british_spelling.py {staged_files}
     full-words:
-      glob: "*.{gd,sh,py}"
+      glob: "*.{gd,js,py,sh}"
       exclude:
         - "addons/**"
       run: python3 .ci/check_full_words.py {staged_files}
@@ -88,7 +88,7 @@ pre-commit:
         - "addons/**"
       run: python3 .ci/check_ext_resource_uids.py
     comment-sentences:
-      glob: "*.{gd,py,sh,yml,yaml}"
+      glob: "*.{gd,js,py,sh,yml,yaml}"
       exclude:
         - "addons/**"
         - "build/**"

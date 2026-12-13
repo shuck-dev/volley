@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check comment prose in .gd, .py, .sh and .yml files: sentence structure, issue references, semicolons, and the GDScript file header cap.
+"""Check comment prose in .gd, .js, .py, .sh and .yml files: sentence structure, issue references, semicolons, and the GDScript file header cap.
 Every prose comment line ends a sentence, and an issue reference sits last before the final full stop or right after `todo:`, which always carries one.
 """
 
@@ -30,6 +30,9 @@ HEREDOC_START = re.compile(r"(?<!<)<<-?\s*[\"']?(\w+)[\"']?")
 def comment_pattern(path):
     if path.endswith(".gd"):
         return re.compile(r"^(\s*)(##|#)(.*)$")
+
+    if path.endswith(".js"):
+        return re.compile(r"^(\s*)(//)(.*)$")
 
     return re.compile(r"^(\s*)(#)(.*)$")
 
@@ -74,7 +77,7 @@ def comment_candidates(lines, path, skip_commented_code=False):
 
         started = HEREDOC_START.search(line)
 
-        is_shell_command = started is not None and not line.lstrip().startswith("#") and not path.endswith((".gd", ".py"))
+        is_shell_command = started is not None and not line.lstrip().startswith("#") and not path.endswith((".gd", ".js", ".py"))
 
         if is_shell_command and any(later.strip() == started.group(1) for later in lines[index + 1 :]):
             heredoc_end = started.group(1)
