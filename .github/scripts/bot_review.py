@@ -12,6 +12,8 @@ import tempfile
 import time
 from dataclasses import dataclass
 
+from sync_bot_approved_label import GithubError, github_api, sync_label
+
 DISMISS = "DISMISS"
 DEFAULT_DISMISS_MESSAGE = "Changes requested"
 
@@ -22,10 +24,6 @@ mutation($id: ID!) {
   }
 }
 """
-
-
-class GithubError(Exception):
-    """A failed `gh api` call. It carries gh's stderr and never the command line."""
 
 
 @dataclass
@@ -98,38 +96,6 @@ def sign_app_jwt(app_id: str, private_key: str) -> str:
     signature = sign_with_openssl(signing_input, private_key)
 
     return f"{signing_input}.{base64url(signature)}"
-
-
-def gh_environment(credential: str) -> dict[str, str]:
-    # The App key is not needed past signing, so the child never sees it.
-    environment = {
-        name: value for name, value in os.environ.items() if name not in ("APP_ID", "APP_KEY")
-    }
-    environment["GH_TOKEN"] = credential
-
-    return environment
-
-
-def github_api(credential: str, *arguments: str, bearer: bool = False):
-    """Call `gh api` with a JWT or installation token and return the parsed JSON response."""
-    command = ["gh", "api", *arguments]
-
-    if bearer:
-        command += ["-H", f"Authorization: Bearer {credential}"]
-
-    try:
-        result = subprocess.run(
-            command,
-            env=gh_environment(credential),
-            capture_output=True,
-            text=True,
-            check=True,
-        )
-    except subprocess.CalledProcessError as error:
-        # The command line holds the JWT, so only the stderr is passed on.
-        raise GithubError(error.stderr.strip() or "gh api failed") from None
-
-    return json.loads(result.stdout) if result.stdout.strip() else None
 
 
 def mask_in_log(secret: str) -> None:
@@ -305,9 +271,18 @@ def main() -> int:
     mask_in_log(token)
 
     if request.event == DISMISS:
-        return dismiss_own_approvals(token, request)
+        exit_code = dismiss_own_approvals(token, request)
+    else:
+        exit_code = post_review(token, request)
 
-    return post_review(token, request)
+    # Derived from the PR as it stands, so it also fixes drift after any event.
+    # The label is informational, so a failed sync never changes the review's outcome.
+    try:
+        sync_label(token, request.repo, request.pr, request.bot_login)
+    except GithubError as error:
+        print(f"Warning: bot-approved label sync failed: {error}", file=sys.stderr)
+
+    return exit_code
 
 
 if __name__ == "__main__":

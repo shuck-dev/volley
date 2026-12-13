@@ -91,6 +91,10 @@ Name the branch from the ticket's intent label and GitHub issue number.
 
 Separate from intent labels, a small set of GitHub labels are applied automatically to **pull requests** by the CI and review tooling. They describe the PR's state at a glance in the repo's PR list.
 
+### Bot approval label
+
+`bot-approved` is informational and never required. It is derived: present exactly when `volley-reviewer[bot]`'s latest verdict on the PR is an approval of the current head commit. `.github/scripts/sync_bot_approved_label.py` sets it, from `bot-review.yml` after every bot review and from `bot-approved-label.yml` on a push, a reopen, or a hand edit of the label, so an edit by anyone else is reverted. It is not a release label, so it never reaches the release notes.
+
 ### Release note labels
 
 The release labeler (`.github/release-drafter.yml`) sets a label on each PR from its title type. The release draft groups merged PRs by that label. Three of the labels are PR labels set from the title, not ticket intent labels or branch prefixes:
