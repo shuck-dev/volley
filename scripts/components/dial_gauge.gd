@@ -79,6 +79,11 @@ func _draw() -> void:
 	_draw_caption()
 
 
+## The next reading towards `target`, landing a fall at once and climbing at most `max_rise`.
+static func swung_reading(current: float, target: float, max_rise: float) -> float:
+	return target if target <= current else minf(current + max_rise, target)
+
+
 ## How far along a sweep from `lowest` to `highest` a value sits, from 0 to 1.
 static func sweep_weight(value: float, lowest: float, highest: float) -> float:
 	return clampf((value - lowest) / maxf(highest - lowest, 1.0), 0.0, 1.0)

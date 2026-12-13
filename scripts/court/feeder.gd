@@ -58,6 +58,9 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 ## The knob the player turns to set how often the feeder serves.
 @export var knob: Knob
 
+## How long the needle takes to swing back up from zero to the set interval, in seconds.
+@export var needle_return_seconds: float = 0.6
+
 var _hopper := HopperLayout.new()
 var _painter := HopperPainter.new()
 var _held_key: String = ""
@@ -120,7 +123,10 @@ func _process(delta: float) -> void:
 		not _is_shut_until_left and _seconds_since_hovered < _INSET_CLOSE_DELAY_SECONDS
 	)
 
-	gauge.reading = serve_timer.time_left
+	# A restarted countdown is a jump up, so the needle swings back to it rather than snapping.
+	var max_rise: float = serve_timer.wait_time / needle_return_seconds * delta
+
+	gauge.reading = DialGauge.swung_reading(gauge.reading, serve_timer.time_left, max_rise)
 
 	# The needle rests at zero until a ball is loaded, so the dial reads as ready.
 	if _is_serve_due and serve_next():
