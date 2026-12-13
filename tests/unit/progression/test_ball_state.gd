@@ -1,6 +1,23 @@
 extends GutTest
 
-# Venue-position bookkeeping on BallState.
+
+func test_items_default_values() -> void:
+	var items := BallState.new()
+
+	assert_eq(items.ball_levels, {} as Dictionary[String, int])
+	assert_eq(items.ball_placement, {} as Dictionary[String, int])
+
+
+func test_items_round_trip() -> void:
+	var items := BallState.new()
+	items.ball_levels["test_item"] = 2
+	items.ball_placement["test_item"] = 1
+
+	var restored := BallState.new()
+	restored.apply_save_dict(items.to_save_dict())
+
+	assert_eq(restored.ball_levels, {"test_item": 2})
+	assert_eq(restored.ball_placement, {"test_item": 1})
 
 
 func test_venue_position_round_trip() -> void:

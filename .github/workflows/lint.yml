@@ -127,6 +127,9 @@ jobs:
       - name: export groups
         run: git ls-files -z '*.gd' ':(exclude)addons' | xargs -0 python3 .ci/check_export_groups.py
 
+      - name: test file names
+        run: git ls-files -z 'tests/*.gd' | xargs -0 python3 .ci/check_test_names.py
+
       - name: comment sentences
         run: git ls-files -z '*.gd' '*.py' '*.sh' '*.yml' '*.yaml' ':(exclude)addons' ':(exclude)build' | xargs -0 python3 .ci/check_comments.py
 

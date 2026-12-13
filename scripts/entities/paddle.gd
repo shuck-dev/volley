@@ -73,9 +73,6 @@ func _physics_move(_delta: float) -> void:
 	pass
 
 
-# --- movement and bounds ---
-
-
 ## Height offset from the paddle at or below which a ball needs the low stance, INF for never.
 func low_stance_offset_y() -> float:
 	return INF
@@ -120,9 +117,6 @@ func _bind_stat_updates() -> void:
 
 func _refresh_from_stats() -> void:
 	_paddle_speed = _resolved_paddle_speed()
-
-
-# --- shape and hitbox ---
 
 
 ## Hits the ball.
@@ -238,9 +232,6 @@ func get_return_angle_max_degrees() -> float:
 ## The smallest angle off horizontal a return can take, so centre hits never come back dead flat.
 func get_return_angle_floor_degrees() -> float:
 	return GameRules.paddle.paddle_bounce_min_angle_degrees
-
-
-# --- animation ---
 
 
 func tick_animation_state() -> void:

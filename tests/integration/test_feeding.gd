@@ -114,7 +114,6 @@ func _put_held_ball_back() -> void:
 	await InputTestHelpers.release_at(self, _hopper_screen_position())
 
 
-# A ball the player owns, served onto the court and dragged into the hopper.
 func _drag_ball_into_hopper() -> String:
 	var live_ball: Ball = BallTestHelpers.put_ball_in_play("ball_alpha", _court.global_position)
 	var ball_key: String = live_ball.ball_key

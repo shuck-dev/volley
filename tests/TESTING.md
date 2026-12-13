@@ -66,6 +66,10 @@ The function name is the whole title GUT shows, so it carries the meaning. A uni
 - **No expectation, no `when`.** The name says what the player does, not what the test expects: `test_let_go_before_paying_and_get_soul_back`.
 - **Several checks along one flow.** A flow test asserts at each step of the flow.
 
+### Comment a test only for a why the code cannot state
+
+A test comment follows the rule every other file follows: one line, a why the code cannot hold, directly above the line it explains. The test name and the assertion messages carry the what, so a comment narrating a case adds nothing. A test file carries no header ("Tests for X"), no per-case narration and no `# --- group ---` divider. `.ci/check_comments.py` fails a comment block above the first `extends` or `class_name` of a test file, blank line or not, and one after it that a blank line cuts off from the line below, and a divider in any `.gd`.
+
 ### Format the body as arrange / act / assert
 
 Split the test body into its testing-lifecycle chunks, one blank line between them: arrange (fixtures and preconditions), act (the single action under test), assert (the checks). A block of asserts starts on its own line, separated from the step above it.
@@ -109,10 +113,9 @@ Prefer the signal asserts for behaviour that other systems hear; prefer public-s
 
 For a behaviour that is one rule over a table of inputs, use `use_parameters` instead of N near-identical functions. One function runs once per row.
 
-Build the table with `ParameterFactory.named_parameters` so each row reads by column name (`row.time_to_contact`) instead of index (`row[0]`). Declare it at script level, one comment per row saying what the case is:
+Build the table with `ParameterFactory.named_parameters` so each row reads by column name (`row.time_to_contact`) instead of index (`row[0]`). Declare it at script level. A row may carry a short trailing comment naming the case it proves, such as `# one wind-up away: start at normal speed`. A row that needs more than that is a row to split into a test with a name:
 
 ```gdscript
-# A 3-frame wind-up at 4 fps takes 0.75s.
 var speed_scale_cases: Array = ParameterFactory.named_parameters(
 	["time_to_contact", "contact_frame", "fps", "expected"],
 	[
@@ -147,7 +150,7 @@ This is the GUT-native answer to fragmented input-table suites; collapse those r
 
 ### Naming a test file
 
-A test file for a whole class is `test_<class>.gd`. A test file that covers one concern of a class is `test_<class>.<concern>.gd`, with the class in snake_case before the dot. A concern file needs no whole-class sibling, for example `tests/unit/shop/test_shop_shelf.sellable.gd`.
+A test file for a whole class is `test_<class>.gd`. A test file that covers one concern of a class is `test_<class>.<concern>.gd`, with the class in snake_case before the dot. The part before the dot is the stem of a script under `scripts/`, and `.ci/check_test_names.py` checks it for `tests/unit` and `tests/node`, bar `tests/unit/build`. A concern file needs no whole-class sibling, for example `tests/unit/shop/test_shop_shelf.sellable.gd`.
 
 The dot keeps the class under test readable from the file name, and a class's files sort together. GUT loads any file whose name begins with `test_` and ends with `.gd` (`_get_files` in `addons/gut/gut.gd`).
 

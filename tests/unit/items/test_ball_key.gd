@@ -1,6 +1,5 @@
 extends GutTest
 
-# Each row is what the original regex-per-call BallKey returned.
 var is_instance_cases: Array = (
 	ParameterFactory
 	. named_parameters(

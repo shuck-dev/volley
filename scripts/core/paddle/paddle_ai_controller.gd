@@ -11,11 +11,9 @@ var ball: Ball
 var _enabled := false
 var _gravity := 0.0
 
-# --- reaction delay ---
 var _position_buffer: Array[float]
 var _position_buffer_index := 0
 
-# --- noise ---
 var _noise_offset := 0.0
 var _last_ball_direction_x := 0.0
 

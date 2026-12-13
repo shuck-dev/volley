@@ -1,16 +1,12 @@
-## Fails when a root scene leaves an exported node or resource unwired outside Optional.
-## A root scene is one no other scene instances.
-
 extends GutTest
 
 const SCENES_DIR := "res://scenes"
 
-## Media resources the headless suite cannot load, so a null one says nothing about the wire.
+# Media resources the headless suite cannot load, so a null one says nothing about the wire.
 const COLD_MEDIA_CLASSES: Array[String] = [
 	"Texture2D", "AudioStream", "Font", "Image", "VideoStream"
 ]
 
-## Media file extensions that load cold in the headless suite.
 const COLD_MEDIA_EXTENSIONS: Array[String] = [
 	"png",
 	"webp",
@@ -48,9 +44,6 @@ func test_every_root_scene_has_exports_wired() -> void:
 	assert_eq(missing, [], "Unwired exported refs:\n" + "\n".join(missing))
 
 
-## Cold art and audio log engine errors while their scenes instantiate.
-## Mark those handled so only a real script error fails the test.
-## A stale UID is only forgiven in a cold run, where media UIDs cannot resolve.
 func _mark_cold_errors_handled() -> void:
 	var errors: Array = gut.error_tracker.get_errors_for_test()
 	var assets_cold: bool = false
@@ -60,12 +53,14 @@ func _mark_cold_errors_handled() -> void:
 			assets_cold = true
 			break
 
+	# Cold art and audio log engine errors, marked handled so only a real script error fails.
 	for error: GutTrackedError in errors:
 		if not error.is_engine_error():
 			continue
 
 		if _is_cold_load_failure(error):
 			error.handled = true
+		# A stale UID is only forgiven in a cold run, where media UIDs cannot resolve.
 		elif (
 			assets_cold
 			and error.contains_text("invalid UID")
@@ -158,8 +153,6 @@ func _is_cold_media(resource_class: String) -> bool:
 	return false
 
 
-## Scenes no other scene instances.
-## A scene pulled in by a parent is judged through that parent.
 func _root_scene_paths() -> Array[String]:
 	var all: Array[String] = _all_scene_paths(SCENES_DIR)
 	var parts: PackedStringArray = []

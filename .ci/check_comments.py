@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check comment prose in .gd, .py, .sh and .yml files: sentence structure, issue references, semicolons, and the GDScript file header cap.
 Every prose comment line ends a sentence, and an issue reference sits last before the final full stop or right after `todo:`, which always carries one.
+A GDScript file carries no section divider, and a test file carries no header comment detached from the line below it.
 """
 
 import re
@@ -8,7 +9,7 @@ import sys
 
 SENTENCE_END = re.compile(r"[.!?][)\]}\"'`]*$")
 NOT_PROSE = re.compile(r"^\s*([-*+]\s|\d+[.)]\s|@|[^\w\s]*$|[-=#_*~]{3})")
-DIRECTIVE = re.compile(r"^\s*(shellcheck|noqa|type:|pylint:|mypy:|pyright:|ruff:|yamllint|nosec|pragma)\b")
+DIRECTIVE = re.compile(r"^\s*(shellcheck|noqa|type:|pylint:|mypy:|pyright:|ruff:|yamllint|nosec|pragma|gdlint|gdformat)\b")
 COMMENTED_CODE = re.compile(r"^ {2,}\S")
 CODE_SPAN = re.compile(r"`[^`]*`")
 SENTENCE_BREAK = re.compile(r"(?<!\be\.g)(?<!\bi\.e)(?<!\bvs)(?<!\betc)[.!?]\s+(?=[A-Z(\"'])")
@@ -24,6 +25,9 @@ VAR_DECLARATION = re.compile(r"^\s*(@\w+(\([^)]*\))?\s+)*(static\s+)?var\s")
 DOC_LINE = re.compile(r"^\s*##")
 CLASS_HEADER = re.compile(r"^\s*(extends|class_name)\b")
 CLASS_ANNOTATION = re.compile(r"^\s*@(tool|icon|abstract|static_unload)\b")
+SECTION_DIVIDER = re.compile(r"^#+\s*[-=_*~#]{3,}")
+TEST_FILE = re.compile(r"(^|/)tests/(.*/)?test_[^/]*\.gd$")
+TEST_COMMENT_ALLOWED = re.compile(r"^#+\s*(todo:|gdlint:|gdformat:)", re.IGNORECASE)
 HEREDOC_START = re.compile(r"(?<!<)<<-?\s*[\"']?(\w+)[\"']?")
 
 
@@ -235,6 +239,93 @@ def find_multiline_var_docs(lines, path):
     return found
 
 
+def comment_start(line, open_quote):
+    """The column where a comment begins, or None, and the triple quote still open at the line end."""
+    index = 0
+    quote = open_quote
+
+    while index < len(line):
+        if quote is not None and line[index] == "\\":
+            index += 2
+        elif quote is not None and line.startswith(quote, index):
+            index += len(quote)
+            quote = None
+        elif quote is not None:
+            index += 1
+        elif line[index] == "#":
+            return index, None
+        elif line[index] in "\"'":
+            quote = line[index] * 3 if line.startswith(line[index] * 3, index) else line[index]
+            index += len(quote)
+        else:
+            index += 1
+
+    return None, quote if quote is not None and len(quote) == 3 else None
+
+
+def gdscript_comments(lines):
+    """Every comment in a GDScript file, whole-line or trailing, as (line index, text from the hash)."""
+    found = []
+    open_quote = None
+
+    for index, line in enumerate(lines):
+        column, open_quote = comment_start(line, open_quote)
+
+        if column is not None:
+            found.append((index, line[column:].rstrip()))
+
+    return found
+
+
+def find_section_dividers(lines, path):
+    if not path.endswith(".gd"):
+        return []
+
+    return [index for index, text in gdscript_comments(lines) if SECTION_DIVIDER.match(text)]
+
+
+def comment_block_end(lines, start):
+    index = start
+
+    while index < len(lines) and lines[index].lstrip().startswith("#"):
+        index += 1
+
+    return index
+
+
+def find_test_headers(lines, path):
+    """The first line of each comment block in a test file's header area: any block ahead of the first extends or class_name, and later a block a blank line cuts off from what follows."""
+
+    if TEST_FILE.search(path) is None:
+        return []
+
+    found = []
+    index = 0
+    seen_class_header = False
+
+    while index < len(lines):
+        line = lines[index]
+
+        if CLASS_HEADER.match(line):
+            seen_class_header = True
+            index += 1
+        elif line.strip() == "" or CLASS_ANNOTATION.match(line):
+            index += 1
+        elif line.lstrip().startswith("#"):
+            end = comment_block_end(lines, index)
+            detached = end >= len(lines) or lines[end].strip() == ""
+            pragma_only = all(TEST_COMMENT_ALLOWED.match(block_line.lstrip()) for block_line in lines[index:end])
+
+            if (detached or not seen_class_header) and not pragma_only:
+                found.append(index)
+
+            index = end
+        else:
+            break
+
+    return found
+
+
 def find_long_file_headers(lines, path):
     found = []
 
@@ -328,6 +419,14 @@ def main(arguments):
         for index in find_multi_sentence_docstrings(lines, path):
             failed = True
             print(f"{path}:{index + 1}: a docstring holds one sentence: {lines[index].strip()}")
+
+        for index in find_section_dividers(lines, path):
+            failed = True
+            print(f"{path}:{index + 1}: section divider, let the names do the grouping: {lines[index].strip()}")
+
+        for index in find_test_headers(lines, path):
+            failed = True
+            print(f"{path}:{index + 1}: test header comment, attach a why to the line it explains or drop it: {lines[index].strip()}")
 
         for start, count in find_long_file_headers(lines, path):
             failed = True

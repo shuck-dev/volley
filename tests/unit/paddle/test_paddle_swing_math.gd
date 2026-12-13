@@ -1,7 +1,5 @@
 extends GutTest
 
-# Tests for PaddleSwingMath: pure math for when and how fast a swing meets the ball.
-
 const PaddleSwingMath: GDScript = preload("res://scripts/core/paddle/paddle_swing_math.gd")
 
 const MAX_SPEED_SCALE := 3.0
@@ -42,6 +40,7 @@ var contact_frame_cases: Array = (
 
 
 func test_time_to_contact_computes_seconds_from_distance_and_speed() -> void:
+	# 60-80-100 triangle: straight-line distance 100 at speed 100 gives 1.0s.
 	var seconds: float = PaddleSwingMath.time_to_contact(
 		Vector2(-700.0, 0.0), Vector2(-580.0, 0.0), Vector2(-200.0, 0.0)
 	)
@@ -50,7 +49,6 @@ func test_time_to_contact_computes_seconds_from_distance_and_speed() -> void:
 
 
 func test_time_to_contact_accounts_for_diagonal_approach() -> void:
-	# 60-80-100 triangle: straight-line distance 100 at speed 100 gives 1.0s.
 	var seconds: float = PaddleSwingMath.time_to_contact(
 		Vector2(-700.0, 0.0), Vector2(-640.0, -80.0), Vector2(-60.0, 80.0)
 	)
