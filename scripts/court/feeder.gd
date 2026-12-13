@@ -28,6 +28,9 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 ## The span quick turns fall within to break the feeder, in seconds.
 @export var quick_turn_window_seconds: float = 2.0
 
+## The sparks thrown off the chassis.
+@export var break_spark: CPUParticles2D
+
 @export_group("Hopper")
 ## Where the first loaded ball shows, with the rest stacked above it.
 @export var hopper_bottom: Marker2D
@@ -337,6 +340,7 @@ func _break() -> void:
 
 	_refresh_unlocked_notches()
 	knob.spring_back()
+	break_spark.restart()
 
 	_restart_countdown()
 
