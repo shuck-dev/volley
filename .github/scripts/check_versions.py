@@ -419,22 +419,33 @@ def godot_status(
     target_text: str,
     compat: godot_compat.CompatResult | None,
 ) -> str:
-    """Ready needs the README table, or a passing suite when the README does not say."""
+    """Ready needs every addon declared, or a passing suite, and never a failed or unrun one.
+
+    A compat of None means no suite was expected, as in a local run. A suite that did not
+    run is blocking, because Ready on an unrun check fails open.
+    """
     blockers = [
         f"{addon.name} ({addon.declared})" for addon in support if not addon.supported
     ]
-    suite_failed = compat is not None and compat.status == "failed"
-    suite_passed = compat is not None and compat.status == "passed"
+    status = None if compat is None else compat.status
 
-    if not blockers and not suite_failed:
-        verdict = f"Ready: every addon supports Godot {target_text}."
-    elif suite_passed:
+    if status == "passed" and blockers:
         verdict = (
             "Ready (suite passes; addons do not declare support): "
             f"{', '.join(blockers)}."
         )
+    elif status in (None, "passed") and not blockers:
+        verdict = f"Ready: every addon supports Godot {target_text}."
     else:
-        verdict = f"Blocked: {', '.join(blockers) or 'the suite fails'}."
+        reasons = []
+
+        if status == "failed":
+            reasons.append("the suite fails")
+
+        if status == godot_compat.COULD_NOT_RUN:
+            reasons.append("the suite did not run")
+
+        verdict = f"Blocked: {', '.join(reasons + blockers)}."
 
     if compat is None:
         return verdict
