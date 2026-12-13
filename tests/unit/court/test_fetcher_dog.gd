@@ -29,3 +29,15 @@ func test_the_dog_leaves_a_ball_alone_when_it_is_stacked_high_above_the_drop_off
 	var balls: Array[Vector2] = [DROP_OFF + Vector2(0.0, -120.0)]
 
 	assert_eq(FetcherDog.nearest_fetchable(0.0, balls, DROP_OFF, CLEARANCE), -1)
+
+
+func test_trip_size_is_the_carry_when_the_feeder_has_more_room() -> void:
+	assert_eq(FetcherDog.trip_size(3, 5), 3)
+
+
+func test_trip_size_is_the_feeder_room_when_the_carry_would_overfill_it() -> void:
+	assert_eq(FetcherDog.trip_size(4, 2), 2)
+
+
+func test_trip_size_is_the_carry_when_the_feeder_has_no_room() -> void:
+	assert_eq(FetcherDog.trip_size(4, 0), 4)

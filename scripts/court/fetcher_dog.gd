@@ -46,7 +46,7 @@ enum Errand { IDLE, TO_BALL, PICKING_UP, CARRYING }
 var _errand: Errand = Errand.IDLE
 var _target: Ball
 var _mouth_ball: Ball
-var _carried_key: String = ""
+var _carried_keys: Array[String] = []
 var _home: Vector2
 var _facing: float = 1.0
 var _standing_scale: Vector2
@@ -106,28 +106,36 @@ static func nearest_fetchable(
 	return nearest_index
 
 
-func _look_for_ball() -> void:
+## How many balls one trip takes: `carry`, held to `feeder_room` while the feeder has any room.
+static func trip_size(carry: int, feeder_room: int) -> int:
+	return mini(carry, feeder_room) if feeder_room > 0 else carry
+
+
+# Sends the dog after the nearest fetchable ball, returning whether there was one.
+func _look_for_ball() -> bool:
 	var resting: Array[Ball] = _resting_balls()
 	var positions: Array[Vector2] = []
 
 	for ball: Ball in resting:
 		positions.append(ball.global_position)
 
-	# With a feeder every floor ball goes in, so only the drop-off next to Sam is kept clear.
-	var clearance: float = drop_off_clearance if _feeder() == null else 0.0
+	# While the feeder has room every floor ball goes in, so only Sam's drop-off is kept clear.
+	var clearance: float = drop_off_clearance if _feeder_room() == 0 else 0.0
 	var index: int = nearest_fetchable(
 		global_position.x, positions, BallTracker.get_court_ball_spawn(), clearance
 	)
 
 	if index < 0:
-		return
+		return false
 
 	_target = resting[index]
 	_errand = Errand.TO_BALL
 
 	_face(_target.global_position.x - global_position.x)
 	_settle(false)
-	_play(&"run")
+	_play(&"run" if _carried_keys.is_empty() else &"carry_walk")
+
+	return true
 
 
 func _rest(delta: float) -> void:
@@ -155,8 +163,8 @@ func _rest(delta: float) -> void:
 
 
 func _walk_to_ball(delta: float) -> void:
-	if not BallTracker.is_loose(_target):
-		_go_idle()
+	if not _is_still_resting(_target):
+		_after_pickup()
 
 		return
 
@@ -186,7 +194,7 @@ func _carry(delta: float) -> void:
 
 		return
 
-	_deliver_carried_ball()
+	_deliver_carried_balls()
 	_go_idle()
 
 
@@ -228,12 +236,17 @@ func _take_into_mouth(ball: Ball) -> void:
 		return
 
 	_mouth_ball = ball
+	ball.hide_art()
+
+	# The mouth shows the trip's first ball for the whole trip.
+	if not _carried_keys.is_empty():
+		return
+
 	carried.texture = ball.sprite.texture
 	carried.scale = ball.sprite.scale
 	carried.texture_filter = ball.sprite.texture_filter
 
 	carried.show()
-	ball.hide_art()
 
 
 func _drop_from_mouth() -> void:
@@ -242,7 +255,8 @@ func _drop_from_mouth() -> void:
 
 	_mouth_ball = null
 
-	carried.hide()
+	if _carried_keys.is_empty():
+		carried.hide()
 
 
 # The balls' resting height is the floor the dog walks on.
@@ -251,7 +265,13 @@ func _floor_y() -> float:
 
 
 func _speed() -> float:
-	return walk_speed * run_speed_scale if _errand == Errand.TO_BALL else walk_speed
+	var speed: float = walk_speed * (1.0 + UpgradeManager.get_bonus(UpgradeManager.DOG_SPEED_KEY))
+
+	return speed * run_speed_scale if _errand == Errand.TO_BALL else speed
+
+
+func _carry_limit() -> int:
+	return 1 + roundi(UpgradeManager.get_bonus(UpgradeManager.DOG_CARRY_KEY))
 
 
 func _play(animation: StringName) -> void:
@@ -259,28 +279,42 @@ func _play(animation: StringName) -> void:
 		sprite.play(animation)
 
 
-func _deliver_carried_ball() -> void:
-	if _feeder() != null:
-		BallManager.load_into_feeder(_carried_key)
-	else:
-		BallTracker.rest_next_to_sam(_carried_key)
+# A ball that no longer fits, when the feeder filled during the trip, rests next to Sam.
+func _deliver_carried_balls() -> void:
+	for ball_key: String in _carried_keys:
+		if _feeder_room() > 0:
+			BallManager.load_into_feeder(ball_key)
+		else:
+			BallTracker.rest_next_to_sam(ball_key)
 
-	_carried_key = ""
+	_carried_keys.clear()
 
 	_drop_from_mouth()
 
 
 func _drop_off_position() -> Vector2:
-	var feeder: Node2D = _feeder()
-
-	if feeder != null:
-		return feeder.global_position
+	if _feeder_room() > 0:
+		return _feeder().global_position
 
 	return BallTracker.get_court_ball_spawn()
 
 
-func _feeder() -> Node2D:
-	return placement_link.find_placed(UpgradeManager.FEEDER_KEY)
+func _feeder() -> Feeder:
+	return placement_link.find_placed(UpgradeManager.FEEDER_KEY) as Feeder
+
+
+# Without a feeder there is no room, so the dog carries to Sam.
+func _feeder_room() -> int:
+	return 0 if _feeder() == null else _feeder().room()
+
+
+# Freeing a picked-up ball wakes the balls resting near it, so a chase holds through the wake.
+func _is_still_resting(ball: Ball) -> bool:
+	return (
+		is_instance_valid(ball)
+		and BallTracker.get_balls().has(ball)
+		and ball.play_state == Ball.PlayState.OUT_REST
+	)
 
 
 func _resting_balls() -> Array[Ball]:
@@ -328,19 +362,37 @@ func _on_animation_finished() -> void:
 	if _errand != Errand.PICKING_UP:
 		return
 
-	if not BallTracker.is_loose(_target):
+	if not _is_still_resting(_target):
 		_drop_from_mouth()
+		_after_pickup()
+
+		return
+
+	var picked_key: String = _target.ball_key
+
+	_carried_keys.append(picked_key)
+
+	# A carried ball stays loose where it lay, so a save mid-carry keeps it.
+	BallTracker.release_ball(picked_key)
+
+	_mouth_ball = null
+	_after_pickup()
+
+
+# With room left in the trip the dog goes after the next ball, otherwise it carries what it holds.
+func _after_pickup() -> void:
+	_target = null
+
+	if _carried_keys.is_empty():
 		_go_idle()
 
 		return
 
-	_carried_key = _target.ball_key
-	_target = null
+	var has_room_in_trip: bool = _carried_keys.size() < trip_size(_carry_limit(), _feeder_room())
 
-	# A carried ball stays loose where it lay, so a save mid-carry keeps it.
-	BallTracker.release_ball(_carried_key)
+	if has_room_in_trip and _look_for_ball():
+		return
 
-	_mouth_ball = null
 	_errand = Errand.CARRYING
 
 	_play(&"carry_walk")
