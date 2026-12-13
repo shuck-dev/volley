@@ -3,6 +3,9 @@ extends PaddleAIController
 
 signal autoplay_toggled(autoplay: bool)
 
+## Autoplay never moves faster than the player's own paddle, however many speed levels are bought.
+const MAX_SPEED_SCALE := 1.0
+
 
 func toggle() -> void:
 	set_enabled(not _enabled)
@@ -28,4 +31,8 @@ func _get_paddle_speed() -> float:
 
 
 func _speed_scale() -> float:
-	return config.speed_scale + UpgradeManager.get_bonus(UpgradeManager.AUTOPLAY_SPEED_KEY)
+	var upgraded_scale: float = (
+		config.speed_scale + UpgradeManager.get_bonus(UpgradeManager.AUTOPLAY_SPEED_KEY)
+	)
+
+	return minf(upgraded_scale, MAX_SPEED_SCALE)
