@@ -22,7 +22,11 @@ func test_owned_ball_is_left_out_when_no_extra_copies_are_allowed() -> void:
 	var unowned: BallDefinition = _ball("ball_beta", false)
 
 	assert_eq(
-		ShopShelf.sellable([owned, unowned] as Array[BallDefinition], {"standard_ball": 1}, 0),
+		ShopShelf.sellable(
+			[owned, unowned] as Array[BallDefinition],
+			{"standard_ball": 1} as Dictionary[String, int],
+			0
+		),
 		[unowned] as Array[BallDefinition]
 	)
 
@@ -31,8 +35,17 @@ func test_ball_is_offered_until_owned_count_passes_extra_copies() -> void:
 	var ball: BallDefinition = _ball("standard_ball", false)
 	var definitions: Array[BallDefinition] = [ball]
 
-	assert_true(ShopShelf.sellable(definitions, {"standard_ball": 2}, 1).is_empty())
-	assert_eq(ShopShelf.sellable(definitions, {"standard_ball": 1}, 1), definitions)
+	assert_true(
+		(
+			ShopShelf
+			. sellable(definitions, {"standard_ball": 2} as Dictionary[String, int], 1)
+			. is_empty()
+		)
+	)
+	assert_eq(
+		ShopShelf.sellable(definitions, {"standard_ball": 1} as Dictionary[String, int], 1),
+		definitions
+	)
 
 
 func _ball(key: String, is_starting_ball: bool) -> BallDefinition:
