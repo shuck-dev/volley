@@ -71,7 +71,7 @@ func _ready() -> void:
 	sprite.play(&"rest")
 
 
-# A ball outlives the dog, so a lift cut short puts its art back on it.
+# Removing the dog mid-lift would otherwise leave the ball's art floating at its mouth.
 func _exit_tree() -> void:
 	_drop_from_mouth()
 
