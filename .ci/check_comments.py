@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check comment prose in .gd, .py, .sh and .yml files: sentence structure, issue references, semicolons, and the GDScript file header cap.
 Every prose comment line ends a sentence, and an issue reference sits last before the final full stop or right after `todo:`, which always carries one.
-A GDScript file carries no section divider, and a test file carries no comment but a todo or a gdlint or gdformat pragma.
+A GDScript file carries no section divider, and a test file carries no header comment detached from the line below it.
 """
 
 import re
@@ -284,17 +284,40 @@ def find_section_dividers(lines, path):
     return [index for index, text in gdscript_comments(lines) if SECTION_DIVIDER.match(text)]
 
 
-def find_test_comments(lines, path):
+def comment_block_end(lines, start):
+    index = start
+
+    while index < len(lines) and lines[index].lstrip().startswith("#"):
+        index += 1
+
+    return index
+
+
+def find_test_headers(lines, path):
+    """The first line of each comment block ahead of a test file's first code line that a blank line cuts off from what follows."""
+
     if TEST_FILE.search(path) is None:
         return []
 
     found = []
+    index = 0
 
-    for index, text in gdscript_comments(lines):
-        if SECTION_DIVIDER.match(text) or TEST_COMMENT_ALLOWED.match(text):
-            continue
+    while index < len(lines):
+        line = lines[index]
 
-        found.append(index)
+        if line.strip() == "" or CLASS_HEADER.match(line) or CLASS_ANNOTATION.match(line):
+            index += 1
+        elif line.lstrip().startswith("#"):
+            end = comment_block_end(lines, index)
+            detached = end >= len(lines) or lines[end].strip() == ""
+            pragma_only = all(TEST_COMMENT_ALLOWED.match(block_line.lstrip()) for block_line in lines[index:end])
+
+            if detached and not pragma_only:
+                found.append(index)
+
+            index = end
+        else:
+            break
 
     return found
 
@@ -397,9 +420,9 @@ def main(arguments):
             failed = True
             print(f"{path}:{index + 1}: section divider, let the names do the grouping: {lines[index].strip()}")
 
-        for index in find_test_comments(lines, path):
+        for index in find_test_headers(lines, path):
             failed = True
-            print(f"{path}:{index + 1}: test files carry no comments, rename the test instead: {lines[index].strip()}")
+            print(f"{path}:{index + 1}: test header comment, attach a why to the line it explains or drop it: {lines[index].strip()}")
 
         for start, count in find_long_file_headers(lines, path):
             failed = True
