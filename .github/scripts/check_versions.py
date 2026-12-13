@@ -233,8 +233,25 @@ def check_pin(root: Path, pin: Pin) -> Result:
     return result
 
 
+def normalise_range(cell: str) -> str:
+    """Reduce a README cell to '4.3 - 4.4' or '4.7', so no upstream text reaches the issue."""
+    bounds = sorted(
+        tuple(int(part) for part in match) for match in MAJOR_MINOR.findall(cell)
+    )
+
+    if not bounds:
+        return ""
+
+    low, high = bounds[0], bounds[-1]
+
+    if low == high:
+        return f"{low[0]}.{low[1]}"
+
+    return f"{low[0]}.{low[1]} - {high[0]}.{high[1]}"
+
+
 def declared_godot_range(readme: str, addon_version: str) -> str:
-    """Return the Godot column of the README table row for this addon version, or ''."""
+    """Return the normalised Godot range of the README row for this addon version, or ''."""
 
     for line in readme.splitlines():
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
@@ -245,7 +262,7 @@ def declared_godot_range(readme: str, addon_version: str) -> str:
         match = README_ROW_VERSION.search(cells[0])
 
         if match and match.group(1) == addon_version:
-            return cells[1]
+            return normalise_range(cells[1])
 
     return ""
 
