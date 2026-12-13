@@ -25,7 +25,7 @@ COULD_NOT_RUN = "could not run"
 
 ANSI_ESCAPE = re.compile(r"\x1b\[[0-9;]*m")
 TOTAL_LINE = re.compile(
-    r"^(Tests|Passing Tests|Failing Tests)\s+(\d+)\s*$", re.MULTILINE | re.ASCII
+    r"^(Tests|Passing Tests|Failing Tests)\s+([0-9]+)\s*$", re.MULTILINE | re.ASCII
 )
 FAILING_TEST_LINE = re.compile(r"^\s*- ([A-Za-z0-9_]+)\s*$", re.MULTILINE)
 IDENTIFIER = re.compile(r"^[A-Za-z0-9_]{1,100}$")

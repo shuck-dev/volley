@@ -47,6 +47,7 @@ jobs:
       contents: read
     outputs:
       result: ${{ steps.suite.outputs.result }}
+      release: ${{ needs.detect-godot.outputs.godot_release }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -81,4 +82,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           COMPAT_RESULT: ${{ needs.compat.outputs.result }}
-        run: python3 .github/scripts/check_versions.py --compat-result "$COMPAT_RESULT"
+          COMPAT_JOB_RESULT: ${{ needs.compat.result }}
+          TESTED_GODOT: ${{ needs.compat.outputs.release }}
+        run: >-
+          python3 .github/scripts/check_versions.py
+          --compat-result "$COMPAT_RESULT"
+          --compat-job-result "$COMPAT_JOB_RESULT"
+          --tested-godot "$TESTED_GODOT"

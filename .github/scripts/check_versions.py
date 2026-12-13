@@ -30,11 +30,13 @@ BUTLER_LATEST_URL = "https://broth.itch.zone/butler/linux-amd64/LATEST"
 REQUEST_TIMEOUT_SECONDS = 30
 
 # Stable versions only: "v9.7.1", "4.8-stable", "15.32.0". A pre-release suffix fails the match.
-VERSION_PATTERN = re.compile(r"^v?(\d+)\.(\d+)(?:\.(\d+))?(?:-stable)?$", re.ASCII)
+VERSION_PATTERN = re.compile(
+    r"^v?([0-9]+)\.([0-9]+)(?:\.([0-9]+))?(?:-stable)?$", re.ASCII
+)
 # Branch names such as godot_4_7, godot-4.8 or 4.8, but not godot-4 (no minor).
-VERSION_BRANCH_PATTERN = re.compile(r"^(?:godot[_-]?)?(\d+)[_.-](\d+)$", re.ASCII)
-README_ROW_VERSION = re.compile(r"\[(\d+(?:\.\d+)+)\]", re.ASCII)
-MAJOR_MINOR = re.compile(r"(\d+)\.(\d+)", re.ASCII)
+VERSION_BRANCH_PATTERN = re.compile(r"^(?:godot[_-]?)?([0-9]+)[_.-]([0-9]+)$", re.ASCII)
+README_ROW_VERSION = re.compile(r"\[([0-9]+(?:\.[0-9]+)+)\]", re.ASCII)
+MAJOR_MINOR = re.compile(r"([0-9]+)\.([0-9]+)", re.ASCII)
 
 # The upstream repository of each addon directory. A new addon fails loudly until it is added.
 ADDON_REPOSITORIES = {
@@ -347,7 +349,7 @@ def describe_commits(repository: str, result: Result, branch: str) -> str:
     count = commits_since(repository, result.latest_reference, branch)
     date = head_commit_date(repository, branch)
 
-    if not re.match(r"^\d{4}-\d{2}-\d{2}", date, re.ASCII):
+    if not re.match(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}", date, re.ASCII):
         raise RuntimeError(f"unexpected commit date {date!r}")
 
     return f"{count} commits since {result.latest}, last commit {date[:10]}"
@@ -572,11 +574,39 @@ def write_godot_outputs(results: list[Result]) -> None:
     print(f"godot_behind={behind} godot_release={release}")
 
 
+def read_compat(
+    compat_text: str | None,
+    job_result: str | None,
+    tested_godot: str | None,
+    latest: str,
+) -> godot_compat.CompatResult | None:
+    """Return the suite outcome, or None when no suite was expected.
+
+    Anything but a successful compat job, or a run on a Godot other than the latest one,
+    reads as could not run, so a missing or stale result never reaches Ready.
+    """
+
+    if compat_text is None:
+        return None
+
+    if job_result is not None and job_result != "success":
+        return godot_compat.CompatResult(godot_compat.COULD_NOT_RUN)
+
+    if tested_godot is not None and clean_version(tested_godot) != clean_version(
+        latest
+    ):
+        return godot_compat.CompatResult(godot_compat.COULD_NOT_RUN)
+
+    return godot_compat.decode_result(compat_text)
+
+
 def run(
     root: Path,
     dry_run: bool,
     detect_godot: bool = False,
     compat_text: str | None = None,
+    compat_job_result: str | None = None,
+    tested_godot: str | None = None,
 ) -> int:
     results = collect_results(root)
 
@@ -584,8 +614,6 @@ def run(
         write_godot_outputs(results)
 
         return 0
-
-    compat = None if compat_text is None else godot_compat.decode_result(compat_text)
 
     for result in results:
         state = (
@@ -599,6 +627,7 @@ def run(
 
     support = []
     godot = next(result for result in results if result.pin.name == "Godot")
+    compat = read_compat(compat_text, compat_job_result, tested_godot, godot.latest)
 
     if godot.behind:
         support = check_addon_support(results, parse_version(godot.latest)[:2])
@@ -638,10 +667,23 @@ def main() -> int:
             "or produced nothing, which reads as could not run; omit it for no suite"
         ),
     )
+    parser.add_argument(
+        "--compat-job-result",
+        help="the compat job's result; anything but success reads as could not run",
+    )
+    parser.add_argument(
+        "--tested-godot",
+        help="the Godot release the compat job installed; a release other than the latest reads as could not run",
+    )
     arguments = parser.parse_args()
 
     return run(
-        Path.cwd(), arguments.dry_run, arguments.detect_godot, arguments.compat_result
+        Path.cwd(),
+        arguments.dry_run,
+        arguments.detect_godot,
+        arguments.compat_result,
+        arguments.compat_job_result,
+        arguments.tested_godot,
     )
 
 
