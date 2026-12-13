@@ -23,3 +23,7 @@ extends Resource
 
 ## Frames played before contact for a swing animation with no entry in the table.
 @export var swing_default_contact_frame: int = 1
+
+@export_group("Free Hit")
+## Speed a swing gives a ball out of play, in pixels per second, added to its own motion.
+@export var free_hit_swing_speed := 450.0

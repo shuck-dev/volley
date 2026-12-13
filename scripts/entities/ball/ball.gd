@@ -177,6 +177,13 @@ func hit() -> void:
 	accumulated_soul += soul_multiplier
 
 
+## Sends a ball out of play flying at `launch_velocity`, free of its resting damping.
+func take_free_hit(launch_velocity: Vector2) -> void:
+	linear_damp = 0.0
+	sleeping = false
+	linear_velocity = launch_velocity
+
+
 func register_miss_zone(zone: MissZone) -> void:
 	if not zone.body_entered.is_connected(_on_miss_zone_body_entered):
 		zone.body_entered.connect(_on_miss_zone_body_entered)
