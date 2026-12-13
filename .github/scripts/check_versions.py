@@ -22,6 +22,8 @@ import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
+import godot_compat
+
 ISSUE_TITLE = "Versions Dependabot cannot track are behind"
 ISSUE_LABEL = "zaphod-dep"
 BUTLER_LATEST_URL = "https://broth.itch.zone/butler/linux-amd64/LATEST"
@@ -412,18 +414,39 @@ def check_addon_support(
     return support
 
 
-def godot_status(support: list[AddonSupport], target_text: str) -> str:
+def godot_status(
+    support: list[AddonSupport],
+    target_text: str,
+    compat: godot_compat.CompatResult | None,
+) -> str:
+    """Ready needs the README table, or a passing suite when the README does not say."""
     blockers = [
         f"{addon.name} ({addon.declared})" for addon in support if not addon.supported
     ]
+    suite_failed = compat is not None and compat.status == "failed"
+    suite_passed = compat is not None and compat.status == "passed"
 
-    if not blockers:
-        return f"Ready: every addon supports Godot {target_text}."
+    if not blockers and not suite_failed:
+        verdict = f"Ready: every addon supports Godot {target_text}."
+    elif suite_passed:
+        verdict = (
+            "Ready (suite passes; addons do not declare support): "
+            f"{', '.join(blockers)}."
+        )
+    else:
+        verdict = f"Blocked: {', '.join(blockers) or 'the suite fails'}."
 
-    return f"Blocked: {', '.join(blockers)}."
+    if compat is None:
+        return verdict
+
+    return f"{verdict} Suite on Godot {target_text}: {godot_compat.describe_result(compat)}."
 
 
-def render_body(results: list[Result], support: list[AddonSupport]) -> str:
+def render_body(
+    results: list[Result],
+    support: list[AddonSupport],
+    compat: godot_compat.CompatResult | None,
+) -> str:
     lines = [
         "These pinned versions are behind upstream and Dependabot does not track them.",
         "",
@@ -447,7 +470,7 @@ def render_body(results: list[Result], support: list[AddonSupport]) -> str:
         note = result.pin.bump_note
 
         if result.pin.name == "Godot":
-            note = f"{godot_status(support, result.latest)} {note}"
+            note = f"{godot_status(support, result.latest, compat)} {note}"
 
         lines.append(
             f"| {result.pin.name} | {result.ours} | {result.latest} | {files} | {note} |"
@@ -527,8 +550,31 @@ def collect_results(root: Path) -> list[Result]:
     return [check_pin(root, pin) for pin in build_pins(root)]
 
 
-def run(root: Path, dry_run: bool) -> int:
+def write_godot_outputs(results: list[Result]) -> None:
+    """Tell the workflow whether the compat job has a newer Godot to try, and which release."""
+    godot = next(result for result in results if result.pin.name == "Godot")
+    behind = "true" if godot.behind else "false"
+    release = godot.latest_reference if godot.behind else ""
+
+    godot_compat.write_github_output(f"godot_behind={behind}")
+    godot_compat.write_github_output(f"godot_release={release}")
+    print(f"godot_behind={behind} godot_release={release}")
+
+
+def run(
+    root: Path,
+    dry_run: bool,
+    detect_godot: bool = False,
+    compat_text: str | None = None,
+) -> int:
     results = collect_results(root)
+
+    if detect_godot:
+        write_godot_outputs(results)
+
+        return 0
+
+    compat = None if compat_text is None else godot_compat.decode_result(compat_text)
 
     for result in results:
         state = (
@@ -549,7 +595,7 @@ def run(root: Path, dry_run: bool) -> int:
     failures = [result for result in results if result.error]
 
     if any(result.behind for result in results):
-        body = render_body(results, support)
+        body = render_body(results, support, compat)
 
         if dry_run:
             print("\n" + body)
@@ -569,9 +615,20 @@ def main() -> int:
     parser.add_argument(
         "--dry-run", action="store_true", help="print the issue body, change nothing"
     )
+    parser.add_argument(
+        "--detect-godot",
+        action="store_true",
+        help="write godot_behind and godot_release to GITHUB_OUTPUT, touch no issue",
+    )
+    parser.add_argument(
+        "--compat-result",
+        help="the compat job's JSON result; an empty string means it did not run",
+    )
     arguments = parser.parse_args()
 
-    return run(Path.cwd(), arguments.dry_run)
+    return run(
+        Path.cwd(), arguments.dry_run, arguments.detect_godot, arguments.compat_result
+    )
 
 
 if __name__ == "__main__":
