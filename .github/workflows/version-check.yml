@@ -1,0 +1,91 @@
+name: Version check
+
+# Runs on a schedule and by hand, never on pull_request, so no fork code reaches the issues:write token.
+# Only the report job holds issues: write.
+# The compat job runs the repo's own code with a read-only token.
+
+on:
+  schedule:
+    - cron: "0 9 1 * *"
+  workflow_dispatch:
+
+concurrency:
+  group: version-check
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  detect-godot:
+    name: detect-godot
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      godot_behind: ${{ steps.detect.outputs.godot_behind }}
+      godot_release: ${{ steps.detect.outputs.godot_release }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Look for a newer Godot
+        id: detect
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/check_versions.py --detect-godot
+
+  compat:
+    name: compat
+    needs: detect-godot
+    if: needs.detect-godot.outputs.godot_behind == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    outputs:
+      result: ${{ steps.suite.outputs.result }}
+      release: ${{ needs.detect-godot.outputs.godot_release }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the newer Godot
+        env:
+          GODOT_RELEASE: ${{ needs.detect-godot.outputs.godot_release }}
+        run: bash .github/scripts/install_godot.sh "$GODOT_RELEASE"
+
+      - name: Import the project and run the GUT suite
+        id: suite
+        run: python3 .github/scripts/godot_compat.py
+
+  report:
+    name: report
+    needs: [detect-godot, compat]
+    # The compat job is skipped when Godot is current, and its failure must still reach the issue.
+    if: ${{ !cancelled() && needs.detect-godot.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # Creates, edits and closes the one tracking issue.
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Compare pinned versions with upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMPAT_RESULT: ${{ needs.compat.outputs.result }}
+          COMPAT_JOB_RESULT: ${{ needs.compat.result }}
+          TESTED_GODOT: ${{ needs.compat.outputs.release }}
+        run: >-
+          python3 .github/scripts/check_versions.py
+          --compat-result "$COMPAT_RESULT"
+          --compat-job-result "$COMPAT_JOB_RESULT"
+          --tested-godot "$TESTED_GODOT"
