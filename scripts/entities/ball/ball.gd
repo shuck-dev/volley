@@ -285,15 +285,6 @@ func hide_art() -> void:
 	_apply_grab_area_pickable()
 
 
-## Draws the ball's art again and lets the pointer reach it as its state allows.
-func show_art() -> void:
-	if sprite == null:
-		return
-
-	sprite.show()
-	_apply_grab_area_pickable()
-
-
 func increase_speed() -> void:
 	if speed + speed_increment >= tier_ceiling:
 		advance_tier()
