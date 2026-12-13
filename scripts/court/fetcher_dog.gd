@@ -79,33 +79,6 @@ func _physics_process(delta: float) -> void:
 			_carry(delta)
 
 
-## The index of the ball nearest `from_x` along the floor, or -1 when none is fetchable.
-static func nearest_fetchable(
-	from_x: float, ball_positions: Array[Vector2], drop_off: Vector2, clearance: float
-) -> int:
-	var nearest_index: int = -1
-	var nearest_distance: float = INF
-
-	for index in ball_positions.size():
-		var ball_position: Vector2 = ball_positions[index]
-
-		if absf(ball_position.x - drop_off.x) <= clearance:
-			continue
-
-		var distance: float = absf(ball_position.x - from_x)
-
-		if distance < nearest_distance:
-			nearest_index = index
-			nearest_distance = distance
-
-	return nearest_index
-
-
-## How many balls one trip takes: `capacity`, held to `feeder_room` while the feeder has room.
-static func trip_size(capacity: int, feeder_room: int) -> int:
-	return mini(capacity, feeder_room) if feeder_room > 0 else capacity
-
-
 func _look_for_ball() -> bool:
 	var out_at_rest: Array[Ball] = []
 	var positions: Array[Vector2] = []
@@ -116,9 +89,8 @@ func _look_for_ball() -> bool:
 		positions.append(ball.global_position)
 
 	# Without feeder room the dog restacks next to Sam, so only balls already on the stack stay put.
-	var stack_width: float = BallTracker.COURT_BALL_SPAWN_STACK_OFFSET
-	var clearance: float = stack_width if _feeder_room() == 0 else 0.0
-	var index: int = nearest_fetchable(
+	var clearance: float = BallTracker.COURT_BALL_SPAWN_STACK_OFFSET if _feeder_room() == 0 else 0.0
+	var index: int = FetchPlanner.nearest_fetchable(
 		global_position.x, positions, BallTracker.get_court_ball_spawn(), clearance
 	)
 
@@ -389,7 +361,9 @@ func _continue_trip() -> void:
 
 		return
 
-	var has_room_in_trip: bool = _carried_keys.size() < trip_size(_capacity(), _feeder_room())
+	var has_room_in_trip: bool = (
+		_carried_keys.size() < FetchPlanner.trip_size(_capacity(), _feeder_room())
+	)
 
 	if has_room_in_trip and _look_for_ball():
 		return
