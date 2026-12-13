@@ -2,6 +2,7 @@
 # Upload a WebP render of each changed PNG per head commit, and point one file-level review comment at it.
 # Reads PR_NUMBER, COMMIT_SHA, REPOSITORY, LFS_UPLOAD_KEY and GH_TOKEN from the environment, and PNG paths from argv[1].
 import base64
+import json
 import os
 import subprocess
 import sys
@@ -64,20 +65,22 @@ def gh_api(*args: str) -> str:
     return subprocess.run(["gh", "api", *args], check=True, capture_output=True, text=True).stdout
 
 
-def existing_comment_id(repository: str, pull_request_number: str, png_path: str) -> str | None:
-    lines = gh_api("--paginate", f"repos/{repository}/pulls/{pull_request_number}/comments", "--jq", r'.[] | "\(.id)\t\(.path)"')
+def fetch_review_comments(environment: Environment) -> list[dict]:
+    pages = gh_api("--paginate", "--slurp", f"repos/{environment.repository}/pulls/{environment.pull_request_number}/comments")
 
-    for line in lines.splitlines():
-        comment_id, path = line.split("\t", 1)
+    return [comment for page in json.loads(pages) for comment in page]
 
-        if path == png_path:
-            return comment_id
+
+def existing_comment_id(review_comments: list[dict], png_path: str) -> int | None:
+    for comment in review_comments:
+        if comment["path"] == png_path:
+            return comment["id"]
 
     return None
 
 
-def post_comment(environment: Environment, png_path: str, body: str) -> None:
-    comment_id = existing_comment_id(environment.repository, environment.pull_request_number, png_path)
+def post_comment(environment: Environment, review_comments: list[dict], png_path: str, body: str) -> None:
+    comment_id = existing_comment_id(review_comments, png_path)
 
     if comment_id is not None:
         gh_api(f"repos/{environment.repository}/pulls/comments/{comment_id}", "-X", "PATCH", "-F", f"body={body}")
@@ -93,7 +96,7 @@ def post_comment(environment: Environment, png_path: str, body: str) -> None:
     )
 
 
-def preview_one(png_path: str, environment: Environment, work_dir: str) -> None:
+def preview_one(png_path: str, environment: Environment, review_comments: list[dict], work_dir: str) -> None:
     key = preview_key(environment.pull_request_number, environment.commit_sha, png_path)
     webp_path = str(Path(work_dir) / "preview.webp")
 
@@ -101,18 +104,19 @@ def preview_one(png_path: str, environment: Environment, work_dir: str) -> None:
     upload(webp_path, key, environment.lfs_upload_key)
 
     body = f"**`{png_path}`**\n![{Path(png_path).stem}]({preview_url(key)})"
-    post_comment(environment, png_path, body)
+    post_comment(environment, review_comments, png_path, body)
 
 
 def main() -> int:
     environment = Environment.from_os()
     png_paths = Path(sys.argv[1]).read_text().splitlines()
+    review_comments = fetch_review_comments(environment)
     failures = 0
 
     with tempfile.TemporaryDirectory() as work_dir:
         for png_path in png_paths:
             try:
-                preview_one(png_path, environment, work_dir)
+                preview_one(png_path, environment, review_comments, work_dir)
             except (subprocess.CalledProcessError, OSError) as error:
                 failures += 1
                 print(f"preview failed for {png_path}: {type(error).__name__}", file=sys.stderr)
