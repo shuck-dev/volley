@@ -57,11 +57,10 @@ unreferenced objects is hazardous (an object orphaned from main's tip may still 
 commit or tag, so deleting it breaks that checkout). The pipeline avoids the problem by construction
 rather than cleaning up after it, using two R2 prefixes named for the build lifecycle:
 
-- **`preview/<oid>`** holds bytes pushed from a PR branch. Uploads presign here. The R2 lifecycle rule
-  `preview-expiry` expires the `preview/` prefix **365 days** after upload. The bytes of an abandoned PR
-  lapse on their own. A release promotes merged art out of `preview/`. The release must land within that
-  window, or the lifecycle rule reaps the art. R2 does this natively. Only `preview/` is reaped. Released
-  bytes carry no history hazard.
+- **`preview/<oid>`** holds bytes pushed from a PR branch. The R2 lifecycle rule `preview-expiry`
+  reaps each object **365 days** after it lands, so an abandoned PR's bytes lapse on their own. Merged
+  art leaves `preview/` only when a release promotes it, and must be promoted within that window.
+  R2 reaps natively and only touches `preview/`, which keeps released bytes free of any history hazard.
 - **`release/<oid>`** is the canonical store. Objects arrive only when CI promotes them on a GitHub
   Release. `release/` has no expiry; history references it forever.
 
@@ -95,8 +94,8 @@ This maps onto the existing CI split (`publish.yml` is Preview Release, `release
 the bucket prefix is the build-lifecycle stage, and promote runs in `release.yml` on a published
 release. `release/` only ever holds released content, so orphans are structurally impossible there.
 
-The bucket holds a third prefix, `pr-previews/`, for the generated PR preview images. The prefix sits outside
-the LFS flow, and the `pr-previews-expiry` lifecycle rule expires it at 30 days.
+The bucket also holds `pr-previews/` for the generated PR preview images. These sit outside
+the LFS flow, and the `pr-previews-expiry` lifecycle rule expires them at 30 days.
 
 ## What goes into LFS: track by path, gate by size
 
