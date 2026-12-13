@@ -65,6 +65,7 @@ func _ready() -> void:
 
 	carried.hide()
 	sprite.animation_finished.connect(_on_animation_finished)
+	sprite.frame_changed.connect(_on_frame_changed)
 
 	_face(1.0)
 	sprite.play(&"rest")
@@ -164,7 +165,7 @@ func _walk_to_ball(delta: float) -> void:
 
 	_errand = Errand.PICKING_UP
 
-	_take_into_mouth(_target)
+	_reach_for_ball(_target)
 	sprite.play(&"pick_up")
 
 
@@ -217,15 +218,18 @@ func _bob() -> float:
 	return -bob_amplitude if sprite.frame % 2 == 0 else bob_amplitude
 
 
-func _take_into_mouth(ball: Ball) -> void:
+func _reach_for_ball(ball: Ball) -> void:
 	if ball.sprite == null:
 		return
 
 	_mouth_ball = ball
+
+
+# The mouth shows the trip's first ball until the trip's keys are cleared on delivery.
+func _take_into_mouth(ball: Ball) -> void:
 	ball.hide_art()
 
-	# The mouth shows the trip's first ball until the trip's keys are cleared on delivery.
-	if _carried_keys.is_empty():
+	if ball.sprite != null and _carried_keys.is_empty():
 		carried.texture = ball.sprite.texture
 		carried.scale = ball.sprite.scale
 		carried.texture_filter = ball.sprite.texture_filter
@@ -235,7 +239,7 @@ func _take_into_mouth(ball: Ball) -> void:
 
 func _drop_from_mouth() -> void:
 	if is_instance_valid(_mouth_ball):
-		_mouth_ball.show_art()
+		_mouth_ball.sprite.position = Vector2.ZERO
 
 	_mouth_ball = null
 
@@ -342,6 +346,12 @@ func _go_idle() -> void:
 	_errand = Errand.IDLE
 
 
+# The head is down on the pick-up's first frame and lifts after it, so the ball rises with it.
+func _on_frame_changed() -> void:
+	if _errand == Errand.PICKING_UP and sprite.frame > 0 and is_instance_valid(_mouth_ball):
+		_mouth_ball.sprite.global_position = carried.global_position
+
+
 func _on_animation_finished() -> void:
 	if _errand != Errand.PICKING_UP:
 		return
@@ -354,6 +364,7 @@ func _on_animation_finished() -> void:
 
 	var picked_key: String = _target.ball_key
 
+	_take_into_mouth(_target)
 	_carried_keys.append(picked_key)
 
 	# A carried ball stays loose where it lay, so a save mid-carry keeps it.
