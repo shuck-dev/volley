@@ -46,7 +46,7 @@ enum Errand { IDLE, TO_BALL, PICKING_UP, CARRYING }
 
 var _errand: Errand = Errand.IDLE
 var _target: Ball
-var _mouth_ball: Ball
+var _lifting_ball: Ball
 var _is_waiting: bool = false
 var _home: Vector2
 var _facing: float = 1.0
@@ -64,8 +64,8 @@ func _ready() -> void:
 	_standing_z_index = z_index
 
 	sprite.animation_finished.connect(_on_animation_finished)
-	carried.pressed.connect(_on_carried_pressed)
 	sprite.frame_changed.connect(_on_frame_changed)
+	carried.pressed.connect(_on_carried_pressed)
 
 	_face(1.0)
 	sprite.play(&"rest")
@@ -210,7 +210,7 @@ func _face(direction: float) -> void:
 	_facing = signf(direction)
 	sprite.flip_h = _facing < 0.0
 
-	carried.place(_facing, mouth.position, _bob())
+	carried.place(_facing, _bob())
 
 
 # The head holds one height for a whole frame, so the ball steps with the frame instead of sliding.
@@ -222,14 +222,14 @@ func _reach_for_ball(ball: Ball) -> void:
 	if ball.sprite == null:
 		return
 
-	_mouth_ball = ball
+	_lifting_ball = ball
 
 
 func _drop_from_mouth() -> void:
-	if is_instance_valid(_mouth_ball):
-		_mouth_ball.sprite.position = Vector2.ZERO
+	if is_instance_valid(_lifting_ball):
+		_lifting_ball.sprite.position = Vector2.ZERO
 
-	_mouth_ball = null
+	_lifting_ball = null
 
 
 # The balls' resting height is the floor the dog walks on.
@@ -333,8 +333,8 @@ func _go_idle() -> void:
 
 # The head is down on the pick-up's first frame and lifts after it, so the ball rises with it.
 func _on_frame_changed() -> void:
-	if _errand == Errand.PICKING_UP and sprite.frame > 0 and is_instance_valid(_mouth_ball):
-		_mouth_ball.sprite.global_position = carried.mouth_ball.global_position
+	if _errand == Errand.PICKING_UP and sprite.frame > 0 and is_instance_valid(_lifting_ball):
+		_lifting_ball.sprite.global_position = carried.mouth_global_position()
 
 
 func _on_animation_finished() -> void:
@@ -355,7 +355,7 @@ func _on_animation_finished() -> void:
 	# A carried ball stays loose where it lay, so a save mid-carry keeps it.
 	BallTracker.release_ball(picked_key)
 
-	_mouth_ball = null
+	_lifting_ball = null
 	_continue_trip()
 
 
