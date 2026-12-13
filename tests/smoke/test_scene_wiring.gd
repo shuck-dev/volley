@@ -37,7 +37,7 @@ const COLD_MEDIA_EXTENSIONS: Array[String] = [
 ]
 
 
-func test_every_root_scene_has_its_exports_wired() -> void:
+func test_every_root_scene_has_exports_wired() -> void:
 	var missing: Array[String] = []
 
 	for path in _root_scene_paths():
