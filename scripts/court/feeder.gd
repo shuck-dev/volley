@@ -58,8 +58,7 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 ## The knob the player turns to set how often the feeder serves.
 @export var knob: Knob
 
-var _hopper := HopperLayout.new()
-var _painter := HopperPainter.new()
+var _hopper: Hopper
 var _held_key: String = ""
 var _seconds_since_hovered: float = INF
 var _is_shut_until_left: bool = false
@@ -84,10 +83,7 @@ func _ready() -> void:
 	gauge.numbered_marks = serve_intervals
 	knob.notch_weights = _notch_weights()
 
-	_painter.body_texture = body_texture
-	_painter.tube_texture = tube_texture
-	_painter.tube_rim_texture = tube_rim_texture
-	_painter.loaded_ball_colour = loaded_ball_colour
+	_hopper = Hopper.new(body_texture, tube_texture, tube_rim_texture, loaded_ball_colour)
 
 	_take_own_hit_shapes()
 	_fit_hopper()
@@ -130,7 +126,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var loaded: Array[String] = _loaded_balls()
 
-	_painter.paint(self, _hopper, loaded, _visible_count(loaded))
+	_hopper.paint(self, loaded)
 
 
 func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vector2) -> bool:
@@ -179,11 +175,6 @@ func _loaded_balls() -> Array[String]:
 	return loaded
 
 
-# A save from before the cap can hold more balls than fit, so the stack shows only the capacity.
-func _visible_count(loaded: Array[String]) -> int:
-	return mini(loaded.size(), capacity())
-
-
 func _serve_velocity() -> Vector2:
 	var speed: float = BallManager.get_default_ball_launch_velocity().length()
 
@@ -196,7 +187,7 @@ func _on_hopper_grabbed(_area: GrabArea) -> void:
 	if loaded.is_empty():
 		return
 
-	var top_key: String = loaded[_visible_count(loaded) - 1]
+	var top_key: String = _hopper.top_key(loaded)
 
 	var drag_controller: ItemDragController = placement_link.drag_controller
 
@@ -244,10 +235,7 @@ func _take_own_hit_shapes() -> void:
 
 # The hopper's shape follows its capacity, so every fit and the art read from one place.
 func _fit_hopper() -> void:
-	_hopper.capacity = capacity()
-	_hopper.balls_per_tube = balls_per_tube
-	_hopper.tube_width = tube_width
-	_hopper.foot = hopper_bottom.position
+	_hopper.configure(capacity(), balls_per_tube, tube_width, hopper_bottom.position)
 
 	_fit_hit_shapes()
 	_fit_body_ends()
