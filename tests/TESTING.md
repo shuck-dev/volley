@@ -66,6 +66,10 @@ The function name is the whole title GUT shows, so it carries the meaning. A uni
 - **No expectation, no `when`.** The name says what the player does, not what the test expects: `test_let_go_before_paying_and_get_soul_back`.
 - **Several checks along one flow.** A flow test asserts at each step of the flow.
 
+### Comment a test only for a why the code cannot state
+
+A test comment follows the rule every other file follows: one line, a why the code cannot hold, directly above the line it explains. The test name and the assertion messages carry the what, so a comment narrating a case adds nothing. A test file carries no header ("Tests for X"), no per-case narration and no `# --- group ---` divider. `.ci/check_comments.py` fails a comment block at the top of a test file that a blank line cuts off from the line below it, and a divider in any `.gd`.
+
 ### Format the body as arrange / act / assert
 
 Split the test body into its testing-lifecycle chunks, one blank line between them: arrange (fixtures and preconditions), act (the single action under test), assert (the checks). A block of asserts starts on its own line, separated from the step above it.
@@ -109,7 +113,7 @@ Prefer the signal asserts for behaviour that other systems hear; prefer public-s
 
 For a behaviour that is one rule over a table of inputs, use `use_parameters` instead of N near-identical functions. One function runs once per row.
 
-Build the table with `ParameterFactory.named_parameters` so each row reads by column name (`row.time_to_contact`) instead of index (`row[0]`). Declare it at script level. A test file carries no comments, so a row that needs explaining is a row to split into a test with a name:
+Build the table with `ParameterFactory.named_parameters` so each row reads by column name (`row.time_to_contact`) instead of index (`row[0]`). Declare it at script level. A row carries a one-line comment only when its numbers need a derivation, such as why `0.75` is a 3-frame wind-up at 4 fps. A comment that only narrates the case goes, and a row that needs more is a row to split into a test with a name:
 
 ```gdscript
 var speed_scale_cases: Array = ParameterFactory.named_parameters(
