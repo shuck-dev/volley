@@ -2,6 +2,9 @@ extends Node
 
 signal upgrade_level_changed(upgrade_key: StringName, level: int)
 
+## Emitted when a hidden upgrade first shows on the board.
+signal upgrade_revealed(upgrade_key: StringName)
+
 const FEEDER_KEY: StringName = &"feeder"
 const FETCHER_DOG_KEY: StringName = &"fetcher_dog"
 const FEEDER_CAPACITY_KEY: StringName = &"feeder_capacity"
@@ -11,6 +14,7 @@ const AUTOPLAY_KEY: StringName = &"autoplay"
 const AUTOPLAY_SPEED_KEY: StringName = &"autoplay_speed"
 const SHOP_COPIES_KEY: StringName = &"shop_copies"
 const BALL_LEVITATION_KEY: StringName = &"ball_levitation"
+const FEED_RATE_KEY: StringName = &"feed_rate"
 
 const _DEFINITION_PATHS: Array[String] = [
 	"res://resources/upgrades/movement_speed.tres",
@@ -27,6 +31,7 @@ const _DEFINITION_PATHS: Array[String] = [
 	"res://resources/upgrades/autoplay_speed.tres",
 	"res://resources/upgrades/shop_copies.tres",
 	"res://resources/upgrades/ball_levitation.tres",
+	"res://resources/upgrades/feed_rate.tres",
 ]
 
 var definitions: Dictionary[StringName, UpgradeDefinition] = {}
@@ -70,6 +75,23 @@ func is_maxed(upgrade_key: StringName) -> bool:
 	return definitions[upgrade_key].is_maxed_at(get_level(upgrade_key))
 
 
+## Whether the upgrade shows on the board.
+func is_revealed(upgrade_key: StringName) -> bool:
+	return not definitions[upgrade_key].is_hidden or upgrade_key in SaveManager.upgrades.revealed
+
+
+## Shows a hidden upgrade on the board from now on.
+func reveal(upgrade_key: StringName) -> void:
+	if upgrade_key in SaveManager.upgrades.revealed:
+		return
+
+	SaveManager.upgrades.revealed.append(upgrade_key)
+
+	upgrade_revealed.emit(upgrade_key)
+
+	SaveManager.save()
+
+
 ## Whether the upgrade's requirement is owned.
 func is_unlocked(upgrade_key: StringName) -> bool:
 	var definition := definitions[upgrade_key]
@@ -85,6 +107,9 @@ func get_next_cost(upgrade_key: StringName) -> int:
 ## Whether the player can buy the upgrade's next level now.
 func can_buy(upgrade_key: StringName) -> bool:
 	var definition := definitions[upgrade_key]
+
+	if not is_revealed(upgrade_key):
+		return false
 
 	return definition.can_buy_at(
 		get_level(upgrade_key),

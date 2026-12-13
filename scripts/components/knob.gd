@@ -143,6 +143,17 @@ func turn_down() -> void:
 	_turn(-1)
 
 
+## Snaps the knob back to its first notch, throwing sparks off its hand.
+func spring_back() -> void:
+	var direction: float = -_clockwise_per_notch()
+
+	notch = 1
+
+	_jolt_pointer(direction)
+	_throw_sparks(direction)
+	_glow()
+
+
 func _clockwise_for_press(button: MouseButton, mouse_position: Vector2) -> int:
 	match button:
 		MOUSE_BUTTON_WHEEL_UP:

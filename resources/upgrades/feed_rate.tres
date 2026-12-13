@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="UpgradeDefinition" format=3 uid="uid://br4e7sh8rvu1j"]
+
+[ext_resource type="Script" uid="uid://co8js53j400t4" path="res://scripts/upgrades/upgrade_definition.gd" id="1_upgdef"]
+[ext_resource type="Script" uid="uid://2pjv5h4r2ls1" path="res://scripts/upgrades/upgrade_level.gd" id="2_upglvl"]
+
+[sub_resource type="Resource" id="UpgradeLevel_feed_rate1"]
+script = ExtResource("2_upglvl")
+cost = 500
+value = 1.0
+
+[sub_resource type="Resource" id="UpgradeLevel_feed_rate2"]
+script = ExtResource("2_upglvl")
+cost = 1000
+value = 2.0
+
+[sub_resource type="Resource" id="UpgradeLevel_feed_rate3"]
+script = ExtResource("2_upglvl")
+cost = 2000
+value = 3.0
+
+[sub_resource type="Resource" id="UpgradeLevel_feed_rate4"]
+script = ExtResource("2_upglvl")
+cost = 4000
+value = 4.0
+
+[sub_resource type="Resource" id="UpgradeLevel_feed_rate5"]
+script = ExtResource("2_upglvl")
+cost = 8000
+value = 5.0
+
+[resource]
+script = ExtResource("1_upgdef")
+key = &"feed_rate"
+display_name = "Feed Rate"
+description = "Repairs the feeder's knob a notch at a time"
+icon_path = "uid://bq5dog7qh3r43"
+levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_feed_rate1"), SubResource("UpgradeLevel_feed_rate2"), SubResource("UpgradeLevel_feed_rate3"), SubResource("UpgradeLevel_feed_rate4"), SubResource("UpgradeLevel_feed_rate5")])
+required_upgrade = &"feeder"
+is_hidden = true

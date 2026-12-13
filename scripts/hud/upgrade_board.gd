@@ -21,6 +21,7 @@ extends Control
 
 func _ready() -> void:
 	UpgradeManager.upgrade_level_changed.connect(queue_redraw.unbind(2))
+	UpgradeManager.upgrade_revealed.connect(queue_redraw.unbind(1))
 	arrange()
 
 
@@ -30,7 +31,7 @@ func _draw() -> void:
 	for upgrade_node: UpgradeNode in nodes_by_key.values():
 		var required: StringName = upgrade_node.upgrade.required_upgrade
 
-		if not nodes_by_key.has(required):
+		if not nodes_by_key.has(required) or not upgrade_node.visible:
 			continue
 
 		var parent_node: UpgradeNode = nodes_by_key[required]

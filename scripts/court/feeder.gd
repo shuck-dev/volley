@@ -18,6 +18,16 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 ## The seconds between serves at each knob notch, slowest first.
 @export var serve_intervals: Array[float] = [60.0, 45.0, 30.0, 20.0, 10.0, 1.0]
 
+@export_group("Wear")
+## How long the knob can sit on its fastest notch before the feeder breaks, in seconds.
+@export var seconds_at_full_speed_to_break: float = 10.0
+
+## How many knob turns in quick succession break the feeder.
+@export var quick_turns_to_break: int = 3
+
+## The span quick turns fall within to break the feeder, in seconds.
+@export var quick_turn_window_seconds: float = 1.0
+
 @export_group("Hopper")
 ## Where the first loaded ball shows, with the rest stacked above it.
 @export var hopper_bottom: Marker2D
@@ -68,6 +78,7 @@ var _seconds_since_hovered: float = INF
 var _is_shut_until_left: bool = false
 var _is_serve_due: bool = false
 var _starting_drop_width: float = 0.0
+var _wear: FeederWear
 
 
 func _ready() -> void:
@@ -81,11 +92,15 @@ func _ready() -> void:
 	UpgradeManager.upgrade_level_changed.connect(_on_upgrade_level_changed)
 
 	knob.highest_notch = serve_intervals.size()
-	knob.unlocked_notches = serve_intervals.size()
+	knob.unlocked_notches = _unlocked_notches()
 	knob.turned.connect(_on_knob_turned)
 
 	gauge.numbered_marks = serve_intervals
 	knob.notch_weights = _notch_weights()
+
+	_wear = FeederWear.new(
+		seconds_at_full_speed_to_break, quick_turns_to_break, quick_turn_window_seconds
+	)
 
 	_painter.body_texture = body_texture
 	_painter.tube_texture = tube_texture
@@ -124,6 +139,9 @@ func _process(delta: float) -> void:
 	)
 
 	_swing_needle(delta)
+
+	if _can_break() and _wear.run(delta, knob.notch == knob.highest_notch):
+		_break()
 
 	# The needle rests at zero until a ball is loaded and Sam has capacity, so the dial reads as ready.
 	if _is_serve_due and not LevitationCapacity.is_full(_held_count()) and serve_next():
@@ -295,13 +313,48 @@ func _fit_body_ends() -> void:
 	dial_inset.follow_marker()
 
 
-func _on_upgrade_level_changed(upgrade_key: StringName, _level: int) -> void:
-	if upgrade_key != UpgradeManager.FEEDER_CAPACITY_KEY:
-		return
+func _has_broken() -> bool:
+	return UpgradeManager.is_revealed(UpgradeManager.FEED_RATE_KEY)
 
-	_fit_hopper()
-	queue_redraw()
+
+func _can_break() -> bool:
+	return not UpgradeManager.is_maxed(UpgradeManager.FEED_RATE_KEY)
+
+
+func _unlocked_notches() -> int:
+	return FeederWear.unlocked_notches(
+		_has_broken(),
+		UpgradeManager.get_level(UpgradeManager.FEED_RATE_KEY),
+		serve_intervals.size()
+	)
+
+
+# Breaking reveals Feed Rate on the board, so the reveal is also the record that it broke.
+func _break() -> void:
+	_wear.clear()
+
+	UpgradeManager.reveal(UpgradeManager.FEED_RATE_KEY)
+
+	knob.unlocked_notches = _unlocked_notches()
+	knob.spring_back()
+
+	_restart_countdown()
+
+
+func _on_upgrade_level_changed(upgrade_key: StringName, _level: int) -> void:
+	match upgrade_key:
+		UpgradeManager.FEEDER_CAPACITY_KEY:
+			_fit_hopper()
+			queue_redraw()
+
+		UpgradeManager.FEED_RATE_KEY:
+			knob.unlocked_notches = _unlocked_notches()
 
 
 func _on_knob_turned(_notch: int) -> void:
+	if _can_break() and _wear.turn(Time.get_ticks_msec() / 1000.0):
+		_break()
+
+		return
+
 	_restart_countdown()
