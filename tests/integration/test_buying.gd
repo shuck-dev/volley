@@ -6,6 +6,9 @@ const SECOND_DROP_OFFSET: Vector2 = Vector2(200, 60)
 
 # The ball is released a frame before it is read, so gravity has already moved it a little.
 const LANDING_TOLERANCE: Vector2 = Vector2(5, 5)
+
+# Slots are laid out on whole pixels, so a slot that moved is off by more than a pixel.
+const SLOT_TOLERANCE: Vector2 = Vector2(1, 1)
 const STREAM_TIMEOUT_SECONDS: float = 10.0
 const UI_TIMEOUT_SECONDS: float = 2.0
 
@@ -52,6 +55,7 @@ func after_each() -> void:
 func test_buy_ball_and_drop_it_on_court() -> void:
 	var item: ShopItem = _shelf_item()
 	var price: int = item.purchase_price()
+	var slots_before: Dictionary = _slot_positions_in_shop()
 
 	InputTestHelpers.move_to(_screen_position_of_item(item))
 
@@ -73,6 +77,18 @@ func test_buy_ball_and_drop_it_on_court() -> void:
 	assert_eq(EconomyManager.get_soul_balance(), _starting_balance - price)
 	assert_null(item.ball_slot.icon.texture, "the bought ball's slot hides it")
 	assert_false(item.price_label.visible, "the bought ball's price tag is hidden")
+
+	var slots_after: Dictionary = _slot_positions_in_shop()
+
+	assert_eq(slots_after.size(), slots_before.size() - 1, "exactly the bought slot left the stock")
+
+	for unsold: ShopItem in slots_after:
+		assert_almost_eq(
+			slots_after[unsold],
+			slots_before[unsold],
+			SLOT_TOLERANCE,
+			"%s holds its place in the shop" % unsold.name
+		)
 
 	InputTestHelpers.move_to(InputTestHelpers.PARK_POSITION)
 
@@ -169,24 +185,34 @@ func test_let_go_before_paying_and_get_soul_back() -> void:
 	assert_eq(BallTracker.count_balls_in_play(), 0, "no ball reaches the court")
 
 
-func _shelf_item() -> ShopItem:
+func _stocked_items() -> Array[ShopItem]:
+	var stocked: Array[ShopItem] = []
+
 	for child: Node in _shop.shelf.get_children():
 		if child is ShopItem and child.ball_definition != null:
-			return child
+			stocked.append(child)
 
-	return null
+	return stocked
+
+
+func _shelf_item() -> ShopItem:
+	var stocked: Array[ShopItem] = _stocked_items()
+
+	return null if stocked.is_empty() else stocked[0]
+
+
+# Measured from the shop, which slides beside the balance button as the balance changes width.
+func _slot_positions_in_shop() -> Dictionary:
+	var positions: Dictionary = {}
+
+	for item: ShopItem in _stocked_items():
+		positions[item] = item.get_global_rect().position - _shop.global_position
+
+	return positions
 
 
 func _stocked_count() -> int:
-	return (
-		_shop
-		. shelf
-		. get_children()
-		. filter(
-			func(child: Node) -> bool: return child is ShopItem and child.ball_definition != null
-		)
-		. size()
-	)
+	return _stocked_items().size()
 
 
 func _screen_position_of_item(item: ShopItem) -> Vector2:
