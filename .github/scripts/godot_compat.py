@@ -44,7 +44,7 @@ def parse_gut_output(output: str, exit_code: int) -> CompatResult:
     plain = ANSI_ESCAPE.sub("", output)
     totals = {label: int(count) for label, count in TOTAL_LINE.findall(plain)}
 
-    if "Tests" not in totals:
+    if totals.get("Tests", 0) == 0:
         return CompatResult(COULD_NOT_RUN)
 
     failing = totals.get("Failing Tests", 0)
@@ -109,6 +109,7 @@ def decode_result(text: str) -> CompatResult:
         valid = (
             data["status"] in ("passed", "failed")
             and is_count(data["tests"])
+            and (data["status"] == "failed" or data["tests"] > 0)
             and is_count(data["failing"])
             and isinstance(names, list)
             and len(names) <= MAX_NAMES
