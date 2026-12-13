@@ -92,7 +92,7 @@ func _ready() -> void:
 	UpgradeManager.upgrade_level_changed.connect(_on_upgrade_level_changed)
 
 	knob.highest_notch = serve_intervals.size()
-	knob.unlocked_notches = _unlocked_notches()
+	_refresh_unlocked_notches()
 	knob.turned.connect(_on_knob_turned)
 
 	gauge.numbered_marks = serve_intervals
@@ -140,7 +140,7 @@ func _process(delta: float) -> void:
 
 	_swing_needle(delta)
 
-	if _can_break() and _wear.run(delta, knob.notch == knob.highest_notch):
+	if _can_break() and _wear.run_for(delta, knob.notch == knob.highest_notch):
 		_break()
 
 	# The needle rests at zero until a ball is loaded and Sam has capacity, so the dial reads as ready.
@@ -321,8 +321,8 @@ func _can_break() -> bool:
 	return not UpgradeManager.is_maxed(UpgradeManager.FEED_RATE_KEY)
 
 
-func _unlocked_notches() -> int:
-	return FeederWear.unlocked_notches(
+func _refresh_unlocked_notches() -> void:
+	knob.unlocked_notches = FeederWear.unlocked_notches(
 		_has_broken(),
 		UpgradeManager.get_level(UpgradeManager.FEED_RATE_KEY),
 		serve_intervals.size()
@@ -335,7 +335,7 @@ func _break() -> void:
 
 	UpgradeManager.reveal(UpgradeManager.FEED_RATE_KEY)
 
-	knob.unlocked_notches = _unlocked_notches()
+	_refresh_unlocked_notches()
 	knob.spring_back()
 
 	_restart_countdown()
@@ -348,11 +348,11 @@ func _on_upgrade_level_changed(upgrade_key: StringName, _level: int) -> void:
 			queue_redraw()
 
 		UpgradeManager.FEED_RATE_KEY:
-			knob.unlocked_notches = _unlocked_notches()
+			_refresh_unlocked_notches()
 
 
 func _on_knob_turned(_notch: int) -> void:
-	if _can_break() and _wear.turn(Time.get_ticks_msec() / 1000.0):
+	if _can_break() and _wear.record_turn(Time.get_ticks_msec() / 1000.0):
 		_break()
 
 		return
