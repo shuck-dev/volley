@@ -29,6 +29,8 @@ REQUEST_TIMEOUT_SECONDS = 30
 
 # Stable versions only: "v9.7.1", "4.8-stable", "15.32.0". A pre-release suffix fails the match.
 VERSION_PATTERN = re.compile(r"^v?(\d+)\.(\d+)(?:\.(\d+))?(?:-stable)?$")
+# Branch names such as godot_4_7, godot-4.8 or 4.8, but not godot-4 (no minor).
+VERSION_BRANCH_PATTERN = re.compile(r"^(?:godot[_-]?)?(\d+)[_.-](\d+)$")
 README_ROW_VERSION = re.compile(r"\[(\d+(?:\.\d+)+)\]")
 MAJOR_MINOR = re.compile(r"(\d+)\.(\d+)")
 
@@ -59,6 +61,7 @@ class Result:
     pin: Pin
     ours: str
     latest: str = ""
+    latest_reference: str = ""
     error: str = ""
 
     @property
@@ -72,6 +75,8 @@ class AddonSupport:
     latest: str
     declared: str
     supported: bool
+    version_branch: str = "could not check"
+    default_branch_activity: str = "could not check"
 
 
 def parse_version(text: str) -> tuple[int, int, int]:
@@ -126,6 +131,30 @@ def latest_butler() -> str:
         return response.read().decode().strip()
 
 
+def default_branch(repository: str) -> str:
+    return gh("api", f"repos/{repository}", "--jq", ".default_branch").strip()
+
+
+def branch_names(repository: str) -> list[str]:
+    return gh(
+        "api", "--paginate", f"repos/{repository}/branches", "--jq", ".[].name"
+    ).split()
+
+
+def commits_since(repository: str, tag: str, branch: str) -> int:
+    count = gh(
+        "api", f"repos/{repository}/compare/{tag}...{branch}", "--jq", ".ahead_by"
+    )
+
+    return int(count)
+
+
+def head_commit_date(repository: str, branch: str) -> str:
+    return gh(
+        "api", f"repos/{repository}/commits/{branch}", "--jq", ".commit.committer.date"
+    ).strip()
+
+
 def readme_text(repository: str) -> str:
     return gh(
         "api", f"repos/{repository}/readme", "-H", "Accept: application/vnd.github.raw"
@@ -133,14 +162,16 @@ def readme_text(repository: str) -> str:
 
 
 def fetch_latest(pin: Pin) -> str:
+    """Return the upstream version as upstream names it, such as 'v9.7.1' or '4.8-stable'."""
+
     if pin.source == "release":
-        return clean_version(latest_release(pin.repository))
+        return latest_release(pin.repository)
 
     if pin.source == "tag":
-        return clean_version(latest_tag(pin.repository))
+        return latest_tag(pin.repository)
 
     if pin.source == "butler":
-        return clean_version(latest_butler())
+        return latest_butler()
 
     raise ValueError(f"unknown source {pin.source!r} for {pin.name}")
 
@@ -238,7 +269,8 @@ def check_pin(root: Path, pin: Pin) -> Result:
     result = Result(pin, read_ours(root, pin))
 
     try:
-        result.latest = fetch_latest(pin)
+        result.latest_reference = fetch_latest(pin)
+        result.latest = clean_version(result.latest_reference)
         parse_version(result.latest)
     except (RuntimeError, ValueError, OSError) as error:
         result.error = " ".join(str(error).split())
@@ -292,6 +324,55 @@ def range_covers(declared: str, target: tuple[int, int]) -> bool:
     return min(bounds) <= target <= max(bounds)
 
 
+def newest_version_branch(names: list[str]) -> str:
+    """The branch named for the highest Godot major.minor, or '' when none is."""
+    matches = {}
+
+    for name in names:
+        match = VERSION_BRANCH_PATTERN.match(name)
+
+        if match:
+            matches[name] = tuple(int(part) for part in match.groups())
+
+    if not matches:
+        return ""
+
+    return max(matches, key=matches.get)
+
+
+def describe_commits(repository: str, result: Result, branch: str) -> str:
+    """Numbers and a date only: commits since the latest tag, and the branch head's date."""
+    count = commits_since(repository, result.latest_reference, branch)
+    date = head_commit_date(repository, branch)
+
+    if not re.match(r"^\d{4}-\d{2}-\d{2}", date):
+        raise RuntimeError(f"unexpected commit date {date!r}")
+
+    return f"{count} commits since {result.latest}, last commit {date[:10]}"
+
+
+def describe_activity(result: Result) -> tuple[str, str]:
+    """Return the newest version branch cell and the default branch cell, informational only."""
+    repository = result.pin.repository
+
+    try:
+        branch = newest_version_branch(branch_names(repository))
+        version_branch = "none"
+
+        if branch:
+            version_branch = (
+                f"`{branch}`: {describe_commits(repository, result, branch)}"
+            )
+
+        default_activity = describe_commits(
+            repository, result, default_branch(repository)
+        )
+    except (RuntimeError, ValueError):
+        return "could not check", "could not check"
+
+    return version_branch, default_activity
+
+
 def check_addon_support(
     results: list[Result], target: tuple[int, int]
 ) -> list[AddonSupport]:
@@ -316,12 +397,15 @@ def check_addon_support(
             continue
 
         declared = declared_godot_range(readme, result.latest)
+        version_branch, default_activity = describe_activity(result)
         support.append(
             AddonSupport(
                 result.pin.name,
                 result.latest,
                 declared or "not declared",
                 bool(declared) and range_covers(declared, target),
+                version_branch,
+                default_activity,
             )
         )
 
@@ -373,13 +457,14 @@ def render_body(results: list[Result], support: list[AddonSupport]) -> str:
         godot = next(result for result in results if result.pin.name == "Godot")
         lines += [
             "",
-            f"Addon support for Godot {godot.latest}, from each addon's upstream README:",
+            f"Addon support for Godot {godot.latest}, from each addon's upstream README.",
+            "The branch columns show upstream activity and never change Ready or Blocked.",
             "",
-            "| Addon | Latest | Declared Godot support | Supports |",
-            "| --- | --- | --- | --- |",
+            "| Addon | Latest | Declared Godot support | Supports | Newest version branch | Default branch |",
+            "| --- | --- | --- | --- | --- | --- |",
         ]
         lines += [
-            f"| {addon.name} | {addon.latest} | {addon.declared} | {'yes' if addon.supported else 'no'} |"
+            f"| {addon.name} | {addon.latest} | {addon.declared} | {'yes' if addon.supported else 'no'} | {addon.version_branch} | {addon.default_branch_activity} |"
             for addon in support
         ]
 
