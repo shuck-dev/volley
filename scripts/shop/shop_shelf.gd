@@ -50,11 +50,17 @@ func total_base_cost() -> int:
 
 
 ## The balls the shop may offer, leaving out the starting balls every save is given.
-static func sellable(definitions: Array[BallDefinition]) -> Array[BallDefinition]:
+## A ball is left out once the player owns one more of it than the extra copies allowed.
+static func sellable(
+	definitions: Array[BallDefinition], owned_counts: Dictionary, extra_copies: int
+) -> Array[BallDefinition]:
 	var available: Array[BallDefinition] = []
 
 	for definition: BallDefinition in definitions:
-		if not definition.is_starting_ball:
+		if definition.is_starting_ball:
+			continue
+
+		if owned_counts.get(definition.key, 0) <= extra_copies:
 			available.append(definition)
 
 	return available
@@ -75,7 +81,13 @@ func _add_item(definition: BallDefinition) -> void:
 
 
 func _roll_offering() -> Array[BallDefinition]:
-	var available: Array[BallDefinition] = sellable(BallManager.items)
+	var owned_counts: Dictionary = {}
+
+	for definition: BallDefinition in BallManager.items:
+		owned_counts[definition.key] = BallManager.get_owned_count(definition.key)
+
+	var extra_copies: int = roundi(UpgradeManager.get_bonus(UpgradeManager.SHOP_COPIES_KEY))
+	var available: Array[BallDefinition] = sellable(BallManager.items, owned_counts, extra_copies)
 	available.shuffle()
 
 	return available.slice(0, config.display_slots)

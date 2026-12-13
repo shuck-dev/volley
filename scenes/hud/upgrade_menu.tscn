@@ -19,6 +19,7 @@
 [ext_resource type="Resource" uid="uid://bvoivj44rfve3" path="res://resources/upgrades/dog_capacity.tres" id="u9_dog_capacity"]
 [ext_resource type="Resource" uid="uid://w7hja5oeh0a2" path="res://resources/upgrades/autoplay.tres" id="u10_autoplay"]
 [ext_resource type="Resource" uid="uid://brnurj7wkere1" path="res://resources/upgrades/autoplay_speed.tres" id="u11_autoplay_speed"]
+[ext_resource type="Resource" uid="uid://wd3k0yr5hfwn" path="res://resources/upgrades/shop_copies.tres" id="u12_shop_copies"]
 
 [sub_resource type="Gradient" id="Gradient_ground"]
 colors = PackedColorArray(0.973, 0.949, 0.89, 1, 0.91, 0.867, 0.769, 1)
@@ -138,6 +139,10 @@ upgrade = ExtResource("u10_autoplay")
 [node name="AutoplaySpeedNode" parent="Screen/Graph/Board" unique_id=910817911 instance=ExtResource("6_node")]
 layout_mode = 0
 upgrade = ExtResource("u11_autoplay_speed")
+
+[node name="ShopCopiesNode" parent="Screen/Graph/Board" unique_id=970929260 instance=ExtResource("6_node")]
+layout_mode = 0
+upgrade = ExtResource("u12_shop_copies")
 
 [node name="HoverCard" type="PanelContainer" parent="Screen/Graph" unique_id=429122785 node_paths=PackedStringArray("name_label", "description_label", "divider", "level_label", "cost_row", "cost_label")]
 visible = false
