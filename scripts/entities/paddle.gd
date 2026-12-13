@@ -174,18 +174,7 @@ func _hit_free_ball(ball: Ball) -> void:
 		hit_sound.play()
 		_start_hit_swing()
 
-	var direction: Vector2 = (
-		PaddleBounceMath
-		. return_direction(
-			PaddleBounceMath.court_facing_sign(_lane_x),
-			signf(ball.linear_velocity.y),
-			ball.global_position,
-			global_position,
-			get_half_height(),
-			get_return_angle_max_degrees(),
-			get_return_angle_floor_degrees(),
-		)
-	)
+	var direction := _free_hit_direction(ball)
 	var launch_velocity: Vector2 = (
 		PaddleBounceMath
 		. free_launch_velocity(
@@ -197,6 +186,21 @@ func _hit_free_ball(ball: Ball) -> void:
 	)
 
 	ball.take_free_hit(launch_velocity)
+
+
+func _free_hit_direction(ball: Ball) -> Vector2:
+	return (
+		PaddleBounceMath
+		. return_direction(
+			PaddleBounceMath.court_facing_sign(_lane_x),
+			signf(ball.linear_velocity.y),
+			ball.global_position,
+			global_position,
+			get_half_height(),
+			get_return_angle_max_degrees(),
+			get_return_angle_floor_degrees(),
+		)
+	)
 
 
 func _hit_ball(ball: Ball) -> void:
