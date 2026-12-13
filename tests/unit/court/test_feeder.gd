@@ -101,7 +101,7 @@ func test_feeder_refuses_ball_when_full() -> void:
 	assert_false(_feeder.can_accept(another, inside, inside))
 
 
-func test_feeder_accepts_one_more_tube_when_a_capacity_level_is_owned() -> void:
+func test_feeder_accepts_another_tube_when_a_capacity_level_is_owned() -> void:
 	var inside: Vector2 = _feeder.global_position + Vector2(0, -55)
 
 	SaveManager.upgrades.levels[UpgradeManager.FEEDER_CAPACITY_KEY] = 1
@@ -115,7 +115,7 @@ func test_feeder_accepts_one_more_tube_when_a_capacity_level_is_owned() -> void:
 	assert_true(_feeder.can_accept(another, inside, inside), "the fourth ball fits a second tube")
 
 
-func test_feeder_holds_one_more_tube_for_each_capacity_level() -> void:
+func test_feeder_holds_another_tube_for_each_capacity_level() -> void:
 	SaveManager.upgrades.levels[UpgradeManager.FEEDER_CAPACITY_KEY] = 2
 
 	assert_eq(_feeder.capacity(), _feeder.starting_capacity + 2 * _feeder.balls_per_tube)
