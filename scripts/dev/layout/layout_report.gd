@@ -7,41 +7,44 @@ extends RefCounted
 
 ## Rect2, Rect2i, Vector2 and Vector2i values as plain dictionaries and arrays, so JSON reads well.
 static func to_plain(value: Variant) -> Variant:
-	if value is Rect2i:
-		var whole_rect: Rect2i = value
+	var plain: Variant = value
 
-		return to_plain(Rect2(whole_rect))
+	match typeof(value):
+		TYPE_RECT2I:
+			var whole_rect: Rect2i = value
 
-	if value is Vector2i:
-		var whole_vector: Vector2i = value
+			plain = to_plain(Rect2(whole_rect))
 
-		return to_plain(Vector2(whole_vector))
+		TYPE_VECTOR2I:
+			var whole_vector: Vector2i = value
 
-	if value is Rect2:
-		var rect: Rect2 = value
+			plain = to_plain(Vector2(whole_vector))
 
-		return {"x": rect.position.x, "y": rect.position.y, "w": rect.size.x, "h": rect.size.y}
+		TYPE_RECT2:
+			var rect: Rect2 = value
 
-	if value is Vector2:
-		var vector: Vector2 = value
+			plain = {"x": rect.position.x, "y": rect.position.y, "w": rect.size.x, "h": rect.size.y}
 
-		return {"x": vector.x, "y": vector.y}
+		TYPE_VECTOR2:
+			var vector: Vector2 = value
 
-	if value is Dictionary:
-		var source: Dictionary = value
-		var plain := {}
+			plain = {"x": vector.x, "y": vector.y}
 
-		for key: Variant in source:
-			plain[key] = to_plain(source[key])
+		TYPE_DICTIONARY:
+			var source: Dictionary = value
+			var converted := {}
 
-		return plain
+			for key: Variant in source:
+				converted[key] = to_plain(source[key])
 
-	if value is Array:
-		var source_array: Array = value
+			plain = converted
 
-		return source_array.map(to_plain)
+		TYPE_ARRAY:
+			var source_array: Array = value
 
-	return value
+			plain = source_array.map(to_plain)
+
+	return plain
 
 
 ## The query results as an aligned text table.
