@@ -43,11 +43,11 @@ func test_root_is_unlocked_when_nothing_is_owned() -> void:
 	assert_true(_priced([20], &"").is_unlocked_by(0))
 
 
-func test_upgrade_is_locked_until_its_requirement_is_owned() -> void:
+func test_upgrade_is_locked_until_requirement_is_owned() -> void:
 	assert_false(_priced([20], &"movement_speed").is_unlocked_by(0))
 
 
-func test_upgrade_unlocks_once_its_requirement_is_owned() -> void:
+func test_upgrade_unlocks_once_requirement_is_owned() -> void:
 	assert_true(_priced([20], &"movement_speed").is_unlocked_by(1))
 
 
@@ -55,7 +55,7 @@ func test_next_cost_is_level_after_owned_one() -> void:
 	assert_eq(_priced([20, 60, 150], &"").get_next_cost_at(1), 60)
 
 
-func test_upgrade_is_maxed_only_at_its_last_level() -> void:
+func test_upgrade_is_maxed_only_at_last_level() -> void:
 	var definition := _priced([20, 60], &"")
 
 	assert_false(definition.is_maxed_at(1), "one short of the last level")
