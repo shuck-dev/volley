@@ -58,10 +58,10 @@ commit or tag, so deleting it breaks that checkout). The pipeline avoids the pro
 rather than cleaning up after it, using two R2 prefixes named for the build lifecycle:
 
 - **`preview/<oid>`** holds bytes pushed from a PR branch. Uploads presign here. The R2 lifecycle rule
-  `preview-expiry` expires the `preview/` prefix at **365 days**, so the bytes of an abandoned PR expire
-  on their own. Merged art stays in `preview/` until a release promotes it, so a release must land within
-  that window or the merged art is reaped. R2 does this natively. There is no GC script, and released
-  bytes carry no history hazard, because only `preview/` is reaped.
+  `preview-expiry` expires the `preview/` prefix **365 days** after upload. The bytes of an abandoned PR
+  lapse on their own. A release promotes merged art out of `preview/`. The release must land within that
+  window, or the lifecycle rule reaps the art. R2 does this natively. Only `preview/` is reaped. Released
+  bytes carry no history hazard.
 - **`release/<oid>`** is the canonical store. Objects arrive only when CI promotes them on a GitHub
   Release. `release/` has no expiry; history references it forever.
 
@@ -89,13 +89,13 @@ Flow:
 **Parked-PR policy.** A PR open past the `preview/` expiry window has its `preview/` bytes reaped, and its
 next CI run fails the LFS fetch. The recovery is a re-push of the branch, which re-uploads the objects to
 `preview/`. The window is far longer than a healthy PR lifetime. Reaping a still-open PR's bytes
-therefore signals a stale PR, and the re-push is the explicit revive.
+signals a stale PR, and the re-push is the explicit revive.
 
 This maps onto the existing CI split (`publish.yml` is Preview Release, `release.yml` is Live Release):
 the bucket prefix is the build-lifecycle stage, and promote runs in `release.yml` on a published
 release. `release/` only ever holds released content, so orphans are structurally impossible there.
 
-The bucket holds a third prefix, `pr-previews/`, for the generated PR preview images. It sits outside
+The bucket holds a third prefix, `pr-previews/`, for the generated PR preview images. The prefix sits outside
 the LFS flow, and the `pr-previews-expiry` lifecycle rule expires it at 30 days.
 
 ## What goes into LFS: track by path, gate by size
