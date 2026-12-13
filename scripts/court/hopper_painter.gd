@@ -1,4 +1,4 @@
-## Draws the feeder's chassis, tubes, intakes and loaded balls for a hopper layout.
+## Draws the feeder's chassis, tubes and loaded balls for a hopper layout.
 
 class_name HopperPainter
 extends RefCounted
@@ -14,12 +14,6 @@ var tube_texture: Texture2D
 
 ## The rim that caps each tube.
 var tube_rim_texture: Texture2D
-
-## The socket on the deck that one tube drops into.
-var intake_texture: Texture2D
-
-## How far the socket rises behind the foot of the tube, in pixels.
-var intake_overlap: float = 4.0
 
 ## The colour a loaded ball shows in when its kind has no art.
 var loaded_ball_colour: Color = Color(0.93, 0.88, 0.74)
@@ -82,12 +76,8 @@ func _paint_tube(
 ) -> void:
 	var centre_x: float = layout.tube_centre_x(tube)
 	var top_y: float = layout.tube_top_y()
-	var tube_half_height: float = tube_texture.get_size().y / ART_SCALE
 
 	_centred(canvas, tube_texture, centre_x, top_y)
-
-	# The socket draws over the glass foot, so the tube reads as dropped into the deck.
-	_centred(canvas, intake_texture, centre_x, top_y + tube_half_height - intake_overlap)
 
 	for slot in layout.balls_per_tube:
 		var index: int = tube * layout.balls_per_tube + slot

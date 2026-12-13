@@ -48,13 +48,6 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 ## The rim that caps each tube.
 @export var tube_rim_texture: Texture2D
 
-@export_group("Intakes")
-## The socket on the deck that one tube drops into.
-@export var intake_texture: Texture2D
-
-## How far the socket rises behind the foot of the tube, in pixels.
-@export var intake_overlap: float = 4.0
-
 @export_group("Dial")
 ## The magnified view of the feeder's side panel, open while the player hovers.
 @export var dial_inset: DialInset
@@ -94,8 +87,6 @@ func _ready() -> void:
 	_painter.body_texture = body_texture
 	_painter.tube_texture = tube_texture
 	_painter.tube_rim_texture = tube_rim_texture
-	_painter.intake_texture = intake_texture
-	_painter.intake_overlap = intake_overlap
 	_painter.loaded_ball_colour = loaded_ball_colour
 
 	_take_own_hit_shapes()
