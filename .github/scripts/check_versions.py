@@ -633,7 +633,10 @@ def main() -> int:
     )
     parser.add_argument(
         "--compat-result",
-        help="the compat job's JSON result; an empty string means it did not run",
+        help=(
+            "the compat job's JSON result; an empty string means the job was skipped "
+            "or produced nothing, which reads as could not run; omit it for no suite"
+        ),
     )
     arguments = parser.parse_args()
 
