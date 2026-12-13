@@ -15,7 +15,7 @@ func before_each() -> void:
 	_feeder.serve_timer.stop()
 
 
-func test_feeder_serves_its_loaded_ball_into_play() -> void:
+func test_feeder_serves_loaded_ball_into_play() -> void:
 	var ball_key: String = BallManager.take("ball_alpha")
 
 	BallManager.load_into_feeder(ball_key)
@@ -48,7 +48,7 @@ func test_feeder_serves_first_loaded_ball_first() -> void:
 	assert_eq(BallManager.get_placement(second_key), Placement.Location.IN_FEEDER)
 
 
-func test_feeder_serves_towards_its_aim_point() -> void:
+func test_feeder_serves_towards_aim_point() -> void:
 	var aim_point := Vector2(-400, -200)
 	var ball_key: String = BallManager.take("ball_alpha")
 
@@ -73,12 +73,12 @@ func test_feeder_refuses_temporary_ball() -> void:
 	assert_true(_feeder.can_accept(keyed, inside, inside), "precondition: the point is inside")
 
 
-func test_fresh_feeder_counts_down_from_its_slowest_interval() -> void:
+func test_fresh_feeder_counts_down_from_slowest_interval() -> void:
 	assert_eq(_feeder.serve_interval(), _feeder.serve_intervals[0])
 	assert_eq(_feeder.serve_timer.wait_time, _feeder.serve_intervals[0])
 
 
-func test_feeder_restarts_its_countdown_at_next_interval_when_its_knob_turns_up() -> void:
+func test_feeder_restarts_countdown_at_next_interval_when_knob_turns_up() -> void:
 	_feeder.knob.turn_up()
 
 	assert_eq(_feeder.serve_interval(), _feeder.serve_intervals[1])

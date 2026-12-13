@@ -46,8 +46,8 @@ The function name is the whole title GUT shows, so it carries the meaning. A uni
 
 #### Every test
 
-- **No articles.** A name drops "the", "a" and "an", which add no meaning.
-- **Plain word roles.** Each word keeps its plain role, so a verb stays a verb: `test_dog_takes_all_balls_it_can_carry`, not `test_dog_takes_its_full_carry`.
+- **No articles or possessives.** A name drops "the", "a", "an" and "its", which add no meaning.
+- **Plain word roles.** Each word keeps its plain role, so a verb stays a verb: `test_dog_takes_all_balls_it_can_carry`, not `test_dog_takes_full_carry`.
 
 #### Unit tests
 
