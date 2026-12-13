@@ -6,23 +6,24 @@
 [sub_resource type="Resource" id="UpgradeLevel_autoplay_speed1"]
 script = ExtResource("2_upglvl")
 cost = 500
-value = 0.1
+value = 0.075
 
 [sub_resource type="Resource" id="UpgradeLevel_autoplay_speed2"]
 script = ExtResource("2_upglvl")
 cost = 1000
-value = 0.18
+value = 0.15
 
 [sub_resource type="Resource" id="UpgradeLevel_autoplay_speed3"]
 script = ExtResource("2_upglvl")
 cost = 2000
-value = 0.25
+value = 0.225
 
 [resource]
 script = ExtResource("1_upgdef")
 key = &"autoplay_speed"
 display_name = "Autoplay Speed"
-description = "Sam covers the court faster on autoplay"
+description = "+{per_level}% autoplay speed"
+stat_base_value = 0.75
 icon_path = "uid://c4oqapp5pcb2m"
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_autoplay_speed1"), SubResource("UpgradeLevel_autoplay_speed2"), SubResource("UpgradeLevel_autoplay_speed3")])
 required_upgrade = &"autoplay"
