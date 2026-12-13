@@ -57,16 +57,13 @@ unreferenced objects is hazardous (an object orphaned from main's tip may still 
 commit or tag, so deleting it breaks that checkout). The pipeline avoids the problem by construction
 rather than cleaning up after it, using two R2 prefixes named for the build lifecycle:
 
-- **`preview/<oid>`** holds bytes pushed from a PR branch. Uploads presign here. An R2 lifecycle rule
-  (`preview-expiry`) expires the `preview/` prefix at **365 days**, so the bytes of an abandoned PR
-  evaporate on their own. Merged art stays in `preview/` until a release promotes it, so the window must
-  outlast the gap between merging art and releasing it; a year does. R2 does this natively; there is no
-  GC script and no history hazard, because only `preview/` is reaped.
+- **`preview/<oid>`** holds bytes pushed from a PR branch. Uploads presign here. The R2 lifecycle rule
+  `preview-expiry` expires the `preview/` prefix at **365 days**, so the bytes of an abandoned PR expire
+  on their own. Merged art stays in `preview/` until a release promotes it, so a release must land within
+  that window or the merged art is reaped. R2 does this natively. There is no GC script, and released
+  bytes carry no history hazard, because only `preview/` is reaped.
 - **`release/<oid>`** is the canonical store. Objects arrive only when CI promotes them on a GitHub
   Release. `release/` has no expiry; history references it forever.
-
-The bucket also holds `pr-previews/`, the generated PR preview images. A separate lifecycle rule,
-`pr-previews-expiry`, expires that prefix at 30 days.
 
 Flow:
 
@@ -86,17 +83,20 @@ Flow:
    falls back to `preview/<oid>`, so an open PR's CI fetches the assets it just pushed before they are
    promoted. The public `DOWNLOAD_KEY` resolves `release/` only, keeping unreleased `preview/` art off
    the published key.
-4. **Cleanup**: the `preview-expiry` lifecycle rule expires `preview/` objects 365 days after upload.
+4. **Cleanup**: the `preview-expiry` lifecycle rule expires `preview/` objects at the window above.
    Automatic, server-side.
 
-**Parked-PR policy.** A PR open past the 365-day window has its `preview/` bytes reaped, and its next CI
-run would fail the LFS fetch. The recovery is a re-push of the branch, which re-uploads the objects to
-`preview/`. The window is far longer than a healthy PR lifetime, so reaping a still-open PR's bytes
-signals a stale PR, and the re-push is the explicit revive.
+**Parked-PR policy.** A PR open past the `preview/` expiry window has its `preview/` bytes reaped, and its
+next CI run fails the LFS fetch. The recovery is a re-push of the branch, which re-uploads the objects to
+`preview/`. The window is far longer than a healthy PR lifetime. Reaping a still-open PR's bytes
+therefore signals a stale PR, and the re-push is the explicit revive.
 
 This maps onto the existing CI split (`publish.yml` is Preview Release, `release.yml` is Live Release):
 the bucket prefix is the build-lifecycle stage, and promote runs in `release.yml` on a published
 release. `release/` only ever holds released content, so orphans are structurally impossible there.
+
+The bucket holds a third prefix, `pr-previews/`, for the generated PR preview images. It sits outside
+the LFS flow, and the `pr-previews-expiry` lifecycle rule expires it at 30 days.
 
 ## What goes into LFS: track by path, gate by size
 
@@ -132,11 +132,11 @@ the promote step on a published release. New steps stay SHA-pinned, matching che
 1. **`volley-lfs-proxy`** (standalone project): the Worker, `wrangler.jsonc` bound to `volley-assets`,
    the batch handler, the `preview/`/`release/` split, the `/promote` endpoint, the rate limit, and the
    vitest suite. Built and tested; redeploy with the `PROMOTE_KEY` secret lands the prefix split live.
-2. **Cloudflare account setup**: R2 enabled, bucket created, token minted, secrets set. The `preview/`
-   365-day lifecycle rule, `preview-expiry`, is added with `wrangler r2 bucket lifecycle`.
+2. **Cloudflare account setup**: R2 enabled, bucket created, token minted, secrets set. The lifecycle
+   rules `preview-expiry` and `pr-previews-expiry` are added with `wrangler r2 bucket lifecycle`.
 3. **volley repo wiring**: `.gitattributes` tracking the large paths, committed `.lfsconfig` with the
    published download key, `make concepts`, `concepts/` un-gitignored, the CI fetch-and-cache steps, the
-   promote-on-merge step, and CONTRIBUTING setup.
+   promote-on-release step, and CONTRIBUTING setup.
 
 ## Live infra
 
