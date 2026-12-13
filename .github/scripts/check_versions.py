@@ -241,7 +241,7 @@ def check_pin(root: Path, pin: Pin) -> Result:
         result.latest = fetch_latest(pin)
         parse_version(result.latest)
     except (RuntimeError, ValueError, OSError) as error:
-        result.error = str(error)
+        result.error = " ".join(str(error).split())
 
     return result
 
