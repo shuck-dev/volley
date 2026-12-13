@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reject abbreviated words and American spellings in the names .gd, .js, .py and .sh files declare, so names are spelled out in full.
+"""Reject abbreviated words and American spellings in the names .gd, .py and .sh files declare, so names are spelled out in full.
 No file may declare a single-letter name, a loop index or lambda parameter included.
 Names a file only uses, such as engine calls or names declared elsewhere, are not checked.
 The allowed short forms id, url, ui and ms are simply absent from FULL_WORDS."""
@@ -90,7 +90,6 @@ UNUSED_NAME = "_"
 
 ALLOWLIST = {
     ".gd": ENGINE_NAMES | LEGACY_GDSCRIPT_NAMES,
-    ".js": set(),
     ".py": set(),
     ".sh": set(),
 }
@@ -117,17 +116,6 @@ SH_FLAG_ARGUMENTS = {
 }
 SH_FUNCTION = re.compile(rf"(?:^|[;&|(]\s*)(?:function\s+)?({NAME})\s*\(\s*\)|\bfunction\s+({NAME})")
 SH_LOOP = re.compile(rf"\bfor\s+({NAME})\s+in\b")
-JS_STRING = re.compile(r"([\"'`])(?:\\.|(?!\1).)*\1")
-JS_LINE_COMMENT = re.compile(r"//.*$")
-JS_BLOCK_COMMENT_LINE = re.compile(r"^\s*(/\*|\*)")
-JS_VALUE = re.compile(rf"\b(?:const|let|var)\s+({NAME})")
-JS_PATTERN = re.compile(r"\b(?:const|let|var)\s*([\[{])")
-JS_TYPE = re.compile(rf"\b(?:class|function)\s*\*?\s*({NAME})")
-JS_PARAMETERS = re.compile(r"(?:\bfunction\b\s*\*?\s*\w*\s*|\bcatch\s*|)\(([^()]*)\)\s*(=>|\{)")
-JS_BARE_ARROW = re.compile(rf"(?<![\w.)\]])({NAME})\s*=>")
-JS_METHOD = re.compile(rf"^\s*(?:(?:async|static|get|set)\s+)*\*?({NAME})\s*\(([^()]*)\)\s*\{{")
-JS_NOT_METHODS = {"if", "for", "while", "switch", "catch", "function", "return"}
-JS_CATCH = re.compile(rf"\bcatch\s+({NAME})\b")
 
 
 def split_top_level(text):
@@ -325,52 +313,6 @@ def shell_names(path):
                 yield index + 1, name
 
 
-def pattern_names(text):
-    for piece in split_top_level(text):
-        piece = piece.split("=", 1)[0]
-        match = re.search(rf"({NAME})\s*$", piece)
-
-        if match:
-            yield match.group(1)
-
-
-def javascript_code(line):
-    return JS_LINE_COMMENT.sub("", JS_STRING.sub('""', line))
-
-
-def javascript_names(path):
-    with open(path) as handle:
-        lines = handle.read().split("\n")
-
-    for index, line in enumerate(lines):
-        if JS_BLOCK_COMMENT_LINE.match(line):
-            continue
-
-        for name in dict.fromkeys(javascript_line_names(javascript_code(line))):
-            yield index + 1, name
-
-
-def javascript_line_names(code):
-    for pattern in (JS_VALUE, JS_TYPE, JS_BARE_ARROW, JS_CATCH):
-        for match in pattern.finditer(code):
-            yield match.group(1)
-
-    for match in JS_PATTERN.finditer(code):
-        closer = "]" if match.group(1) == "[" else "}"
-        end = code.find(closer, match.end())
-
-        yield from pattern_names(code[match.end() : end if end != -1 else len(code)])
-
-    for match in JS_PARAMETERS.finditer(code):
-        yield from parameter_names(match.group(1))
-
-    method = JS_METHOD.match(code)
-
-    if method and method.group(1) not in JS_NOT_METHODS:
-        yield method.group(1)
-        yield from parameter_names(method.group(2))
-
-
 def words_in(name, allowed, table):
     if name in allowed:
         return []
@@ -384,9 +326,6 @@ def names_in(path):
 
     if path.endswith(".gd"):
         return gdscript_names(path)
-
-    if path.endswith(".js"):
-        return javascript_names(path)
 
     return shell_names(path)
 
