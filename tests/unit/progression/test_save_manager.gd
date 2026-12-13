@@ -17,7 +17,7 @@ var first_readable_save_cases: Array = (
 )
 
 
-func test_first_readable_save_picks_the_first_dictionary(
+func test_first_readable_save_picks_first_dictionary(
 	row = use_parameters(first_readable_save_cases)
 ) -> void:
 	var fallbacks: Array[String] = []

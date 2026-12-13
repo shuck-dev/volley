@@ -6,7 +6,7 @@ const EXPORT_PRESETS_PATH := "res://export_presets.cfg"
 const DEV_PRESET_NAMES := ["WebDev"]
 
 
-func test_no_shipped_scene_references_an_export_excluded_resource() -> void:
+func test_no_shipped_scene_references_export_excluded_resource() -> void:
 	var excluded_patterns := _read_exclude_patterns()
 
 	assert_gt(
@@ -32,7 +32,7 @@ func test_no_shipped_scene_references_an_export_excluded_resource() -> void:
 	)
 
 
-func test_all_shipping_presets_share_the_same_exclude_filter() -> void:
+func test_all_shipping_presets_share_same_exclude_filter() -> void:
 	var filters := _read_shipping_exclude_filters()
 
 	assert_gt(filters.size(), 1, "expected export_presets.cfg to declare multiple shipping presets")

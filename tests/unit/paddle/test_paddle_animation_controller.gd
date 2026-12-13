@@ -33,8 +33,7 @@ func test_anticipated_swing_speed_scale_is_negative_one_when_there_are_no_sprite
 	)
 
 
-func test_anticipated_swing_speed_scale_is_negative_one_when_the_swing_animation_is_missing(
-) -> void:
+func test_anticipated_swing_speed_scale_is_negative_one_when_swing_animation_is_missing() -> void:
 	var frames := SpriteFrames.new()
 	frames.add_animation(&"swing")
 
@@ -48,7 +47,7 @@ func test_anticipated_swing_speed_scale_is_negative_one_when_the_swing_animation
 	)
 
 
-func test_anticipated_swing_waits_when_the_ball_is_further_than_the_wind_up() -> void:
+func test_anticipated_swing_waits_when_ball_is_further_than_wind_up() -> void:
 	var controller = ControllerScript.new(0.0, _swing_frames())
 
 	assert_eq(
@@ -59,7 +58,7 @@ func test_anticipated_swing_waits_when_the_ball_is_further_than_the_wind_up() ->
 	)
 
 
-func test_anticipated_swing_speeds_up_for_a_ball_inside_the_wind_up() -> void:
+func test_anticipated_swing_speeds_up_for_ball_inside_wind_up() -> void:
 	var controller = ControllerScript.new(0.0, _swing_frames())
 
 	assert_gt(
@@ -70,7 +69,7 @@ func test_anticipated_swing_speeds_up_for_a_ball_inside_the_wind_up() -> void:
 	)
 
 
-func test_anticipated_swing_leaves_a_ball_too_close_for_the_max_speed_to_contact() -> void:
+func test_anticipated_swing_leaves_ball_too_close_for_max_speed_to_contact() -> void:
 	var controller = ControllerScript.new(0.0, _swing_frames())
 
 	assert_eq(
@@ -81,7 +80,7 @@ func test_anticipated_swing_leaves_a_ball_too_close_for_the_max_speed_to_contact
 	)
 
 
-func test_contact_frame_for_reads_the_paddle_stats() -> void:
+func test_contact_frame_for_reads_paddle_stats() -> void:
 	var controller = ControllerScript.new(0.0, _swing_frames())
 
 	assert_eq(
@@ -90,7 +89,7 @@ func test_contact_frame_for_reads_the_paddle_stats() -> void:
 	)
 
 
-func test_contact_frame_for_is_zero_when_the_animation_is_missing() -> void:
+func test_contact_frame_for_is_zero_when_animation_is_missing() -> void:
 	var controller = ControllerScript.new(0.0, _swing_frames())
 
 	assert_eq(controller.contact_frame_for(&"swing_flying"), 0)

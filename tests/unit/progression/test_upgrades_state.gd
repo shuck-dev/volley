@@ -11,14 +11,14 @@ func test_save_round_trip_restores_every_level() -> void:
 	assert_eq(loaded.levels, saved.levels)
 
 
-func test_levels_load_as_an_empty_set_when_missing() -> void:
+func test_levels_load_as_empty_set_when_missing() -> void:
 	var state := _state_with_a_level()
 	state.apply_save_dict({})
 
 	assert_true(state.levels.is_empty())
 
 
-func test_levels_load_as_an_empty_set_when_not_a_dictionary() -> void:
+func test_levels_load_as_empty_set_when_not_dictionary() -> void:
 	var state := _state_with_a_level()
 	state.apply_save_dict({"levels": [1, 2]})
 

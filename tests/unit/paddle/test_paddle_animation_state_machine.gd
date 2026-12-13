@@ -78,7 +78,7 @@ func test_flying_down_animation_fires_when_swing_ends_while_moving_down() -> voi
 	)
 
 
-func test_swing_pending_is_true_when_a_swing_has_started() -> void:
+func test_swing_pending_is_true_when_swing_has_started() -> void:
 	_machine.start_swing(true, 0.0)
 
 	assert_true(_machine.is_swing_pending())
@@ -88,7 +88,7 @@ func test_swing_pending_is_false_when_no_swing_has_started() -> void:
 	assert_false(_machine.is_swing_pending())
 
 
-func test_flying_swing_holds_when_the_paddle_stays_airborne() -> void:
+func test_flying_swing_holds_when_paddle_stays_airborne() -> void:
 	_machine.start_swing(false, 100.0)
 	_machine.update(false, -100.0)
 
@@ -111,7 +111,7 @@ func test_flying_swing_cancels_into_crouch_when_landing_and_down_is_held() -> vo
 	assert_eq(_machine.get_state(), &"ready_grounded_low")
 
 
-func test_grounded_swing_cancels_when_the_paddle_leaves_the_ground() -> void:
+func test_grounded_swing_cancels_when_paddle_leaves_ground() -> void:
 	_machine.start_swing(true, 0.0)
 
 	assert_eq(_machine.get_state(), &"swing_grounded")

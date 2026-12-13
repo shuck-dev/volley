@@ -1,7 +1,7 @@
 extends GutTest
 
 
-func test_description_fills_percentages_from_the_levels() -> void:
+func test_description_fills_percentages_from_levels() -> void:
 	var definition := _definition(
 		560.0, [80.0, 160.0, 240.0], "+{per_level}% per level, up to +{top}%."
 	)
@@ -9,13 +9,13 @@ func test_description_fills_percentages_from_the_levels() -> void:
 	assert_eq(definition.format_description(), "+14% per level, up to +43%.")
 
 
-func test_description_rounds_a_half_percent_up() -> void:
+func test_description_rounds_half_percent_up() -> void:
 	var definition := _definition(8.0, [1.0], "+{per_level}% speed")
 
 	assert_eq(definition.format_description(), "+13% speed")
 
 
-func test_description_uses_the_first_step_not_the_first_total() -> void:
+func test_description_uses_first_step_not_first_total() -> void:
 	var definition := _definition(100.0, [50.0, 150.0], "+{per_level}% per level")
 
 	assert_eq(definition.format_description(), "+100% per level")
@@ -51,7 +51,7 @@ func test_upgrade_unlocks_once_its_requirement_is_owned() -> void:
 	assert_true(_priced([20], &"movement_speed").is_unlocked_by(1))
 
 
-func test_next_cost_is_the_level_after_the_owned_one() -> void:
+func test_next_cost_is_level_after_owned_one() -> void:
 	assert_eq(_priced([20, 60, 150], &"").get_next_cost_at(1), 60)
 
 
@@ -66,19 +66,19 @@ func test_owned_level_is_null_when_none_is_owned() -> void:
 	assert_null(_priced([20, 60], &"").get_owned_level_at(0))
 
 
-func test_owned_level_is_the_level_resource_owned() -> void:
+func test_owned_level_is_level_resource_owned() -> void:
 	var definition := _priced([20, 60], &"")
 
 	assert_eq(definition.get_owned_level_at(2), definition.levels[1])
 
 
-func test_owned_level_is_the_last_level_when_owned_past_the_last() -> void:
+func test_owned_level_is_last_level_when_owned_past_last() -> void:
 	var definition := _priced([20, 60], &"")
 
 	assert_eq(definition.get_owned_level_at(5), definition.levels[1])
 
 
-func test_buying_needs_the_whole_next_cost() -> void:
+func test_buying_needs_whole_next_cost() -> void:
 	var definition := _priced([20, 60], &"")
 
 	assert_true(definition.can_buy_at(1, 0, 60), "exactly the cost")

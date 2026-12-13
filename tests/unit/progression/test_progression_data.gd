@@ -13,7 +13,7 @@ func test_economy_earning_raises_balance_and_total_earned() -> void:
 	assert_eq(economy.total_soul_earned, 30)
 
 
-func test_economy_refund_undoes_a_spend_and_leaves_total_earned() -> void:
+func test_economy_refund_undoes_spend_and_leaves_total_earned() -> void:
 	var economy := EconomyState.new()
 	economy.earn(30)
 

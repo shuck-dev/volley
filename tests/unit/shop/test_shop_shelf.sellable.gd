@@ -1,7 +1,7 @@
 extends GutTest
 
 
-func test_the_offering_leaves_out_starting_balls() -> void:
+func test_offering_leaves_out_starting_balls() -> void:
 	var starting: BallDefinition = _ball("old_ball", true)
 	var bought: BallDefinition = _ball("standard_ball", false)
 
@@ -11,7 +11,7 @@ func test_the_offering_leaves_out_starting_balls() -> void:
 	)
 
 
-func test_the_real_old_ball_is_never_sellable() -> void:
+func test_real_old_ball_is_never_sellable() -> void:
 	var old_ball: BallDefinition = load("res://resources/items/old_ball.tres")
 
 	assert_false(ShopShelf.sellable([old_ball] as Array[BallDefinition]).has(old_ball))

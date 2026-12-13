@@ -44,20 +44,25 @@ Nodes call autoloads by name (`EconomyManager.get_soul_balance()`), with no fiel
 
 The function name is the whole title GUT shows, so it carries the meaning. A unit test name is a statement, then an optional `when` condition. An integration test name is the player's flow. Each test checks the effect of an action: a ball lands on the court, soul is spent, an upgrade unlocks. Write no test for an action with no effect, such as dropping a bought ball back on the shop.
 
+#### Every test
+
+- **No articles.** A name drops "the", "a" and "an", which add no meaning.
+- **Plain word roles.** Each word keeps its plain role, so a verb stays a verb: `test_dog_takes_all_balls_it_can_carry`, not `test_dog_takes_its_full_carry`.
+
 #### Unit tests
 
-- **Statement first.** The name opens on the claim the test checks: `test_apex_stays_under_the_cap_for_every_shot`.
-- **Condition as `when`.** A scenario the test arranges follows the statement: `test_apex_stays_under_the_cap_when_the_bound_is_crossed_mid_frame`. A leading `with ...` clause leaves no statement.
+- **Statement first.** The name opens on the claim the test checks: `test_apex_stays_under_cap_for_every_shot`.
+- **Condition as `when`.** A scenario the test arranges follows the statement: `test_apex_stays_under_cap_when_bound_is_crossed_mid_frame`. A leading `with ...` clause leaves no statement.
 - **Subject and verb.** The subject is the thing under test, and its verb is something that subject can do. Autoplay drives Sam; Sam returns the ball.
 - **Exact setup words.** A condition names one state: `no_ball_in_play` names the court when autoplay switches on, where `empty_court` could mean no items.
 - **Claim what the test arranges.** A test that serves one ball has no "next" ball in its name.
-- **Input and result.** A test of a value or mechanism names the input and the literal result: `test_arc_acceleration_returns_the_arc_bend_when_under_the_cap`.
-- **Literal words.** Name the value the test sets and the result it checks, not how the result feels: `test_apex_is_below_half_the_cap_when_a_low_drive_is_launched`, not `test_steep_entry_bends_harder`.
+- **Input and result.** A test of a value or mechanism names the input and the literal result: `test_arc_acceleration_returns_arc_bend_when_under_cap`.
+- **Literal words.** Name the value the test sets and the result it checks, not how the result feels: `test_apex_is_below_half_cap_when_low_drive_is_launched`, not `test_steep_entry_bends_harder`.
 
 #### Integration tests
 
 - **Name the flow.** The name starts at the player's action: `test_buy_ball_and_drop_it_on_court`.
-- **The player is implied.** The name drops articles and states no player.
+- **The player is implied.** The name states no player.
 - **No expectation, no `when`.** The name says what the player does, not what the test expects: `test_let_go_before_paying_and_get_soul_back`.
 - **Several checks along one flow.** A flow test asserts at each step of the flow.
 
@@ -90,7 +95,7 @@ Everything else is covered only when the user asks for tests, or when they're th
 
 ## GUT feature reference
 
-GUT 9.x is a third-party Asset Library plugin (`addons/gut/`); Godot 4 ships no built-in test framework. A test file `extends GutTest`; a test is any `func test_*` method. There are no custom display names, the function name is the title, so it carries the meaning (see "Naming" under Principles).
+GUT 9.x is a third-party Asset Library plugin (`addons/gut/`); Godot 4 ships no built-in test framework. A test file `extends GutTest`; a test is any `func test_*` method. There are no custom display names, the function name is the title, so it carries the meaning (see "Name a test by what it tests" under Principles).
 
 ### Lifecycle
 

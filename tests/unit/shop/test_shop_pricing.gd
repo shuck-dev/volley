@@ -3,7 +3,7 @@ extends GutTest
 const MULTIPLIER := 2.0
 
 
-func test_price_of_the_next_copy_rises_when_one_more_copy_is_owned(
+func test_price_of_next_copy_rises_when_one_more_copy_is_owned(
 	owned_count = use_parameters([0, 1, 2, 5])
 ) -> void:
 	var price: int = ShopPricing.price_of_next_copy(10, owned_count, MULTIPLIER)
@@ -12,7 +12,7 @@ func test_price_of_the_next_copy_rises_when_one_more_copy_is_owned(
 	assert_gt(next_price, price)
 
 
-func test_first_copy_costs_the_base_cost() -> void:
+func test_first_copy_costs_base_cost() -> void:
 	assert_eq(ShopPricing.price_of_next_copy(120, 0, MULTIPLIER), 120)
 
 
