@@ -31,10 +31,12 @@ const _SPOT_RADIUS: float = 3.6
 
 var _is_open: bool = false
 var _rest_position: Vector2
+var _rest_offset: Vector2
 var _open_tween: Tween
 
 
 func _ready() -> void:
+	_rest_offset = position - dial_point.position
 	_rest_position = position
 	visible = false
 
@@ -53,6 +55,19 @@ func _draw() -> void:
 	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 64, ink_colour, 3.0, true)
 
 
+## The inset's resting place: the offset the scene authored, from wherever its marker now sits.
+func rest_position() -> Vector2:
+	return dial_point.position + _rest_offset
+
+
+## Follows the marker after the machine it magnifies changes size.
+func follow_marker() -> void:
+	_rest_position = rest_position()
+
+	if _is_open and (_open_tween == null or not _open_tween.is_running()):
+		position = _rest_position
+
+
 ## Grows the inset out of the small spot into view, or shrinks it back into the spot.
 func set_open(open: bool) -> void:
 	if open == _is_open:
@@ -62,6 +77,8 @@ func set_open(open: bool) -> void:
 
 	if _open_tween != null:
 		_open_tween.kill()
+
+	_rest_position = rest_position()
 
 	var spot_position: Vector2 = get_transform() * to_local(dial_point.global_position)
 

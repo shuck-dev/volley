@@ -135,6 +135,7 @@ func test_hopper_grab_area_widens_by_a_tube_for_each_capacity_level() -> void:
 func test_the_chassis_ends_move_out_with_the_body() -> void:
 	var serve_left: float = _feeder.serve_point.position.x
 	var dial_right: float = _feeder.dial_inset.dial_point.position.x
+	var inset_left: float = _feeder.dial_inset.rest_position().x
 
 	SaveManager.upgrades.levels[UpgradeManager.FEEDER_CAPACITY_KEY] = 2
 
@@ -144,3 +145,4 @@ func test_the_chassis_ends_move_out_with_the_body() -> void:
 
 	assert_almost_eq(_feeder.serve_point.position.x, serve_left - bay * 0.5, 0.01)
 	assert_almost_eq(_feeder.dial_inset.dial_point.position.x, dial_right + bay * 0.5, 0.01)
+	assert_almost_eq(_feeder.dial_inset.rest_position().x, inset_left + bay * 0.5, 0.01)

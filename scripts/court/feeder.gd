@@ -276,6 +276,7 @@ func _fit_hit_shapes() -> void:
 func _fit_body_ends() -> void:
 	serve_point.position = _hopper.serve_mouth()
 	dial_inset.dial_point.position = _hopper.dial_cap()
+	dial_inset.follow_marker()
 
 
 func _on_upgrade_level_changed(upgrade_key: StringName, _level: int) -> void:
