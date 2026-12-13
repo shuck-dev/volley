@@ -110,10 +110,12 @@ static func trip_size(capacity: int, feeder_room: int) -> int:
 
 
 func _look_for_ball() -> bool:
-	var resting: Array[Ball] = _resting_balls()
+	var out_of_play: Array[Ball] = []
 	var positions: Array[Vector2] = []
 
-	for ball: Ball in resting:
+	out_of_play.assign(BallTracker.get_balls().filter(_is_out_of_play))
+
+	for ball: Ball in out_of_play:
 		positions.append(ball.global_position)
 
 	# While the feeder has room every floor ball goes in, so only Sam's drop-off is kept clear.
@@ -125,7 +127,7 @@ func _look_for_ball() -> bool:
 	if index < 0:
 		return false
 
-	_target = resting[index]
+	_target = out_of_play[index]
 	_errand = Errand.TO_BALL
 
 	_face(_target.global_position.x - global_position.x)
@@ -160,7 +162,7 @@ func _rest(delta: float) -> void:
 
 
 func _walk_to_ball(delta: float) -> void:
-	if not _is_still_resting(_target):
+	if not _is_out_of_play(_target):
 		_continue_trip()
 
 		return
@@ -171,6 +173,13 @@ func _walk_to_ball(delta: float) -> void:
 	_face(ball_x - global_position.x)
 
 	if not _walk_to(_mouth_lands_on(ball_x), delta):
+		_play(&"run" if _carried_keys.is_empty() else &"carry_walk")
+
+		return
+
+	if not BallTracker.is_loose(_target):
+		_play(&"idle")
+
 		return
 
 	_errand = Errand.PICKING_UP
@@ -307,23 +316,15 @@ func _feeder_room() -> int:
 	return 0 if feeder == null else feeder.room()
 
 
-# Freeing a picked-up ball wakes those resting near it, so a chase holds through it, godot#64890.
-func _is_still_resting(ball: Ball) -> bool:
+# A missed ball counts while it still bounces, so the dog sets off at the miss, not once it settles.
+# Freeing a picked-up ball wakes those near it, so the chase also holds through that, godot#64890.
+func _is_out_of_play(ball: Ball) -> bool:
 	return (
 		is_instance_valid(ball)
+		and not ball.is_temporary
 		and BallTracker.get_balls().has(ball)
 		and ball.play_state == Ball.PlayState.OUT_REST
 	)
-
-
-func _resting_balls() -> Array[Ball]:
-	var resting: Array[Ball] = []
-
-	for ball: Ball in BallTracker.get_balls():
-		if BallTracker.is_loose(ball):
-			resting.append(ball)
-
-	return resting
 
 
 func _settle(at_rest: bool) -> void:
@@ -361,7 +362,7 @@ func _on_animation_finished() -> void:
 	if _errand != Errand.PICKING_UP:
 		return
 
-	if not _is_still_resting(_target):
+	if not _is_out_of_play(_target):
 		_drop_from_mouth()
 		_continue_trip()
 
