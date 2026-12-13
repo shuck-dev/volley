@@ -7,11 +7,11 @@ var first_readable_save_cases: Array = (
 	. named_parameters(
 		["primary", "fallbacks", "expected"],
 		[
-			["{garbage", ['{"soul": 1}'], {"soul": 1.0}],
-			["[1]", ['{"soul": 1}'], {"soul": 1.0}],
-			['{"soul": 2}', ['{"soul": 1}'], {"soul": 2.0}],
-			["{}", ['{"soul": 1}'], {}],
-			["", ["{garbage"], null],
+			["{garbage", ['{"soul": 1}'], {"soul": 1.0}],  # garbage primary falls back
+			["[1]", ['{"soul": 1}'], {"soul": 1.0}],  # valid JSON that is no Dictionary falls back
+			['{"soul": 2}', ['{"soul": 1}'], {"soul": 2.0}],  # a readable primary wins
+			["{}", ['{"soul": 1}'], {}],  # an empty save still counts as found
+			["", ["{garbage"], null],  # nothing readable
 		]
 	)
 )

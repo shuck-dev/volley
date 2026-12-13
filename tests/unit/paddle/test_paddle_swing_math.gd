@@ -10,15 +10,15 @@ var speed_scale_cases: Array = (
 	. named_parameters(
 		["time_to_contact", "contact_frame", "fps", "expected"],
 		[
-			[1.0, 3, 4.0, -1.0],
-			[0.75, 3, 4.0, 1.0],
-			[0.375, 3, 4.0, 2.0],
-			[0.25, 3, 4.0, 3.0],
-			[0.125, 3, 4.0, -1.0],
-			[0.0, 3, 4.0, -1.0],
-			[0.5, 0, 4.0, -1.0],
-			[0.0, 0, 4.0, -1.0],
-			[0.5, 3, 0.0, -1.0],
+			[1.0, 3, 4.0, -1.0],  # further than a wind-up away: wait
+			[0.75, 3, 4.0, 1.0],  # one wind-up away: start at normal speed
+			[0.375, 3, 4.0, 2.0],  # closer: speed up
+			[0.25, 3, 4.0, 3.0],  # exactly the cap
+			[0.125, 3, 4.0, -1.0],  # too close even at the cap: leave it to contact
+			[0.0, 3, 4.0, -1.0],  # contact is now
+			[0.5, 0, 4.0, -1.0],  # no wind-up to play
+			[0.0, 0, 4.0, -1.0],  # no wind-up, even at contact: the contact swing covers it
+			[0.5, 3, 0.0, -1.0],  # a swing authored at 0 fps never plays
 		]
 	)
 )
@@ -29,11 +29,11 @@ var contact_frame_cases: Array = (
 	. named_parameters(
 		["table_entry", "expected"],
 		[
-			[4, 4],
-			[null, 1],
-			[5, 5],
-			[9, 5],
-			[-2, 0],
+			[4, 4],  # reads the entry
+			[null, 1],  # unlisted animation falls back to the default
+			[5, 5],  # a boundary at the frame count is kept
+			[9, 5],  # past the frame count clamps to it
+			[-2, 0],  # negative clamps to the first frame
 		]
 	)
 )
