@@ -15,6 +15,9 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feeder_drop"]
 size = Vector2(80, 110)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hopper_grab"]
+size = Vector2(28, 60)
+
 [sub_resource type="Gradient" id="Gradient_spark_cooling"]
 offsets = PackedFloat32Array(0, 0.25, 0.65, 1)
 colors = PackedColorArray(1, 1, 0.86, 1, 1, 0.9, 0.35, 1, 1, 0.68, 0.16, 0.9, 1, 0.6, 0.12, 0)
@@ -22,31 +25,33 @@ colors = PackedColorArray(1, 1, 0.86, 1, 1, 0.9, 0.35, 1, 1, 0.68, 0.16, 0.9, 1,
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_glow"]
 resource_local_to_scene = true
 shader = ExtResource("9_glow")
+shader_parameter/light_position = Vector2(0, 0)
+shader_parameter/light_radius = 55.0
+shader_parameter/light_energy = 0.0
+shader_parameter/light_colour = Color(1, 0.74, 0.36, 1)
+shader_parameter/light_lift = 0.4
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_hopper_grab"]
-size = Vector2(28, 60)
-
-[node name="Feeder" type="Area2D" unique_id=487295845 node_paths=PackedStringArray("serve_timer", "serve_point", "hopper_bottom", "hopper_grab", "placement_link", "dial_inset", "gauge", "knob", "break_spark")]
+[node name="Feeder" type="Area2D" unique_id=487295845 node_paths=PackedStringArray("placement_link", "serve_timer", "serve_point", "break_spark", "hopper_bottom", "hopper_grab", "dial_inset", "gauge", "knob")]
 collision_layer = 0
 collision_mask = 3
 input_pickable = false
 monitoring = false
 script = ExtResource("1_feeder")
+placement_link = NodePath("PlacementLink")
 serve_timer = NodePath("ServeTimer")
 serve_point = NodePath("ServePoint")
 quick_turns_to_break = 4
 quick_turn_window_seconds = 1.0
+break_spark = NodePath("DialPoint/BreakSpark")
 hopper_bottom = NodePath("HopperBottom")
 hopper_grab = NodePath("HopperGrab")
-placement_link = NodePath("PlacementLink")
-dial_inset = NodePath("DialInset")
-gauge = NodePath("DialInset/Gauge")
-knob = NodePath("DialInset/Knob")
-break_spark = NodePath("DialPoint/BreakSpark")
-drop_priority = 20
 body_texture = ExtResource("2_body")
 tube_texture = ExtResource("10_tube")
 tube_rim_texture = ExtResource("11_rim")
+dial_inset = NodePath("DialInset")
+gauge = NodePath("DialInset/Gauge")
+knob = NodePath("DialInset/Knob")
+drop_priority = 20
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=403317428]
 position = Vector2(0, -55)
@@ -77,11 +82,32 @@ script = ExtResource("4_link")
 [node name="DialPoint" type="Marker2D" parent="." unique_id=282425649]
 position = Vector2(27, -22)
 
+[node name="BreakSpark" type="CPUParticles2D" parent="DialPoint" unique_id=1763707108]
+z_index = 1
+texture_filter = 1
+emitting = false
+amount = 14
+texture = ExtResource("8_streak")
+lifetime = 0.3
+one_shot = true
+explosiveness = 1.0
+lifetime_randomness = 0.4
+particle_flag_align_y = true
+direction = Vector2(0, -1)
+spread = 60.0
+gravity = Vector2(0, 350)
+initial_velocity_min = 90.0
+initial_velocity_max = 160.0
+damping_min = 60.0
+damping_max = 100.0
+scale_amount_max = 1.6
+color_ramp = SubResource("Gradient_spark_cooling")
+
 [node name="DialInset" type="Node2D" parent="." unique_id=944745292 node_paths=PackedStringArray("dial_point")]
 z_index = 10
+material = SubResource("ShaderMaterial_glow")
 position = Vector2(100, -120)
 script = ExtResource("5_dial")
-material = SubResource("ShaderMaterial_glow")
 dial_point = NodePath("../DialPoint")
 radius = 74.0
 
@@ -92,11 +118,11 @@ radius = 64.0
 caption = "SECONDS"
 
 [node name="Knob" type="Node2D" parent="DialInset" unique_id=2099917144 node_paths=PackedStringArray("spark", "hit_area")]
+use_parent_material = true
 script = ExtResource("7_knob")
 spark = NodePath("Spark")
-use_parent_material = true
-hit_area = NodePath("..")
 glow = SubResource("ShaderMaterial_glow")
+hit_area = NodePath("..")
 radius = 14.0
 hand_length = 56.0
 
@@ -110,35 +136,13 @@ lifetime = 0.28
 one_shot = true
 explosiveness = 1.0
 lifetime_randomness = 0.4
+particle_flag_align_y = true
 spread = 40.0
 gravity = Vector2(0, 350)
 initial_velocity_min = 130.0
 initial_velocity_max = 230.0
 damping_min = 60.0
 damping_max = 100.0
-particle_flag_align_y = true
 scale_amount_min = 1.5
 scale_amount_max = 2.5
-color_ramp = SubResource("Gradient_spark_cooling")
-
-[node name="BreakSpark" type="CPUParticles2D" parent="DialPoint" unique_id=1763707108]
-z_index = 1
-texture_filter = 1
-emitting = false
-amount = 14
-texture = ExtResource("8_streak")
-lifetime = 0.3
-one_shot = true
-explosiveness = 1.0
-lifetime_randomness = 0.4
-direction = Vector2(0, -1)
-spread = 60.0
-gravity = Vector2(0, 350)
-initial_velocity_min = 90.0
-initial_velocity_max = 160.0
-damping_min = 60.0
-damping_max = 100.0
-particle_flag_align_y = true
-scale_amount_min = 1.0
-scale_amount_max = 1.6
 color_ramp = SubResource("Gradient_spark_cooling")

@@ -23,6 +23,6 @@ script = ExtResource("1_upgdef")
 key = &"movement_speed"
 display_name = "Movement Speed"
 description = "+{per_level}% movement speed"
-stat_base_value = 560.0
 icon_path = "uid://do7t4pjbjka4a"
+stat_base_value = 560.0
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_move1"), SubResource("UpgradeLevel_move2"), SubResource("UpgradeLevel_move3")])
