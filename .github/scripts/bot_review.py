@@ -12,6 +12,9 @@ import tempfile
 import time
 from dataclasses import dataclass
 
+from sync_bot_approved_label import GithubError as LabelSyncError
+from sync_bot_approved_label import sync_label
+
 DISMISS = "DISMISS"
 DEFAULT_DISMISS_MESSAGE = "Changes requested"
 
@@ -305,13 +308,18 @@ def main() -> int:
     mask_in_log(token)
 
     if request.event == DISMISS:
-        return dismiss_own_approvals(token, request)
+        exit_code = dismiss_own_approvals(token, request)
+    else:
+        exit_code = post_review(token, request)
 
-    return post_review(token, request)
+    # Derived from the PR as it stands, so it also fixes drift after any event.
+    sync_label(token, request.repo, request.pr, request.bot_login)
+
+    return exit_code
 
 
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except GithubError as error:
+    except (GithubError, LabelSyncError) as error:
         sys.exit(f"gh api failed: {error}")

@@ -1,0 +1,46 @@
+name: Bot Approved Label
+
+# Keeps the informational bot-approved label equal to the bot's approval on the current head.
+# pull_request_target gives a write token on fork PRs, so this job never checks out or runs PR code.
+# It runs the base branch's script, which reads the PR through the API.
+# GITHUB_TOKEN edits fire no workflow events, so the sync's own label change cannot loop.
+# The App key stays out of this trigger: the label needs only pull-requests: write.
+
+on:
+  pull_request_target:
+    # labeled and unlabeled revert a hand edit of the label to the derived state.
+    types: [synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bot-approved-label-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Sync the bot-approved label
+    # A push or reopen always syncs. A label event syncs only when it touched this label.
+    if: >-
+      !contains(fromJSON('["labeled", "unlabeled"]'), github.event.action)
+      || github.event.label.name == 'bot-approved'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Check out the script from the base branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Sync the label
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          BOT_LOGIN: volley-reviewer[bot]
+        run: python3 -u .github/scripts/sync_bot_approved_label.py
