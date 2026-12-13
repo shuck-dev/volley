@@ -71,6 +71,11 @@ func _ready() -> void:
 	sprite.play(&"rest")
 
 
+# A ball outlives the dog, so a lift cut short puts its art back on it.
+func _exit_tree() -> void:
+	_drop_from_mouth()
+
+
 func _physics_process(delta: float) -> void:
 	match _errand:
 		Errand.IDLE:
