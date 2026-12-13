@@ -30,9 +30,6 @@ enum Errand { IDLE, TO_BALL, PICKING_UP, CARRYING }
 ## How close the dog walks to a ball or a drop-off before it stops.
 @export var reach: float = 12.0
 
-## Without a feeder, balls this close along the floor to where the dog drops them are left alone.
-@export var drop_off_clearance: float = 80.0
-
 @export_group("Rest")
 ## How small the dog draws once it settles out of the way.
 @export var rest_scale: float = 0.55
@@ -118,8 +115,9 @@ func _look_for_ball() -> bool:
 	for ball: Ball in out_of_play:
 		positions.append(ball.global_position)
 
-	# While the feeder has room every floor ball goes in, so only Sam's drop-off is kept clear.
-	var clearance: float = drop_off_clearance if _feeder_room() == 0 else 0.0
+	# Without feeder room the dog restacks next to Sam, so only balls already on the stack stay put.
+	var stack_width: float = BallTracker.COURT_BALL_SPAWN_STACK_OFFSET
+	var clearance: float = stack_width if _feeder_room() == 0 else 0.0
 	var index: int = nearest_fetchable(
 		global_position.x, positions, BallTracker.get_court_ball_spawn(), clearance
 	)

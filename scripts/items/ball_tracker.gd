@@ -12,8 +12,8 @@ signal ball_missed(ball: Ball)
 ## Ball enters a new speed range.
 signal ball_tier_advanced(ball: Ball, new_tier: int)
 
-## Vertical gap between stacked balls on spawn.
-const _COURT_BALL_SPAWN_STACK_OFFSET: float = 24.0
+## Gap between stacked balls, and how far off the stack a ball still counts as on it.
+const COURT_BALL_SPAWN_STACK_OFFSET: float = 24.0
 
 var _bound_y: float
 
@@ -65,7 +65,7 @@ func rest_next_to_sam(ball_key: String) -> void:
 	for ball in _balls:
 		var offset: float = absf(ball.global_position.x - _court_ball_spawn.x)
 
-		if ball.play_state == Ball.PlayState.OUT_REST and offset < _COURT_BALL_SPAWN_STACK_OFFSET:
+		if ball.play_state == Ball.PlayState.OUT_REST and offset < COURT_BALL_SPAWN_STACK_OFFSET:
 			stacked += 1
 
 	var position: Vector2 = _stack_position(stacked)
@@ -304,7 +304,7 @@ func _load_fetched_balls(keys: Array[String]) -> void:
 
 ## The spot at `stack_index` up the stack next to Sam.
 func _stack_position(stack_index: int) -> Vector2:
-	return _court_ball_spawn + Vector2(0.0, -_COURT_BALL_SPAWN_STACK_OFFSET * stack_index)
+	return _court_ball_spawn + Vector2(0.0, -COURT_BALL_SPAWN_STACK_OFFSET * stack_index)
 
 
 ## Transitions on court balls to a resting position.
