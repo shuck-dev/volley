@@ -9,16 +9,16 @@ SMALL = {"a","an","the","and","or","but","of","in","on","to","by","at","for",
 parts = sys.argv[1].split("-")
 out = []
 
-for i, p in enumerate(parts):
-    if not p:
-        out.append(p)
+for index, part in enumerate(parts):
+    if not part:
+        out.append(part)
         continue
 
-    if i in (0, len(parts) - 1) or p.lower() not in SMALL:
-        if p[0].isalpha() and p[0].islower():
-            out.append(p[0].upper() + p[1:])
+    if index in (0, len(parts) - 1) or part.lower() not in SMALL:
+        if part[0].isalpha() and part[0].islower():
+            out.append(part[0].upper() + part[1:])
         else:
-            out.append(p)
+            out.append(part)
     else:
-        out.append(p.lower())
+        out.append(part.lower())
 print("-".join(out))
