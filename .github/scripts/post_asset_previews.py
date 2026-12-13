@@ -7,6 +7,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass
@@ -118,7 +119,13 @@ def main() -> int:
         for png_path in png_paths:
             try:
                 preview_one(png_path, environment, review_comments, work_dir)
-            except (subprocess.CalledProcessError, OSError) as error:
+            except urllib.error.HTTPError as error:
+                failures += 1
+                print(f"preview failed for {png_path}: {error}", file=sys.stderr)
+            except subprocess.CalledProcessError as error:
+                failures += 1
+                print(f"preview failed for {png_path}: {error.stderr}", file=sys.stderr)
+            except OSError as error:
                 failures += 1
                 print(f"preview failed for {png_path}: {type(error).__name__}", file=sys.stderr)
 
