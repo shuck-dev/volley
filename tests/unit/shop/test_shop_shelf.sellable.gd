@@ -1,7 +1,7 @@
 extends GutTest
 
 
-func test_sellable_excludes_starting_balls() -> void:
+func test_shop_excludes_starting_balls() -> void:
 	var starting: BallDefinition = _ball("old_ball", true)
 	var bought: BallDefinition = _ball("standard_ball", false)
 
@@ -11,13 +11,13 @@ func test_sellable_excludes_starting_balls() -> void:
 	)
 
 
-func test_sellable_excludes_old_ball_when_extra_copies_allowed() -> void:
+func test_shop_excludes_old_ball_when_extra_copies_allowed() -> void:
 	var old_ball: BallDefinition = load("res://resources/items/old_ball.tres")
 
 	assert_false(ShopShelf.sellable([old_ball] as Array[BallDefinition], {}, 3).has(old_ball))
 
 
-func test_sellable_excludes_owned_ball_when_no_extra_copies_allowed() -> void:
+func test_shop_excludes_owned_ball_when_no_extra_copies_allowed() -> void:
 	var owned: BallDefinition = _ball("standard_ball", false)
 	var unowned: BallDefinition = _ball("ball_beta", false)
 
@@ -31,7 +31,7 @@ func test_sellable_excludes_owned_ball_when_no_extra_copies_allowed() -> void:
 	)
 
 
-func test_sellable_excludes_ball_once_owned_count_exceeds_extra_copies() -> void:
+func test_shop_excludes_ball_once_owned_count_exceeds_extra_copies() -> void:
 	var ball: BallDefinition = _ball("standard_ball", false)
 	var definitions: Array[BallDefinition] = [ball]
 
