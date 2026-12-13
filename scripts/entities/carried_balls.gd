@@ -12,6 +12,12 @@ signal pressed
 ## The press area the player takes the ball in the mouth from.
 @export var mouth_grab: GrabArea
 
+## The lips and jaw drawn around the ball in the mouth.
+@export var jowls: Sprite2D
+
+## How large the ball in the mouth draws, as a share of its size loose on the court.
+@export_range(0.1, 1.0) var mouth_ball_scale: float = 0.45
+
 ## How long the next ball takes to roll from the cheeks into the mouth, in seconds.
 @export var roll_seconds: float = 0.25
 
@@ -42,6 +48,7 @@ func _ready() -> void:
 	_mouth_rest = mouth_sprite.position
 
 	mouth_sprite.hide()
+	jowls.hide()
 	cheeks.hide()
 
 	mouth_grab.input_pickable = false
@@ -125,6 +132,7 @@ func place(facing: float, bob: float) -> void:
 	var is_flipped: bool = facing < 0.0
 
 	mouth_sprite.flip_h = is_flipped
+	jowls.flip_h = is_flipped
 	cheeks.flip_h = is_flipped
 
 	_cheek_position = Vector2(_cheek_rest.x * facing, _cheek_rest.y + bob)
@@ -135,16 +143,18 @@ func place(facing: float, bob: float) -> void:
 
 func _show_in_mouth(carried_ball: CarriedBall) -> void:
 	mouth_sprite.texture = carried_ball.texture
-	mouth_sprite.scale = carried_ball.scale
+	mouth_sprite.scale = carried_ball.scale * mouth_ball_scale
 	mouth_sprite.texture_filter = carried_ball.texture_filter
 
 	mouth_sprite.show()
+	jowls.show()
 
 	mouth_grab.input_pickable = true
 
 
 func _empty_mouth() -> void:
 	mouth_sprite.hide()
+	jowls.hide()
 
 	mouth_grab.input_pickable = false
 
@@ -206,9 +216,10 @@ func _set_roll_progress(progress: float) -> void:
 	_place_parts()
 
 
-# The cheeks and press area follow the dog, and a surfacing ball rides out of the cheeks.
+# The cheeks, jowls and press area follow the dog, and a surfacing ball rides out of the cheeks.
 func _place_parts() -> void:
 	cheeks.position = _cheek_position
+	jowls.position = _mouth_position
 	mouth_sprite.position = _cheek_position.lerp(_mouth_position, _roll_progress)
 	mouth_grab.position = mouth_sprite.position
 
