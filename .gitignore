@@ -17,6 +17,9 @@ version.txt
 # Logs
 logs/
 
+# Wrangler local state (asset preview upload tooling)
+.wrangler/
+
 # Editor/tool config
 .claude/*
 .vscode/
