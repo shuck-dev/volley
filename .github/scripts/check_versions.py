@@ -30,11 +30,11 @@ BUTLER_LATEST_URL = "https://broth.itch.zone/butler/linux-amd64/LATEST"
 REQUEST_TIMEOUT_SECONDS = 30
 
 # Stable versions only: "v9.7.1", "4.8-stable", "15.32.0". A pre-release suffix fails the match.
-VERSION_PATTERN = re.compile(r"^v?(\d+)\.(\d+)(?:\.(\d+))?(?:-stable)?$")
+VERSION_PATTERN = re.compile(r"^v?(\d+)\.(\d+)(?:\.(\d+))?(?:-stable)?$", re.ASCII)
 # Branch names such as godot_4_7, godot-4.8 or 4.8, but not godot-4 (no minor).
-VERSION_BRANCH_PATTERN = re.compile(r"^(?:godot[_-]?)?(\d+)[_.-](\d+)$")
-README_ROW_VERSION = re.compile(r"\[(\d+(?:\.\d+)+)\]")
-MAJOR_MINOR = re.compile(r"(\d+)\.(\d+)")
+VERSION_BRANCH_PATTERN = re.compile(r"^(?:godot[_-]?)?(\d+)[_.-](\d+)$", re.ASCII)
+README_ROW_VERSION = re.compile(r"\[(\d+(?:\.\d+)+)\]", re.ASCII)
+MAJOR_MINOR = re.compile(r"(\d+)\.(\d+)", re.ASCII)
 
 # The upstream repository of each addon directory. A new addon fails loudly until it is added.
 ADDON_REPOSITORIES = {
@@ -347,7 +347,7 @@ def describe_commits(repository: str, result: Result, branch: str) -> str:
     count = commits_since(repository, result.latest_reference, branch)
     date = head_commit_date(repository, branch)
 
-    if not re.match(r"^\d{4}-\d{2}-\d{2}", date):
+    if not re.match(r"^\d{4}-\d{2}-\d{2}", date, re.ASCII):
         raise RuntimeError(f"unexpected commit date {date!r}")
 
     return f"{count} commits since {result.latest}, last commit {date[:10]}"
