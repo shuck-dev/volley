@@ -53,12 +53,11 @@ The function name is the whole title GUT shows, so it carries the meaning. A uni
 
 - **Statement first.** The name opens on the claim the test checks: `test_apex_stays_under_cap_for_every_shot`.
 - **Condition as `when`.** A scenario the test arranges follows the statement: `test_apex_stays_under_cap_when_bound_is_crossed_mid_frame`. A leading `with ...` clause leaves no statement.
-- **Subject and verb.** The subject is the object under test in the game's own words (the shop, the feeder, the dog), never the method the test calls. Its verb is a literal word for what that object does: `test_shop_excludes_owned_ball_when_no_extra_copies_allowed`, not `test_sellable_excludes_owned_ball`. A setting drives a character, who acts: autoplay drives Sam, and Sam returns the ball.
-- **Plain words only.** A figure of speech ("left out") and a filler qualifier ("real") add nothing, so the name omits them.
+- **Subject and verb.** The subject is the object under test, named as the game names it (the shop, the dog). Its verb names what that object does: `test_shop_excludes_owned_ball_when_no_extra_copies_allowed`, not `test_sellable_excludes_owned_ball`. Autoplay drives Sam; Sam returns the ball.
 - **Exact setup words.** A condition names one state: `no_ball_in_play` names the court when autoplay switches on, where `empty_court` could mean no items.
 - **Claim what the test arranges.** A test that serves one ball has no "next" ball in its name.
-- **Input and result.** A test of a value or mechanism names the input and the literal result, with the object as subject: `test_arc_bends_by_least_bend_when_under_cap`.
-- **Literal words.** Name the value the test sets and the result it checks, not how the result feels: `test_apex_is_below_half_cap_when_low_drive_is_launched`, not `test_steep_entry_bends_harder`.
+- **Input and result.** A test of a value or mechanism names the input and the literal result: `test_arc_bends_by_least_bend_when_under_cap`.
+- **Literal words.** Name the value the test sets and the result it checks, not how the result feels: `test_apex_is_below_half_cap_when_low_drive_is_launched`, not `test_steep_entry_bends_harder`. Figures of speech and filler go: `excludes`, not `left_out`; `ball`, not `real_ball`.
 
 #### Integration tests
 
