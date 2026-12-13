@@ -51,7 +51,7 @@ func total_base_cost() -> int:
 
 ## Whether any ball is left for a restock to offer.
 func has_stock() -> bool:
-	return not sellable(BallManager.items, _owned_counts(), _extra_copies()).is_empty()
+	return not _available().is_empty()
 
 
 ## The balls the shop may offer, leaving out the starting balls every save is given.
@@ -88,12 +88,14 @@ func _add_item(definition: BallDefinition) -> void:
 
 
 func _roll_offering() -> Array[BallDefinition]:
-	var available: Array[BallDefinition] = sellable(
-		BallManager.items, _owned_counts(), _extra_copies()
-	)
+	var available: Array[BallDefinition] = _available()
 	available.shuffle()
 
 	return available.slice(0, config.display_slots)
+
+
+func _available() -> Array[BallDefinition]:
+	return sellable(BallManager.items, _owned_counts(), _extra_copies())
 
 
 func _owned_counts() -> Dictionary[String, int]:
