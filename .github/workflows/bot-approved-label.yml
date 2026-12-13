@@ -1,6 +1,6 @@
 name: Bot Approved Label
 
-# Keeps the informational bot-approved label equal to the bot's approval on the current head.
+# Keeps the informational zaphod-approved label equal to the bot's approval on the current head.
 # pull_request_target gives a write token on fork PRs, so this job never checks out or runs PR code.
 # It runs the base branch's script, which reads the PR through the API.
 # GITHUB_TOKEN edits fire no workflow events, so the sync's own label change cannot loop.
@@ -20,11 +20,11 @@ concurrency:
 
 jobs:
   sync:
-    name: Sync the bot-approved label
+    name: Sync the zaphod-approved label
     # A push or reopen always syncs. A label event syncs only when it touched this label.
     if: >-
       !contains(fromJSON('["labeled", "unlabeled"]'), github.event.action)
-      || github.event.label.name == 'bot-approved'
+      || github.event.label.name == 'zaphod-approved'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Make the bot-approved label on a PR match the volley-reviewer bot's standing approval.
+# Make the zaphod-approved label on a PR match the volley-reviewer bot's standing approval.
 # The label is derived: present exactly when the bot's latest verdict is APPROVED on the current head.
 # It reads the PR and decides from that state alone, so running it again changes nothing.
 # Reads PR, REPO, BOT_LOGIN and GH_TOKEN from the environment.
@@ -9,7 +9,7 @@ import re
 import subprocess
 import sys
 
-LABEL_NAME = "bot-approved"
+LABEL_NAME = "zaphod-approved"
 LABEL_COLOUR = "0e8a16"
 LABEL_DESCRIPTION = "volley-reviewer's approval stands on the current head; informational, not required"
 

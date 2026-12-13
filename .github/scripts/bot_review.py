@@ -280,7 +280,7 @@ def main() -> int:
     try:
         sync_label(token, request.repo, request.pr, request.bot_login)
     except GithubError as error:
-        print(f"Warning: bot-approved label sync failed: {error}", file=sys.stderr)
+        print(f"Warning: zaphod-approved label sync failed: {error}", file=sys.stderr)
 
     return exit_code
 

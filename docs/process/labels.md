@@ -93,7 +93,7 @@ Separate from intent labels, a small set of GitHub labels are applied automatica
 
 ### Bot approval label
 
-`bot-approved` is informational and never required. It is derived: present exactly when `volley-reviewer[bot]`'s latest verdict on the PR is an approval of the current head commit. `.github/scripts/sync_bot_approved_label.py` sets it, from `bot-review.yml` after every bot review and from `bot-approved-label.yml` on a push, a reopen, or a hand edit of the label, so an edit by anyone else is reverted. It is not a release label, so it never reaches the release notes.
+`zaphod-approved` is informational and never required, unlike the retired `zaphod-approved` gate (#773), which a merge waited on. This one is derived: present exactly when `volley-reviewer[bot]`'s latest verdict on the PR is an approval of the current head commit. `.github/scripts/sync_bot_approved_label.py` sets it, from `bot-review.yml` after every bot review and from `bot-approved-label.yml` on a push, a reopen, or a hand edit of the label, so an edit by anyone else is reverted. It is not a release label, so it never reaches the release notes.
 
 ### Release note labels
 
@@ -111,7 +111,7 @@ A PR lands in the first matching category only. Release categories, in order: Br
 
 The reviewer verdict is not a label. Specialist reviewers from `.claude/agents/` post inline findings. They report their verdict to the organiser. The organiser posts one bot synthesis review each round under `volley-reviewer[bot]` via `.github/workflows/bot-review.yml`: an approval on a clean pass, request-changes if any reviewer blocked. That review is an advisory signal, not a merge decision. A branch that conflicts with `main` gets a bot request-changes noting the conflict, not a label.
 
-> **About the name.** "Zaphod" is the pan-galactic president from *The Hitchhiker's Guide to the Galaxy*: a two-headed alien whose extra head was added "to do all the lying, swearing and lounging about." The `zaphod-*` family now collects only the bot-applied dependency-bump labels under one multi-headed figure. The leading `z` is also a sort hack: GitHub's label picker uses the Unicode Collation Algorithm, which treats most punctuation and emoji as primary-ignorable, so the only reliable way to push a label to the bottom of the picker is a text prefix that sorts late alphabetically. `z*` does that; `zaphod-*` happens to do that AND name the labels.
+> **About the name.** "Zaphod" is the pan-galactic president from *The Hitchhiker's Guide to the Galaxy*: a two-headed alien whose extra head was added "to do all the lying, swearing and lounging about." The `zaphod-*` family now collects the bot-applied labels (the dependency bumps and the derived `zaphod-approved`) under one multi-headed figure. The leading `z` is also a sort hack: GitHub's label picker uses the Unicode Collation Algorithm, which treats most punctuation and emoji as primary-ignorable, so the only reliable way to push a label to the bottom of the picker is a text prefix that sorts late alphabetically. `z*` does that; `zaphod-*` happens to do that AND name the labels.
 
 ### Merge gate
 
