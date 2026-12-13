@@ -5,7 +5,6 @@
 # Re-running on the same commit overwrites the same keys and PATCHes the same comments.
 # Reads PR, SHA, REPO, LFS_UPLOAD_KEY and GH_TOKEN from the environment, and the changed PNG paths from argv[1].
 import base64
-import json
 import os
 import subprocess
 import sys
