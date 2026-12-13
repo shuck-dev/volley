@@ -294,25 +294,29 @@ def comment_block_end(lines, start):
 
 
 def find_test_headers(lines, path):
-    """The first line of each comment block ahead of a test file's first code line that a blank line cuts off from what follows."""
+    """The first line of each comment block in a test file's header area: any block ahead of the first extends or class_name, and later a block a blank line cuts off from what follows."""
 
     if TEST_FILE.search(path) is None:
         return []
 
     found = []
     index = 0
+    seen_class_header = False
 
     while index < len(lines):
         line = lines[index]
 
-        if line.strip() == "" or CLASS_HEADER.match(line) or CLASS_ANNOTATION.match(line):
+        if CLASS_HEADER.match(line):
+            seen_class_header = True
+            index += 1
+        elif line.strip() == "" or CLASS_ANNOTATION.match(line):
             index += 1
         elif line.lstrip().startswith("#"):
             end = comment_block_end(lines, index)
             detached = end >= len(lines) or lines[end].strip() == ""
             pragma_only = all(TEST_COMMENT_ALLOWED.match(block_line.lstrip()) for block_line in lines[index:end])
 
-            if detached and not pragma_only:
+            if (detached or not seen_class_header) and not pragma_only:
                 found.append(index)
 
             index = end

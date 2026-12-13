@@ -68,7 +68,7 @@ The function name is the whole title GUT shows, so it carries the meaning. A uni
 
 ### Comment a test only for a why the code cannot state
 
-A test comment follows the rule every other file follows: one line, a why the code cannot hold, directly above the line it explains. The test name and the assertion messages carry the what, so a comment narrating a case adds nothing. A test file carries no header ("Tests for X"), no per-case narration and no `# --- group ---` divider. `.ci/check_comments.py` fails a comment block at the top of a test file that a blank line cuts off from the line below it, and a divider in any `.gd`.
+A test comment follows the rule every other file follows: one line, a why the code cannot hold, directly above the line it explains. The test name and the assertion messages carry the what, so a comment narrating a case adds nothing. A test file carries no header ("Tests for X"), no per-case narration and no `# --- group ---` divider. `.ci/check_comments.py` fails a comment block above the first `extends` or `class_name` of a test file, blank line or not, and one after it that a blank line cuts off from the line below, and a divider in any `.gd`.
 
 ### Format the body as arrange / act / assert
 
