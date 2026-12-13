@@ -5,9 +5,7 @@
 [ext_resource type="Script" uid="uid://bwflnunjkuy7w" path="res://scripts/items/placement_link.gd" id="3_link"]
 [ext_resource type="Script" uid="uid://bsakcpqh60xqt" path="res://scripts/entities/ball/grab_area.gd" id="4_grab"]
 [ext_resource type="Script" uid="uid://beob06kb8q714" path="res://scripts/entities/carried_balls.gd" id="6_carried"]
-[ext_resource type="Texture2D" uid="uid://dp5ivqfa1u58q" path="res://assets/sprites/dog/cheeks/dog_cheeks_1.tmp.png" id="5_cheeks1"]
-[ext_resource type="Texture2D" uid="uid://csxj2ws2l1dqj" path="res://assets/sprites/dog/cheeks/dog_cheeks_2.tmp.png" id="5_cheeks2"]
-[ext_resource type="Texture2D" uid="uid://cqhacmht8b8xk" path="res://assets/sprites/dog/cheeks/dog_cheeks_3.tmp.png" id="5_cheeks3"]
+[ext_resource type="SpriteFrames" uid="uid://brhdom5soe2mb" path="res://resources/animations/dog_cheeks.tres" id="5_cheeks"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_mouth_grab"]
 radius = 14.0
@@ -34,12 +32,13 @@ script = ExtResource("6_carried")
 mouth_ball = NodePath("CarriedBall")
 mouth_grab = NodePath("MouthGrab")
 cheeks = NodePath("Cheeks")
-cheek_steps = Array[Texture2D]([ExtResource("5_cheeks1"), ExtResource("5_cheeks2"), ExtResource("5_cheeks3")])
 
-[node name="Cheeks" type="Sprite2D" parent="CarriedBalls" unique_id=1712207986]
+[node name="Cheeks" type="AnimatedSprite2D" parent="CarriedBalls" unique_id=1712207986]
 visible = false
 position = Vector2(40, -32)
 scale = Vector2(0.8, 0.8)
+sprite_frames = ExtResource("5_cheeks")
+animation = &"swell"
 
 [node name="CarriedBall" type="Sprite2D" parent="CarriedBalls" unique_id=1752938402]
 visible = false

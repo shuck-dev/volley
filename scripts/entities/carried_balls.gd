@@ -12,11 +12,8 @@ signal pressed
 ## The press area the player takes the ball in the mouth from.
 @export var mouth_grab: GrabArea
 
-## The cheeks drawn swollen around the balls held behind the one in the mouth.
-@export var cheeks: Sprite2D
-
-## The swollen cheeks for one, two and three balls held behind the mouth.
-@export var cheek_steps: Array[Texture2D] = []
+## The cheeks, one frame of swelling for each ball held behind the one in the mouth.
+@export var cheeks: AnimatedSprite2D
 
 ## How long the next ball takes to roll from the cheeks into the mouth, in seconds.
 @export var surface_seconds: float = 0.25
@@ -147,8 +144,10 @@ func _refresh_cheeks() -> void:
 
 	cheeks.visible = held_behind > 0
 
-	if held_behind > 0 and not cheek_steps.is_empty():
-		cheeks.texture = cheek_steps[mini(held_behind, cheek_steps.size()) - 1]
+	if held_behind > 0:
+		var step_count: int = cheeks.sprite_frames.get_frame_count(cheeks.animation)
+
+		cheeks.frame = mini(held_behind, step_count) - 1
 
 
 func _roll_forward() -> void:

@@ -1,0 +1,22 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://brhdom5soe2mb"]
+
+[ext_resource type="Texture2D" uid="uid://dp5ivqfa1u58q" path="res://assets/sprites/dog/cheeks/dog_cheeks_1.tmp.png" id="1_cheeks1"]
+[ext_resource type="Texture2D" uid="uid://csxj2ws2l1dqj" path="res://assets/sprites/dog/cheeks/dog_cheeks_2.tmp.png" id="1_cheeks2"]
+[ext_resource type="Texture2D" uid="uid://cqhacmht8b8xk" path="res://assets/sprites/dog/cheeks/dog_cheeks_3.tmp.png" id="1_cheeks3"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_cheeks1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_cheeks2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_cheeks3")
+}],
+"loop": false,
+"name": &"swell",
+"speed": 0.0
+}]
