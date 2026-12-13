@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://b57vqxultx3td"]
 
-[ext_resource type="Script" uid="uid://n4rosurkfeav" path="res://scripts/court/fetcher_dog.gd" id="1_dog"]
+[ext_resource type="Script" uid="uid://n4rosurkfeav" path="res://scripts/entities/fetcher_dog.gd" id="1_dog"]
 [ext_resource type="SpriteFrames" uid="uid://bui682q63jkdk" path="res://resources/animations/dog.tres" id="2_frames"]
 [ext_resource type="Script" uid="uid://bwflnunjkuy7w" path="res://scripts/items/placement_link.gd" id="3_link"]
 
