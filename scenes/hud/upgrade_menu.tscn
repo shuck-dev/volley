@@ -15,6 +15,8 @@
 [ext_resource type="Resource" uid="uid://umyydmghenwe" path="res://resources/upgrades/feeder.tres" id="u5_feeder"]
 [ext_resource type="Resource" uid="uid://6i26hsrhdgox" path="res://resources/upgrades/fetcher_dog.tres" id="u6_fetcher_dog"]
 [ext_resource type="Resource" uid="uid://b43i3h77ad4jt" path="res://resources/upgrades/feeder_capacity.tres" id="u7_feeder_capacity"]
+[ext_resource type="Resource" uid="uid://vegukwajymq" path="res://resources/upgrades/dog_speed.tres" id="u8_dog_speed"]
+[ext_resource type="Resource" uid="uid://bvoivj44rfve3" path="res://resources/upgrades/dog_carry.tres" id="u9_dog_carry"]
 
 [sub_resource type="Gradient" id="Gradient_ground"]
 colors = PackedColorArray(0.973, 0.949, 0.89, 1, 0.91, 0.867, 0.769, 1)
@@ -118,6 +120,14 @@ upgrade = ExtResource("u6_fetcher_dog")
 [node name="FeederCapacityNode" parent="Screen/Graph/Board" unique_id=1245038744 instance=ExtResource("6_node")]
 layout_mode = 0
 upgrade = ExtResource("u7_feeder_capacity")
+
+[node name="DogSpeedNode" parent="Screen/Graph/Board" unique_id=1938274615 instance=ExtResource("6_node")]
+layout_mode = 0
+upgrade = ExtResource("u8_dog_speed")
+
+[node name="DogCarryNode" parent="Screen/Graph/Board" unique_id=702846193 instance=ExtResource("6_node")]
+layout_mode = 0
+upgrade = ExtResource("u9_dog_carry")
 
 [node name="HoverCard" type="PanelContainer" parent="Screen/Graph" unique_id=429122785 node_paths=PackedStringArray("name_label", "description_label", "divider", "level_label", "cost_row", "cost_label")]
 visible = false

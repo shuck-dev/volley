@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="UpgradeDefinition" format=3 uid="uid://bvoivj44rfve3"]
+
+[ext_resource type="Script" uid="uid://co8js53j400t4" path="res://scripts/upgrades/upgrade_definition.gd" id="1_upgdef"]
+[ext_resource type="Script" uid="uid://2pjv5h4r2ls1" path="res://scripts/upgrades/upgrade_level.gd" id="2_upglvl"]
+
+[sub_resource type="Resource" id="UpgradeLevel_dog_carry1"]
+script = ExtResource("2_upglvl")
+cost = 900
+value = 1.0
+
+[sub_resource type="Resource" id="UpgradeLevel_dog_carry2"]
+script = ExtResource("2_upglvl")
+cost = 1800
+value = 2.0
+
+[sub_resource type="Resource" id="UpgradeLevel_dog_carry3"]
+script = ExtResource("2_upglvl")
+cost = 3600
+value = 3.0
+
+[resource]
+script = ExtResource("1_upgdef")
+key = &"dog_carry"
+display_name = "Dog Carry"
+description = "Carries one more ball each trip"
+icon_path = "uid://dpcm8fsci76dn"
+levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_dog_carry1"), SubResource("UpgradeLevel_dog_carry2"), SubResource("UpgradeLevel_dog_carry3")])
+required_upgrade = &"fetcher_dog"
