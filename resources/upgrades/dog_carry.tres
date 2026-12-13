@@ -21,7 +21,7 @@ value = 3.0
 [resource]
 script = ExtResource("1_upgdef")
 key = &"dog_carry"
-display_name = "Dog Carry"
+display_name = "Dog Capacity"
 description = "Carries one more ball each trip"
 icon_path = "uid://dpcm8fsci76dn"
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_dog_carry1"), SubResource("UpgradeLevel_dog_carry2"), SubResource("UpgradeLevel_dog_carry3")])
