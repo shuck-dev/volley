@@ -58,7 +58,11 @@ def upload(webp_path: str, key: str, upload_key: str) -> None:
         preview_url(key),
         data=Path(webp_path).read_bytes(),
         method="PUT",
-        headers={"Authorization": f"Basic {credentials}", "Content-Type": "image/webp", "User-Agent": USER_AGENT},
+        headers={
+            "Authorization": f"Basic {credentials}",
+            "Content-Type": "image/webp",
+            "User-Agent": USER_AGENT,
+        },
     )
 
     with urllib.request.urlopen(request):
@@ -124,13 +128,13 @@ def main() -> int:
             except urllib.error.HTTPError as error:
                 failures += 1
                 body = error.read().decode(errors="replace")[:ERROR_BODY_PREVIEW_LENGTH]
-                print(f"preview failed for {png_path}: {error} {body!r}", file=sys.stderr)
+                print(f"preview failed for {png_path!r}: {error} {body!r}", file=sys.stderr)
             except subprocess.CalledProcessError as error:
                 failures += 1
-                print(f"preview failed for {png_path}: {error.stderr}", file=sys.stderr)
+                print(f"preview failed for {png_path!r}: {error.stderr}", file=sys.stderr)
             except OSError as error:
                 failures += 1
-                print(f"preview failed for {png_path}: {type(error).__name__}", file=sys.stderr)
+                print(f"preview failed for {png_path!r}: {type(error).__name__}", file=sys.stderr)
 
     return 1 if failures else 0
 
