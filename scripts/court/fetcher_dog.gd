@@ -146,10 +146,7 @@ func _walk_to_ball(delta: float) -> void:
 	var stray: float = absf(_mouth_lands_on(ball_x) - global_position.x)
 	var is_loose: bool = BallTracker.is_loose(_target)
 
-	# A falling ball drifts, so the waiting dog holds its spot and facing until the ball strays far.
-	var holds_still: bool = _is_waiting and not is_loose and stray <= reach + wait_slack
-
-	if not holds_still:
+	if not FetchPlanner.holds_still(_is_waiting, is_loose, stray, reach + wait_slack):
 		# Facing the ball, never the standoff it implies, or the two chase each other frame to frame.
 		_face(ball_x - global_position.x)
 

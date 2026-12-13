@@ -43,6 +43,18 @@ func test_dog_picks_stacked_ball_when_no_clearance_is_kept() -> void:
 	assert_eq(FetchPlanner.nearest_fetchable(0.0, balls, DROP_OFF, 0.0), 0)
 
 
+func test_dog_holds_still_when_waiting_ball_drifts_within_slack() -> void:
+	assert_true(FetchPlanner.holds_still(true, false, 30.0, 36.0))
+
+
+func test_dog_moves_when_waiting_ball_strays_past_slack() -> void:
+	assert_false(FetchPlanner.holds_still(true, false, 40.0, 36.0))
+
+
+func test_dog_moves_when_waiting_ball_settles() -> void:
+	assert_false(FetchPlanner.holds_still(true, true, 0.0, 36.0))
+
+
 func test_dog_takes_all_balls_it_can_carry_when_feeder_has_room_for_more() -> void:
 	assert_eq(FetchPlanner.trip_size(3, 5), 3)
 
