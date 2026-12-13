@@ -3,12 +3,7 @@
 class_name Feeder
 extends DropTarget
 
-const _LOADED_BALL_RADIUS: float = 10.0
 const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
-const _BODY_HEIGHT: float = 112.0
-const _BODY_TOP: float = -_BODY_HEIGHT
-const _BODY_MIDDLE_LEFT: float = 34.0
-const _BODY_MIDDLE_RIGHT: float = 46.0
 
 ## What the venue hands the feeder when it places it.
 @export var placement_link: PlacementLink
@@ -47,7 +42,6 @@ const _BODY_MIDDLE_RIGHT: float = 46.0
 ## The width one tube takes in the row, in pixels.
 @export var tube_width: float = 28.0
 
-@export_group("Tube art")
 ## One glass tube of the hopper.
 @export var tube_texture: Texture2D
 
@@ -71,6 +65,8 @@ const _BODY_MIDDLE_RIGHT: float = 46.0
 ## The knob the player turns to set how often the feeder serves.
 @export var knob: Knob
 
+var _hopper := HopperLayout.new()
+var _painter := HopperPainter.new()
 var _held_key: String = ""
 var _seconds_since_hovered: float = INF
 var _is_shut_until_left: bool = false
@@ -93,9 +89,15 @@ func _ready() -> void:
 	gauge.numbered_marks = serve_intervals
 	knob.notch_weights = _notch_weights()
 
+	_painter.body_texture = body_texture
+	_painter.tube_texture = tube_texture
+	_painter.tube_rim_texture = tube_rim_texture
+	_painter.intake_texture = intake_texture
+	_painter.intake_overlap = intake_overlap
+	_painter.loaded_ball_colour = loaded_ball_colour
+
 	_take_own_hit_shapes()
-	_fit_grab_area()
-	_fit_drop_area()
+	_fit_hopper()
 	_restart_countdown()
 
 
@@ -133,13 +135,9 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	_draw_body()
-
 	var loaded: Array[String] = _loaded_balls()
-	var visible_count: int = _visible_count(loaded)
 
-	for tube in _tube_count():
-		_draw_tube(tube, loaded, visible_count)
+	_painter.paint(self, _hopper, loaded, _visible_count(loaded))
 
 
 func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vector2) -> bool:
@@ -199,112 +197,6 @@ func _serve_velocity() -> Vector2:
 	return serve_point.global_position.direction_to(placement_link.aim_point) * speed
 
 
-func _tube_count() -> int:
-	return ceili(float(capacity()) / balls_per_tube)
-
-
-# Layout reads the tube width, never the art, so a headless run still holds balls.
-func _tube_centre_x(tube: int) -> float:
-	return hopper_bottom.position.x + (tube - (_tube_count() - 1) * 0.5) * tube_width
-
-
-func _tube_top_y() -> float:
-	return hopper_bottom.position.y - _LOADED_BALL_RADIUS * (2 * balls_per_tube - 1)
-
-
-# The foot of the glass, where the socket takes it.
-func _tube_bottom_y() -> float:
-	return _tube_top_y() + _half_size(tube_texture).y
-
-
-func _ball_centre(tube: int, slot: int) -> Vector2:
-	var centre_y: float = hopper_bottom.position.y - slot * 2.0 * _LOADED_BALL_RADIUS
-
-	return Vector2(_tube_centre_x(tube), centre_y)
-
-
-func _draw_tube(tube: int, loaded: Array[String], visible_count: int) -> void:
-	_draw_centred(tube_texture, _tube_centre_x(tube), _tube_top_y())
-
-	# The socket draws over the glass foot, so the tube reads as dropped into the deck.
-	_draw_centred(intake_texture, _tube_centre_x(tube), _tube_bottom_y() - intake_overlap)
-
-	for slot in balls_per_tube:
-		var index: int = tube * balls_per_tube + slot
-
-		if index < visible_count:
-			_draw_loaded_ball(loaded[index], _ball_centre(tube, slot))
-
-	var rim_height: float = _half_size(tube_rim_texture).y
-
-	_draw_centred(tube_rim_texture, _tube_centre_x(tube), _tube_top_y() - rim_height * 0.5)
-
-
-func _draw_centred(texture: Texture2D, centre_x: float, top_y: float) -> void:
-	var size: Vector2 = _half_size(texture)
-
-	if size == Vector2.ZERO:
-		return
-
-	draw_texture_rect(texture, Rect2(Vector2(centre_x - size.x * 0.5, top_y), size), false)
-
-
-# The row gains a tube with every capacity level, so the chassis gains a bay to match.
-func _draw_body() -> void:
-	var size: Vector2 = _half_size(body_texture)
-
-	if size == Vector2.ZERO:
-		return
-
-	var width: float = _row_width() + size.x - tube_width
-	var left: float = -width * 0.5
-	var bay: float = width - size.x
-	var middle_width: float = _BODY_MIDDLE_RIGHT - _BODY_MIDDLE_LEFT
-	var right_width: float = size.x - _BODY_MIDDLE_RIGHT
-
-	_draw_body_slice(
-		0.0, _BODY_MIDDLE_LEFT, Rect2(left, _BODY_TOP, _BODY_MIDDLE_LEFT, _BODY_HEIGHT)
-	)
-	_draw_body_slice(
-		_BODY_MIDDLE_LEFT,
-		middle_width,
-		Rect2(left + _BODY_MIDDLE_LEFT, _BODY_TOP, middle_width + bay, _BODY_HEIGHT)
-	)
-	_draw_body_slice(
-		_BODY_MIDDLE_RIGHT,
-		right_width,
-		Rect2(left + _BODY_MIDDLE_RIGHT + bay, _BODY_TOP, right_width, _BODY_HEIGHT)
-	)
-
-
-# The body art is at twice its size, so a slice reads its source pixels at half.
-func _draw_body_slice(source_start: float, source_width: float, target: Rect2) -> void:
-	draw_texture_rect_region(
-		body_texture, target, Rect2(source_start * 2.0, 0.0, source_width * 2.0, _BODY_HEIGHT * 2.0)
-	)
-
-
-# CI checks out without the LFS art, so a missing texture draws nothing.
-func _half_size(texture: Texture2D) -> Vector2:
-	if texture == null:
-		return Vector2.ZERO
-
-	return texture.get_size() * 0.5
-
-
-func _draw_loaded_ball(ball_key: String, centre: Vector2) -> void:
-	var art: Texture2D = BallSlot.icon_for(ball_key)
-
-	if art == null:
-		draw_circle(centre, _LOADED_BALL_RADIUS, loaded_ball_colour)
-
-		return
-
-	var extent := Vector2.ONE * _LOADED_BALL_RADIUS
-
-	draw_texture_rect(art, Rect2(centre - extent, extent * 2.0), false)
-
-
 func _on_hopper_grabbed(_area: GrabArea) -> void:
 	var loaded: Array[String] = _loaded_balls()
 
@@ -357,28 +249,28 @@ func _take_own_hit_shapes() -> void:
 	_starting_drop_width = (_get_collision_shape().shape as RectangleShape2D).size.x
 
 
-func _fit_grab_area() -> void:
-	# The grab area spans the ball stack, never the glass, so a headless run still holds balls.
-	var tube_height: float = 2.0 * _LOADED_BALL_RADIUS * balls_per_tube
+# The hopper's shape follows its capacity, so every fit and the art read from one place.
+func _fit_hopper() -> void:
+	_hopper.capacity = capacity()
+	_hopper.balls_per_tube = balls_per_tube
+	_hopper.tube_width = tube_width
+	_hopper.foot = hopper_bottom.position
+
+	_fit_hit_shapes()
+
+
+func _fit_hit_shapes() -> void:
+	var grab_rect: Rect2 = _hopper.grab_rect()
 	var grab_rectangle := hopper_grab.collision_shape.shape as RectangleShape2D
-
-	grab_rectangle.size = Vector2(_row_width(), tube_height)
-	hopper_grab.position = Vector2(hopper_bottom.position.x, _tube_top_y() + tube_height * 0.5)
-
-
-func _fit_drop_area() -> void:
 	var drop_rectangle := _get_collision_shape().shape as RectangleShape2D
 
-	drop_rectangle.size.x = maxf(_starting_drop_width, _row_width())
-
-
-func _row_width() -> float:
-	return _tube_count() * tube_width
+	grab_rectangle.size = grab_rect.size
+	hopper_grab.position = grab_rect.get_center()
+	drop_rectangle.size.x = maxf(_starting_drop_width, _hopper.row_width())
 
 
 func _on_upgrade_level_changed(_upgrade_key: StringName, _level: int) -> void:
-	_fit_grab_area()
-	_fit_drop_area()
+	_fit_hopper()
 	queue_redraw()
 
 
