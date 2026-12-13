@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="UpgradeDefinition" format=3 uid="uid://vegukwajymq"]
+
+[ext_resource type="Script" uid="uid://co8js53j400t4" path="res://scripts/upgrades/upgrade_definition.gd" id="1_upgdef"]
+[ext_resource type="Script" uid="uid://2pjv5h4r2ls1" path="res://scripts/upgrades/upgrade_level.gd" id="2_upglvl"]
+
+[sub_resource type="Resource" id="UpgradeLevel_dog_speed1"]
+script = ExtResource("2_upglvl")
+cost = 600
+value = 0.25
+
+[sub_resource type="Resource" id="UpgradeLevel_dog_speed2"]
+script = ExtResource("2_upglvl")
+cost = 1200
+value = 0.5
+
+[sub_resource type="Resource" id="UpgradeLevel_dog_speed3"]
+script = ExtResource("2_upglvl")
+cost = 2400
+value = 0.75
+
+[resource]
+script = ExtResource("1_upgdef")
+key = &"dog_speed"
+display_name = "Dog Speed"
+description = "Fetches balls faster"
+icon_path = "uid://cxt6wo4gvgf2p"
+levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_dog_speed1"), SubResource("UpgradeLevel_dog_speed2"), SubResource("UpgradeLevel_dog_speed3")])
+required_upgrade = &"fetcher_dog"
