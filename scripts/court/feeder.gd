@@ -3,8 +3,6 @@
 class_name Feeder
 extends DropTarget
 
-const _LOADED_BALL_RADIUS: float = 10.0
-const _HOPPER_SLOTS: int = 3
 const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 
 ## What the venue hands the feeder when it places it.
@@ -30,6 +28,26 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 ## The colour a loaded ball shows in when its kind has no art.
 @export var loaded_ball_colour: Color = Color(0.93, 0.88, 0.74)
 
+## How many balls the feeder holds before any capacity upgrade.
+@export var starting_capacity: int = 3
+
+@export_group("Body")
+## The chassis, drawn with one bay per tube so the deck always carries the whole row.
+@export var body_texture: Texture2D
+
+@export_group("Tubes")
+## How many balls stack in one tube of the hopper.
+@export var balls_per_tube: int = 3
+
+## The width one tube takes in the row, in pixels.
+@export var tube_width: float = 28.0
+
+## One glass tube of the hopper.
+@export var tube_texture: Texture2D
+
+## The rim that caps each tube.
+@export var tube_rim_texture: Texture2D
+
 @export_group("Dial")
 ## The magnified view of the feeder's side panel, open while the player hovers.
 @export var dial_inset: DialInset
@@ -40,18 +58,24 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 ## The knob the player turns to set how often the feeder serves.
 @export var knob: Knob
 
+var _hopper := HopperLayout.new()
+var _painter := HopperPainter.new()
 var _held_key: String = ""
 var _seconds_since_hovered: float = INF
 var _is_shut_until_left: bool = false
 var _is_serve_due: bool = false
+var _starting_drop_width: float = 0.0
 
 
 func _ready() -> void:
 	super._ready()
 
+	assert(starting_capacity >= 1 and balls_per_tube >= 1, "a feeder needs a tube of slots")
+
 	serve_timer.timeout.connect(_on_serve_timer_timeout)
 	hopper_grab.grabbed.connect(_on_hopper_grabbed)
 	BallManager.state_changed.connect(queue_redraw, CONNECT_DEFERRED)
+	UpgradeManager.upgrade_level_changed.connect(_on_upgrade_level_changed)
 
 	knob.highest_notch = serve_intervals.size()
 	knob.unlocked_notches = serve_intervals.size()
@@ -60,6 +84,13 @@ func _ready() -> void:
 	gauge.numbered_marks = serve_intervals
 	knob.notch_weights = _notch_weights()
 
+	_painter.body_texture = body_texture
+	_painter.tube_texture = tube_texture
+	_painter.tube_rim_texture = tube_rim_texture
+	_painter.loaded_ball_colour = loaded_ball_colour
+
+	_take_own_hit_shapes()
+	_fit_hopper()
 	_restart_countdown()
 
 
@@ -99,16 +130,20 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var loaded: Array[String] = _loaded_balls()
 
-	for index in mini(loaded.size(), _HOPPER_SLOTS):
-		var centre: Vector2 = (
-			hopper_bottom.position + Vector2(0.0, -2.0 * _LOADED_BALL_RADIUS * index)
-		)
-
-		_draw_loaded_ball(loaded[index], centre)
+	_painter.paint(self, _hopper, loaded, _visible_count(loaded))
 
 
 func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vector2) -> bool:
-	return not item.is_temporary() and contains_point(world_position)
+	var is_returning: bool = item.key == _held_key
+	var has_room: bool = is_returning or _loaded_balls().size() < capacity()
+
+	return not item.is_temporary() and has_room and contains_point(world_position)
+
+
+func capacity() -> int:
+	var added_tubes: int = roundi(UpgradeManager.get_bonus(UpgradeManager.FEEDER_CAPACITY_KEY))
+
+	return starting_capacity + added_tubes * balls_per_tube
 
 
 func accept(item: HeldBall, _world_position: Vector2, _gesture_velocity: Vector2) -> bool:
@@ -144,23 +179,15 @@ func _loaded_balls() -> Array[String]:
 	return loaded
 
 
+# A save from before the cap can hold more balls than fit, so the stack shows only the capacity.
+func _visible_count(loaded: Array[String]) -> int:
+	return mini(loaded.size(), capacity())
+
+
 func _serve_velocity() -> Vector2:
 	var speed: float = BallManager.get_default_ball_launch_velocity().length()
 
 	return serve_point.global_position.direction_to(placement_link.aim_point) * speed
-
-
-func _draw_loaded_ball(ball_key: String, centre: Vector2) -> void:
-	var art: Texture2D = BallSlot.icon_for(ball_key)
-
-	if art == null:
-		draw_circle(centre, _LOADED_BALL_RADIUS, loaded_ball_colour)
-
-		return
-
-	var extent := Vector2.ONE * _LOADED_BALL_RADIUS
-
-	draw_texture_rect(art, Rect2(centre - extent, extent * 2.0), false)
 
 
 func _on_hopper_grabbed(_area: GrabArea) -> void:
@@ -169,7 +196,7 @@ func _on_hopper_grabbed(_area: GrabArea) -> void:
 	if loaded.is_empty():
 		return
 
-	var top_key: String = loaded[mini(loaded.size(), _HOPPER_SLOTS) - 1]
+	var top_key: String = loaded[_visible_count(loaded) - 1]
 
 	var drag_controller: ItemDragController = placement_link.drag_controller
 
@@ -206,6 +233,49 @@ func _restart_countdown() -> void:
 
 func _on_serve_timer_timeout() -> void:
 	_is_serve_due = true
+
+
+# The scene's shapes are shared resources, so the feeder resizes its own copies.
+func _take_own_hit_shapes() -> void:
+	hopper_grab.collision_shape.shape = hopper_grab.collision_shape.shape.duplicate()
+	_get_collision_shape().shape = _get_collision_shape().shape.duplicate()
+	_starting_drop_width = (_get_collision_shape().shape as RectangleShape2D).size.x
+
+
+# The hopper's shape follows its capacity, so every fit and the art read from one place.
+func _fit_hopper() -> void:
+	_hopper.capacity = capacity()
+	_hopper.balls_per_tube = balls_per_tube
+	_hopper.tube_width = tube_width
+	_hopper.foot = hopper_bottom.position
+
+	_fit_hit_shapes()
+	_fit_body_ends()
+
+
+func _fit_hit_shapes() -> void:
+	var grab_rect: Rect2 = _hopper.grab_rect()
+	var grab_rectangle := hopper_grab.collision_shape.shape as RectangleShape2D
+	var drop_rectangle := _get_collision_shape().shape as RectangleShape2D
+
+	grab_rectangle.size = grab_rect.size
+	hopper_grab.position = grab_rect.get_center()
+	drop_rectangle.size.x = maxf(_starting_drop_width, _hopper.body_width())
+
+
+# The dial cap and the serve mouth are painted on the chassis ends, so they move as it grows.
+func _fit_body_ends() -> void:
+	serve_point.position = _hopper.serve_mouth()
+	dial_inset.dial_point.position = _hopper.dial_cap()
+	dial_inset.follow_marker()
+
+
+func _on_upgrade_level_changed(upgrade_key: StringName, _level: int) -> void:
+	if upgrade_key != UpgradeManager.FEEDER_CAPACITY_KEY:
+		return
+
+	_fit_hopper()
+	queue_redraw()
 
 
 func _on_knob_turned(_notch: int) -> void:

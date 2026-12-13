@@ -14,6 +14,7 @@
 [ext_resource type="Resource" uid="uid://cg0lhbhct2you" path="res://resources/upgrades/volley_count_readout.tres" id="u4_volley_count_readout"]
 [ext_resource type="Resource" uid="uid://umyydmghenwe" path="res://resources/upgrades/feeder.tres" id="u5_feeder"]
 [ext_resource type="Resource" uid="uid://6i26hsrhdgox" path="res://resources/upgrades/fetcher_dog.tres" id="u6_fetcher_dog"]
+[ext_resource type="Resource" uid="uid://b43i3h77ad4jt" path="res://resources/upgrades/feeder_capacity.tres" id="u7_feeder_capacity"]
 
 [sub_resource type="Gradient" id="Gradient_ground"]
 colors = PackedColorArray(0.973, 0.949, 0.89, 1, 0.91, 0.867, 0.769, 1)
@@ -113,6 +114,10 @@ upgrade = ExtResource("u5_feeder")
 [node name="FetcherDogNode" parent="Screen/Graph/Board" unique_id=852319046 instance=ExtResource("6_node")]
 layout_mode = 0
 upgrade = ExtResource("u6_fetcher_dog")
+
+[node name="FeederCapacityNode" parent="Screen/Graph/Board" unique_id=1245038744 instance=ExtResource("6_node")]
+layout_mode = 0
+upgrade = ExtResource("u7_feeder_capacity")
 
 [node name="HoverCard" type="PanelContainer" parent="Screen/Graph" unique_id=429122785 node_paths=PackedStringArray("name_label", "description_label", "divider", "level_label", "cost_row", "cost_label")]
 visible = false
