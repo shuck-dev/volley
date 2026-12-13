@@ -170,7 +170,7 @@ func _walk_to_ball(delta: float) -> void:
 
 	_errand = Errand.PICKING_UP
 
-	_take_into_mouth(_target)
+	_reach_for_ball(_target)
 	sprite.play(&"pick_up")
 
 
@@ -223,7 +223,7 @@ func _bob() -> float:
 	return -bob_amplitude if sprite.frame % 2 == 0 else bob_amplitude
 
 
-func _take_into_mouth(ball: Ball) -> void:
+func _reach_for_ball(ball: Ball) -> void:
 	if ball.sprite == null:
 		return
 
@@ -231,7 +231,7 @@ func _take_into_mouth(ball: Ball) -> void:
 
 
 # The mouth shows the trip's first ball until the trip's keys are cleared on delivery.
-func _hold_in_mouth(ball: Ball) -> void:
+func _take_into_mouth(ball: Ball) -> void:
 	ball.hide_art()
 
 	if ball.sprite != null and _carried_keys.is_empty():
@@ -369,7 +369,7 @@ func _on_animation_finished() -> void:
 
 	var picked_key: String = _target.ball_key
 
-	_hold_in_mouth(_target)
+	_take_into_mouth(_target)
 	_carried_keys.append(picked_key)
 
 	# A carried ball stays loose where it lay, so a save mid-carry keeps it.
