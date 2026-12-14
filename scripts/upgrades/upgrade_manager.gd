@@ -45,11 +45,17 @@ const _DEFINITION_PATHS: Array[String] = [
 
 var definitions: Dictionary[StringName, UpgradeDefinition] = {}
 
+var _continuations_by_line: Dictionary[StringName, Array] = {}
+
 
 func _ready() -> void:
 	for path in _DEFINITION_PATHS:
 		var definition: UpgradeDefinition = load(path)
 		definitions[definition.key] = definition
+
+		if definition.is_continuation():
+			var line: Array = _continuations_by_line.get_or_add(definition.continues_upgrade, [])
+			line.append(definition.key)
 
 
 func get_level(upgrade_key: StringName) -> int:
@@ -105,7 +111,7 @@ func reveal(upgrade_key: StringName) -> void:
 func is_unlocked(upgrade_key: StringName) -> bool:
 	var definition := definitions[upgrade_key]
 
-	return definition.is_unlocked_by(_opening_level(definition))
+	return definition.is_unlocked_by(_unlock_level(definition))
 
 
 ## The soul cost of the upgrade's next level.
@@ -121,7 +127,7 @@ func can_buy(upgrade_key: StringName) -> bool:
 		return false
 
 	return definition.can_buy_at(
-		get_level(upgrade_key), _opening_level(definition), EconomyManager.get_soul_balance()
+		get_level(upgrade_key), _unlock_level(definition), EconomyManager.get_soul_balance()
 	)
 
 
@@ -151,9 +157,8 @@ func get_owned_level(upgrade_key: StringName) -> UpgradeLevel:
 func get_bonus(upgrade_key: StringName) -> float:
 	var bonus := _node_bonus(upgrade_key)
 
-	for definition: UpgradeDefinition in definitions.values():
-		if definition.continues_upgrade == upgrade_key:
-			bonus += _node_bonus(definition.key)
+	for continuation_key: StringName in _continuations_by_line.get(upgrade_key, []):
+		bonus += _node_bonus(continuation_key)
 
 	return bonus
 
@@ -168,10 +173,10 @@ func _node_bonus(upgrade_key: StringName) -> float:
 
 
 # A continuation card opens once the card it continues is maxed, so lower levels count as none.
-func _opening_level(definition: UpgradeDefinition) -> int:
+func _unlock_level(definition: UpgradeDefinition) -> int:
 	var required_level := get_level(definition.required_upgrade)
 
-	if definition.continues_upgrade == &"" or is_maxed(definition.required_upgrade):
+	if not definition.is_continuation() or is_maxed(definition.required_upgrade):
 		return required_level
 
 	return 0
