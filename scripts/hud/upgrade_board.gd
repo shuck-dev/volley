@@ -90,10 +90,21 @@ func _place(
 	for child: UpgradeNode in children:
 		total_leaves += _leaf_count(child, children_by_key)
 
-	var child_start := start_angle
+	var fan_start := start_angle
+	var fan_end := end_angle
+
+	# A wider fan lets the next ring wrap back past this node, so its edges cross towards the centre.
+	if depth > 0:
+		var widest_fan := 2.0 * acos(float(depth) / (depth + 1))
+
+		if fan_end - fan_start > widest_fan:
+			fan_start = angle - widest_fan / 2.0
+			fan_end = angle + widest_fan / 2.0
+
+	var child_start := fan_start
 
 	for child: UpgradeNode in children:
-		var span := (end_angle - start_angle) * _leaf_count(child, children_by_key) / total_leaves
+		var span := (fan_end - fan_start) * _leaf_count(child, children_by_key) / total_leaves
 
 		_place(child, depth + 1, child_start, child_start + span, children_by_key)
 		child_start += span

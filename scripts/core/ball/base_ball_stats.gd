@@ -1,6 +1,7 @@
 class_name BaseBallStats
 extends Resource
 
+@export_group("Speed")
 ## Slowest a ball ever travels, the reset target on miss-to-rest and rally start.
 @export var ball_speed_min := 450.0
 
@@ -13,5 +14,9 @@ extends Resource
 ## Speed bump applied to the ball on each successful paddle hit.
 @export var ball_speed_increment := 17.0
 
+@export_group("Soul")
 ## Scales the consolidation reward.
 @export var consolidation_multiplier := 1.0
+
+## Most soul one hit banks before any Multiplier Cap upgrade.
+@export var soul_per_hit_cap := 15.0

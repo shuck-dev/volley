@@ -174,8 +174,9 @@ func is_in_play() -> bool:
 
 ## Bumps speed and accumulates soul.
 func hit() -> void:
+	var cap_bonus := UpgradeManager.get_bonus(UpgradeManager.MULTIPLIER_CAP_KEY)
+	accumulated_soul += minf(soul_multiplier, get_stats().soul_per_hit_cap + cap_bonus)
 	increase_speed()
-	accumulated_soul += soul_multiplier
 
 
 ## Sends a ball out of play flying at `launch_velocity`, light and lively until its next state.

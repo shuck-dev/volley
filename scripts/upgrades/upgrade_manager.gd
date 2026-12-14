@@ -16,7 +16,16 @@ const SHOP_COPIES_KEY: StringName = &"shop_copies"
 const BALL_LEVITATION_KEY: StringName = &"ball_levitation"
 const FEED_RATE_KEY: StringName = &"feed_rate"
 
+const CONSOLIDATION_AMOUNT_KEY: StringName = &"consolidation_amount"
+const MULTIPLIER_CAP_KEY: StringName = &"multiplier_cap"
+
 const _DEFINITION_PATHS: Array[String] = [
+	"res://resources/upgrades/consolidation_amount.tres",
+	"res://resources/upgrades/multiplier_cap.tres",
+	"res://resources/upgrades/consolidation_amount_2.tres",
+	"res://resources/upgrades/multiplier_cap_2.tres",
+	"res://resources/upgrades/multiplier_cap_3.tres",
+	"res://resources/upgrades/multiplier_cap_4.tres",
 	"res://resources/upgrades/movement_speed.tres",
 	"res://resources/upgrades/return_angle.tres",
 	"res://resources/upgrades/kit_size.tres",
@@ -96,7 +105,7 @@ func reveal(upgrade_key: StringName) -> void:
 func is_unlocked(upgrade_key: StringName) -> bool:
 	var definition := definitions[upgrade_key]
 
-	return definition.is_unlocked_by(get_level(definition.required_upgrade))
+	return definition.is_unlocked_by(_opening_level(definition))
 
 
 ## The soul cost of the upgrade's next level.
@@ -112,9 +121,7 @@ func can_buy(upgrade_key: StringName) -> bool:
 		return false
 
 	return definition.can_buy_at(
-		get_level(upgrade_key),
-		get_level(definition.required_upgrade),
-		EconomyManager.get_soul_balance()
+		get_level(upgrade_key), _opening_level(definition), EconomyManager.get_soul_balance()
 	)
 
 
@@ -140,11 +147,31 @@ func get_owned_level(upgrade_key: StringName) -> UpgradeLevel:
 	return definitions[upgrade_key].get_owned_level_at(get_level(upgrade_key))
 
 
-## The amount the upgrade adds to its base stat at the current level.
+## The amount the upgrade's line adds to its base stat, its continuation cards included.
 func get_bonus(upgrade_key: StringName) -> float:
+	var bonus := _node_bonus(upgrade_key)
+
+	for definition: UpgradeDefinition in definitions.values():
+		if definition.continues_upgrade == upgrade_key:
+			bonus += _node_bonus(definition.key)
+
+	return bonus
+
+
+func _node_bonus(upgrade_key: StringName) -> float:
 	var owned_level := get_owned_level(upgrade_key)
 
 	if owned_level == null:
 		return 0.0
 
 	return owned_level.value
+
+
+# A continuation card opens once the card it continues is maxed, so lower levels count as none.
+func _opening_level(definition: UpgradeDefinition) -> int:
+	var required_level := get_level(definition.required_upgrade)
+
+	if definition.continues_upgrade == &"" or is_maxed(definition.required_upgrade):
+		return required_level
+
+	return 0

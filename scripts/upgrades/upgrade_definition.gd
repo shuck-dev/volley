@@ -19,6 +19,9 @@ extends Resource
 ## Must be owned at level one or more before this upgrade can be bought, empty for the root.
 @export var required_upgrade: StringName
 
+## The upgrade line this card extends with more levels, empty for a line's first card.
+@export var continues_upgrade: StringName
+
 ## Kept off the board until play reveals it.
 @export var is_hidden := false
 
