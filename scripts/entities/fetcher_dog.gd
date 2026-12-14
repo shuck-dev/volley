@@ -381,7 +381,7 @@ func _continue_trip() -> void:
 	_play(&"carry_walk")
 
 
-# A ball taken mid-trip leaves the dog, and the next one takes its place or the trip ends empty.
+# A ball taken mid-trip leaves the dog, and the next one takes its place.
 func _on_carried_pressed() -> void:
 	if _errand == Errand.PICKING_UP or carried.is_empty():
 		return
@@ -393,5 +393,6 @@ func _on_carried_pressed() -> void:
 
 	carried.release_mouth_ball()
 
-	if carried.is_empty() and _errand == Errand.CARRYING:
+	# A take frees room in the trip, so a carrying dog looks for another ball before it delivers.
+	if _errand == Errand.CARRYING:
 		_continue_trip()
