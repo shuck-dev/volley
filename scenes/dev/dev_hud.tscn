@@ -16,7 +16,7 @@
 [ext_resource type="Script" uid="uid://ofjn858dcjb3" path="res://scripts/dev/panels/dev_playtest_panel.gd" id="18_playtestpnl"]
 [ext_resource type="Script" uid="uid://ccv7hhu5p1q04" path="res://scripts/dev/playtest_recorder.gd" id="19_playtestrec"]
 
-[node name="DevHUD" type="CanvasLayer" unique_id=466042378 node_paths=PackedStringArray("clearance_button", "dev_panel_container", "dev_bounce_overlay", "player_sprite", "soul_bound_overlay", "art_panel", "playtest_recorder")]
+[node name="DevHUD" type="CanvasLayer" unique_id=466042378 node_paths=PackedStringArray("clearance_button", "dev_panel_container", "dev_bounce_overlay", "player_sprite", "soul_bound_overlay", "art_panel")]
 layer = 128
 script = ExtResource("1_ahhtf")
 clearance_button = NodePath("ClearanceButton")
@@ -25,7 +25,6 @@ dev_bounce_overlay = NodePath("DevBounceOverlay")
 player_sprite = NodePath("DevPanelContainer/ContentBody/ContentArea/PlayerSprite")
 soul_bound_overlay = NodePath("SoulBoundOverlay")
 art_panel = NodePath("DevPanelContainer/ContentBody/ContentArea/DevArtPanel")
-playtest_recorder = NodePath("DevPanelContainer/ContentBody/ContentArea/DevPlaytestPanel/PlaytestRecorder")
 
 [node name="DevBounceOverlay" type="Node2D" parent="." unique_id=1944203102]
 script = ExtResource("6_bounceover")
