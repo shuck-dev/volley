@@ -11,6 +11,7 @@ const DISPLAY_NAMES := {
 	"DevBouncePanel": "Bounce",
 	"PlayerSprite": "Sprite",
 	"DevArtPanel": "Art",
+	"DevPlaytestPanel": "Playtest",
 }
 
 const TAB_MIN_WIDTH := 40

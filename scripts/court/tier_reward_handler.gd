@@ -1,6 +1,9 @@
 class_name TierRewardHandler
 extends Node
 
+## A tier crossing settled its payout, before the burst is released.
+signal payout_computed(ball: Ball, banked_soul: float, payout: int)
+
 @export var soul_burst_handler: SoulBurstHandler
 
 ## Delay between the shake cue and the motes actually spawning.
@@ -14,8 +17,11 @@ func on_tier_advanced(ball: Ball, _new_tier: int) -> void:
 
 	ball.increment_soul_multiplier(1.0)
 
-	var payout := roundi(ball.accumulated_soul * ball.get_stats().consolidation_multiplier)
+	var banked_soul := ball.accumulated_soul
+	var payout := roundi(banked_soul * ball.get_stats().consolidation_multiplier)
 	ball.reset_accumulated_soul()
+
+	payout_computed.emit(ball, banked_soul, payout)
 
 	await get_tree().create_timer(burst_delay).timeout
 
