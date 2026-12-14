@@ -45,6 +45,7 @@ func mouth_ball_key() -> String:
 	return "" if _balls.is_empty() else _balls[0].key
 
 
+## The keys of every carried ball, the one in the mouth first.
 func keys() -> Array[String]:
 	var carried_keys: Array[String] = []
 
@@ -134,4 +135,4 @@ class CarriedBall:
 	var key: String = ""
 	var texture: Texture2D
 	var scale := Vector2.ONE
-	var texture_filter := CanvasItem.TEXTURE_FILTER_PARENT_NODE
+	var texture_filter: CanvasItem.TextureFilter = CanvasItem.TEXTURE_FILTER_PARENT_NODE

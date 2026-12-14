@@ -222,7 +222,7 @@ func _reach_for_ball(ball: Ball) -> void:
 	_lifting_ball = ball
 
 
-func _drop_from_mouth() -> void:
+func _release_lifting_ball() -> void:
 	if is_instance_valid(_lifting_ball):
 		_lifting_ball.sprite.position = Vector2.ZERO
 
@@ -263,7 +263,7 @@ func _deliver_carried_balls() -> void:
 
 	carried.release_all()
 
-	_drop_from_mouth()
+	_release_lifting_ball()
 
 
 func _drop_off_position() -> Vector2:
@@ -344,7 +344,7 @@ func _on_animation_finished() -> void:
 		return
 
 	if not _is_out_at_rest(_target):
-		_drop_from_mouth()
+		_release_lifting_ball()
 		_continue_trip()
 
 		return

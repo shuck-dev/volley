@@ -26,11 +26,11 @@ animation = &"carry_walk"
 
 [node name="CarriedBalls" type="Node2D" parent="." unique_id=481543247 node_paths=PackedStringArray("mouth_sprite", "mouth_grab", "snout")]
 script = ExtResource("6_carried")
-mouth_sprite = NodePath("CarriedBall")
+mouth_sprite = NodePath("MouthBall")
 mouth_grab = NodePath("MouthGrab")
 snout = NodePath("Snout")
 
-[node name="CarriedBall" type="Sprite2D" parent="CarriedBalls" unique_id=1752938402]
+[node name="MouthBall" type="Sprite2D" parent="CarriedBalls" unique_id=1752938402]
 position = Vector2(70, -26)
 scale = Vector2(0.09072, 0.09072)
 texture = ExtResource("9_preview_ball")
