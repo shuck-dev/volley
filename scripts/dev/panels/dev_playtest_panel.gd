@@ -9,6 +9,7 @@ const OPEN_FAILED_TEXT := "Could not open a file under user://playtest"
 
 @export var recorder: PlaytestRecorder
 
+var _checkbox: CheckBox
 var _path_label: Label
 var _drag := DraggableBehaviour.new()
 
@@ -17,13 +18,12 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	add_theme_constant_override("separation", 2)
 
-	var checkbox := CheckBox.new()
-	checkbox.text = "Record playtest"
-	checkbox.button_pressed = false
-	checkbox.focus_mode = Control.FOCUS_NONE
-	checkbox.toggled.connect(_on_recording_toggled.bind(checkbox))
+	_checkbox = CheckBox.new()
+	_checkbox.text = "Record playtest"
+	_checkbox.focus_mode = Control.FOCUS_NONE
+	_checkbox.toggled.connect(_on_recording_toggled)
 
-	add_child(checkbox)
+	add_child(_checkbox)
 
 	_path_label = Label.new()
 	_path_label.text = NO_FILE_TEXT
@@ -43,7 +43,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _on_recording_toggled(pressed: bool, checkbox: CheckBox) -> void:
+func _on_recording_toggled(pressed: bool) -> void:
 	if not pressed:
 		recorder.stop()
 
@@ -52,7 +52,7 @@ func _on_recording_toggled(pressed: bool, checkbox: CheckBox) -> void:
 	var path := recorder.start()
 
 	if path == "":
-		checkbox.set_pressed_no_signal(false)
+		_checkbox.set_pressed_no_signal(false)
 		_path_label.text = OPEN_FAILED_TEXT
 
 		return
