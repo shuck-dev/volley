@@ -11,17 +11,13 @@ enum Errand { IDLE, TO_BALL, PICKING_UP, CARRYING }
 ## The dog's walk, run, rest, carry and pick-up animations.
 @export var sprite: AnimatedSprite2D
 
-@export_group("Mouth")
-## Where the mouth sits ahead of the dog's feet, which the held ball rides on.
-@export var mouth: Marker2D
-
-## How far the carried ball rises and falls with the walk, in the dog's own pixels.
-@export var bob_amplitude: float = 0.8
-
 ## The balls the dog carries, the newest held in its mouth.
 @export var carried: CarriedBalls
 
 @export_group("Movement")
+## How far the carried ball rises and falls with the walk, in the dog's own pixels.
+@export var bob_amplitude: float = 0.8
+
 ## How fast the dog walks, in pixels per second.
 @export var walk_speed: float = 220.0
 
@@ -200,7 +196,7 @@ func _walk_to(target_x: float, delta: float) -> bool:
 
 # The dog's foot position that puts its mouth over `ball_x`.
 func _mouth_lands_on(ball_x: float) -> float:
-	return ball_x - mouth.position.x * _facing
+	return ball_x - carried.mouth_reach() * _facing
 
 
 # Faces the dog along `direction`, carrying its mouth with it.

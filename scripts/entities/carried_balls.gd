@@ -74,6 +74,11 @@ func mouth_global_position() -> Vector2:
 	return mouth_sprite.global_position
 
 
+## How far ahead of the dog's feet the ball in the mouth rests, for a dog facing right.
+func mouth_reach() -> float:
+	return _mouth_rest.x
+
+
 ## Lets go of the ball in the mouth, and the next one carried takes its place.
 func release_mouth_ball() -> void:
 	if _balls.is_empty():
