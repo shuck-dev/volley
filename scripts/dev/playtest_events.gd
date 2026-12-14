@@ -112,7 +112,7 @@ func _court_connections(node: Node) -> Array[Array]:
 	return [
 		[court.volley_count_changed, _on_volley_count_changed],
 		[court.personal_volley_best_changed, _on_personal_volley_best_changed],
-		[court.auto_play_changed, _on_autoplay_changed],
+		[court.auto_play_changed, _on_auto_play_changed],
 	]
 
 
@@ -190,7 +190,7 @@ func _on_ball_removed(ball: Ball) -> void:
 
 
 func _on_ball_missed(ball: Ball) -> void:
-	record("miss", _describe_ball(ball))
+	record("ball_missed", _describe_ball(ball))
 
 
 func _on_ball_tier_advanced(ball: Ball, new_tier: int) -> void:
@@ -213,8 +213,8 @@ func _on_personal_volley_best_changed(best: int) -> void:
 	record("personal_best", "best=%d" % best)
 
 
-func _on_autoplay_changed(is_active: bool) -> void:
-	record("autoplay", "enabled=%s" % is_active)
+func _on_auto_play_changed(is_active: bool) -> void:
+	record("autoplay_changed", "enabled=%s" % is_active)
 
 
 func _on_payout_computed(ball: Ball, banked_soul: float, payout: int) -> void:
@@ -308,13 +308,13 @@ func _on_feeder_knob_turned(notch: int) -> void:
 
 
 func _on_pickup_started(ball_key: String) -> void:
-	record("pickup", "ball=%s" % ball_key)
+	record("drag_pickup", "ball=%s" % ball_key)
 
 
 func _on_drop_completed(ball_key: String, release_position: Vector2) -> void:
 	var detail := "ball=%s position=%.0f,%.0f" % [ball_key, release_position.x, release_position.y]
 
-	record("drop", detail)
+	record("drag_drop", detail)
 
 
 func _on_shop_item_grabbed(item: ShopItem) -> void:
@@ -330,7 +330,7 @@ func _on_shop_item_refund_owed(item: ShopItem) -> void:
 
 
 func _on_purchase_completed() -> void:
-	record("purchase_completed")
+	record("shop_purchase")
 
 
 func _session_detail(window_size: Vector2i) -> String:
