@@ -238,6 +238,10 @@ func _on_upgrade_level_changed(upgrade_key: StringName, level: int) -> void:
 
 func _on_soul_balance_changed(balance: int) -> void:
 	var total_earned := EconomyManager.get_total_soul_earned()
+
+	if balance == _last_balance and total_earned == _last_total_earned:
+		return
+
 	var event := "soul_refund"
 	var points := balance - _last_balance
 
