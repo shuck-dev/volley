@@ -224,20 +224,29 @@ func _on_soul_balance_changed(balance: int) -> void:
 	if balance == _last_balance and total_earned == _last_total_earned:
 		return
 
-	var event := "soul_refund"
-	var points := balance - _last_balance
+	var event := _classify_soul_change(balance, total_earned)
+	var points := absi(balance - _last_balance)
 
-	if total_earned > _last_total_earned:
-		event = "soul_gain"
+	if event == "soul_gain":
 		points = total_earned - _last_total_earned
-	elif balance < _last_balance:
-		event = "soul_spend"
-		points = _last_balance - balance
 
 	_last_balance = balance
 	_last_total_earned = total_earned
 
 	record(event, "points=%d" % points)
+
+
+func _classify_soul_change(balance: int, total_earned: int) -> String:
+	if total_earned > _last_total_earned:
+		return "soul_gain"
+
+	if total_earned < _last_total_earned:
+		return "soul_reset"
+
+	if balance < _last_balance:
+		return "soul_spend"
+
+	return "soul_refund"
 
 
 func _on_upgrade_level_changed(upgrade_key: StringName, level: int) -> void:
