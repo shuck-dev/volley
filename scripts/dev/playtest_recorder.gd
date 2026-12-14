@@ -108,11 +108,10 @@ func _unique_path() -> String:
 
 
 func _connect_sources() -> void:
-	BallTracker.ball_added.connect(_watch_ball)
-	BallTracker.ball_removed.connect(_unwatch_ball)
-	BallTracker.ball_missed.connect(_on_ball_missed)
-	EconomyManager.soul_balance_changed.connect(_on_soul_balance_changed)
-	UpgradeManager.upgrade_level_changed.connect(_on_upgrade_level_changed)
+	for connection: Array in _source_connections():
+		var source: Signal = connection[0]
+		var handler: Callable = connection[1]
+		source.connect(handler)
 
 	for ball in BallTracker.get_balls():
 		_watch_ball(ball)
@@ -121,11 +120,10 @@ func _connect_sources() -> void:
 
 
 func _disconnect_sources() -> void:
-	BallTracker.ball_added.disconnect(_watch_ball)
-	BallTracker.ball_removed.disconnect(_unwatch_ball)
-	BallTracker.ball_missed.disconnect(_on_ball_missed)
-	EconomyManager.soul_balance_changed.disconnect(_on_soul_balance_changed)
-	UpgradeManager.upgrade_level_changed.disconnect(_on_upgrade_level_changed)
+	for connection: Array in _source_connections():
+		var source: Signal = connection[0]
+		var handler: Callable = connection[1]
+		source.disconnect(handler)
 
 	for ball: Variant in _ball_callables.keys():
 		_unwatch_ball(ball)
@@ -133,13 +131,24 @@ func _disconnect_sources() -> void:
 	_disconnect_court()
 
 
+func _source_connections() -> Array[Array]:
+	return [
+		[BallTracker.ball_added, _watch_ball],
+		[BallTracker.ball_removed, _unwatch_ball],
+		[BallTracker.ball_missed, _on_ball_missed],
+		[EconomyManager.soul_balance_changed, _on_soul_balance_changed],
+		[UpgradeManager.upgrade_level_changed, _on_upgrade_level_changed],
+	]
+
+
 func _connect_court() -> void:
 	if not is_instance_valid(_court):
 		return
 
-	_court.auto_play_changed.connect(_on_autoplay_changed)
-	_court.partner_changed.connect(_watch_paddles)
-	_court.tier_reward_handler.payout_computed.connect(_on_payout_computed)
+	for connection: Array in _court_connections():
+		var source: Signal = connection[0]
+		var handler: Callable = connection[1]
+		source.connect(handler)
 
 	_watch_paddles()
 
@@ -148,11 +157,20 @@ func _disconnect_court() -> void:
 	if not is_instance_valid(_court):
 		return
 
-	_court.auto_play_changed.disconnect(_on_autoplay_changed)
-	_court.partner_changed.disconnect(_watch_paddles)
-	_court.tier_reward_handler.payout_computed.disconnect(_on_payout_computed)
+	for connection: Array in _court_connections():
+		var source: Signal = connection[0]
+		var handler: Callable = connection[1]
+		source.disconnect(handler)
 
 	_unwatch_paddles()
+
+
+func _court_connections() -> Array[Array]:
+	return [
+		[_court.auto_play_changed, _on_autoplay_changed],
+		[_court.partner_changed, _watch_paddles],
+		[_court.tier_reward_handler.payout_computed, _on_payout_computed],
+	]
 
 
 func _watch_ball(ball: Ball) -> void:
