@@ -1,12 +1,7 @@
 #!/usr/bin/env python3
 """Raise each open carnival issue in Linear to Urgent once it is due.
 
-A carnival is an open issue on team SH labelled `carnival`. Open means a backlog,
-unstarted or started status, so a Retired, Closed or Completed carnival is never
-touched. A carnival due today or earlier that is not already Urgent is raised.
-
-Reads LINEAR_API_KEY from the environment. Exits non-zero when any request fails,
-Linear returns errors or unreadable JSON, or an update reports success false.
+Reads LINEAR_API_KEY from the environment and exits non-zero when any update fails.
 """
 
 import json
@@ -43,6 +38,13 @@ mutation($id: String!, $priority: Int!) {
 """
 
 
+def read_error_body(error):
+    try:
+        return error.read().decode()
+    except OSError:
+        return ""
+
+
 def post_graphql(api_key, query, variables):
     request = urllib.request.Request(
         LINEAR_URL,
@@ -53,8 +55,8 @@ def post_graphql(api_key, query, variables):
         with urllib.request.urlopen(request, timeout=30) as response:
             body = response.read().decode()
     except urllib.error.HTTPError as error:
-        raise RuntimeError(f"Linear request failed: {error} {error.read().decode()}") from error
-    except (urllib.error.URLError, TimeoutError) as error:
+        raise RuntimeError(f"Linear request failed: {error} {read_error_body(error)}") from error
+    except OSError as error:
         raise RuntimeError(f"Linear request failed: {error}") from error
 
     try:
@@ -62,8 +64,11 @@ def post_graphql(api_key, query, variables):
     except json.JSONDecodeError as error:
         raise RuntimeError(f"Linear returned unreadable JSON: {body!r}") from error
 
-    if not isinstance(payload, dict) or payload.get("errors") or payload.get("data") is None:
+    if isinstance(payload, dict) and payload.get("errors"):
         raise RuntimeError(f"Linear returned errors: {body}")
+
+    if not isinstance(payload, dict) or payload.get("data") is None:
+        raise RuntimeError("Linear returned an unusable response")
 
     return payload["data"]
 
@@ -99,7 +104,7 @@ def select_to_raise(carnivals, today):
 def raise_to_urgent(api_key, carnival):
     data = post_graphql(api_key, RAISE_MUTATION, {"id": carnival["id"], "priority": URGENT})
 
-    if data["issueUpdate"]["success"] is not True:
+    if (data.get("issueUpdate") or {}).get("success") is not True:
         raise RuntimeError("Linear reported success false")
 
 
