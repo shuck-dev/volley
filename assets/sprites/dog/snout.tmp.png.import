@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://csxj2ws2l1dqj"
-path="res://.godot/imported/dog_cheeks_2.tmp.png-30b6f559f5ab1aa41416193b2d0b9a0f.ctex"
+uid="uid://f0tg81vxerbu"
+path="res://.godot/imported/snout.tmp.png-d926a885c68e233d218a56e2042522b9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/dog/cheeks/dog_cheeks_2.tmp.png"
-dest_files=["res://.godot/imported/dog_cheeks_2.tmp.png-30b6f559f5ab1aa41416193b2d0b9a0f.ctex"]
+source_file="res://assets/sprites/dog/snout.tmp.png"
+dest_files=["res://.godot/imported/snout.tmp.png-d926a885c68e233d218a56e2042522b9.ctex"]
 
 [params]
 

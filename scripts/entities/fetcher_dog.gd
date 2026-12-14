@@ -165,6 +165,7 @@ func _walk_to_ball(delta: float) -> void:
 
 	_errand = Errand.PICKING_UP
 
+	carried.hide()
 	_reach_for_ball(_target)
 	sprite.play(&"pick_up")
 
@@ -333,6 +334,9 @@ func _go_idle() -> void:
 
 # The head is down on the pick-up's first frame and lifts after it, so the ball rises with it.
 func _on_frame_changed() -> void:
+	if _errand == Errand.PICKING_UP and sprite.frame > 0:
+		carried.show()
+
 	if _errand == Errand.PICKING_UP and sprite.frame > 0 and is_instance_valid(_lifting_ball):
 		_lifting_ball.sprite.global_position = carried.mouth_global_position()
 

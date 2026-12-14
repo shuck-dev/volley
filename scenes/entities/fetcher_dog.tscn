@@ -5,9 +5,8 @@
 [ext_resource type="Script" uid="uid://bwflnunjkuy7w" path="res://scripts/items/placement_link.gd" id="3_link"]
 [ext_resource type="Script" uid="uid://bsakcpqh60xqt" path="res://scripts/entities/ball/grab_area.gd" id="4_grab"]
 [ext_resource type="Script" uid="uid://beob06kb8q714" path="res://scripts/entities/carried_balls.gd" id="6_carried"]
-[ext_resource type="SpriteFrames" uid="uid://brhdom5soe2mb" path="res://resources/animations/dog_cheeks.tres" id="5_cheeks"]
-[ext_resource type="Texture2D" uid="uid://us5sq8jcnrbd" path="res://assets/sprites/dog/jowls.tmp.png" id="7_jowls"]
-[ext_resource type="Texture2D" uid="uid://c114h4avo45i1" path="res://assets/sprites/dog/gape.tmp.png" id="8_gape"]
+[ext_resource type="Texture2D" uid="uid://f0tg81vxerbu" path="res://assets/sprites/dog/snout.tmp.png" id="7_snout"]
+[ext_resource type="Texture2D" uid="uid://bd7wwtwqp5lcu" path="res://assets/balls/standard_ball.png" id="9_preview_ball"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_mouth_grab"]
 radius = 14.0
@@ -24,46 +23,31 @@ rest_scale = 0.9
 position = Vector2(0, -32)
 scale = Vector2(0.8, 0.8)
 sprite_frames = ExtResource("2_frames")
-animation = &"run"
+animation = &"carry_walk"
 
 [node name="Mouth" type="Marker2D" parent="." unique_id=1752938401]
 position = Vector2(66, -36)
 
-[node name="CarriedBalls" type="Node2D" parent="." unique_id=481543247 node_paths=PackedStringArray("mouth_sprite", "mouth_grab", "gape", "jowls", "cheeks")]
+[node name="CarriedBalls" type="Node2D" parent="." unique_id=481543247 node_paths=PackedStringArray("mouth_sprite", "mouth_grab", "snout")]
 script = ExtResource("6_carried")
 mouth_sprite = NodePath("CarriedBall")
 mouth_grab = NodePath("MouthGrab")
-gape = NodePath("Gape")
-jowls = NodePath("Jowls")
-cheeks = NodePath("Cheeks")
-
-[node name="Cheeks" type="AnimatedSprite2D" parent="CarriedBalls" unique_id=1712207986]
-visible = false
-position = Vector2(40, -32)
-scale = Vector2(0.8, 0.8)
-sprite_frames = ExtResource("5_cheeks")
-animation = &"swell"
-
-[node name="Gape" type="Sprite2D" parent="CarriedBalls" unique_id=1548380601]
-visible = false
-position = Vector2(66, -36)
-scale = Vector2(0.8, 0.8)
-texture = ExtResource("8_gape")
+snout = NodePath("Snout")
 
 [node name="CarriedBall" type="Sprite2D" parent="CarriedBalls" unique_id=1752938402]
-visible = false
-position = Vector2(66, -36)
+position = Vector2(70, -26)
+scale = Vector2(0.09072, 0.09072)
+texture = ExtResource("9_preview_ball")
 
-[node name="Jowls" type="Sprite2D" parent="CarriedBalls" unique_id=145479803]
-visible = false
-position = Vector2(66, -36)
+[node name="Snout" type="Sprite2D" parent="CarriedBalls" unique_id=145479803]
+position = Vector2(64, -41.6)
 scale = Vector2(0.8, 0.8)
-texture = ExtResource("7_jowls")
+texture = ExtResource("7_snout")
 
 [node name="MouthGrab" type="Area2D" parent="CarriedBalls" unique_id=504630763 node_paths=PackedStringArray("collision_shape")]
 monitoring = false
 monitorable = false
-position = Vector2(66, -36)
+position = Vector2(70, -26)
 script = ExtResource("4_grab")
 collision_shape = NodePath("CollisionShape2D")
 
