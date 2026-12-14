@@ -6,7 +6,7 @@
 [ext_resource type="Script" uid="uid://biro0uh4dcwbj" path="res://scripts/core/ball/speed_tier.gd" id="4_idlrb"]
 [ext_resource type="Script" uid="uid://db8od7k6e40k" path="res://scripts/core/ball/base_ball_stats.gd" id="5_stats"]
 
-[sub_resource type="Resource" id="Resource_zztrial"]
+[sub_resource type="Resource" id="Resource_old_ball_stats"]
 script = ExtResource("5_stats")
 ball_speed_min = 225.0
 ball_speed_max = 2000.0
@@ -31,4 +31,4 @@ description = "Worn smooth on one side from years of rallies."
 scene = ExtResource("3_scene")
 is_starting_ball = true
 speed_tiers = SubResource("Resource_rjybp")
-stats = SubResource("Resource_zztrial")
+stats = SubResource("Resource_old_ball_stats")
