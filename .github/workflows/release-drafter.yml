@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   # Maintains the draft release body.
-  # Each merge lands in the "What changed" section without a manual rewrite.
+  # Each merge lands under its category heading without a manual rewrite.
   update_release_draft:
     name: Update release draft
     runs-on: ubuntu-latest

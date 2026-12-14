@@ -109,10 +109,6 @@ change-template: "- $TITLE (#$NUMBER) by @$AUTHOR"
 change-title-escapes: '\<*_&'
 
 template: |
-  One-line opener goes here; Josh rewrites this at publish time to capture what the release represents.
-
-  ## What changed
-
   $CHANGES
 
   ## Contributors
