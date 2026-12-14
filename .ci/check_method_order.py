@@ -8,15 +8,15 @@ import sys
 
 ENGINE_CALLBACKS = frozenset(
     """_accessibility_get_contextual_info _can_drop_data _draw _drop_data _enter_tree _exit_tree _finalize _get
-    _get_accessibility_configuration_warnings _get_accessibility_container_name _get_allowed_size_flags_horizontal
-    _get_allowed_size_flags_vertical _get_configuration_warnings _get_cursor_shape _get_drag_data
-    _get_focused_accessibility_element _get_maximum_size _get_minimum_size _get_property_list _get_rid _get_tooltip
-    _get_tooltip_auto_translate_mode_at _gui_input _has_point _init _initialize _input _input_event
-    _integrate_forces _iter_get _iter_init _iter_next _log_error _log_message _make_custom_tooltip
-    _mouse_enter _mouse_exit _mouse_shape_enter _mouse_shape_exit _notification _physics_process _pressed
-    _process _property_can_revert _property_get_revert _ready _reset_state _set _set_path_cache _setup_local_to_scene _shortcut_input
-    _static_init _structured_text_parser _to_string _toggled _unhandled_input _unhandled_key_input
-    _validate_property""".split()
+    _get_accessibility_configuration_warnings _get_accessibility_container_name
+    _get_allowed_size_flags_horizontal _get_allowed_size_flags_vertical _get_configuration_warnings
+    _get_cursor_shape _get_drag_data _get_focused_accessibility_element _get_maximum_size _get_minimum_size
+    _get_property_list _get_rid _get_tooltip _get_tooltip_auto_translate_mode_at _gui_input _has_point _init
+    _initialize _input _input_event _integrate_forces _iter_get _iter_init _iter_next _log_error _log_message
+    _make_custom_tooltip _mouse_enter _mouse_exit _mouse_shape_enter _mouse_shape_exit _notification
+    _physics_process _pressed _process _property_can_revert _property_get_revert _ready _reset_state _set
+    _set_path_cache _setup_local_to_scene _shortcut_input _static_init _structured_text_parser _to_string
+    _toggled _unhandled_input _unhandled_key_input _validate_property""".split()
 )
 TEST_CALLBACKS = frozenset(["before_all", "before_each", "after_each", "after_all"])
 GROUP_NAMES = ("engine callback", "public", "private")
