@@ -3,10 +3,10 @@ extends GutTest
 var continuation_lock_cases: Array = (
 	ParameterFactory
 	. named_parameters(
-		["first_card_level", "expected_unlocked"],
+		["is_first_card_maxed", "expected_unlocked"],
 		[
-			[1, false],  # owned but below max
-			[3, true],  # maxed
+			[false, false],  # owned at level one, below max
+			[true, true],
 		]
 	)
 )
@@ -19,7 +19,9 @@ func before_each() -> void:
 func test_continuation_card_opens_only_when_continued_card_is_maxed(
 	row = use_parameters(continuation_lock_cases)
 ) -> void:
-	SaveManager.upgrades.levels[&"multiplier_cap"] = row.first_card_level
+	var max_level: int = UpgradeManager.definitions[&"multiplier_cap"].get_max_level()
+
+	SaveManager.upgrades.levels[&"multiplier_cap"] = max_level if row.is_first_card_maxed else 1
 
 	assert_eq(UpgradeManager.is_unlocked(&"multiplier_cap_2"), row.expected_unlocked)
 
