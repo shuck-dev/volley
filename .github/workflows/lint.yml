@@ -133,6 +133,9 @@ jobs:
       - name: comment sentences
         run: git ls-files -z '*.gd' '*.py' '*.sh' '*.yml' '*.yaml' ':(exclude)addons' ':(exclude)build' | xargs -0 python3 .ci/check_comments.py
 
+      - name: ci script tests
+        run: python3 -m unittest discover -s .ci/tests
+
       - name: docs prose
         run: |
           python3 .ci/check_docs_prose.py --self-test
