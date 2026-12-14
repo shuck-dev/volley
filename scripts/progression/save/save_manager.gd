@@ -96,12 +96,12 @@ static func first_readable_save(primary: String, fallbacks: Array[String]) -> Va
 ## Loads from storage, falling back to rolling backups if primary fails to parse.
 ## Mutates each slice in place so cached refs across the project stay valid.
 func load_from_disk() -> bool:
-	var save: Variant = first_readable_save(_storage.read(), _storage.read_fallbacks())
+	var save_data: Variant = first_readable_save(_storage.read(), _storage.read_fallbacks())
 
-	if save == null:
+	if save_data == null:
 		return false
 
-	var data: Dictionary = save
+	var data: Dictionary = save_data
 	_dispatch_save_dict(data)
 
 	return true
