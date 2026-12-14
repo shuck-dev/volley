@@ -330,10 +330,12 @@ func _go_idle() -> void:
 
 # The head is down on the pick-up's first frame and lifts after it, so the ball rises with it.
 func _on_frame_changed() -> void:
-	if _errand == Errand.PICKING_UP and sprite.frame > 0:
-		carried.show()
+	if _errand != Errand.PICKING_UP or sprite.frame == 0:
+		return
 
-	if _errand == Errand.PICKING_UP and sprite.frame > 0 and is_instance_valid(_lifting_ball):
+	carried.show()
+
+	if is_instance_valid(_lifting_ball):
 		_lifting_ball.sprite.global_position = carried.mouth_global_position()
 
 
