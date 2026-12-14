@@ -1,7 +1,7 @@
 class_name TierRewardHandler
 extends Node
 
-## A tier crossing settled its payout, before the burst is released.
+## A tier crossing's banked soul and payout, once computed.
 signal payout_computed(ball: Ball, banked_soul: float, payout: int)
 
 @export var soul_burst_handler: SoulBurstHandler

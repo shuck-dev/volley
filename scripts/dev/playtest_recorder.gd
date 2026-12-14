@@ -1,5 +1,4 @@
 ## Writes soul and rally events to a CSV file while recording, so pacing is measured from play.
-## Listens to existing game signals only, and holds no connection while recording is off.
 
 class_name PlaytestRecorder
 extends Node
