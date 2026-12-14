@@ -104,27 +104,27 @@ mouse_filter = 2
 texture = ExtResource("7_dots")
 stretch_mode = 1
 
-[node name="ConsolidationAmountNode" parent="Screen/Graph/Board" instance=ExtResource("6_node")]
+[node name="ConsolidationAmountNode" parent="Screen/Graph/Board" unique_id=1145228228 instance=ExtResource("6_node")]
 layout_mode = 0
 upgrade = ExtResource("consolidation_amount")
 
-[node name="MultiplierCapNode" parent="Screen/Graph/Board" instance=ExtResource("6_node")]
+[node name="MultiplierCapNode" parent="Screen/Graph/Board" unique_id=1844673435 instance=ExtResource("6_node")]
 layout_mode = 0
 upgrade = ExtResource("multiplier_cap")
 
-[node name="ConsolidationAmount2Node" parent="Screen/Graph/Board" instance=ExtResource("6_node")]
+[node name="ConsolidationAmount2Node" parent="Screen/Graph/Board" unique_id=1966215678 instance=ExtResource("6_node")]
 layout_mode = 0
 upgrade = ExtResource("consolidation_amount_2")
 
-[node name="MultiplierCap2Node" parent="Screen/Graph/Board" instance=ExtResource("6_node")]
+[node name="MultiplierCap2Node" parent="Screen/Graph/Board" unique_id=1056315911 instance=ExtResource("6_node")]
 layout_mode = 0
 upgrade = ExtResource("multiplier_cap_2")
 
-[node name="MultiplierCap3Node" parent="Screen/Graph/Board" instance=ExtResource("6_node")]
+[node name="MultiplierCap3Node" parent="Screen/Graph/Board" unique_id=618933664 instance=ExtResource("6_node")]
 layout_mode = 0
 upgrade = ExtResource("multiplier_cap_3")
 
-[node name="MultiplierCap4Node" parent="Screen/Graph/Board" instance=ExtResource("6_node")]
+[node name="MultiplierCap4Node" parent="Screen/Graph/Board" unique_id=1671177859 instance=ExtResource("6_node")]
 layout_mode = 0
 upgrade = ExtResource("multiplier_cap_4")
 
