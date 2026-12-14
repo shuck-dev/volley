@@ -3,6 +3,14 @@
 class_name PlaytestEvents
 extends RefCounted
 
+## The game-state columns every row carries, in the order record writes them.
+const STATE_COLUMNS: PackedStringArray = [
+	"soul_balance",
+	"total_soul_earned",
+	"volley_count",
+	"balls_in_play",
+]
+
 var _log: PlaytestLog
 var _volley_count := 0
 var _last_balance := 0

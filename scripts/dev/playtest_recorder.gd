@@ -31,7 +31,7 @@ func start() -> String:
 	if is_recording():
 		return _log.path
 
-	if not _log.open():
+	if not _log.open(PlaytestEvents.STATE_COLUMNS):
 		return ""
 
 	_events.record_start(get_window().size)

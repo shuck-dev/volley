@@ -5,11 +5,6 @@ extends RefCounted
 
 const DIRECTORY := "user://playtest"
 
-const HEADER := (
-	"wall_seconds,game_seconds,event,"
-	+ "soul_balance,total_soul_earned,volley_count,balls_in_play,detail"
-)
-
 ## Absolute path of the open or most recent file, empty before the first.
 var path := ""
 
@@ -19,7 +14,7 @@ var _game_seconds := 0.0
 
 
 ## Opens a new file named for the local date and time, returning whether it opened.
-func open() -> bool:
+func open(state_columns: PackedStringArray) -> bool:
 	DirAccess.make_dir_recursive_absolute(DIRECTORY)
 
 	_file = FileAccess.open(_unique_path(), FileAccess.WRITE)
@@ -28,7 +23,7 @@ func open() -> bool:
 		return false
 
 	path = _file.get_path_absolute()
-	_file.store_line(HEADER)
+	_file.store_line("wall_seconds,game_seconds,event,%s,detail" % ",".join(state_columns))
 
 	_wall_start_milliseconds = Time.get_ticks_msec()
 	_game_seconds = 0.0
@@ -53,7 +48,7 @@ func advance(delta: float) -> void:
 	_game_seconds += delta
 
 
-## Writes one row, with `state` holding the game-state columns in header order.
+## Writes one row, with `state` in the order of the columns the file opened with.
 func write(event: String, state: Array[int], detail: String) -> void:
 	var wall_seconds := (Time.get_ticks_msec() - _wall_start_milliseconds) / 1000.0
 	var state_columns := ",".join(state.map(func(value: int) -> String: return str(value)))
