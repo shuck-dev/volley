@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://beob06kb8q714" path="res://scripts/entities/carried_balls.gd" id="6_carried"]
 [ext_resource type="SpriteFrames" uid="uid://brhdom5soe2mb" path="res://resources/animations/dog_cheeks.tres" id="5_cheeks"]
 [ext_resource type="Texture2D" uid="uid://us5sq8jcnrbd" path="res://assets/sprites/dog/jowls.tmp.png" id="7_jowls"]
+[ext_resource type="Texture2D" uid="uid://c114h4avo45i1" path="res://assets/sprites/dog/gape.tmp.png" id="8_gape"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_mouth_grab"]
 radius = 14.0
@@ -28,10 +29,11 @@ animation = &"run"
 [node name="Mouth" type="Marker2D" parent="." unique_id=1752938401]
 position = Vector2(66, -36)
 
-[node name="CarriedBalls" type="Node2D" parent="." unique_id=481543247 node_paths=PackedStringArray("mouth_sprite", "mouth_grab", "jowls", "cheeks")]
+[node name="CarriedBalls" type="Node2D" parent="." unique_id=481543247 node_paths=PackedStringArray("mouth_sprite", "mouth_grab", "gape", "jowls", "cheeks")]
 script = ExtResource("6_carried")
 mouth_sprite = NodePath("CarriedBall")
 mouth_grab = NodePath("MouthGrab")
+gape = NodePath("Gape")
 jowls = NodePath("Jowls")
 cheeks = NodePath("Cheeks")
 
@@ -41,6 +43,12 @@ position = Vector2(40, -32)
 scale = Vector2(0.8, 0.8)
 sprite_frames = ExtResource("5_cheeks")
 animation = &"swell"
+
+[node name="Gape" type="Sprite2D" parent="CarriedBalls" unique_id=1548380601]
+visible = false
+position = Vector2(66, -36)
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("8_gape")
 
 [node name="CarriedBall" type="Sprite2D" parent="CarriedBalls" unique_id=1752938402]
 visible = false
