@@ -13,8 +13,8 @@ ENGINE_CALLBACKS = frozenset(
     _get_focused_accessibility_element _get_maximum_size _get_minimum_size _get_property_list _get_rid _get_tooltip
     _get_tooltip_auto_translate_mode_at _gui_input _has_point _init _initialize _input _input_event
     _integrate_forces _iter_get _iter_init _iter_next _log_error _log_message _make_custom_tooltip
-    _mouse_enter _mouse_exit _mouse_shape_enter _mouse_shape_exit _notification _physics_process _pressed _process _property_can_revert
-    _property_get_revert _ready _reset_state _set _set_path_cache _setup_local_to_scene _shortcut_input
+    _mouse_enter _mouse_exit _mouse_shape_enter _mouse_shape_exit _notification _physics_process _pressed
+    _process _property_can_revert _property_get_revert _ready _reset_state _set _set_path_cache _setup_local_to_scene _shortcut_input
     _static_init _structured_text_parser _to_string _toggled _unhandled_input _unhandled_key_input
     _validate_property""".split()
 )
