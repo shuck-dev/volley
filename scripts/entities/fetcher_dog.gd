@@ -18,7 +18,7 @@ enum Errand { IDLE, TO_BALL, PICKING_UP, CARRYING }
 ## How far the carried ball rises and falls with the walk, in the dog's own pixels.
 @export var bob_amplitude: float = 0.8
 
-## The balls the dog carries, in its mouth and cheeks.
+## The balls the dog carries, the newest held in its mouth.
 @export var carried: CarriedBalls
 
 @export_group("Movement")
@@ -383,7 +383,7 @@ func _continue_trip() -> void:
 	_play(&"carry_walk")
 
 
-# A ball taken mid-trip leaves the dog, and the next one surfaces or the trip ends empty.
+# A ball taken mid-trip leaves the dog, and the next one takes its place or the trip ends empty.
 func _on_carried_pressed() -> void:
 	if _errand == Errand.PICKING_UP or carried.is_empty():
 		return
