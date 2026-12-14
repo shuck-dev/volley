@@ -31,9 +31,9 @@ jobs:
             local response
             response=$(curl --silent --show-error --fail-with-body https://api.linear.app/graphql \
               --header "Authorization: $LINEAR_API_KEY" --header "Content-Type: application/json" \
-              --data "$1")
-            if jq --exit-status '.errors' <<<"$response" >/dev/null; then
-              echo "Linear returned errors: $response" >&2
+              --data "$1") || { echo "Linear request failed: $response" >&2; return 1; }
+            if ! jq --exit-status '.errors == null and .data != null' <<<"$response" >/dev/null; then
+              echo "Linear returned errors or unreadable JSON: $response" >&2
               return 1
             fi
             echo "$response"
@@ -70,7 +70,8 @@ jobs:
             previous=$(jq -r '.priority' <<<"$carnival")
             id=$(jq -r '.id' <<<"$carnival")
             if linear "$(jq -n --arg query "$mutation" --arg id "$id" --argjson urgent "$urgent" \
-              '{query: $query, variables: {id: $id, urgent: $urgent}}')" >/dev/null; then
+              '{query: $query, variables: {id: $id, urgent: $urgent}}')" \
+              | jq --exit-status '.data.issueUpdate.success == true' >/dev/null; then
               echo "$identifier: priority $previous -> $urgent (Urgent)"
             else
               echo "::error::$identifier could not be raised to Urgent"
