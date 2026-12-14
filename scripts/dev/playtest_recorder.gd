@@ -134,7 +134,7 @@ func _disconnect_sources() -> void:
 
 
 func _connect_court() -> void:
-	if _court == null:
+	if not is_instance_valid(_court):
 		return
 
 	_court.auto_play_changed.connect(_on_autoplay_changed)
@@ -145,7 +145,7 @@ func _connect_court() -> void:
 
 
 func _disconnect_court() -> void:
-	if _court == null:
+	if not is_instance_valid(_court):
 		return
 
 	_court.auto_play_changed.disconnect(_on_autoplay_changed)
