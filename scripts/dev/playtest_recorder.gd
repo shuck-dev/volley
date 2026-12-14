@@ -7,6 +7,7 @@ var _log := PlaytestLog.new()
 var _events := PlaytestEvents.new(_log)
 var _error_logger := PlaytestErrorLogger.new()
 var _watched_nodes: Dictionary[Node, Array] = {}
+var _is_logger_added := false
 
 
 func _ready() -> void:
@@ -42,7 +43,12 @@ func start() -> String:
 	for node: Node in get_tree().root.find_children("*", "", true, false):
 		_watch_node(node)
 
-	OS.add_logger(_error_logger)
+	# The engine reads its loggers from other threads with no lock, so this one is added once.
+	if not _is_logger_added:
+		OS.add_logger(_error_logger)
+		_is_logger_added = true
+
+	_error_logger.set_catching(true)
 	set_process(true)
 	set_physics_process(true)
 
@@ -53,8 +59,8 @@ func stop() -> void:
 	if not is_recording():
 		return
 
-	OS.remove_logger(_error_logger)
 	_write_caught_errors()
+	_error_logger.set_catching(false)
 
 	_events.record("recording_stopped")
 

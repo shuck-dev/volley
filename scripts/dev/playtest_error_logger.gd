@@ -8,6 +8,7 @@ const _ERROR_TYPE_NAMES: Array[String] = ["error", "warning", "script_error", "s
 # The engine calls a logger from any thread, so the pending entries sit behind a lock.
 var _mutex := Mutex.new()
 var _pending: Array[String] = []
+var _is_catching := false
 
 
 func _log_error(
@@ -43,6 +44,18 @@ func _log_message(message: String, error: bool) -> void:
 	_hold("type=stderr message=%s" % message.strip_edges())
 
 
+## Starts or stops holding entries, dropping any still held when it stops.
+func set_catching(is_catching: bool) -> void:
+	_mutex.lock()
+
+	_is_catching = is_catching
+
+	if not is_catching:
+		_pending.clear()
+
+	_mutex.unlock()
+
+
 ## Hands over every entry caught since the last call, oldest first.
 func take_pending() -> Array[String]:
 	_mutex.lock()
@@ -57,13 +70,16 @@ func take_pending() -> Array[String]:
 
 func _hold(detail: String) -> void:
 	_mutex.lock()
-	_pending.append(detail)
+
+	if _is_catching:
+		_pending.append(detail)
+
 	_mutex.unlock()
 
 
 # A push_error reports the engine's own C++ line, so the script frame is where it really came from.
 func _script_location(script_backtraces: Array[ScriptBacktrace]) -> String:
-	for backtrace in script_backtraces:
+	for backtrace: ScriptBacktrace in script_backtraces:
 		if backtrace.is_empty():
 			continue
 
