@@ -3,7 +3,10 @@
 class_name Feeder
 extends DropTarget
 
+## A loaded ball left the hopper for the court.
 signal served(ball_key: String)
+
+## The knob wore the feeder out and its fastest notches locked.
 signal broke
 
 const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
