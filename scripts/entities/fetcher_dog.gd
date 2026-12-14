@@ -3,6 +3,8 @@
 class_name FetcherDog
 extends Node2D
 
+signal errand_changed(errand: Errand)
+
 enum Errand { IDLE, TO_BALL, PICKING_UP, CARRYING }
 
 ## What the venue hands the dog when it places it.
@@ -40,7 +42,13 @@ enum Errand { IDLE, TO_BALL, PICKING_UP, CARRYING }
 ## How long the dog takes to stand back up, in seconds.
 @export var settle_time: float = 0.35
 
-var _errand: Errand = Errand.IDLE
+var _errand: Errand = Errand.IDLE:
+	set(value):
+		if value != _errand:
+			_errand = value
+
+			errand_changed.emit(value)
+
 var _target: Ball
 var _lifting_ball: Ball
 var _is_waiting: bool = false
@@ -162,7 +170,10 @@ func _walk_to_ball(delta: float) -> void:
 	_errand = Errand.PICKING_UP
 
 	carried.hide()
-	_reach_for_ball(_target)
+
+	if _target.sprite != null:
+		_lifting_ball = _target
+
 	sprite.play(&"pick_up")
 
 
@@ -215,13 +226,6 @@ func _bob() -> float:
 	return -bob_amplitude if sprite.frame % 2 == 0 else bob_amplitude
 
 
-func _reach_for_ball(ball: Ball) -> void:
-	if ball.sprite == null:
-		return
-
-	_lifting_ball = ball
-
-
 func _release_lifting_ball() -> void:
 	if is_instance_valid(_lifting_ball):
 		_lifting_ball.sprite.position = Vector2.ZERO
@@ -267,12 +271,7 @@ func _deliver_carried_balls() -> void:
 
 
 func _drop_off_position() -> Vector2:
-	var feeder: Feeder = _feeder()
-
-	if feeder != null and feeder.room() > 0:
-		return feeder.global_position
-
-	return BallTracker.get_court_ball_spawn()
+	return _feeder().global_position if _feeder_room() > 0 else BallTracker.get_court_ball_spawn()
 
 
 func _feeder() -> Feeder:
