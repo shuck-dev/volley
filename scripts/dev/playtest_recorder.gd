@@ -111,7 +111,6 @@ func _connect_sources() -> void:
 	BallTracker.ball_added.connect(_watch_ball)
 	BallTracker.ball_removed.connect(_unwatch_ball)
 	BallTracker.ball_missed.connect(_on_ball_missed)
-	BallTracker.ball_tier_advanced.connect(_on_ball_tier_advanced)
 	EconomyManager.soul_balance_changed.connect(_on_soul_balance_changed)
 	UpgradeManager.upgrade_level_changed.connect(_on_upgrade_level_changed)
 
@@ -125,7 +124,6 @@ func _disconnect_sources() -> void:
 	BallTracker.ball_added.disconnect(_watch_ball)
 	BallTracker.ball_removed.disconnect(_unwatch_ball)
 	BallTracker.ball_missed.disconnect(_on_ball_missed)
-	BallTracker.ball_tier_advanced.disconnect(_on_ball_tier_advanced)
 	EconomyManager.soul_balance_changed.disconnect(_on_soul_balance_changed)
 	UpgradeManager.upgrade_level_changed.disconnect(_on_upgrade_level_changed)
 
@@ -213,15 +211,13 @@ func _on_ball_missed(ball: Ball) -> void:
 	_record("miss", _describe_ball(ball))
 
 
-func _on_ball_tier_advanced(ball: Ball, new_tier: int) -> void:
-	_record("tier_advanced", "%s tier=%d" % [_describe_ball(ball), new_tier])
-
-
 func _on_payout_computed(ball: Ball, banked_soul: float, payout: int) -> void:
-	_record(
-		"payout",
-		"ball=%s banked_soul=%.1f payout=%d" % [_ball_name(ball), banked_soul, payout],
+	var detail := (
+		"ball=%s banked_soul=%.1f payout=%d new_multiplier=%.1f"
+		% [_ball_name(ball), banked_soul, payout, ball.soul_multiplier]
 	)
+
+	_record("payout", detail)
 
 
 func _on_ball_state_changed(state: Ball.PlayState, ball: Ball) -> void:
