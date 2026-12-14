@@ -1,3 +1,5 @@
+## A ball's speed and soul tunables, shared by every ball without stats of its own.
+
 class_name BaseBallStats
 extends Resource
 
