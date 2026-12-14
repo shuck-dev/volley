@@ -22,7 +22,7 @@ The sections run from least to most detail. Each term gets a casual definition i
 
 Write in prose. A table holds things that compare, such as upgrades, options or metrics; a list holds only items that are truly parallel. Reasoning goes in paragraphs, not bullets.
 
-Settle what can be settled before writing, in the ticket thread or with the maintainer, and keep Open Questions for what only play or a later spike can answer.
+Settle what can be settled before writing, in the issue thread or with the maintainer, and keep Open Questions for what only play or a later spike can answer.
 
 Spikes written before this format keep their own shape, as records of their date.
 
@@ -31,18 +31,18 @@ Spikes written before this format keep their own shape, as records of their date
 - Settled numbers, costs, and tuning. Play sets these; a spike may give starting points, marked as tuning.
 - Class names, save fields, and code structure. The build decides these.
 - Edge cases the design does not depend on. The prototype finds the ones that matter; the ones the design depends on are If rules in the Answer.
-- Reasoning beyond the short paragraphs of Why. The rest belongs in the ticket thread.
+- Reasoning beyond the short paragraphs of Why. The rest belongs in the issue thread.
 
 A page or less is the right length. If it runs longer, part of it is a spec.
 
 ## Where it lives
 
-In [Spikes](../spikes/INDEX.md), linked from the `spec` or `spike` ticket. Spikes are working notes. The main wiki, pages like [Ball](../ball/INDEX.md) or [Shop](../shop/INDEX.md), describes the game that exists, so a feature's page there is written once it is built. The spike stays as the record of how it started.
+In [Spikes](../spikes/INDEX.md), linked from the `spec` or `spike` issue. Spikes are working notes. The main wiki, pages like [Ball](../ball/INDEX.md) or [Shop](../shop/INDEX.md), describes the game that exists, so a feature's page there is written once it is built. The spike stays as the record of how it started.
 
 ## The loop
 
 1. Settle the open calls, then write the spike in its sections.
-2. File build tickets for the smallest version that can be played.
+2. File build issues for the smallest version that can be played.
 3. Build it and play it.
 4. Change the design to match what play showed.
 5. Repeat until the feature feels right, then write its page in the main wiki.

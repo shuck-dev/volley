@@ -20,7 +20,7 @@ The design thinking behind the game is public and lives in [`docs/`](docs/): the
 
 Volley! is developed in the open and contributions are warmly welcome, whether that is a bug fix, an animation, a concept sketch, a line of writing, a balance adjustment, or a tricky system. Everyone who lands a PR is credited.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to pick up a ticket, run the project, and submit your work, and [`docs/process/ticket-writing.md`](docs/process/ticket-writing.md) for how tickets are structured.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to pick up an issue, run the project, and submit your work, and [`docs/process/issue-writing.md`](docs/process/issue-writing.md) for how issues are structured.
 
 ## How AI is used
 

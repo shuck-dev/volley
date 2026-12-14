@@ -6,7 +6,7 @@ Underneath the loop sits a story the player meets gradually. Cracks accumulate. 
 
 ## Contributing
 
-[CONTRIBUTING.md](https://github.com/shuck-dev/volley/blob/main/CONTRIBUTING.md) is the front door: picking up a ticket, running the project, opening a PR, signing off. Read that first, then come back here for the thing you are working on.
+[CONTRIBUTING.md](https://github.com/shuck-dev/volley/blob/main/CONTRIBUTING.md) is the front door: picking up an issue, running the project, opening a PR, signing off. Read that first, then come back here for the thing you are working on.
 
 ## How these docs work
 
@@ -46,7 +46,7 @@ Each page runs from the outside in: what the thing is in the fiction, then how i
 
 ## Process
 
-How the work gets made, from the ticket through to the build.
+How the work gets made, from the issue through to the build.
 
 | Page | What it covers |
 |---|---|

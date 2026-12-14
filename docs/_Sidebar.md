@@ -27,7 +27,7 @@
 
 **Process**
 - [Process](Process)
-- [Ticket Writing](Process-Ticket-Writing)
+- [Issue Writing](Process-Issue-Writing)
 - [Labels](Process-Labels)
 - [Code Style](https://github.com/shuck-dev/volley/blob/main/CODE_STYLE.md)
 - [Best Practices](https://github.com/shuck-dev/volley/blob/main/BEST_PRACTICES.md)

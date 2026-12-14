@@ -26,9 +26,9 @@ A question that can't be answered without exploring code, prototyping, or resear
 
 **Shape.** A scratchpad writeup by default (promoted to [the research folder](../research/) only when the work earns it) and often a throwaway prototype branch. The prototype is for evidence, not for merging.
 
-**Deliverable.** **Feature issues filed in Linear.** The writeup is a vehicle; the tickets are what carries the value forward. A spike that ends without feature issues is unfinished, the question got answered, but nothing acts on the answer.
+**Deliverable.** **Feature issues filed in Linear.** The writeup is a vehicle; the issues are what carries the value forward. A spike that ends without feature issues is unfinished, the question got answered, but nothing acts on the answer.
 
-**Done when.** Linear has the tickets the spike's findings unlocked.
+**Done when.** Linear has the issues the spike's findings unlocked.
 
 **Smell that this is the wrong flow.** If the question is small enough to answer with a single grep or a quick read, just answer it inline. If the prototype is going to ship, promote it to a feature and start that flow.
 
@@ -45,11 +45,11 @@ A player-facing capability or a refactor whose blast radius crosses multiple fil
 3. **Plan.** A sequenced plan for the smallest playable version, with blast-radius analysis, scoped per PR.
 4. **Build and play.** Each plan step lands as its own challenge, stacked when steps depend on each other. Every challenge ships as a draft, runs static checks and GUT, and is reviewed before it merges. When the stack is ready, it folds into the parent feature branch and Josh plays it. What play shows reshapes the design, and the next slice starts from there.
 
-**Deliverable.** The capability shipped end-to-end, the wiki page written from what was built, sub-tickets closed, playtest passed.
+**Deliverable.** The capability shipped end-to-end, the wiki page written from what was built, sub-issues closed, playtest passed.
 
 **Done when.** The player can use the capability in real gameplay. The playtest confirms feel, not just function.
 
-**Smell that this is the wrong flow.** If the work is single-file with a clear repro, drop the design overhead, it's a bug. If the work is "we don't know how X should work," the output should be tickets, not code, it's a spike.
+**Smell that this is the wrong flow.** If the work is single-file with a clear repro, drop the design overhead, it's a bug. If the work is "we don't know how X should work," the output should be issues, not code, it's a spike.
 
 ## Reporting discipline (cross-flow)
 
@@ -65,8 +65,8 @@ Every progress report opens with the player-visible status, not the architectura
 
 Flows feed each other. Each handoff is a flow boundary; pick the new flow's shape, not the old one's.
 
-- A spike's tickets launch a feature.
+- A spike's issues launch a feature.
 - A feature spawns bug-fix follow-ups.
 - A bug fix reveals an architectural smell that becomes a spike, which becomes a feature.
 
-The handoff is the natural break point. Don't carry a half-baked spike into feature work without filing the tickets; don't carry a single-file bug into feature work without checking whether the bug is the whole job.
+The handoff is the natural break point. Don't carry a half-baked spike into feature work without filing the issues; don't carry a single-file bug into feature work without checking whether the bug is the whole job.

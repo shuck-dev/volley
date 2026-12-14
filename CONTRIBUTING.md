@@ -2,15 +2,15 @@
 
 Volley! is an idle pong game about a chase for the world volley record, built in the open so anyone who wants to can help shape it. If you are here to fix a bug, ship an animation, sketch a concept, write a piece of dialogue, or dig into a tricky system, thanks for stopping in.
 
-This guide covers the practical parts: picking up a ticket, running the project, submitting a PR, and signing off. For how tickets are shaped and what the labels mean, see [`docs/process/ticket-writing.md`](docs/process/ticket-writing.md) and [`docs/process/labels.md`](docs/process/labels.md).
+This guide covers the practical parts: picking up an issue, running the project, submitting a PR, and signing off. For how issues are shaped and what the labels mean, see [`docs/process/issue-writing.md`](docs/process/issue-writing.md) and [`docs/process/labels.md`](docs/process/labels.md).
 
-## Picking up a ticket
+## Picking up an issue
 
-Tickets are open. If one catches your eye, start work on it: no claim, no approval, no queue. Opening a draft PR when you have something early to show is the clearest way to let others know you are on it, and it gives maintainers a chance to chime in early.
+Issues are open. If one catches your eye, start work on it: no claim, no approval, no queue. Opening a draft PR when you have something early to show is the clearest way to let others know you are on it, and it gives maintainers a chance to chime in early.
 
-If you want to flag intent first, a comment saying you are looking at a ticket is always welcome. It does not hold the ticket; anyone else can also start work on it. If two of you end up on the same thing, coordinate in the comments or split the scope. The PR that lands the acceptance criteria is the one that merges, and we will credit anyone whose work fed into it.
+If you want to flag intent first, a comment saying you are looking at an issue is always welcome. It does not hold the issue; anyone else can also start work on it. If two of you end up on the same thing, coordinate in the comments or split the scope. The PR that lands the acceptance criteria is the one that merges, and we will credit anyone whose work fed into it.
 
-Sometimes maintainers will pick up a ticket themselves to hit a deadline. When that happens we will say so in the thread and, where possible, fold any in-progress contributor work into the result.
+Sometimes maintainers will pick up an issue themselves to hit a deadline. When that happens we will say so in the thread and, where possible, fold any in-progress contributor work into the result.
 
 ## Running the project
 
@@ -95,13 +95,13 @@ A pre-commit hook also enforces a **500 KB size gate** on staged files. Any bina
 
 ## Submitting a PR
 
-Open the PR against `main`. Branch name format is `<intent>/<gh-issue>-<short-description>`, where `<intent>` matches the ticket's label and `<gh-issue>` is the GitHub issue number. See [`docs/process/labels.md`](docs/process/labels.md) for the full label set and examples.
+Open the PR against `main`. Branch name format is `<intent>/<gh-issue>-<short-description>`, where `<intent>` matches the issue's label and `<gh-issue>` is the GitHub issue number. See [`docs/process/labels.md`](docs/process/labels.md) for the full label set and examples.
 
 Keep the issue number in the branch name only; leave it out of the PR body and the commits. Never put a closing verb (`closes`, `fixes`, `resolves`) in front of a number: it auto-closes the issue when the PR merges, which is earlier than it should close.
 
 **Write the PR description as a short explanation of the change.** Cover what the change does, why it is being made, and any tradeoffs worth flagging. A reader should come away understanding the reasoning behind the change.
 
-**Keep the scope tight.** Stick to the ticket. If you spot something adjacent that needs fixing, open a new issue for it; tight PRs that do one thing land faster and read better in the commit history. When your change does sit on top of a rough shape, reshaping it in the same PR is welcome; see [`docs/process/refactoring.md`](docs/process/refactoring.md) for where that line sits.
+**Keep the scope tight.** Stick to the issue. If you spot something adjacent that needs fixing, open a new issue for it; tight PRs that do one thing land faster and read better in the commit history. When your change does sit on top of a rough shape, reshaping it in the same PR is welcome; see [`docs/process/refactoring.md`](docs/process/refactoring.md) for where that line sits.
 
 **Tone.** Plain descriptive prose, positive framing. Lead with what a thing is and does. Applies to PR descriptions, commit messages, and code comments.
 
@@ -109,7 +109,7 @@ Keep the issue number in the branch name only; leave it out of the PR body and t
 
 **What a reviewer looks at:**
 
-- Acceptance criteria from the ticket are met.
+- Acceptance criteria from the issue are met.
 - Tests and lint are green.
 - The affected scene or system behaves as described.
 - Screenshots are attached for visual changes.
@@ -169,7 +169,7 @@ Everyone who lands a PR is credited in the game's contributor list. Beyond that,
 - Build out the parts of game development you care about most (systems, art, music, writing, design, audio) with a maintainer who will review carefully and explain reasoning.
 - Join a warm, considered project that takes its craft seriously.
 
-If there is something specific you want to get out of contributing (a piece for your portfolio, a credit for a grant application, a reference letter, experience in a particular system), say so in the ticket thread and we will work with you to make it happen.
+If there is something specific you want to get out of contributing (a piece for your portfolio, a credit for a grant application, a reference letter, experience in a particular system), say so in the issue thread and we will work with you to make it happen.
 
 ## Inbound license
 

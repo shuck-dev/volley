@@ -3,7 +3,7 @@ name: User Story
 about: Player-facing capability (use for feature, narrative when player-facing, etc.)
 ---
 
-<!-- Guide: docs/process/ticket-writing.md -->
+<!-- Guide: docs/process/issue-writing.md -->
 
 As a [role]
 I want [capability]
