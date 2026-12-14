@@ -7,7 +7,8 @@ on:
     - cron: "5 0 * * 1"
   workflow_dispatch:
 
-permissions: {}
+permissions:
+  contents: read
 
 concurrency:
   group: carnival-urgent
@@ -19,64 +20,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
       - name: Raise open carnivals due today or earlier
         env:
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
-        run: |
-          set -euo pipefail
-          today=$(date -u +%F)
-          urgent=1
-
-          linear() {
-            local response
-            response=$(curl --silent --show-error --fail-with-body https://api.linear.app/graphql \
-              --header "Authorization: $LINEAR_API_KEY" --header "Content-Type: application/json" \
-              --data "$1") || { echo "Linear request failed: $response" >&2; return 1; }
-            if ! jq --exit-status '.errors == null and .data != null' <<<"$response" >/dev/null; then
-              echo "Linear returned errors or unreadable JSON: $response" >&2
-              return 1
-            fi
-            echo "$response"
-          }
-
-          # Open means backlog, unstarted or started.
-          # Retired is a canceled-type status.
-          # Closed and Completed are completed-type.
-          # shellcheck disable=SC2016
-          query='query($today: TimelessDateOrDuration!, $urgent: Float!) {
-            issues(first: 100, filter: {
-              team: { key: { eq: "SH" } },
-              labels: { name: { eq: "carnival" } },
-              state: { type: { in: ["backlog", "unstarted", "started"] } },
-              dueDate: { lte: $today },
-              priority: { neq: $urgent }
-            }) { nodes { id identifier priority } }
-          }'
-          due=$(linear "$(jq -n --arg query "$query" --arg today "$today" --argjson urgent "$urgent" \
-            '{query: $query, variables: {today: $today, urgent: $urgent}}')" | jq -c '.data.issues.nodes[]')
-
-          if [ -z "$due" ]; then
-            echo "No open carnival due on or before $today needs raising."
-            exit 0
-          fi
-
-          # shellcheck disable=SC2016
-          mutation='mutation($id: String!, $urgent: Int!) {
-            issueUpdate(id: $id, input: { priority: $urgent }) { success }
-          }'
-          failures=0
-          while read -r carnival; do
-            identifier=$(jq -r '.identifier' <<<"$carnival")
-            previous=$(jq -r '.priority' <<<"$carnival")
-            id=$(jq -r '.id' <<<"$carnival")
-            if linear "$(jq -n --arg query "$mutation" --arg id "$id" --argjson urgent "$urgent" \
-              '{query: $query, variables: {id: $id, urgent: $urgent}}')" \
-              | jq --exit-status '.data.issueUpdate.success == true' >/dev/null; then
-              echo "$identifier: priority $previous -> $urgent (Urgent)"
-            else
-              echo "::error::$identifier could not be raised to Urgent"
-              failures=$((failures + 1))
-            fi
-          done <<<"$due"
-
-          [ "$failures" -eq 0 ]
+        run: python3 .github/scripts/raise_carnivals.py
