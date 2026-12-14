@@ -1,6 +1,6 @@
 # Labels
 
-Every ticket carries one intent label that names its discipline. Labels drive ticket shape (see [Ticket Writing](ticket-writing.md)) and branch naming (see [Contributing](../../CONTRIBUTING.md)); the branch prefix follows the label.
+Every issue carries one intent label that names its discipline. Labels drive issue shape (see [Issue Writing](issue-writing.md)) and branch naming (see [Contributing](../../CONTRIBUTING.md)); the branch prefix follows the label.
 
 ## Taxonomy
 
@@ -62,7 +62,7 @@ When in doubt between `spike` and `feature`: is there a committed output (featur
 
 ## `good first issue`
 
-Applied by contributors themselves to tickets that turned out to be approachable for newcomers. Not a replacement for the intent label; sits alongside it.
+Applied by contributors themselves to issues that turned out to be approachable for newcomers. Not a replacement for the intent label; sits alongside it.
 
 ---
 
@@ -83,7 +83,7 @@ Examples:
 - `spike/126-cross-window-drag-drop`
 - `spec/127-serve-window-shape`
 
-Name the branch from the ticket's intent label and GitHub issue number.
+Name the branch from the issue's intent label and its number on GitHub.
 
 ---
 
@@ -97,7 +97,7 @@ Separate from intent labels, a small set of GitHub labels are applied automatica
 
 ### Release note labels
 
-The release labeler (`.github/release-drafter.yml`) sets a label on each PR from its title type. The release draft groups merged PRs by that label. Three of the labels are PR labels set from the title, not ticket intent labels or branch prefixes:
+The release labeler (`.github/release-drafter.yml`) sets a label on each PR from its title type. The release draft groups merged PRs by that label. Three of the labels are PR labels set from the title, not issue intent labels or branch prefixes:
 
 - **`perf`**: title type `perf`. Grouped under Tuning with `tune`.
 - **`docs`**: title type `docs`. Grouped under Under the hood.

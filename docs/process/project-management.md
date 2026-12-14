@@ -1,10 +1,10 @@
 # Project management
 
-How Shuck shapes, sizes, splits, names, and orders Linear projects. Ticket-level guidance lives in [`ticket-writing.md`](ticket-writing.md); this doc is about the layer above.
+How Shuck shapes, sizes, splits, names, and orders Linear projects. Issue-level guidance lives in [`issue-writing.md`](issue-writing.md); project management covers the layer above.
 
 ## What a project holds
 
-A project holds every ticket about one thing. Court covers the equip loop, the court visuals, and the court sfx. Cast covers concept art, animation, and character audio. Workshop covers the tinkerer's corner end to end: the space, the character, the mechanics, the sound.
+A project holds every issue about one thing. Court covers the equip loop, the court visuals, and the court sfx. Cast covers concept art, animation, and character audio. Workshop covers the tinkerer's corner end to end: the space, the character, the mechanics, the sound.
 
 Projects are thing-based and span disciplines. They are not discipline buckets. Art and tech and audio for the same thing live in the same project so the work around that thing stays coherent.
 
@@ -18,7 +18,7 @@ Foundations (Art Foundation, Music Direction) and ops projects (Demo Release, Se
 
 Split when the project has grown past one milestone, when two scopes inside it now have different target dates, or when the work has diverged into two things that happen to share a name.
 
-Do not split by discipline inside a project. A separate "Court Art" project alongside "Court Tech" breaks the principle above; use priority and `blocks` across tickets within one Court project instead.
+Do not split by discipline inside a project. A separate "Court Art" project alongside "Court Tech" breaks the principle above; use priority and `blocks` across issues within one Court project instead.
 
 ## Naming
 
@@ -28,9 +28,9 @@ Project names are Title Case, two words max. "Art Foundation", "Game Feel", "Par
 
 Three levers, in order of preference:
 
-1. **`blocks` between tickets.** Use this when a specific deliverable in one project gates a specific deliverable in another. The dependency is explicit and survives re-planning.
-2. **Cycles.** Josh places a project's tickets into the active cycle when they're ready to ship. Unstarted projects stay in Backlog.
-3. **Priority.** Use within a project to order tickets that share a cycle. Avoid using priority across projects as a substitute for `blocks`.
+1. **`blocks` between issues.** Use this when a specific deliverable in one project gates a specific deliverable in another. The dependency is explicit and survives re-planning.
+2. **Cycles.** Josh places a project's issues into the active cycle when they're ready to ship. Unstarted projects stay in Backlog.
+3. **Priority.** Use within a project to order issues that share a cycle. Avoid using priority across projects as a substitute for `blocks`.
 ## Project dates
 
 `startDate` and `targetDate` on a Linear project express the initiative's timeline: when that project needs to land for the initiative to hit its own deadline. Josh owns those dates. Agents do not set or change them, on any project, including new ones.
@@ -49,6 +49,6 @@ Cycles are the scheduling layer below projects. Shuck's cycles are two weeks lon
 
 **Cycle descriptions are flat short sentences.** Linear's compact cycle preview collapses markdown lists and renders bullet characters as literal text, so no "Goals:" header, no bullet list, one flat line of full-stop-separated sentences.
 
-**Any project with a target date inside a cycle must be either scoped into that cycle or have its dates moved.** Don't let a project silently miss its `targetDate`: either promote its remaining tickets to Ready and pull them into the cycle, or Josh moves the dates. This applies to parallel and foundation projects too.
+**Any project with a target date inside a cycle must be either scoped into that cycle or have its dates moved.** Don't let a project silently miss its `targetDate`: either promote its remaining issues to Ready and pull them into the cycle, or Josh moves the dates. This applies to parallel and foundation projects too.
 
-**Promote to Ready before entering the cycle.** Backlog is unscoped; tickets move to Ready once they have everything a human or the headless bot needs to pick them up (spec, AC, design links via Linear's native attachment fields, any `blocks` or `relatedTo` wired). Only then do they enter the cycle.
+**Promote to Ready before entering the cycle.** Backlog is unscoped; issues move to Ready once they have everything a human or the headless bot needs to pick them up (spec, AC, design links via Linear's native attachment fields, any `blocks` or `relatedTo` wired). Only then do they enter the cycle.
