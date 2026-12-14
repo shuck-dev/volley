@@ -377,4 +377,4 @@ func _describe_ball(ball: Ball) -> String:
 
 
 func _ball_name(ball: Ball) -> String:
-	return ball.ball_key if ball.ball_key != "" else "ball"
+	return ball.ball_key if ball.ball_key != "" else "unkeyed"
