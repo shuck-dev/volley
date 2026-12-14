@@ -267,21 +267,13 @@ func _ball_name(ball: Ball) -> String:
 
 func _record(event: String, detail: String = "") -> void:
 	var wall_seconds := (Time.get_ticks_msec() - _wall_start_milliseconds) / 1000.0
-
-	(
-		_file
-		. store_line(
-			(
-				'%.3f,%.3f,%s,%d,%d,"%s"'
-				% [
-					wall_seconds,
-					_game_seconds,
-					event,
-					EconomyManager.get_soul_balance(),
-					EconomyManager.get_total_soul_earned(),
-					detail.replace('"', '""'),
-				]
-			)
-		)
+	var quoted_detail := detail.replace('"', '""')
+	var balance := EconomyManager.get_soul_balance()
+	var total_earned := EconomyManager.get_total_soul_earned()
+	var row := (
+		'%.3f,%.3f,%s,%d,%d,"%s"'
+		% [wall_seconds, _game_seconds, event, balance, total_earned, quoted_detail]
 	)
+
+	_file.store_line(row)
 	_file.flush()
