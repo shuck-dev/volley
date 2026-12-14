@@ -3,6 +3,12 @@
 class_name Feeder
 extends DropTarget
 
+## A loaded ball left the hopper for the court.
+signal served(ball_key: String)
+
+## The knob wore the feeder out and its fastest notches locked.
+signal broke
+
 const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 
 ## What the venue hands the feeder when it places it.
@@ -191,6 +197,8 @@ func serve_next() -> bool:
 	# Bringing the ball into play moves it onto the court, which takes it out of the hopper.
 	BallTracker.bring_into_play(loaded[0], serve_point.global_position, _serve_velocity())
 
+	served.emit(loaded[0])
+
 	return true
 
 
@@ -343,6 +351,8 @@ func _break() -> void:
 	break_spark.restart()
 
 	_restart_countdown()
+
+	broke.emit()
 
 
 func _on_upgrade_level_changed(upgrade_key: StringName, _level: int) -> void:
