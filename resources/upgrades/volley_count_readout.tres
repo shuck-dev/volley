@@ -5,7 +5,7 @@
 
 [sub_resource type="Resource" id="UpgradeLevel_1"]
 script = ExtResource("2_upglvl")
-cost = 20
+cost = 120
 value = 1.0
 
 [resource]
@@ -15,4 +15,4 @@ display_name = "Volley Count"
 description = "Shows the rally's volley count"
 icon_path = "uid://ca63xj1c623t7"
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_1")])
-required_upgrade = &"movement_speed"
+required_upgrade = &"consolidation_amount"

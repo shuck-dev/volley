@@ -6,7 +6,7 @@
 
 [sub_resource type="Resource" id="UpgradeLevel_dog1"]
 script = ExtResource("2_upglvl")
-cost = 800
+cost = 10000
 value = 1.0
 
 [resource]
@@ -16,5 +16,5 @@ display_name = "Fetcher Dog"
 description = "Brings resting balls back to the feeder or Sam"
 icon_path = "uid://386o1ltltgsb"
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_dog1")])
-required_upgrade = &"movement_speed"
+required_upgrade = &"feeder"
 scene = ExtResource("3_scene")

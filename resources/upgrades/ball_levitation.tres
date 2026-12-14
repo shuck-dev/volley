@@ -5,17 +5,17 @@
 
 [sub_resource type="Resource" id="UpgradeLevel_levitation1"]
 script = ExtResource("2_upglvl")
-cost = 400
+cost = 1600
 value = 1.0
 
 [sub_resource type="Resource" id="UpgradeLevel_levitation2"]
 script = ExtResource("2_upglvl")
-cost = 1200
+cost = 6000
 value = 2.0
 
 [sub_resource type="Resource" id="UpgradeLevel_levitation3"]
 script = ExtResource("2_upglvl")
-cost = 3000
+cost = 16000
 value = 3.0
 
 [resource]
@@ -25,4 +25,4 @@ display_name = "Ball Levitation"
 description = "+1 levitating ball"
 icon_path = "uid://psvheh3alcli"
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_levitation1"), SubResource("UpgradeLevel_levitation2"), SubResource("UpgradeLevel_levitation3")])
-required_upgrade = &"movement_speed"
+required_upgrade = &"consolidation_amount"

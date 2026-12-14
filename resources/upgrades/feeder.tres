@@ -6,7 +6,7 @@
 
 [sub_resource type="Resource" id="UpgradeLevel_feeder1"]
 script = ExtResource("2_upglvl")
-cost = 500
+cost = 3750
 value = 1.0
 
 [resource]
@@ -16,5 +16,5 @@ display_name = "Feeder"
 description = "Serves loaded balls onto the court"
 icon_path = "uid://bq5dog7qh3r43"
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_feeder1")])
-required_upgrade = &"movement_speed"
+required_upgrade = &"autoplay"
 scene = ExtResource("3_scene")

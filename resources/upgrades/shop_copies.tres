@@ -5,17 +5,17 @@
 
 [sub_resource type="Resource" id="UpgradeLevel_shop_copies1"]
 script = ExtResource("2_upglvl")
-cost = 150
+cost = 9500
 value = 1.0
 
 [sub_resource type="Resource" id="UpgradeLevel_shop_copies2"]
 script = ExtResource("2_upglvl")
-cost = 400
+cost = 22500
 value = 2.0
 
 [sub_resource type="Resource" id="UpgradeLevel_shop_copies3"]
 script = ExtResource("2_upglvl")
-cost = 900
+cost = 30000
 value = 3.0
 
 [resource]

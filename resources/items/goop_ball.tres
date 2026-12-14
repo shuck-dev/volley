@@ -9,4 +9,4 @@ key = "goop"
 display_name = "Goop"
 description = "Found under the floorboards."
 scene = ExtResource("1_aeehb")
-base_cost = 100
+base_cost = 7000
