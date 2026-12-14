@@ -26,7 +26,7 @@ A question that can't be answered without exploring code, prototyping, or resear
 
 **Shape.** A scratchpad writeup by default (promoted to [the research folder](../research/) only when the work earns it) and often a throwaway prototype branch. The prototype is for evidence, not for merging.
 
-**Deliverable.** **Feature issues filed in Linear.** The writeup is a vehicle; the issues are what carries the value forward. A spike that ends without feature issues is unfinished, the question got answered, but nothing acts on the answer.
+**Deliverable.** **Feature issues filed in Linear.** The writeup is a vehicle; the filed issues carry the value forward. A spike that ends without feature issues is unfinished, the question got answered, but nothing acts on the answer.
 
 **Done when.** Linear has the issues the spike's findings unlocked.
 

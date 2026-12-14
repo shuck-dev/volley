@@ -4,7 +4,7 @@ The two Linear nouns that organise work in Volley, and how they relate.
 
 ## Project
 
-A Linear project. Linear-shaped: name, summary, description, status, milestones, issues. Holds the regular work issues (features, bugs, spikes, studies).
+A Linear project. Linear-shaped: name, summary, description, status, milestones, issues. Holds the regular work (features, bugs, spikes, studies).
 
 Projects are **linear in scope**: the work inside a project completes inside the project. If an issue in this project depends on an issue in another project to finish, the project boundary is wrong.
 

@@ -262,7 +262,7 @@ The bible's "time stretches at the moment of impact" is implemented as `Engine.t
 
 The workflow that takes a finished asset from an artist's machine to the game.
 
-1. **Brief.** The artist receives the bible, direction, the tech pipeline, and the issue. Per-asset briefs reference the bible sections that apply rather than restating them.
+1. **Brief.** The artist receives the bible, direction, the Tech Art Pipeline, and the issue. Per-asset briefs reference the bible sections that apply rather than restating them.
 2. **Draft.** Artist delivers WIP through the shared board (not the repo) until sign-off.
 3. **Final.** Artist delivers the final PNG (and source file: `.psd`, `.ase`, `.clip`, `.procreate`) into a staging folder in the shared board. Source files are not committed to the repo; only the exported PNG is.
 4. **Integration PR.** A Volley! contributor opens a PR that:
