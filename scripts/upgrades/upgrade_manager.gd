@@ -45,6 +45,7 @@ const _DEFINITION_PATHS: Array[String] = [
 
 var definitions: Dictionary[StringName, UpgradeDefinition] = {}
 
+# Nested typed collections are unsupported, so each value is a plain Array, godot-proposals#12224.
 var _continuations_by_line: Dictionary[StringName, Array] = {}
 
 
