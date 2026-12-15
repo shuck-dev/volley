@@ -17,6 +17,9 @@ var _position_buffer_index := 0
 var _noise_offset := 0.0
 var _last_ball_direction_x := 0.0
 
+var _low_stance_ball: Ball
+var _low_stance_spent := false
+
 
 func _ready() -> void:
 	_gravity = ProjectSettings.get_setting("physics/2d/default_gravity")
@@ -26,25 +29,29 @@ func _ready() -> void:
 	BallTracker.ball_removed.connect(_on_tracker_ball_removed)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if not _enabled:
 		return
 
 	ball = _select_tracked_ball()
 
 	if ball == null:
+		_end_approach()
+
 		return
 
 	_maybe_offset_position()
 
 	if not _ball_in_play(ball):
+		_end_approach()
 		_drift_to_centre()
 
 		return
 
 	if _ball_approaches(ball):
-		_track()
+		_track(delta)
 	else:
+		_end_approach()
 		_drift_to_centre()
 
 
@@ -59,7 +66,10 @@ func _on_tracker_ball_added(new_ball: Ball) -> void:
 
 ## Autoplay is a player intent toggle.
 ## Transient ball-replacement (grab + drop) must not flip it off.
-func _on_tracker_ball_removed(_old_ball: Ball) -> void:
+func _on_tracker_ball_removed(old_ball: Ball) -> void:
+	if old_ball == _low_stance_ball:
+		_low_stance_ball = null
+
 	var remaining: Array[Ball] = BallTracker.get_balls()
 	ball = remaining.back() if not remaining.is_empty() else null
 
@@ -102,7 +112,7 @@ func _speed_scale() -> float:
 	return config.speed_scale
 
 
-func _track() -> void:
+func _track(delta: float) -> void:
 	var bound_y: float = ball.bound_y
 
 	var paddle_travel_bound: float = -paddle.top_y - paddle.get_half_height()
@@ -125,30 +135,46 @@ func _track() -> void:
 
 	var delayed_target: float = _apply_reaction_delay(noisy_target)
 	var difference: float = delayed_target - paddle.position.y
+
 	var max_speed: float = _get_paddle_speed() * _speed_scale()
-
-	var target_velocity: float
-
-	if absf(difference) < config.snap_threshold:
-		target_velocity = 0.0
-	else:
-		target_velocity = signf(difference) * max_speed
-
-	var smoothed_velocity: float = lerpf(
-		paddle.velocity.y, target_velocity, config.velocity_smoothing
+	var tracking_velocity: float = (
+		PaddleAIMath
+		. approach_velocity(
+			paddle.velocity.y,
+			difference,
+			max_speed,
+			config.tracking_acceleration,
+			config.snap_threshold,
+			delta,
+		)
 	)
 
-	paddle.drive(smoothed_velocity)
+	paddle.drive(tracking_velocity)
 
 
-## Switches between grounded and low stance by predicted ball height and the player's middle racket.
+## Crouches at most once per incoming ball, when it is predicted below the player's middle racket.
 func _update_low_stance(predicted_y: float) -> void:
+	if ball != _low_stance_ball:
+		_end_approach()
+		_low_stance_ball = ball
+
 	if not paddle.is_grounded():
 		paddle.wants_low_stance = false
 
 		return
 
-	paddle.wants_low_stance = predicted_y >= paddle.position.y + paddle.low_stance_offset_y()
+	if _low_stance_spent:
+		return
+
+	if predicted_y >= paddle.position.y + paddle.low_stance_offset_y():
+		paddle.wants_low_stance = true
+		_low_stance_spent = true
+
+
+func _end_approach() -> void:
+	_low_stance_ball = null
+	_low_stance_spent = false
+	paddle.wants_low_stance = false
 
 
 func _drift_to_centre() -> void:
