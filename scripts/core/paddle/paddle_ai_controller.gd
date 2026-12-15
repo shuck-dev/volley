@@ -17,6 +17,7 @@ var _position_buffer_index := 0
 var _noise_offset := 0.0
 var _last_ball_direction_x := 0.0
 
+var _low_stance_ball: Ball
 var _low_stance_spent := false
 
 
@@ -28,13 +29,15 @@ func _ready() -> void:
 	BallTracker.ball_removed.connect(_on_tracker_ball_removed)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if not _enabled:
 		return
 
 	ball = _select_tracked_ball()
 
 	if ball == null:
+		_end_approach()
+
 		return
 
 	_maybe_offset_position()
@@ -46,7 +49,7 @@ func _physics_process(_delta: float) -> void:
 		return
 
 	if _ball_approaches(ball):
-		_track()
+		_track(delta)
 	else:
 		_end_approach()
 		_drift_to_centre()
@@ -106,7 +109,7 @@ func _speed_scale() -> float:
 	return config.speed_scale
 
 
-func _track() -> void:
+func _track(delta: float) -> void:
 	var bound_y: float = ball.bound_y
 
 	var paddle_travel_bound: float = -paddle.top_y - paddle.get_half_height()
@@ -131,7 +134,7 @@ func _track() -> void:
 	var difference: float = delayed_target - paddle.position.y
 
 	var max_speed: float = _get_paddle_speed() * _speed_scale()
-	var approach_velocity: float = (
+	var tracking_velocity: float = (
 		PaddleAIMath
 		. approach_velocity(
 			paddle.velocity.y,
@@ -139,15 +142,19 @@ func _track() -> void:
 			max_speed,
 			config.tracking_acceleration,
 			config.snap_threshold,
-			get_physics_process_delta_time(),
+			delta,
 		)
 	)
 
-	paddle.drive(approach_velocity)
+	paddle.drive(tracking_velocity)
 
 
-## Crouches once per approach when the ball is predicted below the player's middle racket.
+## Crouches at most once per incoming ball, when it is predicted below the player's middle racket.
 func _update_low_stance(predicted_y: float) -> void:
+	if ball != _low_stance_ball:
+		_end_approach()
+		_low_stance_ball = ball
+
 	if not paddle.is_grounded():
 		paddle.wants_low_stance = false
 
@@ -162,6 +169,7 @@ func _update_low_stance(predicted_y: float) -> void:
 
 
 func _end_approach() -> void:
+	_low_stance_ball = null
 	_low_stance_spent = false
 	paddle.wants_low_stance = false
 

@@ -14,7 +14,7 @@ extends Resource
 
 @export_group("Feel")
 ## How fast the paddle gains or sheds speed while tracking, in pixels per second squared.
-@export var tracking_acceleration := 1000.0
+@export_range(1.0, 10000.0, 1.0, "or_greater") var tracking_acceleration: float = 1000.0
 
 ## Drift speed as a fraction of tracking speed when ball is moving away.
 @export var centre_drift_scale: float = 0.25

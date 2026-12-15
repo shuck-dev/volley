@@ -19,7 +19,7 @@ func set_enabled(value: bool) -> void:
 	_enabled = value
 
 	if not _enabled:
-		paddle.wants_low_stance = false
+		_end_approach()
 
 
 func _court_side_sign() -> float:
