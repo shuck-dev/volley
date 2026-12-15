@@ -58,6 +58,12 @@ var _continuations_by_line: Dictionary[StringName, Array] = {}
 func _ready() -> void:
 	for path in _DEFINITION_PATHS:
 		var definition: UpgradeDefinition = load(path)
+
+		assert(
+			definition.get_max_level() <= UpgradeDefinition.MAX_LEVELS,
+			"%s has too many levels for one card, split it with continues_upgrade" % definition.key
+		)
+
 		definitions[definition.key] = definition
 
 		if definition.is_continuation():
