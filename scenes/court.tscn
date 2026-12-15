@@ -17,7 +17,7 @@
 size = Vector2(1600, 20)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_court_drop"]
-size = Vector2(1567, 720)
+size = Vector2(1567, 1110)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_venue_drop"]
 size = Vector2(3800, 1440)
@@ -96,7 +96,7 @@ script = ExtResource("26_cdt")
 drop_priority = 30
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CourtDropTarget" unique_id=1418307811]
-position = Vector2(-16.5, 0)
+position = Vector2(-16.5, -165)
 shape = SubResource("RectangleShape2D_court_drop")
 
 [node name="VenueDropTarget" type="Area2D" parent="." unique_id=1902001004]
