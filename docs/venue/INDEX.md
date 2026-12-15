@@ -18,10 +18,12 @@ venue.tscn
 │   └── ShipmentMat            (where boxes land; see 08-shipments.md)
 ├── InterfaceLayer             (CanvasLayer; player interface that ignores the camera)
 │   ├── KitZone                (ball kit, floating in the bottom-left corner)
-│   ├── Scoreboard             (volley count board, at the bottom centre for now)
+│   ├── Readouts               (row of boards at the bottom centre)
+│   │   ├── Scoreboard         (volley count board; hidden until its upgrade is bought)
+│   │   └── SoulBoard          (soul mote and balance)
 │   ├── ActionZone             (recruit panel, upgrades button, shop button; floating in the bottom-right corner)
 │   ├── Shop                   (table raised from the bottom edge, just left of ActionZone; hidden until friend unlocked; see docs/shop/INDEX.md)
-│   ├── AutoplayTag            (autoplay status tag that rises from Scoreboard)
+│   ├── AutoplayTag            (autoplay status tag that rises above Scoreboard, or above Readouts while Scoreboard is hidden)
 │   └── UpgradeMenu
 ├── Workshop                   (see 08-tinkerer.md; hidden until tinkerer unlocked)
 │   ├── TinkererCharacter
