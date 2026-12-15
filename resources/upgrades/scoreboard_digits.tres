@@ -46,8 +46,8 @@ value = 8.0
 [resource]
 script = ExtResource("1_upgdef")
 key = &"scoreboard_digits"
-display_name = "Scoreboard Digits"
-description = "+1 scoreboard digit"
+display_name = "Volley Count Digits"
+description = "+1 volley count digit"
 icon_path = "uid://8wvfeep4qi32"
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_1"), SubResource("UpgradeLevel_2"), SubResource("UpgradeLevel_3"), SubResource("UpgradeLevel_4"), SubResource("UpgradeLevel_5"), SubResource("UpgradeLevel_6"), SubResource("UpgradeLevel_7"), SubResource("UpgradeLevel_8")])
 required_upgrade = &"volley_count_readout"
