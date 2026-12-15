@@ -16,6 +16,7 @@ var time_to_contact_cases: Array = (
 			[Vector2(-580.0, 0.0), Vector2(0.0, 300.0), -1.0],  # moving across: never closes
 			[Vector2(-580.0, 0.0), Vector2(200.0, 0.0), -1.0],  # moving away
 			[Vector2(-580.0, 0.0), Vector2(-0.5, 0.0), -1.0],  # effectively stationary
+			[HITBOX_POSITION, Vector2(-200.0, 0.0), -1.0],  # already on the racket: no direction to close
 		]
 	)
 )
