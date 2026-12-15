@@ -5,17 +5,17 @@
 
 [sub_resource type="Resource" id="UpgradeLevel_retu1"]
 script = ExtResource("2_upglvl")
-cost = 40
+cost = 150
 value = 3.0
 
 [sub_resource type="Resource" id="UpgradeLevel_retu2"]
 script = ExtResource("2_upglvl")
-cost = 100
+cost = 850
 value = 6.0
 
 [sub_resource type="Resource" id="UpgradeLevel_retu3"]
 script = ExtResource("2_upglvl")
-cost = 220
+cost = 5500
 value = 9.0
 
 [resource]
@@ -26,4 +26,4 @@ description = "+{per_level}% flatter returns"
 icon_path = "uid://djkisxpftjxgp"
 stat_base_value = 12.0
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_retu1"), SubResource("UpgradeLevel_retu2"), SubResource("UpgradeLevel_retu3")])
-required_upgrade = &"movement_speed"
+required_upgrade = &"consolidation_amount"
