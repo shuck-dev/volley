@@ -58,9 +58,9 @@ stretch_mode = 5
 
 [node name="Pips" type="Control" parent="."]
 layout_mode = 0
-offset_left = 14.0
+offset_left = 16.0
 offset_top = 52.0
-offset_right = 66.0
+offset_right = 64.0
 offset_bottom = 60.0
 mouse_filter = 2
 script = ExtResource("2_pips")
