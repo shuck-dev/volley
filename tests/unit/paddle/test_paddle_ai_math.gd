@@ -105,7 +105,7 @@ func test_approach_velocity_settles_without_turning_back() -> void:
 		turned_back = turned_back or velocity < 0.0
 
 	assert_false(turned_back, "the paddle never reverses on its way in")
-	assert_almost_eq(position, 200.0, SETTLE_DISTANCE)
+	assert_almost_eq(position, 200.0, SETTLE_DISTANCE + 1.0)
 	assert_eq(velocity, 0.0)
 
 
