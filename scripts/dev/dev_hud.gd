@@ -168,6 +168,7 @@ func _release_layout_overlay() -> void:
 
 
 func _on_clearance_button_pressed() -> void:
+	SaveManager.upgrades.levels[UpgradeManager.SHOP_KEY] = 1
 	ProgressionManager.unlock_shop()
 
 

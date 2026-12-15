@@ -152,6 +152,7 @@ func _reset_progress() -> void:
 
 func _stage_progress(scenario: String) -> void:
 	if scenario != "fresh":
+		SaveManager.upgrades.levels[UpgradeManager.SHOP_KEY] = 1
 		SaveManager.unlocks.shop_unlocked = true
 
 	if scenario == "fresh" or scenario == "shop_open":
