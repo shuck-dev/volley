@@ -62,7 +62,7 @@ right_anchor = NodePath("../VenueRightBound")
 [node name="InterfaceLayer" type="CanvasLayer" parent="." unique_id=2057578900]
 
 [node name="AutoplayTag" parent="InterfaceLayer" unique_id=325078023 node_paths=PackedStringArray("rises_from") instance=ExtResource("22_tag")]
-rises_from = NodePath("../Readouts/Scoreboard")
+rises_from = NodePath("../Readouts")
 
 [node name="Autoplay" type="Node" parent="InterfaceLayer" unique_id=171294256 node_paths=PackedStringArray("court", "tag", "anchor")]
 script = ExtResource("17_auto")
@@ -106,7 +106,6 @@ alignment = 1
 layout_mode = 2
 size_flags_vertical = 8
 mouse_filter = 2
-theme = ExtResource("14_theme")
 theme_type_variation = &"Scoreboard"
 
 [node name="VolleyCount" type="VBoxContainer" parent="InterfaceLayer/Readouts/Scoreboard" unique_id=1644947756 node_paths=PackedStringArray("court", "display", "frame")]
