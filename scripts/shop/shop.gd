@@ -10,7 +10,10 @@ const BESIDE_GAP: float = 16.0
 @export var config: ShopConfig = DEFAULT_CONFIG
 
 ## The button that raises the table and lowers it again.
-@export var shop_button: ShopButton
+@export var shop_button: Button
+
+## The sign the soul balance is written on, where motes leave for a bought ball.
+@export var soul_sign: SoulSign
 
 ## The controls the table rises beside, standing just to their left wherever they sit.
 @export var beside: Control
@@ -42,7 +45,7 @@ const BESIDE_GAP: float = 16.0
 ## The drag controller that carries bought balls.
 @export var drag_controller: ItemDragController
 
-## Moves soul between the shop button and the balls as motes.
+## Moves soul between the soul sign and the balls as motes.
 @export var purchase_handler: SoulPurchaseHandler
 
 var _refresh_count: int = 0
@@ -53,12 +56,12 @@ var _slide_tween: Tween
 
 
 func _ready() -> void:
-	assert(shop_button.mote_spawn != null, "The shop button needs a mote_spawn for bought balls")
+	assert(soul_sign.mote_spawn != null, "The soul sign needs a mote_spawn for bought balls")
 
-	EconomyManager.soul_balance_changed.connect(_on_soul_balance_changed)
+	EconomyManager.soul_balance_changed.connect(_update_purchase_controls.unbind(1))
 	beside.item_rect_changed.connect(_stand_beside)
 	_stand_beside()
-	purchase_handler.spawn_point = shop_button.mote_spawn
+	purchase_handler.spawn_point = soul_sign.mote_spawn
 	purchase_handler.purchase_completed.connect(_on_purchase_completed)
 
 	shelf.item_added.connect(_on_item_added)
@@ -70,7 +73,6 @@ func _ready() -> void:
 	shop_button.focus_mode = Control.FOCUS_NONE
 	shop_button.pressed.connect(toggle_table)
 
-	_show_balance_on_button(EconomyManager.get_soul_balance())
 	shelf.drag_controller = drag_controller
 	shelf.restock()
 
@@ -270,12 +272,3 @@ func _update_purchase_controls() -> void:
 func set_available(is_available: bool) -> void:
 	visible = is_available
 	shop_button.visible = is_available
-
-
-func _show_balance_on_button(balance: int) -> void:
-	shop_button.text = str(balance)
-
-
-func _on_soul_balance_changed(balance: int) -> void:
-	_show_balance_on_button(balance)
-	_update_purchase_controls()
