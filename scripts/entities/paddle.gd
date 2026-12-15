@@ -290,8 +290,13 @@ func _on_swing_zone_exited(body: Node) -> void:
 	if ball == null:
 		return
 
+	var ball_id := ball.get_instance_id()
+
 	_balls_in_swing_zone.erase(ball)
-	_swung_at_ball_ids.erase(ball.get_instance_id())
+	_swung_at_ball_ids.erase(ball_id)
+
+	if ball_id == _early_swing_ball_id:
+		_early_swing_ball_id = 0
 
 
 func _try_anticipated_swing() -> void:
