@@ -14,9 +14,9 @@ var _colour := Color.WHITE
 
 
 func _draw() -> void:
-	var gap_count := maxi(_max_level - 1, 1)
-	var fitted_spacing := minf(spacing, (size.x - radius * 2.0) / gap_count)
-	var first_x := (size.x - (_max_level - 1) * fitted_spacing) / 2.0
+	var gap_count := _max_level - 1
+	var fitted_spacing := minf(spacing, (size.x - radius * 2.0) / maxi(gap_count, 1))
+	var first_x := (size.x - gap_count * fitted_spacing) / 2.0
 	var centre_y := size.y / 2.0
 
 	for index in _max_level:
