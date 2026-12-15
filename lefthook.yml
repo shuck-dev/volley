@@ -98,6 +98,9 @@ pre-commit:
         - "addons/**"
         - "build/**"
       run: python3 .ci/check_comments.py {staged_files}
+    ci-tests:
+      glob: ".ci/{check_comments.py,tests/**}"
+      run: python3 -m unittest discover -s .ci/tests
     docs-prose:
       glob: "docs/**/*.md"
       exclude:
