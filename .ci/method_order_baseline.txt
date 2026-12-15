@@ -22,7 +22,6 @@ scripts/entities/player_paddle.gd
 scripts/hud/ball_drop_overlay.gd
 scripts/hud/segment_display.gd
 scripts/items/ball_manager.gd
-scripts/progression/progression_manager.gd
 scripts/progression/save/save_manager.gd
 scripts/shop/shop.gd
 scripts/shop/soul_flight.gd
