@@ -58,10 +58,13 @@ func put_into_play(position: Vector2, velocity: Vector2) -> void:
 	BallTracker.bring_into_play(key, position, velocity)
 
 
-## Leaves the ball at rest in the venue, where it can be picked up again.
+## Lets the ball go in the venue, to join the rally if it flies onto the court or else to rest.
 func release_at_rest(position: Vector2, velocity: Vector2) -> void:
 	_discard_body()
-	BallTracker.release_into_rest(key, position, velocity)
+
+	var ball := BallTracker.release_into_rest(key, position, velocity)
+	ball.is_thrown = true
+
 	BallManager.mark_loose_in_venue(key, position)
 
 

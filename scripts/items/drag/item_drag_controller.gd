@@ -229,22 +229,23 @@ func _track_cursor_motion(sample_position: Vector2) -> void:
 			break
 
 
+## The hand's velocity at release, zero when it holds still.
 func _compute_release_velocity() -> Vector2:
 	if _cursor_samples.size() < 2:
-		return BallManager.get_default_ball_launch_velocity()
+		return Vector2.ZERO
 
 	var first: CursorSample = _cursor_samples[0]
 	var last: CursorSample = _cursor_samples[_cursor_samples.size() - 1]
 	var time_delta: float = last.time - first.time
 
 	if time_delta <= 0.0:
-		return BallManager.get_default_ball_launch_velocity()
+		return Vector2.ZERO
 
 	var pos_delta: Vector2 = last.position - first.position
 	var velocity: Vector2 = pos_delta / time_delta
 
 	if velocity.length() < 1.0:
-		return BallManager.get_default_ball_launch_velocity()
+		return Vector2.ZERO
 
 	return velocity
 

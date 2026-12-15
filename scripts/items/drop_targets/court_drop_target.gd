@@ -1,6 +1,16 @@
 class_name CourtDropTarget
 extends DropTarget
 
+## Below this sideways speed a ball only bounces on the spot, so it takes the default serve.
+const MIN_SIDEWAYS_SPEED := 1.0
+
+
+# A thrown ball leaves the hand outside the court, so only its flight can bring it into play.
+func _physics_process(_delta: float) -> void:
+	for ball: Ball in BallTracker.get_balls():
+		if ball.is_thrown and contains_point(ball.global_position):
+			_catch_thrown_ball(ball)
+
 
 func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vector2) -> bool:
 	if not contains_point(world_position):
@@ -14,6 +24,24 @@ func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vecto
 
 
 func accept(item: HeldBall, world_position: Vector2, gesture_velocity: Vector2) -> bool:
-	item.put_into_play(world_position, gesture_velocity)
+	item.put_into_play(world_position, _launch_velocity(gesture_velocity))
 
 	return true
+
+
+func _catch_thrown_ball(ball: Ball) -> void:
+	ball.is_thrown = false
+
+	if LevitationCapacity.is_full(0):
+		return
+
+	BallTracker.bring_into_play(
+		ball.ball_key, ball.global_position, _launch_velocity(ball.linear_velocity)
+	)
+
+
+func _launch_velocity(velocity: Vector2) -> Vector2:
+	if absf(velocity.x) < MIN_SIDEWAYS_SPEED:
+		return BallManager.get_default_ball_launch_velocity()
+
+	return velocity

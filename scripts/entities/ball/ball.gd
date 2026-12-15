@@ -51,6 +51,9 @@ var scaled_speed := 0.0
 ## A temporary ball is untracked by BallManager and the save file.
 var is_temporary := false
 
+## Let go outside the court and not yet settled or struck, so reaching the court puts it into play.
+var is_thrown := false
+
 ## Hard speed ceiling no item or effect may exceed.
 var ball_world_max_speed: float
 
@@ -192,7 +195,7 @@ func register_miss_zone(zone: MissZone) -> void:
 
 
 func _on_miss_zone_body_entered(body: Node) -> void:
-	if _suppress_miss_detection:
+	if _suppress_miss_detection or is_thrown:
 		return
 
 	if body == self:
@@ -261,13 +264,10 @@ func enter_play() -> void:
 	_suppress_miss_detection = false
 	PLAY_ACTIVE_CONFIG.apply(self)
 
-	var above_bound: bool = global_position.y < bound_y
-
-	if above_bound:
+	if global_position.y < bound_y:
 		_enter_arc()
 	else:
-		gravity_scale = 0.0
-		set_play_state(PlayState.PLAY_NORMAL)
+		_enter_normal()
 
 
 # OUT_REST: gravity on, REST material, damping engaged. Body keeps its current velocity.
