@@ -57,11 +57,11 @@ Nothing but the rally and its world draws on the court. The volley count and the
 
 `InterfaceLayer` is a `CanvasLayer` that ignores the camera. It carries the player interface that suits a fixed screen position. Each element goes on this layer or in the world, wherever it suits best. Diegetic stays the aim in both, so an interface element can carry an in-fiction look.
 
-The interface floats bare on the screen. The ball kit sits in the bottom-left corner. The recruit panel, the upgrades button and the shop button sit in the bottom-right corner, and the shop button shows the soul balance.
+The interface floats bare on the screen. The ball kit sits in the bottom-left corner. The recruit panel, the upgrades button and the shop button sit in the bottom-right corner. The soul balance shows on its own board beside the volley count.
 
 The shop is a drawer. The shop button raises the table from the bottom edge of the screen, standing just left of the buttons, and lowers it again.
 
-The volley count shows on a red pixel-art seven-segment board, drawn in whole real screen pixels at any window size. The board sits at the bottom centre for now; the volley count moves onto the court as a fixture later. The autoplay status shows as a tag that rises from the board.
+The volley count shows on a red pixel-art seven-segment board, drawn in whole real screen pixels at any window size. Each level of its digits upgrade adds one digit. When a rally passes the largest number the board holds, the board shows all nines. The board sits at the bottom centre for now; the volley count moves onto the court as a fixture later. The autoplay status shows as a tag that rises from the board.
 
 ---
 
