@@ -31,3 +31,4 @@ func test_changed_digits_returns_only_digits_that_differ() -> void:
 
 func test_changed_digits_returns_every_digit_when_length_changes() -> void:
 	assert_eq(LightScript.changed_digits(99, 100), [0, 1, 2])
+	assert_eq(LightScript.changed_digits(100, 99), [0, 1])
