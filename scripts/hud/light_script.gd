@@ -6,8 +6,9 @@ extends RefCounted
 ## The box each digit is written in, its width one unit.
 const GLYPH_BOX := Vector2(1.0, 1.4)
 
-# Plain arrays, since a constant Array[PackedVector2Array] built from them reads back garbage.
-const _DIGIT_POINTS: Array = [
+# Plain arrays, since constant PackedVector2Array values built from them read back garbage.
+const _DIGIT_POINTS: Dictionary[int, Array] = {
+	0:
 	[
 		Vector2(0.55, 0.05),
 		Vector2(0.25, 0.15),
@@ -20,12 +21,14 @@ const _DIGIT_POINTS: Array = [
 		Vector2(0.68, 0.07),
 		Vector2(0.45, 0.12),
 	],
+	1:
 	[
 		Vector2(0.28, 0.32),
 		Vector2(0.6, 0.05),
 		Vector2(0.56, 0.7),
 		Vector2(0.5, 1.35),
 	],
+	2:
 	[
 		Vector2(0.15, 0.32),
 		Vector2(0.38, 0.07),
@@ -37,6 +40,7 @@ const _DIGIT_POINTS: Array = [
 		Vector2(0.5, 1.24),
 		Vector2(0.92, 1.3),
 	],
+	3:
 	[
 		Vector2(0.15, 0.2),
 		Vector2(0.45, 0.05),
@@ -48,12 +52,14 @@ const _DIGIT_POINTS: Array = [
 		Vector2(0.5, 1.36),
 		Vector2(0.14, 1.2),
 	],
+	4:
 	[
 		Vector2(0.72, 1.36),
 		Vector2(0.66, 0.05),
 		Vector2(0.1, 0.9),
 		Vector2(0.95, 0.88),
 	],
+	5:
 	[
 		Vector2(0.86, 0.05),
 		Vector2(0.32, 0.08),
@@ -64,6 +70,7 @@ const _DIGIT_POINTS: Array = [
 		Vector2(0.5, 1.36),
 		Vector2(0.15, 1.2),
 	],
+	6:
 	[
 		Vector2(0.76, 0.08),
 		Vector2(0.36, 0.3),
@@ -75,12 +82,14 @@ const _DIGIT_POINTS: Array = [
 		Vector2(0.36, 0.72),
 		Vector2(0.16, 0.96),
 	],
+	7:
 	[
 		Vector2(0.1, 0.12),
 		Vector2(0.9, 0.08),
 		Vector2(0.56, 0.65),
 		Vector2(0.36, 1.36),
 	],
+	8:
 	[
 		Vector2(0.62, 0.08),
 		Vector2(0.26, 0.2),
@@ -94,6 +103,7 @@ const _DIGIT_POINTS: Array = [
 		Vector2(0.8, 0.18),
 		Vector2(0.6, 0.08),
 	],
+	9:
 	[
 		Vector2(0.85, 0.4),
 		Vector2(0.6, 0.65),
@@ -105,7 +115,7 @@ const _DIGIT_POINTS: Array = [
 		Vector2(0.7, 1.0),
 		Vector2(0.45, 1.36),
 	],
-]
+}
 
 
 ## One digit as the points its pen stroke passes through, inside GLYPH_BOX.
@@ -117,9 +127,6 @@ static func digit_stroke(digit: int) -> PackedVector2Array:
 
 ## The stroke through `points` rounded into a curve, with `steps` points between each pair.
 static func smooth(points: PackedVector2Array, steps: int) -> PackedVector2Array:
-	if points.size() < 3 or steps < 1:
-		return points
-
 	var curve := PackedVector2Array()
 	var last := points.size() - 1
 
