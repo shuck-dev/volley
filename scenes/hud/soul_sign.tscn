@@ -10,10 +10,8 @@ content_margin_right = 6.0
 content_margin_bottom = 3.0
 bg_color = Color(0.04, 0.03, 0.03, 1)
 
-[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
-blend_mode = 1
-
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_light"]
+resource_local_to_scene = true
 shader = ExtResource("2_light")
 
 [node name="SoulBoard" type="PanelContainer" unique_id=1490882351]
@@ -39,14 +37,14 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_backing")
 
 [node name="SoulSign" type="Control" parent="Content/Backing" unique_id=1203948761 node_paths=PackedStringArray("mote_spawn")]
-material = SubResource("CanvasItemMaterial_add")
+material = SubResource("ShaderMaterial_light")
+texture_filter = 2
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("1_sign")
 mote_spawn = NodePath("MoteSpawn")
-stroke_material = SubResource("ShaderMaterial_light")
 
 [node name="MoteSpawn" type="Marker2D" parent="Content/Backing/SoulSign" unique_id=482917365]
 position = Vector2(8, 11)
