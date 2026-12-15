@@ -18,36 +18,11 @@ script = ExtResource("2_upglvl")
 cost = 900
 value = 3.0
 
-[sub_resource type="Resource" id="UpgradeLevel_4"]
-script = ExtResource("2_upglvl")
-cost = 2500
-value = 4.0
-
-[sub_resource type="Resource" id="UpgradeLevel_5"]
-script = ExtResource("2_upglvl")
-cost = 6000
-value = 5.0
-
-[sub_resource type="Resource" id="UpgradeLevel_6"]
-script = ExtResource("2_upglvl")
-cost = 13000
-value = 6.0
-
-[sub_resource type="Resource" id="UpgradeLevel_7"]
-script = ExtResource("2_upglvl")
-cost = 22500
-value = 7.0
-
-[sub_resource type="Resource" id="UpgradeLevel_8"]
-script = ExtResource("2_upglvl")
-cost = 32500
-value = 8.0
-
 [resource]
 script = ExtResource("1_upgdef")
 key = &"scoreboard_digits"
 display_name = "Volley Count Digits"
 description = "+1 volley count digit"
 icon_path = "uid://8wvfeep4qi32"
-levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_1"), SubResource("UpgradeLevel_2"), SubResource("UpgradeLevel_3"), SubResource("UpgradeLevel_4"), SubResource("UpgradeLevel_5"), SubResource("UpgradeLevel_6"), SubResource("UpgradeLevel_7"), SubResource("UpgradeLevel_8")])
+levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_1"), SubResource("UpgradeLevel_2"), SubResource("UpgradeLevel_3")])
 required_upgrade = &"volley_count_readout"

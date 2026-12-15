@@ -30,6 +30,8 @@
 [ext_resource type="Resource" uid="uid://btcjyng7lkfg1" path="res://resources/upgrades/multiplier_cap_4.tres" id="multiplier_cap_4"]
 [ext_resource type="Resource" uid="uid://qxt2yajnfil8" path="res://resources/upgrades/shop.tres" id="shop"]
 [ext_resource type="Resource" uid="uid://dyr8qyuae8q2" path="res://resources/upgrades/scoreboard_digits.tres" id="scoreboard_digits"]
+[ext_resource type="Resource" uid="uid://du6ir6u37ovk" path="res://resources/upgrades/scoreboard_digits_2.tres" id="scoreboard_digits_2"]
+[ext_resource type="Resource" uid="uid://bvxdk8xfawvxl" path="res://resources/upgrades/scoreboard_digits_3.tres" id="scoreboard_digits_3"]
 
 [sub_resource type="Gradient" id="Gradient_ground"]
 colors = PackedColorArray(0.973, 0.949, 0.89, 1, 0.91, 0.867, 0.769, 1)
@@ -153,6 +155,14 @@ upgrade = ExtResource("u4_volley_count_readout")
 [node name="ScoreboardDigitsNode" parent="Screen/Graph/Board" unique_id=1840382059 instance=ExtResource("6_node")]
 layout_mode = 0
 upgrade = ExtResource("scoreboard_digits")
+
+[node name="ScoreboardDigits2Node" parent="Screen/Graph/Board" unique_id=1456308744 instance=ExtResource("6_node")]
+layout_mode = 0
+upgrade = ExtResource("scoreboard_digits_2")
+
+[node name="ScoreboardDigits3Node" parent="Screen/Graph/Board" unique_id=190732642 instance=ExtResource("6_node")]
+layout_mode = 0
+upgrade = ExtResource("scoreboard_digits_3")
 
 [node name="FeederNode" parent="Screen/Graph/Board" unique_id=1460217793 instance=ExtResource("6_node")]
 layout_mode = 0

@@ -34,6 +34,8 @@ const _DEFINITION_PATHS: Array[String] = [
 	"res://resources/upgrades/kit_size.tres",
 	"res://resources/upgrades/volley_count_readout.tres",
 	"res://resources/upgrades/scoreboard_digits.tres",
+	"res://resources/upgrades/scoreboard_digits_2.tres",
+	"res://resources/upgrades/scoreboard_digits_3.tres",
 	"res://resources/upgrades/personal_best_readout.tres",
 	"res://resources/upgrades/feeder.tres",
 	"res://resources/upgrades/feeder_capacity.tres",
