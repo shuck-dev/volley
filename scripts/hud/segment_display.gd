@@ -23,6 +23,9 @@ const DIGIT_SEGMENTS: Array[int] = [
 ## The size of one digit's glyph, in glyph pixels.
 const GLYPH_SIZE := Vector2i(13, 23)
 
+## The most digits a display can hold.
+const MAX_DIGITS := 10
+
 ## How far a screen scale may sit above a whole number and still count as it.
 const SCALE_TOLERANCE := 0.01
 
@@ -39,9 +42,9 @@ const BACKING_MARGIN := 2
 		queue_redraw()
 
 ## How many digits the display holds.
-@export_range(1, 10) var digit_count: int = 4:
+@export_range(1, MAX_DIGITS) var digit_count: int = 4:
 	set(new_count):
-		digit_count = clampi(new_count, 1, 10)
+		digit_count = clampi(new_count, 1, MAX_DIGITS)
 		update_minimum_size()
 		queue_redraw()
 
