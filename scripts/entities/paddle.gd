@@ -38,6 +38,7 @@ var _paddle_speed: float = 0.0
 
 var _animation_controller: PaddleAnimationController
 var _balls_in_swing_zone: Array[Ball] = []
+var _swung_at_ball_id := 0
 
 
 func _ready() -> void:
@@ -289,6 +290,9 @@ func _on_swing_zone_exited(body: Node) -> void:
 
 	_balls_in_swing_zone.erase(ball)
 
+	if ball.get_instance_id() == _swung_at_ball_id:
+		_swung_at_ball_id = 0
+
 
 func _try_anticipated_swing() -> void:
 	for ball in _balls_in_swing_zone:
@@ -297,6 +301,10 @@ func _try_anticipated_swing() -> void:
 			continue
 
 		if _lane_x * ball.linear_velocity.x <= 0:
+			continue
+
+		# A ball that already drew a swing on this approach draws no second one.
+		if ball.get_instance_id() == _swung_at_ball_id:
 			continue
 
 		var speed_scale: float = (
@@ -314,12 +322,19 @@ func _try_anticipated_swing() -> void:
 			continue
 
 		sprite.speed_scale = speed_scale
+		_swung_at_ball_id = ball.get_instance_id()
 		_animation_controller.start_swing(is_grounded(), _is_crouching())
 
 		return
 
 
-func _on_paddle_hit_for_swing(_ball: Ball) -> void:
+func _on_paddle_hit_for_swing(ball: Ball) -> void:
+	# An early swing that finished before a slow ball arrived already played this hit.
+	if ball.get_instance_id() == _swung_at_ball_id:
+		_swung_at_ball_id = 0
+
+		return
+
 	_start_hit_swing()
 
 
