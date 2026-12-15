@@ -4,8 +4,6 @@ signal shop_unlocked_changed(is_unlocked: bool)
 signal partner_recruit_available(partner: PartnerDefinition)
 signal partner_recruited(partner_key: StringName)
 
-const _CONFIG_PATH := "res://resources/progression_config.tres"
-
 const _PARTNER_PATHS: Array[String] = [
 	"res://resources/partners/martha.tres",
 ]
@@ -13,21 +11,14 @@ const _PARTNER_PATHS: Array[String] = [
 ## Loaded in _ready, not preloaded, because a preload is a parse-time cycle the web export rejects.
 var partners_roster: Array[PartnerDefinition] = []
 
-var _config: ProgressionConfig
-
 
 func _ready() -> void:
 	for path in _PARTNER_PATHS:
 		partners_roster.append(load(path))
 
-	if _config == null:
-		_config = load(_CONFIG_PATH)
-
-	EconomyManager.soul_balance_changed.connect(_on_soul_balance_changed)
-	SaveManager.save_cleared.connect(_force_shop_unlocked)
+	EconomyManager.soul_balance_changed.connect(_check_partner_unlocks.unbind(1))
+	UpgradeManager.upgrade_level_changed.connect(_on_upgrade_level_changed)
 	SaveManager.save_cleared.connect(grant_starting_balls)
-
-	_force_shop_unlocked()
 
 	if SaveManager.is_new_save:
 		grant_starting_balls()
@@ -45,20 +36,6 @@ func grant_starting_balls() -> void:
 	for item: BallDefinition in BallManager.items:
 		if item.is_starting_ball:
 			BallManager.activate(BallManager.take(item.key))
-
-
-## Shop unlock progression is disabled until progression is prioritised.
-func _force_shop_unlocked() -> void:
-	if SaveManager.unlocks.shop_unlocked:
-		return
-
-	SaveManager.unlocks.shop_unlocked = true
-
-	shop_unlocked_changed.emit(true)
-
-
-func get_config() -> ProgressionConfig:
-	return _config
 
 
 ## Returns whether the shop has been unlocked.
@@ -116,20 +93,9 @@ func recruit_partner(partner_key: StringName) -> bool:
 	return true
 
 
-func _on_soul_balance_changed(_balance: int) -> void:
-	_check_shop_unlock()
-	_check_partner_unlocks()
-
-
-func _check_shop_unlock() -> void:
-	if SaveManager.unlocks.shop_unlocked:
-		return
-
-	if EconomyManager.get_total_soul_earned() >= _config.shop_unlock_threshold:
-		SaveManager.unlocks.shop_unlocked = true
-		SaveManager.save()
-
-		shop_unlocked_changed.emit(true)
+func _on_upgrade_level_changed(upgrade_key: StringName, level: int) -> void:
+	if upgrade_key == UpgradeManager.SHOP_KEY and level > 0:
+		unlock_shop()
 
 
 func _check_partner_unlocks() -> void:

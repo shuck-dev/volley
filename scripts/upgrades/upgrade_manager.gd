@@ -18,10 +18,12 @@ const FEED_RATE_KEY: StringName = &"feed_rate"
 
 const CONSOLIDATION_AMOUNT_KEY: StringName = &"consolidation_amount"
 const MULTIPLIER_CAP_KEY: StringName = &"multiplier_cap"
+const SHOP_KEY: StringName = &"shop"
 
 const _DEFINITION_PATHS: Array[String] = [
 	"res://resources/upgrades/consolidation_amount.tres",
 	"res://resources/upgrades/multiplier_cap.tres",
+	"res://resources/upgrades/shop.tres",
 	"res://resources/upgrades/consolidation_amount_2.tres",
 	"res://resources/upgrades/multiplier_cap_2.tres",
 	"res://resources/upgrades/multiplier_cap_3.tres",

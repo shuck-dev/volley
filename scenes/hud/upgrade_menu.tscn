@@ -28,6 +28,7 @@
 [ext_resource type="Resource" uid="uid://s7041jgrnk6t" path="res://resources/upgrades/multiplier_cap_2.tres" id="multiplier_cap_2"]
 [ext_resource type="Resource" uid="uid://12n1muafe6l" path="res://resources/upgrades/multiplier_cap_3.tres" id="multiplier_cap_3"]
 [ext_resource type="Resource" uid="uid://btcjyng7lkfg1" path="res://resources/upgrades/multiplier_cap_4.tres" id="multiplier_cap_4"]
+[ext_resource type="Resource" uid="uid://qxt2yajnfil8" path="res://resources/upgrades/shop.tres" id="shop"]
 
 [sub_resource type="Gradient" id="Gradient_ground"]
 colors = PackedColorArray(0.973, 0.949, 0.89, 1, 0.91, 0.867, 0.769, 1)
@@ -111,6 +112,10 @@ upgrade = ExtResource("consolidation_amount")
 [node name="MultiplierCapNode" parent="Screen/Graph/Board" unique_id=1844673435 instance=ExtResource("6_node")]
 layout_mode = 0
 upgrade = ExtResource("multiplier_cap")
+
+[node name="ShopNode" parent="Screen/Graph/Board" unique_id=1644948062 instance=ExtResource("6_node")]
+layout_mode = 0
+upgrade = ExtResource("shop")
 
 [node name="ConsolidationAmount2Node" parent="Screen/Graph/Board" unique_id=1966215678 instance=ExtResource("6_node")]
 layout_mode = 0
