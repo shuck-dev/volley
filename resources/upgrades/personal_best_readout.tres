@@ -5,7 +5,7 @@
 
 [sub_resource type="Resource" id="UpgradeLevel_1"]
 script = ExtResource("2_upglvl")
-cost = 40
+cost = 900
 value = 1.0
 
 [resource]

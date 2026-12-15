@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="UpgradeDefinition" format=3 uid="uid://s7041jgrnk6t"]
+
+[ext_resource type="Script" uid="uid://co8js53j400t4" path="res://scripts/upgrades/upgrade_definition.gd" id="1_upgdef"]
+[ext_resource type="Script" uid="uid://2pjv5h4r2ls1" path="res://scripts/upgrades/upgrade_level.gd" id="2_upglvl"]
+
+[sub_resource type="Resource" id="UpgradeLevel_1"]
+script = ExtResource("2_upglvl")
+cost = 5000
+value = 5.0
+
+[sub_resource type="Resource" id="UpgradeLevel_2"]
+script = ExtResource("2_upglvl")
+cost = 8500
+value = 10.0
+
+[sub_resource type="Resource" id="UpgradeLevel_3"]
+script = ExtResource("2_upglvl")
+cost = 10000
+value = 15.0
+
+[resource]
+script = ExtResource("1_upgdef")
+key = &"multiplier_cap_2"
+display_name = "Multiplier Cap"
+description = "+5 max soul per hit"
+icon_path = "uid://ca43tn1dsq4en"
+levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_1"), SubResource("UpgradeLevel_2"), SubResource("UpgradeLevel_3")])
+required_upgrade = &"multiplier_cap"
+continues_upgrade = &"multiplier_cap"

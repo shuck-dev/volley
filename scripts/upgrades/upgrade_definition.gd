@@ -19,6 +19,9 @@ extends Resource
 ## Must be owned at level one or more before this upgrade can be bought, empty for the root.
 @export var required_upgrade: StringName
 
+## The line this card extends, while required_upgrade names the card before it.
+@export var continues_upgrade: StringName
+
 ## Kept off the board until play reveals it.
 @export var is_hidden := false
 
@@ -34,6 +37,11 @@ func get_max_level() -> int:
 ## Whether an owned level has reached the last one.
 func is_maxed_at(owned_level: int) -> bool:
 	return owned_level >= get_max_level()
+
+
+## Whether this card extends another line rather than starting its own.
+func is_continuation() -> bool:
+	return continues_upgrade != &""
 
 
 ## Whether owning the required upgrade at required_level opens this one.

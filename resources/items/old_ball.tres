@@ -4,11 +4,18 @@
 [ext_resource type="Script" uid="uid://bj6k0psydteb8" path="res://scripts/core/ball/speed_tier_table.gd" id="3_05dw7"]
 [ext_resource type="PackedScene" uid="uid://212nmv8i311x" path="res://scenes/balls/old_ball.tscn" id="3_scene"]
 [ext_resource type="Script" uid="uid://biro0uh4dcwbj" path="res://scripts/core/ball/speed_tier.gd" id="4_idlrb"]
+[ext_resource type="Script" uid="uid://db8od7k6e40k" path="res://scripts/core/ball/base_ball_stats.gd" id="5_stats"]
+
+[sub_resource type="Resource" id="Resource_old_ball_stats"]
+script = ExtResource("5_stats")
+ball_speed_min = 225.0
+ball_speed_max = 2000.0
+ball_speed_increment = 200.0
 
 [sub_resource type="Resource" id="Resource_w0o1v"]
 script = ExtResource("4_idlrb")
-floor_fraction = 0.5
-ceiling_fraction = 0.8
+floor_fraction = 0.35
+ceiling_fraction = 0.45
 metadata/_custom_type_script = "uid://biro0uh4dcwbj"
 
 [sub_resource type="Resource" id="Resource_rjybp"]
@@ -24,3 +31,4 @@ description = "Worn smooth on one side from years of rallies."
 scene = ExtResource("3_scene")
 is_starting_ball = true
 speed_tiers = SubResource("Resource_rjybp")
+stats = SubResource("Resource_old_ball_stats")

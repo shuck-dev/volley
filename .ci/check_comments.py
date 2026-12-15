@@ -13,7 +13,7 @@ DIRECTIVE = re.compile(r"^\s*(shellcheck|noqa|type:|pylint:|mypy:|pyright:|ruff:
 COMMENTED_CODE = re.compile(r"^ {2,}\S")
 CODE_SPAN = re.compile(r"`[^`]*`")
 SENTENCE_BREAK = re.compile(r"(?<!\be\.g)(?<!\bi\.e)(?<!\bvs)(?<!\betc)[.!?]\s+(?=[A-Z(\"'])")
-ISSUE_REFERENCE = r"(?:godot#\d+|#\d{1,5})\b"
+ISSUE_REFERENCE = r"(?:godot(?:-proposals)?#\d+|#\d{1,5})\b"
 ISSUE_REFERENCE_TOKEN = re.compile(r"(?<![\w/&#])" + ISSUE_REFERENCE)
 TRAILING_REFERENCES = re.compile(r",\s+" + ISSUE_REFERENCE + r"(?:\s+" + ISSUE_REFERENCE + r")*(?=[.!?][)\]}\"'`]*$)")
 TODO_REFERENCE = re.compile(r"^\s*todo:\s+" + ISSUE_REFERENCE + r"(?=\s)", re.IGNORECASE)

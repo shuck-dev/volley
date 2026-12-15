@@ -72,6 +72,9 @@ func _fill(upgrade: UpgradeDefinition) -> void:
 func _locked_text(upgrade: UpgradeDefinition) -> String:
 	var required := UpgradeManager.definitions[upgrade.required_upgrade]
 
+	if upgrade.is_continuation():
+		return "Requires %s at max level" % required.display_name
+
 	return "Requires %s" % required.display_name
 
 

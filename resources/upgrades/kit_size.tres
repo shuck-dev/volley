@@ -5,28 +5,18 @@
 
 [sub_resource type="Resource" id="UpgradeLevel_kit1"]
 script = ExtResource("2_upglvl")
-cost = 15
+cost = 1600
 value = 1.0
 
 [sub_resource type="Resource" id="UpgradeLevel_kit2"]
 script = ExtResource("2_upglvl")
-cost = 40
+cost = 4000
 value = 2.0
 
 [sub_resource type="Resource" id="UpgradeLevel_kit3"]
 script = ExtResource("2_upglvl")
-cost = 90
+cost = 10000
 value = 3.0
-
-[sub_resource type="Resource" id="UpgradeLevel_kit4"]
-script = ExtResource("2_upglvl")
-cost = 160
-value = 4.0
-
-[sub_resource type="Resource" id="UpgradeLevel_kit5"]
-script = ExtResource("2_upglvl")
-cost = 260
-value = 5.0
 
 [resource]
 script = ExtResource("1_upgdef")
@@ -34,5 +24,5 @@ key = &"kit_size"
 display_name = "Kit Size"
 description = "+1 Ball Kit slot"
 icon_path = "uid://bhuyeru86w48q"
-levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_kit1"), SubResource("UpgradeLevel_kit2"), SubResource("UpgradeLevel_kit3"), SubResource("UpgradeLevel_kit4"), SubResource("UpgradeLevel_kit5")])
-required_upgrade = &"movement_speed"
+levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_kit1"), SubResource("UpgradeLevel_kit2"), SubResource("UpgradeLevel_kit3")])
+required_upgrade = &"consolidation_amount"

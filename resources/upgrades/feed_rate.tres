@@ -5,28 +5,18 @@
 
 [sub_resource type="Resource" id="UpgradeLevel_feed_rate1"]
 script = ExtResource("2_upglvl")
-cost = 500
+cost = 6000
 value = 1.0
 
 [sub_resource type="Resource" id="UpgradeLevel_feed_rate2"]
 script = ExtResource("2_upglvl")
-cost = 1000
+cost = 12000
 value = 2.0
 
 [sub_resource type="Resource" id="UpgradeLevel_feed_rate3"]
 script = ExtResource("2_upglvl")
-cost = 2000
+cost = 25000
 value = 3.0
-
-[sub_resource type="Resource" id="UpgradeLevel_feed_rate4"]
-script = ExtResource("2_upglvl")
-cost = 4000
-value = 4.0
-
-[sub_resource type="Resource" id="UpgradeLevel_feed_rate5"]
-script = ExtResource("2_upglvl")
-cost = 8000
-value = 5.0
 
 [resource]
 script = ExtResource("1_upgdef")
@@ -34,6 +24,6 @@ key = &"feed_rate"
 display_name = "Feed Rate"
 description = "Reopens a faster notch on the feeder's knob"
 icon_path = "uid://bq5dog7qh3r43"
-levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_feed_rate1"), SubResource("UpgradeLevel_feed_rate2"), SubResource("UpgradeLevel_feed_rate3"), SubResource("UpgradeLevel_feed_rate4"), SubResource("UpgradeLevel_feed_rate5")])
+levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_feed_rate1"), SubResource("UpgradeLevel_feed_rate2"), SubResource("UpgradeLevel_feed_rate3")])
 required_upgrade = &"feeder"
 is_hidden = true

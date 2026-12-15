@@ -5,7 +5,7 @@
 
 [sub_resource type="Resource" id="UpgradeLevel_autoplay1"]
 script = ExtResource("2_upglvl")
-cost = 300
+cost = 400
 value = 1.0
 
 [resource]
@@ -15,4 +15,4 @@ display_name = "Autoplay"
 description = "Sam plays the rally alone"
 icon_path = "uid://ca43tn1dsq4en"
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_autoplay1")])
-required_upgrade = &"movement_speed"
+required_upgrade = &"consolidation_amount"

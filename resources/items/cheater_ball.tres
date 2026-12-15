@@ -9,4 +9,4 @@ key = "cheater"
 display_name = "Practice Ball"
 description = "Light plastic full of holes that catch the air."
 scene = ExtResource("2_scene")
-base_cost = 120
+base_cost = 27500

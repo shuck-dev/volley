@@ -3,6 +3,23 @@ extends GutTest
 const PaddleSwingMath: GDScript = preload("res://scripts/core/paddle/paddle_swing_math.gd")
 
 const MAX_SPEED_SCALE := 3.0
+const HITBOX_POSITION := Vector2(-700.0, 0.0)
+
+var time_to_contact_cases: Array = (
+	ParameterFactory
+	. named_parameters(
+		["ball_position", "ball_velocity", "expected"],
+		[
+			[Vector2(-580.0, 0.0), Vector2(-200.0, 0.0), 0.6],  # head-on: 120 away at 200
+			[Vector2(-640.0, -80.0), Vector2(-60.0, 80.0), 1.0],  # diagonal: 100 away at 100
+			[Vector2(-640.0, -80.0), Vector2(0.0, 200.0), 0.625],  # falling past: closes at 160
+			[Vector2(-580.0, 0.0), Vector2(0.0, 300.0), -1.0],  # moving across: never closes
+			[Vector2(-580.0, 0.0), Vector2(200.0, 0.0), -1.0],  # moving away
+			[Vector2(-580.0, 0.0), Vector2(-0.5, 0.0), -1.0],  # effectively stationary
+			[HITBOX_POSITION, Vector2(-200.0, 0.0), -1.0],  # already on the racket: no direction to close
+		]
+	)
+)
 
 # A 3-frame wind-up at 4 fps takes 0.75s.
 var speed_scale_cases: Array = (
@@ -39,29 +56,12 @@ var contact_frame_cases: Array = (
 )
 
 
-func test_time_to_contact_computes_seconds_from_distance_and_speed() -> void:
-	# 60-80-100 triangle: straight-line distance 100 at speed 100 gives 1.0s.
+func test_time_to_contact(row = use_parameters(time_to_contact_cases)) -> void:
 	var seconds: float = PaddleSwingMath.time_to_contact(
-		Vector2(-700.0, 0.0), Vector2(-580.0, 0.0), Vector2(-200.0, 0.0)
+		HITBOX_POSITION, row.ball_position, row.ball_velocity
 	)
 
-	assert_almost_eq(seconds, 0.6, 0.001)
-
-
-func test_time_to_contact_accounts_for_diagonal_approach() -> void:
-	var seconds: float = PaddleSwingMath.time_to_contact(
-		Vector2(-700.0, 0.0), Vector2(-640.0, -80.0), Vector2(-60.0, 80.0)
-	)
-
-	assert_almost_eq(seconds, 1.0, 0.001)
-
-
-func test_time_to_contact_returns_negative_one_when_ball_is_effectively_stationary() -> void:
-	var seconds: float = PaddleSwingMath.time_to_contact(
-		Vector2(-700.0, 0.0), Vector2(-580.0, 0.0), Vector2(0.5, 0.0)
-	)
-
-	assert_eq(seconds, -1.0)
+	assert_almost_eq(seconds, row.expected, 0.001)
 
 
 func test_anticipated_speed_scale(row = use_parameters(speed_scale_cases)) -> void:

@@ -2,14 +2,17 @@ class_name PaddleSwingMath
 extends RefCounted
 
 
-## Seconds until the ball reaches the racket hitbox, or -1.0 if effectively stationary.
+## Seconds until the ball reaches the racket hitbox at its closing speed, or -1.0 if not closing.
 static func time_to_contact(
 	hitbox_position: Vector2, ball_position: Vector2, ball_velocity: Vector2
 ) -> float:
-	if ball_velocity.length() < 1.0:
+	var to_hitbox: Vector2 = hitbox_position - ball_position
+	var closing_speed: float = ball_velocity.dot(to_hitbox.normalized())
+
+	if closing_speed < 1.0:
 		return -1.0
 
-	return hitbox_position.distance_to(ball_position) / ball_velocity.length()
+	return to_hitbox.length() / closing_speed
 
 
 ## Speed for a swing starting now to meet the ball, or -1.0 to wait or leave it to contact.

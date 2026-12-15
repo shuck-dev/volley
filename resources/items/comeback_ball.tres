@@ -9,4 +9,4 @@ key = "comeback"
 display_name = "Comeback"
 description = "Relegated to the toybox a long time ago."
 scene = ExtResource("2_scene")
-base_cost = 100
+base_cost = 17000

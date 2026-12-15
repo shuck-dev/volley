@@ -5,17 +5,17 @@
 
 [sub_resource type="Resource" id="UpgradeLevel_autoplay_speed1"]
 script = ExtResource("2_upglvl")
-cost = 500
+cost = 3000
 value = 0.075
 
 [sub_resource type="Resource" id="UpgradeLevel_autoplay_speed2"]
 script = ExtResource("2_upglvl")
-cost = 1000
+cost = 10000
 value = 0.15
 
 [sub_resource type="Resource" id="UpgradeLevel_autoplay_speed3"]
 script = ExtResource("2_upglvl")
-cost = 2000
+cost = 20000
 value = 0.225
 
 [resource]
