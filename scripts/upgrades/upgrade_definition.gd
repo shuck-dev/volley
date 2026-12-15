@@ -1,6 +1,9 @@
 class_name UpgradeDefinition
 extends Resource
 
+## The most levels one card holds, past which the line runs on in a continuation card.
+const MAX_LEVELS := 3
+
 @export var key: StringName
 @export var display_name: String
 
@@ -13,6 +16,8 @@ extends Resource
 @export_group("Levels")
 ## The stat the level values act on, where zero leaves the text as written.
 @export var stat_base_value := 0.0
+
+## At most MAX_LEVELS, with further levels on a card that sets continues_upgrade.
 @export var levels: Array[UpgradeLevel] = []
 
 @export_group("Unlock")

@@ -19,6 +19,7 @@ const FEED_RATE_KEY: StringName = &"feed_rate"
 const CONSOLIDATION_AMOUNT_KEY: StringName = &"consolidation_amount"
 const MULTIPLIER_CAP_KEY: StringName = &"multiplier_cap"
 const SHOP_KEY: StringName = &"shop"
+const SCOREBOARD_DIGITS_KEY: StringName = &"scoreboard_digits"
 
 const _DEFINITION_PATHS: Array[String] = [
 	"res://resources/upgrades/consolidation_amount.tres",
@@ -32,6 +33,9 @@ const _DEFINITION_PATHS: Array[String] = [
 	"res://resources/upgrades/return_angle.tres",
 	"res://resources/upgrades/kit_size.tres",
 	"res://resources/upgrades/volley_count_readout.tres",
+	"res://resources/upgrades/scoreboard_digits.tres",
+	"res://resources/upgrades/scoreboard_digits_2.tres",
+	"res://resources/upgrades/scoreboard_digits_3.tres",
 	"res://resources/upgrades/personal_best_readout.tres",
 	"res://resources/upgrades/feeder.tres",
 	"res://resources/upgrades/feeder_capacity.tres",
@@ -54,6 +58,12 @@ var _continuations_by_line: Dictionary[StringName, Array] = {}
 func _ready() -> void:
 	for path in _DEFINITION_PATHS:
 		var definition: UpgradeDefinition = load(path)
+
+		assert(
+			definition.get_max_level() <= UpgradeDefinition.MAX_LEVELS,
+			"%s has too many levels for one card, split it with continues_upgrade" % definition.key
+		)
+
 		definitions[definition.key] = definition
 
 		if definition.is_continuation():
