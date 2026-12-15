@@ -38,6 +38,8 @@ var _paddle_speed: float = 0.0
 
 var _animation_controller: PaddleAnimationController
 var _balls_in_swing_zone: Array[Ball] = []
+var _early_swing_ball_id := 0
+var _swung_at_ball_ids: Array[int] = []
 
 
 func _ready() -> void:
@@ -253,6 +255,7 @@ func _is_crouching() -> bool:
 func _on_animation_state_changed(state: StringName) -> void:
 	if not _animation_controller.is_swing_pending():
 		sprite.speed_scale = 1.0
+		_early_swing_ball_id = 0
 
 	if sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(state):
 		return
@@ -287,7 +290,13 @@ func _on_swing_zone_exited(body: Node) -> void:
 	if ball == null:
 		return
 
+	var ball_id := ball.get_instance_id()
+
 	_balls_in_swing_zone.erase(ball)
+	_swung_at_ball_ids.erase(ball_id)
+
+	if ball_id == _early_swing_ball_id:
+		_early_swing_ball_id = 0
 
 
 func _try_anticipated_swing() -> void:
@@ -297,6 +306,10 @@ func _try_anticipated_swing() -> void:
 			continue
 
 		if _lane_x * ball.linear_velocity.x <= 0:
+			continue
+
+		# A slow ball lingers in the zone after its swing, so it would draw another each frame.
+		if _swung_at_ball_ids.has(ball.get_instance_id()):
 			continue
 
 		var speed_scale: float = (
@@ -314,12 +327,24 @@ func _try_anticipated_swing() -> void:
 			continue
 
 		sprite.speed_scale = speed_scale
+		_early_swing_ball_id = ball.get_instance_id()
 		_animation_controller.start_swing(is_grounded(), _is_crouching())
 
 		return
 
 
-func _on_paddle_hit_for_swing(_ball: Ball) -> void:
+func _on_paddle_hit_for_swing(ball: Ball) -> void:
+	var ball_id := ball.get_instance_id()
+
+	if ball_id == _early_swing_ball_id:
+		_early_swing_ball_id = 0
+
+	# An early swing that finished before a slow ball arrived already played this hit.
+	if _swung_at_ball_ids.has(ball_id):
+		_swung_at_ball_ids.erase(ball_id)
+
+		return
+
 	_start_hit_swing()
 
 
@@ -339,4 +364,8 @@ func _start_hit_swing() -> void:
 
 
 func _on_swing_finished() -> void:
+	# Only a swing played out counts, so one cut short by a landing leaves the contact its swing.
+	if _early_swing_ball_id != 0:
+		_swung_at_ball_ids.append(_early_swing_ball_id)
+
 	_animation_controller.finish_swing(is_grounded(), _is_crouching())
