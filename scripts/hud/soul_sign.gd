@@ -17,17 +17,14 @@ extends Control
 @export_range(1, 16) var curve_steps := 6
 
 @export_group("Stroke")
-## Width of the bright core of each stroke, in pixels.
+## Width of a stroke's bright core, in pixels, before the glow spreads round it.
 @export var core_width := 2.0
 
-## Width of the coloured halo round each stroke, in pixels.
-@export var halo_width := 8.0
+## Room left round the digits for the glow to spread into, in pixels.
+@export var glow_room := 8.0
 
-## How strongly the halo shows, from none to full.
-@export_range(0.0, 1.0) var halo_alpha := 0.4
-
-## How far the core leans from white toward soul's colour.
-@export_range(0.0, 1.0) var core_tint := 0.25
+## How many times finer than the sign the strokes are drawn, so their edges stay smooth.
+@export_range(1, 4) var render_scale := 3
 
 @export_group("Writing")
 ## Seconds to write one digit.
@@ -35,9 +32,6 @@ extends Control
 
 ## Seconds for a replaced digit to burn out.
 @export var fade_seconds := 0.3
-
-## Radius of the light at the pen tip, in pixels.
-@export var pen_tip_radius := 5.0
 
 @export_group("Pulse")
 ## How much brighter the sign swells as soul comes in.
@@ -51,12 +45,14 @@ extends Control
 
 
 class FadingStroke:
-	var points: PackedVector2Array
+	var line: Line2D
 	var life := 1.0
 
 
 var _value := 0
 var _strokes: Array[PackedVector2Array] = []
+var _viewport: SubViewport
+var _digit_lines: Array[Line2D] = []
 var _write_progress: Array[float] = []
 var _fading: Array[FadingStroke] = []
 var _pulse := 0.0
@@ -66,48 +62,48 @@ func _ready() -> void:
 	for digit in 10:
 		_strokes.append(LightScript.smooth(LightScript.digit_stroke(digit), curve_steps))
 
+	assert(material is ShaderMaterial, "The soul sign needs its glow shader as its material")
+
+	_viewport = SubViewport.new()
+	_viewport.transparent_bg = true
+	_viewport.disable_3d = true
+	_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+
+	add_child(_viewport)
+
 	_value = EconomyManager.get_soul_balance()
-	_write_progress.resize(str(_value).length())
+	_resize_digit_lines(str(_value).length())
 	_write_progress.fill(1.0)
 
 	EconomyManager.soul_balance_changed.connect(_on_soul_balance_changed)
-	update_minimum_size()
+	_fit_to_digits()
+	_refresh_lines()
 	set_process(false)
 
 
-# Redrawing on every processing frame, the last included, leaves no faded stroke behind.
+# Refreshing on every processing frame, the last included, leaves no faded stroke behind.
 func _process(delta: float) -> void:
 	_advance_writing(delta)
 	_age_fading(delta)
 	_pulse = move_toward(_pulse, 0.0, delta / pulse_seconds)
 
-	queue_redraw()
+	_refresh_lines()
 
 	if not _is_animating():
 		set_process(false)
 
 
 func _get_minimum_size() -> Vector2:
-	return Vector2(str(_value).length() * _digit_advance() - digit_gap, glyph_height)
+	var digits_size := Vector2(str(_value).length() * _digit_advance() - digit_gap, glyph_height)
+
+	return digits_size + Vector2.ONE * glow_room * 2.0
 
 
+# The strokes draw into the viewport as plain cores, and this sign's material blurs them into glow.
 func _draw() -> void:
-	var colour: Color = SoulMote.colour_for(_value)
-	var brightness := 1.0 + _pulse
-
-	for stroke in _fading:
-		_draw_light(stroke.points, colour, stroke.life * brightness)
-
-	var text := str(_value)
-
-	for index in text.length():
-		var stroke := _placed_stroke(int(text[index]), index)
-		var written := LightScript.written_part(stroke, _write_progress[index])
-
-		_draw_light(written, colour, brightness)
-
-		if _write_progress[index] < 1.0 and not written.is_empty():
-			_draw_pen_tip(written[written.size() - 1], colour)
+	draw_texture_rect(
+		_viewport.get_texture(), Rect2(Vector2.ZERO, get_combined_minimum_size()), false
+	)
 
 
 func _on_soul_balance_changed(balance: int) -> void:
@@ -119,7 +115,7 @@ func _on_soul_balance_changed(balance: int) -> void:
 
 	if str(balance).length() != old_text.length():
 		_burn_out_all(old_text)
-		_write_progress.resize(str(balance).length())
+		_resize_digit_lines(str(balance).length())
 	else:
 		for index in changed:
 			_burn_out(int(old_text[index]), index)
@@ -130,8 +126,35 @@ func _on_soul_balance_changed(balance: int) -> void:
 	_pulse = swell if balance > _value else -gutter
 	_value = balance
 
-	update_minimum_size()
+	_fit_to_digits()
+	_refresh_lines()
 	set_process(true)
+
+
+func _fit_to_digits() -> void:
+	update_minimum_size()
+	_viewport.size = Vector2i((get_combined_minimum_size() * render_scale).ceil())
+	queue_redraw()
+
+
+func _refresh_lines() -> void:
+	var text := str(_value)
+
+	for index in text.length():
+		_digit_lines[index].points = LightScript.written_part(
+			_placed_stroke(int(text[index]), index), _write_progress[index]
+		)
+
+	for stroke in _fading:
+		stroke.line.default_color = Color(Color.WHITE, stroke.life)
+
+	_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+	var glow := material as ShaderMaterial
+
+	glow.set_shader_parameter(&"soul_colour", SoulMote.colour_for(_value))
+	glow.set_shader_parameter(&"brightness", 1.0 + _pulse)
+	glow.set_shader_parameter(&"texel_scale", float(render_scale))
 
 
 func _advance_writing(delta: float) -> void:
@@ -142,6 +165,9 @@ func _advance_writing(delta: float) -> void:
 func _age_fading(delta: float) -> void:
 	for stroke in _fading:
 		stroke.life -= delta / fade_seconds
+
+		if stroke.life <= 0.0:
+			stroke.line.queue_free()
 
 	_fading.assign(_fading.filter(func(stroke: FadingStroke) -> bool: return stroke.life > 0.0))
 
@@ -154,6 +180,18 @@ func _is_unwritten(progress: float) -> bool:
 	return progress < 1.0
 
 
+func _resize_digit_lines(count: int) -> void:
+	while _digit_lines.size() < count:
+		_digit_lines.append(_new_line())
+
+	while _digit_lines.size() > count:
+		var line: Line2D = _digit_lines.pop_back()
+
+		line.queue_free()
+
+	_write_progress.resize(count)
+
+
 func _burn_out_all(old_text: String) -> void:
 	for index in old_text.length():
 		_burn_out(int(old_text[index]), index)
@@ -162,14 +200,31 @@ func _burn_out_all(old_text: String) -> void:
 # Only the part already written burns out, so a digit caught mid-write never flashes whole.
 func _burn_out(digit: int, index: int) -> void:
 	var stroke := FadingStroke.new()
-	stroke.points = LightScript.written_part(_placed_stroke(digit, index), _write_progress[index])
+	stroke.line = _new_line()
+	stroke.line.points = LightScript.written_part(
+		_placed_stroke(digit, index), _write_progress[index]
+	)
 
 	_fading.append(stroke)
 
 
+func _new_line() -> Line2D:
+	var line := Line2D.new()
+	line.width = core_width * render_scale
+	line.default_color = Color.WHITE
+	line.joint_mode = Line2D.LINE_JOINT_ROUND
+	line.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	line.end_cap_mode = Line2D.LINE_CAP_ROUND
+	line.antialiased = true
+
+	_viewport.add_child(line)
+
+	return line
+
+
 func _placed_stroke(digit: int, index: int) -> PackedVector2Array:
-	var glyph_scale := glyph_height / LightScript.GLYPH_BOX.y
-	var offset := Vector2(index * _digit_advance(), 0.0)
+	var glyph_scale := glyph_height / LightScript.GLYPH_BOX.y * render_scale
+	var offset := (Vector2(index * _digit_advance(), 0.0) + Vector2.ONE * glow_room) * render_scale
 	var placed := PackedVector2Array()
 
 	for point in _strokes[digit]:
@@ -180,20 +235,3 @@ func _placed_stroke(digit: int, index: int) -> PackedVector2Array:
 
 func _digit_advance() -> float:
 	return LightScript.GLYPH_BOX.x * glyph_height / LightScript.GLYPH_BOX.y + digit_gap
-
-
-func _draw_light(points: PackedVector2Array, colour: Color, strength: float) -> void:
-	if points.size() < 2:
-		return
-
-	var halo := Color(colour, halo_alpha * strength)
-	var core := Color(Color.WHITE.lerp(colour, core_tint), strength)
-
-	draw_polyline(points, halo, halo_width, true)
-	draw_polyline(points, core, core_width, true)
-
-
-func _draw_pen_tip(tip: Vector2, colour: Color) -> void:
-	draw_circle(tip, pen_tip_radius, Color(colour, halo_alpha))
-	draw_circle(tip, pen_tip_radius * 0.5, Color(colour, halo_alpha))
-	draw_circle(tip, core_width, Color.WHITE)
