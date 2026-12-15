@@ -5,7 +5,6 @@ const BESIDE_COURT_OFFSET: Vector2 = Vector2(1200, 0)
 const LANDING_TOLERANCE: Vector2 = Vector2(5, 5)
 const THROW_TIMEOUT_SECONDS: float = 2.0
 
-## A sweep of the hand towards the court that ends behind Sam, outside it.
 const THROW_PATH: Array[Vector2] = [
 	Vector2(-1100, -200), Vector2(-1060, -210), Vector2(-1020, -220)
 ]

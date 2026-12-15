@@ -229,7 +229,6 @@ func _track_cursor_motion(sample_position: Vector2) -> void:
 			break
 
 
-## The hand's velocity at release, zero when it holds still.
 func _compute_release_velocity() -> Vector2:
 	if _cursor_samples.size() < 2:
 		return Vector2.ZERO
