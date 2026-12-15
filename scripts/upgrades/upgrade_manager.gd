@@ -19,6 +19,7 @@ const FEED_RATE_KEY: StringName = &"feed_rate"
 const CONSOLIDATION_AMOUNT_KEY: StringName = &"consolidation_amount"
 const MULTIPLIER_CAP_KEY: StringName = &"multiplier_cap"
 const SHOP_KEY: StringName = &"shop"
+const SCOREBOARD_DIGITS_KEY: StringName = &"scoreboard_digits"
 
 const _DEFINITION_PATHS: Array[String] = [
 	"res://resources/upgrades/consolidation_amount.tres",
@@ -32,6 +33,7 @@ const _DEFINITION_PATHS: Array[String] = [
 	"res://resources/upgrades/return_angle.tres",
 	"res://resources/upgrades/kit_size.tres",
 	"res://resources/upgrades/volley_count_readout.tres",
+	"res://resources/upgrades/scoreboard_digits.tres",
 	"res://resources/upgrades/personal_best_readout.tres",
 	"res://resources/upgrades/feeder.tres",
 	"res://resources/upgrades/feeder_capacity.tres",

@@ -39,9 +39,9 @@ const BACKING_MARGIN := 2
 		queue_redraw()
 
 ## How many digits the display holds.
-@export_range(1, 8) var digit_count: int = 4:
+@export_range(1, 10) var digit_count: int = 4:
 	set(new_count):
-		digit_count = clampi(new_count, 1, 8)
+		digit_count = clampi(new_count, 1, 10)
 		update_minimum_size()
 		queue_redraw()
 
