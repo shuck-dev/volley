@@ -62,13 +62,13 @@ right_anchor = NodePath("../VenueRightBound")
 [node name="InterfaceLayer" type="CanvasLayer" parent="." unique_id=2057578900]
 
 [node name="AutoplayTag" parent="InterfaceLayer" unique_id=325078023 node_paths=PackedStringArray("rises_from") instance=ExtResource("22_tag")]
-rises_from = NodePath("../Scoreboard")
+rises_from = NodePath("../Readouts/Scoreboard")
 
 [node name="Autoplay" type="Node" parent="InterfaceLayer" unique_id=171294256 node_paths=PackedStringArray("court", "tag", "anchor")]
 script = ExtResource("17_auto")
 court = NodePath("../../Court")
 tag = NodePath("../AutoplayTag")
-anchor = NodePath("../Scoreboard")
+anchor = NodePath("../Readouts/Scoreboard")
 
 [node name="KitZone" type="HBoxContainer" parent="InterfaceLayer" unique_id=570275472]
 anchors_preset = 2
@@ -87,7 +87,7 @@ layout_mode = 2
 size_flags_vertical = 4
 drag_controller = NodePath("../../../ItemDragController")
 
-[node name="Scoreboard" type="PanelContainer" parent="InterfaceLayer" unique_id=854274245]
+[node name="Readouts" type="HBoxContainer" parent="InterfaceLayer" unique_id=1245983458]
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
@@ -99,32 +99,44 @@ grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 theme = ExtResource("14_theme")
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Scoreboard" type="PanelContainer" parent="InterfaceLayer/Readouts" unique_id=854274245]
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+theme = ExtResource("14_theme")
 theme_type_variation = &"Scoreboard"
 
-[node name="VolleyCount" type="VBoxContainer" parent="InterfaceLayer/Scoreboard" unique_id=1644947756 node_paths=PackedStringArray("court", "display", "frame")]
+[node name="VolleyCount" type="VBoxContainer" parent="InterfaceLayer/Readouts/Scoreboard" unique_id=1644947756 node_paths=PackedStringArray("court", "display", "frame")]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 2
 script = ExtResource("15_volleys")
-court = NodePath("../../../Court")
+court = NodePath("../../../../Court")
 display = NodePath("Display")
 frame = NodePath("..")
 upgrade_key = &"volley_count_readout"
 
-[node name="Caption" type="Label" parent="InterfaceLayer/Scoreboard/VolleyCount" unique_id=127284780]
+[node name="Caption" type="Label" parent="InterfaceLayer/Readouts/Scoreboard/VolleyCount" unique_id=127284780]
 layout_mode = 2
 theme_type_variation = &"ScoreboardCaptionLabel"
 text = "Volleys"
 horizontal_alignment = 1
 uppercase = true
 
-[node name="Display" type="Control" parent="InterfaceLayer/Scoreboard/VolleyCount" unique_id=591316153]
+[node name="Display" type="Control" parent="InterfaceLayer/Readouts/Scoreboard/VolleyCount" unique_id=591316153]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("20_segments")
 digit_count = 2
+
+[node name="SoulBoard" parent="InterfaceLayer/Readouts" unique_id=1874305522 instance=ExtResource("19_soul_sign")]
+layout_mode = 2
+size_flags_vertical = 8
 
 [node name="ActionZone" type="HBoxContainer" parent="InterfaceLayer" unique_id=1384920577]
 anchors_preset = 3
@@ -154,9 +166,6 @@ focus_mode = 0
 theme_type_variation = &"BarButton"
 text = "Upgrades"
 
-[node name="SoulBoard" parent="InterfaceLayer/ActionZone" unique_id=1874305522 instance=ExtResource("19_soul_sign")]
-layout_mode = 2
-
 [node name="ShopButton" type="Button" parent="InterfaceLayer/ActionZone" unique_id=610879901]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
@@ -168,7 +177,7 @@ text = "Shop"
 [node name="Shop" parent="InterfaceLayer" unique_id=1688593906 node_paths=PackedStringArray("shop_button", "soul_sign", "beside", "drag_controller") instance=ExtResource("3_shop")]
 layout_mode = 3
 shop_button = NodePath("../ActionZone/ShopButton")
-soul_sign = NodePath("../ActionZone/SoulBoard/Content/Backing/SoulSign")
+soul_sign = NodePath("../Readouts/SoulBoard/Content/SoulSign")
 beside = NodePath("../ActionZone")
 drag_controller = NodePath("../../ItemDragController")
 
