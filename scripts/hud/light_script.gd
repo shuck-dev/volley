@@ -130,7 +130,7 @@ static func smooth(points: PackedVector2Array, steps: int) -> PackedVector2Array
 		var after: Vector2 = points[mini(index + 2, last)]
 
 		for step in steps:
-			curve.append(_catmull_rom(before, start, end, after, float(step) / steps))
+			curve.append(_catmull_rom(before, start, end, after, float(step) / float(steps)))
 
 	curve.append(points[last])
 
@@ -162,16 +162,14 @@ static func written_part(points: PackedVector2Array, progress: float) -> PackedV
 	return written
 
 
-## Which digits of `new_value`, counted from its left, differ from `old_value` at the same place.
+## Which digits of `new_value` to write afresh, every one when the number changes length.
 static func changed_digits(old_value: int, new_value: int) -> Array[int]:
 	var old_text := str(old_value)
 	var new_text := str(new_value)
 	var changed: Array[int] = []
 
 	for index in new_text.length():
-		var old_index := index - (new_text.length() - old_text.length())
-
-		if old_index < 0 or old_text[old_index] != new_text[index]:
+		if old_text.length() != new_text.length() or old_text[index] != new_text[index]:
 			changed.append(index)
 
 	return changed

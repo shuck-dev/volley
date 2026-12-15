@@ -58,7 +58,7 @@ var _slide_tween: Tween
 func _ready() -> void:
 	assert(soul_sign.mote_spawn != null, "The soul sign needs a mote_spawn for bought balls")
 
-	EconomyManager.soul_balance_changed.connect(_on_soul_balance_changed)
+	EconomyManager.soul_balance_changed.connect(_update_purchase_controls.unbind(1))
 	beside.item_rect_changed.connect(_stand_beside)
 	_stand_beside()
 	purchase_handler.spawn_point = soul_sign.mote_spawn
@@ -272,7 +272,3 @@ func _update_purchase_controls() -> void:
 func set_available(is_available: bool) -> void:
 	visible = is_available
 	shop_button.visible = is_available
-
-
-func _on_soul_balance_changed(_balance: int) -> void:
-	_update_purchase_controls()

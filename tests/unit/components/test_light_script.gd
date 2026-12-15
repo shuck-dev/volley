@@ -1,7 +1,5 @@
 extends GutTest
 
-const LightScript: GDScript = preload("res://scripts/hud/light_script.gd")
-
 # An L-shaped stroke 20 long: 10 along, then 10 down.
 const ELBOW := [Vector2(0.0, 0.0), Vector2(10.0, 0.0), Vector2(10.0, 10.0)]
 
@@ -27,7 +25,8 @@ var changed_digits_cases: Array = (
 		[
 			[120, 121, [2]],  # last digit only
 			[99, 100, [0, 1, 2]],  # carry into a new digit
-			[100, 99, [0, 1]],  # losing a digit rewrites the rest
+			[100, 99, [0, 1]],  # losing a digit rewrites every digit
+			[109, 119, [1]],  # a middle digit
 			[5, 5, []],  # unchanged
 			[0, 7, [0]],  # single digit
 		]
@@ -42,11 +41,14 @@ func test_smooth_passes_through_each_point() -> void:
 
 	assert_eq(curve.size(), 9)
 	assert_eq(curve[0], points[0])
+	assert_almost_eq(
+		curve[2], Vector2(0.4375, -0.0625), Vector2(0.001, 0.001), "bends, not a straight lerp"
+	)
 	assert_almost_eq(curve[4], points[1], Vector2(0.001, 0.001))
 	assert_eq(curve[8], points[2])
 
 
-func test_smooth_leaves_a_straight_stroke_as_it_is() -> void:
+func test_smooth_leaves_a_two_point_stroke_as_it_is() -> void:
 	var points := PackedVector2Array([Vector2(0.0, 0.0), Vector2(3.0, 4.0)])
 
 	assert_eq(LightScript.smooth(points, 4), points)

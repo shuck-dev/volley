@@ -6,9 +6,6 @@ extends Control
 ## Where soul motes leave the sign for a bought ball.
 @export var mote_spawn: Marker2D
 
-## The soft light drawn at the pen tip while a digit is written.
-@export var glow_texture: Texture2D
-
 @export_group("Glyph")
 ## Height of a written digit, in pixels.
 @export var glyph_height := 22.0
@@ -39,8 +36,8 @@ extends Control
 ## Seconds for a replaced digit to burn out.
 @export var fade_seconds := 0.3
 
-## Size of the light at the pen tip, in pixels.
-@export var pen_tip_size := 14.0
+## Radius of the light at the pen tip, in pixels.
+@export var pen_tip_radius := 5.0
 
 @export_group("Pulse")
 ## How much brighter the sign swells as soul comes in.
@@ -59,10 +56,10 @@ class FadingStroke:
 
 
 var _value := 0
+var _strokes: Array[PackedVector2Array] = []
 var _write_progress: Array[float] = []
 var _fading: Array[FadingStroke] = []
 var _pulse := 0.0
-var _strokes: Array[PackedVector2Array] = []
 
 
 func _ready() -> void:
@@ -75,24 +72,19 @@ func _ready() -> void:
 
 	EconomyManager.soul_balance_changed.connect(_on_soul_balance_changed)
 	update_minimum_size()
+	set_process(false)
 
 
+# Redrawing on every processing frame, the last included, leaves no faded stroke behind.
 func _process(delta: float) -> void:
-	var is_animating := false
-
-	for index in _write_progress.size():
-		if _write_progress[index] < 1.0:
-			_write_progress[index] = minf(_write_progress[index] + delta / write_seconds, 1.0)
-			is_animating = true
-
-	for stroke in _fading:
-		stroke.life -= delta / fade_seconds
-
-	_fading.assign(_fading.filter(func(stroke: FadingStroke) -> bool: return stroke.life > 0.0))
+	_advance_writing(delta)
+	_age_fading(delta)
 	_pulse = move_toward(_pulse, 0.0, delta / pulse_seconds)
 
-	if is_animating or not _fading.is_empty() or _pulse != 0.0:
-		queue_redraw()
+	queue_redraw()
+
+	if not _is_animating():
+		set_process(false)
 
 
 func _get_minimum_size() -> Vector2:
@@ -123,30 +115,54 @@ func _on_soul_balance_changed(balance: int) -> void:
 		return
 
 	var old_text := str(_value)
-	var new_text := str(balance)
+	var changed := LightScript.changed_digits(_value, balance)
 
-	# A change in length shifts every digit along, so the whole number is written afresh.
-	if new_text.length() != old_text.length():
-		for index in old_text.length():
-			_burn_out(int(old_text[index]), index)
-
-		_write_progress.resize(new_text.length())
-		_write_progress.fill(0.0)
+	if str(balance).length() != old_text.length():
+		_burn_out_all(old_text)
+		_write_progress.resize(str(balance).length())
 	else:
-		for index in LightScript.changed_digits(_value, balance):
+		for index in changed:
 			_burn_out(int(old_text[index]), index)
-			_write_progress[index] = 0.0
+
+	for index in changed:
+		_write_progress[index] = 0.0
 
 	_pulse = swell if balance > _value else -gutter
 	_value = balance
 
 	update_minimum_size()
-	queue_redraw()
+	set_process(true)
 
 
+func _advance_writing(delta: float) -> void:
+	for index in _write_progress.size():
+		_write_progress[index] = minf(_write_progress[index] + delta / write_seconds, 1.0)
+
+
+func _age_fading(delta: float) -> void:
+	for stroke in _fading:
+		stroke.life -= delta / fade_seconds
+
+	_fading.assign(_fading.filter(func(stroke: FadingStroke) -> bool: return stroke.life > 0.0))
+
+
+func _is_animating() -> bool:
+	return not _fading.is_empty() or _pulse != 0.0 or _write_progress.any(_is_unwritten)
+
+
+func _is_unwritten(progress: float) -> bool:
+	return progress < 1.0
+
+
+func _burn_out_all(old_text: String) -> void:
+	for index in old_text.length():
+		_burn_out(int(old_text[index]), index)
+
+
+# Only the part already written burns out, so a digit caught mid-write never flashes whole.
 func _burn_out(digit: int, index: int) -> void:
 	var stroke := FadingStroke.new()
-	stroke.points = _placed_stroke(digit, index)
+	stroke.points = LightScript.written_part(_placed_stroke(digit, index), _write_progress[index])
 
 	_fading.append(stroke)
 
@@ -178,6 +194,6 @@ func _draw_light(points: PackedVector2Array, colour: Color, strength: float) -> 
 
 
 func _draw_pen_tip(tip: Vector2, colour: Color) -> void:
-	var tip_size := Vector2.ONE * pen_tip_size
-
-	draw_texture_rect(glow_texture, Rect2(tip - tip_size * 0.5, tip_size), false, colour)
+	draw_circle(tip, pen_tip_radius, Color(colour, halo_alpha))
+	draw_circle(tip, pen_tip_radius * 0.5, Color(colour, halo_alpha))
+	draw_circle(tip, core_width, Color.WHITE)
