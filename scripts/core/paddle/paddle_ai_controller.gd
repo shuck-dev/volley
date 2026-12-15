@@ -17,6 +17,8 @@ var _position_buffer_index := 0
 var _noise_offset := 0.0
 var _last_ball_direction_x := 0.0
 
+var _low_stance_spent := false
+
 
 func _ready() -> void:
 	_gravity = ProjectSettings.get_setting("physics/2d/default_gravity")
@@ -38,6 +40,7 @@ func _physics_process(_delta: float) -> void:
 	_maybe_offset_position()
 
 	if not _ball_in_play(ball):
+		_end_approach()
 		_drift_to_centre()
 
 		return
@@ -45,6 +48,7 @@ func _physics_process(_delta: float) -> void:
 	if _ball_approaches(ball):
 		_track()
 	else:
+		_end_approach()
 		_drift_to_centre()
 
 
@@ -125,30 +129,41 @@ func _track() -> void:
 
 	var delayed_target: float = _apply_reaction_delay(noisy_target)
 	var difference: float = delayed_target - paddle.position.y
+
 	var max_speed: float = _get_paddle_speed() * _speed_scale()
-
-	var target_velocity: float
-
-	if absf(difference) < config.snap_threshold:
-		target_velocity = 0.0
-	else:
-		target_velocity = signf(difference) * max_speed
-
-	var smoothed_velocity: float = lerpf(
-		paddle.velocity.y, target_velocity, config.velocity_smoothing
+	var approach_velocity: float = (
+		PaddleAIMath
+		. approach_velocity(
+			paddle.velocity.y,
+			difference,
+			max_speed,
+			config.tracking_acceleration,
+			config.snap_threshold,
+			get_physics_process_delta_time(),
+		)
 	)
 
-	paddle.drive(smoothed_velocity)
+	paddle.drive(approach_velocity)
 
 
-## Switches between grounded and low stance by predicted ball height and the player's middle racket.
+## Crouches once per approach when the ball is predicted below the player's middle racket.
 func _update_low_stance(predicted_y: float) -> void:
 	if not paddle.is_grounded():
 		paddle.wants_low_stance = false
 
 		return
 
-	paddle.wants_low_stance = predicted_y >= paddle.position.y + paddle.low_stance_offset_y()
+	if _low_stance_spent:
+		return
+
+	if predicted_y >= paddle.position.y + paddle.low_stance_offset_y():
+		paddle.wants_low_stance = true
+		_low_stance_spent = true
+
+
+func _end_approach() -> void:
+	_low_stance_spent = false
+	paddle.wants_low_stance = false
 
 
 func _drift_to_centre() -> void:

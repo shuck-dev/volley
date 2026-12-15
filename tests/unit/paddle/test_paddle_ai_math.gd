@@ -3,6 +3,26 @@ extends GutTest
 const BOUND_Y := -351.6
 const GRAVITY := 980.0
 const PADDLE_TRAVEL_BOUND := 330.0
+const MAX_SPEED := 420.0
+const ACCELERATION := 1000.0
+const SETTLE_DISTANCE := 8.0
+const STEP_SECONDS := 0.1
+
+# Each step changes speed by at most 100, and braking from 50px of room allows sqrt(2 * 1000 * 50).
+var approach_cases: Array = (
+	ParameterFactory
+	. named_parameters(
+		["current_velocity", "difference", "expected"],
+		[
+			[0.0, 500.0, 100.0],  # far below at rest: speeds up toward it
+			[0.0, -500.0, -100.0],  # far above at rest: speeds up the other way
+			[420.0, 500.0, 420.0],  # far away at full speed: holds the cap
+			[420.0, 58.0, 320.0],  # closing fast: brakes toward the braking curve
+			[50.0, 5.0, 0.0],  # inside the settle band: comes to rest
+			[0.0, 0.0, 0.0],  # on the target at rest: stays still
+		]
+	)
+)
 
 
 func test_predicts_ball_y_when_travelling_straight() -> void:
@@ -59,6 +79,14 @@ func test_returns_ball_y_when_barely_moving_horizontally() -> void:
 	)
 
 	assert_almost_eq(intercept, 300.0, 0.1)
+
+
+func test_approach_velocity(row = use_parameters(approach_cases)) -> void:
+	var velocity: float = PaddleAIMath.approach_velocity(
+		row.current_velocity, row.difference, MAX_SPEED, ACCELERATION, SETTLE_DISTANCE, STEP_SECONDS
+	)
+
+	assert_almost_eq(velocity, row.expected, 0.01)
 
 
 func test_noise_zero_returns_zero() -> void:

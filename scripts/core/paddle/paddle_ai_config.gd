@@ -13,8 +13,8 @@ extends Resource
 @export_range(0.0, 120.0) var noise: float = 0.0
 
 @export_group("Feel")
-## Lerp factor for velocity changes while tracking (0 = frozen, 1 = instant).
-@export_range(0.01, 1.0) var velocity_smoothing: float = 0.04
+## How fast the paddle gains or sheds speed while tracking, in pixels per second squared.
+@export var tracking_acceleration := 1000.0
 
 ## Drift speed as a fraction of tracking speed when ball is moving away.
 @export var centre_drift_scale: float = 0.25
@@ -22,5 +22,5 @@ extends Resource
 ## Lerp factor for drift velocity changes.
 @export_range(0.01, 1.0) var centre_drift_smoothing: float = 0.025
 
-## Pixels within which the paddle stops tracking to prevent jitter.
+## Pixels from its target at which a tracking paddle comes to rest.
 @export var snap_threshold: float = 8.0
