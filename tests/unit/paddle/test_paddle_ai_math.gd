@@ -17,8 +17,11 @@ var approach_cases: Array = (
 			[0.0, 500.0, 100.0],  # far below at rest: speeds up toward it
 			[0.0, -500.0, -100.0],  # far above at rest: speeds up the other way
 			[420.0, 500.0, 420.0],  # far away at full speed: holds the cap
-			[420.0, 58.0, 320.0],  # closing fast: brakes toward the braking curve
-			[50.0, 5.0, 0.0],  # inside the settle band: comes to rest
+			[420.0, 58.0, 320.0],  # closing too fast: brakes as hard as the acceleration allows
+			[300.0, 58.0, 316.23],  # closing near the curve: follows the braking curve
+			[-300.0, -58.0, -316.23],  # closing from below: follows the curve the other way
+			[420.0, -5.0, 320.0],  # moving away inside the band: sheds speed toward rest
+			[250.0, 5.0, 150.0],  # inside the settle band: slows by one step
 			[0.0, 0.0, 0.0],  # on the target at rest: stays still
 		]
 	)
@@ -87,6 +90,23 @@ func test_approach_velocity(row = use_parameters(approach_cases)) -> void:
 	)
 
 	assert_almost_eq(velocity, row.expected, 0.01)
+
+
+func test_approach_velocity_settles_without_turning_back() -> void:
+	var position := 0.0
+	var velocity := 0.0
+	var turned_back := false
+
+	for step_index in range(600):
+		velocity = PaddleAIMath.approach_velocity(
+			velocity, 200.0 - position, MAX_SPEED, ACCELERATION, SETTLE_DISTANCE, 1.0 / 60.0
+		)
+		position += velocity / 60.0
+		turned_back = turned_back or velocity < 0.0
+
+	assert_false(turned_back, "the paddle never reverses on its way in")
+	assert_almost_eq(position, 200.0, SETTLE_DISTANCE)
+	assert_eq(velocity, 0.0)
 
 
 func test_noise_zero_returns_zero() -> void:
