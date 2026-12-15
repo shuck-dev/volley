@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dqvto2roky528" path="res://scripts/hud/soul_sign.gd" id="1_sign"]
 [ext_resource type="Shader" uid="uid://dsdw5j7seqon0" path="res://assets/shaders/soul_light.gdshader" id="2_light"]
+[ext_resource type="Theme" uid="uid://drdkx1tyfocn0" path="res://resources/themes/daylight_theme.tres" id="3_theme"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_backing"]
 content_margin_left = 6.0
@@ -17,6 +18,7 @@ shader = ExtResource("2_light")
 [node name="SoulBoard" type="PanelContainer" unique_id=1490882351]
 size_flags_vertical = 4
 mouse_filter = 2
+theme = ExtResource("3_theme")
 theme_type_variation = &"Scoreboard"
 
 [node name="Content" type="VBoxContainer" parent="." unique_id=649475486]
@@ -47,5 +49,5 @@ script = ExtResource("1_sign")
 mote_spawn = NodePath("MoteSpawn")
 
 [node name="MoteSpawn" type="Marker2D" parent="Content/Backing/SoulSign" unique_id=482917365]
-position = Vector2(8, 11)
+position = Vector2(16, 19)
 gizmo_extents = 0.0

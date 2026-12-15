@@ -11,6 +11,7 @@ uniform float wide_strength = 0.9;
 uniform float brightness = 1.0;
 uniform float shimmer_strength : hint_range(0.0, 1.0) = 0.1;
 uniform float shimmer_speed = 2.0;
+uniform float shimmer_spacing = 0.08;
 
 const int TAPS = 5;
 
@@ -23,20 +24,20 @@ void fragment() {
 	float spread = float(TAPS) * 0.5;
 
 	// The built-in TEXTURE cannot be passed to a function, so both blurs share this loop.
-	for (int x = -TAPS; x <= TAPS; x++) {
-		for (int y = -TAPS; y <= TAPS; y++) {
-			vec2 offset = vec2(float(x), float(y));
+	for (int column = -TAPS; column <= TAPS; column++) {
+		for (int row = -TAPS; row <= TAPS; row++) {
+			vec2 offset = vec2(float(column), float(row));
 			float weight = exp(-dot(offset, offset) / (2.0 * spread * spread));
-			vec2 step = offset / float(TAPS) * texel;
+			vec2 tap_offset = offset / float(TAPS) * texel;
 
-			tight += texture(TEXTURE, UV + step * tight_radius).a * weight;
-			wide += texture(TEXTURE, UV + step * wide_radius).a * weight;
+			tight += texture(TEXTURE, UV + tap_offset * tight_radius).a * weight;
+			wide += texture(TEXTURE, UV + tap_offset * wide_radius).a * weight;
 			total += weight;
 		}
 	}
 
 	float halo = (tight * tight_strength + wide * wide_strength) / total;
-	float shimmer = 1.0 + shimmer_strength * sin(TIME * shimmer_speed + FRAGCOORD.x * 0.08);
+	float shimmer = 1.0 + shimmer_strength * sin(TIME * shimmer_speed + FRAGCOORD.x * shimmer_spacing);
 
 	COLOR.rgb = (soul_colour.rgb * halo + vec3(core)) * brightness * shimmer;
 	COLOR.a = 1.0;

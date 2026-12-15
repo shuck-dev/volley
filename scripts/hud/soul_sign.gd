@@ -21,7 +21,7 @@ extends Control
 @export var core_width := 2.0
 
 ## Room left round the digits for the glow to spread into, in pixels.
-@export var glow_room := 6.0
+@export var glow_room := 8.0
 
 ## How many times finer than the sign the strokes are drawn, so their edges stay smooth.
 @export_range(1, 4) var render_scale := 3
@@ -62,9 +62,12 @@ func _ready() -> void:
 	for digit in 10:
 		_strokes.append(LightScript.smooth(LightScript.digit_stroke(digit), curve_steps))
 
+	assert(material is ShaderMaterial, "The soul sign needs its glow shader as its material")
+
 	_viewport = SubViewport.new()
 	_viewport.transparent_bg = true
-	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_viewport.disable_3d = true
+	_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
 	add_child(_viewport)
 
@@ -144,6 +147,8 @@ func _refresh_lines() -> void:
 
 	for stroke in _fading:
 		stroke.line.default_color = Color(Color.WHITE, stroke.life)
+
+	_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 	var glow := material as ShaderMaterial
 
