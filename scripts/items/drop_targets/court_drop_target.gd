@@ -1,6 +1,12 @@
 class_name CourtDropTarget
 extends DropTarget
 
+## Raised as a thrown ball joins the rally.
+signal throw_joined(ball: Ball)
+
+## Raised as a joined throw stops easing, with why: eased, hit, bounced or left_play.
+signal join_settled(ball: Ball, reason: String)
+
 ## Below this sideways speed a ball only bounces on the spot, so it takes the default serve.
 const MIN_SIDEWAYS_SPEED := 1.0
 
@@ -124,6 +130,21 @@ func _catch_thrown_ball(ball: Ball) -> void:
 
 	_easing.append(join)
 
+	throw_joined.emit(joined)
+
+
+func _interruption(join: JoinEase) -> String:
+	if not join.ball.is_in_play():
+		return "left_play"
+
+	if not is_equal_approx(join.ball.speed, join.base_speed):
+		return "hit"
+
+	if join.ball.linear_velocity.normalized().dot(join.last_heading) < BOUNCE_DOT:
+		return "bounced"
+
+	return ""
+
 
 # A falling throw levels out to the serve's angle, so it curves into the rally rather than snapping.
 func _rally_heading(launch: Vector2) -> Vector2:
@@ -141,13 +162,14 @@ func _ease_joined_throws(delta: float) -> void:
 	var still_easing: Array[JoinEase] = []
 
 	for join: JoinEase in _easing:
-		if not is_instance_valid(join.ball) or not join.ball.is_in_play():
+		if not is_instance_valid(join.ball):
 			continue
 
-		if not is_equal_approx(join.ball.speed, join.base_speed):
-			continue
+		var interruption: String = _interruption(join)
 
-		if join.ball.linear_velocity.normalized().dot(join.last_heading) < BOUNCE_DOT:
+		if interruption != "":
+			join_settled.emit(join.ball, interruption)
+
 			continue
 
 		join.elapsed += delta
@@ -163,6 +185,8 @@ func _ease_joined_throws(delta: float) -> void:
 			still_easing.append(join)
 		else:
 			join.ball.refresh_scaled_speed()
+
+			join_settled.emit(join.ball, "eased")
 
 	_easing = still_easing
 

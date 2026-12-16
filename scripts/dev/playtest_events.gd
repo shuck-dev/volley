@@ -20,6 +20,7 @@ var _node_connection_finders: Array[Callable] = [
 	_ball_connections,
 	_paddle_connections,
 	_court_connections,
+	_court_drop_connections,
 	_tier_reward_connections,
 	_dog_connections,
 	_feeder_connections,
@@ -39,9 +40,9 @@ func record_start(window_size: Vector2i) -> void:
 	_last_total_earned = EconomyManager.get_total_soul_earned()
 	_volley_count = 0
 
-	record("recording_started", _session_detail(window_size))
-	record("upgrades", _upgrades_detail())
-	record("balls", _balls_detail())
+	record("recording_started", PlaytestSnapshot.session(window_size))
+	record("upgrades", PlaytestSnapshot.upgrades())
+	record("balls", PlaytestSnapshot.ball_placements())
 
 
 func record(event: String, detail: String = "") -> void:
@@ -113,6 +114,18 @@ func _court_connections(node: Node) -> Array[Array]:
 		[court.volley_count_changed, _on_volley_count_changed],
 		[court.personal_volley_best_changed, _on_personal_volley_best_changed],
 		[court.auto_play_changed, _on_auto_play_changed],
+	]
+
+
+func _court_drop_connections(node: Node) -> Array[Array]:
+	var court_drop_target := node as CourtDropTarget
+
+	if court_drop_target == null:
+		return []
+
+	return [
+		[court_drop_target.throw_joined, _on_throw_join.bind("joined")],
+		[court_drop_target.join_settled, _on_throw_join],
 	]
 
 
@@ -198,7 +211,13 @@ func _on_ball_tier_advanced(ball: Ball, new_tier: int) -> void:
 
 
 func _on_ball_play_state_changed(state: Ball.PlayState, ball: Ball) -> void:
-	record("ball_state", "ball=%s state=%s" % [_ball_name(ball), Ball.PlayState.find_key(state)])
+	var state_name: String = Ball.PlayState.find_key(state)
+
+	record("ball_state", "ball=%s state=%s %s" % [_ball_name(ball), state_name, _motion(ball)])
+
+
+func _on_throw_join(ball: Ball, stage: String) -> void:
+	record("throw_join", "ball=%s stage=%s %s" % [_ball_name(ball), stage, _motion(ball)])
 
 
 func _on_paddle_hit(ball: Ball, paddle: Paddle) -> void:
@@ -333,47 +352,17 @@ func _on_purchase_completed() -> void:
 	record("shop_purchase")
 
 
-func _session_detail(window_size: Vector2i) -> String:
-	return (
-		"godot=%s os=%s locale=%s window=%dx%d"
-		% [
-			Engine.get_version_info().string,
-			OS.get_name(),
-			OS.get_locale(),
-			window_size.x,
-			window_size.y,
-		]
-	)
-
-
-func _upgrades_detail() -> String:
-	var levels: PackedStringArray = []
-
-	for upgrade_key: StringName in SaveManager.upgrades.levels:
-		levels.append("%s=%d" % [upgrade_key, SaveManager.upgrades.levels[upgrade_key]])
-
-	return " ".join(levels)
-
-
-func _balls_detail() -> String:
-	var placements: PackedStringArray = []
-
-	for placement: Placement.Location in Placement.Location.values():
-		var keys := BallManager.get_balls_in(placement)
-
-		if keys.is_empty():
-			continue
-
-		placements.append("%s=%s" % [Placement.Location.find_key(placement), "|".join(keys)])
-
-	return " ".join(placements)
-
-
 func _describe_ball(ball: Ball) -> String:
 	return (
-		"ball=%s speed=%.0f multiplier=%.1f banked_soul=%.1f"
-		% [_ball_name(ball), ball.speed, ball.soul_multiplier, ball.accumulated_soul]
+		"ball=%s speed=%.0f %s multiplier=%.1f banked_soul=%.1f"
+		% [_ball_name(ball), ball.speed, _motion(ball), ball.soul_multiplier, ball.accumulated_soul]
 	)
+
+
+func _motion(ball: Ball) -> String:
+	var velocity: Vector2 = ball.linear_velocity
+
+	return "moving=%.0f angle=%.0f" % [velocity.length(), rad_to_deg(velocity.angle())]
 
 
 func _ball_name(ball: Ball) -> String:
