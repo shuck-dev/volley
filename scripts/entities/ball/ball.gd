@@ -51,7 +51,7 @@ var scaled_speed := 0.0
 ## A temporary ball is untracked by BallManager and the save file.
 var is_temporary := false
 
-## Let go outside the court and not yet settled or struck, so reaching the court puts it into play.
+## Let go outside the court and not yet settled, so reaching mid-court puts it into play.
 var is_thrown := false
 
 ## Hard speed ceiling no item or effect may exceed.

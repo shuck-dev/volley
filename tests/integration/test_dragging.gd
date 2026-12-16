@@ -5,9 +5,7 @@ const BESIDE_COURT_OFFSET: Vector2 = Vector2(1200, 0)
 const LANDING_TOLERANCE: Vector2 = Vector2(5, 5)
 const THROW_TIMEOUT_SECONDS: float = 2.0
 
-const THROW_PATH: Array[Vector2] = [
-	Vector2(-1100, -200), Vector2(-1060, -210), Vector2(-1020, -220)
-]
+const THROW_PATH: Array[Vector2] = [Vector2(-1100, -200), Vector2(-1020, -210), Vector2(-940, -220)]
 
 var _venue: Venue
 var _court: Court
@@ -78,7 +76,8 @@ func test_throw_ball_onto_court_from_outside_it() -> void:
 
 	var joined: bool = await wait_until(thrown.is_in_play, THROW_TIMEOUT_SECONDS)
 
-	assert_true(joined, "the ball joins the rally as it flies onto the court")
+	assert_true(joined, "the ball joins the rally as it flies past mid-court")
+	assert_gte(thrown.global_position.x, _court.global_position.x, "and no sooner")
 	assert_eq(BallManager.get_placement(ball_key), Placement.Location.ON_COURT)
 
 

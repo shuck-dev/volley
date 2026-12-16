@@ -181,8 +181,6 @@ func _hit_free_ball(ball: Ball) -> void:
 		)
 	)
 
-	# A strike ends the throw, so a ball knocked back up onto the court stays out of play.
-	ball.is_thrown = false
 	ball.take_free_hit(launch_velocity)
 
 
