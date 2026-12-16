@@ -94,7 +94,7 @@ func _ball_connections(node: Node) -> Array[Array]:
 	return [
 		[ball.play_state_changed, _on_ball_play_state_changed.bind(ball)],
 		[ball.throw.joined, _on_throw_join.bind("joined", ball)],
-		[ball.throw.settled, _on_throw_join.bind(ball)],
+		[ball.throw.settled, _on_throw_settled.bind(ball)],
 	]
 
 
@@ -209,6 +209,12 @@ func _on_ball_play_state_changed(state: Ball.PlayState, ball: Ball) -> void:
 
 func _on_throw_join(stage: String, ball: Ball) -> void:
 	record("throw_join", "ball=%s stage=%s %s" % [_ball_name(ball), stage, _motion(ball)])
+
+
+func _on_throw_settled(reason: BallThrow.Settle, ball: Ball) -> void:
+	var reason_name: String = BallThrow.Settle.find_key(reason)
+
+	_on_throw_join(reason_name.to_lower(), ball)
 
 
 func _on_paddle_hit(ball: Ball, paddle: Paddle) -> void:

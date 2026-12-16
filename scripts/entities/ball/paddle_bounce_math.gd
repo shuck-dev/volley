@@ -113,5 +113,17 @@ static func clamp_to_legal_bounce_range(
 
 
 ## Returns the unit direction vector for a bounce at the given angle and horizontal sign.
+## `velocity` turned no steeper than `max_degrees` off horizontal, keeping its speed and signs.
+static func limit_steepness(velocity: Vector2, max_degrees: float) -> Vector2:
+	var steepest: float = deg_to_rad(max_degrees)
+
+	if atan2(absf(velocity.y), absf(velocity.x)) <= steepest:
+		return velocity
+
+	var heading := Vector2(signf(velocity.x) * cos(steepest), signf(velocity.y) * sin(steepest))
+
+	return heading * velocity.length()
+
+
 static func launch_direction(target_angle: float, horizontal_sign: float) -> Vector2:
 	return Vector2(horizontal_sign * cos(target_angle), sin(target_angle))

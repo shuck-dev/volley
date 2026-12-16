@@ -79,22 +79,19 @@ func _catch_thrown_ball(ball: Ball) -> void:
 	var from_heading: Vector2 = (
 		ball.linear_velocity.normalized() if launch == ball.linear_velocity else launch.normalized()
 	)
-	var joined: Ball = BallTracker.bring_into_play(
+	BallTracker.bring_into_play(
 		ball.ball_key, ball.global_position, from_heading * ball.linear_velocity.length()
 	)
 
-	joined.throw.ease_into_rally(_rally_heading(launch))
+	ball.throw.ease_into_rally(_rally_heading(launch))
 
 
 # Levelling a steep fall to the serve's angle curves it into the rally instead of snapping.
 func _rally_heading(launch: Vector2) -> Vector2:
 	var serve: Vector2 = BallManager.get_default_ball_launch_velocity()
-	var serve_angle: float = atan2(absf(serve.y), absf(serve.x))
+	var serve_degrees: float = rad_to_deg(atan2(absf(serve.y), absf(serve.x)))
 
-	if atan2(absf(launch.y), absf(launch.x)) <= serve_angle:
-		return launch.normalized()
-
-	return Vector2(signf(launch.x) * cos(serve_angle), signf(launch.y) * sin(serve_angle))
+	return PaddleBounceMath.limit_steepness(launch, serve_degrees).normalized()
 
 
 # A rally keeps its heading, so a steep one would drop short of the far side.
@@ -102,11 +99,6 @@ func _launch_velocity(velocity: Vector2) -> Vector2:
 	if absf(velocity.x) < MIN_SIDEWAYS_SPEED:
 		return BallManager.get_default_ball_launch_velocity()
 
-	var steepest: float = deg_to_rad(GameRules.paddle.paddle_return_angle_max_degrees)
-
-	if atan2(absf(velocity.y), absf(velocity.x)) <= steepest:
-		return velocity
-
-	var heading := Vector2(signf(velocity.x) * cos(steepest), signf(velocity.y) * sin(steepest))
-
-	return heading * velocity.length()
+	return PaddleBounceMath.limit_steepness(
+		velocity, GameRules.paddle.paddle_return_angle_max_degrees
+	)

@@ -6,23 +6,25 @@ extends RefCounted
 ## Raised as the thrown ball starts easing into the rally.
 signal joined
 
-## Raised as the ease ends, with why: eased, hit, bounced or left_play.
-signal settled(reason: String)
+## Raised as the ease ends, with why it ended.
+signal settled(reason: Settle)
+
+enum Settle { EASED, HIT, BOUNCED, LEFT_PLAY }
 
 ## Below this match with its eased heading, the ball has bounced.
 const BOUNCE_DOT := 0.98
 
+const NOT_INTERRUPTED := -1
+
 var _ball: Ball
-var _tree: SceneTree
 var _in_flight := false
+var _ease: Tween
 var _from_speed := 0.0
 var _rally_speed := 0.0
 var _base_speed := 0.0
 var _from_heading := Vector2.ZERO
 var _to_heading := Vector2.ZERO
 var _last_heading := Vector2.ZERO
-var _seconds := 0.0
-var _elapsed := 0.0
 
 
 func _init(ball: Ball) -> void:
@@ -52,60 +54,50 @@ func ease_into_rally(rally_heading: Vector2) -> void:
 	_last_heading = _from_heading
 	_rally_speed = _ball.scaled_speed
 	_base_speed = _ball.speed
-	_seconds = GameRules.throw.join_ease_seconds
-	_elapsed = 0.0
 	_ball.scaled_speed = _from_speed
 
-	_tree = _ball.get_tree()
+	if _ease != null:
+		_ease.kill()
 
-	if not _tree.physics_frame.is_connected(_step):
-		_tree.physics_frame.connect(_step)
+	_ease = _ball.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_ease.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_ease.tween_method(_ease_step, 0.0, 1.0, GameRules.throw.join_ease_seconds)
+	_ease.tween_callback(_finish.bind(Settle.EASED))
 
 	joined.emit()
 
 
-func _step() -> void:
-	if not is_instance_valid(_ball):
-		_tree.physics_frame.disconnect(_step)
+func _ease_step(eased: float) -> void:
+	var interruption: int = _interruption()
 
-		return
-
-	var interruption: String = _interruption()
-
-	if interruption != "":
+	if interruption != NOT_INTERRUPTED:
+		_ease.kill()
 		_finish(interruption)
 
 		return
-
-	_elapsed += _ball.get_physics_process_delta_time()
-
-	var progress: float = minf(_elapsed / _seconds, 1.0) if _seconds > 0.0 else 1.0
-	var eased: float = 1.0 - (1.0 - progress) * (1.0 - progress)
 
 	_ball.scaled_speed = lerpf(_from_speed, _rally_speed, eased)
 	_last_heading = _from_heading.slerp(_to_heading, eased)
 	_ball.linear_velocity = _last_heading * _ball.scaled_speed
 
-	if progress >= 1.0:
-		_ball.refresh_scaled_speed()
-		_finish("eased")
 
-
-func _interruption() -> String:
+func _interruption() -> int:
 	if not _ball.is_in_play():
-		return "left_play"
+		return Settle.LEFT_PLAY
 
 	if not is_equal_approx(_ball.speed, _base_speed):
-		return "hit"
+		return Settle.HIT
 
 	if _ball.linear_velocity.normalized().dot(_last_heading) < BOUNCE_DOT:
-		return "bounced"
+		return Settle.BOUNCED
 
-	return ""
+	return NOT_INTERRUPTED
 
 
-func _finish(reason: String) -> void:
-	_tree.physics_frame.disconnect(_step)
+# Every way out hands the speed back to the ball's own rule, so none leaves it part-eased.
+func _finish(reason: int) -> void:
+	_ease = null
+	_ball.refresh_scaled_speed()
 
 	settled.emit(reason)
 
