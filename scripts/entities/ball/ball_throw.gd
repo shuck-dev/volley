@@ -39,6 +39,11 @@ func is_in_flight() -> bool:
 	return _in_flight
 
 
+## Whether the throw is still in flight or easing into the rally.
+func is_active() -> bool:
+	return _in_flight or _ease != null
+
+
 ## Marks the ball as thrown.
 func start() -> void:
 	_in_flight = true

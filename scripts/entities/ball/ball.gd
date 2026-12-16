@@ -195,7 +195,7 @@ func register_miss_zone(zone: MissZone) -> void:
 
 
 func _on_miss_zone_body_entered(body: Node) -> void:
-	if _suppress_miss_detection or throw.is_in_flight():
+	if _suppress_miss_detection or throw.is_active():
 		return
 
 	if body == self:
