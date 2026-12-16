@@ -24,7 +24,7 @@ A ball rolled out of the court sits visibly on the venue floor wherever it stopp
 
 To put a rested ball back into play, the player drags it onto the court for a manual serve, throws it onto the court, or drags it onto the rack to re-enter the auto-serve loop.
 
-A throw is a ball the player lets go outside the court, at any speed, while Sam has room to levitate another ball. While Sam still has room, a thrown ball joins the rally as it comes over the court and eases into the rally by the time it reaches the middle. A ball let go over the court, anywhere above its floor, joins and eases in the same way from where it is let go. A throw that lands outside the court, or reaches the court once Sam is full, comes to rest.
+A throw is a ball the player lets go outside the court, at any speed, while Sam has room to levitate another ball. While Sam still has room, a thrown ball joins the rally as it comes over the court and eases into the rally by the time it reaches the middle. A rising throw keeps its angle and the arc above the soul bound bends it, while a falling one levels out. A ball let go over the court, anywhere above its floor, joins and eases in the same way from where it is let go. A throw that lands outside the court, or reaches the court once Sam is full, comes to rest.
 
 Balls can rest anywhere on the venue floor. The shop, workshop, and kit zones absorb them and let them roll to a stop like any other patch. The floor under a rack is a drop target, not a rest surface; a ball that enters it snaps into the rack instead.
 

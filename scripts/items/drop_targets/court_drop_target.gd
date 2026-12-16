@@ -40,11 +40,11 @@ func _catch_thrown_ball(ball: Ball) -> void:
 	if LevitationCapacity.is_full(0):
 		return
 
-	var launch: Vector2 = _launch_velocity(ball.linear_velocity)
-
 	# A ball still moving sideways keeps its own course, so the ease curves it from where it flies.
 	var entry: Vector2 = (
-		ball.linear_velocity if _has_sideways_speed(ball.linear_velocity) else launch
+		ball.linear_velocity
+		if _has_sideways_speed(ball.linear_velocity)
+		else BallManager.get_default_ball_launch_velocity()
 	)
 
 	BallTracker.bring_into_play(ball.ball_key, ball.global_position, entry)
