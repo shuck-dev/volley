@@ -62,8 +62,7 @@ func put_into_play(position: Vector2, velocity: Vector2) -> void:
 func release_at_rest(position: Vector2, velocity: Vector2) -> void:
 	_discard_body()
 
-	var ball := BallTracker.release_into_rest(key, position, velocity)
-	ball.is_thrown = true
+	BallTracker.release_into_rest(key, position, velocity).throw.start()
 
 	BallManager.mark_loose_in_venue(key, position)
 

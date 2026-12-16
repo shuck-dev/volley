@@ -20,7 +20,6 @@ var _node_connection_finders: Array[Callable] = [
 	_ball_connections,
 	_paddle_connections,
 	_court_connections,
-	_court_drop_connections,
 	_tier_reward_connections,
 	_dog_connections,
 	_feeder_connections,
@@ -92,7 +91,11 @@ func _ball_connections(node: Node) -> Array[Array]:
 	if ball == null:
 		return []
 
-	return [[ball.play_state_changed, _on_ball_play_state_changed.bind(ball)]]
+	return [
+		[ball.play_state_changed, _on_ball_play_state_changed.bind(ball)],
+		[ball.throw.joined, _on_throw_join.bind("joined", ball)],
+		[ball.throw.settled, _on_throw_join.bind(ball)],
+	]
 
 
 func _paddle_connections(node: Node) -> Array[Array]:
@@ -114,18 +117,6 @@ func _court_connections(node: Node) -> Array[Array]:
 		[court.volley_count_changed, _on_volley_count_changed],
 		[court.personal_volley_best_changed, _on_personal_volley_best_changed],
 		[court.auto_play_changed, _on_auto_play_changed],
-	]
-
-
-func _court_drop_connections(node: Node) -> Array[Array]:
-	var court_drop_target := node as CourtDropTarget
-
-	if court_drop_target == null:
-		return []
-
-	return [
-		[court_drop_target.throw_joined, _on_throw_join.bind("joined")],
-		[court_drop_target.join_settled, _on_throw_join],
 	]
 
 
@@ -216,7 +207,7 @@ func _on_ball_play_state_changed(state: Ball.PlayState, ball: Ball) -> void:
 	record("ball_state", "ball=%s state=%s %s" % [_ball_name(ball), state_name, _motion(ball)])
 
 
-func _on_throw_join(ball: Ball, stage: String) -> void:
+func _on_throw_join(stage: String, ball: Ball) -> void:
 	record("throw_join", "ball=%s stage=%s %s" % [_ball_name(ball), stage, _motion(ball)])
 
 

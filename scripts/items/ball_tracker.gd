@@ -377,8 +377,6 @@ func _on_ball_sleeping_state_changed(ball: Ball) -> void:
 	if not is_loose(ball):
 		return
 
-	ball.is_thrown = false
-
 	BallManager.mark_loose_in_venue(ball.ball_key, ball.global_position)
 
 

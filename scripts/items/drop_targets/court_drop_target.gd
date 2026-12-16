@@ -1,17 +1,8 @@
 class_name CourtDropTarget
 extends DropTarget
 
-## Raised as a thrown ball joins the rally.
-signal throw_joined(ball: Ball)
-
-## Raised as a joined throw stops easing, with the reason.
-signal join_settled(ball: Ball, reason: String)
-
 ## Below this sideways speed a ball takes the default serve.
 const MIN_SIDEWAYS_SPEED := 1.0
-
-## Below this match with its eased heading, the ball has bounced.
-const BOUNCE_DOT := 0.98
 
 ## How far inside the edge a fast release still counts as a throw.
 @export var throw_entry_depth := 200.0
@@ -23,37 +14,13 @@ const BOUNCE_DOT := 0.98
 @export var join_ease_seconds := 0.4
 
 var _middle_offsets: Dictionary[Ball, float] = {}
-var _easing: Array[JoinEase] = []
 
 
-class JoinEase:
-	var ball: Ball
-	var from_speed: float
-	var rally_speed: float
-	var base_speed: float
-	var from_heading: Vector2
-	var to_heading: Vector2
-	var last_heading: Vector2
-	var elapsed := 0.0
-
-	func _init(joined: Ball, speed: float, heading: Vector2, rally_heading: Vector2) -> void:
-		ball = joined
-		from_speed = speed
-		rally_speed = joined.scaled_speed
-		base_speed = joined.speed
-		from_heading = heading
-		to_heading = rally_heading
-		last_heading = heading
-		joined.scaled_speed = speed
-
-
-func _physics_process(delta: float) -> void:
-	_ease_joined_throws(delta)
-
+func _physics_process(_delta: float) -> void:
 	var offsets: Dictionary[Ball, float] = {}
 
 	for ball: Ball in BallTracker.get_balls():
-		if not ball.is_thrown:
+		if not ball.throw.is_in_flight():
 			continue
 
 		var offset: float = ball.global_position.x - global_position.x
@@ -112,35 +79,20 @@ func _has_crossed_middle(ball: Ball, offset: float) -> bool:
 
 
 func _catch_thrown_ball(ball: Ball) -> void:
-	ball.is_thrown = false
+	ball.throw.stop()
 
 	if LevitationCapacity.is_full(0):
 		return
 
-	var throw_speed: float = minf(ball.linear_velocity.length(), ball.ball_world_max_speed)
 	var launch: Vector2 = _launch_velocity(ball.linear_velocity)
 	var from_heading: Vector2 = (
 		ball.linear_velocity.normalized() if launch == ball.linear_velocity else launch.normalized()
 	)
 	var joined: Ball = BallTracker.bring_into_play(
-		ball.ball_key, ball.global_position, from_heading * throw_speed
+		ball.ball_key, ball.global_position, from_heading * ball.linear_velocity.length()
 	)
-	_easing.append(JoinEase.new(joined, throw_speed, from_heading, _rally_heading(launch)))
 
-	throw_joined.emit(joined)
-
-
-func _interruption(join: JoinEase) -> String:
-	if not join.ball.is_in_play():
-		return "left_play"
-
-	if not is_equal_approx(join.ball.speed, join.base_speed):
-		return "hit"
-
-	if join.ball.linear_velocity.normalized().dot(join.last_heading) < BOUNCE_DOT:
-		return "bounced"
-
-	return ""
+	joined.throw.ease_into_rally(_rally_heading(launch), join_ease_seconds)
 
 
 # Levelling a steep fall to the serve's angle curves it into the rally instead of snapping.
@@ -152,39 +104,6 @@ func _rally_heading(launch: Vector2) -> Vector2:
 		return launch.normalized()
 
 	return Vector2(signf(launch.x) * cos(serve_angle), signf(launch.y) * sin(serve_angle))
-
-
-func _ease_joined_throws(delta: float) -> void:
-	var still_easing: Array[JoinEase] = []
-
-	for join: JoinEase in _easing:
-		if not is_instance_valid(join.ball):
-			continue
-
-		var interruption: String = _interruption(join)
-
-		if interruption != "":
-			join_settled.emit(join.ball, interruption)
-
-			continue
-
-		join.elapsed += delta
-
-		var progress: float = minf(join.elapsed / join_ease_seconds, 1.0)
-		var eased: float = 1.0 - (1.0 - progress) * (1.0 - progress)
-
-		join.ball.scaled_speed = lerpf(join.from_speed, join.rally_speed, eased)
-		join.last_heading = join.from_heading.slerp(join.to_heading, eased)
-		join.ball.linear_velocity = join.last_heading * join.ball.scaled_speed
-
-		if progress < 1.0:
-			still_easing.append(join)
-		else:
-			join.ball.refresh_scaled_speed()
-
-			join_settled.emit(join.ball, "eased")
-
-	_easing = still_easing
 
 
 # A rally keeps its heading, so a steep one would drop short of the far side.

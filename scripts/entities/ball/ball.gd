@@ -51,8 +51,8 @@ var scaled_speed := 0.0
 ## A temporary ball is untracked by BallManager and the save file.
 var is_temporary := false
 
-## Thrown from outside the court and not yet settled.
-var is_thrown := false
+## The ball's throw from the hand and its ease into the rally.
+var throw: BallThrow = BallThrow.new(self)
 
 ## Hard speed ceiling no item or effect may exceed.
 var ball_world_max_speed: float
@@ -195,7 +195,7 @@ func register_miss_zone(zone: MissZone) -> void:
 
 
 func _on_miss_zone_body_entered(body: Node) -> void:
-	if _suppress_miss_detection or is_thrown:
+	if _suppress_miss_detection or throw.is_in_flight():
 		return
 
 	if body == self:
