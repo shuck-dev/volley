@@ -58,11 +58,19 @@ func put_into_play(position: Vector2, velocity: Vector2) -> void:
 	BallTracker.bring_into_play(key, position, velocity)
 
 
-## Leaves the ball at rest in the venue, where it can be picked up again.
-func release_at_rest(position: Vector2, velocity: Vector2) -> void:
+## Lets the ball go in the venue, as a throw while Sam has room to levitate it, and returns it.
+func release_at_rest(position: Vector2, velocity: Vector2) -> Ball:
 	_discard_body()
-	BallTracker.release_into_rest(key, position, velocity)
+
+	var ball: Ball = BallTracker.release_into_rest(key, position, velocity)
+
+	# A ball Sam has no room to levitate could never join, so it is only a loose ball.
+	if not LevitationCapacity.is_full(0):
+		ball.throw.start()
+
 	BallManager.mark_loose_in_venue(key, position)
+
+	return ball
 
 
 ## Stows the ball as a static icon, with no body anywhere in the world.

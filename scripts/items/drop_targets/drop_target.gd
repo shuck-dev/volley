@@ -42,17 +42,24 @@ func can_accept(_item: HeldBall, _world_position: Vector2, _screen_position: Vec
 
 ## A target with no rectangular collider contains nothing, so it accepts nothing.
 func contains_point(world_position: Vector2) -> bool:
+	return _local_rect().has_point(_to_local(world_position))
+
+
+func _local_rect() -> Rect2:
 	var collision_shape: CollisionShape2D = _get_collision_shape()
 
 	if collision_shape == null:
-		return false
+		return Rect2()
 
 	var rectangle: RectangleShape2D = collision_shape.shape as RectangleShape2D
 
-	if rectangle == null:
-		return false
+	return Rect2() if rectangle == null else rectangle.get_rect()
 
-	return rectangle.get_rect().has_point(collision_shape.to_local(world_position))
+
+func _to_local(world_position: Vector2) -> Vector2:
+	var collision_shape: CollisionShape2D = _get_collision_shape()
+
+	return world_position if collision_shape == null else collision_shape.to_local(world_position)
 
 
 ## A physical placement check: true when `collision_shape` at `world_position` overlaps nothing.

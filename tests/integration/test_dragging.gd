@@ -45,6 +45,8 @@ func test_drag_ball_and_drop_it_in_venue() -> void:
 	assert_almost_eq(
 		resting.global_position.x, _court_position(BESIDE_COURT_OFFSET).x, LANDING_TOLERANCE.x
 	)
+	assert_eq(resting.linear_velocity.x, 0.0, "the ball stays where it is set down")
+	assert_false(resting.is_in_play())
 
 
 func test_drag_ball_to_court_twice() -> void:
