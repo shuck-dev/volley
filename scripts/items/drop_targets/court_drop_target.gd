@@ -10,11 +10,24 @@ const MIN_SIDEWAYS_SPEED := 1.0
 ## The least sideways hand speed, in pixels per second, that makes a release near the edge a throw.
 @export var throw_entry_speed := 600.0
 
+## Seconds a caught throw takes to ease from its own speed to the rally's.
+@export var join_ease_seconds := 0.4
+
 var _middle_offsets: Dictionary[Ball, float] = {}
+var _easing: Array[JoinEase] = []
+
+
+class JoinEase:
+	var ball: Ball
+	var from_speed: float
+	var rally_speed: float
+	var elapsed := 0.0
 
 
 # A thrown ball leaves the hand outside the court, so only its flight can bring it into play.
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	_ease_joined_throws(delta)
+
 	var offsets: Dictionary[Ball, float] = {}
 
 	for ball: Ball in BallTracker.get_balls():
@@ -84,9 +97,41 @@ func _catch_thrown_ball(ball: Ball) -> void:
 	if LevitationCapacity.is_full(0):
 		return
 
-	BallTracker.bring_into_play(
+	var throw_speed: float = minf(ball.linear_velocity.length(), ball.ball_world_max_speed)
+	var joined: Ball = BallTracker.bring_into_play(
 		ball.ball_key, ball.global_position, _launch_velocity(ball.linear_velocity)
 	)
+	var ease := JoinEase.new()
+	ease.ball = joined
+	ease.from_speed = throw_speed
+	ease.rally_speed = joined.speed
+	joined.scaled_speed = throw_speed
+
+	_easing.append(ease)
+
+
+# A hit or a miss sets the ball's own speed, so the ease lets go of it.
+func _ease_joined_throws(delta: float) -> void:
+	var still_easing: Array[JoinEase] = []
+
+	for ease: JoinEase in _easing:
+		if not is_instance_valid(ease.ball) or not ease.ball.is_in_play():
+			continue
+
+		if not is_equal_approx(ease.ball.speed, ease.rally_speed):
+			continue
+
+		ease.elapsed += delta
+
+		var progress: float = minf(ease.elapsed / join_ease_seconds, 1.0)
+		var eased: float = 1.0 - (1.0 - progress) * (1.0 - progress)
+
+		ease.ball.scaled_speed = lerpf(ease.from_speed, ease.rally_speed, eased)
+
+		if progress < 1.0:
+			still_easing.append(ease)
+
+	_easing = still_easing
 
 
 # A rally holds the ball's heading, so a steep one would fall short of the far side.
