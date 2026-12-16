@@ -36,6 +36,16 @@ class JoinEase:
 	var last_heading: Vector2
 	var elapsed := 0.0
 
+	func _init(joined: Ball, speed: float, heading: Vector2, rally_heading: Vector2) -> void:
+		ball = joined
+		from_speed = speed
+		rally_speed = joined.scaled_speed
+		base_speed = joined.speed
+		from_heading = heading
+		to_heading = rally_heading
+		last_heading = heading
+		joined.scaled_speed = speed
+
 
 func _physics_process(delta: float) -> void:
 	_ease_joined_throws(delta)
@@ -115,17 +125,7 @@ func _catch_thrown_ball(ball: Ball) -> void:
 	var joined: Ball = BallTracker.bring_into_play(
 		ball.ball_key, ball.global_position, from_heading * throw_speed
 	)
-	var join := JoinEase.new()
-	join.ball = joined
-	join.from_speed = throw_speed
-	join.rally_speed = joined.scaled_speed
-	join.base_speed = joined.speed
-	join.from_heading = from_heading
-	join.to_heading = _rally_heading(launch)
-	join.last_heading = from_heading
-	joined.scaled_speed = throw_speed
-
-	_easing.append(join)
+	_easing.append(JoinEase.new(joined, throw_speed, from_heading, _rally_heading(launch)))
 
 	throw_joined.emit(joined)
 
