@@ -16,6 +16,9 @@ const BOUNCE_DOT := 0.98
 
 const NOT_INTERRUPTED := -1
 
+const GRAVITY_SETTING := "physics/2d/default_gravity"
+const DEFAULT_DAMP_SETTING := "physics/2d/default_linear_damp"
+
 var _ball: Ball
 var _in_flight := false
 var _ease: Tween
@@ -68,6 +71,18 @@ func ease_into_rally(rally_heading: Vector2) -> void:
 	joined.emit()
 
 
+## How far sideways the ball travels while falling `drop` pixels, under its gravity and drag.
+func sideways_travel(drop: float) -> float:
+	var velocity: Vector2 = _ball.linear_velocity
+	var seconds: float = _fall_seconds(velocity.y, drop, _gravity() * _ball.gravity_scale)
+	var damp: float = _ball.linear_damp + _default_damp()
+
+	if damp <= 0.0:
+		return velocity.x * seconds
+
+	return velocity.x * (1.0 - exp(-damp * seconds)) / damp
+
+
 func _ease_step(eased: float) -> void:
 	var interruption: int = _interruption()
 
@@ -101,6 +116,22 @@ func _finish(reason: int) -> void:
 	_ball.refresh_scaled_speed()
 
 	settled.emit(reason)
+
+
+static func _fall_seconds(speed_down: float, drop: float, gravity: float) -> float:
+	if gravity <= 0.0:
+		return drop / speed_down if speed_down > 0.0 else INF
+
+	return (-speed_down + sqrt(speed_down * speed_down + 2.0 * gravity * drop)) / gravity
+
+
+static func _gravity() -> float:
+	return ProjectSettings.get_setting(GRAVITY_SETTING)
+
+
+# The body's drag adds to the project default, so both slow the ball.
+static func _default_damp() -> float:
+	return ProjectSettings.get_setting(DEFAULT_DAMP_SETTING)
 
 
 func _on_sleeping_state_changed() -> void:

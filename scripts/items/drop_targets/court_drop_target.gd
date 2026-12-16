@@ -61,28 +61,12 @@ func _is_flicked_in(world_position: Vector2, gesture_velocity: Vector2) -> bool:
 
 # Caught as it starts to fall, a short throw eases into play in the air rather than on its bounce.
 func _will_fall_short(ball: Ball, offset: float) -> bool:
-	var velocity: Vector2 = ball.linear_velocity
-
-	if velocity.y <= 0.0 or not contains_point(ball.global_position):
+	if ball.linear_velocity.y <= 0.0 or not contains_point(ball.global_position):
 		return false
 
 	var drop: float = _local_rect().end.y - _to_local(ball.global_position).y
-	var gravity: float = (
-		ProjectSettings.get_setting("physics/2d/default_gravity") * ball.gravity_scale
-	)
-	var fall_seconds: float = (
-		(-velocity.y + sqrt(velocity.y * velocity.y + 2.0 * gravity * drop)) / gravity
-		if gravity > 0.0
-		else drop / velocity.y
-	)
-	var damp: float = ball.linear_damp
-	var travel: float = (
-		velocity.x * (1.0 - exp(-damp * fall_seconds)) / damp
-		if damp > 0.0
-		else velocity.x * fall_seconds
-	)
 
-	return (offset + travel) * offset > 0.0
+	return (offset + ball.throw.sideways_travel(drop)) * offset > 0.0
 
 
 func _has_crossed_middle(ball: Ball, offset: float) -> bool:

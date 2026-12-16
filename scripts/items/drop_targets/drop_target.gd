@@ -45,7 +45,6 @@ func contains_point(world_position: Vector2) -> bool:
 	return _local_rect().has_point(_to_local(world_position))
 
 
-## This target's rectangle in its collider's own space, empty without a rectangular collider.
 func _local_rect() -> Rect2:
 	var collision_shape: CollisionShape2D = _get_collision_shape()
 
