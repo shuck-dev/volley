@@ -8,7 +8,7 @@ const MIN_SIDEWAYS_SPEED := 1.0
 # A thrown ball leaves the hand outside the court, so only its flight can bring it into play.
 func _physics_process(_delta: float) -> void:
 	for ball: Ball in BallTracker.get_balls():
-		if ball.is_thrown and _has_reached_middle(ball.global_position):
+		if ball.is_thrown and _has_crossed_middle(ball):
 			_catch_thrown_ball(ball)
 
 
@@ -29,8 +29,14 @@ func accept(item: HeldBall, world_position: Vector2, gesture_velocity: Vector2) 
 	return true
 
 
-func _has_reached_middle(world_position: Vector2) -> bool:
-	return contains_point(world_position) and world_position.x >= global_position.x
+# A throw joins once it passes mid-court on its way across, from either side.
+func _has_crossed_middle(ball: Ball) -> bool:
+	if not contains_point(ball.global_position):
+		return false
+
+	var past_middle: float = ball.global_position.x - global_position.x
+
+	return past_middle * signf(ball.linear_velocity.x) >= 0.0
 
 
 func _catch_thrown_ball(ball: Ball) -> void:
