@@ -360,7 +360,7 @@ func _describe_ball(ball: Ball) -> String:
 		"ball=%s speed=%.0f %s multiplier=%.1f banked_soul=%.1f"
 		% [
 			_ball_name(ball),
-			ball.speed,
+			ball.pace.speed,
 			_describe_motion(ball),
 			ball.soul_multiplier,
 			ball.accumulated_soul

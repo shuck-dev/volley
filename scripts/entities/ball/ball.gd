@@ -25,6 +25,9 @@ const PLAY_ACTIVE_CONFIG: BallStateConfig = preload("res://resources/ball/states
 const OUT_REST_CONFIG: BallStateConfig = preload("res://resources/ball/states/out_rest.tres")
 const OUT_FREE_HIT_CONFIG: BallStateConfig = preload("res://resources/ball/states/free_hit.tres")
 
+## Heading a ball serves itself along, down and to the right.
+const SERVE_HEADING := Vector2(1.0, 0.5)
+
 ## Item key this ball represents, read on adoption to find its BallDefinition.
 @export var ball_key: String = ""
 
@@ -40,13 +43,8 @@ var arc_height_max: float
 ## Apex-arc threshold y, injected by BallTracker at attach time from the SoulBound marker.
 var bound_y: float
 
-var speed := 0.0
-var min_speed: float
-var max_speed: float
-var speed_increment: float
-
-## Speed after the tier clamp and any uncapped scale.
-var scaled_speed := 0.0
+## Speed and its climb up the tier ladder, built on ready from the ball's stats and tiers.
+var pace: BallPace
 
 ## A temporary ball is untracked by BallManager and the save file.
 var is_temporary := false
@@ -54,32 +52,11 @@ var is_temporary := false
 ## The ball's throw from the hand and its ease into the rally.
 var throw: BallThrow = BallThrow.new(self)
 
-## Hard speed ceiling no item or effect may exceed.
-var ball_world_max_speed: float
-
-## Current rung of the speed ladder. 0 at rally start, stepped up on each tier completion.
-var current_tier := 0
-
 ## Accumulated soul multiplier for this ball, raised by each consolidation and reset on miss.
 var soul_multiplier: float = 1.0
 
 ## Soul counter for this ball, released on consolidation, reset on miss.
 var accumulated_soul: float = 0.0
-
-## Entry speed of the current tier, derived from the table fraction of the world max.
-var tier_floor: float:
-	get:
-		var base_floor: float = _tier_fraction("floor_fraction") * ball_world_max_speed
-
-		if current_tier == 0:
-			return base_floor
-
-		return minf(base_floor, tier_ceiling)
-
-## Speed that completes the current tier.
-var tier_ceiling: float:
-	get:
-		return _tier_fraction("ceiling_fraction") * ball_world_max_speed
 
 var play_state: PlayState = PlayState.PLAY_NORMAL
 
@@ -89,22 +66,12 @@ var stats: BaseBallStats
 ## Speed-tier ladder defining the ball's speed progression.
 var speed_tiers: SpeedTierTable
 
-# Throttle state for speed_changed emission. Inlined from the deleted BallSpeedEmitTracker.
-var _last_speed := 0.0
-var _last_min := 0.0
-var _last_max := 0.0
-
 # HELD suppresses miss-zone routing. Cleared on any non-HELD enter_X.
 var _suppress_miss_detection: bool = false
 
 
 func _ready() -> void:
-	var resolved_stats: BaseBallStats = get_stats()
-	min_speed = resolved_stats.ball_speed_min
-	max_speed = resolved_stats.ball_speed_max
-	speed_increment = resolved_stats.ball_speed_increment
-	ball_world_max_speed = minf(max_speed, GameRules.BALL_WORLD_MAX_SPEED)
-	speed = clampf(speed, tier_floor, tier_ceiling)
+	pace = BallPace.new(get_stats(), get_speed_tiers())
 	refresh_scaled_speed()
 
 	_configure_physics_body()
@@ -123,20 +90,16 @@ func _physics_process(delta: float) -> void:
 
 	_update_play_state()
 
-	if (
-		absf(speed - _last_speed) >= 10.0
-		or not is_equal_approx(tier_floor, _last_min)
-		or not is_equal_approx(tier_ceiling, _last_max)
-	):
+	if pace.has_unreported_change():
 		_emit_speed_changed()
 
 	if play_state == PlayState.PLAY_ARC:
 		# Solved every frame, so entry overshoot, speed changes and self-steering balls stay capped.
 		linear_velocity = ArcMath.arc_step(
-			linear_velocity, scaled_speed, arc_height_max, bound_y - global_position.y, delta
+			linear_velocity, pace.scaled_speed, arc_height_max, bound_y - global_position.y, delta
 		)
 	elif play_state == PlayState.PLAY_NORMAL:
-		linear_velocity = linear_velocity.normalized() * scaled_speed
+		linear_velocity = linear_velocity.normalized() * pace.scaled_speed
 
 
 # NORMAL <-> ARC crossing, read off the body's current Y vs the soul bound.
@@ -163,11 +126,9 @@ func _enter_normal() -> void:
 
 
 func _emit_speed_changed() -> void:
-	_last_speed = speed
-	_last_min = tier_floor
-	_last_max = tier_ceiling
+	pace.mark_reported()
 
-	speed_changed.emit(speed, tier_floor, tier_ceiling)
+	speed_changed.emit(pace.speed, pace.tier_floor, pace.tier_ceiling)
 
 
 ## Whether the ball is in a rally, flying flat or arcing.
@@ -206,6 +167,7 @@ func _on_missed(_ball: Ball) -> void:
 	reset_soul_multiplier()
 	reset_accumulated_soul()
 	enter_out_rest()
+	linear_velocity = linear_velocity.limit_length(get_stats().missed_ball_speed_max)
 
 
 ## Resets this ball's soul multiplier to the base value.
@@ -275,8 +237,8 @@ func enter_out_rest() -> void:
 	_suppress_miss_detection = false
 	OUT_REST_CONFIG.apply(self)
 
-	current_tier = 0
-	speed = tier_floor
+	pace.reset()
+	refresh_scaled_speed()
 	_emit_speed_changed()
 	set_play_state(PlayState.OUT_REST)
 
@@ -300,46 +262,20 @@ func hide_art() -> void:
 
 
 func increase_speed() -> void:
-	if speed + speed_increment >= tier_ceiling:
-		advance_tier()
+	var stepped_up: bool = pace.climb()
 
-		return
-
-	speed = speed + speed_increment
-	_apply_speed()
-
-
-# Crossing a tier ceiling advances to the next tier, or repeats the top tier's range.
-func advance_tier() -> void:
-	var is_top_tier: bool = current_tier >= get_speed_tiers().tier_count() - 1
-
-	if not is_top_tier:
-		current_tier += 1
-
-	speed = tier_floor
-	_apply_speed()
-
-	tier_advanced.emit(self, current_tier)
-
-
-func _tier_fraction(field: String) -> float:
-	var tier: SpeedTier = get_speed_tiers().get_tier(current_tier)
-
-	if tier == null:
-		return 0.0
-
-	return tier.get(field)
-
-
-func _apply_speed() -> void:
 	refresh_scaled_speed()
-	linear_velocity = linear_velocity.normalized() * scaled_speed
+	linear_velocity = linear_velocity.normalized() * pace.scaled_speed
 
 	_emit_speed_changed()
 
+	if stepped_up:
+		tier_advanced.emit(self, pace.current_tier)
 
+
+## Sets the scaled speed from the base speed, overridden by a ball with its own speed rule.
 func refresh_scaled_speed() -> void:
-	scaled_speed = speed
+	pace.scaled_speed = pace.speed
 
 
 func _wire_grab_area() -> void:
@@ -377,10 +313,8 @@ func _connect_ball_signals() -> void:
 
 
 func _serve() -> void:
-	current_tier = 0
-	speed = tier_floor
 	enter_play()
-	linear_velocity = Vector2(min_speed, min_speed * 0.5).normalized() * speed
+	linear_velocity = SERVE_HEADING.normalized() * pace.speed
 
 
 func _on_grab_area_grabbed(_area: GrabArea) -> void:
