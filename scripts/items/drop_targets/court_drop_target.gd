@@ -49,15 +49,18 @@ func _catch_thrown_ball(ball: Ball) -> void:
 
 	BallTracker.bring_into_play(ball.ball_key, ball.global_position, entry)
 
-	ball.throw.ease_into_rally(_rally_heading(launch), global_position.x)
+	ball.throw.ease_into_rally(_rally_heading(entry), global_position.x)
 
 
-# Levelling a steep fall to the serve's angle curves it into the rally instead of snapping.
-func _rally_heading(launch: Vector2) -> Vector2:
+# A rising ball keeps its heading for the arc to bend, and a steep fall levels to the serve's angle.
+func _rally_heading(entry: Vector2) -> Vector2:
+	if entry.y < 0.0:
+		return entry.normalized()
+
 	var serve: Vector2 = BallManager.get_default_ball_launch_velocity()
 	var serve_degrees: float = rad_to_deg(atan2(absf(serve.y), absf(serve.x)))
 
-	return PaddleBounceMath.limit_steepness(launch, serve_degrees).normalized()
+	return PaddleBounceMath.limit_steepness(entry, serve_degrees).normalized()
 
 
 # A rally keeps its heading, so a steep one would drop short of the far side.
