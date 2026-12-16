@@ -24,7 +24,7 @@ stateDiagram-v2
     PLAY --> REST: miss
     PLAY --> HELD: mid-rally grab
     REST --> HELD: rest pickup
-    REST --> PLAY: thrown past mid-court
+    REST --> PLAY: thrown across the middle of the court
     HELD --> REST: drop on floor
     HELD --> PLAY: release into court
     HELD --> STORED: release into rack

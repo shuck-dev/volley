@@ -22,15 +22,15 @@ Player-side and partner-side share the same event. The ball got past a paddle, r
 
 A ball rolled out of the court sits visibly on the venue floor wherever it stopped. Rested balls stay put across rallies, saves, and scene reloads, unless the dog fetches them.
 
-To put a rested ball back into play, the player drags it onto the court for a manual serve, or drags it onto the rack to re-enter the auto-serve loop. Either path is supported and already implemented.
+To put a rested ball back into play, the player drags it onto the court for a manual serve, throws it across the middle of the court, or drags it onto the rack to re-enter the auto-serve loop.
 
-The court spans every height between its two sides. A ball let go at any height within them joins the rally. A ball let go outside the court, at any speed, is a throw while Sam has room to levitate another ball. It joins once it passes the middle of the court, and one that falls short comes to rest. A fast flick let go just inside the edge it came in by counts as a throw too. Without room, the ball is an ordinary loose ball.
+A throw is a ball the player lets go outside the court, at any speed, while Sam has room to levitate another ball. A sideways flick faster than the throw entry speed, let go within the entry depth of the court edge it came in by, is a throw too. A thrown ball joins the rally as it crosses the middle of the court, if Sam still has room. A throw that falls short, or crosses once Sam is full, comes to rest on the floor. A ball let go inside the court, anywhere above its floor, joins the rally at once while Sam has room.
 
 Balls can rest anywhere on the venue floor. The shop, workshop, and kit zones absorb them and let them roll to a stop like any other patch. The floor under a rack is a drop target, not a rest surface; a ball that enters it snaps into the rack instead.
 
 ## Drag-out distinguished from miss
 
-A live ball pulled mid-rally back onto the rack is not a miss; the ball enters the inactive state cleanly and the rally continues with whatever balls remain. A live ball dropped outside the court without landing on the rack also drops cleanly: it goes to rest on the venue floor and the rally counter is unchanged. Only crossing a side band fires a miss.
+A live ball pulled mid-rally back onto the rack is not a miss; the ball enters the inactive state cleanly and the rally continues with whatever balls remain. A live ball dropped outside the court without landing on the rack also drops cleanly: it becomes a throw, so it rejoins the rally if it crosses the middle of the court and otherwise rests on the venue floor, and the rally counter is unchanged. Only crossing a side band fires a miss.
 
 ## Temporary balls
 
