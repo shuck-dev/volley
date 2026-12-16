@@ -50,9 +50,8 @@ func _is_flicked_in(world_position: Vector2, gesture_velocity: Vector2) -> bool:
 	if absf(gesture_velocity.x) < GameRules.throw.entry_speed:
 		return false
 
-	var collision_shape: CollisionShape2D = _get_collision_shape()
-	var rectangle: Rect2 = (collision_shape.shape as RectangleShape2D).get_rect()
-	var local_x: float = collision_shape.to_local(world_position).x
+	var rectangle: Rect2 = _local_rect()
+	var local_x: float = _to_local(world_position).x
 	var depth: float = (
 		local_x - rectangle.position.x if gesture_velocity.x > 0.0 else rectangle.end.x - local_x
 	)
@@ -65,11 +64,9 @@ func _has_landed_on_court(ball: Ball) -> bool:
 	if not contains_point(ball.global_position):
 		return false
 
-	var collision_shape: CollisionShape2D = _get_collision_shape()
-	var floor_y: float = (collision_shape.shape as RectangleShape2D).get_rect().end.y
-	var local_y: float = collision_shape.to_local(ball.global_position).y
+	var local_y: float = _to_local(ball.global_position).y
 
-	return local_y >= floor_y - GameRules.throw.landing_reach
+	return local_y >= _local_rect().end.y - GameRules.throw.landing_reach
 
 
 func _has_crossed_middle(ball: Ball, offset: float) -> bool:
@@ -88,13 +85,13 @@ func _catch_thrown_ball(ball: Ball) -> void:
 		return
 
 	var launch: Vector2 = _launch_velocity(ball.linear_velocity)
-	var moving_sideways: bool = absf(ball.linear_velocity.x) >= MIN_SIDEWAYS_SPEED
-	var from_heading: Vector2 = (
-		ball.linear_velocity.normalized() if moving_sideways else launch.normalized()
+
+	# A ball still moving sideways keeps its own course, so the ease curves it from where it flies.
+	var entry: Vector2 = (
+		ball.linear_velocity if _has_sideways_speed(ball.linear_velocity) else launch
 	)
-	BallTracker.bring_into_play(
-		ball.ball_key, ball.global_position, from_heading * ball.linear_velocity.length()
-	)
+
+	BallTracker.bring_into_play(ball.ball_key, ball.global_position, entry)
 
 	ball.throw.ease_into_rally(_rally_heading(launch))
 
@@ -109,9 +106,13 @@ func _rally_heading(launch: Vector2) -> Vector2:
 
 # A rally keeps its heading, so a steep one would drop short of the far side.
 func _launch_velocity(velocity: Vector2) -> Vector2:
-	if absf(velocity.x) < MIN_SIDEWAYS_SPEED:
+	if not _has_sideways_speed(velocity):
 		return BallManager.get_default_ball_launch_velocity()
 
 	return PaddleBounceMath.limit_steepness(
 		velocity, GameRules.paddle.paddle_return_angle_max_degrees
 	)
+
+
+func _has_sideways_speed(velocity: Vector2) -> bool:
+	return absf(velocity.x) >= MIN_SIDEWAYS_SPEED
