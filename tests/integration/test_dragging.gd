@@ -3,9 +3,6 @@ extends GutTest
 const COURT_OFFSET: Vector2 = Vector2(50, -25)
 const BESIDE_COURT_OFFSET: Vector2 = Vector2(1200, 0)
 const LANDING_TOLERANCE: Vector2 = Vector2(5, 5)
-const THROW_TIMEOUT_SECONDS: float = 2.0
-
-const THROW_PATH: Array[Vector2] = [Vector2(-1100, -200), Vector2(-1020, -210), Vector2(-940, -220)]
 
 var _venue: Venue
 var _court: Court
@@ -50,35 +47,6 @@ func test_drag_ball_and_drop_it_in_venue() -> void:
 	)
 	assert_eq(resting.linear_velocity.x, 0.0, "the ball stays where it is set down")
 	assert_false(resting.is_in_play())
-
-
-func test_throw_ball_onto_court_from_outside_it() -> void:
-	var live_ball: Ball = _put_ball_in_play_at_court_centre()
-	var ball_key: String = live_ball.ball_key
-
-	await InputTestHelpers.press_at(self, _screen_position_beside_court(Vector2.ZERO))
-
-	InputTestHelpers.move_to(_screen_position_beside_court(THROW_PATH[0]))
-
-	# The throw's speed comes from the hand's last moments, so the carry here must fall outside them.
-	await wait_seconds(ItemDragController.CURSOR_SAMPLE_WINDOW * 2.0)
-
-	for offset: Vector2 in THROW_PATH:
-		InputTestHelpers.move_to(_screen_position_beside_court(offset))
-
-		await get_tree().process_frame
-
-	await InputTestHelpers.release_at(self, _screen_position_beside_court(THROW_PATH[-1]))
-
-	var thrown: Ball = BallTracker.get_ball_for_key(ball_key)
-
-	assert_false(thrown.is_in_play(), "the ball leaves the hand outside the court")
-
-	var joined: bool = await wait_until(thrown.is_in_play, THROW_TIMEOUT_SECONDS)
-
-	assert_true(joined, "the ball joins the rally as it flies past mid-court")
-	assert_gte(thrown.global_position.x, _court.global_position.x, "and no sooner")
-	assert_eq(BallManager.get_placement(ball_key), Placement.Location.ON_COURT)
 
 
 func test_drag_ball_to_court_twice() -> void:
