@@ -177,27 +177,30 @@ func _ease_out_of_miss() -> void:
 	var from_speed: float = linear_velocity.length()
 	var to_speed: float = get_stats().missed_ball_speed_max
 
-	if _miss_ease != null:
-		_miss_ease.kill()
-		_miss_ease = null
+	_end_miss_ease()
 
 	if from_speed <= to_speed:
 		return
 
 	_miss_ease = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_miss_ease.tween_method(_limit_miss_speed, from_speed, to_speed, get_stats().miss_ease_seconds)
-	_miss_ease.finished.connect(func() -> void: _miss_ease = null)
+	_miss_ease.finished.connect(_end_miss_ease)
 
 
 func _limit_miss_speed(speed_limit: float) -> void:
 	# A grab or a return to play takes the ball out of the miss, which ends the ease.
 	if play_state != PlayState.OUT_REST:
-		_miss_ease.kill()
-		_miss_ease = null
+		_end_miss_ease()
 
 		return
 
 	linear_velocity = linear_velocity.limit_length(speed_limit)
+
+
+func _end_miss_ease() -> void:
+	if _miss_ease != null:
+		_miss_ease.kill()
+		_miss_ease = null
 
 
 ## Resets this ball's soul multiplier to the base value.

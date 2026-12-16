@@ -20,7 +20,7 @@ extends Resource
 ## Speed a missed ball eases down to, once levitation lets it go.
 @export var missed_ball_speed_max := 300.0
 
-## Time a missed ball takes to ease down to that speed, in seconds.
+## Time a missed ball takes to ease down to [member missed_ball_speed_max], in seconds.
 @export var miss_ease_seconds := 0.25
 
 @export_group("Throw")
