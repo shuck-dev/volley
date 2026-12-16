@@ -113,7 +113,7 @@ func rescuing(delta: float) -> void:
 	_update_play_state()
 
 	var turn_radians: float = deg_to_rad(rescue_degrees_per_second) * delta * _rescue.sweep_sign
-	linear_velocity = linear_velocity.rotated(turn_radians).normalized() * scaled_speed
+	linear_velocity = linear_velocity.rotated(turn_radians).normalized() * pace.scaled_speed
 	_rescue.swept_degrees += rescue_degrees_per_second * delta
 
 	if _rescue.swept_degrees < 180.0:

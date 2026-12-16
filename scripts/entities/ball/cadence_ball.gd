@@ -36,7 +36,7 @@ func _physics_process(delta: float) -> void:
 
 
 func refresh_scaled_speed() -> void:
-	scaled_speed = speed * MODE_MULTIPLIER[_mode]
+	pace.scaled_speed = pace.speed * MODE_MULTIPLIER[_mode]
 
 
 func _advance_mode(delta: float) -> void:

@@ -219,7 +219,7 @@ func _hit_ball(ball: Ball) -> void:
 
 	var direction: Vector2 = bounce
 
-	ball.linear_velocity = direction * ball.scaled_speed
+	ball.linear_velocity = direction * ball.pace.scaled_speed
 
 
 ## The normalised denominator for contact-offset return angle.

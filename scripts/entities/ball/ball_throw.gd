@@ -61,13 +61,13 @@ func stop() -> void:
 func ease_into_rally(rally_heading: Vector2, middle_x: float) -> void:
 	_start_x = _ball.global_position.x
 	_middle_x = middle_x
-	_from_speed = minf(_ball.linear_velocity.length(), _ball.ball_world_max_speed)
+	_from_speed = minf(_ball.linear_velocity.length(), _ball.pace.world_max)
 	_from_heading = _ball.linear_velocity.normalized()
 	_to_heading = rally_heading
 	_last_heading = _from_heading
-	_rally_speed = _ball.scaled_speed
-	_base_speed = _ball.speed
-	_ball.scaled_speed = _from_speed
+	_rally_speed = _ball.pace.scaled_speed
+	_base_speed = _ball.pace.speed
+	_ball.pace.scaled_speed = _from_speed
 
 	if _ease != null:
 		_ease.kill()
@@ -96,14 +96,14 @@ func _ease_step(time_progress: float) -> void:
 
 
 func _apply_ease(eased: float) -> void:
-	_ball.scaled_speed = lerpf(_from_speed, _rally_speed, eased)
+	_ball.pace.scaled_speed = lerpf(_from_speed, _rally_speed, eased)
 
 	# Above the soul bound the arc bends the heading itself, so the ease only sets the speed there.
 	if _is_arcing():
 		_last_heading = _ball.linear_velocity.normalized()
 	else:
 		_last_heading = _from_heading.slerp(_to_heading, eased)
-		_ball.linear_velocity = _last_heading * _ball.scaled_speed
+		_ball.linear_velocity = _last_heading * _ball.pace.scaled_speed
 
 
 func _is_arcing() -> bool:
@@ -124,7 +124,7 @@ func _interruption() -> int:
 	if not _ball.is_in_play():
 		return SettleReason.LEFT_PLAY
 
-	if not is_equal_approx(_ball.speed, _base_speed):
+	if not is_equal_approx(_ball.pace.speed, _base_speed):
 		return SettleReason.HIT
 
 	if not _is_arcing() and _ball.linear_velocity.normalized().dot(_last_heading) < BOUNCE_DOT:

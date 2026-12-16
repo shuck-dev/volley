@@ -129,10 +129,10 @@ func _format_row(ball: Ball) -> String:
 		% [
 			key,
 			state_name,
-			ball.current_tier,
-			ball.tier_floor,
-			ball.tier_ceiling,
-			ball.speed,
+			ball.pace.current_tier,
+			ball.pace.tier_floor,
+			ball.pace.tier_ceiling,
+			ball.pace.speed,
 			int(ball.position.x),
 			int(ball.position.y)
 		]
