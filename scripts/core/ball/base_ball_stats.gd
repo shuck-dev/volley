@@ -13,7 +13,7 @@ extends Resource
 ## Fastest a ball out of play may travel, as a swing or a throw sends it.
 @export var free_ball_speed_max := 1400.0
 
-## Fastest a missed ball keeps moving once levitation lets it go.
+## Fastest a ball leaves a miss, once levitation lets it go.
 @export var missed_ball_speed_max := 300.0
 
 ## Speed bump applied to the ball on each successful paddle hit.
