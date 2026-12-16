@@ -4,7 +4,7 @@ class_name BaseBallStats
 extends Resource
 
 @export_group("Speed")
-## Slowest a ball ever travels, the reset target on miss-to-rest and rally start.
+## Speed of the default launch, given to a ball let go with no motion of its own.
 @export var ball_speed_min := 450.0
 
 ## Fastest a ball may travel.
