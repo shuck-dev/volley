@@ -142,7 +142,7 @@ func _rest(delta: float) -> void:
 
 
 func _walk_to_ball(delta: float) -> void:
-	if not _is_out_at_rest(_target):
+	if not _target_is_out_at_rest():
 		_continue_trip()
 
 		return
@@ -289,11 +289,14 @@ func _feeder_room() -> int:
 # Freeing a picked-up ball wakes those near it, so the chase also holds through that, godot#64890.
 func _is_out_at_rest(ball: Ball) -> bool:
 	return (
-		is_instance_valid(ball)
-		and not ball.is_temporary
+		not ball.is_temporary
 		and BallTracker.get_balls().has(ball)
 		and ball.play_state == Ball.PlayState.OUT_REST
 	)
+
+
+func _target_is_out_at_rest() -> bool:
+	return is_instance_valid(_target) and _is_out_at_rest(_target)
 
 
 func _settle(at_rest: bool) -> void:
@@ -342,7 +345,7 @@ func _on_animation_finished() -> void:
 	if _errand != Errand.PICKING_UP:
 		return
 
-	if not _is_out_at_rest(_target):
+	if not _target_is_out_at_rest():
 		_release_lifting_ball()
 		_continue_trip()
 
