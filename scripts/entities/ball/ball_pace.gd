@@ -1,6 +1,6 @@
 ## A ball's speed and its climb up the tier ladder.
 
-class_name BallSpeed
+class_name BallPace
 extends RefCounted
 
 ## Distance the speed moves before a listener hears of it again.

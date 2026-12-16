@@ -41,7 +41,7 @@ var arc_height_max: float
 var bound_y: float
 
 ## Speed and its climb up the tier ladder, built on ready from the ball's stats and tiers.
-var pace: BallSpeed
+var pace: BallPace
 
 ## A temporary ball is untracked by BallManager and the save file.
 var is_temporary := false
@@ -68,7 +68,7 @@ var _suppress_miss_detection: bool = false
 
 
 func _ready() -> void:
-	pace = BallSpeed.new(get_stats(), get_speed_tiers())
+	pace = BallPace.new(get_stats(), get_speed_tiers())
 	refresh_scaled_speed()
 
 	_configure_physics_body()
