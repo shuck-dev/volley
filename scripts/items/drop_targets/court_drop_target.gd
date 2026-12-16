@@ -70,7 +70,7 @@ func _is_flicked_in(world_position: Vector2, gesture_velocity: Vector2) -> bool:
 
 # A throw joins on the frame it crosses mid-court, from either side.
 func _has_crossed_middle(ball: Ball, offset: float) -> bool:
-	if not _middle_offsets.has(ball) or not contains_point(ball.global_position):
+	if not _middle_offsets.has(ball):
 		return false
 
 	var previous: float = _middle_offsets[ball]
