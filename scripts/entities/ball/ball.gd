@@ -25,6 +25,9 @@ const PLAY_ACTIVE_CONFIG: BallStateConfig = preload("res://resources/ball/states
 const OUT_REST_CONFIG: BallStateConfig = preload("res://resources/ball/states/out_rest.tres")
 const OUT_FREE_HIT_CONFIG: BallStateConfig = preload("res://resources/ball/states/free_hit.tres")
 
+## Heading a ball serves itself along, down and to the right.
+const SERVE_HEADING := Vector2(1.0, 0.5)
+
 ## Item key this ball represents, read on adoption to find its BallDefinition.
 @export var ball_key: String = ""
 
@@ -310,7 +313,7 @@ func _connect_ball_signals() -> void:
 func _serve() -> void:
 	pace.reset()
 	enter_play()
-	linear_velocity = Vector2(1.0, 0.5).normalized() * pace.speed
+	linear_velocity = SERVE_HEADING.normalized() * pace.speed
 
 
 func _on_grab_area_grabbed(_area: GrabArea) -> void:
