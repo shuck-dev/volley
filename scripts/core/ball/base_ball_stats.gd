@@ -13,11 +13,15 @@ extends Resource
 ## Fastest a ball out of play may travel, as a swing or a throw sends it.
 @export var free_ball_speed_max := 1400.0
 
-## Fastest a ball leaves a miss, once levitation lets it go.
-@export var missed_ball_speed_max := 300.0
-
 ## Speed bump applied to the ball on each successful paddle hit.
 @export var ball_speed_increment := 17.0
+
+@export_group("Miss")
+## Speed a missed ball eases down to, once levitation lets it go.
+@export var missed_ball_speed_max := 300.0
+
+## Time a missed ball takes to ease down to that speed, in seconds.
+@export var miss_ease_seconds := 0.25
 
 @export_group("Throw")
 ## Longest a caught throw takes to ease into the rally, in seconds.

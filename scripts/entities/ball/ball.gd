@@ -69,6 +69,8 @@ var speed_tiers: SpeedTierTable
 # HELD suppresses miss-zone routing. Cleared on any non-HELD enter_X.
 var _suppress_miss_detection: bool = false
 
+var _miss_ease: Tween
+
 
 func _ready() -> void:
 	pace = BallPace.new(get_stats(), get_speed_tiers())
@@ -167,7 +169,35 @@ func _on_missed(_ball: Ball) -> void:
 	reset_soul_multiplier()
 	reset_accumulated_soul()
 	enter_out_rest()
-	linear_velocity = linear_velocity.limit_length(get_stats().missed_ball_speed_max)
+	_ease_out_of_miss()
+
+
+# Levitation lets go on a miss, so the ball sheds its rally speed over a moment, not in one frame.
+func _ease_out_of_miss() -> void:
+	var from_speed: float = linear_velocity.length()
+	var to_speed: float = get_stats().missed_ball_speed_max
+
+	if _miss_ease != null:
+		_miss_ease.kill()
+		_miss_ease = null
+
+	if from_speed <= to_speed:
+		return
+
+	_miss_ease = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_miss_ease.tween_method(_limit_miss_speed, from_speed, to_speed, get_stats().miss_ease_seconds)
+	_miss_ease.finished.connect(func() -> void: _miss_ease = null)
+
+
+func _limit_miss_speed(speed_limit: float) -> void:
+	# A grab or a return to play takes the ball out of the miss, which ends the ease.
+	if play_state != PlayState.OUT_REST:
+		_miss_ease.kill()
+		_miss_ease = null
+
+		return
+
+	linear_velocity = linear_velocity.limit_length(speed_limit)
 
 
 ## Resets this ball's soul multiplier to the base value.
