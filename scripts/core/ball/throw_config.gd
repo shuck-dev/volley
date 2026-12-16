@@ -11,5 +11,5 @@ extends Resource
 @export var entry_speed := 600.0
 
 @export_group("Join")
-## Seconds a caught throw takes to ease into the rally.
-@export var join_ease_seconds := 0.4
+## Longest a caught throw takes to ease into the rally, in seconds.
+@export var join_ease_seconds := 0.8

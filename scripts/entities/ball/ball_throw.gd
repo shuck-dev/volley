@@ -16,9 +16,6 @@ const BOUNCE_DOT := 0.98
 
 const NOT_INTERRUPTED := -1
 
-const GRAVITY_SETTING := "physics/2d/default_gravity"
-const DEFAULT_DAMP_SETTING := "physics/2d/default_linear_damp"
-
 var _ball: Ball
 var _in_flight := false
 var _ease: Tween
@@ -28,6 +25,8 @@ var _base_speed := 0.0
 var _from_heading := Vector2.ZERO
 var _to_heading := Vector2.ZERO
 var _last_heading := Vector2.ZERO
+var _start_x := 0.0
+var _middle_x := 0.0
 
 
 func _init(ball: Ball) -> void:
@@ -50,8 +49,10 @@ func stop() -> void:
 	_in_flight = false
 
 
-## Eases the ball from its own speed and heading into the rally's.
-func ease_into_rally(rally_heading: Vector2) -> void:
+## Eases the ball into the rally's speed and heading, done by the time it reaches `middle_x`.
+func ease_into_rally(rally_heading: Vector2, middle_x: float) -> void:
+	_start_x = _ball.global_position.x
+	_middle_x = middle_x
 	_from_speed = minf(_ball.linear_velocity.length(), _ball.ball_world_max_speed)
 	_from_heading = _ball.linear_velocity.normalized()
 	_to_heading = rally_heading
@@ -64,26 +65,14 @@ func ease_into_rally(rally_heading: Vector2) -> void:
 		_ease.kill()
 
 	_ease = _ball.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	_ease.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_ease.tween_method(_ease_step, 0.0, 1.0, GameRules.throw.join_ease_seconds)
 	_ease.tween_callback(_finish.bind(SettleReason.EASED))
 
 	joined.emit()
 
 
-## How far sideways the ball travels while falling `drop` pixels, under its gravity and drag.
-func sideways_travel(drop: float) -> float:
-	var velocity: Vector2 = _ball.linear_velocity
-	var seconds: float = _fall_seconds(velocity.y, drop, _gravity() * _ball.gravity_scale)
-	var damp: float = _ball.linear_damp + _default_damp()
-
-	if damp <= 0.0:
-		return velocity.x * seconds
-
-	return velocity.x * (1.0 - exp(-damp * seconds)) / damp
-
-
-func _ease_step(eased: float) -> void:
+# The ease follows the ball across the court, and the clock carries on for one that stalls short.
+func _ease_step(time_progress: float) -> void:
 	var interruption: int = _interruption()
 
 	if interruption != NOT_INTERRUPTED:
@@ -92,9 +81,34 @@ func _ease_step(eased: float) -> void:
 
 		return
 
+	var progress: float = maxf(time_progress, _distance_progress())
+	var eased: float = 1.0 - (1.0 - progress) * (1.0 - progress)
+
 	_ball.scaled_speed = lerpf(_from_speed, _rally_speed, eased)
-	_last_heading = _from_heading.slerp(_to_heading, eased)
-	_ball.linear_velocity = _last_heading * _ball.scaled_speed
+
+	# Above the soul bound the arc bends the heading itself, so the ease only sets the speed there.
+	if _is_arcing():
+		_last_heading = _ball.linear_velocity.normalized()
+	else:
+		_last_heading = _from_heading.slerp(_to_heading, eased)
+		_ball.linear_velocity = _last_heading * _ball.scaled_speed
+
+	if progress >= 1.0:
+		_ease.kill()
+		_finish(SettleReason.EASED)
+
+
+func _is_arcing() -> bool:
+	return _ball.play_state == Ball.PlayState.PLAY_ARC
+
+
+func _distance_progress() -> float:
+	var span: float = _middle_x - _start_x
+
+	if is_zero_approx(span):
+		return 1.0
+
+	return clampf((_ball.global_position.x - _start_x) / span, 0.0, 1.0)
 
 
 func _interruption() -> int:
@@ -104,7 +118,7 @@ func _interruption() -> int:
 	if not is_equal_approx(_ball.speed, _base_speed):
 		return SettleReason.HIT
 
-	if _ball.linear_velocity.normalized().dot(_last_heading) < BOUNCE_DOT:
+	if not _is_arcing() and _ball.linear_velocity.normalized().dot(_last_heading) < BOUNCE_DOT:
 		return SettleReason.BOUNCED
 
 	return NOT_INTERRUPTED
@@ -116,22 +130,6 @@ func _finish(reason: int) -> void:
 	_ball.refresh_scaled_speed()
 
 	settled.emit(reason)
-
-
-static func _fall_seconds(speed_down: float, drop: float, gravity: float) -> float:
-	if gravity <= 0.0:
-		return drop / speed_down if speed_down > 0.0 else INF
-
-	return (-speed_down + sqrt(speed_down * speed_down + 2.0 * gravity * drop)) / gravity
-
-
-static func _gravity() -> float:
-	return ProjectSettings.get_setting(GRAVITY_SETTING)
-
-
-# The body's drag adds to the project default, so both slow the ball.
-static func _default_damp() -> float:
-	return ProjectSettings.get_setting(DEFAULT_DAMP_SETTING)
 
 
 func _on_sleeping_state_changed() -> void:

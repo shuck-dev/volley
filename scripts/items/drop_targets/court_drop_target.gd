@@ -4,24 +4,11 @@ extends DropTarget
 ## Below this sideways speed a ball takes the default serve.
 const MIN_SIDEWAYS_SPEED := 1.0
 
-var _middle_offsets: Dictionary[Ball, float] = {}
-
 
 func _physics_process(_delta: float) -> void:
-	var offsets: Dictionary[Ball, float] = {}
-
 	for ball: Ball in BallTracker.get_balls():
-		if not ball.throw.is_in_flight():
-			continue
-
-		var offset: float = ball.global_position.x - global_position.x
-
-		if _has_crossed_middle(ball, offset) or _will_fall_short(ball, offset):
+		if ball.throw.is_in_flight() and contains_point(ball.global_position):
 			_catch_thrown_ball(ball)
-		else:
-			offsets[ball] = offset
-
-	_middle_offsets = offsets
 
 
 func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vector2) -> bool:
@@ -60,24 +47,6 @@ func _is_flicked_in(world_position: Vector2, gesture_velocity: Vector2) -> bool:
 
 
 # Caught as it starts to fall, a short throw eases into play in the air rather than on its bounce.
-func _will_fall_short(ball: Ball, offset: float) -> bool:
-	if ball.linear_velocity.y <= 0.0 or not contains_point(ball.global_position):
-		return false
-
-	var drop: float = _local_rect().end.y - _to_local(ball.global_position).y
-
-	return (offset + ball.throw.sideways_travel(drop)) * offset > 0.0
-
-
-func _has_crossed_middle(ball: Ball, offset: float) -> bool:
-	if not _middle_offsets.has(ball):
-		return false
-
-	var previous: float = _middle_offsets[ball]
-
-	return previous != offset and previous * offset <= 0.0
-
-
 func _catch_thrown_ball(ball: Ball) -> void:
 	ball.throw.stop()
 
@@ -93,7 +62,7 @@ func _catch_thrown_ball(ball: Ball) -> void:
 
 	BallTracker.bring_into_play(ball.ball_key, ball.global_position, entry)
 
-	ball.throw.ease_into_rally(_rally_heading(launch))
+	ball.throw.ease_into_rally(_rally_heading(launch), global_position.x)
 
 
 # Levelling a steep fall to the serve's angle curves it into the rally instead of snapping.
