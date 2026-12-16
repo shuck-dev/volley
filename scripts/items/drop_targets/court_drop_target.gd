@@ -22,28 +22,21 @@ func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vecto
 	return _projection_clear(world_position, item.collision_shape())
 
 
+# A keyed ball eases in like a throw caught over the court, and an effect's temporary joins as is.
 func accept(item: HeldBall, world_position: Vector2, gesture_velocity: Vector2) -> bool:
-	if not item.is_temporary() and _is_flicked_in(world_position, gesture_velocity):
-		item.release_at_rest(world_position, gesture_velocity)
+	if item.is_temporary():
+		item.put_into_play(world_position, _launch_velocity(gesture_velocity))
 
 		return true
 
-	item.put_into_play(world_position, _launch_velocity(gesture_velocity))
+	item.release_at_rest(world_position, gesture_velocity)
+
+	var ball: Ball = BallTracker.get_ball_for_key(item.key)
+
+	if ball != null and ball.throw.is_in_flight():
+		_catch_thrown_ball(ball)
 
 	return true
-
-
-func _is_flicked_in(world_position: Vector2, gesture_velocity: Vector2) -> bool:
-	if absf(gesture_velocity.x) < GameRules.throw.entry_speed:
-		return false
-
-	var rectangle: Rect2 = _local_rect()
-	var local_x: float = _to_local(world_position).x
-	var depth: float = (
-		local_x - rectangle.position.x if gesture_velocity.x > 0.0 else rectangle.end.x - local_x
-	)
-
-	return depth <= GameRules.throw.entry_depth
 
 
 func _catch_thrown_ball(ball: Ball) -> void:
