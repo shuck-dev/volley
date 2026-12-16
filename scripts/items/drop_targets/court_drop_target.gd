@@ -4,12 +4,25 @@ extends DropTarget
 ## Below this sideways speed a ball only bounces on the spot, so it takes the default serve.
 const MIN_SIDEWAYS_SPEED := 1.0
 
+var _middle_offsets: Dictionary[Ball, float] = {}
+
 
 # A thrown ball leaves the hand outside the court, so only its flight can bring it into play.
 func _physics_process(_delta: float) -> void:
+	var offsets: Dictionary[Ball, float] = {}
+
 	for ball: Ball in BallTracker.get_balls():
-		if ball.is_thrown and _has_crossed_middle(ball):
+		if not ball.is_thrown:
+			continue
+
+		var offset: float = ball.global_position.x - global_position.x
+
+		if _has_crossed_middle(ball, offset):
 			_catch_thrown_ball(ball)
+		else:
+			offsets[ball] = offset
+
+	_middle_offsets = offsets
 
 
 func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vector2) -> bool:
@@ -29,14 +42,14 @@ func accept(item: HeldBall, world_position: Vector2, gesture_velocity: Vector2) 
 	return true
 
 
-# A throw joins once it passes mid-court on its way across, from either side.
-func _has_crossed_middle(ball: Ball) -> bool:
-	if not contains_point(ball.global_position):
+# A throw joins on the frame it crosses mid-court, from either side.
+func _has_crossed_middle(ball: Ball, offset: float) -> bool:
+	if not _middle_offsets.has(ball) or not contains_point(ball.global_position):
 		return false
 
-	var past_middle: float = ball.global_position.x - global_position.x
+	var previous: float = _middle_offsets[ball]
 
-	return past_middle * signf(ball.linear_velocity.x) >= 0.0
+	return previous != offset and previous * offset <= 0.0
 
 
 func _catch_thrown_ball(ball: Ball) -> void:
