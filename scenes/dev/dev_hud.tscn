@@ -16,10 +16,9 @@
 [ext_resource type="Script" uid="uid://ofjn858dcjb3" path="res://scripts/dev/panels/dev_playtest_panel.gd" id="18_playtestpnl"]
 [ext_resource type="Script" uid="uid://ccv7hhu5p1q04" path="res://scripts/dev/playtest_recorder.gd" id="19_playtestrec"]
 
-[node name="DevHUD" type="CanvasLayer" unique_id=466042378 node_paths=PackedStringArray("clearance_button", "dev_panel_container", "dev_bounce_overlay", "player_sprite", "soul_bound_overlay", "art_panel")]
+[node name="DevHUD" type="CanvasLayer" unique_id=466042378 node_paths=PackedStringArray("dev_panel_container", "dev_bounce_overlay", "player_sprite", "soul_bound_overlay", "art_panel")]
 layer = 128
 script = ExtResource("1_ahhtf")
-clearance_button = NodePath("ClearanceButton")
 dev_panel_container = NodePath("DevPanelContainer")
 dev_bounce_overlay = NodePath("DevBounceOverlay")
 player_sprite = NodePath("DevPanelContainer/ContentBody/ContentArea/PlayerSprite")
@@ -28,18 +27,6 @@ art_panel = NodePath("DevPanelContainer/ContentBody/ContentArea/DevArtPanel")
 
 [node name="DevBounceOverlay" type="Node2D" parent="." unique_id=1944203102]
 script = ExtResource("6_bounceover")
-
-[node name="ClearanceButton" type="Button" parent="." unique_id=1837706863]
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 6.0
-offset_top = -36.0
-offset_right = 141.0
-offset_bottom = -5.0
-grow_vertical = 0
-focus_mode = 0
-text = "Clearance"
 
 [node name="DevPanelContainer" type="PanelContainer" parent="." unique_id=29274969 node_paths=PackedStringArray("tab_row", "content_area")]
 offset_left = 10.0
