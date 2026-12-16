@@ -167,6 +167,7 @@ func _on_missed(_ball: Ball) -> void:
 	reset_soul_multiplier()
 	reset_accumulated_soul()
 	enter_out_rest()
+	linear_velocity = linear_velocity.limit_length(get_stats().missed_ball_speed_max)
 
 
 ## Resets this ball's soul multiplier to the base value.
