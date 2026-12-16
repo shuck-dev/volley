@@ -50,8 +50,16 @@ func _catch_thrown_ball(ball: Ball) -> void:
 	)
 
 
+# A rally holds the ball's heading, so a steep one would fall short of the far side.
 func _launch_velocity(velocity: Vector2) -> Vector2:
 	if absf(velocity.x) < MIN_SIDEWAYS_SPEED:
 		return BallManager.get_default_ball_launch_velocity()
 
-	return velocity
+	var steepest: float = deg_to_rad(GameRules.paddle.paddle_return_angle_max_degrees)
+
+	if atan2(absf(velocity.y), absf(velocity.x)) <= steepest:
+		return velocity
+
+	var heading := Vector2(signf(velocity.x) * cos(steepest), signf(velocity.y) * sin(steepest))
+
+	return heading * velocity.length()
