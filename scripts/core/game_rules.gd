@@ -21,5 +21,5 @@ static var paddle: PaddleConfig = PADDLE_CONFIG
 ## Ball-speed ladder with tier bounds as fractions of the court-derived world max.
 static var speed_tiers: SpeedTierTable = SPEED_TIER_TABLE
 
-## Typed throw config.
+## How a thrown ball is let go and eased into the rally.
 static var throw: ThrowConfig = THROW_CONFIG

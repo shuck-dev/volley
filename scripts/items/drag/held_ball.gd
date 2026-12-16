@@ -58,7 +58,7 @@ func put_into_play(position: Vector2, velocity: Vector2) -> void:
 	BallTracker.bring_into_play(key, position, velocity)
 
 
-## Lets the ball go in the venue as a throw.
+## Lets the ball go in the venue, as a throw while Sam has room to levitate it.
 func release_at_rest(position: Vector2, velocity: Vector2) -> void:
 	_discard_body()
 

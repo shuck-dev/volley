@@ -93,7 +93,7 @@ func _ball_connections(node: Node) -> Array[Array]:
 
 	return [
 		[ball.play_state_changed, _on_ball_play_state_changed.bind(ball)],
-		[ball.throw.joined, _on_throw_join.bind("joined", ball)],
+		[ball.throw.joined, _on_throw_joined.bind(ball)],
 		[ball.throw.settled, _on_throw_settled.bind(ball)],
 	]
 
@@ -204,17 +204,23 @@ func _on_ball_tier_advanced(ball: Ball, new_tier: int) -> void:
 func _on_ball_play_state_changed(state: Ball.PlayState, ball: Ball) -> void:
 	var state_name: String = Ball.PlayState.find_key(state)
 
-	record("ball_state", "ball=%s state=%s %s" % [_ball_name(ball), state_name, _motion(ball)])
+	record(
+		"ball_state", "ball=%s state=%s %s" % [_ball_name(ball), state_name, _describe_motion(ball)]
+	)
 
 
-func _on_throw_join(stage: String, ball: Ball) -> void:
-	record("throw_join", "ball=%s stage=%s %s" % [_ball_name(ball), stage, _motion(ball)])
+func _on_throw_joined(ball: Ball) -> void:
+	_record_throw("joined", ball)
 
 
-func _on_throw_settled(reason: BallThrow.Settle, ball: Ball) -> void:
-	var reason_name: String = BallThrow.Settle.find_key(reason)
+func _on_throw_settled(reason: BallThrow.SettleReason, ball: Ball) -> void:
+	var reason_name: String = BallThrow.SettleReason.find_key(reason)
 
-	_on_throw_join(reason_name.to_lower(), ball)
+	_record_throw(reason_name.to_lower(), ball)
+
+
+func _record_throw(stage: String, ball: Ball) -> void:
+	record("throw_join", "ball=%s stage=%s %s" % [_ball_name(ball), stage, _describe_motion(ball)])
 
 
 func _on_paddle_hit(ball: Ball, paddle: Paddle) -> void:
@@ -352,11 +358,17 @@ func _on_purchase_completed() -> void:
 func _describe_ball(ball: Ball) -> String:
 	return (
 		"ball=%s speed=%.0f %s multiplier=%.1f banked_soul=%.1f"
-		% [_ball_name(ball), ball.speed, _motion(ball), ball.soul_multiplier, ball.accumulated_soul]
+		% [
+			_ball_name(ball),
+			ball.speed,
+			_describe_motion(ball),
+			ball.soul_multiplier,
+			ball.accumulated_soul
+		]
 	)
 
 
-func _motion(ball: Ball) -> String:
+func _describe_motion(ball: Ball) -> String:
 	var velocity: Vector2 = ball.linear_velocity
 
 	return "moving=%.0f angle=%.0f" % [velocity.length(), rad_to_deg(velocity.angle())]

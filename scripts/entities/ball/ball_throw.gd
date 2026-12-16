@@ -7,9 +7,9 @@ extends RefCounted
 signal joined
 
 ## Raised as the ease ends, with why it ended.
-signal settled(reason: Settle)
+signal settled(reason: SettleReason)
 
-enum Settle { EASED, HIT, BOUNCED, LEFT_PLAY }
+enum SettleReason { EASED, HIT, BOUNCED, LEFT_PLAY }
 
 ## Below this match with its eased heading, the ball has bounced.
 const BOUNCE_DOT := 0.98
@@ -37,17 +37,18 @@ func is_in_flight() -> bool:
 	return _in_flight
 
 
+## Marks the ball as thrown, so crossing the middle of the court can bring it into play.
 func start() -> void:
 	_in_flight = true
 
 
+## Marks the ball as no longer thrown.
 func stop() -> void:
 	_in_flight = false
 
 
 ## Eases the ball from its own speed and heading into the rally's.
 func ease_into_rally(rally_heading: Vector2) -> void:
-	_in_flight = false
 	_from_speed = minf(_ball.linear_velocity.length(), _ball.ball_world_max_speed)
 	_from_heading = _ball.linear_velocity.normalized()
 	_to_heading = rally_heading
@@ -62,7 +63,7 @@ func ease_into_rally(rally_heading: Vector2) -> void:
 	_ease = _ball.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_ease.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_ease.tween_method(_ease_step, 0.0, 1.0, GameRules.throw.join_ease_seconds)
-	_ease.tween_callback(_finish.bind(Settle.EASED))
+	_ease.tween_callback(_finish.bind(SettleReason.EASED))
 
 	joined.emit()
 
@@ -83,13 +84,13 @@ func _ease_step(eased: float) -> void:
 
 func _interruption() -> int:
 	if not _ball.is_in_play():
-		return Settle.LEFT_PLAY
+		return SettleReason.LEFT_PLAY
 
 	if not is_equal_approx(_ball.speed, _base_speed):
-		return Settle.HIT
+		return SettleReason.HIT
 
 	if _ball.linear_velocity.normalized().dot(_last_heading) < BOUNCE_DOT:
-		return Settle.BOUNCED
+		return SettleReason.BOUNCED
 
 	return NOT_INTERRUPTED
 
