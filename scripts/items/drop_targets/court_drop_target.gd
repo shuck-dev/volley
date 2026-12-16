@@ -4,6 +4,9 @@ extends DropTarget
 ## Below this sideways speed a ball only bounces on the spot, so it takes the default serve.
 const MIN_SIDEWAYS_SPEED := 1.0
 
+## Below this alignment with its eased heading the ball has bounced, so the ease lets it go.
+const BOUNCE_DOT := 0.98
+
 ## How far inside the court edge a flick let go still counts as thrown in from outside.
 @export var throw_entry_depth := 200.0
 
@@ -21,6 +24,10 @@ class JoinEase:
 	var ball: Ball
 	var from_speed: float
 	var rally_speed: float
+	var base_speed: float
+	var from_heading: Vector2
+	var to_heading: Vector2
+	var last_heading: Vector2
 	var elapsed := 0.0
 
 
@@ -98,38 +105,64 @@ func _catch_thrown_ball(ball: Ball) -> void:
 		return
 
 	var throw_speed: float = minf(ball.linear_velocity.length(), ball.ball_world_max_speed)
-	var joined: Ball = BallTracker.bring_into_play(
-		ball.ball_key, ball.global_position, _launch_velocity(ball.linear_velocity)
+	var launch: Vector2 = _launch_velocity(ball.linear_velocity)
+	var from_heading: Vector2 = (
+		ball.linear_velocity.normalized() if launch == ball.linear_velocity else launch.normalized()
 	)
-	var ease := JoinEase.new()
-	ease.ball = joined
-	ease.from_speed = throw_speed
-	ease.rally_speed = joined.speed
+	var joined: Ball = BallTracker.bring_into_play(
+		ball.ball_key, ball.global_position, from_heading * throw_speed
+	)
+	var join := JoinEase.new()
+	join.ball = joined
+	join.from_speed = throw_speed
+	join.rally_speed = joined.scaled_speed
+	join.base_speed = joined.speed
+	join.from_heading = from_heading
+	join.to_heading = _rally_heading(launch)
+	join.last_heading = from_heading
 	joined.scaled_speed = throw_speed
 
-	_easing.append(ease)
+	_easing.append(join)
 
 
-# A hit or a miss sets the ball's own speed, so the ease lets go of it.
+# A falling throw levels out to the serve's angle, so it curves into the rally rather than snapping.
+func _rally_heading(launch: Vector2) -> Vector2:
+	var serve: Vector2 = BallManager.get_default_ball_launch_velocity()
+	var serve_angle: float = atan2(absf(serve.y), absf(serve.x))
+
+	if atan2(absf(launch.y), absf(launch.x)) <= serve_angle:
+		return launch.normalized()
+
+	return Vector2(signf(launch.x) * cos(serve_angle), signf(launch.y) * sin(serve_angle))
+
+
+# A hit, a miss or a bounce sets the ball's own course, so the ease lets go of it.
 func _ease_joined_throws(delta: float) -> void:
 	var still_easing: Array[JoinEase] = []
 
-	for ease: JoinEase in _easing:
-		if not is_instance_valid(ease.ball) or not ease.ball.is_in_play():
+	for join: JoinEase in _easing:
+		if not is_instance_valid(join.ball) or not join.ball.is_in_play():
 			continue
 
-		if not is_equal_approx(ease.ball.speed, ease.rally_speed):
+		if not is_equal_approx(join.ball.speed, join.base_speed):
 			continue
 
-		ease.elapsed += delta
+		if join.ball.linear_velocity.normalized().dot(join.last_heading) < BOUNCE_DOT:
+			continue
 
-		var progress: float = minf(ease.elapsed / join_ease_seconds, 1.0)
+		join.elapsed += delta
+
+		var progress: float = minf(join.elapsed / join_ease_seconds, 1.0)
 		var eased: float = 1.0 - (1.0 - progress) * (1.0 - progress)
 
-		ease.ball.scaled_speed = lerpf(ease.from_speed, ease.rally_speed, eased)
+		join.ball.scaled_speed = lerpf(join.from_speed, join.rally_speed, eased)
+		join.last_heading = join.from_heading.slerp(join.to_heading, eased)
+		join.ball.linear_velocity = join.last_heading * join.ball.scaled_speed
 
 		if progress < 1.0:
-			still_easing.append(ease)
+			still_easing.append(join)
+		else:
+			join.ball.refresh_scaled_speed()
 
 	_easing = still_easing
 
