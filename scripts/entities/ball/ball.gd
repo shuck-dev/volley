@@ -312,7 +312,6 @@ func _connect_ball_signals() -> void:
 
 
 func _serve() -> void:
-	pace.reset()
 	enter_play()
 	linear_velocity = SERVE_HEADING.normalized() * pace.speed
 
