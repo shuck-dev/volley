@@ -1,6 +1,0 @@
-[gd_resource type="Resource" script_class="ThrowConfig" format=3 uid="uid://qkoqny71t0t0"]
-
-[ext_resource type="Script" uid="uid://dvxth555lohm8" path="res://scripts/core/ball/throw_config.gd" id="1_throwcfg"]
-
-[resource]
-script = ExtResource("1_throwcfg")

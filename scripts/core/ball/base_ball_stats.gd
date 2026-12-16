@@ -16,6 +16,10 @@ extends Resource
 ## Speed bump applied to the ball on each successful paddle hit.
 @export var ball_speed_increment := 17.0
 
+@export_group("Throw")
+## Longest a caught throw takes to ease into the rally, in seconds.
+@export var throw_ease_seconds := 0.8
+
 @export_group("Soul")
 ## Scales the consolidation reward.
 @export var consolidation_multiplier := 1.0

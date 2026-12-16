@@ -73,7 +73,7 @@ func ease_into_rally(rally_heading: Vector2, middle_x: float) -> void:
 		_ease.kill()
 
 	_ease = _ball.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	_ease.tween_method(_ease_step, 0.0, 1.0, GameRules.throw.join_ease_seconds)
+	_ease.tween_method(_ease_step, 0.0, 1.0, _ball.get_stats().throw_ease_seconds)
 
 	joined.emit()
 
