@@ -237,6 +237,7 @@ func enter_out_rest() -> void:
 	OUT_REST_CONFIG.apply(self)
 
 	pace.reset()
+	refresh_scaled_speed()
 	_emit_speed_changed()
 	set_play_state(PlayState.OUT_REST)
 
