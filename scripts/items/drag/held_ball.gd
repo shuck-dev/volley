@@ -62,7 +62,11 @@ func put_into_play(position: Vector2, velocity: Vector2) -> void:
 func release_at_rest(position: Vector2, velocity: Vector2) -> void:
 	_discard_body()
 
-	BallTracker.release_into_rest(key, position, velocity).throw.start()
+	var ball: Ball = BallTracker.release_into_rest(key, position, velocity)
+
+	# A ball Sam has no room to levitate could never join, so it is only a loose ball.
+	if not LevitationCapacity.is_full(0):
+		ball.throw.start()
 
 	BallManager.mark_loose_in_venue(key, position)
 
