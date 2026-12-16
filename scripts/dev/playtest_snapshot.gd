@@ -1,10 +1,10 @@
-## The opening rows of a playtest: the session, the upgrades and where the balls sit.
+## The opening rows of a playtest recording.
 
 class_name PlaytestSnapshot
 extends RefCounted
 
 
-## The engine, system and window the recording ran on.
+## The engine, system and window size.
 static func session(window_size: Vector2i) -> String:
 	return (
 		"godot=%s os=%s locale=%s window=%dx%d"
@@ -18,7 +18,6 @@ static func session(window_size: Vector2i) -> String:
 	)
 
 
-## Every upgrade the save owns, with its level.
 static func upgrades() -> String:
 	var levels: PackedStringArray = []
 
@@ -28,7 +27,6 @@ static func upgrades() -> String:
 	return " ".join(levels)
 
 
-## Where every ball sits, grouped by placement.
 static func ball_placements() -> String:
 	var placements: PackedStringArray = []
 

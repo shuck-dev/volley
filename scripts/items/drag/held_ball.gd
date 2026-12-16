@@ -58,7 +58,7 @@ func put_into_play(position: Vector2, velocity: Vector2) -> void:
 	BallTracker.bring_into_play(key, position, velocity)
 
 
-## Lets the ball go in the venue, to join the rally if it flies past mid-court or else to rest.
+## Lets the ball go in the venue as a throw.
 func release_at_rest(position: Vector2, velocity: Vector2) -> void:
 	_discard_body()
 

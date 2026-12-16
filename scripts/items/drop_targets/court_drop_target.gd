@@ -4,22 +4,22 @@ extends DropTarget
 ## Raised as a thrown ball joins the rally.
 signal throw_joined(ball: Ball)
 
-## Raised as a joined throw stops easing, with why: eased, hit, bounced or left_play.
+## Raised as a joined throw stops easing, with the reason.
 signal join_settled(ball: Ball, reason: String)
 
-## Below this sideways speed a ball only bounces on the spot, so it takes the default serve.
+## Below this sideways speed a ball takes the default serve.
 const MIN_SIDEWAYS_SPEED := 1.0
 
-## Below this alignment with its eased heading the ball has bounced, so the ease lets it go.
+## Below this match with its eased heading, the ball has bounced.
 const BOUNCE_DOT := 0.98
 
-## How far inside the court edge a flick let go still counts as thrown in from outside.
+## How far inside the edge a fast release still counts as a throw.
 @export var throw_entry_depth := 200.0
 
-## The least sideways hand speed, in pixels per second, that makes a release near the edge a throw.
+## The hand speed, in pixels per second, that makes a release near the edge a throw.
 @export var throw_entry_speed := 600.0
 
-## Seconds a caught throw takes to ease from its own speed to the rally's.
+## Seconds a caught throw takes to ease into the rally.
 @export var join_ease_seconds := 0.4
 
 var _middle_offsets: Dictionary[Ball, float] = {}
@@ -37,7 +37,6 @@ class JoinEase:
 	var elapsed := 0.0
 
 
-# A thrown ball leaves the hand outside the court, so only its flight can bring it into play.
 func _physics_process(delta: float) -> void:
 	_ease_joined_throws(delta)
 
@@ -79,7 +78,6 @@ func accept(item: HeldBall, world_position: Vector2, gesture_velocity: Vector2) 
 	return true
 
 
-# A flick that overshoots the edge it came in by is still a throw, so it joins at mid-court.
 func _is_flicked_in(world_position: Vector2, gesture_velocity: Vector2) -> bool:
 	if absf(gesture_velocity.x) < throw_entry_speed:
 		return false
@@ -94,7 +92,6 @@ func _is_flicked_in(world_position: Vector2, gesture_velocity: Vector2) -> bool:
 	return depth <= throw_entry_depth
 
 
-# A throw joins on the frame it crosses mid-court, from either side.
 func _has_crossed_middle(ball: Ball, offset: float) -> bool:
 	if not _middle_offsets.has(ball):
 		return false
@@ -146,7 +143,7 @@ func _interruption(join: JoinEase) -> String:
 	return ""
 
 
-# A falling throw levels out to the serve's angle, so it curves into the rally rather than snapping.
+# Levelling a steep fall to the serve's angle curves it into the rally instead of snapping.
 func _rally_heading(launch: Vector2) -> Vector2:
 	var serve: Vector2 = BallManager.get_default_ball_launch_velocity()
 	var serve_angle: float = atan2(absf(serve.y), absf(serve.x))
@@ -157,7 +154,6 @@ func _rally_heading(launch: Vector2) -> Vector2:
 	return Vector2(signf(launch.x) * cos(serve_angle), signf(launch.y) * sin(serve_angle))
 
 
-# A hit, a miss or a bounce sets the ball's own course, so the ease lets go of it.
 func _ease_joined_throws(delta: float) -> void:
 	var still_easing: Array[JoinEase] = []
 
@@ -191,7 +187,7 @@ func _ease_joined_throws(delta: float) -> void:
 	_easing = still_easing
 
 
-# A rally holds the ball's heading, so a steep one would fall short of the far side.
+# A rally keeps its heading, so a steep one would drop short of the far side.
 func _launch_velocity(velocity: Vector2) -> Vector2:
 	if absf(velocity.x) < MIN_SIDEWAYS_SPEED:
 		return BallManager.get_default_ball_launch_velocity()
