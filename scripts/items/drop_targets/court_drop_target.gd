@@ -4,6 +4,12 @@ extends DropTarget
 ## Below this sideways speed a ball only bounces on the spot, so it takes the default serve.
 const MIN_SIDEWAYS_SPEED := 1.0
 
+## How far inside the court edge a flick let go still counts as thrown in from outside.
+@export var throw_entry_depth := 200.0
+
+## The least sideways hand speed, in pixels per second, that makes a release near the edge a throw.
+@export var throw_entry_speed := 600.0
+
 var _middle_offsets: Dictionary[Ball, float] = {}
 
 
@@ -37,9 +43,29 @@ func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vecto
 
 
 func accept(item: HeldBall, world_position: Vector2, gesture_velocity: Vector2) -> bool:
+	if not item.is_temporary() and _is_flicked_in(world_position, gesture_velocity):
+		item.release_at_rest(world_position, gesture_velocity)
+
+		return true
+
 	item.put_into_play(world_position, _launch_velocity(gesture_velocity))
 
 	return true
+
+
+# A flick that overshoots the edge it came in by is still a throw, so it joins at mid-court.
+func _is_flicked_in(world_position: Vector2, gesture_velocity: Vector2) -> bool:
+	if absf(gesture_velocity.x) < throw_entry_speed:
+		return false
+
+	var collision_shape: CollisionShape2D = _get_collision_shape()
+	var rectangle: Rect2 = (collision_shape.shape as RectangleShape2D).get_rect()
+	var local_x: float = collision_shape.to_local(world_position).x
+	var depth: float = (
+		local_x - rectangle.position.x if gesture_velocity.x > 0.0 else rectangle.end.x - local_x
+	)
+
+	return depth <= throw_entry_depth
 
 
 # A throw joins on the frame it crosses mid-court, from either side.

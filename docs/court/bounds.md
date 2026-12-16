@@ -24,7 +24,7 @@ A ball rolled out of the court sits visibly on the venue floor wherever it stopp
 
 To put a rested ball back into play, the player drags it onto the court for a manual serve, or drags it onto the rack to re-enter the auto-serve loop. Either path is supported and already implemented.
 
-The court spans every height between its two sides. A ball let go at any height within them joins the rally. A ball thrown in from outside joins once it passes the middle of the court, and one that falls short comes to rest. If Sam has no room to levitate another ball, then the ball drops to the floor.
+The court spans every height between its two sides. A ball let go at any height within them joins the rally. A ball thrown in from outside joins once it passes the middle of the court, and one that falls short comes to rest. A fast flick let go just inside the edge it came in by counts as such a throw. If Sam has no room to levitate another ball, then the ball drops to the floor.
 
 Balls can rest anywhere on the venue floor. The shop, workshop, and kit zones absorb them and let them roll to a stop like any other patch. The floor under a rack is a drop target, not a rest surface; a ball that enters it snaps into the rack instead.
 
