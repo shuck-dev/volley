@@ -37,7 +37,7 @@ func is_in_flight() -> bool:
 	return _in_flight
 
 
-## Marks the ball as thrown, so crossing the middle of the court can bring it into play.
+## Marks the ball as thrown.
 func start() -> void:
 	_in_flight = true
 
