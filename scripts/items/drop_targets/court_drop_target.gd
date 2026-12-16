@@ -29,12 +29,7 @@ func accept(item: HeldBall, world_position: Vector2, gesture_velocity: Vector2) 
 
 		return true
 
-	item.release_at_rest(world_position, gesture_velocity)
-
-	var ball: Ball = BallTracker.get_ball_for_key(item.key)
-
-	if ball != null and ball.throw.is_in_flight():
-		_catch_thrown_ball(ball)
+	_catch_thrown_ball(item.release_at_rest(world_position, gesture_velocity))
 
 	return true
 
