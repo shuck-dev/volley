@@ -66,7 +66,6 @@ func ease_into_rally(rally_heading: Vector2, middle_x: float) -> void:
 
 	_ease = _ball.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_ease.tween_method(_ease_step, 0.0, 1.0, GameRules.throw.join_ease_seconds)
-	_ease.tween_callback(_finish.bind(SettleReason.EASED))
 
 	joined.emit()
 
@@ -76,14 +75,19 @@ func _ease_step(time_progress: float) -> void:
 	var interruption: int = _interruption()
 
 	if interruption != NOT_INTERRUPTED:
-		_ease.kill()
-		_finish(interruption)
+		_end(interruption)
 
 		return
 
 	var progress: float = maxf(time_progress, _distance_progress())
-	var eased: float = 1.0 - (1.0 - progress) * (1.0 - progress)
 
+	_apply_ease(1.0 - (1.0 - progress) * (1.0 - progress))
+
+	if progress >= 1.0:
+		_end(SettleReason.EASED)
+
+
+func _apply_ease(eased: float) -> void:
 	_ball.scaled_speed = lerpf(_from_speed, _rally_speed, eased)
 
 	# Above the soul bound the arc bends the heading itself, so the ease only sets the speed there.
@@ -92,10 +96,6 @@ func _ease_step(time_progress: float) -> void:
 	else:
 		_last_heading = _from_heading.slerp(_to_heading, eased)
 		_ball.linear_velocity = _last_heading * _ball.scaled_speed
-
-	if progress >= 1.0:
-		_ease.kill()
-		_finish(SettleReason.EASED)
 
 
 func _is_arcing() -> bool:
@@ -122,6 +122,11 @@ func _interruption() -> int:
 		return SettleReason.BOUNCED
 
 	return NOT_INTERRUPTED
+
+
+func _end(reason: int) -> void:
+	_ease.kill()
+	_finish(reason)
 
 
 # Every way out hands the speed back to the ball's own rule, so none leaves it part-eased.

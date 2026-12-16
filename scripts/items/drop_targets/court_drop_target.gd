@@ -46,7 +46,6 @@ func _is_flicked_in(world_position: Vector2, gesture_velocity: Vector2) -> bool:
 	return depth <= GameRules.throw.entry_depth
 
 
-# Caught as it starts to fall, a short throw eases into play in the air rather than on its bounce.
 func _catch_thrown_ball(ball: Ball) -> void:
 	ball.throw.stop()
 
