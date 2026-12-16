@@ -43,8 +43,8 @@ func stop() -> void:
 	_in_flight = false
 
 
-## Eases the ball from its own speed and heading into the rally's over `seconds`.
-func ease_into_rally(rally_heading: Vector2, seconds: float) -> void:
+## Eases the ball from its own speed and heading into the rally's.
+func ease_into_rally(rally_heading: Vector2) -> void:
 	_in_flight = false
 	_from_speed = minf(_ball.linear_velocity.length(), _ball.ball_world_max_speed)
 	_from_heading = _ball.linear_velocity.normalized()
@@ -52,7 +52,7 @@ func ease_into_rally(rally_heading: Vector2, seconds: float) -> void:
 	_last_heading = _from_heading
 	_rally_speed = _ball.scaled_speed
 	_base_speed = _ball.speed
-	_seconds = seconds
+	_seconds = GameRules.throw.join_ease_seconds
 	_elapsed = 0.0
 	_ball.scaled_speed = _from_speed
 

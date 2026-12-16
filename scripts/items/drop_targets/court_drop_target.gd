@@ -4,15 +4,6 @@ extends DropTarget
 ## Below this sideways speed a ball takes the default serve.
 const MIN_SIDEWAYS_SPEED := 1.0
 
-## How far inside the edge a fast release still counts as a throw.
-@export var throw_entry_depth := 200.0
-
-## The hand speed, in pixels per second, that makes a release near the edge a throw.
-@export var throw_entry_speed := 600.0
-
-## Seconds a caught throw takes to ease into the rally.
-@export var join_ease_seconds := 0.4
-
 var _middle_offsets: Dictionary[Ball, float] = {}
 
 
@@ -56,7 +47,7 @@ func accept(item: HeldBall, world_position: Vector2, gesture_velocity: Vector2) 
 
 
 func _is_flicked_in(world_position: Vector2, gesture_velocity: Vector2) -> bool:
-	if absf(gesture_velocity.x) < throw_entry_speed:
+	if absf(gesture_velocity.x) < GameRules.throw.entry_speed:
 		return false
 
 	var collision_shape: CollisionShape2D = _get_collision_shape()
@@ -66,7 +57,7 @@ func _is_flicked_in(world_position: Vector2, gesture_velocity: Vector2) -> bool:
 		local_x - rectangle.position.x if gesture_velocity.x > 0.0 else rectangle.end.x - local_x
 	)
 
-	return depth <= throw_entry_depth
+	return depth <= GameRules.throw.entry_depth
 
 
 func _has_crossed_middle(ball: Ball, offset: float) -> bool:
@@ -92,7 +83,7 @@ func _catch_thrown_ball(ball: Ball) -> void:
 		ball.ball_key, ball.global_position, from_heading * ball.linear_velocity.length()
 	)
 
-	joined.throw.ease_into_rally(_rally_heading(launch), join_ease_seconds)
+	joined.throw.ease_into_rally(_rally_heading(launch))
 
 
 # Levelling a steep fall to the serve's angle curves it into the rally instead of snapping.
