@@ -16,6 +16,9 @@ const BOUNCE_DOT := 0.98
 
 const NOT_INTERRUPTED := -1
 
+## Nearer the middle than this, in pixels, the ease runs on its clock alone.
+const MIN_EASE_SPAN := 200.0
+
 var _ball: Ball
 var _in_flight := false
 var _ease: Tween
@@ -110,8 +113,9 @@ func _is_arcing() -> bool:
 func _distance_progress() -> float:
 	var span: float = _middle_x - _start_x
 
-	if is_zero_approx(span):
-		return 1.0
+	# A ball let go near the middle has no distance to ease over, so it would snap in at once.
+	if absf(span) < MIN_EASE_SPAN:
+		return 0.0
 
 	return clampf((_ball.global_position.x - _start_x) / span, 0.0, 1.0)
 
