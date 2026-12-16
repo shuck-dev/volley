@@ -76,8 +76,9 @@ func _catch_thrown_ball(ball: Ball) -> void:
 		return
 
 	var launch: Vector2 = _launch_velocity(ball.linear_velocity)
+	var moving_sideways: bool = absf(ball.linear_velocity.x) >= MIN_SIDEWAYS_SPEED
 	var from_heading: Vector2 = (
-		ball.linear_velocity.normalized() if launch == ball.linear_velocity else launch.normalized()
+		ball.linear_velocity.normalized() if moving_sideways else launch.normalized()
 	)
 	BallTracker.bring_into_play(
 		ball.ball_key, ball.global_position, from_heading * ball.linear_velocity.length()
