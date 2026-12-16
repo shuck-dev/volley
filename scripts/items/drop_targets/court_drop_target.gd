@@ -16,7 +16,7 @@ func _physics_process(_delta: float) -> void:
 
 		var offset: float = ball.global_position.x - global_position.x
 
-		if _has_crossed_middle(ball, offset):
+		if _has_crossed_middle(ball, offset) or _has_landed_on_court(ball):
 			_catch_thrown_ball(ball)
 		else:
 			offsets[ball] = offset
@@ -58,6 +58,18 @@ func _is_flicked_in(world_position: Vector2, gesture_velocity: Vector2) -> bool:
 	)
 
 	return depth <= GameRules.throw.entry_depth
+
+
+# A throw that falls short still lands on the court, so play picks it up there.
+func _has_landed_on_court(ball: Ball) -> bool:
+	if not contains_point(ball.global_position):
+		return false
+
+	var collision_shape: CollisionShape2D = _get_collision_shape()
+	var floor_y: float = (collision_shape.shape as RectangleShape2D).get_rect().end.y
+	var local_y: float = collision_shape.to_local(ball.global_position).y
+
+	return local_y >= floor_y - GameRules.throw.landing_reach
 
 
 func _has_crossed_middle(ball: Ball, offset: float) -> bool:

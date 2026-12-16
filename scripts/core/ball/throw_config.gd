@@ -11,5 +11,8 @@ extends Resource
 @export var entry_speed := 600.0
 
 @export_group("Join")
+## How near the court floor a short throw comes before it joins, in pixels.
+@export var landing_reach := 24.0
+
 ## Seconds a caught throw takes to ease into the rally.
 @export var join_ease_seconds := 0.4
