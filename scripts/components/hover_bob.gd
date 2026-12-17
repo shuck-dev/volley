@@ -12,13 +12,12 @@ func _ready() -> void:
 	if sprite == null:
 		return
 
-	sprite.animation_changed.connect(_on_animation_changed)
+	sprite.animation_changed.connect(_match_animation)
 
-	# A sprite loaded already on ready_flying starts its bob here, as the signal fires on a change.
-	_on_animation_changed()
+	_match_animation()
 
 
-func _on_animation_changed() -> void:
+func _match_animation() -> void:
 	if _tween != null:
 		_tween.kill()
 
