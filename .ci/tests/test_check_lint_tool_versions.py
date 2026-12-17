@@ -1,5 +1,6 @@
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -11,8 +12,10 @@ import check_lint_tool_versions as check
 
 class ReadsPins(unittest.TestCase):
     def test_pins_skip_comments_and_blank_lines(self):
-        with mock.patch.object(Path, "read_text", return_value="# note\n\ngdtoolkit==4.8.0\nruff==0.17.6\n"):
-            pins = check.read_pins(Path("requirements-lint.txt"))
+        with tempfile.TemporaryDirectory() as directory:
+            pins_file = Path(directory) / "requirements-lint.txt"
+            pins_file.write_text("# note\n\ngdtoolkit==4.8.0\nruff==0.17.6\n", encoding="utf-8")
+            pins = check.read_pins(pins_file)
 
         self.assertEqual(pins, {"gdtoolkit": "4.8.0", "ruff": "0.17.6"})
 
