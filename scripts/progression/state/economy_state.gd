@@ -21,11 +21,13 @@ func spend(points: int) -> void:
 	soul_balance = maxi(0, soul_balance - points)
 
 
+## Zeroes the soul balance along with the lifetime total.
 func clear() -> void:
 	soul_balance = 0
 	total_soul_earned = 0
 
 
+## Writes the soul figures as plain integers.
 func to_save_dict() -> Dictionary:
 	return {
 		"soul_balance": soul_balance,
@@ -33,6 +35,7 @@ func to_save_dict() -> Dictionary:
 	}
 
 
+## Restores the soul figures, reading an absent key as zero.
 func apply_save_dict(data: Dictionary) -> void:
 	soul_balance = read_int(data, "soul_balance")
 	total_soul_earned = read_int(data, "total_soul_earned")

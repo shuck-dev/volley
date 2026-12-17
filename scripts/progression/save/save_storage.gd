@@ -2,10 +2,12 @@ class_name SaveStorage
 extends RefCounted
 
 
+## Stores the save text, returning whether it succeeded.
 func write(_content: String) -> bool:
 	return false
 
 
+## Returns the stored save text, empty when none exists.
 func read() -> String:
 	return ""
 
