@@ -1,4 +1,4 @@
-## The court bounds a ball in play flies by: the soul bound, the arc ceiling and the floor.
+## World heights Court reads off its scene once, shared so balls and predictions bounce alike.
 
 class_name CourtBounds
 extends RefCounted
