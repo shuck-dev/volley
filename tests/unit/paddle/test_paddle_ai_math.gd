@@ -24,6 +24,20 @@ var approach_cases: Array = (
 	)
 )
 
+var first_arrival_cases: Array = (
+	ParameterFactory
+	. named_parameters(
+		["arrival_seconds", "held_index", "chosen_index"],
+		[
+			[[2.0, 1.0, 3.0], -1, 1],  # nothing held, so the soonest is played
+			[[1.05, 1.0], 0, 0],  # barely sooner, so the held ball is kept
+			[[1.5, 1.0], 0, 1],  # clearly sooner, so the paddle switches
+			[[INF, 1.0], 0, 1],  # the held ball will not arrive, so the paddle switches
+			[[INF, INF], 1, 1],  # no ball arrives in time, so the held ball is kept
+		]
+	)
+)
+
 
 func test_approach_velocity(row = use_parameters(approach_cases)) -> void:
 	var velocity: float = PaddleAIMath.approach_velocity(
@@ -62,3 +76,12 @@ func test_noise_produces_nonzero_values() -> void:
 			nonzero_count += 1
 
 	assert_gt(nonzero_count, 50, "most noise samples should be nonzero")
+
+
+func test_chooses_ball_to_play(row = use_parameters(first_arrival_cases)) -> void:
+	var arrival_seconds: Array[float] = []
+	arrival_seconds.assign(row.arrival_seconds)
+
+	assert_eq(
+		PaddleAIMath.first_arrival_index(arrival_seconds, row.held_index, 0.1), row.chosen_index
+	)

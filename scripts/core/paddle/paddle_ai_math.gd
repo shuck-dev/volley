@@ -1,4 +1,4 @@
-## Pure maths for how the paddle AI closes on its target and how far off its aim lands.
+## Pure maths for which ball the paddle AI plays, how it closes on it and how far off its aim lands.
 
 class_name PaddleAIMath
 extends RefCounted
@@ -25,3 +25,18 @@ static func random_offset(noise_range: float) -> float:
 		return 0.0
 
 	return clampf(randfn(0.0, noise_range), -noise_range * 2.0, noise_range * 2.0)
+
+
+## The soonest arrival's index, or [param held_index] unless beaten by [param switch_lead] seconds.
+static func first_arrival_index(
+	arrival_seconds: Array[float], held_index: int, switch_lead: float
+) -> int:
+	var first_index: int = arrival_seconds.find(arrival_seconds.min())
+
+	if (
+		held_index >= 0
+		and arrival_seconds[held_index] <= arrival_seconds[first_index] + switch_lead
+	):
+		return held_index
+
+	return first_index
