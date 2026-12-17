@@ -36,10 +36,12 @@ func tube_count() -> int:
 	return ceili(float(capacity) / balls_per_tube)
 
 
+## The width of the row of tubes, in pixels.
 func row_width() -> float:
 	return tube_count() * tube_width
 
 
+## The x of a tube's centre, counting the tubes from the left starting at zero.
 func tube_centre_x(tube: int) -> float:
 	return foot.x + (tube - (tube_count() - 1) * 0.5) * tube_width
 
@@ -49,6 +51,7 @@ func tube_top_y() -> float:
 	return foot.y - BALL_RADIUS * (2 * balls_per_tube - 1)
 
 
+## The centre of the ball in a tube's slot, counting up from the bottom starting at zero.
 func ball_centre(tube: int, slot: int) -> Vector2:
 	return Vector2(tube_centre_x(tube), foot.y - slot * 2.0 * BALL_RADIUS)
 
@@ -70,6 +73,7 @@ func bay_width() -> float:
 	return body_width() - BODY_WIDTH
 
 
+## The x of the chassis's left edge, which keeps the chassis centred on the foot.
 func body_left() -> float:
 	return foot.x - body_width() * 0.5
 
