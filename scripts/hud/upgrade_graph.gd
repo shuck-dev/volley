@@ -33,6 +33,7 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 
 
+## Pans the board so its origin sits at the middle of the graph.
 func centre_on_root() -> void:
 	board.position = size / 2.0
 
