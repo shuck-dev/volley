@@ -266,6 +266,7 @@ func _base_key(ball_key: String) -> String:
 	return ball_key
 
 
+## Counts the copies of a ball the player owns, each at level one or higher.
 func get_owned_count(base_key: String) -> int:
 	var count := 0
 

@@ -153,6 +153,7 @@ func release_ball(ball_key: String) -> void:
 	ball.queue_free()
 
 
+## Returns the live list of tracked balls rather than a copy.
 func get_balls() -> Array[Ball]:
 	return _balls
 
@@ -197,6 +198,7 @@ func get_closest_approaching_ball(paddle_x: float, lane_sign: float) -> Ball:
 	return best
 
 
+## Has every tracked ball watch the zone for misses, ignoring a null or repeated zone.
 func register_miss_zone(zone: MissZone) -> void:
 	if zone == null or _miss_zones.has(zone):
 		return
@@ -207,6 +209,7 @@ func register_miss_zone(zone: MissZone) -> void:
 		tracked.register_miss_zone(zone)
 
 
+## Forgets the zone, so balls added from now on do not watch it.
 func unregister_miss_zone(zone: MissZone) -> void:
 	_miss_zones.erase(zone)
 

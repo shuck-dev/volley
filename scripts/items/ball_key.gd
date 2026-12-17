@@ -5,6 +5,7 @@ static var _digits_only := _compile("^\\d+$")
 static var _numeric_suffix := _compile("_\\d+$")
 
 
+## True when the key is the item type, an underscore and digits.
 static func is_instance(item_type: String, key: String) -> bool:
 	var prefix := item_type + "_"
 
@@ -14,6 +15,7 @@ static func is_instance(item_type: String, key: String) -> bool:
 	return _digits_only.search(key.substr(prefix.length())) != null
 
 
+## Returns the first key for the item type with a numeric suffix not in `existing_keys`.
 static func generate(item_type: String, existing_keys: Dictionary) -> String:
 	var suffix := 1
 
@@ -23,6 +25,7 @@ static func generate(item_type: String, existing_keys: Dictionary) -> String:
 	return "%s_%d" % [item_type, suffix]
 
 
+## Strips a trailing underscore and digits from an instance key, leaving any other key as it is.
 static func base_key(instance_key: String) -> String:
 	var result := _numeric_suffix.search(instance_key)
 
