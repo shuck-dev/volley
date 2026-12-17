@@ -26,7 +26,7 @@ func _court_side_sign() -> float:
 	return -1.0
 
 
-func _get_paddle_speed() -> float:
+func _get_base_paddle_speed() -> float:
 	return paddle.get_speed()
 
 
