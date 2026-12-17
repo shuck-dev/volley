@@ -1,4 +1,4 @@
-## The heights that shape a ball's flight: where it arcs, how high it climbs and where it bounces.
+## The vertical limits that shape a ball's flight on the court.
 
 class_name CourtBounds
 extends RefCounted
@@ -9,7 +9,7 @@ var soul_bound_y := 0.0
 ## Most an arc climbs above the soul bound, in pixels.
 var arc_height_max := 0.0
 
-## Top edge of the court floor, where balls bounce.
+## Top edge of the court floor's collider.
 var floor_y := INF
 
 
