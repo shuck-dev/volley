@@ -103,6 +103,7 @@ func _wire_paddle() -> void:
 
 func _set_up_ball_tracker() -> void:
 	BallTracker.set_court(self)
+	BallTracker.restore_resting_balls()
 	BallTracker.ball_missed.connect(_on_ball_missed)
 	BallTracker.ball_tier_advanced.connect(tier_reward_handler.on_tier_advanced)
 

@@ -31,13 +31,14 @@ func _ready() -> void:
 	SaveManager.save_cleared.connect(_on_save_cleared)
 
 
-## Sets the court balls play on, then brings back the balls saved resting there.
 func set_court(court: Court) -> void:
 	_court_bounds = court.bounds
 	_ball_drop_point = court.ball_drop_point()
 	_player_paddle = court.player_paddle
 
-	# Saved balls need the court's ball drop point to load first.
+
+## Brings back the saved resting balls once the frame ends, with the rest of the scene loaded.
+func restore_resting_balls() -> void:
 	_load_resting_balls.call_deferred()
 
 
