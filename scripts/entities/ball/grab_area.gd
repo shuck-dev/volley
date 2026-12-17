@@ -10,6 +10,7 @@ static var debug_visible: bool = false
 @export_range(1.0, 5.0, 0.01) var hitbox_inflation: float = 2.4
 
 
+## Shows or hides the debug drawing of every grab area in the tree.
 static func set_debug_visible(value: bool, tree: SceneTree) -> void:
 	debug_visible = value
 
@@ -24,13 +25,14 @@ func _ready() -> void:
 		input_event.connect(_on_input_event)
 
 
-# Duplicate the authored sub-resource so per-instance inflation does not mutate the shared shape.
+## Sets the grab circle to the authored radius scaled by [member hitbox_inflation].
 func inflate_to(authored_radius: float) -> void:
 	var circle: CircleShape2D = collision_shape.shape as CircleShape2D
 
 	if circle == null or authored_radius <= 0.0:
 		return
 
+	# Duplicated so per-instance inflation leaves the shared shape alone.
 	var local_circle: CircleShape2D = circle.duplicate() as CircleShape2D
 	local_circle.radius = authored_radius * hitbox_inflation
 	collision_shape.shape = local_circle

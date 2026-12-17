@@ -7,11 +7,13 @@ var levels: Dictionary[StringName, int] = {}
 var revealed: Array[StringName] = []
 
 
+## Drops every owned level and revealed upgrade.
 func clear() -> void:
 	levels = {}
 	revealed = []
 
 
+## Writes each upgrade's level and the hidden upgrades revealed so far.
 func to_save_dict() -> Dictionary:
 	return {
 		"levels": levels,
@@ -19,6 +21,7 @@ func to_save_dict() -> Dictionary:
 	}
 
 
+## Restores the upgrades from the data, leaving none owned when the levels entry is malformed.
 func apply_save_dict(data: Dictionary) -> void:
 	levels = {}
 	revealed = []

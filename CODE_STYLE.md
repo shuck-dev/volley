@@ -40,7 +40,7 @@ var equipped_count := _count_equipped_from_state()
 
 A quick test: if removing the comment would not confuse a future reader, you do not need it.
 
-**A `##` doc comment goes where the Godot editor shows it to someone who is not reading the file.** In GDScript, that is the class header, which appears in the Create Node dialog and the class reference, and every `@export`, which appears as the inspector tooltip. Every other public member (method, signal, public variable, constant) gets one when its name and signature leave out what it is. A docstring says what a thing is for the caller, not how it works inside. A variable's docstring is one line. Docstrings stay on the public surface.
+**A `##` doc comment goes where the Godot editor shows it to someone who is not reading the file.** In GDScript, that is the class header, which appears in the Create Node dialog and the class reference, and every `@export`, which appears as the inspector tooltip. Every public function, static ones included, carries one as well: its name has no leading underscore, and its docstring says what the name leaves out, such as a unit, where a value comes from, when it is valid, a side effect or what null means. A docstring never restates the name, narrates the body, lists fields or names the callers. A private function needs none. Every other public member (signal, public variable, constant) gets one when its name and signature leave out what it is. A docstring says what a thing is for the caller, not how it works inside. A variable's docstring is one line. Docstrings stay on the public surface.
 
 The class doc is the first `##` block in the file, before any member, in a line or two saying what the class is for. Godot's parser takes the first `##` block before the first member, so above `class_name` works, as `ball_state_config.gd` shows.
 
@@ -59,7 +59,7 @@ signal landed(soul_value: int)
 @export var attract_delay := 2.0
 ```
 
-The tags worth reaching for are `@deprecated`, `@experimental`, `@tutorial`, and the `[member x]`, `[method x]`, `[signal x]` cross-references that link one symbol to another. New code gets `##` as the rule above sets out, and edited code gains it on the members you touch. Retrofit the tree as files are touched, not all at once.
+A `##` docstring is BBCode, since the editor help renders BBCode and shows Markdown backticks literally. The tags worth reaching for are `@deprecated`, `@experimental`, `@tutorial`, `[param name]` for a parameter of the function, the `[member x]`, `[method x]`, `[signal x]`, `[constant x]`, `[enum x]` and `[ClassName]` cross-references that link one symbol to another, and `[code]...[/code]` for a literal value. A docstring uses no backticks and no styling tags such as `[b]`, `[br]` or `[codeblock]`, with one exception: `[color=#7fd4ff]glow[/color]` shows the colour a documented value is or produces, using the real colour from the code or scene, only on a constant or fixed colour and never on a tunable `@export`, whose value can change in the inspector, and never as emphasis. A plain `#` comment keeps its backticks. New code gets `##` as the rule above sets out, and edited code gains it on the members you touch.
 
 Both comment kinds join their clauses with full stops and commas, so two thoughts become two short sentences:
 

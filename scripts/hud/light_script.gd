@@ -125,7 +125,7 @@ static func digit_stroke(digit: int) -> PackedVector2Array:
 	return PackedVector2Array(points)
 
 
-## The stroke through `points` rounded into a curve, with `steps` points between each pair.
+## The stroke through [param points] rounded into a curve, with [param steps] points per pair.
 static func smooth(points: PackedVector2Array, steps: int) -> PackedVector2Array:
 	var curve := PackedVector2Array()
 	var last := points.size() - 1
@@ -144,7 +144,7 @@ static func smooth(points: PackedVector2Array, steps: int) -> PackedVector2Array
 	return curve
 
 
-## The part of a stroke a pen has written once `progress` of its length, from 0 to 1, is done.
+## The part of a stroke a pen has written once [param progress] of its length, from 0 to 1, is done.
 static func written_part(points: PackedVector2Array, progress: float) -> PackedVector2Array:
 	if points.size() < 2 or progress >= 1.0:
 		return points
@@ -169,7 +169,7 @@ static func written_part(points: PackedVector2Array, progress: float) -> PackedV
 	return written
 
 
-## Which digits of `new_value` to write afresh, every one when the number changes length.
+## Which digits of [param new_value] to write afresh, every one when the number changes length.
 static func changed_digits(old_value: int, new_value: int) -> Array[int]:
 	var old_text := str(old_value)
 	var new_text := str(new_value)

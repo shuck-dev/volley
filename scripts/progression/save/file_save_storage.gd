@@ -61,6 +61,7 @@ func write(content: String) -> bool:
 	return true
 
 
+## Returns the primary save file's text, empty when it is missing or unreadable.
 func read() -> String:
 	return _read_path(_path)
 

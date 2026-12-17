@@ -25,6 +25,7 @@ func _ready() -> void:
 	visible = false
 
 
+## Shows or hides the sketch.
 func set_dev_visible(value: bool) -> void:
 	visible = value
 

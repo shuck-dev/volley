@@ -71,6 +71,7 @@ func _ready() -> void:
 			line.append(definition.key)
 
 
+## Returns the level owned, zero when the upgrade is unbought.
 func get_level(upgrade_key: StringName) -> int:
 	return SaveManager.upgrades.levels.get(upgrade_key, 0)
 
@@ -144,6 +145,7 @@ func can_buy(upgrade_key: StringName) -> bool:
 	)
 
 
+## Spends soul on the next level and announces it, returning whether the purchase went through.
 func buy(upgrade_key: StringName) -> bool:
 	if not can_buy(upgrade_key):
 		return false

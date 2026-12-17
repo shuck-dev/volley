@@ -31,6 +31,7 @@ func open(state_columns: PackedStringArray) -> bool:
 	return true
 
 
+## Closes the file, doing nothing when none is open.
 func close() -> void:
 	if _file == null:
 		return
@@ -39,16 +40,17 @@ func close() -> void:
 	_file = null
 
 
+## True from opening a file until it is closed.
 func is_open() -> bool:
 	return _file != null
 
 
-## Adds `delta` seconds of unpaused play to the game-time column.
+## Adds [param delta] seconds of unpaused play to the game-time column.
 func advance(delta: float) -> void:
 	_game_seconds += delta
 
 
-## Writes one row, with `state` in the order of the columns the file opened with.
+## Writes one row, with [param state] in the order of the columns the file opened with.
 func write(event: String, state: Array[int], detail: String) -> void:
 	var wall_seconds := (Time.get_ticks_msec() - _wall_start_milliseconds) / 1000.0
 	var state_columns := ",".join(state.map(func(value: int) -> String: return str(value)))

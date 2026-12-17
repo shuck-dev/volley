@@ -33,6 +33,7 @@ func can_accept(item: HeldBall, _world_position: Vector2, screen_position: Vecto
 	return occupant == "" or occupant == item.key
 
 
+## Stores the ball and places it in this slot of the kit.
 func accept(item: HeldBall, _world_position: Vector2, _gesture_velocity: Vector2) -> bool:
 	item.store()
 	BallManager.add_to_kit(item.key, slot_index)

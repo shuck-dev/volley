@@ -43,6 +43,7 @@ func is_shop_unlocked() -> bool:
 	return SaveManager.unlocks.shop_unlocked
 
 
+## Marks the shop bought and saves, doing nothing when it already is.
 func unlock_shop() -> void:
 	if SaveManager.unlocks.shop_unlocked:
 		return
@@ -53,6 +54,7 @@ func unlock_shop() -> void:
 	shop_unlocked_changed.emit(true)
 
 
+## Returns the roster entry for a key, or null when none matches.
 func get_partner(partner_key: StringName) -> PartnerDefinition:
 	for partner in partners_roster:
 		if partner.key == partner_key:
@@ -61,10 +63,12 @@ func get_partner(partner_key: StringName) -> PartnerDefinition:
 	return null
 
 
+## True once the partner has been recruited.
 func is_partner_unlocked(partner_key: StringName) -> bool:
 	return partner_key in SaveManager.partners.unlocked_partners
 
 
+## True when the partner is unrecruited, the player has earned its threshold and holds its cost.
 func can_recruit_partner(partner_key: StringName) -> bool:
 	var partner: PartnerDefinition = get_partner(partner_key)
 
@@ -78,6 +82,7 @@ func can_recruit_partner(partner_key: StringName) -> bool:
 	)
 
 
+## Pays the partner's cost, makes them active and saves, returning whether it went through.
 func recruit_partner(partner_key: StringName) -> bool:
 	if not can_recruit_partner(partner_key):
 		return false

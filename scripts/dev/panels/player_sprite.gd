@@ -67,6 +67,7 @@ func _refresh_readout() -> void:
 	_readout_label.text = "%.0f x %.0f px" % [_get_sprite_width(), _get_sprite_height()]
 
 
+## Sets the paddles whose sprite size is read out and the overlays the checkboxes toggle.
 func set_paddles(paddles: Array[Paddle], overlays: Array[DevOverlay]) -> void:
 	_paddles = paddles
 	_overlays = overlays

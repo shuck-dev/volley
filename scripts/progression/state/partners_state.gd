@@ -7,6 +7,7 @@ var active_partner: StringName = &""
 var partner_volley_totals: Dictionary[StringName, int] = {}
 
 
+## Leaves no partner offered, recruited or active.
 func clear() -> void:
 	recruit_offered_partners = []
 	unlocked_partners = []
@@ -14,6 +15,7 @@ func clear() -> void:
 	partner_volley_totals = {}
 
 
+## Writes the partner progress as plain data.
 func to_save_dict() -> Dictionary:
 	return {
 		"recruit_offered_partners": recruit_offered_partners,
@@ -23,6 +25,7 @@ func to_save_dict() -> Dictionary:
 	}
 
 
+## Restores the partners from the data, converting plain strings back to names.
 func apply_save_dict(data: Dictionary) -> void:
 	recruit_offered_partners = _to_typed_string_name_array(
 		read_array(data, "recruit_offered_partners")

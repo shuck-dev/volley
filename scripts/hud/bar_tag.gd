@@ -25,7 +25,7 @@ func _ready() -> void:
 	visible = false
 
 
-## Raises the tag with `text` above `over`, holds it, then sinks it back.
+## Raises the tag with [param text] above [param over], holds it, then sinks it back.
 func pop(text: String, over: Control) -> void:
 	_rise(text, over)
 	_tween.tween_interval(hold_seconds)

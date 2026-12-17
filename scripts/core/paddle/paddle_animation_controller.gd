@@ -68,7 +68,7 @@ func anticipated_swing_speed_scale(
 	)
 
 
-## Frames of `swing_state` played before the racket meets the ball, where a fast-react swing opens.
+## Frames of [param swing_state] before the racket meets the ball, where a fast-react swing opens.
 func contact_frame_for(swing_state: StringName) -> int:
 	if _sprite_frames == null or not _sprite_frames.has_animation(swing_state):
 		return 0
@@ -84,7 +84,7 @@ func contact_frame_for(swing_state: StringName) -> int:
 	)
 
 
-## Whether `state` is a swing played from the ground, standing or crouched.
+## Whether [param state] is a swing played from the ground, standing or crouched.
 static func is_grounded_swing(state: StringName) -> bool:
 	return state in PaddleAnimationStateMachine.GROUNDED_SWINGS
 
@@ -94,9 +94,11 @@ func finish_swing(grounded: bool, crouching: bool) -> void:
 	_state_machine.finish_swing(grounded, _vertical_motion, crouching)
 
 
+## Returns the last resolved animation state, empty before the first update.
 func get_state() -> StringName:
 	return _state_machine.get_state()
 
 
+## True from a swing starting until it finishes or the footing changes.
 func is_swing_pending() -> bool:
 	return _state_machine.is_swing_pending()

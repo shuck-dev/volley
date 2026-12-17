@@ -132,6 +132,7 @@ func attempt_release(release_position: Vector2, screen_position: Vector2 = Vecto
 	return true
 
 
+## Returns the accepting site with the lowest priority number, or null when none accepts.
 func find_accepting_site(
 	world_position: Vector2, screen_position: Vector2 = Vector2.INF
 ) -> DropSite:

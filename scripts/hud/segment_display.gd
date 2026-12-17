@@ -92,7 +92,7 @@ static func segments_for(number: int, digits: int) -> Array[int]:
 	return segments
 
 
-## Screen pixels one glyph pixel takes at `screen_scale`, rounded up to whole pixels.
+## Screen pixels one glyph pixel takes at [param screen_scale], rounded up to whole pixels.
 static func pixels_per_glyph_pixel(screen_scale: float) -> int:
 	# The tolerance keeps float noise on an exact scale from adding a whole extra pixel.
 	return maxi(1, ceili(screen_scale - SCALE_TOLERANCE))

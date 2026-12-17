@@ -83,7 +83,7 @@ func is_loose_in_venue(ball_key: String) -> bool:
 	return _state.ball_placement.get(ball_key, -1) == Placement.Location.LOOSE_IN_VENUE
 
 
-## Marks an owned item as loose-in-venue at `position` (null leaves it unrecorded), idempotently.
+## Marks an owned item loose at [param position], null leaving it unrecorded, idempotently.
 func mark_loose_in_venue(ball_key: String, position: Variant = null) -> void:
 	if is_loose_in_venue(ball_key):
 		if position != null:
@@ -107,7 +107,7 @@ func is_on_court(ball_key: String) -> bool:
 	return _get_placement(ball_key) == Placement.Location.ON_COURT
 
 
-## Where a loose ball was left, or `fallback` if it has no recorded spot.
+## Where a loose ball was left, or [param fallback] if it has no recorded spot.
 func get_venue_position(ball_key: String, fallback: Vector2 = Vector2.ZERO) -> Vector2:
 	return _state.ball_venue_position.get(ball_key, fallback)
 
@@ -122,7 +122,7 @@ func load_into_feeder(ball_key: String) -> bool:
 	return true
 
 
-## Returns owned balls with `placement`.
+## Returns owned balls with [param placement].
 func get_balls_in(placement: Placement.Location) -> Array[String]:
 	var result: Array[String] = []
 
@@ -139,7 +139,7 @@ func get_balls_in(placement: Placement.Location) -> Array[String]:
 	return result
 
 
-## The owned item occupying `slot_index`, or "" when that Kit slot is empty.
+## The owned item occupying [param slot_index], or "" when that Kit slot is empty.
 func get_ball_in_kit_slot(slot_index: int) -> String:
 	for key: String in get_balls_in(Placement.Location.IN_KIT):
 		if _state.ball_slot.get(key, -1) == slot_index:
@@ -212,7 +212,7 @@ func take(ball_key: String) -> String:
 	return instance_key
 
 
-## Undoes a `take`, for a purchase handed back to the shop.
+## Undoes a [method take], for a purchase handed back to the shop.
 func give_back(instance_key: String) -> void:
 	if not _state.ball_levels.has(instance_key):
 		return
@@ -266,6 +266,7 @@ func _base_key(ball_key: String) -> String:
 	return ball_key
 
 
+## Counts the copies of a ball the player owns, each at level one or higher.
 func get_owned_count(base_key: String) -> int:
 	var count := 0
 
@@ -278,7 +279,7 @@ func get_owned_count(base_key: String) -> int:
 	return count
 
 
-## Mints a key without recording it, avoiding the issued-but-unregistered `reserved` keys.
+## Mints a key without recording it, avoiding the issued-but-unregistered [param reserved] keys.
 func generate_instance_key(base_key: String, reserved: Dictionary = {}) -> String:
 	if reserved.is_empty():
 		return BallKey.generate(base_key, _state.ball_levels)
@@ -308,7 +309,7 @@ func _get_item(ball_key: String) -> BallDefinition:
 	return null
 
 
-## Same as `_get_item` but asserts non-null.
+## Returns the definition for [param ball_key], asserting it exists.
 func get_item(ball_key: String) -> BallDefinition:
 	var item := _get_item(ball_key)
 

@@ -4,7 +4,7 @@ class_name FetchPlanner
 extends RefCounted
 
 
-## The index of the ball nearest `from_x` along the floor, or -1 when none is fetchable.
+## The index of the ball nearest [param from_x] along the floor, or -1 when none is fetchable.
 static func nearest_fetchable(
 	from_x: float, ball_positions: Array[Vector2], drop_off: Vector2, clearance: float
 ) -> int:
@@ -26,7 +26,7 @@ static func nearest_fetchable(
 	return nearest_index
 
 
-## Whether a dog waiting at an unsettled ball holds its spot while it strays within `slack`.
+## Whether a dog waiting at an unsettled ball holds its spot while it strays within [param slack].
 static func holds_still(is_waiting: bool, is_loose: bool, stray: float, slack: float) -> bool:
 	return is_waiting and not is_loose and stray <= slack
 

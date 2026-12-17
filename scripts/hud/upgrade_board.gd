@@ -49,6 +49,7 @@ func _draw() -> void:
 			)
 
 
+## Fans the nodes out in rings from each root upgrade, children sharing their parent's arc.
 func arrange() -> void:
 	var nodes_by_key := _nodes_by_key()
 	var children_by_key := _children_by_key(nodes_by_key)
@@ -62,6 +63,7 @@ func arrange() -> void:
 	queue_redraw()
 
 
+## Returns the upgrade nodes among the board's children, ignoring any other child.
 func get_nodes() -> Array[UpgradeNode]:
 	var upgrade_nodes: Array[UpgradeNode] = []
 

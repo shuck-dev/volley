@@ -13,7 +13,7 @@ signal landed(soul_value: int)
 var _destination := Vector2.ZERO
 
 
-## Flies the mote to `destination`, emitting landed on arrival.
+## Flies the mote to [param destination], emitting [signal landed] on arrival.
 func fly_to(destination: Vector2) -> void:
 	_destination = destination
 

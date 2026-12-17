@@ -26,7 +26,7 @@ static func unlocked_notches(has_broken: bool, repair_level: int, notch_count: i
 	return clampi(1 + repair_level, 1, notch_count)
 
 
-## Runs the feeder for `delta` seconds, returning whether full speed has run long enough to break.
+## Runs for [param delta] seconds, returning whether full speed has run long enough to break.
 func run_for(delta: float, is_at_full_speed: bool) -> bool:
 	if not is_at_full_speed:
 		_seconds_at_full_speed = 0.0
@@ -38,7 +38,7 @@ func run_for(delta: float, is_at_full_speed: bool) -> bool:
 	return _seconds_at_full_speed >= _seconds_to_break
 
 
-## Counts a knob turn at `now_seconds`, returning whether turns came fast enough to break it.
+## Counts a knob turn at [param now_seconds], returning whether turns came fast enough to break it.
 func record_turn(now_seconds: float) -> bool:
 	while (
 		not _recent_turn_times.is_empty()

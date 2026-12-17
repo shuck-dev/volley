@@ -1,9 +1,14 @@
 class_name ArcTravelOverlay
 extends Node2D
 
+## The [color=#66e666]green[/color] that marks the arcs a ball has travelled.
 const ARC_COLOR := Color(0.4, 0.9, 0.4)
+
 const LINE_WIDTH := 1.5
+
+## The [color=#66e6664d]green[/color] of the dashed line marking the apex of the arcs.
 const ENVELOPE_COLOUR := Color(0.4, 0.9, 0.4, 0.3)
+
 const DASH_LENGTH := 6.0
 const DASH_GAP := 4.0
 const ARC_ALPHAS := [0.15, 0.3, 0.5]
@@ -27,6 +32,7 @@ func _ready() -> void:
 	visible = false
 
 
+## Shows or hides the overlay, redrawing it when shown.
 func set_dev_visible(value: bool) -> void:
 	dev_visible = value
 	visible = value

@@ -4,12 +4,12 @@ class_name LevitationCapacity
 extends RefCounted
 
 
-## Whether `levitating` of Sam's balls fill his capacity, one ball plus each extra ball bought.
+## Whether [param levitating] of Sam's balls fill his capacity, one ball plus each extra one bought.
 static func is_full_at(levitating: int, extra_balls: float) -> bool:
 	return levitating >= 1 + roundi(extra_balls)
 
 
-## Whether Sam is at levitation capacity now, counting `held_count` balls the player carries.
+## Whether Sam is at levitation capacity now, counting [param held_count] balls the player carries.
 static func is_full(held_count: int) -> bool:
 	var levitating: int = held_count
 

@@ -55,6 +55,7 @@ func start() -> String:
 	return _log.path
 
 
+## Stops watching the game and closes the log, doing nothing when not recording.
 func stop() -> void:
 	if not is_recording():
 		return
@@ -76,6 +77,7 @@ func stop() -> void:
 	_log.close()
 
 
+## True while a log file is open.
 func is_recording() -> bool:
 	return _log.is_open()
 

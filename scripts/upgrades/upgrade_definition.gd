@@ -35,6 +35,7 @@ const MAX_LEVELS := 3
 @export var scene: PackedScene
 
 
+## The highest level that can be bought, one per entry in its levels.
 func get_max_level() -> int:
 	return levels.size()
 

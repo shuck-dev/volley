@@ -24,6 +24,7 @@ func _init(ball_key: String, body: Node2D, temporary: bool, home: Node = null) -
 	_home = home
 
 
+## True for a ball an effect spawned, which is unowned and never saved.
 func is_temporary() -> bool:
 	return _is_temporary
 
@@ -33,12 +34,13 @@ func collision_shape() -> Shape2D:
 	return _collision_shape
 
 
+## Moves the held ball to the position, doing nothing once it has been freed.
 func follow(position: Vector2) -> void:
 	if is_instance_valid(_held_node):
 		_held_node.global_position = position
 
 
-## Puts the ball into play at `position`, a temporary rejoining as itself and a keyed item anew.
+## Puts the ball into play at [param position], a temporary rejoining itself and a keyed item anew.
 func put_into_play(position: Vector2, velocity: Vector2) -> void:
 	if _is_temporary:
 		var ball: Ball = _held_node

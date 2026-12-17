@@ -57,7 +57,7 @@ func stop() -> void:
 	_in_flight = false
 
 
-## Eases the ball into the rally's speed and heading, done by the time it reaches `middle_x`.
+## Eases the ball into the rally's speed and heading, done by the time it reaches [param middle_x].
 func ease_into_rally(rally_heading: Vector2, middle_x: float) -> void:
 	_start_x = _ball.global_position.x
 	_middle_x = middle_x

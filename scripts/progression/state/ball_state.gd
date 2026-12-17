@@ -13,6 +13,7 @@ var ball_slot: Dictionary[String, int] = {}
 var ball_venue_position: Dictionary[String, Vector2] = {}
 
 
+## Leaves no ball owned, placed or positioned.
 func clear() -> void:
 	ball_levels = {}
 	ball_placement = {}
@@ -20,7 +21,7 @@ func clear() -> void:
 	ball_venue_position = {}
 
 
-## Stores `position` for `ball_key`, or clears it when null.
+## Stores [param position] for [param ball_key], or clears it when null.
 func record_venue_position(ball_key: String, position: Variant) -> void:
 	if position == null:
 		ball_venue_position.erase(ball_key)
@@ -30,6 +31,7 @@ func record_venue_position(ball_key: String, position: Variant) -> void:
 	ball_venue_position[ball_key] = position
 
 
+## Writes the balls as plain data, each venue position as an x and y pair.
 func to_save_dict() -> Dictionary:
 	return {
 		"ball_levels": ball_levels,
@@ -39,6 +41,7 @@ func to_save_dict() -> Dictionary:
 	}
 
 
+## Restores the balls from the data, skipping malformed venue positions and defaulting absent keys.
 func apply_save_dict(data: Dictionary) -> void:
 	ball_levels = _to_typed_int_dict(read_dict(data, "ball_levels"))
 	ball_placement = _to_typed_int_dict(read_dict(data, "ball_placement"))

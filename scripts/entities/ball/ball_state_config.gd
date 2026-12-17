@@ -24,6 +24,7 @@ extends Resource
 @export_flags_2d_physics var collision_mask: int = 1
 
 
+## Puts [param body] into this state's physics setup.
 func apply(body: RigidBody2D) -> void:
 	body.freeze = freeze
 	body.collision_layer = collision_layer

@@ -6,6 +6,7 @@ signal volley_count_changed(count: int)
 var count := 0
 
 
+## Adds a hit to the streak and emits the new count.
 func record_hit() -> void:
 	count += 1
 

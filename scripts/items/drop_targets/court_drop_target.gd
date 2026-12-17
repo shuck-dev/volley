@@ -11,6 +11,7 @@ func _physics_process(_delta: float) -> void:
 			_catch_thrown_ball(ball)
 
 
+## Accepts a release inside the court with clear space, but not an owned ball at full capacity.
 func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vector2) -> bool:
 	if not contains_point(world_position):
 		return false
@@ -22,6 +23,7 @@ func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vecto
 	return _projection_clear(world_position, item.collision_shape())
 
 
+## Launches a temporary ball into play or catches an owned one, and always takes the item.
 func accept(item: HeldBall, world_position: Vector2, gesture_velocity: Vector2) -> bool:
 	if item.is_temporary():
 		item.put_into_play(world_position, _launch_velocity(gesture_velocity))

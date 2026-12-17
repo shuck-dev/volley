@@ -2,6 +2,7 @@ class_name VenueDropTarget
 extends DropTarget
 
 
+## Accepts a release inside the venue that has clear space.
 func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vector2) -> bool:
 	if not contains_point(world_position):
 		return false

@@ -31,6 +31,7 @@ func _exit_tree() -> void:
 	_config.save(_config_path)
 
 
+## Stores a setting, applies it and saves the file, doing nothing when the value is unchanged.
 func set_value(section: String, key: String, value: Variant) -> void:
 	if _config.has_section_key(section, key):
 		var current: Variant = _config.get_value(section, key)
@@ -43,6 +44,7 @@ func set_value(section: String, key: String, value: Variant) -> void:
 	_config.save(_config_path)
 
 
+## Returns the stored setting, or [param default] when that section and key are unset.
 func get_value(section: String, key: String, default: Variant = null) -> Variant:
 	return _config.get_value(section, key, default)
 
@@ -140,6 +142,7 @@ func _set_bus_volume(bus_name: String, linear: float) -> void:
 	AudioServer.set_bus_volume_db(index, linear_to_db(linear))
 
 
+## Lists the configured resolutions that fit within the screen.
 func get_available_resolutions() -> Array[Vector2i]:
 	var screen: Vector2i = DisplayServer.screen_get_size()
 	var result: Array[Vector2i] = []

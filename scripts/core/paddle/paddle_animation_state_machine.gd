@@ -37,10 +37,12 @@ func finish_swing(grounded: bool, vertical_motion: float, crouching: bool = fals
 	update(grounded, vertical_motion, crouching)
 
 
+## Returns the last resolved animation state, empty before the first update.
 func get_state() -> StringName:
 	return _current_state
 
 
+## True from a swing starting until it finishes or the footing changes.
 func is_swing_pending() -> bool:
 	return _swing_pending
 
@@ -67,7 +69,7 @@ static func _resolve_state(
 	return &"ready_flying"
 
 
-## Returns the swing state for `grounded` and `crouching`, ahead of starting a swing.
+## Returns the swing state for [param grounded] and [param crouching], ahead of starting a swing.
 static func resolve_swing_state(grounded: bool, crouching: bool = false) -> StringName:
 	if grounded:
 		return &"swing_grounded_low" if crouching else &"swing_grounded"
