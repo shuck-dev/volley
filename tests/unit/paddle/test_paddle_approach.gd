@@ -26,3 +26,10 @@ func test_keeps_one_aim_error_through_approach() -> void:
 
 	assert_eq(approach.react_to(200.0), 210.0)
 	assert_eq(approach.react_to(200.0), 210.0)
+
+
+func test_approach_claims_low_stance_only_first_time() -> void:
+	var approach := PaddleApproach.new(null, REACTION_FRAMES, 0.0)
+
+	assert_true(approach.claim_low_stance())
+	assert_false(approach.claim_low_stance())
