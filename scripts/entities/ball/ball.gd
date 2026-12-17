@@ -66,7 +66,6 @@ var stats: BaseBallStats
 ## Speed-tier ladder defining the ball's speed progression.
 var speed_tiers: SpeedTierTable
 
-# HELD suppresses miss-zone routing. Cleared on any non-HELD enter_X.
 var _suppress_miss_detection: bool = false
 
 var _miss_ease: Tween
@@ -117,7 +116,7 @@ func _update_play_state() -> void:
 
 
 func _enter_arc() -> void:
-	# No engine gravity above the bound. The court's arc rule supplies the downward bend instead.
+	# The court's arc rule bends the ball, so engine gravity stays off above the bound.
 	gravity_scale = 0.0
 	set_play_state(PlayState.PLAY_ARC)
 
@@ -217,7 +216,6 @@ func reset_accumulated_soul() -> void:
 	accumulated_soul = 0.0
 
 
-# Single funnel for play_state writes. Idempotent: a same-state call is a no-op.
 func set_play_state(new_state: PlayState) -> void:
 	if play_state == new_state:
 		return
@@ -228,8 +226,7 @@ func set_play_state(new_state: PlayState) -> void:
 	play_state_changed.emit(new_state)
 
 
-# Grab area swallows clicks even while frozen.
-# Disable it for a ball out of play or out of sight, so the slot below stays reachable.
+# The grab area takes clicks even while frozen, so a ball out of play or sight turns it off.
 func _apply_grab_area_pickable() -> void:
 	if grab_area == null:
 		return
@@ -244,7 +241,7 @@ func _apply_grab_area_pickable() -> void:
 	grab_area.input_pickable = in_sight and grabbable
 
 
-# STORED: body frozen, collision off. Position handled by the caller.
+# The caller sets the position.
 func enter_stored() -> void:
 	_suppress_miss_detection = false
 	STORED_CONFIG.apply(self)
@@ -253,7 +250,6 @@ func enter_stored() -> void:
 	set_play_state(PlayState.STORED)
 
 
-# Both PLAY states run gravity-free. ARC adds the bend (see _enter_arc), NORMAL flies straight.
 func enter_play() -> void:
 	_suppress_miss_detection = false
 	PLAY_ACTIVE_CONFIG.apply(self)
@@ -264,7 +260,6 @@ func enter_play() -> void:
 		_enter_normal()
 
 
-# OUT_REST: gravity on, REST material, damping engaged. Body keeps its current velocity.
 func enter_out_rest() -> void:
 	_suppress_miss_detection = false
 	OUT_REST_CONFIG.apply(self)
@@ -275,7 +270,7 @@ func enter_out_rest() -> void:
 	set_play_state(PlayState.OUT_REST)
 
 
-# OUT_HELD: body frozen, collision and miss-detection suppressed. Drag controller drives position.
+# The drag controller drives the position.
 func enter_out_held() -> void:
 	_suppress_miss_detection = true
 	STORED_CONFIG.apply(self)

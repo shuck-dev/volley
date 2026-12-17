@@ -58,9 +58,8 @@ func _ready() -> void:
 	_animation_controller.state_changed.connect(_on_animation_state_changed)
 	sprite.animation_finished.connect(_on_swing_finished)
 
-	# Resolve and play the real state on the first frame.
-	# The sprite then matches grounded/flying from load, not a default or the authored animation.
-	_update_animation_state()
+	# The sprite shows the real state from load, not the authored animation.
+	_resolve_animation_state()
 
 	paddle_hit.connect(_on_paddle_hit_for_swing)
 
@@ -237,14 +236,14 @@ func get_return_angle_floor_degrees() -> float:
 
 
 func tick_animation_state() -> void:
-	_update_animation_state()
+	_resolve_animation_state()
 
 
 func get_movement_state() -> StringName:
 	return _animation_controller.get_state()
 
 
-func _update_animation_state() -> void:
+func _resolve_animation_state() -> void:
 	_animation_controller.tick(global_position.y, is_grounded(), _is_crouching())
 
 

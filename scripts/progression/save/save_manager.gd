@@ -157,7 +157,6 @@ func unblock_writes() -> void:
 		_autosave_timer.start()
 
 
-# Save on quit, unless mid-block.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		save()

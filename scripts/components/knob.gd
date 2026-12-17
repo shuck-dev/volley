@@ -113,7 +113,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var notch_direction: int = clockwise * _clockwise_per_notch()
 
 	if mouse_button.button_index == MOUSE_BUTTON_LEFT:
-		notch_direction = _bounced_click_direction(clockwise)
+		notch_direction = _click_direction_with_bounce(clockwise)
 
 	if notch_direction > 0:
 		turn_up()
@@ -193,8 +193,8 @@ func _notch_weight(at_notch: int) -> float:
 	return DialGauge.sweep_weight(at_notch, 1.0, highest_notch)
 
 
-# A click at an open end turns the knob back instead of stopping dead.
-func _bounced_click_direction(clockwise: int) -> int:
+# Bouncing at an open end keeps a click from stopping dead.
+func _click_direction_with_bounce(clockwise: int) -> int:
 	_forget_reversal_if_idle()
 
 	var clicked_clockwise: int = -clockwise if _are_clicks_reversed else clockwise
