@@ -1,12 +1,12 @@
 class_name TierRewardHandler
 extends Node
 
-## A tier crossing's banked soul and payout, once computed.
+## Emitted when a tier crossing's banked soul and payout are computed.
 signal payout_computed(ball: Ball, banked_soul: float, payout: int)
 
 @export var soul_burst_handler: SoulBurstHandler
 
-## Delay between the shake cue and the motes actually spawning.
+## Seconds between the shake cue and the motes spawning.
 @export var burst_delay := 1.0
 
 

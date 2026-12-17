@@ -2,7 +2,7 @@ class_name UpgradeBoard
 extends Control
 
 @export_group("Ring")
-## Distance between one ring of the graph and the next.
+## Distance in pixels between one ring of the graph and the next.
 @export var ring_spacing := 170.0
 
 @export_group("Live edge")
@@ -15,7 +15,7 @@ extends Control
 @export var locked_edge_dash := 3.0
 
 @export_group("Edge")
-## Gap between a node's rim and the end of an edge.
+## Gap in pixels between a node's rim and the end of an edge.
 @export var edge_gap := 6.0
 
 

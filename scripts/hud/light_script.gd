@@ -6,7 +6,7 @@ extends RefCounted
 ## The box each digit is written in, its width one unit.
 const GLYPH_BOX := Vector2(1.0, 1.4)
 
-# Plain arrays, since constant PackedVector2Array values built from them read back garbage.
+# Plain arrays, since constant PackedVector2Array values built from them read back wrong.
 const _DIGIT_POINTS: Dictionary[int, Array] = {
 	0:
 	[

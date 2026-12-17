@@ -1,7 +1,7 @@
 class_name GroundRayOverlay
 extends Node2D
 
-## Ground ray to draw, assigned by the dev HUD when it attaches the overlay.
+## The ground ray the overlay draws.
 var ground_ray: RayCast2D
 
 

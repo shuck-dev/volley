@@ -12,8 +12,7 @@ func record_hit() -> void:
 	volley_count_changed.emit(count)
 
 
-## has_ball_in_play: true when another ball is still live.
-## The streak survives a miss until the last ball in play is gone.
+## Resets the streak once a miss leaves no ball in play.
 func record_miss(has_ball_in_play: bool) -> void:
 	if has_ball_in_play:
 		return

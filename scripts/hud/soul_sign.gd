@@ -1,9 +1,9 @@
-## The soul balance written in light, each changed digit burning out and written afresh.
+## The soul balance drawn as glowing strokes, each changed digit faded out and rewritten.
 
 class_name SoulSign
 extends Control
 
-## Where soul motes leave the sign for a bought ball.
+## The point soul motes leave the sign from.
 @export var mote_spawn: Marker2D
 
 @export_group("Glyph")
@@ -34,13 +34,13 @@ extends Control
 @export var fade_seconds := 0.3
 
 @export_group("Pulse")
-## How much brighter the sign swells as soul comes in.
+## Fraction of resting brightness gained on an earn.
 @export var swell := 0.6
 
-## How far the sign gutters as soul is spent.
+## Fraction of resting brightness lost on a spend.
 @export var gutter := 0.5
 
-## Seconds for a swell or gutter to settle.
+## Seconds for a swell or dip to settle.
 @export var pulse_seconds := 0.5
 
 
@@ -81,7 +81,7 @@ func _ready() -> void:
 	set_process(false)
 
 
-# Refreshing on every processing frame, the last included, leaves no faded stroke behind.
+# Each frame refreshes the lines before processing stops, so the last frame draws the final state.
 func _process(delta: float) -> void:
 	_advance_writing(delta)
 	_age_fading(delta)
@@ -197,7 +197,7 @@ func _burn_out_all(old_text: String) -> void:
 		_burn_out(int(old_text[index]), index)
 
 
-# Only the part already written burns out, so a digit caught mid-write never flashes whole.
+# Only the part already written burns out, so a digit caught mid-write fades from where it reached.
 func _burn_out(digit: int, index: int) -> void:
 	var stroke := FadingStroke.new()
 	stroke.line = _new_line()

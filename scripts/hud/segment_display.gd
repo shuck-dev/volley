@@ -29,7 +29,7 @@ const MAX_DIGITS := 10
 ## How far a screen scale may sit above a whole number and still count as it.
 const SCALE_TOLERANCE := 0.01
 
-## The smallest screen scale the display works from, so a collapsed transform never divides by zero.
+## The smallest screen scale the display uses, keeping a collapsed transform above zero.
 const MIN_SCREEN_SCALE := 0.01
 
 ## How far the dark backing reaches past the digits.
@@ -92,7 +92,7 @@ static func segments_for(number: int, digits: int) -> Array[int]:
 	return segments
 
 
-## Screen pixels one glyph pixel takes at `screen_scale`, rounded up so digits never shrink.
+## Screen pixels one glyph pixel takes at `screen_scale`, rounded up to whole pixels.
 static func pixels_per_glyph_pixel(screen_scale: float) -> int:
 	# The tolerance keeps float noise on an exact scale from adding a whole extra pixel.
 	return maxi(1, ceili(screen_scale - SCALE_TOLERANCE))

@@ -32,7 +32,7 @@ func _ready() -> void:
 	visible = false
 
 
-## Pushed by DevHud whenever the active paddle roster changes.
+## Sets the paddles whose bounce cones are drawn.
 func set_paddles(paddles: Array[Paddle]) -> void:
 	for subscribed: Variant in _paddle_subscriptions.keys():
 		var callable: Callable = _paddle_subscriptions[subscribed]
@@ -80,8 +80,7 @@ func _draw() -> void:
 		_draw_last_hit(paddle)
 
 
-# Map world to screen via the main canvas (camera applied).
-# Overlay's own canvas is the CanvasLayer's, not the world's.
+# The overlay draws on its CanvasLayer, so world points go through the main canvas transform.
 func _project_to_canvas(world_pos: Vector2) -> Vector2:
 	return get_viewport().get_canvas_transform() * world_pos
 
@@ -111,8 +110,7 @@ func _draw_cone(paddle: Paddle) -> void:
 	# Reachable cone half-angle is the requested max, clamped by the global floor/ceiling.
 	var reachable: float = clampf(requested_rad, floor_rad, ceil_rad)
 
-	# In follow mode the cone slides along the paddle to the last contact offset.
-	# Falls back to absolute if no hit recorded yet.
+	# In follow mode the cone slides to the last contact offset, once a hit is recorded.
 	var origin_world: Vector2 = paddle.global_position
 
 	if follow_last_hit and _last_hits.has(paddle):
@@ -125,7 +123,7 @@ func _draw_cone(paddle: Paddle) -> void:
 	var floor_upper := Vector2(return_sign * cos(floor_rad), -sin(floor_rad)) * CONE_LENGTH
 	var floor_lower := Vector2(return_sign * cos(floor_rad), sin(floor_rad)) * CONE_LENGTH
 
-	# Edge lines mark the ceiling. Thin secondary lines mark the floor.
+	# Thick lines mark the ceiling and thin lines the floor.
 	draw_line(origin, origin + upper, CONE_EDGE_COLOUR, 1.5)
 	draw_line(origin, origin + lower, CONE_EDGE_COLOUR, 1.5)
 	draw_line(origin, origin + floor_upper, CONE_EDGE_COLOUR * Color(1, 1, 1, 0.5), 1.0)
@@ -138,7 +136,7 @@ func _draw_last_hit(paddle: Paddle) -> void:
 
 	var hit: LastHit = _last_hits[paddle]
 
-	# Recompute contact world position fresh each frame so the marker stays glued to the paddle.
+	# The contact point is recomputed each frame, so the marker tracks the paddle.
 	var contact_y_world: float = (
 		paddle.global_position.y + hit.offset_norm * paddle.get_half_height()
 	)
@@ -158,7 +156,7 @@ func _draw_last_hit(paddle: Paddle) -> void:
 	draw_line(tip, tip + (back - perp) * MARKER_ARROW_HEAD * 0.5, MARKER_ARROW_COLOUR, 2.0)
 
 
-## Independently recomputes the bounce Ball just resolved, rather than Ball reporting it back.
+## Recomputes the bounce independently of Ball, which resolved it.
 func _on_paddle_hit(ball: Ball, struck_paddle: Paddle) -> void:
 	if ball == null or not is_instance_valid(struck_paddle):
 		return

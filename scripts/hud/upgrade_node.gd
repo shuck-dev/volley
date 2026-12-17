@@ -79,7 +79,7 @@ func get_centre() -> Vector2:
 	return position + size / 2.0
 
 
-## Radius of the drawn circle, so edges stop at its rim rather than its centre.
+## Radius of the drawn circle, so edges stop at its rim.
 func get_radius() -> float:
 	return size.x * face_radius_ratio
 
