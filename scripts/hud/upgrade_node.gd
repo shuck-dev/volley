@@ -106,10 +106,10 @@ func _is_unaffordable() -> bool:
 
 
 func _load_icon() -> Texture2D:
-	if upgrade.icon_path.is_empty():
+	if upgrade.icon_uid.is_empty():
 		return null
 
-	return load(upgrade.icon_path)
+	return load(upgrade.icon_uid)
 
 
 func _face_for(look: Look) -> Texture2D:

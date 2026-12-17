@@ -23,6 +23,6 @@ script = ExtResource("1_upgdef")
 key = &"shop_copies"
 display_name = "Shop Copies"
 description = "+1 copy of each ball"
-icon_path = "uid://df8phiyb5cfrd"
+icon_uid = "uid://df8phiyb5cfrd"
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_shop_copies1"), SubResource("UpgradeLevel_shop_copies2"), SubResource("UpgradeLevel_shop_copies3")])
 required_upgrade = &"kit_size"

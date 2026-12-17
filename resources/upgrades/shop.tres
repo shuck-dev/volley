@@ -13,6 +13,6 @@ script = ExtResource("1_upgdef")
 key = &"shop"
 display_name = "Shop"
 description = "Opens the shop, where balls are sold"
-icon_path = "uid://df8phiyb5cfrd"
+icon_uid = "uid://df8phiyb5cfrd"
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_shop1")])
 required_upgrade = &"consolidation_amount"

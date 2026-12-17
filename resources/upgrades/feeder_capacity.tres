@@ -23,6 +23,6 @@ script = ExtResource("1_upgdef")
 key = &"feeder_capacity"
 display_name = "Feeder Capacity"
 description = "+3 feeder balls"
-icon_path = "uid://dhvfqi1nbdsxn"
+icon_uid = "uid://dhvfqi1nbdsxn"
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_capacity1"), SubResource("UpgradeLevel_capacity2"), SubResource("UpgradeLevel_capacity3")])
 required_upgrade = &"feeder"
