@@ -12,6 +12,8 @@ PIN_LINE = re.compile(r"^([A-Za-z0-9_.-]+)==(\S+)$")
 VERSION_NUMBER = re.compile(r"\d+(?:\.\d+)+\S*")
 
 # Packages whose command is not the package name.
+VERSION_TIMEOUT_SECONDS = 10
+
 COMMAND_FOR_PACKAGE = {"gdtoolkit": "gdlint", "shellcheck-py": "shellcheck"}
 
 
@@ -28,7 +30,13 @@ def read_pins(path):
 
 
 def installed_version(command):
-    result = subprocess.run([command, "--version"], capture_output=True, text=True, check=False)
+    try:
+        result = subprocess.run(
+            [command, "--version"], capture_output=True, text=True, check=False, timeout=VERSION_TIMEOUT_SECONDS
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+
     found = VERSION_NUMBER.search(result.stdout + result.stderr)
 
     return found.group(0).split("+")[0] if found else None

@@ -40,6 +40,16 @@ class ReadsInstalledVersion(unittest.TestCase):
         self.assertIsNone(self.read("usage: tool [options]\n"))
 
 
+class ReadsUnrunnableTool(unittest.TestCase):
+    def test_a_tool_that_cannot_start_or_hangs_is_unreadable(self):
+        failures = [OSError("exec format error"), subprocess.TimeoutExpired(cmd="tool", timeout=10)]
+
+        for failure in failures:
+            with self.subTest(failure=type(failure).__name__):
+                with mock.patch.object(check.subprocess, "run", side_effect=failure):
+                    self.assertIsNone(check.installed_version("tool"))
+
+
 class ComparesVersions(unittest.TestCase):
     def test_equal_versions_match(self):
         self.assertTrue(check.versions_match("4.8.0", "4.8.0"))
@@ -74,6 +84,10 @@ class ReportsMismatches(unittest.TestCase):
 
     def test_unreadable_version_fails_closed(self):
         self.assertEqual(len(self.find(None)), 1)
+
+    def test_pin_with_no_command_mapping_fails_when_its_command_is_absent(self):
+        with mock.patch.object(check.shutil, "which", return_value=None):
+            self.assertEqual(len(check.find_mismatches({"unmapped-tool": "1.0.0"})), 1)
 
     def test_tool_not_installed_fails_with_the_install_command(self):
         with mock.patch.object(check.shutil, "which", return_value=None):
