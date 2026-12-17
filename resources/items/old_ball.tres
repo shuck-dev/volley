@@ -8,7 +8,7 @@
 
 [sub_resource type="Resource" id="Resource_old_ball_stats"]
 script = ExtResource("5_stats")
-ball_speed_min = 225.0
+serve_speed = 225.0
 ball_speed_max = 2000.0
 ball_speed_increment = 200.0
 
