@@ -265,10 +265,12 @@ func _on_clear_save_pressed() -> void:
 	SaveManager.unblock_writes.call_deferred()
 
 
+## Returns the panel in the open tab, null when no tab is open.
 func get_active_panel() -> Control:
 	return _active_panel
 
 
+## Returns the panel with that node name, or null when none matches.
 func get_panel_by_name(name_str: String) -> Control:
 	for panel in _panels:
 		if panel.name == name_str:
@@ -277,6 +279,7 @@ func get_panel_by_name(name_str: String) -> Control:
 	return null
 
 
+## Opens the tab of the panel with that node name, doing nothing when none matches.
 func switch_tab_by_name(name_str: String) -> void:
 	for index in _panels.size():
 		if _panels[index].name == name_str:

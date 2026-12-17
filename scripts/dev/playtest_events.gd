@@ -44,6 +44,7 @@ func record_start(window_size: Vector2i) -> void:
 	record("balls", PlaytestSnapshot.ball_placements())
 
 
+## Writes a log row stamped with the soul held, soul earned, volley count and balls in play.
 func record(event: String, detail: String = "") -> void:
 	var state: Array[int] = [
 		EconomyManager.get_soul_balance(),

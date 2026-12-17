@@ -58,6 +58,7 @@ func set_paddles(paddles: Array[Paddle]) -> void:
 		_paddle_subscriptions[paddle] = callable
 
 
+## Shows or hides the overlay, redrawing it when shown.
 func set_dev_visible(value: bool) -> void:
 	dev_visible = value
 	visible = value

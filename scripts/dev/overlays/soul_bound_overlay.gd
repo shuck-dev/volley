@@ -13,6 +13,7 @@ func _ready() -> void:
 	visible = false
 
 
+## Shows or hides the overlay, redrawing it when shown.
 func set_dev_visible(value: bool) -> void:
 	dev_visible = value
 	visible = value

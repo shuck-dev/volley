@@ -31,6 +31,7 @@ func open(state_columns: PackedStringArray) -> bool:
 	return true
 
 
+## Closes the file, doing nothing when none is open.
 func close() -> void:
 	if _file == null:
 		return
@@ -39,6 +40,7 @@ func close() -> void:
 	_file = null
 
 
+## True from opening a file until it is closed.
 func is_open() -> bool:
 	return _file != null
 

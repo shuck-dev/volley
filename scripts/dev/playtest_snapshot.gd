@@ -18,6 +18,7 @@ static func session(window_size: Vector2i) -> String:
 	)
 
 
+## Each owned upgrade as a key and level pair, separated by spaces.
 static func upgrades() -> String:
 	var levels: PackedStringArray = []
 
@@ -27,6 +28,7 @@ static func upgrades() -> String:
 	return " ".join(levels)
 
 
+## Each placement holding balls as its name and the ball keys joined with bars.
 static func ball_placements() -> String:
 	var placements: PackedStringArray = []
 

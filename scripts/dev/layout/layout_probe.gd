@@ -28,6 +28,7 @@ static func snapshot(root: Node, measure_glyphs := true) -> Array[Dictionary]:
 	return entries
 
 
+## The y of the middle of a rectangle.
 static func vertical_centre(rect: Rect2) -> float:
 	return rect.position.y + rect.size.y * 0.5
 

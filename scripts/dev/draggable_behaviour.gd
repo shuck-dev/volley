@@ -7,6 +7,7 @@ var _dragging: bool = false
 var _drag_offset: Vector2 = Vector2.ZERO
 
 
+## Starts a drag on a left button press, returning whether one started.
 func try_start(control: Control, event: InputEvent) -> bool:
 	if _dragging:
 		return false
@@ -25,6 +26,7 @@ func try_start(control: Control, event: InputEvent) -> bool:
 	return true
 
 
+## Moves the control with the mouse while dragging, returning whether the event was part of it.
 func update(control: Control, event: InputEvent) -> bool:
 	if not _dragging:
 		return false

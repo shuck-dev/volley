@@ -17,6 +17,7 @@ func _ready() -> void:
 		_on_ball_added(ball)
 
 
+## Shows or hides the ball name labels.
 func set_dev_visible(value: bool) -> void:
 	dev_visible = value
 	visible = value
