@@ -131,7 +131,6 @@ func _draw_last_hit(paddle: Paddle) -> void:
 
 	var hit: LastHit = _last_hits[paddle]
 
-	# Recomputed each frame so the marker tracks the paddle.
 	var contact_y_world: float = (
 		paddle.global_position.y + hit.offset_norm * paddle.get_half_height()
 	)
