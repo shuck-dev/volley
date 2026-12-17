@@ -29,7 +29,7 @@ static func bounce_direction(
 	)
 
 
-## Returns a hit's direction along `horizontal_sign`, angled by where the ball met the paddle.
+## Returns a hit's direction along `horizontal_sign`, angled by contact, down at rest dead centre.
 static func return_direction(
 	horizontal_sign: float,
 	incoming_y_sign: float,
@@ -60,7 +60,7 @@ static func court_facing_sign(paddle_x: float) -> float:
 	return -signf(paddle_x)
 
 
-## Returns a free ball's velocity after a swing along `direction`, capped at `max_speed`.
+## Returns a free ball's swung velocity, cancelling motion toward the paddle, capped at `max_speed`.
 static func free_launch_velocity(
 	ball_velocity: Vector2, direction: Vector2, swing_speed: float, max_speed: float
 ) -> Vector2:
@@ -90,7 +90,7 @@ static func contact_placement(
 	return clampf((ball_position.y - paddle_position.y) / paddle_half_height, -1.0, 1.0)
 
 
-## Returns the angle clamped off flat and vertical, a zero angle taking the incoming y direction.
+## Returns the angle clamped off flat and vertical, a zero angle taking the incoming y, else down.
 static func clamp_to_legal_bounce_range(
 	angle: float, incoming_y_sign: float, min_degrees: float, max_degrees: float
 ) -> float:
