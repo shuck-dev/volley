@@ -69,7 +69,7 @@ func _update_trail() -> void:
 		trail.remove_point(0)
 
 
-# The sprite draws between physics ticks, so the head follows the sprite's position.
+# The sprite draws between physics ticks, so the head follows it rather than the last tick.
 func _move_trail_head() -> void:
 	var count: int = trail.get_point_count()
 
@@ -92,7 +92,7 @@ func _steer_toward(destination: Vector2, delta: float, speed: float) -> void:
 	var turning_radius: float = speed / deg_to_rad(turn_degrees_per_second)
 	var distance: float = to_destination.length()
 
-	# The turn rate rises inside the turning radius, so the mote spirals in to its target.
+	# Increase turn until target is hit, in case of orbiting.
 	if distance < turning_radius:
 		turn_degrees *= turning_radius / maxf(distance, 1.0)
 

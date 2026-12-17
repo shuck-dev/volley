@@ -58,7 +58,8 @@ func _ready() -> void:
 	_animation_controller.state_changed.connect(_on_animation_state_changed)
 	sprite.animation_finished.connect(_on_swing_finished)
 
-	# Plays the real state at once, so the sprite matches grounded or flying from load.
+	# Resolve and play the real state on the first frame.
+	# The sprite then matches grounded/flying from load, not a default or the authored animation.
 	_update_animation_state()
 
 	paddle_hit.connect(_on_paddle_hit_for_swing)
@@ -150,7 +151,7 @@ func _on_racket_body_entered(body: Node) -> void:
 	if ball.is_in_play() and _lane_x * ball.linear_velocity.x <= 0:
 		return
 
-	# A ball still inside the racket from its last hit continues that contact.
+	# A ball still inside the racket from its last hit is not a new contact.
 	if ball.get_instance_id() == _last_hit_ball_id:
 		return
 

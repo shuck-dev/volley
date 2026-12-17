@@ -64,7 +64,7 @@ func climb() -> bool:
 
 		return false
 
-	# The top tier repeats its own range, so the index stops at the last tier.
+	# The top tier repeats its own range rather than climbing past the ladder.
 	if current_tier < tiers.tier_count() - 1:
 		current_tier += 1
 

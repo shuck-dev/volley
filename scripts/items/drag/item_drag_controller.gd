@@ -65,7 +65,7 @@ func _input(event: InputEvent) -> void:
 	if mouse_button.pressed or _held == null:
 		return
 
-	# Uses the event position, so a Camera2D in the venue leaves hit-testing correct.
+	# Use the event position so a Camera2D in the venue doesn't break hit-testing.
 	attempt_release(_event_world_position(mouse_button), mouse_button.position)
 
 

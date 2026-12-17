@@ -81,7 +81,7 @@ func _ready() -> void:
 	set_process(false)
 
 
-# Each frame refreshes the lines before processing stops, so the last frame draws the final state.
+# Refreshing on every processing frame, the last included, leaves no faded stroke behind.
 func _process(delta: float) -> void:
 	_advance_writing(delta)
 	_age_fading(delta)
@@ -197,7 +197,7 @@ func _burn_out_all(old_text: String) -> void:
 		_burn_out(int(old_text[index]), index)
 
 
-# Only the part already written burns out, so a digit caught mid-write fades from where it reached.
+# Only the part already written burns out, so a digit caught mid-write never flashes whole.
 func _burn_out(digit: int, index: int) -> void:
 	var stroke := FadingStroke.new()
 	stroke.line = _new_line()

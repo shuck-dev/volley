@@ -138,7 +138,7 @@ func _end(reason: int) -> void:
 	_finish(reason)
 
 
-# Every exit restores the ball's own speed rule.
+# Every way out hands the speed back to the ball's own rule, so none leaves it part-eased.
 func _finish(reason: int) -> void:
 	_ease = null
 	_ball.refresh_scaled_speed()

@@ -222,7 +222,7 @@ func spawn_temporary(scene: PackedScene, spawn_position: Vector2, velocity: Vect
 	ball.bound_y = _bound_y
 	ball.is_temporary = true
 
-	# Addressable like any other ball, and kept out of the registry, so the save omits it.
+	# Addressable like any other ball, but never registered, so never saved.
 	ball.ball_key = BallManager.generate_instance_key(
 		scene.resource_path.get_file().get_basename(), _temporary_keys
 	)

@@ -271,7 +271,7 @@ func _held_count() -> int:
 	return 1 if is_holding_own_ball else 0
 
 
-# A restarted countdown is a jump up, so the needle swings back to it.
+# A restarted countdown is a jump up, so the needle swings back to it rather than snapping.
 func _swing_needle(delta: float) -> void:
 	var max_rise: float = serve_timer.wait_time / needle_return_seconds * delta
 

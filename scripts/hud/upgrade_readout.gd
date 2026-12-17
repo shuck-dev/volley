@@ -13,7 +13,7 @@ extends VBoxContainer
 @export var frame: Control
 
 
-# A notification reaches every script level, so the setup runs whatever a subclass's _ready does.
+# A notification reaches every script level, so a subclass's own _ready cannot skip this setup.
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_READY:
 		return

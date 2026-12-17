@@ -14,7 +14,7 @@ func _ready() -> void:
 
 	sprite.animation_changed.connect(_on_animation_changed)
 
-	# A sprite loaded already on ready_flying starts its bob here, as the signal fires on a change.
+	# A sprite already on ready_flying (loaded mid-air) never emits the signal.
 	_on_animation_changed()
 
 

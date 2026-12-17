@@ -104,7 +104,7 @@ func _physics_process(delta: float) -> void:
 		linear_velocity = linear_velocity.normalized() * pace.scaled_speed
 
 
-# Switches between NORMAL and ARC as the body's y crosses the soul bound.
+# NORMAL <-> ARC crossing, read off the body's current Y vs the soul bound.
 func _update_play_state() -> void:
 	if play_state != PlayState.PLAY_NORMAL and play_state != PlayState.PLAY_ARC:
 		return
@@ -118,7 +118,7 @@ func _update_play_state() -> void:
 
 
 func _enter_arc() -> void:
-	# The court's arc rule supplies the downward bend, so engine gravity stays zero above the bound.
+	# No engine gravity above the bound. The court's arc rule supplies the downward bend instead.
 	gravity_scale = 0.0
 	set_play_state(PlayState.PLAY_ARC)
 
@@ -172,7 +172,7 @@ func _on_missed(_ball: Ball) -> void:
 	_ease_out_of_miss()
 
 
-# Levitation lets go on a miss, so the ball sheds its rally speed over a moment.
+# Levitation lets go on a miss, so the ball sheds its rally speed over a moment, not in one frame.
 func _ease_out_of_miss() -> void:
 	var from_speed: float = linear_velocity.length()
 	var to_speed: float = get_stats().missed_ball_speed_max
@@ -229,7 +229,8 @@ func set_play_state(new_state: PlayState) -> void:
 	play_state_changed.emit(new_state)
 
 
-# The grab area takes clicks even while frozen, so a ball out of play or sight turns it off.
+# Grab area swallows clicks even while frozen.
+# Disable it for a ball out of play or out of sight, so the slot below stays reachable.
 func _apply_grab_area_pickable() -> void:
 	if grab_area == null:
 		return
@@ -320,7 +321,7 @@ func _wire_grab_area() -> void:
 		grab_area.grabbed.connect(_on_grab_area_grabbed)
 
 
-# Reads the visible sprite so the grab area tracks what the player sees.
+# Reads the visible sprite so the grab area tracks what the player sees, not the physics shape.
 func _baseline_collision_radius() -> float:
 	if sprite == null or sprite.texture == null:
 		return 0.0

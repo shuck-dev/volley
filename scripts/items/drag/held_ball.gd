@@ -64,7 +64,7 @@ func release_at_rest(position: Vector2, velocity: Vector2) -> Ball:
 
 	var ball: Ball = BallTracker.release_into_rest(key, position, velocity)
 
-	# A ball Sam has room to levitate can join the rally, so only then does the throw start.
+	# A ball Sam has no room to levitate could never join, so it is only a loose ball.
 	if not LevitationCapacity.is_full(0):
 		ball.throw.start()
 
