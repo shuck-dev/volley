@@ -2,7 +2,7 @@ class_name SettingsDefaults
 extends Resource
 
 @export_group("Window")
-## Default window mode as a DisplayServer.WindowMode index, 0 for windowed.
+## Default window mode as a [enum DisplayServer.WindowMode], [code]0[/code] for windowed.
 @export var default_window_mode: int = 0
 
 ## Default VSync enabled, as the compatibility renderer only supports on/off.

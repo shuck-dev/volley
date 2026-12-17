@@ -1,4 +1,4 @@
-## The root of the court scene, which sets up everything a volley needs.
+## The court where the paddles, balls and volley play out.
 
 class_name Court
 extends Node2D

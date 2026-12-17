@@ -53,7 +53,7 @@ static func use_autoloads(test: GutTest, items: Array[BallDefinition]) -> void:
 	BallManager.items.assign(items)
 
 	var restore: Callable = func() -> void:
-		# Every ball, not just the tracked ones, as a test can parent an untracked body here.
+		# Every ball is freed, as a test can parent an untracked body here.
 		for child in BallTracker.get_children():
 			BallTracker.remove_child(child)
 			child.free()
