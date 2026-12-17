@@ -97,7 +97,7 @@ func _ball_approaches(target: Ball) -> bool:
 
 @abstract func _court_side_sign() -> float
 
-@abstract func _get_unscaled_paddle_speed() -> float
+@abstract func _get_paddle_speed() -> float
 
 
 func _speed_scale() -> float:
@@ -127,7 +127,7 @@ func _track(delta: float) -> void:
 	var delayed_target: float = _apply_reaction_delay(noisy_target)
 	var difference: float = delayed_target - paddle.position.y
 
-	var max_speed: float = _get_unscaled_paddle_speed() * _speed_scale()
+	var max_speed: float = _get_paddle_speed() * _speed_scale()
 	var tracking_velocity: float = (
 		PaddleAIMath
 		. approach_velocity(
@@ -170,9 +170,7 @@ func _end_approach() -> void:
 func _drift_to_centre() -> void:
 	var centre_difference: float = -paddle.position.y
 
-	var drift_speed: float = (
-		_get_unscaled_paddle_speed() * _speed_scale() * config.centre_drift_scale
-	)
+	var drift_speed: float = _get_paddle_speed() * _speed_scale() * config.centre_drift_scale
 	var drift_velocity: float = clampf(centre_difference, -drift_speed, drift_speed)
 
 	var smoothed_velocity: float = lerpf(
