@@ -33,11 +33,11 @@ static func build() -> String:
 ## The processor, its thread count, the physical memory and the operating system's distribution.
 static func hardware() -> String:
 	return (
-		"processor=%s; threads=%d; memory_mb=%d; distribution=%s %s"
+		"processor=%s; threads=%d; memory_mb=%s; distribution=%s %s"
 		% [
 			OS.get_processor_name(),
 			OS.get_processor_count(),
-			OS.get_memory_info().physical / BYTES_PER_MEGABYTE,
+			_physical_megabytes(),
 			OS.get_distribution_name(),
 			OS.get_version(),
 		]
@@ -63,13 +63,13 @@ static func display() -> String:
 	var screen_size: Vector2i = DisplayServer.screen_get_size(screen)
 
 	return (
-		"screen=%dx%d refresh_rate=%.1f window_mode=%d vsync_mode=%d frame_cap=%d"
+		"screen=%dx%d refresh_rate=%.1f window_mode=%s vsync_mode=%s frame_cap=%d"
 		% [
 			screen_size.x,
 			screen_size.y,
 			DisplayServer.screen_get_refresh_rate(screen),
-			DisplayServer.window_get_mode(),
-			DisplayServer.window_get_vsync_mode(),
+			_display_constant("WindowMode", DisplayServer.window_get_mode()),
+			_display_constant("VSyncMode", DisplayServer.window_get_vsync_mode()),
 			Engine.max_fps,
 		]
 	)
@@ -98,6 +98,23 @@ static func ball_placements() -> String:
 		placements.append("%s=%s" % [Placement.Location.find_key(placement), "|".join(keys)])
 
 	return " ".join(placements)
+
+
+static func _physical_megabytes() -> String:
+	var physical_bytes: int = OS.get_memory_info().physical
+
+	if physical_bytes < 0:
+		return "unknown"
+
+	return str(floori(float(physical_bytes) / BYTES_PER_MEGABYTE))
+
+
+static func _display_constant(enum_name: StringName, value: int) -> String:
+	for constant: String in ClassDB.class_get_enum_constants(&"DisplayServer", enum_name):
+		if ClassDB.class_get_integer_constant(&"DisplayServer", constant) == value:
+			return constant
+
+	return str(value)
 
 
 static func _git_commit() -> String:

@@ -17,8 +17,10 @@ const SPIKE_MILLISECONDS := 25.0
 ## How many times the last sample's mean a spike must reach, so steady slowness is no spike.
 const SPIKE_FACTOR := 2.0
 
+## Spike rows written between two samples, so logging a slowdown does not add to it.
+const SPIKE_ROWS_PER_SAMPLE := 5
+
 const LAST_PRIORITY := 1 << 30
-const BYTES_PER_MEGABYTE := 1048576.0
 
 # Held from start to stop, as the recorder stops this node after it has left the tree.
 var _tree: SceneTree
@@ -39,6 +41,7 @@ var _frames := 0
 var _total := FrameTimes.new()
 var _longest_frame := 0.0
 var _longest_gpu := 0.0
+var _spikes := 0
 var _last_mean_frame := 0.0
 
 
@@ -47,24 +50,29 @@ class FrameTimes:
 	var frame := 0.0
 	var script_work := 0.0
 	var physics := 0.0
-	var draw := 0.0
+	var draw_and_wait := 0.0
 
 	func add(other: FrameTimes) -> void:
 		frame += other.frame
 		script_work += other.script_work
 		physics += other.physics
-		draw += other.draw
+		draw_and_wait += other.draw_and_wait
 
 	func describe(frame_count: int) -> String:
 		return (
-			"frame_ms=%.2f script_ms=%.2f physics_ms=%.2f draw_and_wait_ms=%.2f"
+			"frame_ms=%.2f script_ms=%.2f physics_ms=%.2f draw_and_wait_ms=%.2f other_ms=%.2f"
 			% [
 				frame / frame_count,
 				script_work / frame_count,
 				physics / frame_count,
-				draw / frame_count,
+				draw_and_wait / frame_count,
+				_other() / frame_count,
 			]
 		)
+
+	# Input, audio and the frame rate cap's sleep fall outside the timed work.
+	func _other() -> float:
+		return frame - script_work - physics - draw_and_wait
 
 
 # Running last in each physics tick marks where the scripts end and the physics server starts.
@@ -78,8 +86,11 @@ func _physics_process(_delta: float) -> void:
 	_tick_script_microseconds += Time.get_ticks_usec() - _tick_began
 
 
-## Starts timing from the next drawn frame, counting the soul motes already in flight.
+## Starts timing from the next drawn frame, doing nothing when already started.
 func start() -> void:
+	if _tree != null:
+		return
+
 	_tree = get_tree()
 	_motes_in_flight = _tree.root.find_children("*", "SoulMote", true, false).size()
 	_frame_began = 0
@@ -99,8 +110,11 @@ func start() -> void:
 	set_physics_process(true)
 
 
-## Stops timing and drops the unfinished sample.
+## Stops timing and drops the unfinished sample, doing nothing when not started.
 func stop() -> void:
+	if _tree == null:
+		return
+
 	_tree.node_added.disconnect(_on_node_added)
 	_tree.node_removed.disconnect(_on_node_removed)
 	_tree.physics_frame.disconnect(_on_physics_frame)
@@ -110,6 +124,8 @@ func stop() -> void:
 
 	_measure_render_time(false)
 	set_physics_process(false)
+
+	_tree = null
 
 
 func _on_node_added(node: Node) -> void:
@@ -158,7 +174,7 @@ func _finish_frame(now: int) -> void:
 	times.frame = _to_milliseconds(now - _frame_began)
 	times.script_work = _to_milliseconds(_draw_began - _process_began + _tick_script_microseconds)
 	times.physics = _to_milliseconds(physics_microseconds - _tick_script_microseconds)
-	times.draw = _to_milliseconds(now - _draw_began)
+	times.draw_and_wait = _to_milliseconds(now - _draw_began)
 
 	_frames += 1
 	_total.add(times)
@@ -169,7 +185,10 @@ func _finish_frame(now: int) -> void:
 	)
 
 	if _is_spike(times.frame):
-		spiked.emit("%s ticks=%d motes=%d" % [times.describe(1), _ticks, _motes_in_flight])
+		_spikes += 1
+
+		if _spikes <= SPIKE_ROWS_PER_SAMPLE:
+			spiked.emit("%s ticks=%d motes=%d" % [times.describe(1), _ticks, _motes_in_flight])
 
 	if _total.frame >= SAMPLE_SECONDS * 1000.0:
 		_finish_sample()
@@ -187,8 +206,14 @@ func _finish_sample() -> void:
 	_last_mean_frame = _total.frame / _frames
 
 	var timing := (
-		"fps=%.1f %s frame_ms_max=%.2f gpu_ms_max=%.2f"
-		% [1000.0 / _last_mean_frame, _total.describe(_frames), _longest_frame, _longest_gpu]
+		"fps=%.1f %s frame_ms_max=%.2f gpu_ms_max=%.2f spikes=%d"
+		% [
+			1000.0 / _last_mean_frame,
+			_total.describe(_frames),
+			_longest_frame,
+			_longest_gpu,
+			_spikes
+		]
 	)
 	var load_counts := (
 		"motes=%d nodes=%d draw_calls=%d memory_mb=%.1f video_memory_mb=%.1f"
@@ -196,8 +221,14 @@ func _finish_sample() -> void:
 			_motes_in_flight,
 			Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
 			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
-			Performance.get_monitor(Performance.MEMORY_STATIC) / BYTES_PER_MEGABYTE,
-			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / BYTES_PER_MEGABYTE,
+			(
+				Performance.get_monitor(Performance.MEMORY_STATIC)
+				/ PlaytestSnapshot.BYTES_PER_MEGABYTE
+			),
+			(
+				Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)
+				/ PlaytestSnapshot.BYTES_PER_MEGABYTE
+			),
 		]
 	)
 
@@ -217,6 +248,7 @@ func _clear_sample() -> void:
 	_total = FrameTimes.new()
 	_longest_frame = 0.0
 	_longest_gpu = 0.0
+	_spikes = 0
 
 
 func _measure_render_time(is_measured: bool) -> void:

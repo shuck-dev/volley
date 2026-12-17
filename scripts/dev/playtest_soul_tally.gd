@@ -12,6 +12,7 @@ var _balance := 0
 var _total_earned := 0
 var _held_points := 0
 var _held_landings := 0
+var _held_balance := 0
 
 
 ## Sets the totals the next change is measured from and drops any held gain.
@@ -30,7 +31,7 @@ func register(balance: int, total_earned: int) -> String:
 	var event := _classify(balance, total_earned)
 	var earned: int = total_earned - _total_earned
 
-	points = absi(balance - _balance)
+	points = earned if event == GAIN_EVENT else absi(balance - _balance)
 	_balance = balance
 	_total_earned = total_earned
 
@@ -39,6 +40,7 @@ func register(balance: int, total_earned: int) -> String:
 
 	_held_points += earned
 	_held_landings += 1
+	_held_balance = balance
 
 	return ""
 
@@ -48,7 +50,9 @@ func take_gain() -> String:
 	if _held_landings == 0:
 		return ""
 
-	var detail := "points=%d landings=%d" % [_held_points, _held_landings]
+	var detail := (
+		"points=%d landings=%d balance_after=%d" % [_held_points, _held_landings, _held_balance]
+	)
 
 	_held_points = 0
 	_held_landings = 0
