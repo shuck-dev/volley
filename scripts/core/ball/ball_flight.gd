@@ -59,12 +59,12 @@ static func predict_path_arrival(
 
 			if heading_x * (target_x - next_position.x) <= 0.0:
 				var fraction: float = (target_x - position.x) / (next_position.x - position.x)
-				var crossing_seconds: float = elapsed + step_seconds * fraction
 
-				if crossing_seconds > max_seconds:
-					return null
-
-				return Arrival.new(lerpf(position.y, next_position.y, fraction), crossing_seconds)
+				return _arrival_within(
+					lerpf(position.y, next_position.y, fraction),
+					elapsed + step_seconds * fraction,
+					max_seconds,
+				)
 
 			position = next_position
 			velocity = arc_velocity
@@ -87,11 +87,10 @@ static func predict_path_arrival(
 			seconds_to_turn = maxf((bound_y - position.y) / velocity.y, 0.0)
 
 		if seconds_to_target <= seconds_to_turn:
-			if elapsed + seconds_to_target > max_seconds:
-				return null
-
-			return Arrival.new(
-				position.y + velocity.y * seconds_to_target, elapsed + seconds_to_target
+			return _arrival_within(
+				position.y + velocity.y * seconds_to_target,
+				elapsed + seconds_to_target,
+				max_seconds
 			)
 
 		position += velocity * seconds_to_turn
@@ -104,3 +103,10 @@ static func predict_path_arrival(
 			position.y = bound_y - 0.01
 
 	return null
+
+
+static func _arrival_within(position_y: float, seconds: float, max_seconds: float) -> Arrival:
+	if seconds > max_seconds:
+		return null
+
+	return Arrival.new(position_y, seconds)
