@@ -24,20 +24,20 @@ var _temporary_keys: Dictionary = {}
 
 var _miss_zones: Array[MissZone] = []
 var _player_paddle: Node2D
-var _court_ball_spawn: Vector2
+var _court: Court
 
 
 func _ready() -> void:
 	SaveManager.save_cleared.connect(_on_save_cleared)
 
 
-## Pulls the scene-derived facts a Court owns: spawn position, court bounds, player paddle.
+## Pulls the scene-derived facts a Court owns: the court, its bounds, player paddle.
 func set_court(court: Court) -> void:
-	_court_ball_spawn = court.court_ball_spawn.global_position
+	_court = court
 	_court_bounds = court.bounds
 	_player_paddle = court.player_paddle
 
-	# Saved balls need the court's spawn point to load first.
+	# Saved balls need the court's ball drop point to load first.
 	_load_resting_balls.call_deferred()
 
 
@@ -50,8 +50,8 @@ func get_player_paddle_position() -> Variant:
 
 
 ## Where balls left on the floor gather next to Sam.
-func get_court_ball_spawn() -> Vector2:
-	return _court_ball_spawn
+func get_ball_drop_point() -> Vector2:
+	return _court.ball_drop_point()
 
 
 ## Rests a ball on top of the stack next to Sam.
@@ -59,7 +59,7 @@ func rest_next_to_sam(ball_key: String) -> void:
 	var stacked: int = 0
 
 	for ball in _balls:
-		var offset: float = absf(ball.global_position.x - _court_ball_spawn.x)
+		var offset: float = absf(ball.global_position.x - get_ball_drop_point().x)
 
 		if ball.play_state == Ball.PlayState.OUT_REST and offset < COURT_BALL_SPAWN_STACK_OFFSET:
 			stacked += 1
@@ -292,7 +292,7 @@ func _load_fetched_balls(keys: Array[String]) -> void:
 
 # The spot at `stack_index` up the stack next to Sam.
 func _stack_position(stack_index: int) -> Vector2:
-	return _court_ball_spawn + Vector2(0.0, -COURT_BALL_SPAWN_STACK_OFFSET * stack_index)
+	return get_ball_drop_point() + Vector2(0.0, -COURT_BALL_SPAWN_STACK_OFFSET * stack_index)
 
 
 # Transitions on court balls to a resting position.
@@ -307,7 +307,7 @@ func _load_court_balls(keys: Array[String]) -> void:
 
 func _load_loose_balls(keys: Array[String]) -> void:
 	for key in keys:
-		_spawn_resting_ball(key, BallManager.get_venue_position(key, _court_ball_spawn))
+		_spawn_resting_ball(key, BallManager.get_venue_position(key, get_ball_drop_point()))
 
 
 func _spawn_resting_ball(ball_key: String, position: Vector2) -> void:
