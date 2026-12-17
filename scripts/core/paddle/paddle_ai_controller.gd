@@ -8,9 +8,6 @@ var paddle: Paddle
 
 var ball: Ball
 
-## The court floor's top edge, which a predicted ball bounces off, assigned by the court.
-var floor_y := INF
-
 var _enabled := false
 
 var _position_buffer: Array[float]
@@ -203,7 +200,7 @@ func _maybe_offset_position() -> void:
 func _predict_arrival_y() -> float:
 	var step_seconds: float = 1.0 / Engine.physics_ticks_per_second
 	var arrival: BallFlight.Arrival = BallFlight.predict_arrival(
-		ball, paddle.global_position.x, floor_y, step_seconds, config.prediction_seconds
+		ball, paddle.global_position.x, step_seconds, config.prediction_seconds
 	)
 
-	return arrival.height if arrival != null else ball.global_position.y
+	return arrival.position_y if arrival != null else ball.global_position.y

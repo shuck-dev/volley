@@ -6,13 +6,17 @@ extends RefCounted
 
 ## Where and when a ball's flight crosses the line it was predicted against.
 class Arrival:
-	var height := 0.0
+	var position_y := 0.0
 	var seconds := 0.0
+
+	func _init(arrival_y: float, arrival_seconds: float) -> void:
+		position_y = arrival_y
+		seconds = arrival_seconds
 
 
 ## Steps the ball's flight as Ball moves it, or returns null if it heads away or is too late.
 static func predict_arrival(
-	ball: Ball, target_x: float, floor_y: float, step_seconds: float, max_seconds: float
+	ball: Ball, target_x: float, step_seconds: float, max_seconds: float
 ) -> Arrival:
 	return predict_path_arrival(
 		ball.global_position,
@@ -20,7 +24,7 @@ static func predict_arrival(
 		ball.pace.scaled_speed,
 		ball.bound_y,
 		ball.arc_height_max,
-		floor_y - ball.get_radius(),
+		ball.floor_y - ball.get_radius(),
 		target_x,
 		step_seconds,
 		max_seconds,
@@ -55,10 +59,12 @@ static func predict_path_arrival(
 
 			if heading_x * (target_x - next_position.x) <= 0.0:
 				var fraction: float = (target_x - position.x) / (next_position.x - position.x)
+				var crossing_seconds: float = elapsed + step_seconds * fraction
 
-				return _arrival(
-					lerpf(position.y, next_position.y, fraction), elapsed + step_seconds * fraction
-				)
+				if crossing_seconds > max_seconds:
+					return null
+
+				return Arrival.new(lerpf(position.y, next_position.y, fraction), crossing_seconds)
 
 			position = next_position
 			velocity = arc_velocity
@@ -84,7 +90,7 @@ static func predict_path_arrival(
 			if elapsed + seconds_to_target > max_seconds:
 				return null
 
-			return _arrival(
+			return Arrival.new(
 				position.y + velocity.y * seconds_to_target, elapsed + seconds_to_target
 			)
 
@@ -98,12 +104,3 @@ static func predict_path_arrival(
 			position.y = bound_y - 0.01
 
 	return null
-
-
-static func _arrival(height: float, seconds: float) -> Arrival:
-	var arrival := Arrival.new()
-
-	arrival.height = height
-	arrival.seconds = seconds
-
-	return arrival

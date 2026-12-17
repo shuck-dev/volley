@@ -46,6 +46,9 @@ var arc_height_max: float
 ## Apex-arc threshold y, injected by BallTracker at attach time from the SoulBound marker.
 var bound_y: float
 
+## Top edge of the court floor, injected by BallTracker at attach time.
+var floor_y := INF
+
 ## Speed and its climb up the tier ladder, built on ready from the ball's stats and tiers.
 var pace: BallPace
 

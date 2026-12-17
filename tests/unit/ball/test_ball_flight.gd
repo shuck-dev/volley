@@ -21,14 +21,14 @@ var no_arrival_cases: Array = (
 func test_flight_arrives_at_start_height_after_travel_time_when_flying_straight() -> void:
 	var arrival: BallFlight.Arrival = _predict(Vector2(300.0, 0.0), Vector2(-300.0, 0.0))
 
-	assert_almost_eq(arrival.height, 0.0, 0.01)
+	assert_almost_eq(arrival.position_y, 0.0, 0.01)
 	assert_almost_eq(arrival.seconds, 1.0, 0.001)
 
 
 func test_flight_arrives_bounced_back_up_when_floor_comes_first() -> void:
 	var arrival: BallFlight.Arrival = _predict(Vector2(300.0, 200.0), Vector2(-300.0, 300.0))
 
-	assert_almost_eq(arrival.height, 100.0, 0.01)
+	assert_almost_eq(arrival.position_y, 100.0, 0.01)
 	assert_almost_eq(arrival.seconds, 1.0, 0.001)
 
 
@@ -36,7 +36,14 @@ func test_flight_arrives_under_arc_ceiling_when_climbing_above_bound() -> void:
 	var arrival: BallFlight.Arrival = _predict(Vector2(300.0, -450.0), Vector2(-300.0, -100.0))
 
 	assert_not_null(arrival)
-	assert_gt(arrival.height, BOUND_Y - ARC_HEIGHT_MAX)
+	assert_gt(arrival.position_y, BOUND_Y - ARC_HEIGHT_MAX)
+
+
+func test_flight_arrives_under_arc_ceiling_when_climbing_from_below_bound() -> void:
+	var arrival: BallFlight.Arrival = _predict(Vector2(300.0, -350.0), Vector2(-300.0, -300.0))
+
+	assert_not_null(arrival)
+	assert_gt(arrival.position_y, BOUND_Y - ARC_HEIGHT_MAX)
 
 
 func test_flight_returns_no_arrival(row = use_parameters(no_arrival_cases)) -> void:
