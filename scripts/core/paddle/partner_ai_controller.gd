@@ -9,7 +9,7 @@ func _ready() -> void:
 		_enabled = true
 
 
-## Auto-enables on the first tracker-visible ball.
+# Auto-enables on the first tracker-visible ball.
 func _on_tracker_ball_added(new_ball: Ball) -> void:
 	super(new_ball)
 

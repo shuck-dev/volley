@@ -5,16 +5,16 @@ extends RefCounted
 
 const COLLISION_RADIUS: float = 7.2
 
-## Shared placement footprint, a static var because consts cannot hold a Resource.
+# Shared placement footprint, a static var because consts cannot hold a Resource.
 static var _collision_shape: CircleShape2D = _make_collision_shape()
 
 var key: String
 
-## A temporary's real Ball, or the frozen proxy standing in for a keyed item.
+# A temporary's real Ball, or the frozen proxy standing in for a keyed item.
 var _body: Node2D
 var _is_temporary: bool
 
-## Where a temporary lived before it was lifted onto the held layer, to return there into play.
+# Where a temporary lived before it was lifted onto the held layer, so play can return it.
 var _home: Node
 
 

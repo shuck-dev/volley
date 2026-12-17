@@ -65,7 +65,7 @@ func get_level(ball_key: String) -> int:
 	return maxi(max_level, get_owned_count(ball_key))
 
 
-## Returns the current placement of an owned item.
+# Asserts a placement was recorded, defaulting to loose in the venue.
 func _get_placement(ball_key: String) -> Placement.Location:
 	assert(
 		_state.ball_placement.has(ball_key), "BallManager: no placement recorded for %s" % ball_key
@@ -229,7 +229,7 @@ func give_back(instance_key: String) -> void:
 	SaveManager.save()
 
 
-## Sets `ball_key`'s placement, owning and clearing whichever payload field (slot/position) applies.
+# Sets `ball_key`'s placement, owning and clearing whichever payload field (slot/position) applies.
 func _set_item_placement(
 	ball_key: String,
 	placement: Placement.Location,
@@ -300,7 +300,7 @@ func _register_instance(ball_key: String) -> void:
 	SaveManager.save()
 
 
-## Looks up a definition, null if not found.
+# Looks up the definition for the key's base key, null when no item matches.
 func _get_item(ball_key: String) -> BallDefinition:
 	var base_key := _base_key(ball_key)
 

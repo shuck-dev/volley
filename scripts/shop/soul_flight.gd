@@ -16,7 +16,7 @@ var _state: State = State.DRAINING
 var _spent: int = 0
 var _in_flight: int = 0
 
-## Motes still waiting to be released, and the schedule releasing them.
+# Motes still waiting to be released, and the schedule releasing them.
 var _queue: Array[int] = []
 var _queue_size: int = 0
 var _elapsed: float = 0.0
@@ -83,7 +83,7 @@ func _process(delta: float) -> void:
 		_settle_if_done()
 
 
-## Motes the schedule says should be released.
+# Motes the schedule says should be released.
 func _owed() -> int:
 	if SPAWN_WINDOW <= 0.0:
 		return 0
@@ -124,7 +124,7 @@ func _queue_release(values: Array[int]) -> void:
 		_settle_if_done()
 
 
-## Motes of this flight still carrying soul.
+# Motes of this flight still carrying soul.
 func _motes() -> Array[ShopSoulMote]:
 	var motes: Array[ShopSoulMote] = []
 
@@ -172,7 +172,7 @@ func _settle_if_done() -> void:
 	settled.emit.call_deferred(self)
 
 
-## Lets the save resume, then writes what this flight moved.
+# Lets the save resume, then writes what this flight moved.
 func _settle() -> void:
 	if _state == State.SETTLED:
 		return

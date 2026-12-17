@@ -96,7 +96,7 @@ func rescue() -> bool:
 	return true
 
 
-## Sweeping toward the paddle's side means curving down if it's below, up if it's above.
+# Sweeping toward the paddle's side means curving down if it's below, up if it's above.
 func _rescue_sweep_sign() -> float:
 	var paddle_position: Variant = BallTracker.get_player_paddle_position()
 

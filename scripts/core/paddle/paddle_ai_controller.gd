@@ -73,7 +73,7 @@ func _on_tracker_ball_removed(old_ball: Ball) -> void:
 	ball = remaining.back() if not remaining.is_empty() else null
 
 
-## Returns the soonest-to-arrive in-play approaching ball, else the signal-bound `ball`.
+# Returns the soonest-to-arrive in-play approaching ball, else the signal-bound `ball`.
 func _select_tracked_ball() -> Ball:
 	var best: Ball = BallTracker.get_closest_approaching_ball(
 		paddle.position.x, -_court_side_sign()
@@ -88,7 +88,7 @@ func _ball_in_play(target: Ball) -> bool:
 	return state == Ball.PlayState.PLAY_NORMAL or state == Ball.PlayState.PLAY_ARC
 
 
-## Whether the given ball is moving toward the paddle and still short of it.
+# Whether the given ball is moving toward the paddle and still short of it.
 func _ball_approaches(target: Ball) -> bool:
 	var direction: float = _court_side_sign()
 
@@ -98,14 +98,14 @@ func _ball_approaches(target: Ball) -> bool:
 	)
 
 
-## Sign of the court side the paddle occupies.
+# Sign of the court side the paddle occupies.
 @abstract func _court_side_sign() -> float
 
-## The paddle's base movement speed, before _speed_scale() is applied.
+# The paddle's base movement speed, before _speed_scale() is applied.
 @abstract func _get_paddle_speed() -> float
 
 
-## The multiplier on the paddle's speed while tracking and drifting.
+# The multiplier on the paddle's speed while tracking and drifting.
 func _speed_scale() -> float:
 	return config.speed_scale
 
@@ -149,7 +149,7 @@ func _track(delta: float) -> void:
 	paddle.drive(tracking_velocity)
 
 
-## Crouches at most once per incoming ball, when it is predicted below the player's middle racket.
+# Crouches at most once per incoming ball, when it is predicted below the middle racket.
 func _update_low_stance(predicted_y: float) -> void:
 	if ball != _low_stance_ball:
 		_end_approach()
@@ -196,7 +196,7 @@ func _apply_reaction_delay(target_y: float) -> float:
 	return delayed
 
 
-## Samples noise once per ball flight, so the AI commits to a slightly wrong position.
+# Samples noise once per ball flight, so the AI commits to a slightly wrong position.
 func _maybe_offset_position() -> void:
 	var current_direction_x: float = ball.linear_velocity.x
 

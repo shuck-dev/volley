@@ -66,7 +66,7 @@ func low_stance_offset_y() -> float:
 	return mid_anchor.position.y
 
 
-## Crouches on the down key in manual play and on the AI's predicted low stance in autoplay.
+# Crouches on the down key in manual play and on the AI's predicted low stance in autoplay.
 func _is_crouching() -> bool:
 	if not is_grounded():
 		return false

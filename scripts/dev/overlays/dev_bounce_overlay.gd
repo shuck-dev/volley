@@ -156,7 +156,7 @@ func _draw_last_hit(paddle: Paddle) -> void:
 	draw_line(tip, tip + (back - perp) * MARKER_ARROW_HEAD * 0.5, MARKER_ARROW_COLOUR, 2.0)
 
 
-## Recomputes the bounce independently of Ball, which resolved it.
+# Recomputes the bounce independently of Ball, which resolved it.
 func _on_paddle_hit(ball: Ball, struck_paddle: Paddle) -> void:
 	if ball == null or not is_instance_valid(struck_paddle):
 		return

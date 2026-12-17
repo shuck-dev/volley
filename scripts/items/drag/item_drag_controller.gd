@@ -169,7 +169,7 @@ func is_holding_own_ball() -> bool:
 	return _held != null and not _held.is_temporary()
 
 
-## A frozen stand-in that follows the cursor while the real ball does not exist.
+# A frozen stand-in that follows the cursor while the real ball does not exist.
 func _build_proxy(definition: BallDefinition, ball_key: String) -> Node2D:
 	var proxy := Node2D.new()
 	proxy.name = "HeldToken_%s" % ball_key
@@ -264,7 +264,7 @@ func _event_world_position(event: InputEventMouseButton) -> Vector2:
 	return canvas_transform.affine_inverse() * event.position
 
 
-## Raw viewport position, since the Kit lives in a CanvasLayer and hit-tests in screen space.
+# Raw viewport position, as the Kit lives in a CanvasLayer and hit-tests in screen space.
 func _screen_position() -> Vector2:
 	var viewport: Viewport = get_viewport()
 

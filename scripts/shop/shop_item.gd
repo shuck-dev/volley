@@ -35,10 +35,10 @@ var carried_key: String = ""
 
 var _held: bool = false
 
-## Set once the price has streamed in, until the ball lands or comes back.
+# Set once the price has streamed in, until the ball lands or comes back.
 var _is_paid: bool = false
 
-## Set while this item's soul is streaming back to the counter.
+# Set while this item's soul is streaming back to the counter.
 var _is_refunding: bool = false
 
 
@@ -52,7 +52,7 @@ func _ready() -> void:
 	_refresh_case_overlay()
 
 
-## Undoes a purchase that is freed mid-way, as the venue closes.
+# Undoes a purchase that is freed mid-way, as the venue closes.
 func _exit_tree() -> void:
 	if not _is_paid:
 		return
@@ -165,7 +165,7 @@ func refund() -> void:
 	refund_owed.emit(self)
 
 
-## Whether soul is tied up in this item, either held, paid for, or streaming back.
+# Soul is tied up while the item is held, paid for or streaming back.
 func _is_settling() -> bool:
 	return _held or _is_paid or _is_refunding
 

@@ -17,12 +17,12 @@ const COURT_BALL_SPAWN_STACK_OFFSET: float = 24.0
 
 var _bound_y: float
 
-## Apex arc ceiling above the soul bound.
+# Apex ceiling in pixels above the soul bound, handed to each spawned ball.
 var _arc_height_max: float
 
 var _balls: Array[Ball] = []
 
-## Temporary keys for this session, held outside BallManager's state so they stay out of the save.
+# Temporary keys for this session, held outside BallManager's state so they stay out of the save.
 var _temporary_keys: Dictionary = {}
 
 var _miss_zones: Array[MissZone] = []
@@ -249,7 +249,7 @@ func free_temporary(ball: Ball) -> void:
 	ball.queue_free()
 
 
-## Spawns a Ball node under `ball_key` at the given position and velocity.
+# Spawns a Ball node under `ball_key` at the given position and velocity.
 func _create_ball(ball_key: String, spawn_position: Vector2, initial_velocity: Vector2) -> Ball:
 	var definition: BallDefinition = BallManager.get_item(ball_key)
 	var ball: Ball = definition.scene.instantiate()
@@ -272,7 +272,7 @@ func _create_ball(ball_key: String, spawn_position: Vector2, initial_velocity: V
 	return ball
 
 
-## Spawns every live ball.
+# Places the saved balls, through the dog's fetch when the dog is owned.
 func _load_resting_balls() -> void:
 	var court_keys: Array[String] = BallManager.get_balls_in(Placement.Location.ON_COURT)
 	var loose_keys: Array[String] = BallManager.get_balls_in(Placement.Location.LOOSE_IN_VENUE)
@@ -297,12 +297,12 @@ func _load_fetched_balls(keys: Array[String]) -> void:
 		BallManager.load_into_feeder(key)
 
 
-## The spot at `stack_index` up the stack next to Sam.
+# The spot at `stack_index` up the stack next to Sam.
 func _stack_position(stack_index: int) -> Vector2:
 	return _court_ball_spawn + Vector2(0.0, -COURT_BALL_SPAWN_STACK_OFFSET * stack_index)
 
 
-## Transitions on court balls to a resting position.
+# Transitions on court balls to a resting position.
 func _load_court_balls(keys: Array[String]) -> void:
 	for stack_index in keys.size():
 		var key: String = keys[stack_index]
@@ -380,7 +380,7 @@ func _on_ball_sleeping_state_changed(ball: Ball) -> void:
 	BallManager.mark_loose_in_venue(ball.ball_key, ball.global_position)
 
 
-## Frees autoload children on save clear, as the scene reload leaves them standing.
+# Frees autoload children on save clear, as the scene reload leaves them standing.
 func _on_save_cleared() -> void:
 	for ball in _balls:
 		ball.queue_free()

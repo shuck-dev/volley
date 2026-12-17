@@ -6,7 +6,7 @@ signal unhovered(upgrade_node: UpgradeNode)
 
 enum Look { OWNED, OPEN, LOCKED }
 
-## Each swing of the shake as a share of shake_distance, ending back at rest.
+# Each swing of the shake as a share of shake_distance, ending back at rest.
 const _SHAKE_SWINGS: Array[float] = [-1.0, 1.0, -0.5, 0.0]
 
 @export var upgrade: UpgradeDefinition
