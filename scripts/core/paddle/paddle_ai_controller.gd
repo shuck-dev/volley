@@ -48,7 +48,7 @@ func _physics_process(delta: float) -> void:
 
 		return
 
-	if _is_approaching_paddle(ball):
+	if _ball_approaches(ball):
 		_track(delta)
 	else:
 		_end_approach()
@@ -88,7 +88,8 @@ func _ball_in_play(target: Ball) -> bool:
 	return state == Ball.PlayState.PLAY_NORMAL or state == Ball.PlayState.PLAY_ARC
 
 
-func _is_approaching_paddle(target: Ball) -> bool:
+# Whether the given ball is moving toward the paddle and still short of it.
+func _ball_approaches(target: Ball) -> bool:
 	var direction: float = _court_side_sign()
 
 	return (
@@ -97,11 +98,14 @@ func _is_approaching_paddle(target: Ball) -> bool:
 	)
 
 
+# Sign of the court side the paddle occupies.
 @abstract func _court_side_sign() -> float
 
-@abstract func _get_base_paddle_speed() -> float
+# The paddle's base movement speed, before _speed_scale() is applied.
+@abstract func _get_paddle_speed() -> float
 
 
+# The multiplier on the paddle's speed while tracking and drifting.
 func _speed_scale() -> float:
 	return config.speed_scale
 
@@ -129,7 +133,7 @@ func _track(delta: float) -> void:
 	var delayed_target: float = _apply_reaction_delay(noisy_target)
 	var difference: float = delayed_target - paddle.position.y
 
-	var max_speed: float = _get_base_paddle_speed() * _speed_scale()
+	var max_speed: float = _get_paddle_speed() * _speed_scale()
 	var tracking_velocity: float = (
 		PaddleAIMath
 		. approach_velocity(
@@ -173,7 +177,7 @@ func _end_approach() -> void:
 func _drift_to_centre() -> void:
 	var centre_difference: float = -paddle.position.y
 
-	var drift_speed: float = _get_base_paddle_speed() * _speed_scale() * config.centre_drift_scale
+	var drift_speed: float = _get_paddle_speed() * _speed_scale() * config.centre_drift_scale
 	var drift_velocity: float = clampf(centre_difference, -drift_speed, drift_speed)
 
 	var smoothed_velocity: float = lerpf(

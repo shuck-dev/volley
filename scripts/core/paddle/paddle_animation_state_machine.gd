@@ -45,6 +45,7 @@ func is_swing_pending() -> bool:
 	return _swing_pending
 
 
+# Whether a flying swing has landed or a grounded swing has left the ground.
 func _swing_footing_changed(grounded: bool) -> bool:
 	if _current_state == &"swing_flying":
 		return grounded

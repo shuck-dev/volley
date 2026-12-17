@@ -35,9 +35,9 @@ static func arc_acceleration(
 static func arc_step(
 	velocity: Vector2, speed: float, arc_height_max: float, height_climbed: float, delta: float
 ) -> Vector2:
-	# Reading one step ahead stops a single frame climbing past the cap.
-	var height_after_step: float = height_climbed - velocity.y * delta
-	var bend: float = arc_acceleration(velocity, arc_height_max, height_after_step)
+	# Solved from where this frame's step leaves the ball, so the discrete climb stays under the cap.
+	var climb_this_frame: float = -velocity.y * delta
+	var bend: float = arc_acceleration(velocity, arc_height_max, height_climbed + climb_this_frame)
 	var bent: Vector2 = velocity + Vector2(0.0, bend * delta)
 
 	# A dead-vertical climb keeps its heading under the bend, so it slows instead of holding speed.
