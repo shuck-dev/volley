@@ -3,5 +3,5 @@ extends Resource
 
 @export var cost: int
 
-## The total bonus at this level, covering every level before it.
-@export var value: float
+## Running total through this level, in the stat's own units.
+@export var total_bonus: float

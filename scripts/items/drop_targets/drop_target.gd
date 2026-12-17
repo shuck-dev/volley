@@ -62,7 +62,6 @@ func _to_local(world_position: Vector2) -> Vector2:
 	return world_position if collision_shape == null else collision_shape.to_local(world_position)
 
 
-# A physical placement check: true when `collision_shape` at `world_position` overlaps nothing.
 func _projection_clear(world_position: Vector2, collision_shape: Shape2D) -> bool:
 	assert(collision_mask != 0, "A drop target's collision_mask must list the layers that block it")
 

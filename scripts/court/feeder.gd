@@ -121,7 +121,6 @@ func _ready() -> void:
 	_restart_countdown()
 
 
-# The inset waits a moment before closing, so the cursor can cross from the feeder to the inset.
 func _process(delta: float) -> void:
 	var mouse_position: Vector2 = get_global_mouse_position()
 	var is_over_interface: bool = get_viewport().gui_get_hovered_control() != null
@@ -138,6 +137,7 @@ func _process(delta: float) -> void:
 	elif not is_hovered:
 		_is_shut_until_left = false
 
+	# The inset waits a moment before closing, so the cursor can cross from the feeder to the inset.
 	if is_hovered and not is_over_interface and not _is_shut_until_left:
 		_seconds_since_hovered = 0.0
 	else:
@@ -194,7 +194,6 @@ func serve_next() -> bool:
 	if loaded.is_empty():
 		return false
 
-	# Bringing the ball into play moves it onto the court, which takes it out of the hopper.
 	BallTracker.bring_into_play(loaded[0], serve_point.global_position, _serve_velocity())
 
 	served.emit(loaded[0])
@@ -207,10 +206,10 @@ func serve_interval() -> float:
 	return serve_intervals[knob.notch - 1]
 
 
-# A ball lifted out stays loaded until its drop lands, so the hopper skips it meanwhile.
 func _loaded_balls() -> Array[String]:
 	var loaded: Array[String] = BallManager.get_balls_in(Placement.Location.IN_FEEDER)
 
+	# A ball lifted out stays loaded until its drop lands, so the hopper skips it meanwhile.
 	loaded.erase(_held_key)
 
 	return loaded
@@ -296,7 +295,6 @@ func _take_own_hit_shapes() -> void:
 	_starting_drop_width = (_get_collision_shape().shape as RectangleShape2D).size.x
 
 
-# The hopper's shape follows its capacity, so every fit and the art read from one place.
 func _fit_hopper() -> void:
 	_hopper.capacity = capacity()
 	_hopper.balls_per_tube = balls_per_tube

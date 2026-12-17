@@ -12,7 +12,6 @@ signal purchase_completed
 ## Where motes leave from.
 var spawn_point: Node2D
 
-# The flight carrying soul out to the item, refunding ones living on as children.
 var _purchase: SoulFlight = null
 
 

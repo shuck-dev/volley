@@ -92,7 +92,7 @@ func format_description() -> String:
 		return description
 
 	var per_level := roundi(_percent_of(_first_step()))
-	var top := roundi(_percent_of(levels[-1].value))
+	var top := roundi(_percent_of(levels[-1].total_bonus))
 
 	return description.format({"per_level": per_level, "top": top})
 
@@ -103,10 +103,10 @@ func _uses_percentages() -> bool:
 
 func _first_step() -> float:
 	if levels.size() < 2:
-		return levels[0].value
+		return levels[0].total_bonus
 
-	var step := levels[1].value
-	step -= levels[0].value
+	var step := levels[1].total_bonus
+	step -= levels[0].total_bonus
 
 	return step
 

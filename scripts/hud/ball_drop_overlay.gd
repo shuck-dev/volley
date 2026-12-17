@@ -52,7 +52,6 @@ func _draw() -> void:
 		Vector2.ZERO, style.cursor_radius_px, 0.0, TAU, 32, ring_colour, style.ring_width_px, true
 	)
 
-	# Centre dot reads as the press point regardless of which state is active.
 	draw_circle(Vector2.ZERO, style.ring_width_px, ring_colour)
 
 

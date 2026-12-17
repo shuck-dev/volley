@@ -22,7 +22,6 @@ func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vecto
 	return _projection_clear(world_position, item.collision_shape())
 
 
-# A keyed ball eases in like a throw caught over the court, and an effect's temporary joins as is.
 func accept(item: HeldBall, world_position: Vector2, gesture_velocity: Vector2) -> bool:
 	if item.is_temporary():
 		item.put_into_play(world_position, _launch_velocity(gesture_velocity))

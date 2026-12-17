@@ -101,7 +101,7 @@ func contains_point(world_position: Vector2) -> bool:
 	return _is_open and to_local(world_position).length() <= radius
 
 
-# The lines run along the outer tangents of the spot and the inset, so the cone opens evenly.
+# The lines run along the outer tangents of the spot and the inset.
 func _draw_leader_lines() -> void:
 	var spot_centre: Vector2 = to_local(dial_point.global_position)
 	var gap: float = spot_centre.length()

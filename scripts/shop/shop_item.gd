@@ -38,7 +38,6 @@ var _held: bool = false
 # Set once the price has streamed in, until the ball lands or comes back.
 var _is_paid: bool = false
 
-# Set while this item's soul is streaming back to the counter.
 var _is_refunding: bool = false
 
 
@@ -165,7 +164,6 @@ func refund() -> void:
 	refund_owed.emit(self)
 
 
-# Soul is tied up while the item is held, paid for or streaming back.
 func _is_settling() -> bool:
 	return _held or _is_paid or _is_refunding
 
