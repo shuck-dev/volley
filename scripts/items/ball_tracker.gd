@@ -62,9 +62,10 @@ func get_ball_drop_point() -> Vector2:
 ## Rests a ball on top of the stack next to Sam.
 func rest_next_to_sam(ball_key: String) -> void:
 	var stacked: int = 0
+	var drop_x: float = get_ball_drop_point().x
 
 	for ball in _balls:
-		var offset: float = absf(ball.global_position.x - get_ball_drop_point().x)
+		var offset: float = absf(ball.global_position.x - drop_x)
 
 		if ball.play_state == Ball.PlayState.OUT_REST and offset < COURT_BALL_SPAWN_STACK_OFFSET:
 			stacked += 1
