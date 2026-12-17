@@ -20,7 +20,7 @@ signal paddle_hit(ball: Ball)
 ## Top of the paddle's vertical travel.
 @export var top_y: float = -540.0
 
-## Present on the player paddle only.
+## Wiring a scene may leave empty.
 @export_group("Optional")
 
 ## Semicircular trigger around the racket hitbox that starts the swing early.
