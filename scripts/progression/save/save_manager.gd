@@ -52,7 +52,7 @@ func _ready() -> void:
 	add_child(_autosave_timer)
 
 
-## Test seam: swap the storage backend before _ready() or between operations.
+## Test seam that swaps the storage backend before _ready() or between operations.
 func set_storage(storage: SaveStorage) -> void:
 	_storage = storage
 

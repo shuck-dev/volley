@@ -11,15 +11,15 @@ var approach_cases: Array = (
 	. named_parameters(
 		["current_velocity", "difference", "expected"],
 		[
-			[0.0, 500.0, 100.0],  # far below at rest: speeds up toward it
-			[0.0, -500.0, -100.0],  # far above at rest: speeds up the other way
-			[420.0, 500.0, 420.0],  # far away at full speed: holds the cap
-			[420.0, 58.0, 320.0],  # closing too fast: brakes as hard as the acceleration allows
-			[300.0, 58.0, 316.23],  # closing near the curve: follows the braking curve
-			[-300.0, -58.0, -316.23],  # closing from below: follows the curve the other way
-			[420.0, -5.0, 320.0],  # moving away inside the band: sheds speed toward rest
-			[250.0, 5.0, 150.0],  # inside the settle band: slows by one step
-			[0.0, 0.0, 0.0],  # on the target at rest: stays still
+			[0.0, 500.0, 100.0],  # far below at rest, so it speeds up toward it
+			[0.0, -500.0, -100.0],  # far above at rest, so it speeds up the other way
+			[420.0, 500.0, 420.0],  # far away at full speed, so it holds the cap
+			[420.0, 58.0, 320.0],  # closing too fast, so it brakes as hard as the acceleration allows
+			[300.0, 58.0, 316.23],  # closing near the curve, so it follows the braking curve
+			[-300.0, -58.0, -316.23],  # closing from below, so it follows the curve the other way
+			[420.0, -5.0, 320.0],  # moving away inside the band, so it sheds speed toward rest
+			[250.0, 5.0, 150.0],  # inside the settle band, so it slows by one step
+			[0.0, 0.0, 0.0],  # on the target at rest, so it stays still
 		]
 	)
 )

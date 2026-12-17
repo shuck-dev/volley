@@ -110,6 +110,10 @@ A reference the scene may legitimately leave empty goes in `@export_group("Optio
 @export var swing_zone: Area2D
 ```
 
+### One owner per piece of scene geometry
+
+Each piece of scene geometry has one owner node, and logic works on plain values built from that owner. The court floor's collider owns the floor height: `Court` reads its top edge, and everything else derives from that value plus a named offset. Nothing takes a height from a second hand-placed marker, because moving the collider would then leave the marker behind. A marker that remains carries only what no node owns, such as the x of a spawn column. Godot's physics server follows the same pattern, working on plain data that the owning node builds and pushes.
+
 ### No singleton groups
 
 A node group holds a set: nodes that code acts on together. `drop_targets` is one. Every drop target joins it, and the drag controller asks each member whether it accepts a release, then picks the winner.

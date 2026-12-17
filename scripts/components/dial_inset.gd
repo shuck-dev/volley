@@ -53,7 +53,7 @@ func _draw() -> void:
 	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 64, ink_colour, 3.0, true)
 
 
-## The inset's resting place: the offset the scene authored, from wherever its marker now sits.
+## Where the inset rests, at its authored offset from the marker.
 func rest_position() -> Vector2:
 	return dial_point.position + _rest_offset
 

@@ -22,7 +22,7 @@ static func find_in(item: Node) -> PlacementLink:
 	return null
 
 
-## Hands over what the venue gives a placed item: its ball lifter, aim point and placer.
+## Receives what the venue provides once the item is placed in it.
 func setup(
 	controller: ItemDragController, court_centre: Vector2, item_placer: VenueItemPlacer
 ) -> void:

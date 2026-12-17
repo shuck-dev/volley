@@ -1,4 +1,4 @@
-## Owns the court scene: spawns the paddles, tracks the volley and wires the ball tracker.
+## The court where the paddles, balls and volley play out.
 
 class_name Court
 extends Node2D
@@ -25,7 +25,12 @@ signal partner_changed
 @export_group("Spawns")
 @export var player_spawn: Marker2D
 @export var partner_spawn: Marker2D
+
+## The column where balls left out gather.
 @export var court_ball_spawn: Marker2D
+
+## How far above the floor top a dropped ball's centre starts.
+@export var ball_drop_height: float = 5.0
 
 @export_group("Scenes")
 @export var player_paddle_scene: PackedScene
@@ -38,7 +43,7 @@ var partner_paddle: PartnerPaddle
 
 var _volley_streak_tracker: VolleyStreakTracker
 
-# Unused: loads the drag scripts at startup, or GUT leaks at exit, godot#122022 godot#123883.
+# Unread, but it loads the drag scripts at startup or GUT leaks at exit, godot#122022 godot#123883.
 @warning_ignore("unused_private_class_variable")
 var _load_order_anchor: ItemDragController
 
@@ -70,6 +75,11 @@ func floor_top() -> float:
 	return floor_shape.global_position.y - floor_rectangle.size.y / 2.0
 
 
+## Returns where balls left out are dropped, in the spawn column just above the floor top.
+func ball_drop_point() -> Vector2:
+	return Vector2(court_ball_spawn.global_position.x, floor_top() - ball_drop_height)
+
+
 func _start_volley_tracking() -> void:
 	_volley_streak_tracker = VolleyStreakTracker.new()
 	_volley_streak_tracker.volley_count_changed.connect(volley_count_changed.emit)
@@ -93,6 +103,7 @@ func _wire_paddle() -> void:
 
 func _set_up_ball_tracker() -> void:
 	BallTracker.set_court(self)
+	BallTracker.restore_resting_balls()
 	BallTracker.ball_missed.connect(_on_ball_missed)
 	BallTracker.ball_tier_advanced.connect(tier_reward_handler.on_tier_advanced)
 

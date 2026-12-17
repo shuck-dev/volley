@@ -19,7 +19,7 @@ var _held: HeldBall = null
 var _cursor_samples: Array[CursorSample] = []
 var _mouse_button_down: bool = false
 
-# INF means no press is waiting: none yet, or the last one already chose its ball.
+# INF means no press is waiting, either none yet or the last one already chose its ball.
 var _press_world_position: Vector2 = Vector2.INF
 
 # Game time, so a fling reads the same whether frames run paced or flat out under tests.

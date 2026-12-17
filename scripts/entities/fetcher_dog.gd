@@ -100,7 +100,7 @@ func _look_for_ball() -> bool:
 	# Without feeder room the dog restacks next to Sam, so only balls already on the stack stay put.
 	var clearance: float = BallTracker.COURT_BALL_SPAWN_STACK_OFFSET if _feeder_room() == 0 else 0.0
 	var index: int = FetchPlanner.nearest_fetchable(
-		global_position.x, positions, BallTracker.get_court_ball_spawn(), clearance
+		global_position.x, positions, BallTracker.get_ball_drop_point(), clearance
 	)
 
 	if index < 0:
@@ -194,7 +194,7 @@ func _carry(delta: float) -> void:
 
 
 func _walk_to(target_x: float, delta: float) -> bool:
-	var target := Vector2(target_x, _floor_y())
+	var target := Vector2(target_x, BallTracker.get_floor_top())
 	var to_target: Vector2 = target - global_position
 
 	if to_target.length() <= reach:
@@ -231,10 +231,6 @@ func _release_lifting_ball() -> void:
 	_lifting_ball = null
 
 
-func _floor_y() -> float:
-	return BallTracker.get_court_ball_spawn().y
-
-
 func _chase_animation() -> StringName:
 	return &"run" if carried.is_empty() else &"carry_walk"
 
@@ -268,7 +264,7 @@ func _deliver_carried_balls() -> void:
 
 
 func _drop_off_position() -> Vector2:
-	return _feeder().global_position if _feeder_room() > 0 else BallTracker.get_court_ball_spawn()
+	return _feeder().global_position if _feeder_room() > 0 else BallTracker.get_ball_drop_point()
 
 
 func _feeder() -> Feeder:

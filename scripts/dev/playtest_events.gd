@@ -33,7 +33,7 @@ func _init(playtest_log: PlaytestLog) -> void:
 	_log = playtest_log
 
 
-## Writes the opening rows: the session, every upgrade level and where every ball sits.
+## Writes the rows that describe the game as the session starts.
 func record_start(window_size: Vector2i) -> void:
 	_last_balance = EconomyManager.get_soul_balance()
 	_last_total_earned = EconomyManager.get_total_soul_earned()
