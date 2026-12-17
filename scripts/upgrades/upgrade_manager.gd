@@ -182,7 +182,7 @@ func _node_bonus(upgrade_key: StringName) -> float:
 	if owned_level == null:
 		return 0.0
 
-	return owned_level.value
+	return owned_level.total_bonus
 
 
 # A continuation card opens once the card it continues is maxed, so lower levels count as none.
