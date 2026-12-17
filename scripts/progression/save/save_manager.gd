@@ -59,7 +59,7 @@ func set_storage(storage: SaveStorage) -> void:
 
 
 # todo: #662 stamp schema_version and run the migration chain on load at v1.
-## Saves game, a no-op while writes are blocked by a pending clear.
+## Saves the game, skipping while a pending clear blocks writes or a save lock is held.
 func save() -> void:
 	if _write_blocked:
 		return
@@ -70,12 +70,12 @@ func save() -> void:
 	_write_to_disk()
 
 
-## Lock save processing, make sure to call [method unlock_save] after.
+## Blocks saving until each lock is released with [method unlock_save].
 func lock_save() -> void:
 	_save_locks += 1
 
 
-## Unlock save processing, make sure to call [method lock_save] before.
+## Releases one save lock taken by [method lock_save].
 func unlock_save() -> void:
 	assert(_save_locks > 0, "SaveManager: released a save lock that was never taken")
 
@@ -93,8 +93,7 @@ static func first_readable_save(primary: String, fallbacks: Array[String]) -> Va
 	return null
 
 
-## Loads from storage, falling back to rolling backups if primary fails to parse.
-## Mutates each slice in place so cached refs across the project stay valid.
+## Loads from storage or its rolling backups, updating each slice in place so references stay valid.
 func load_from_disk() -> bool:
 	var save_data: Variant = first_readable_save(_storage.read(), _storage.read_fallbacks())
 
@@ -131,8 +130,7 @@ func _dispatch_save_dict(data: Dictionary) -> void:
 			_slices[key].apply_save_dict({})
 
 
-## Clears progression and blocks writes until unblock_writes().
-## Call it with `call_deferred` after reload_current_scene.
+## Clears progression and blocks writes until unblock_writes(), run deferred after a scene reload.
 func clear_save() -> void:
 	_write_blocked = true
 
@@ -149,7 +147,7 @@ func clear_save() -> void:
 	save_cleared.emit()
 
 
-## Resumes normal save behaviour after clear_save().
+## Lets saves write again and restarts autosave after clear_save().
 func unblock_writes() -> void:
 	_write_blocked = false
 

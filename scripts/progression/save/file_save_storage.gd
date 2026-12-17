@@ -12,7 +12,7 @@ func _init(path: String = "user://save_data.json") -> void:
 	_path = path
 
 
-## Atomic write with rolling backups, a pre-commit failure leaving prior save and backups intact.
+## Writes atomically with rolling backups, keeping the prior save and backups if the write fails.
 func write(content: String) -> bool:
 	var temp_path: String = _path + TEMP_SUFFIX
 	var file := FileAccess.open(temp_path, FileAccess.WRITE)

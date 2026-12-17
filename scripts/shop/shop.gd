@@ -201,7 +201,7 @@ func _on_purchase_completed() -> void:
 		_purchasing_item = null
 
 
-# A bought ball landing anywhere completes the purchase, with no way back.
+# A bought ball landing anywhere completes the purchase.
 func _on_drop_completed(ball_key: String, _release_position: Vector2) -> void:
 	if not is_carrying(ball_key):
 		return

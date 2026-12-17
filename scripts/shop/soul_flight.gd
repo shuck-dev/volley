@@ -1,7 +1,7 @@
 class_name SoulFlight
 extends Node2D
 
-## Raised once every mote of this flight has landed.
+## Emitted once every mote of this flight has landed.
 signal settled(flight: SoulFlight)
 
 ## The state of a soul flight depending on if player is still purchasing.
@@ -172,7 +172,7 @@ func _settle_if_done() -> void:
 	settled.emit.call_deferred(self)
 
 
-## Balances the books: lets the save resume, then writes what this flight moved.
+## Lets the save resume, then writes what this flight moved.
 func _settle() -> void:
 	if _state == State.SETTLED:
 		return

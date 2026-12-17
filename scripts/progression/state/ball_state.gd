@@ -53,7 +53,7 @@ static func _to_typed_int_dict(raw: Dictionary) -> Dictionary[String, int]:
 	return typed
 
 
-## Vector2 nested as {"x", "y"} floats so stringify+parse round-trips without lossy string coercion.
+## Vector2 nested as {"x", "y"} floats so stringify and parse round-trip exactly.
 static func _serialise_positions(positions: Dictionary[String, Vector2]) -> Dictionary:
 	var raw: Dictionary = {}
 

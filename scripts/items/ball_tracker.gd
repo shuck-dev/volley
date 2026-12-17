@@ -1,15 +1,15 @@
 extends Node
 
-## Ball was moved into play.
+## Emitted when a ball is moved into play.
 signal ball_added(ball: Ball)
 
-## Ball was removed from play.
+## Emitted when a ball is removed from play.
 signal ball_removed(ball: Ball)
 
-## Ball was removed from play by a miss.
+## Emitted when a ball is removed from play by a miss.
 signal ball_missed(ball: Ball)
 
-## Ball enters a new speed range.
+## Emitted when a ball enters a new speed range.
 signal ball_tier_advanced(ball: Ball, new_tier: int)
 
 ## Gap between stacked balls, and how far off the stack a ball still counts as on it.
@@ -22,7 +22,7 @@ var _arc_height_max: float
 
 var _balls: Array[Ball] = []
 
-## Temporary keys for this session, held outside BallManager's state so they never reach the save.
+## Temporary keys for this session, held outside BallManager's state so they stay out of the save.
 var _temporary_keys: Dictionary = {}
 
 var _miss_zones: Array[MissZone] = []
@@ -215,14 +215,14 @@ func unregister_miss_zone(zone: MissZone) -> void:
 	_miss_zones.erase(zone)
 
 
-## Spawns an temporary Ball, not tracked or saved.
+## Spawns a temporary ball, kept out of the registry and the save.
 func spawn_temporary(scene: PackedScene, spawn_position: Vector2, velocity: Vector2) -> Ball:
 	var ball: Ball = scene.instantiate()
 	ball.arc_height_max = _arc_height_max
 	ball.bound_y = _bound_y
 	ball.is_temporary = true
 
-	# Addressable like any other ball, but never registered, so never saved.
+	# Addressable like any other ball, and kept out of the registry, so the save omits it.
 	ball.ball_key = BallManager.generate_instance_key(
 		scene.resource_path.get_file().get_basename(), _temporary_keys
 	)
@@ -249,7 +249,7 @@ func free_temporary(ball: Ball) -> void:
 	ball.queue_free()
 
 
-## Internal: spawns a Ball node without key generation.
+## Spawns a Ball node under `ball_key` at the given position and velocity.
 func _create_ball(ball_key: String, spawn_position: Vector2, initial_velocity: Vector2) -> Ball:
 	var definition: BallDefinition = BallManager.get_item(ball_key)
 	var ball: Ball = definition.scene.instantiate()
@@ -380,7 +380,7 @@ func _on_ball_sleeping_state_changed(ball: Ball) -> void:
 	BallManager.mark_loose_in_venue(ball.ball_key, ball.global_position)
 
 
-## Free autoload children on save clear, since the reload doesn't touch them.
+## Frees autoload children on save clear, as the scene reload leaves them standing.
 func _on_save_cleared() -> void:
 	for ball in _balls:
 		ball.queue_free()

@@ -159,8 +159,7 @@ func activate(ball_key: String) -> bool:
 	return true
 
 
-## Moves an owned item into a specific Kit slot.
-## False if unowned or the slot holds a different item.
+## Moves an owned item into a Kit slot, returning false if unowned or the slot holds another item.
 func add_to_kit(ball_key: String, slot_index: int) -> bool:
 	if get_level(ball_key) <= 0:
 		return false
@@ -201,7 +200,7 @@ func _register_existing_items() -> void:
 		SaveManager.save()
 
 
-## Grants a ball.
+## Grants a copy of the ball and returns its new instance key, or empty if the kind is unknown.
 func take(ball_key: String) -> String:
 	var item := _get_item(ball_key)
 

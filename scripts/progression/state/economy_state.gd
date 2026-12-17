@@ -11,7 +11,7 @@ func earn(points: int) -> void:
 	total_soul_earned += points
 
 
-## Returns spent soul without crediting total soul earned, so a refund doesn't affect progression.
+## Returns spent soul to the balance, leaving total soul earned as it was.
 func refund(points: int) -> void:
 	soul_balance += points
 

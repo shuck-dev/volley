@@ -12,7 +12,7 @@ class CursorSample:
 	var position := Vector2.ZERO
 
 
-## Carries the held ball above the ball kit's layer, without which it stays in the world.
+## Carries the held ball above the ball kit's layer.
 @export var held_layer: CanvasLayer
 
 var _held: HeldBall = null
@@ -65,7 +65,7 @@ func _input(event: InputEvent) -> void:
 	if mouse_button.pressed or _held == null:
 		return
 
-	# Use the event position so a Camera2D in the venue doesn't break hit-testing.
+	# Uses the event position, so a Camera2D in the venue leaves hit-testing correct.
 	attempt_release(_event_world_position(mouse_button), mouse_button.position)
 
 

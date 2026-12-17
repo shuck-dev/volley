@@ -1,7 +1,7 @@
 class_name CourtDropTarget
 extends DropTarget
 
-## Below this sideways speed a ball takes the default serve.
+## Sideways speed in pixels per second below which a ball takes the default serve.
 const MIN_SIDEWAYS_SPEED := 1.0
 
 

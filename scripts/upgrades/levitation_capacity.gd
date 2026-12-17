@@ -14,7 +14,7 @@ static func is_full(held_count: int) -> bool:
 	var levitating: int = held_count
 
 	for ball: Ball in BallTracker.get_balls():
-		# An effect's temporary ball is not Sam's, so it takes none of his capacity.
+		# An effect's temporary ball is the effect's, so Sam's capacity counts only his own balls.
 		if ball.is_in_play() and not ball.is_temporary:
 			levitating += 1
 
