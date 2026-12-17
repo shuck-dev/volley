@@ -195,7 +195,7 @@ func _maybe_offset_position() -> void:
 # A ball that will not reach the paddle in time is shadowed at its current height.
 func _predict_arrival_y() -> float:
 	var step_seconds: float = 1.0 / Engine.physics_ticks_per_second
-	var arrival: BallFlight.Arrival = BallFlight.predict_arrival(
+	var arrival: FlightPrediction.Arrival = FlightPrediction.predict_arrival(
 		ball, paddle.global_position.x, step_seconds, config.prediction_seconds
 	)
 

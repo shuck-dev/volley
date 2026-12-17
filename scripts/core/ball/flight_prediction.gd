@@ -1,10 +1,10 @@
 ## Predicts where and when a ball in play reaches a vertical line, through its arcs and bounces.
 
-class_name BallFlight
+class_name FlightPrediction
 extends RefCounted
 
 
-## Where and when a ball's flight crosses the line it was predicted against.
+## Where and when a ball's predicted flight crosses the target line.
 class Arrival:
 	var position_y := 0.0
 	var seconds := 0.0
@@ -14,7 +14,7 @@ class Arrival:
 		seconds = arrival_seconds
 
 
-## A ball's flight stepped the way Ball moves, built fresh per arrival as stepping moves it on.
+## A predicted flight, stepped as Ball moves and used up by one arrival.
 class Path:
 	var _position: Vector2
 	var _velocity: Vector2
