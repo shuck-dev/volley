@@ -3,7 +3,7 @@
 class_name CourtBounds
 extends RefCounted
 
-## Height above which a ball in play arcs.
+## World y above which a ball in play arcs.
 var soul_bound_y := 0.0
 
 ## Most an arc climbs above the soul bound, in pixels.
