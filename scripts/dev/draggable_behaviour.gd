@@ -1,7 +1,7 @@
 class_name DraggableBehaviour
 extends RefCounted
 
-## Drag mixin whose [method update] must run in [method Node._input] to track release beyond it.
+## Its [method update] must run in [method Node._input] to track a release outside the control.
 
 var _dragging: bool = false
 var _drag_offset: Vector2 = Vector2.ZERO

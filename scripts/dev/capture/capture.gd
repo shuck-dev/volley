@@ -1,5 +1,5 @@
 ## Entry point for the capture tool: hands the command line to a CaptureRunner in the tree.
-## Run by capture.sh, where the full godot command line lives.
+## The full godot command line that runs it lives in capture.sh.
 
 extends SceneTree
 
