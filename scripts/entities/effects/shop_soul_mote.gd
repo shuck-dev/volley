@@ -1,19 +1,19 @@
 class_name ShopSoulMote
 extends SoulMote
 
-## Emitted on reaching its destination.
+## Emitted when the mote reaches its destination.
 signal landed(soul_value: int)
 
-## Speed the mote travels at.
+## Speed the mote travels at, in pixels per second.
 @export var speed := 1200.0
 
-## What angle the mote launches at.
+## Degrees either side of the line to the destination the mote may launch at.
 @export var launch_spread_degrees := 45.0
 
 var _destination := Vector2.ZERO
 
 
-## Sends the mote to a vector.
+## Flies the mote to `destination`, emitting landed on arrival.
 func fly_to(destination: Vector2) -> void:
 	_destination = destination
 

@@ -152,7 +152,7 @@ func _walk_to_ball(delta: float) -> void:
 	var is_loose: bool = BallTracker.is_loose(_target)
 
 	if not FetchPlanner.holds_still(_is_waiting, is_loose, stray, reach + wait_slack):
-		# Facing the ball, never the standoff it implies, or the two chase each other frame to frame.
+		# Faces the ball itself, since facing the standoff it implies makes the two chase frame to frame.
 		_face(ball_x - global_position.x)
 
 		if not _walk_to(_mouth_lands_on(ball_x), delta):
@@ -221,7 +221,7 @@ func _face(direction: float) -> void:
 	carried.place(_facing, _bob())
 
 
-# The head holds one height for a whole frame, so the ball steps with the frame instead of sliding.
+# The head holds one height for a whole frame, so the ball steps with the frame.
 func _bob() -> float:
 	return -bob_amplitude if sprite.frame % 2 == 0 else bob_amplitude
 

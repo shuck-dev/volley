@@ -3,28 +3,28 @@
 class_name BallPace
 extends RefCounted
 
-## Distance the speed moves before a listener hears of it again.
+## Speed change, in pixels per second, before a listener hears of it again.
 const REPORT_STEP := 10.0
 
-## Speed before any per-ball scale.
+## Speed in pixels per second before any per-ball scale.
 var speed := 0.0
 
-## Speed after the tier clamp and any uncapped scale.
+## Speed in pixels per second after the tier clamp and any uncapped scale.
 var scaled_speed := 0.0
 
-## Speed bump applied on each successful paddle hit.
+## Speed added on each successful paddle hit, in pixels per second.
 var increment: float
 
-## Hard speed ceiling no item or effect may exceed.
+## Hard speed ceiling, in pixels per second, that no item or effect may exceed.
 var world_max: float
 
-## Current rung of the speed ladder. 0 at rally start, stepped up on each tier completion.
+## Index of the current speed-ladder tier, 0 at rally start.
 var current_tier := 0
 
 ## Speed-tier ladder defining the ball's speed progression.
 var tiers: SpeedTierTable
 
-## Entry speed of the current tier, derived from the table fraction of the world max.
+## Entry speed of the current tier, its floor fraction of the world max speed.
 var tier_floor: float:
 	get:
 		var base_floor: float = _tier_fraction("floor_fraction") * world_max
@@ -64,7 +64,7 @@ func climb() -> bool:
 
 		return false
 
-	# The top tier repeats its own range rather than climbing past the ladder.
+	# The top tier repeats its own range, so the index stops at the last tier.
 	if current_tier < tiers.tier_count() - 1:
 		current_tier += 1
 

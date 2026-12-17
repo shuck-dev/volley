@@ -3,10 +3,10 @@ extends RigidBody2D
 
 signal missed(ball: Ball)
 
-## Carries the current tier's floor and ceiling so a listener can render the active band.
+## Emitted when the speed or its tier band moves, carrying the band's floor and ceiling.
 signal speed_changed(speed: float, tier_floor: float, tier_ceiling: float)
 
-## Fires when the rally crosses a tier ceiling and steps up to the next tier.
+## Emitted when the rally crosses a tier ceiling and steps up to the next tier.
 signal tier_advanced(ball: Ball, new_tier: int)
 
 signal grabbed(ball: Ball)
@@ -34,13 +34,13 @@ const SERVE_HEADING := Vector2(1.0, 0.5)
 ## The sprite that draws this ball's item art.
 @export var sprite: Sprite2D
 
-## Authored Area2D, wired from the scene, that routes pointer presses to the grab hit-box.
+## Routes pointer presses on the ball to its grab hit-box.
 @export var grab_area: GrabArea
 
-## Apex ceiling in pixels above the soul bound, injected by BallTracker at attach time.
+## Apex ceiling in pixels above the soul bound.
 var arc_height_max: float
 
-## Apex-arc threshold y, injected by BallTracker at attach time from the SoulBound marker.
+## World y of the soul bound, above which a ball arcs.
 var bound_y: float
 
 ## Speed and its climb up the tier ladder, built on ready from the ball's stats and tiers.
@@ -104,7 +104,7 @@ func _physics_process(delta: float) -> void:
 		linear_velocity = linear_velocity.normalized() * pace.scaled_speed
 
 
-# NORMAL <-> ARC crossing, read off the body's current Y vs the soul bound.
+# Switches between NORMAL and ARC as the body's y crosses the soul bound.
 func _update_play_state() -> void:
 	if play_state != PlayState.PLAY_NORMAL and play_state != PlayState.PLAY_ARC:
 		return
@@ -118,7 +118,7 @@ func _update_play_state() -> void:
 
 
 func _enter_arc() -> void:
-	# No engine gravity above the bound. The court's arc rule supplies the downward bend instead.
+	# The court's arc rule supplies the downward bend, so engine gravity stays zero above the bound.
 	gravity_scale = 0.0
 	set_play_state(PlayState.PLAY_ARC)
 
@@ -138,14 +138,14 @@ func is_in_play() -> bool:
 	return play_state == PlayState.PLAY_NORMAL or play_state == PlayState.PLAY_ARC
 
 
-## Bumps speed and accumulates soul.
+## Adds this hit's capped soul, then raises the ball's speed.
 func hit() -> void:
 	var cap_bonus := UpgradeManager.get_bonus(UpgradeManager.MULTIPLIER_CAP_KEY)
 	accumulated_soul += minf(soul_multiplier, get_stats().soul_per_hit_cap + cap_bonus)
 	increase_speed()
 
 
-## Sends a ball out of play flying at `launch_velocity`, light and lively until its next state.
+## Sends a ball out of play flying at `launch_velocity`, under gravity with the free-hit material.
 func take_free_hit(launch_velocity: Vector2) -> void:
 	OUT_FREE_HIT_CONFIG.apply(self)
 	sleeping = false
@@ -172,7 +172,7 @@ func _on_missed(_ball: Ball) -> void:
 	_ease_out_of_miss()
 
 
-# Levitation lets go on a miss, so the ball sheds its rally speed over a moment, not in one frame.
+# Levitation lets go on a miss, so the ball sheds its rally speed over a moment.
 func _ease_out_of_miss() -> void:
 	var from_speed: float = linear_velocity.length()
 	var to_speed: float = get_stats().missed_ball_speed_max
@@ -218,7 +218,7 @@ func reset_accumulated_soul() -> void:
 	accumulated_soul = 0.0
 
 
-# Single funnel for play_state writes. Idempotent: a same-state call is a no-op.
+## Sets play_state and emits play_state_changed once per change.
 func set_play_state(new_state: PlayState) -> void:
 	if play_state == new_state:
 		return
@@ -229,8 +229,7 @@ func set_play_state(new_state: PlayState) -> void:
 	play_state_changed.emit(new_state)
 
 
-# Grab area swallows clicks even while frozen.
-# Disable it for a ball out of play or out of sight, so the slot below stays reachable.
+# The grab area takes clicks even while frozen, so a ball out of play or sight turns it off.
 func _apply_grab_area_pickable() -> void:
 	if grab_area == null:
 		return
@@ -321,7 +320,7 @@ func _wire_grab_area() -> void:
 		grab_area.grabbed.connect(_on_grab_area_grabbed)
 
 
-# Reads the visible sprite so the grab area tracks what the player sees, not the physics shape.
+# Reads the visible sprite so the grab area tracks what the player sees.
 func _baseline_collision_radius() -> float:
 	if sprite == null or sprite.texture == null:
 		return 0.0
@@ -357,11 +356,11 @@ func _on_grab_area_grabbed(_area: GrabArea) -> void:
 	grabbed.emit(self)
 
 
-# Get stats or base stats if not defined.
+## Returns the ball's own stats, or the base stats when it has none.
 func get_stats() -> BaseBallStats:
 	return stats if stats != null else GameRules.base
 
 
-# Get speed tiers or base tiers if not defined.
+## Returns the ball's own speed tiers, or the base tiers when it has none.
 func get_speed_tiers() -> SpeedTierTable:
 	return speed_tiers if speed_tiers != null else GameRules.speed_tiers

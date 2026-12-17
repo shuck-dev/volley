@@ -24,7 +24,7 @@ func _ready() -> void:
 		input_event.connect(_on_input_event)
 
 
-# Duplicate the authored sub-resource so per-instance inflation does not mutate the shared shape.
+# The authored shape is shared, so each instance inflates its own duplicate.
 func inflate_to(authored_radius: float) -> void:
 	var circle: CircleShape2D = collision_shape.shape as CircleShape2D
 

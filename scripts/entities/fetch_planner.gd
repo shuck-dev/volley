@@ -26,8 +26,7 @@ static func nearest_fetchable(
 	return nearest_index
 
 
-## Whether a dog waiting at an unsettled ball keeps its spot while the ball strays within `slack`.
-## A falling ball drifts, so holding still stops the dog flicking between running and waiting.
+## Whether a dog waiting at a falling ball holds its spot while the ball strays within `slack`.
 static func holds_still(is_waiting: bool, is_loose: bool, stray: float, slack: float) -> bool:
 	return is_waiting and not is_loose and stray <= slack
 
