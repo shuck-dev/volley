@@ -4,7 +4,7 @@
 class_name HopperLayout
 extends RefCounted
 
-## The drawn radius of a loaded ball.
+## The drawn radius of a loaded ball, in pixels.
 const BALL_RADIUS: float = 10.0
 
 ## The chassis art's drawn width, and where its two ends meet the bay that stretches.
@@ -53,7 +53,7 @@ func ball_centre(tube: int, slot: int) -> Vector2:
 	return Vector2(tube_centre_x(tube), foot.y - slot * 2.0 * BALL_RADIUS)
 
 
-## The press area over the stack, which never reaches past the glass.
+## The press area over the stack, which stays within the glass.
 func grab_rect() -> Rect2:
 	var stack_height: float = 2.0 * BALL_RADIUS * balls_per_tube
 

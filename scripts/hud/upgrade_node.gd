@@ -6,7 +6,7 @@ signal unhovered(upgrade_node: UpgradeNode)
 
 enum Look { OWNED, OPEN, LOCKED }
 
-## Each swing of the shake as a share of shake_distance, ending back at rest.
+# Each swing of the shake as a share of shake_distance, ending back at rest.
 const _SHAKE_SWINGS: Array[float] = [-1.0, 1.0, -0.5, 0.0]
 
 @export var upgrade: UpgradeDefinition
@@ -79,7 +79,7 @@ func get_centre() -> Vector2:
 	return position + size / 2.0
 
 
-## Radius of the drawn circle, so edges stop at its rim rather than its centre.
+## Radius of the drawn circle, so edges stop at its rim.
 func get_radius() -> float:
 	return size.x * face_radius_ratio
 
@@ -106,10 +106,10 @@ func _is_unaffordable() -> bool:
 
 
 func _load_icon() -> Texture2D:
-	if upgrade.icon_path.is_empty():
+	if upgrade.icon_uid.is_empty():
 		return null
 
-	return load(upgrade.icon_path)
+	return load(upgrade.icon_uid)
 
 
 func _face_for(look: Look) -> Texture2D:

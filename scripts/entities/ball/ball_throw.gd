@@ -3,15 +3,15 @@
 class_name BallThrow
 extends RefCounted
 
-## Raised as the thrown ball starts easing into the rally.
+## Emitted when the thrown ball starts easing into the rally.
 signal joined
 
-## Raised as the ease ends, with why it ended.
+## Emitted when the ease ends, with the reason it ended.
 signal settled(reason: SettleReason)
 
 enum SettleReason { EASED, HIT, BOUNCED, LEFT_PLAY }
 
-## Below this match with its eased heading, the ball has bounced.
+## Dot product of the ball's heading with its eased heading, below which it has bounced.
 const BOUNCE_DOT := 0.98
 
 const NOT_INTERRUPTED := -1
@@ -47,12 +47,12 @@ func is_active() -> bool:
 	return _in_flight or _ease != null
 
 
-## Marks the ball as thrown.
+## Starts the flight that lasts until stop is called or the ball sleeps out of play.
 func start() -> void:
 	_in_flight = true
 
 
-## Marks the ball as no longer thrown.
+## Ends the flight before the ball comes to rest.
 func stop() -> void:
 	_in_flight = false
 

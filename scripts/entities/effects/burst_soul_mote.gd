@@ -1,17 +1,17 @@
 class_name BurstSoulMote
 extends SoulMote
 
-## Emitted on reaching its destination.
+## Emitted when the mote reaches its destination.
 signal landed(soul_value: int)
 
-## Speed the mote leaves at, bleeding off to BURST_END_SPEED before attraction.
+## Speed in pixels per second the mote leaves at, easing down to BURST_END_SPEED before homing.
 const BURST_SPEED := 180.0
 const BURST_END_SPEED := 20.0
 
-## How long the mote drifts on its opening heading before it starts homing.
+## Seconds the mote drifts on its opening heading before it starts homing.
 @export var attract_delay := 2.0
 
-## Speed the mote travels at once it is homing.
+## Speed in pixels per second the mote travels at once it is homing.
 @export var attract_speed := 500.0
 
 var _catcher: Node2D = null
@@ -43,12 +43,12 @@ func _fly(delta: float) -> void:
 	global_position += _heading * _speed * delta
 
 
-## Coasts to a near stop on the opening heading, holding the payout in view.
+# Coasts to a near stop on the opening heading, holding the payout in view.
 func _float() -> void:
 	_speed = lerpf(BURST_SPEED, BURST_END_SPEED, _age / attract_delay)
 
 
-## Turns onto `destination` and winds back up to full speed.
+# Turns onto `destination` and winds back up to full speed.
 func _home(destination: Vector2, delta: float) -> void:
 	_steer_toward(destination, delta, _speed)
 

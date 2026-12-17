@@ -3,7 +3,7 @@ extends PaddleAIController
 
 signal autoplay_toggled(autoplay: bool)
 
-## Autoplay never moves faster than the player's own paddle, however many speed levels are bought.
+## Autoplay moves at most at the player's own paddle speed, however many speed levels are bought.
 const MAX_SPEED_SCALE := 1.0
 
 

@@ -4,23 +4,23 @@ class_name BaseBallStats
 extends Resource
 
 @export_group("Speed")
-## Speed of the default launch, given to a ball let go with no motion of its own.
-@export var ball_speed_min := 450.0
+## Speed of the default serve for a ball with no motion of its own, in pixels per second.
+@export var serve_speed := 450.0
 
-## Fastest a ball may travel.
+## Fastest a ball may travel, in pixels per second.
 @export var ball_speed_max := 790.0
 
-## Fastest a ball out of play may travel, as a swing or a throw sends it.
+## Fastest a ball out of play may travel, in pixels per second, as a swing or throw sends it.
 @export var free_ball_speed_max := 1400.0
 
-## Speed bump applied to the ball on each successful paddle hit.
+## Speed added on each successful paddle hit, in pixels per second.
 @export var ball_speed_increment := 17.0
 
 @export_group("Miss")
-## Speed a missed ball eases down to, once levitation lets it go.
-@export var missed_ball_speed_max := 300.0
+## Speed cap a missed ball is eased down to, in pixels per second.
+@export var missed_ball_speed_cap := 300.0
 
-## Time a missed ball takes to ease down to [member missed_ball_speed_max], in seconds.
+## Time a missed ball takes to ease down to [member missed_ball_speed_cap], in seconds.
 @export var miss_ease_seconds := 0.25
 
 @export_group("Throw")

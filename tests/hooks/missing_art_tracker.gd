@@ -18,7 +18,7 @@ const _MISSING_ART := (
 	+ ")\\b"
 )
 
-## A resource that fails to load names itself, not the art it needed.
+# A resource that fails to load is reported under its own .tres or .tscn path.
 const _FAILED_RESOURCE := (
 	"(?:Failed loading resource: |\\[ext_resource\\] referenced non-existent resource at: )"
 	+ "(res://\\S+?\\.(?:tres|tscn))"

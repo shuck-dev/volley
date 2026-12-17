@@ -27,7 +27,7 @@ static func read_int(data: Dictionary, key: String, default: int = 0) -> int:
 	return int(data.get(key, default))
 
 
-## Reads a float, coercing an int or bool so a corrupt value does not crash the load.
+## Reads a float, coercing an int or bool so a corrupt value still loads.
 static func read_float(data: Dictionary, key: String, default: float = 0.0) -> float:
 	return float(data.get(key, default))
 

@@ -1,7 +1,7 @@
 @abstract class_name SoulMote
 extends Area2D
 
-## Color per SoulMath denomination, smallest first.
+## Colour for each SoulMath denomination, smallest first.
 const DENOMINATION_COLOURS: Array[Color] = [
 	Color(1.0, 1.0, 1.0),
 	Color(0.45, 0.75, 1.0),
@@ -58,7 +58,7 @@ func _process(_delta: float) -> void:
 	_move_trail_head()
 
 
-## Moves the mote for this frame.
+# Subclasses move the mote here each frame.
 @abstract func _fly(_delta: float) -> void
 
 
@@ -80,7 +80,7 @@ func _move_trail_head() -> void:
 	trail.set_point_position(count - 1, _previous_position.lerp(global_position, fraction))
 
 
-## Turns the heading toward `destination`, capped by a turn rate that lifts up close.
+# Turns the heading toward `destination`, with a turn rate that lifts up close.
 func _steer_toward(destination: Vector2, delta: float, speed: float) -> void:
 	var to_destination: Vector2 = destination - global_position
 	var target_direction: Vector2 = to_destination.normalized()

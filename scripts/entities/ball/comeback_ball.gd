@@ -8,10 +8,10 @@ class RescueState:
 	var sweep_sign := 1.0
 
 
-## How fast the ball's heading turns toward the paddle once attraction is active.
+## Degrees per second the heading turns toward the paddle once attraction is active.
 @export var attract_degrees_per_second: float = 30.0
 
-## Distance to the paddle within which attraction can activate.
+## Distance to the paddle, in pixels, within which attraction can activate.
 @export var attract_range: float = 400.0
 
 ## How fast a rescue turns the ball's heading around, in degrees per second.
@@ -96,7 +96,7 @@ func rescue() -> bool:
 	return true
 
 
-## Sweeping toward the paddle's side means curving down if it's below, up if it's above.
+# Sweeping toward the paddle's side means curving down if it's below, up if it's above.
 func _rescue_sweep_sign() -> float:
 	var paddle_position: Variant = BallTracker.get_player_paddle_position()
 

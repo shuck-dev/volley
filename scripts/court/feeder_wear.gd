@@ -51,7 +51,7 @@ func record_turn(now_seconds: float) -> bool:
 	return _recent_turn_times.size() >= _quick_turns_to_break
 
 
-## Forgets the wear built up so far.
+## Zeroes the time at full speed and empties the recent turns.
 func clear() -> void:
 	_seconds_at_full_speed = 0.0
 	_recent_turn_times.clear()

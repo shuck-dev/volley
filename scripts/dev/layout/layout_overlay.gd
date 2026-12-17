@@ -1,5 +1,5 @@
 ## Draws every visible Control's rect, its stylebox content rect and its text box as outlines.
-## Absent unless a caller attaches it, and it never ships.
+## Attached by a caller on demand, and excluded from release exports.
 
 class_name LayoutOverlay
 extends Control
@@ -33,7 +33,7 @@ static func attach(host: Node) -> LayoutOverlay:
 	return overlay
 
 
-## Frees the overlay and its layer at frame end, which teardown cannot refuse.
+## Frees the overlay and its layer at frame end.
 func detach() -> void:
 	get_parent().queue_free()
 

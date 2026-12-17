@@ -57,7 +57,7 @@ func _refresh() -> void:
 		slot.ball_slot.set_icon_hidden(ball_key == _hidden_key and ball_key != "")
 
 
-## Hides the held ball's icon so the player sees one item (the held body), not two.
+# Hides the held ball's icon so the player sees one item, the held body.
 func _hide_slot_ball(ball_key: String) -> void:
 	_hidden_key = ball_key
 	_refresh()

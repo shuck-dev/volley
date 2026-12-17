@@ -31,14 +31,14 @@ func _ready() -> void:
 			partner_recruit_available.emit.call_deferred(partner)
 
 
-## Puts a copy of every starting ball on the court.
+## Activates a new copy of each starting ball.
 func grant_starting_balls() -> void:
 	for item: BallDefinition in BallManager.items:
 		if item.is_starting_ball:
 			BallManager.activate(BallManager.take(item.key))
 
 
-## Returns whether the shop has been unlocked.
+## Returns true once the shop upgrade is bought.
 func is_shop_unlocked() -> bool:
 	return SaveManager.unlocks.shop_unlocked
 

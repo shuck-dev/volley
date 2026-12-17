@@ -3,10 +3,10 @@ extends Node
 
 const MOTE_SCENE: PackedScene = preload("res://scenes/effects/burst_soul_mote.tscn")
 
-## Delay between each mote's spawn, so the burst streams out rather than popping all at once.
+## Seconds between each mote's spawn, so the burst streams out.
 const SPAWN_INTERVAL := 0.02
 
-## Catcher on the player paddle, assigned by Court once the paddle is spawned.
+## The catcher the motes fly to.
 var player_catcher: SoulCatcher
 
 

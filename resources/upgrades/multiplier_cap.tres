@@ -23,6 +23,6 @@ script = ExtResource("1_upgdef")
 key = &"multiplier_cap"
 display_name = "Multiplier Cap"
 description = "+5 max soul per hit"
-icon_path = "uid://ca43tn1dsq4en"
+icon_uid = "uid://ca43tn1dsq4en"
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_1"), SubResource("UpgradeLevel_2"), SubResource("UpgradeLevel_3")])
 required_upgrade = &"consolidation_amount"

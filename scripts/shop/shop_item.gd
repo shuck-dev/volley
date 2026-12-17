@@ -3,13 +3,13 @@
 class_name ShopItem
 extends Control
 
-## Raised when the player presses an affordable ball to start buying it.
+## Emitted when the player presses an affordable ball to start buying it.
 signal grabbed(item: ShopItem)
 
-## Raised when the player lets go before the price has streamed in.
+## Emitted when the player lets go before the price has streamed in.
 signal dropped(item: ShopItem)
 
-## Raised when this item's soul is owed back, part-streamed or fully paid.
+## Emitted when this item's soul is owed back, part-streamed or fully paid.
 signal refund_owed(item: ShopItem)
 
 signal hovered(item: ShopItem)
@@ -27,7 +27,7 @@ signal unhovered(item: ShopItem)
 
 var ball_definition: BallDefinition
 
-## Set by ShopShelf, so a paid-for ball is carried by the same controller as any other.
+## The controller that carries a paid-for ball, as it does any other.
 var drag_controller: ItemDragController
 
 ## The bought ball's key while the drag controller carries it, empty otherwise.
@@ -35,10 +35,10 @@ var carried_key: String = ""
 
 var _held: bool = false
 
-## Set once the price has streamed in, until the ball lands or comes back.
+# Set once the price has streamed in, until the ball lands or comes back.
 var _is_paid: bool = false
 
-## Set while this item's soul is streaming back to the counter.
+# Set while this item's soul is streaming back to the counter.
 var _is_refunding: bool = false
 
 
@@ -52,7 +52,7 @@ func _ready() -> void:
 	_refresh_case_overlay()
 
 
-## Freed mid-purchase, as the venue closes, the purchase is undone rather than half kept.
+# Undoes a purchase that is freed mid-way, as the venue closes.
 func _exit_tree() -> void:
 	if not _is_paid:
 		return
@@ -146,7 +146,7 @@ func mark_sold() -> void:
 	case_overlay.visible = false
 
 
-## The Shop calls this once the refunded soul has finished streaming home.
+## Settles the refund once its soul has finished streaming home.
 func settle_refund() -> void:
 	_is_refunding = false
 
@@ -165,7 +165,7 @@ func refund() -> void:
 	refund_owed.emit(self)
 
 
-## Whether soul is tied up in this item, either held, paid for, or streaming back.
+# Soul is tied up while the item is held, paid for or streaming back.
 func _is_settling() -> bool:
 	return _held or _is_paid or _is_refunding
 

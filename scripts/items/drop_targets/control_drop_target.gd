@@ -1,7 +1,7 @@
 @abstract class_name ControlDropTarget
 extends Control
 
-## DropTarget's contract for a Control, which cannot inherit it.
+## DropTarget's contract for a Control, which extends Control instead of DropTarget.
 
 ## Lower wins when several targets accept the same release, see ItemDragController.
 @export var drop_priority: int = 0

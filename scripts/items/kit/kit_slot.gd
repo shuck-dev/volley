@@ -5,7 +5,7 @@ extends ControlDropTarget
 
 signal pressed(ball_key: String)
 
-## Below the world targets, so a release over the Kit lands here, not on the court behind it.
+## Below the world targets, so a release over the Kit lands here.
 const KIT_DROP_PRIORITY: int = 10
 
 ## The ball slot inside this kit slot.

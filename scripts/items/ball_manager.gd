@@ -34,11 +34,11 @@ func _ready() -> void:
 	state_changed.emit()
 
 
-## Default launch velocity for a ball that lacks a player-supplied gesture.
-func get_default_ball_launch_velocity() -> Vector2:
-	var min_speed: float = GameRules.base.ball_speed_min
+## Default serve velocity for a ball that lacks a player-supplied gesture.
+func get_serve_velocity() -> Vector2:
+	var serve_speed: float = GameRules.base.serve_speed
 
-	return Vector2(min_speed, min_speed * 0.5).normalized() * min_speed
+	return Vector2(serve_speed, serve_speed * 0.5).normalized() * serve_speed
 
 
 ## Returns current level of an item (0 if not owned).
@@ -65,7 +65,7 @@ func get_level(ball_key: String) -> int:
 	return maxi(max_level, get_owned_count(ball_key))
 
 
-## Returns the current placement of an owned item.
+# Asserts a placement was recorded, defaulting to loose in the venue.
 func _get_placement(ball_key: String) -> Placement.Location:
 	assert(
 		_state.ball_placement.has(ball_key), "BallManager: no placement recorded for %s" % ball_key
@@ -159,8 +159,7 @@ func activate(ball_key: String) -> bool:
 	return true
 
 
-## Moves an owned item into a specific Kit slot.
-## False if unowned or the slot holds a different item.
+## Moves an owned item into a Kit slot, returning false if unowned or the slot holds another item.
 func add_to_kit(ball_key: String, slot_index: int) -> bool:
 	if get_level(ball_key) <= 0:
 		return false
@@ -201,7 +200,7 @@ func _register_existing_items() -> void:
 		SaveManager.save()
 
 
-## Grants a ball.
+## Grants a copy of the ball and returns its new instance key, or empty if the kind is unknown.
 func take(ball_key: String) -> String:
 	var item := _get_item(ball_key)
 
@@ -230,7 +229,7 @@ func give_back(instance_key: String) -> void:
 	SaveManager.save()
 
 
-## Sets `ball_key`'s placement, owning and clearing whichever payload field (slot/position) applies.
+# Sets `ball_key`'s placement, owning and clearing whichever payload field (slot/position) applies.
 func _set_item_placement(
 	ball_key: String,
 	placement: Placement.Location,
@@ -301,7 +300,7 @@ func _register_instance(ball_key: String) -> void:
 	SaveManager.save()
 
 
-## Looks up a definition, null if not found.
+# Looks up the definition for the key's base key, null when no item matches.
 func _get_item(ball_key: String) -> BallDefinition:
 	var base_key := _base_key(ball_key)
 

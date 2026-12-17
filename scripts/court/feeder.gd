@@ -3,10 +3,10 @@
 class_name Feeder
 extends DropTarget
 
-## A loaded ball left the hopper for the court.
+## Emitted when a loaded ball leaves the hopper for the court, with its key.
 signal served(ball_key: String)
 
-## The knob wore the feeder out and its fastest notches locked.
+## Emitted when wear breaks the feeder.
 signal broke
 
 const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
@@ -68,7 +68,7 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 @export var tube_rim_texture: Texture2D
 
 @export_group("Dial")
-## The magnified view of the feeder's side panel, open while the player hovers.
+## The magnified view of the feeder's side panel.
 @export var dial_inset: DialInset
 
 ## The gauge that reads the countdown to the next serve.
@@ -222,7 +222,7 @@ func _visible_count(loaded: Array[String]) -> int:
 
 
 func _serve_velocity() -> Vector2:
-	var speed: float = BallManager.get_default_ball_launch_velocity().length()
+	var speed: float = BallManager.get_serve_velocity().length()
 
 	return serve_point.global_position.direction_to(placement_link.aim_point) * speed
 

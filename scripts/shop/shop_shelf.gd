@@ -3,7 +3,7 @@
 class_name ShopShelf
 extends HBoxContainer
 
-## Raised as each restocked item is laid out, so the shop can listen to it.
+## Emitted when each restocked item is laid out.
 signal item_added(item: ShopItem)
 
 const ShopItemScene: PackedScene = preload("res://scenes/shop/shop_item.tscn")
@@ -11,7 +11,7 @@ const ShopItemScene: PackedScene = preload("res://scenes/shop/shop_item.tscn")
 ## How many balls the shelf offers and how restocks are priced.
 @export var config: ShopConfig
 
-## Set by the Shop before the first restock and handed to every item it lays out.
+## The controller handed to every item the shelf lays out.
 var drag_controller: ItemDragController
 
 var _items: Array[ShopItem] = []
@@ -54,8 +54,7 @@ func has_stock() -> bool:
 	return not _available().is_empty()
 
 
-## The balls the shop may offer, leaving out the starting balls every save is given.
-## A ball is left out once the player owns one more of it than the extra copies allowed.
+## Returns the balls the shop may offer, minus starting balls and kinds owned past `extra_copies`.
 static func sellable(
 	definitions: Array[BallDefinition], owned_counts: Dictionary[String, int], extra_copies: int
 ) -> Array[BallDefinition]:
