@@ -25,6 +25,7 @@ func restock() -> void:
 		_add_item(definition)
 
 
+## Removes and frees every item on the shelf.
 func clear() -> void:
 	for item: ShopItem in _items.duplicate():
 		remove_item(item)

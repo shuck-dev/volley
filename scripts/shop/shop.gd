@@ -83,6 +83,7 @@ func _ready() -> void:
 	_update_purchase_controls()
 
 
+## Slides the table open or shut, hiding its contents once it has slid away.
 func toggle_table() -> void:
 	_is_open = not _is_open
 
