@@ -48,9 +48,11 @@ class ReadsUnrunnableTool(unittest.TestCase):
         failures = [OSError("exec format error"), subprocess.TimeoutExpired(cmd="tool", timeout=10)]
 
         for failure in failures:
-            with self.subTest(failure=type(failure).__name__):
-                with mock.patch.object(check.subprocess, "run", side_effect=failure):
-                    self.assertIsNone(check.installed_version("tool"))
+            with (
+                self.subTest(failure=type(failure).__name__),
+                mock.patch.object(check.subprocess, "run", side_effect=failure),
+            ):
+                self.assertIsNone(check.installed_version("tool"))
 
 
 class ComparesVersions(unittest.TestCase):
