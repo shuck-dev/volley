@@ -73,7 +73,7 @@ func _get_placement(ball_key: String) -> Placement.Location:
 	return _state.ball_placement.get(ball_key, Placement.Location.LOOSE_IN_VENUE)
 
 
-## Returns where the item lives, asserting that a placement was recorded for `ball_key`.
+## Returns where the item lives, asserting that a placement was recorded for [param ball_key].
 func get_placement(ball_key: String) -> Placement.Location:
 	return _get_placement(ball_key)
 

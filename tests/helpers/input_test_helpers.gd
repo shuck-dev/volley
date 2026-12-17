@@ -75,7 +75,7 @@ static func click_at(test: GutTest, screen_position: Vector2) -> void:
 	await release_at(test, screen_position)
 
 
-## A full gesture that presses at `from`, carries to `to` and releases there.
+## A full gesture that presses at [param from_screen], carries to [param to_screen], then releases.
 static func drag(test: GutTest, from_screen: Vector2, to_screen: Vector2) -> void:
 	await press_at(test, from_screen)
 

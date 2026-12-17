@@ -21,6 +21,7 @@ TODO_MARKER = re.compile(r"^\s*todo:(?=\s|$)", re.IGNORECASE)
 TODO_LOWERCASE = re.compile(r"^\s*todo:")
 LINEAR_ID = re.compile(r"\bSH-\d+\b")
 URL = re.compile(r"\w+://\S*")
+BBCODE_SPAN = re.compile(r"\[code\].*?\[/code\]")
 DIGIT_COLON = re.compile(r"\d:\d")
 LONG_LINE = 100
 VAR_DECLARATION = re.compile(r"^\s*(@\w+(\([^)]*\))?\s+)*(static\s+)?var\s")
@@ -204,6 +205,9 @@ def find_colons(lines, path):
             continue
 
         prose = TODO_MARKER.sub("", CODE_SPAN.sub("", candidate.group(3)), count=1)
+
+        if candidate.group(2) == "##":
+            prose = BBCODE_SPAN.sub("", prose)
 
         if ":" in DIGIT_COLON.sub("", URL.sub("", prose)):
             found.append(index)

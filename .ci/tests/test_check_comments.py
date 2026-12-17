@@ -72,6 +72,8 @@ class FlagsColonsInComments(unittest.TestCase):
             ("a.gd", "# Loads from https://example.com/a.png once."),
             ("a.gd", "# Loads from res://scenes/a.tscn once."),
             ("a.yml", "#   run: python3 check.py"),
+            ("a.gd", "## Returns [code]{a: 1}[/code] once built."),
+            ("a.gd", "## Reads [code]key: value[/code] and [code]a: b[/code] from the file."),
             ("a.gd", "# Plain sentence, no colon."),
             ("a.gd", "# Hardcoded 16:9 resolutions, a 1:2 ratio and a 12:30 start."),
             ("a.gd", "x = 1  # not: a whole-line comment"),
@@ -80,6 +82,10 @@ class FlagsColonsInComments(unittest.TestCase):
         for path, line in cases:
             with self.subTest(path=path, line=line):
                 self.assertEqual(check_comments.find_colons([line], path), [])
+
+    def test_bbcode_span_hides_a_colon_only_in_a_docstring(self):
+        self.assertEqual(check_comments.find_colons(["# Reads [code]a: b[/code] here."], "a.gd"), [0])
+        self.assertEqual(check_comments.find_colons(["## Reads [code]a: b[/code] here: always."], "a.gd"), [0])
 
     def test_colon_beside_digits_is_flagged_when_prose_follows(self):
         self.assertEqual(check_comments.find_colons(["# A 16:9 ratio: widescreen."], "a.gd"), [0])

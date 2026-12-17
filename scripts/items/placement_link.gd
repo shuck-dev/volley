@@ -22,7 +22,7 @@ static func find_in(item: Node) -> PlacementLink:
 	return null
 
 
-## Fills the link's fields, which stay unset until the placer calls this after adding the item.
+## Fills the link's fields, which stay unset until this is called once the item is in the venue.
 func setup(
 	controller: ItemDragController, court_centre: Vector2, item_placer: VenueItemPlacer
 ) -> void:

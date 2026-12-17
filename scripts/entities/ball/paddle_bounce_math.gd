@@ -55,7 +55,7 @@ static func return_direction(
 	return launch_direction(target_angle, horizontal_sign)
 
 
-## Returns the horizontal direction toward the court for a swing from lane `paddle_x`.
+## Returns the horizontal direction toward the court for a swing from lane [param paddle_x].
 static func court_facing_sign(paddle_x: float) -> float:
 	return -signf(paddle_x)
 
