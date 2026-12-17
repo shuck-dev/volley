@@ -30,7 +30,7 @@ signal partner_changed
 @export_group("Scenes")
 @export var player_paddle_scene: PackedScene
 
-## The flight bounds a ball in play follows, derived from the scene.
+## Built on ready, before BallTracker reads it to hand to each ball.
 var bounds: CourtBounds
 
 var player_paddle: PlayerPaddle

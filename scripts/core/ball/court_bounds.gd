@@ -1,4 +1,4 @@
-## World heights Court reads off its scene once, shared so balls and predictions bounce alike.
+## The heights that shape a ball's flight: where it arcs, how high it climbs and where it bounces.
 
 class_name CourtBounds
 extends RefCounted
