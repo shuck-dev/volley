@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Check comment prose in .gd, .py, .sh and .yml files: sentence structure, issue references, semicolons, colons, and the GDScript file header cap.
+"""Check comment prose in .gd, .py, .sh and .yml files, covering sentence structure, issue references, semicolons, colons, and the GDScript file header cap.
 Every prose comment line ends a sentence, and an issue reference sits last before the final full stop or right after `todo:`, which always carries one.
 A GDScript file carries no section divider, and a test file carries no header comment detached from the line below it.
 """
 
+import io
 import re
 import sys
+import tokenize
 
 SENTENCE_END = re.compile(r"[.!?][)\]}\"'`]*$")
 NOT_PROSE = re.compile(r"^\s*([-*+]\s|\d+[.)]\s|@|[^\w\s]*$|[-=#_*~]{3})")
-DIRECTIVE = re.compile(r"^\s*((shellcheck|noqa|yamllint|nosec|pragma|gdlint|gdformat)\b|(type|pylint|mypy|pyright|ruff):)")
+DIRECTIVE = re.compile(r"^\s*((shellcheck|noqa|yamllint|nosec|pragma|gdlint|gdformat)\b|(type|pylint|mypy|pyright|ruff|fmt):)")
 COMMENTED_CODE = re.compile(r"^ {2,}\S")
 CODE_SPAN = re.compile(r"`[^`]*`")
 SENTENCE_BREAK = re.compile(r"(?<!\be\.g)(?<!\bi\.e)(?<!\bvs)(?<!\betc)[.!?]\s+(?=[A-Z(\"'])")
@@ -22,7 +24,7 @@ TODO_LOWERCASE = re.compile(r"^\s*todo:")
 LINEAR_ID = re.compile(r"\bSH-\d+\b")
 URL = re.compile(r"\w+://\S*")
 BBCODE_SPAN = re.compile(r"\[code\].*?\[/code\]")
-DIGIT_COLON = re.compile(r"\d:\d")
+DIGIT_COLON = re.compile(r"\d+(:\d+)+")
 LONG_LINE = 100
 VAR_DECLARATION = re.compile(r"^\s*(@\w+(\([^)]*\))?\s+)*(static\s+)?var\s")
 DOC_LINE = re.compile(r"^\s*##")
@@ -197,22 +199,52 @@ def find_semicolons(lines, path):
     return found
 
 
+def has_prose_colon(comment):
+    """Whether a comment match holds a colon outside a code span, BBCode span, URL, digits and todo marker."""
+    prose = TODO_MARKER.sub("", CODE_SPAN.sub("", comment.group(3)), count=1)
+
+    if comment.group(2) == "##":
+        prose = BBCODE_SPAN.sub("", prose)
+
+    return ":" in DIGIT_COLON.sub("", URL.sub("", prose))
+
+
+def trailing_comments(lines, path):
+    """Comments that follow code on their line, as (line index, text from the hash), in .gd and .py files."""
+
+    if path.endswith(".gd"):
+        return [(index, text) for index, text in gdscript_comments(lines) if not lines[index].lstrip().startswith("#")]
+
+    if not path.endswith(".py"):
+        return []
+
+    try:
+        tokens = list(tokenize.generate_tokens(io.StringIO("\n".join(lines)).readline))
+    except (tokenize.TokenError, SyntaxError):
+        return []
+
+    return [
+        (token.start[0] - 1, token.string)
+        for token in tokens
+        if token.type == tokenize.COMMENT and lines[token.start[0] - 1][: token.start[1]].strip() != ""
+    ]
+
+
 def find_colons(lines, path):
     found = []
+    pattern = comment_pattern(path)
 
     for index, candidate in enumerate(comment_candidates(lines, path, skip_commented_code=True)):
-        if candidate is None:
-            continue
-
-        prose = TODO_MARKER.sub("", CODE_SPAN.sub("", candidate.group(3)), count=1)
-
-        if candidate.group(2) == "##":
-            prose = BBCODE_SPAN.sub("", prose)
-
-        if ":" in DIGIT_COLON.sub("", URL.sub("", prose)):
+        if candidate is not None and has_prose_colon(candidate):
             found.append(index)
 
-    return found
+    for index, text in trailing_comments(lines, path):
+        comment = comment_prose(text, pattern, True)
+
+        if comment is not None and has_prose_colon(comment) and index not in found:
+            found.append(index)
+
+    return sorted(found)
 
 
 def find_long_multi_sentence(lines, path):
