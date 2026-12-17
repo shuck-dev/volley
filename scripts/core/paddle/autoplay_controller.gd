@@ -7,6 +7,7 @@ signal autoplay_toggled(autoplay: bool)
 const MAX_SPEED_SCALE := 1.0
 
 
+## Flips autoplay, blocking the player's input to the paddle while it is on.
 func toggle() -> void:
 	set_enabled(not _enabled)
 	paddle.input_blocked = _enabled

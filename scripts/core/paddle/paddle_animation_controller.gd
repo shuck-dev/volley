@@ -94,9 +94,11 @@ func finish_swing(grounded: bool, crouching: bool) -> void:
 	_state_machine.finish_swing(grounded, _vertical_motion, crouching)
 
 
+## Returns the last resolved animation state, empty before the first update.
 func get_state() -> StringName:
 	return _state_machine.get_state()
 
 
+## True from a swing starting until it finishes or the footing changes.
 func is_swing_pending() -> bool:
 	return _state_machine.is_swing_pending()
