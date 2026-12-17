@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check comment prose in .gd, .py, .sh and .yml files: sentence structure, issue references, semicolons, and the GDScript file header cap.
+"""Check comment prose in .gd, .py, .sh and .yml files: sentence structure, issue references, semicolons, colons, and the GDScript file header cap.
 Every prose comment line ends a sentence, and an issue reference sits last before the final full stop or right after `todo:`, which always carries one.
 A GDScript file carries no section divider, and a test file carries no header comment detached from the line below it.
 """
@@ -9,7 +9,7 @@ import sys
 
 SENTENCE_END = re.compile(r"[.!?][)\]}\"'`]*$")
 NOT_PROSE = re.compile(r"^\s*([-*+]\s|\d+[.)]\s|@|[^\w\s]*$|[-=#_*~]{3})")
-DIRECTIVE = re.compile(r"^\s*(shellcheck|noqa|type:|pylint:|mypy:|pyright:|ruff:|yamllint|nosec|pragma|gdlint|gdformat)\b")
+DIRECTIVE = re.compile(r"^\s*((shellcheck|noqa|yamllint|nosec|pragma|gdlint|gdformat)\b|(type|pylint|mypy|pyright|ruff):)")
 COMMENTED_CODE = re.compile(r"^ {2,}\S")
 CODE_SPAN = re.compile(r"`[^`]*`")
 SENTENCE_BREAK = re.compile(r"(?<!\be\.g)(?<!\bi\.e)(?<!\bvs)(?<!\betc)[.!?]\s+(?=[A-Z(\"'])")
@@ -20,6 +20,7 @@ TODO_REFERENCE = re.compile(r"^\s*todo:\s+" + ISSUE_REFERENCE + r"(?=\s)", re.IG
 TODO_MARKER = re.compile(r"^\s*todo:(?=\s|$)", re.IGNORECASE)
 TODO_LOWERCASE = re.compile(r"^\s*todo:")
 LINEAR_ID = re.compile(r"\bSH-\d+\b")
+URL = re.compile(r"\w+://\S*")
 LONG_LINE = 100
 VAR_DECLARATION = re.compile(r"^\s*(@\w+(\([^)]*\))?\s+)*(static\s+)?var\s")
 DOC_LINE = re.compile(r"^\s*##")
@@ -189,6 +190,21 @@ def find_semicolons(lines, path):
 
     for index, candidate in enumerate(comment_candidates(lines, path)):
         if candidate is not None and ";" in CODE_SPAN.sub("", candidate.group(3)):
+            found.append(index)
+
+    return found
+
+
+def find_colons(lines, path):
+    found = []
+
+    for index, candidate in enumerate(comment_candidates(lines, path, skip_commented_code=True)):
+        if candidate is None:
+            continue
+
+        prose = TODO_MARKER.sub("", CODE_SPAN.sub("", candidate.group(3)), count=1)
+
+        if ":" in URL.sub("", prose):
             found.append(index)
 
     return found
@@ -407,6 +423,10 @@ def main(arguments):
         for index in find_semicolons(lines, path):
             failed = True
             print(f"{path}:{index + 1}: comment uses a semicolon, split it into sentences: {lines[index].strip()}")
+
+        for index in find_colons(lines, path):
+            failed = True
+            print(f"{path}:{index + 1}: comment uses a colon, say it as a plain sentence: {lines[index].strip()}")
 
         for index in find_long_multi_sentence(lines, path):
             failed = True

@@ -1,4 +1,7 @@
+import contextlib
+import io
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -35,6 +38,61 @@ class RecognisesIssueReferences(unittest.TestCase):
 
     def test_reference_mid_sentence_is_misplaced(self):
         self.assertTrue(misplaced("The engine drops godot-proposals#12224 on reload."))
+
+
+class FlagsColonsInComments(unittest.TestCase):
+    def test_prose_colon_is_flagged_in_each_comment_kind(self):
+        cases = [
+            ("a.gd", "# Waits here: the signal is late."),
+            ("a.gd", "## The column: where balls gather."),
+            ("a.py", "# Waits here: the signal is late."),
+            ("a.sh", "# Waits here: the signal is late."),
+            ("a.yml", "# Waits here: the signal is late."),
+            ("a.yml", "# The token needs contents: read only."),
+        ]
+
+        for path, line in cases:
+            with self.subTest(path=path, line=line):
+                self.assertEqual(check_comments.find_colons([line], path), [0])
+
+    def test_colon_outside_a_code_span_is_flagged_beside_one_inside(self):
+        self.assertEqual(check_comments.find_colons(["# Reads `a: b` here: always."], "a.gd"), [0])
+
+    def test_allowed_forms_pass(self):
+        cases = [
+            ("a.gd", "# todo: #123 wire the signal."),
+            ("a.gd", "# TODO: #123 wire the signal."),
+            ("a.gd", "# Reads `key: value` from the file."),
+            ("a.gd", "## Returns `{a: 1}` once built."),
+            ("a.gd", "# gdlint: ignore=max-line-length"),
+            ("a.py", "# noqa: E501"),
+            ("a.py", "# type: ignore"),
+            ("a.sh", "# shellcheck disable=SC2086"),
+            ("a.sh", "#!/usr/bin/env bash"),
+            ("a.gd", "# Loads from https://example.com/a.png once."),
+            ("a.gd", "# Loads from res://scenes/a.tscn once."),
+            ("a.yml", "#   run: python3 check.py"),
+            ("a.gd", "# Plain sentence, no colon."),
+            ("a.gd", "x = 1  # not: a whole-line comment"),
+        ]
+
+        for path, line in cases:
+            with self.subTest(path=path, line=line):
+                self.assertEqual(check_comments.find_colons([line], path), [])
+
+    def test_colon_after_the_todo_marker_does_not_excuse_a_later_one(self):
+        self.assertEqual(check_comments.find_colons(["# todo: #1 fix this: later."], "a.gd"), [0])
+
+    def test_main_reports_the_colon(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "a.gd"
+            path.write_text("# Waits here: the signal is late.\n")
+
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                status = check_comments.main([str(path)])
+
+        self.assertEqual(status, 1)
+        self.assertTrue("comment uses a colon, say it as a plain sentence" in output.getvalue())
 
 
 if __name__ == "__main__":
