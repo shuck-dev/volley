@@ -16,7 +16,6 @@ var _state: State = State.DRAINING
 var _spent: int = 0
 var _in_flight: int = 0
 
-# Motes still waiting to be released, and the schedule releasing them.
 var _queue: Array[int] = []
 var _queue_size: int = 0
 var _elapsed: float = 0.0

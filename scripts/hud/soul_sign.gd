@@ -99,7 +99,7 @@ func _get_minimum_size() -> Vector2:
 	return digits_size + Vector2.ONE * glow_room * 2.0
 
 
-# The strokes draw into the viewport as plain cores, and this sign's material blurs them into glow.
+# The sign's material blurs the plain strokes into glow.
 func _draw() -> void:
 	draw_texture_rect(
 		_viewport.get_texture(), Rect2(Vector2.ZERO, get_combined_minimum_size()), false

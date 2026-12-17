@@ -100,7 +100,6 @@ func _rotate_backups() -> void:
 			DirAccess.rename_absolute(current_path, _backup_path(backup_index + 1))
 
 
-# Inserts ".<index>" before the extension: save_data.json -> save_data.1.json.
 func _backup_path(backup_index: int) -> String:
 	var base: String = _path.get_basename()
 	var extension: String = _path.get_extension()

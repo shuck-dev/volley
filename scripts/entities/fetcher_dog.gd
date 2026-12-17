@@ -254,12 +254,12 @@ func _play(animation: StringName) -> void:
 		sprite.play(animation)
 
 
-# A ball that no longer fits, when the feeder filled during the trip, rests next to Sam.
 func _deliver_carried_balls() -> void:
 	for ball_key: String in carried.keys():
 		if _feeder_room() > 0:
 			BallManager.load_into_feeder(ball_key)
 		else:
+			# The feeder filled during the trip, so a ball that no longer fits rests next to Sam.
 			BallTracker.rest_next_to_sam(ball_key)
 
 	carried.release_all()

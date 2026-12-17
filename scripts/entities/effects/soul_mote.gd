@@ -58,7 +58,6 @@ func _process(_delta: float) -> void:
 	_move_trail_head()
 
 
-# Subclasses move the mote here each frame.
 @abstract func _fly(_delta: float) -> void
 
 

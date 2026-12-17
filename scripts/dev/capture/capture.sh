@@ -115,7 +115,6 @@ prepare_frame() {
 	magick "$1" ${crop_arguments[@]+"${crop_arguments[@]}"} -filter point -resize "$((zoom * 100))%" "$2"
 }
 
-# Turns each scenario's frames into an animation.gif and a labelled contact_sheet.png.
 # The runner stamps each frame's measured time in frames/times.txt, and both outputs follow those.
 assemble_animations() {
 	local frames_directory directory prepared prepared_frame frame row index label delay columns
@@ -133,7 +132,6 @@ assemble_animations() {
 			return 1
 		fi
 
-		# One row per frame: index, label and delay, the last frame repeating the gap before it.
 		# A GIF counts delays in hundredths of a second, so that is the precision.
 		mapfile -t timings < <(LC_ALL=C awk -v fallback="$frame_seconds" '
 			{ times[NR] = $2 }

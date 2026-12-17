@@ -284,7 +284,6 @@ func _load_resting_balls() -> void:
 	_load_loose_balls(loose_keys)
 
 
-# Between sessions the dog fetched every ball left out, into the feeder or next to Sam.
 func _load_fetched_balls(keys: Array[String]) -> void:
 	if not UpgradeManager.is_owned(UpgradeManager.FEEDER_KEY):
 		_load_court_balls(keys)
