@@ -244,7 +244,6 @@ func free_temporary(ball: Ball) -> void:
 	ball.queue_free()
 
 
-# Spawns a Ball node under `ball_key` at the given position and velocity.
 func _create_ball(ball_key: String, spawn_position: Vector2, initial_velocity: Vector2) -> Ball:
 	var definition: BallDefinition = BallManager.get_item(ball_key)
 	var ball: Ball = definition.scene.instantiate()
@@ -265,7 +264,6 @@ func _create_ball(ball_key: String, spawn_position: Vector2, initial_velocity: V
 	return ball
 
 
-# Places the saved balls, through the dog's fetch when the dog is owned.
 func _load_resting_balls() -> void:
 	var court_keys: Array[String] = BallManager.get_balls_in(Placement.Location.ON_COURT)
 	var loose_keys: Array[String] = BallManager.get_balls_in(Placement.Location.LOOSE_IN_VENUE)
@@ -279,7 +277,6 @@ func _load_resting_balls() -> void:
 	_load_loose_balls(loose_keys)
 
 
-# Between sessions the dog fetched every ball left out, into the feeder or next to Sam.
 func _load_fetched_balls(keys: Array[String]) -> void:
 	if not UpgradeManager.is_owned(UpgradeManager.FEEDER_KEY):
 		_load_court_balls(keys)
@@ -290,12 +287,10 @@ func _load_fetched_balls(keys: Array[String]) -> void:
 		BallManager.load_into_feeder(key)
 
 
-# The spot at `stack_index` up the stack next to Sam.
 func _stack_position(stack_index: int) -> Vector2:
 	return _court_ball_spawn + Vector2(0.0, -COURT_BALL_SPAWN_STACK_OFFSET * stack_index)
 
 
-# Transitions on court balls to a resting position.
 func _load_court_balls(keys: Array[String]) -> void:
 	for stack_index in keys.size():
 		var key: String = keys[stack_index]
@@ -365,7 +360,6 @@ func _on_ball_missed(ball: Ball) -> void:
 	free_temporary.call_deferred(ball)
 
 
-# A ball that settles on the floor keeps that spot, so a reload puts it back there.
 func _on_ball_sleeping_state_changed(ball: Ball) -> void:
 	if not is_loose(ball):
 		return

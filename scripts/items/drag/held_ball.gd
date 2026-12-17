@@ -10,8 +10,7 @@ static var _collision_shape: CircleShape2D = _make_collision_shape()
 
 var key: String
 
-# A temporary's real Ball, or the frozen proxy standing in for a keyed item.
-var _body: Node2D
+var _held_node: Node2D
 var _is_temporary: bool
 
 # Where a temporary lived before it was lifted onto the held layer, so play can return it.
@@ -20,7 +19,7 @@ var _home: Node
 
 func _init(ball_key: String, body: Node2D, temporary: bool, home: Node = null) -> void:
 	key = ball_key
-	_body = body
+	_held_node = body
 	_is_temporary = temporary
 	_home = home
 
@@ -35,14 +34,14 @@ func collision_shape() -> Shape2D:
 
 
 func follow(position: Vector2) -> void:
-	if is_instance_valid(_body):
-		_body.global_position = position
+	if is_instance_valid(_held_node):
+		_held_node.global_position = position
 
 
 ## Puts the ball into play at `position`, a temporary rejoining as itself and a keyed item anew.
 func put_into_play(position: Vector2, velocity: Vector2) -> void:
 	if _is_temporary:
-		var ball: Ball = _body
+		var ball: Ball = _held_node
 
 		if is_instance_valid(_home) and ball.get_parent() != _home:
 			ball.reparent(_home)
@@ -92,16 +91,16 @@ static func _make_collision_shape() -> CircleShape2D:
 
 
 func _discard_body() -> void:
-	if not is_instance_valid(_body):
-		_body = null
+	if not is_instance_valid(_held_node):
+		_held_node = null
 
 		return
 
 	if _is_temporary:
-		var ball: Ball = _body
+		var ball: Ball = _held_node
 
 		BallTracker.free_temporary(ball)
 	else:
-		_body.queue_free()
+		_held_node.queue_free()
 
-	_body = null
+	_held_node = null

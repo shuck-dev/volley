@@ -43,12 +43,11 @@ func _fly(delta: float) -> void:
 	global_position += _heading * _speed * delta
 
 
-# Coasts to a near stop on the opening heading, holding the payout in view.
+# Coasts to a near stop so the payout stays in view.
 func _float() -> void:
 	_speed = lerpf(BURST_SPEED, BURST_END_SPEED, _age / attract_delay)
 
 
-# Turns onto `destination` and winds back up to full speed.
 func _home(destination: Vector2, delta: float) -> void:
 	_steer_toward(destination, delta, _speed)
 
