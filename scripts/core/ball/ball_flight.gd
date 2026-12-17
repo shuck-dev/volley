@@ -45,7 +45,7 @@ class Path:
 			if _position.y < _heights.bound_y:
 				arrival = _step_arc(target_x, step_seconds)
 			else:
-				arrival = _fly_straight_leg(target_x)
+				arrival = _solve_straight_leg(target_x)
 
 		if arrival == null or arrival.seconds > max_seconds:
 			return null
@@ -79,7 +79,7 @@ class Path:
 		return null
 
 	# Below the bound the ball flies straight, so each leg is solved in one step.
-	func _fly_straight_leg(target_x: float) -> Arrival:
+	func _solve_straight_leg(target_x: float) -> Arrival:
 		_velocity = _velocity.normalized() * _speed
 
 		if _heading_x * _velocity.x <= 0.0:
