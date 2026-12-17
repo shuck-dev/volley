@@ -300,7 +300,6 @@ func _register_instance(ball_key: String) -> void:
 	SaveManager.save()
 
 
-# Looks up the definition for the key's base key, null when no item matches.
 func _get_item(ball_key: String) -> BallDefinition:
 	var base_key := _base_key(ball_key)
 

@@ -249,7 +249,6 @@ func free_temporary(ball: Ball) -> void:
 	ball.queue_free()
 
 
-# Spawns a Ball node under `ball_key` at the given position and velocity.
 func _create_ball(ball_key: String, spawn_position: Vector2, initial_velocity: Vector2) -> Ball:
 	var definition: BallDefinition = BallManager.get_item(ball_key)
 	var ball: Ball = definition.scene.instantiate()
@@ -297,7 +296,6 @@ func _load_fetched_balls(keys: Array[String]) -> void:
 		BallManager.load_into_feeder(key)
 
 
-# The spot at `stack_index` up the stack next to Sam.
 func _stack_position(stack_index: int) -> Vector2:
 	return _court_ball_spawn + Vector2(0.0, -COURT_BALL_SPAWN_STACK_OFFSET * stack_index)
 
