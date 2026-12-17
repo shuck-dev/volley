@@ -42,7 +42,7 @@ func test_start_new_game() -> void:
 	assert_eq(BallTracker.get_balls().size(), 1, "the old ball is in the venue")
 	assert_almost_eq(
 		BallTracker.get_balls()[0].global_position,
-		court.court_ball_spawn.global_position,
+		court.ball_drop_point(),
 		Vector2.ONE,
-		"it is at the court's ball spawn"
+		"it is at the court's ball drop point"
 	)
