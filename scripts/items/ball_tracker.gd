@@ -31,6 +31,7 @@ func _ready() -> void:
 	SaveManager.save_cleared.connect(_on_save_cleared)
 
 
+## Pulls the scene-derived facts a Court owns, its ball drop point, bounds and player paddle.
 func set_court(court: Court) -> void:
 	_court_bounds = court.bounds
 	_ball_drop_point = court.ball_drop_point()
