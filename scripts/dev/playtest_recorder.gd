@@ -6,11 +6,18 @@ extends Node
 var _log := PlaytestLog.new()
 var _events := PlaytestEvents.new(_log)
 var _error_logger := PlaytestErrorLogger.new()
+var _frame_timer: PlaytestFrameTimer
 var _watched_nodes: Dictionary[Node, Array] = {}
 var _is_logger_added := false
 
 
 func _ready() -> void:
+	_frame_timer = PlaytestFrameTimer.new()
+	_frame_timer.sampled.connect(_on_performance_sampled)
+	_frame_timer.spiked.connect(_on_frame_spiked)
+
+	add_child(_frame_timer)
+
 	set_process(false)
 	set_physics_process(false)
 
@@ -20,6 +27,7 @@ func _exit_tree() -> void:
 
 
 func _process(_delta: float) -> void:
+	_events.flush_soul_gain()
 	_write_caught_errors()
 
 
@@ -49,6 +57,7 @@ func start() -> String:
 		_is_logger_added = true
 
 	_error_logger.set_catching(true)
+	_frame_timer.start()
 	set_process(true)
 	set_physics_process(true)
 
@@ -62,6 +71,7 @@ func stop() -> void:
 
 	_write_caught_errors()
 	_error_logger.set_catching(false)
+	_frame_timer.stop()
 
 	_events.record("recording_stopped")
 
@@ -124,6 +134,14 @@ func _disconnect_all(connections: Array[Array]) -> void:
 
 		if source.is_connected(handler):
 			source.disconnect(handler)
+
+
+func _on_performance_sampled(detail: String) -> void:
+	_events.record("performance", detail)
+
+
+func _on_frame_spiked(detail: String) -> void:
+	_events.record("frame_spike", detail)
 
 
 func _write_caught_errors() -> void:

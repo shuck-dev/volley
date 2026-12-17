@@ -13,8 +13,7 @@ const STATE_COLUMNS: PackedStringArray = [
 
 var _log: PlaytestLog
 var _volley_count := 0
-var _last_balance := 0
-var _last_total_earned := 0
+var _soul_tally := PlaytestSoulTally.new()
 
 var _node_connection_finders: Array[Callable] = [
 	_ball_connections,
@@ -35,17 +34,22 @@ func _init(playtest_log: PlaytestLog) -> void:
 
 ## Writes the rows that describe the game as the session starts.
 func record_start(window_size: Vector2i) -> void:
-	_last_balance = EconomyManager.get_soul_balance()
-	_last_total_earned = EconomyManager.get_total_soul_earned()
+	_soul_tally.reset(EconomyManager.get_soul_balance(), EconomyManager.get_total_soul_earned())
 	_volley_count = 0
 
 	record("recording_started", PlaytestSnapshot.session(window_size))
+	record("build", PlaytestSnapshot.build())
+	record("hardware", PlaytestSnapshot.hardware())
+	record("graphics", PlaytestSnapshot.graphics())
+	record("display", PlaytestSnapshot.display())
 	record("upgrades", PlaytestSnapshot.upgrades())
 	record("balls", PlaytestSnapshot.ball_placements())
 
 
 ## Writes a log row stamped with the soul held, soul earned, volley count and balls in play.
 func record(event: String, detail: String = "") -> void:
+	flush_soul_gain()
+
 	var state: Array[int] = [
 		EconomyManager.get_soul_balance(),
 		EconomyManager.get_total_soul_earned(),
@@ -54,6 +58,14 @@ func record(event: String, detail: String = "") -> void:
 	]
 
 	_log.write(event, state, detail)
+
+
+## Writes the soul gained since the last call as one row, doing nothing when none landed.
+func flush_soul_gain() -> void:
+	var detail := _soul_tally.take_gain()
+
+	if detail != "":
+		record(PlaytestSoulTally.GAIN_EVENT, detail)
 
 
 ## Each autoload signal paired with the handler that records it.
@@ -250,34 +262,10 @@ func _on_payout_computed(ball: Ball, banked_soul: float, payout: int) -> void:
 
 
 func _on_soul_balance_changed(balance: int) -> void:
-	var total_earned := EconomyManager.get_total_soul_earned()
+	var event := _soul_tally.register(balance, EconomyManager.get_total_soul_earned())
 
-	if balance == _last_balance and total_earned == _last_total_earned:
-		return
-
-	var event := _classify_soul_change(balance, total_earned)
-	var points := absi(balance - _last_balance)
-
-	if event == "soul_gain":
-		points = total_earned - _last_total_earned
-
-	_last_balance = balance
-	_last_total_earned = total_earned
-
-	record(event, "points=%d" % points)
-
-
-func _classify_soul_change(balance: int, total_earned: int) -> String:
-	if total_earned > _last_total_earned:
-		return "soul_gain"
-
-	if total_earned < _last_total_earned:
-		return "soul_reset"
-
-	if balance < _last_balance:
-		return "soul_spend"
-
-	return "soul_refund"
+	if event != "":
+		record(event, "points=%d" % _soul_tally.points)
 
 
 func _on_upgrade_level_changed(upgrade_key: StringName, level: int) -> void:
