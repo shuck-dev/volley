@@ -64,7 +64,7 @@ func _on_tracker_ball_added(new_ball: Ball) -> void:
 	ball = new_ball
 
 
-## Autoplay stays as the player set it when a grab and drop swaps the ball.
+# Falls back to the newest remaining ball.
 func _on_tracker_ball_removed(old_ball: Ball) -> void:
 	if old_ball == _low_stance_ball:
 		_low_stance_ball = null
