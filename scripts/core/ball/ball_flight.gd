@@ -14,7 +14,7 @@ class Arrival:
 		seconds = arrival_seconds
 
 
-## A ball's flight at a held speed, stepped forward the way Ball moves, so it answers once.
+## A ball's flight stepped the way Ball moves, built fresh per arrival as stepping moves it on.
 class Path:
 	var _position: Vector2
 	var _velocity: Vector2
