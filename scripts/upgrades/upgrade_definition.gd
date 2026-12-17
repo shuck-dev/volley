@@ -10,8 +10,8 @@ const MAX_LEVELS := 3
 ## Card text, with {per_level} and {top} filled from percentages of stat_base_value.
 @export_multiline var description: String
 
-## The icon texture as a uid string, loaded on demand, so a missing file is harmless.
-@export_file("*.png") var icon_path: String
+## The icon texture's uid, loaded on demand so a missing file cannot break the definition.
+@export_file("*.png") var icon_uid: String
 
 @export_group("Levels")
 ## The stat the level values act on, where zero leaves the text as written.

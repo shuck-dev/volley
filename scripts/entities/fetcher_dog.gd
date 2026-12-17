@@ -148,14 +148,14 @@ func _walk_to_ball(delta: float) -> void:
 		return
 
 	var ball_x: float = _target.global_position.x
-	var stray: float = absf(_mouth_lands_on(ball_x) - global_position.x)
+	var stray: float = absf(_foot_x_for_mouth_over(ball_x) - global_position.x)
 	var is_loose: bool = BallTracker.is_loose(_target)
 
 	if not FetchPlanner.holds_still(_is_waiting, is_loose, stray, reach + wait_slack):
 		# Facing the ball, never the standoff it implies, or the two chase each other frame to frame.
 		_face(ball_x - global_position.x)
 
-		if not _walk_to(_mouth_lands_on(ball_x), delta):
+		if not _walk_to(_foot_x_for_mouth_over(ball_x), delta):
 			_is_waiting = false
 			_play(_chase_animation())
 
@@ -205,12 +205,10 @@ func _walk_to(target_x: float, delta: float) -> bool:
 	return false
 
 
-# The dog's foot position that puts its mouth over `ball_x`.
-func _mouth_lands_on(ball_x: float) -> float:
+func _foot_x_for_mouth_over(ball_x: float) -> float:
 	return ball_x - carried.mouth_reach() * _facing
 
 
-# Faces the dog along `direction`, carrying its mouth with it.
 func _face(direction: float) -> void:
 	if is_zero_approx(direction):
 		return
