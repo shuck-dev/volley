@@ -1,3 +1,4 @@
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -14,6 +15,29 @@ class ReadsPins(unittest.TestCase):
             pins = check.read_pins(Path("requirements-lint.txt"))
 
         self.assertEqual(pins, {"gdtoolkit": "4.8.0", "ruff": "0.17.6"})
+
+
+class ReadsInstalledVersion(unittest.TestCase):
+    def read(self, output):
+        completed = subprocess.CompletedProcess(args=[], returncode=0, stdout=output, stderr="")
+
+        with mock.patch.object(check.subprocess, "run", return_value=completed):
+            return check.installed_version("tool")
+
+    def test_each_tools_version_output_is_read(self):
+        outputs = {
+            "gdlint 4.8.0\n": "4.8.0",
+            "ShellCheck - shell script analysis tool\nversion: 0.11.0\nlicense: GNU GPL, version 3\n": "0.11.0",
+            "2.4.3+dev\n": "2.4.3",
+            "ruff 0.17.6\n": "0.17.6",
+        }
+
+        for output, expected in outputs.items():
+            with self.subTest(output=output):
+                self.assertEqual(self.read(output), expected)
+
+    def test_output_with_no_version_is_unreadable(self):
+        self.assertIsNone(self.read("usage: tool [options]\n"))
 
 
 class ComparesVersions(unittest.TestCase):
