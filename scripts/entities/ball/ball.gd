@@ -241,6 +241,7 @@ func _apply_grab_area_pickable() -> void:
 	grab_area.input_pickable = in_sight and grabbable
 
 
+# The caller sets the position.
 func enter_stored() -> void:
 	_suppress_miss_detection = false
 	STORED_CONFIG.apply(self)
@@ -269,6 +270,7 @@ func enter_out_rest() -> void:
 	set_play_state(PlayState.OUT_REST)
 
 
+# The drag controller drives the position.
 func enter_out_held() -> void:
 	_suppress_miss_detection = true
 	STORED_CONFIG.apply(self)
