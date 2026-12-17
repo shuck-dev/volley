@@ -31,7 +31,7 @@ func _ready() -> void:
 	SaveManager.save_cleared.connect(_on_save_cleared)
 
 
-## Holds the bounds, ball drop point and player paddle of the court it is given.
+## Sets the court balls play on, then brings back the balls saved resting there.
 func set_court(court: Court) -> void:
 	_court_bounds = court.bounds
 	_ball_drop_point = court.ball_drop_point()
