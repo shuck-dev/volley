@@ -43,6 +43,7 @@ func _fly(delta: float) -> void:
 	global_position += _heading * _speed * delta
 
 
+# Coasts to a near stop so the payout stays in view.
 func _float() -> void:
 	_speed = lerpf(BURST_SPEED, BURST_END_SPEED, _age / attract_delay)
 
