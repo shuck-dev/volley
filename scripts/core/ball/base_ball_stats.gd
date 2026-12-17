@@ -7,13 +7,13 @@ extends Resource
 ## Speed of the default serve for a ball with no motion of its own, in pixels per second.
 @export var serve_speed := 450.0
 
-## Fastest a ball may travel.
+## Fastest a ball may travel, in pixels per second.
 @export var ball_speed_max := 790.0
 
-## Fastest a ball out of play may travel, as a swing or a throw sends it.
+## Fastest a ball out of play may travel, in pixels per second, as a swing or throw sends it.
 @export var free_ball_speed_max := 1400.0
 
-## Speed bump applied to the ball on each successful paddle hit.
+## Speed added on each successful paddle hit, in pixels per second.
 @export var ball_speed_increment := 17.0
 
 @export_group("Miss")

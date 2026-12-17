@@ -1,9 +1,9 @@
-## The soul balance written in light, each changed digit burning out and written afresh.
+## The soul balance drawn as glowing strokes, each changed digit faded out and rewritten.
 
 class_name SoulSign
 extends Control
 
-## Where soul motes leave the sign for a bought ball.
+## The point soul motes leave the sign from.
 @export var mote_spawn: Marker2D
 
 @export_group("Glyph")
@@ -34,10 +34,10 @@ extends Control
 @export var fade_seconds := 0.3
 
 @export_group("Pulse")
-## How much brighter the sign swells as soul comes in.
+## Fraction of resting brightness gained on an earn.
 @export var earn_swell := 0.6
 
-## How far the sign gutters as soul is spent.
+## Fraction of resting brightness lost on a spend.
 @export var spend_dip := 0.5
 
 ## Seconds for a swell or dip to settle.

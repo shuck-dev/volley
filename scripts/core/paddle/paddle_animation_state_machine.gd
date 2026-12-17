@@ -10,7 +10,7 @@ var _current_state: StringName = &""
 var _swing_pending: bool = false
 
 
-## Updates the animation state.
+## Resolves the animation state from footing and motion, emitting state_changed on a change.
 func update(grounded: bool, vertical_motion: float, crouching: bool = false) -> void:
 	if _swing_pending and _swing_footing_changed(grounded):
 		_swing_pending = false
@@ -25,13 +25,13 @@ func update(grounded: bool, vertical_motion: float, crouching: bool = false) -> 
 	state_changed.emit(_current_state)
 
 
-## Starts the swing.
+## Holds the swing state until finish_swing is called or the footing changes.
 func start_swing(grounded: bool, vertical_motion: float, crouching: bool = false) -> void:
 	_swing_pending = true
 	update(grounded, vertical_motion, crouching)
 
 
-## Ends the swing.
+## Ends the pending swing and resolves the animation state.
 func finish_swing(grounded: bool, vertical_motion: float, crouching: bool = false) -> void:
 	_swing_pending = false
 	update(grounded, vertical_motion, crouching)
@@ -45,7 +45,7 @@ func is_swing_pending() -> bool:
 	return _swing_pending
 
 
-## Whether a flying swing has landed or a grounded swing has left the ground.
+# Whether a flying swing has landed or a grounded swing has left the ground.
 func _swing_footing_changed(grounded: bool) -> bool:
 	if _current_state == &"swing_flying":
 		return grounded
@@ -68,8 +68,7 @@ static func _resolve_state(
 	return &"ready_flying"
 
 
-## The swing state a pending swing resolves to for `grounded`/`crouching`, pending or not.
-## Lets a caller look up per-state config (e.g. anticipation timing) before actually starting one.
+## Returns the swing state for `grounded` and `crouching`, ahead of starting a swing.
 static func resolve_swing_state(grounded: bool, crouching: bool = false) -> StringName:
 	if grounded:
 		return &"swing_grounded_low" if crouching else &"swing_grounded"

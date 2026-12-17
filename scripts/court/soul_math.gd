@@ -4,12 +4,11 @@ extends RefCounted
 ## The maximum number of motes soul can be split into.
 const MOTE_CAP := 250
 
-## The multiplication between each mote value.
+## The factor between neighbouring mote values.
 const DENOMINATION_STEP := 10
 
 
-## Breaks payout into motes of two neighbouring denominations.
-## Plus one odd mote for any leftover.
+## Breaks payout into motes of two neighbouring denominations, plus one odd mote for any leftover.
 static func split(payout: int) -> Array[int]:
 	if payout <= 0:
 		return []

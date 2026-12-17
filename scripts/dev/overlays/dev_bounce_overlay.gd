@@ -32,7 +32,7 @@ func _ready() -> void:
 	visible = false
 
 
-## Pushed by DevHud whenever the active paddle roster changes.
+## Sets the paddles whose bounce cones are drawn.
 func set_paddles(paddles: Array[Paddle]) -> void:
 	for subscribed: Variant in _paddle_subscriptions.keys():
 		var callable: Callable = _paddle_subscriptions[subscribed]
@@ -150,7 +150,7 @@ func _draw_last_hit(paddle: Paddle) -> void:
 	draw_line(tip, tip + (back - perp) * MARKER_ARROW_HEAD * 0.5, MARKER_ARROW_COLOUR, 2.0)
 
 
-## Independently recomputes the bounce Ball just resolved, rather than Ball reporting it back.
+# Recomputes the bounce independently of Ball, which resolved it.
 func _on_paddle_hit(ball: Ball, struck_paddle: Paddle) -> void:
 	if ball == null or not is_instance_valid(struck_paddle):
 		return

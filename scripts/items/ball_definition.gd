@@ -17,7 +17,7 @@ extends Resource
 ## Soul the first copy costs, before duplicates raise the price.
 @export var base_cost: int
 
-## Given to every new save on the court, and never offered in the shop.
+## Given to every new save on the court, and left out of the shop.
 @export var is_starting_ball: bool = false
 
 @export_group("Speed")

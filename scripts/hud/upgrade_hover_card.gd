@@ -16,7 +16,7 @@ extends PanelContainer
 @export var short_cost_colour := Color(1.0, 0.663, 0.561)
 
 @export_group("Placement")
-## Space between the node and the card.
+## Space between the node and the card, in pixels.
 @export var card_gap := 14.0
 
 var _upgrade: UpgradeDefinition

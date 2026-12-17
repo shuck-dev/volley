@@ -3,7 +3,7 @@ extends RefCounted
 
 signal state_changed(state: StringName)
 
-## Physical ceiling on swing playback speed, not a designer tunable.
+## Physical ceiling on swing playback speed, fixed in code.
 const MAX_SWING_SPEED_SCALE: float = 3.0
 
 var _sprite_frames: SpriteFrames

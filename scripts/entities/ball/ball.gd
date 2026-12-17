@@ -3,10 +3,10 @@ extends RigidBody2D
 
 signal missed(ball: Ball)
 
-## Carries the current tier's floor and ceiling so a listener can render the active band.
+## Emitted when the speed or its tier band moves, carrying the band's floor and ceiling.
 signal speed_changed(speed: float, tier_floor: float, tier_ceiling: float)
 
-## Fires when the rally crosses a tier ceiling and steps up to the next tier.
+## Emitted when the rally crosses a tier ceiling and steps up to the next tier.
 signal tier_advanced(ball: Ball, new_tier: int)
 
 signal grabbed(ball: Ball)
@@ -34,13 +34,13 @@ const SERVE_HEADING := Vector2(1.0, 0.5)
 ## The sprite that draws this ball's item art.
 @export var sprite: Sprite2D
 
-## Authored Area2D, wired from the scene, that routes pointer presses to the grab hit-box.
+## Routes pointer presses on the ball to its grab hit-box.
 @export var grab_area: GrabArea
 
-## Apex ceiling in pixels above the soul bound, injected by BallTracker at attach time.
+## Apex ceiling in pixels above the soul bound.
 var arc_height_max: float
 
-## Apex-arc threshold y, injected by BallTracker at attach time from the SoulBound marker.
+## World y of the soul bound, above which a ball arcs.
 var bound_y: float
 
 ## Speed and its climb up the tier ladder, built on ready from the ball's stats and tiers.
@@ -136,14 +136,14 @@ func is_in_play() -> bool:
 	return play_state == PlayState.PLAY_NORMAL or play_state == PlayState.PLAY_ARC
 
 
-## Bumps speed and accumulates soul.
+## Adds this hit's capped soul, then raises the ball's speed.
 func hit() -> void:
 	var cap_bonus := UpgradeManager.get_bonus(UpgradeManager.MULTIPLIER_CAP_KEY)
 	accumulated_soul += minf(soul_multiplier, get_stats().soul_per_hit_cap + cap_bonus)
 	increase_speed()
 
 
-## Sends a ball out of play flying at `launch_velocity`, light and lively until its next state.
+## Sends a ball out of play flying at `launch_velocity`, under gravity with the free-hit material.
 func take_free_hit(launch_velocity: Vector2) -> void:
 	OUT_FREE_HIT_CONFIG.apply(self)
 	sleeping = false

@@ -3,7 +3,7 @@ extends Label
 
 const STATE_LABEL_GAP := 8.0
 
-## Sprite whose animation is named, assigned by the dev HUD when it attaches the overlay.
+## The sprite whose animation name the label shows.
 var sprite: AnimatedSprite2D
 
 

@@ -3,10 +3,10 @@
 class_name BallSlot
 extends Control
 
-## Raised on a left press over a slot showing a ball.
+## Emitted when the player left-presses a slot showing a ball.
 signal pressed(ball_key: String)
 
-## Icon art stays out of BallDefinition so the boot path does not load it for every owned item.
+## Icon art loads on demand from this folder, keeping the boot path to the definitions.
 const ICON_DIR: String = "res://assets/balls/"
 
 ## The displayed ball's icon.

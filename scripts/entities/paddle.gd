@@ -1,7 +1,7 @@
 class_name Paddle
 extends CharacterBody2D
 
-## Emits the ball that triggered the hit.
+## Emitted when the paddle lands a rally hit, with the ball that triggered it.
 signal paddle_hit(ball: Ball)
 
 ## Played on a successful hit.
@@ -10,7 +10,7 @@ signal paddle_hit(ball: Ball)
 @export var sprite: AnimatedSprite2D
 @export var tracker: HitTracker
 
-## Hitbox to trigger ball bounce.
+## The hitbox a ball must overlap to be struck.
 @export var racket_hitbox: RacketHitbox
 
 ## Detects the court floor, falling back to CharacterBody2D.is_on_floor() when null.
@@ -20,13 +20,13 @@ signal paddle_hit(ball: Ball)
 ## Top of the paddle's vertical travel.
 @export var top_y: float = -540.0
 
-## Absent on partner paddles, which have no early-swing zone.
+## Wiring a scene may leave empty.
 @export_group("Optional")
 
 ## Semicircular trigger around the racket hitbox that starts the swing early.
 @export var swing_zone: Area2D
 
-## Suppresses input for auto-play.
+## True while the paddle ignores player input.
 var input_blocked: bool = false
 
 ## Whether autoplay wants the paddle to use the low stance.
@@ -120,7 +120,7 @@ func _refresh_from_stats() -> void:
 	_paddle_speed = _resolved_paddle_speed()
 
 
-## Hits the ball.
+## Strikes the ball, launching one out of play and bouncing one in the rally.
 func hit(ball: Ball) -> void:
 	if ball.freeze:
 		return
@@ -230,7 +230,7 @@ func get_return_angle_max_degrees() -> float:
 	return GameRules.paddle.paddle_return_angle_max_degrees
 
 
-## The smallest angle off horizontal a return can take, so centre hits never come back dead flat.
+## The smallest angle off horizontal a return can take, which centre hits come back at.
 func get_return_angle_floor_degrees() -> float:
 	return GameRules.paddle.paddle_bounce_min_angle_degrees
 

@@ -8,6 +8,6 @@ func fire() -> void:
 	emitting = true
 
 
-## Signal-shaped adapter wired in ball.tscn from the ball's tier_advanced signal.
+# Plays the burst on the ball's tier advance.
 func _on_ball_tier_advanced(_ball: Ball, _new_tier: int) -> void:
 	fire()

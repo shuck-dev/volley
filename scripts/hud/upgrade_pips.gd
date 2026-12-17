@@ -1,7 +1,9 @@
+## One dot per level, filled for each level owned.
+
 class_name UpgradePips
 extends Control
 
-## One dot per level, filled for each level owned.
+## The distance between dot centres, in pixels.
 @export var dot_spacing := 9.0
 @export var radius := 2.6
 @export var outline_width := 1.4

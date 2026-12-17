@@ -1,5 +1,5 @@
 ## Stages deterministic UI scenarios in the venue and writes screenshots, crops and layout JSON.
-## Capture.gd adds it, because a SceneTree script cannot name the autoloads it drives.
+## Capture.gd adds it to the tree, where the autoloads it drives resolve.
 
 class_name CaptureRunner
 extends Node
