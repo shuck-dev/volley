@@ -9,7 +9,6 @@ func _ready() -> void:
 		_enabled = true
 
 
-# Auto-enables on the first tracker-visible ball.
 func _on_tracker_ball_added(new_ball: Ball) -> void:
 	super(new_ball)
 
@@ -21,5 +20,5 @@ func _court_side_sign() -> float:
 	return 1.0
 
 
-func _get_paddle_speed() -> float:
+func _get_base_paddle_speed() -> float:
 	return GameRules.paddle.paddle_speed

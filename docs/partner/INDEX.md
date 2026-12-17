@@ -73,7 +73,7 @@ classDiagram
         +set_enabled(value: bool)
         +enabled_changed signal
         #_ball_approaching() bool*
-        #_get_paddle_speed() float*
+        #_get_base_paddle_speed() float*
         #_predict_intercept() float
         #_sample_noise() float
     }
@@ -121,7 +121,7 @@ Abstract base class (GDScript has no formal interfaces). Defines the contract vi
 | Method | Purpose | Autoplay | Partner |
 |---|---|---|---|
 | `_ball_approaching()` | Which direction counts as "coming toward me" | `ball.velocity.x < 0` | `ball.velocity.x > 0` |
-| `_get_paddle_speed()` | Movement speed ceiling | `paddle.get_speed()` (upgraded via ItemManager) | `ItemManager.get_base_stat("paddle_speed")` (unupgraded base from GameRules) |
+| `_get_base_paddle_speed()` | Movement speed ceiling | `paddle.get_speed()` (upgraded via ItemManager) | `ItemManager.get_base_stat("paddle_speed")` (unupgraded base from GameRules) |
 | `_predict_intercept()` | Ball trajectory prediction | Default (linear + wall reflect) | Default (or override for curve-aware) |
 | `_sample_noise()` | Noise distribution on target | Default (normal distribution) | Default (or override for biased) |
 
@@ -221,7 +221,7 @@ Adds toggle mechanic, input check for `toggle_autoplay` action, `autoplay_toggle
 
 Overrides:
 - `_ball_approaching()`: `ball.linear_velocity.x < 0`
-- `_get_paddle_speed()`: `paddle.get_speed()` (upgraded via ItemManager)
+- `_get_base_paddle_speed()`: `paddle.get_speed()` (upgraded via ItemManager)
 
 `soul_rate` does not belong on the controller. It's a game economy value: `game.gd` already decides the soul multiplier based on autoplay state. The rate should live on `game.gd` (or `ProgressionConfig` alongside other economy thresholds). The controller's only economy responsibility is emitting `autoplay_toggled` so `game.gd` knows which rate to apply. This is a cleanup from the current `AutoPlayConfig` which bundled AI tuning and economy values in the same resource.
 
@@ -233,7 +233,7 @@ Always enabled from `_ready()`. No additional state, no toggle, no input handlin
 
 Overrides:
 - `_ball_approaching()`: `ball.linear_velocity.x > 0`
-- `_get_paddle_speed()`: `ItemManager.get_base_stat(&"paddle_speed")` (unupgraded base from GameRules)
+- `_get_base_paddle_speed()`: `ItemManager.get_base_stat(&"paddle_speed")` (unupgraded base from GameRules)
 
 The partner's speed ceiling comes from the same stat system as the player's, just without item modifiers applied. If a future partner effect needs to change partner speed, it flows through the effect system.
 
