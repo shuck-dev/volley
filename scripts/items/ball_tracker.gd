@@ -15,10 +15,7 @@ signal ball_tier_advanced(ball: Ball, new_tier: int)
 ## Gap between stacked balls, and how far off the stack a ball still counts as on it.
 const COURT_BALL_SPAWN_STACK_OFFSET: float = 24.0
 
-var _bound_y: float
-
-# Apex ceiling in pixels above the soul bound, handed to each spawned ball.
-var _arc_height_max: float
+var _court_bounds := CourtBounds.new()
 
 var _balls: Array[Ball] = []
 
@@ -34,11 +31,10 @@ func _ready() -> void:
 	SaveManager.save_cleared.connect(_on_save_cleared)
 
 
-## Pulls the scene-derived facts a Court owns: spawn position, apex height, bound, player paddle.
+## Pulls the scene-derived facts a Court owns: spawn position, court bounds, player paddle.
 func set_court(court: Court) -> void:
 	_court_ball_spawn = court.court_ball_spawn.global_position
-	_arc_height_max = court.arc_height_max
-	_bound_y = court.soul_bound.global_position.y
+	_court_bounds = court.bounds
 	_player_paddle = court.player_paddle
 
 	# Saved balls need the court's spawn point to load first.
@@ -218,8 +214,7 @@ func unregister_miss_zone(zone: MissZone) -> void:
 ## Spawns a temporary ball, kept out of the registry and the save.
 func spawn_temporary(scene: PackedScene, spawn_position: Vector2, velocity: Vector2) -> Ball:
 	var ball: Ball = scene.instantiate()
-	ball.arc_height_max = _arc_height_max
-	ball.bound_y = _bound_y
+	ball.court_bounds = _court_bounds
 	ball.is_temporary = true
 
 	# Addressable like any other ball, but never registered, so never saved.
@@ -254,8 +249,7 @@ func _create_ball(ball_key: String, spawn_position: Vector2, initial_velocity: V
 	var definition: BallDefinition = BallManager.get_item(ball_key)
 	var ball: Ball = definition.scene.instantiate()
 
-	ball.arc_height_max = _arc_height_max
-	ball.bound_y = _bound_y
+	ball.court_bounds = _court_bounds
 	ball.ball_key = ball_key
 	ball.stats = definition.stats
 	ball.speed_tiers = definition.speed_tiers
@@ -265,7 +259,6 @@ func _create_ball(ball_key: String, spawn_position: Vector2, initial_velocity: V
 	ball.global_position = spawn_position
 	ball.reset_physics_interpolation()
 	ball.linear_velocity = initial_velocity
-	ball.bound_y = _bound_y
 
 	_register_ball(ball)
 

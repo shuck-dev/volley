@@ -9,7 +9,6 @@ var paddle: Paddle
 var ball: Ball
 
 var _enabled := false
-var _gravity := 0.0
 
 var _position_buffer: Array[float]
 var _position_buffer_index := 0
@@ -22,7 +21,6 @@ var _low_stance_spent := false
 
 
 func _ready() -> void:
-	_gravity = ProjectSettings.get_setting("physics/2d/default_gravity")
 	_init_position_buffer()
 
 	BallTracker.ball_added.connect(_on_tracker_ball_added)
@@ -111,20 +109,8 @@ func _speed_scale() -> float:
 
 
 func _track(delta: float) -> void:
-	var bound_y: float = ball.bound_y
-
 	var paddle_travel_bound: float = -paddle.top_y - paddle.get_half_height()
-	var predicted_y: float = (
-		PaddleAIMath
-		. predict_intercept(
-			ball.position,
-			ball.linear_velocity,
-			paddle.position.x,
-			bound_y,
-			_gravity,
-			paddle_travel_bound,
-		)
-	)
+	var predicted_y: float = clampf(_predict_arrival_y(), -paddle_travel_bound, paddle_travel_bound)
 
 	_update_low_stance(predicted_y)
 
@@ -204,3 +190,13 @@ func _maybe_offset_position() -> void:
 		_noise_offset = PaddleAIMath.random_offset(config.noise)
 
 	_last_ball_direction_x = current_direction_x
+
+
+# A ball that will not reach the paddle in time is shadowed at its current height.
+func _predict_arrival_y() -> float:
+	var step_seconds: float = 1.0 / Engine.physics_ticks_per_second
+	var arrival: FlightPrediction.Arrival = FlightPrediction.predict_arrival(
+		ball, paddle.global_position.x, step_seconds, config.prediction_seconds
+	)
+
+	return arrival.position_y if arrival != null else ball.global_position.y

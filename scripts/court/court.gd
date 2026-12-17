@@ -19,6 +19,9 @@ signal partner_changed
 @export_group("Bounds")
 @export var soul_bound: Marker2D
 
+## The court floor's collider, whose top edge balls bounce off.
+@export var floor_shape: CollisionShape2D
+
 @export_group("Spawns")
 @export var player_spawn: Marker2D
 @export var partner_spawn: Marker2D
@@ -26,6 +29,9 @@ signal partner_changed
 
 @export_group("Scenes")
 @export var player_paddle_scene: PackedScene
+
+## Built on ready, before BallTracker reads it to hand to each ball.
+var bounds: CourtBounds
 
 var player_paddle: PlayerPaddle
 var partner_paddle: PartnerPaddle
@@ -38,6 +44,7 @@ var _load_order_anchor: ItemDragController
 
 
 func _ready() -> void:
+	bounds = CourtBounds.new(soul_bound.global_position.y, arc_height_max, floor_top())
 	_start_volley_tracking()
 	_spawn_player_paddle()
 	_wire_paddle()
@@ -54,6 +61,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		and UpgradeManager.is_owned(UpgradeManager.AUTOPLAY_KEY)
 	):
 		autoplay_controller.toggle()
+
+
+## Returns the y of the court floor's top edge, where balls bounce.
+func floor_top() -> float:
+	var floor_rectangle := floor_shape.shape as RectangleShape2D
+
+	return floor_shape.global_position.y - floor_rectangle.size.y / 2.0
 
 
 func _start_volley_tracking() -> void:

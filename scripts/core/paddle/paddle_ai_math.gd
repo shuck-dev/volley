@@ -1,48 +1,7 @@
+## Pure maths for how the paddle AI closes on its target and how far off its aim lands.
+
 class_name PaddleAIMath
 extends RefCounted
-
-
-## Predicts the ball's intercept y at target_x under PLAY-ARC physics, within the paddle's travel.
-static func predict_intercept(
-	ball_position: Vector2,
-	ball_velocity: Vector2,
-	target_x: float,
-	bound_y: float,
-	gravity: float,
-	paddle_travel_bound: float,
-) -> float:
-	var horizontal_speed: float = absf(ball_velocity.x)
-
-	if horizontal_speed < 1.0:
-		return ball_position.y
-
-	var time_to_reach: float = absf(target_x - ball_position.x) / horizontal_speed
-	var intercept_y: float = _simulate_intercept_y(
-		ball_position.y, ball_velocity.y, bound_y, gravity, time_to_reach
-	)
-
-	return clampf(intercept_y, -paddle_travel_bound, paddle_travel_bound)
-
-
-static func _simulate_intercept_y(
-	start_y: float,
-	start_vertical_velocity: float,
-	bound_y: float,
-	gravity: float,
-	time_to_reach: float,
-) -> float:
-	var step_count: int = 32
-	var step_seconds: float = time_to_reach / float(step_count)
-	var current_y: float = start_y
-	var vertical_velocity: float = start_vertical_velocity
-
-	for _step in range(step_count):
-		if current_y < bound_y:
-			vertical_velocity += gravity * step_seconds
-
-		current_y += vertical_velocity * step_seconds
-
-	return current_y
 
 
 ## Speed that closes on the target and brakes to rest settle_distance short of it.

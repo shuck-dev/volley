@@ -37,11 +37,11 @@ const SERVE_HEADING := Vector2(1.0, 0.5)
 ## Routes pointer presses on the ball to its grab hit-box.
 @export var grab_area: GrabArea
 
-## Apex ceiling in pixels above the soul bound.
-var arc_height_max: float
+## The circle the ball collides with.
+@export var body_shape: CollisionShape2D
 
-## World y of the soul bound, above which a ball arcs.
-var bound_y: float
+## The court bounds the ball flies by, shared from BallTracker at attach time.
+var court_bounds := CourtBounds.new()
 
 ## Speed and its climb up the tier ladder, built on ready from the ball's stats and tiers.
 var pace: BallPace
@@ -96,8 +96,15 @@ func _physics_process(delta: float) -> void:
 
 	if play_state == PlayState.PLAY_ARC:
 		# Solved every frame, so entry overshoot, speed changes and self-steering balls stay capped.
-		linear_velocity = ArcMath.arc_step(
-			linear_velocity, pace.scaled_speed, arc_height_max, bound_y - global_position.y, delta
+		linear_velocity = (
+			ArcMath
+			. arc_step(
+				linear_velocity,
+				pace.scaled_speed,
+				court_bounds.arc_height_max,
+				court_bounds.soul_bound_y - global_position.y,
+				delta,
+			)
 		)
 	elif play_state == PlayState.PLAY_NORMAL:
 		linear_velocity = linear_velocity.normalized() * pace.scaled_speed
@@ -107,7 +114,7 @@ func _update_play_state() -> void:
 	if play_state != PlayState.PLAY_NORMAL and play_state != PlayState.PLAY_ARC:
 		return
 
-	var above_bound: bool = global_position.y < bound_y
+	var above_bound: bool = global_position.y < court_bounds.soul_bound_y
 
 	if above_bound and play_state == PlayState.PLAY_NORMAL:
 		_enter_arc()
@@ -254,7 +261,7 @@ func enter_play() -> void:
 	_suppress_miss_detection = false
 	PLAY_ACTIVE_CONFIG.apply(self)
 
-	if global_position.y < bound_y:
+	if global_position.y < court_bounds.soul_bound_y:
 		_enter_arc()
 	else:
 		_enter_normal()
@@ -357,3 +364,8 @@ func get_stats() -> BaseBallStats:
 
 func get_speed_tiers() -> SpeedTierTable:
 	return speed_tiers if speed_tiers != null else GameRules.speed_tiers
+
+
+## Returns the radius, in pixels, of the circle the ball collides with.
+func get_radius() -> float:
+	return (body_shape.shape as CircleShape2D).radius
