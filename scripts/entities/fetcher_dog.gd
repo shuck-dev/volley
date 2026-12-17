@@ -32,10 +32,6 @@ enum Errand { IDLE, TO_BALL, PICKING_UP, CARRYING }
 ## How far past its reach a ball the dog waits under may drift before the dog moves again.
 @export var wait_slack: float = 24.0
 
-@export_group("Floor")
-## How far above the floor top the dog's origin walks, in pixels.
-@export var origin_height_above_floor: float = 5.0
-
 @export_group("Rest")
 ## How small the dog draws once it settles out of the way.
 @export var rest_scale: float = 0.55
@@ -198,7 +194,7 @@ func _carry(delta: float) -> void:
 
 
 func _walk_to(target_x: float, delta: float) -> bool:
-	var target := Vector2(target_x, BallTracker.get_floor_top() - origin_height_above_floor)
+	var target := Vector2(target_x, BallTracker.get_floor_top())
 	var to_target: Vector2 = target - global_position
 
 	if to_target.length() <= reach:
