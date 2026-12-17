@@ -24,17 +24,17 @@ var _temporary_keys: Dictionary = {}
 
 var _miss_zones: Array[MissZone] = []
 var _player_paddle: Node2D
-var _court: Court
+var _ball_drop_point: Vector2
 
 
 func _ready() -> void:
 	SaveManager.save_cleared.connect(_on_save_cleared)
 
 
-## Holds the court it is given, with its bounds and player paddle.
+## Holds the bounds, ball drop point and player paddle of the court it is given.
 func set_court(court: Court) -> void:
-	_court = court
 	_court_bounds = court.bounds
+	_ball_drop_point = court.ball_drop_point()
 	_player_paddle = court.player_paddle
 
 	# Saved balls need the court's ball drop point to load first.
@@ -51,12 +51,12 @@ func get_player_paddle_position() -> Variant:
 
 ## The y of the court floor's top edge.
 func get_floor_top() -> float:
-	return _court.floor_top()
+	return _court_bounds.floor_y
 
 
 ## Where balls left on the floor gather next to Sam.
 func get_ball_drop_point() -> Vector2:
-	return _court.ball_drop_point()
+	return _ball_drop_point
 
 
 ## Rests a ball on top of the stack next to Sam.
