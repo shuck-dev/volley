@@ -163,7 +163,7 @@ func _draw() -> void:
 	_painter.paint(self, _hopper, loaded, _visible_count(loaded))
 
 
-## Accepts an owned ball released over the feeder when it has room, or is the one taken out of it.
+## Whether an owned ball released over the feeder fits, or is the one lifted out of it.
 func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vector2) -> bool:
 	var is_returning: bool = item.key == _held_key
 	var has_room: bool = is_returning or room() > 0

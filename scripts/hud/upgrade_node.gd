@@ -62,7 +62,7 @@ func _ready() -> void:
 	_refresh()
 
 
-## Returns owned once a level is bought, otherwise locked until the upgrade unlocks.
+## Returns [constant OWNED] once bought, [constant LOCKED] until unlocked, else [constant OPEN].
 func get_look() -> Look:
 	var level := UpgradeManager.get_level(upgrade.key)
 

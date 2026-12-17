@@ -73,7 +73,7 @@ func bay_width() -> float:
 	return body_width() - BODY_WIDTH
 
 
-## The x of the chassis's left edge, which keeps the chassis centred on the foot.
+## The x of the chassis's left edge, with the chassis centred on the foot.
 func body_left() -> float:
 	return foot.x - body_width() * 0.5
 

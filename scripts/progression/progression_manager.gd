@@ -68,7 +68,7 @@ func is_partner_unlocked(partner_key: StringName) -> bool:
 	return partner_key in SaveManager.partners.unlocked_partners
 
 
-## True when the partner is not yet recruited and the player has earned and holds enough soul.
+## True when the partner is unrecruited, the player has earned its threshold and holds its cost.
 func can_recruit_partner(partner_key: StringName) -> bool:
 	var partner: PartnerDefinition = get_partner(partner_key)
 

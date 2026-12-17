@@ -309,7 +309,7 @@ func _get_item(ball_key: String) -> BallDefinition:
 	return null
 
 
-## Same as [method _get_item] but asserts non-null.
+## Returns the definition for [param ball_key], asserting it exists.
 func get_item(ball_key: String) -> BallDefinition:
 	var item := _get_item(ball_key)
 

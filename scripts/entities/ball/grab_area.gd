@@ -25,13 +25,14 @@ func _ready() -> void:
 		input_event.connect(_on_input_event)
 
 
-## Sizes the circle from the authored radius on a copy, so the shared shape is left alone.
+## Sets the grab circle to the authored radius scaled by [member hitbox_inflation].
 func inflate_to(authored_radius: float) -> void:
 	var circle: CircleShape2D = collision_shape.shape as CircleShape2D
 
 	if circle == null or authored_radius <= 0.0:
 		return
 
+	# Duplicated so per-instance inflation leaves the shared shape alone.
 	var local_circle: CircleShape2D = circle.duplicate() as CircleShape2D
 	local_circle.radius = authored_radius * hitbox_inflation
 	collision_shape.shape = local_circle

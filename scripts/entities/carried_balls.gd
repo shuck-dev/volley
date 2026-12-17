@@ -32,7 +32,7 @@ func _ready() -> void:
 	mouth_grab.grabbed.connect(pressed.emit.unbind(1))
 
 
-## How many balls the dog carries.
+## How many balls the dog carries, the one in its mouth included.
 func count() -> int:
 	return _balls.size()
 
@@ -102,7 +102,7 @@ func release_all() -> void:
 	_empty_mouth()
 
 
-## Places the mouth ball and snout for a dog facing [param facing], bobbed by [param bob].
+## Places the mouth ball and snout facing [param facing], raised or lowered by [param bob].
 func place(facing: float, bob: float) -> void:
 	var is_flipped: bool = facing < 0.0
 

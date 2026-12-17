@@ -281,7 +281,7 @@ func enter_out_rest() -> void:
 	set_play_state(PlayState.OUT_REST)
 
 
-## Freezes the ball under the cursor, leaving its position to the drag and ignoring misses.
+## Freezes the ball as held, ignoring misses and leaving its position to whoever carries it.
 func enter_out_held() -> void:
 	_suppress_miss_detection = true
 	STORED_CONFIG.apply(self)

@@ -13,7 +13,7 @@ var ball_slot: Dictionary[String, int] = {}
 var ball_venue_position: Dictionary[String, Vector2] = {}
 
 
-## Returns the ball inventory to a fresh save's empty one.
+## Leaves no ball owned, placed or positioned.
 func clear() -> void:
 	ball_levels = {}
 	ball_placement = {}
@@ -31,7 +31,7 @@ func record_venue_position(ball_key: String, position: Variant) -> void:
 	ball_venue_position[ball_key] = position
 
 
-## Writes each venue position as an x and y pair so it survives the save file.
+## Writes the balls as plain data, each venue position as an x and y pair.
 func to_save_dict() -> Dictionary:
 	return {
 		"ball_levels": ball_levels,

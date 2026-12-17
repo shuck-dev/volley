@@ -95,7 +95,7 @@ func get_ball_for_key(ball_key: String) -> Ball:
 	return null
 
 
-## Ensures a registry Ball at [param position], in OUT_REST, carrying [param velocity].
+## Ensures a tracked Ball at [param position] in [constant Ball.OUT_REST] with [param velocity].
 func release_into_rest(ball_key: String, position: Vector2, velocity: Vector2) -> Ball:
 	var ball: Ball = get_ball_for_key(ball_key)
 

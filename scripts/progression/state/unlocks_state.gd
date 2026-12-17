@@ -9,9 +9,10 @@ func clear() -> void:
 	shop_unlocked = false
 
 
-## Writes the shop under a new key, so saves from when it opened on its own start locked again.
+## Writes whether the shop is bought.
 func to_save_dict() -> Dictionary:
 	return {
+		# Saves from when the shop opened on its own lack this key, so they start locked again.
 		"shop_bought": shop_unlocked,
 	}
 

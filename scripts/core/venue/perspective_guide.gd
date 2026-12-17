@@ -74,7 +74,7 @@ func _ready() -> void:
 	visible = false
 
 
-## Shows or hides the guide, which only reacts to input while shown.
+## Shows or hides the guide.
 func set_dev_visible(value: bool) -> void:
 	visible = value
 
