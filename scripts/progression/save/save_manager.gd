@@ -29,7 +29,6 @@ var _autosave_interval: float
 var _autosave_timer: Timer
 var _write_blocked: bool = false
 
-# Saves skip while this count of lock holders is above zero.
 var _save_locks: int = 0
 
 

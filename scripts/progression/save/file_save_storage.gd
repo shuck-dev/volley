@@ -87,7 +87,6 @@ func _read_path(path: String) -> String:
 	return file.get_as_text()
 
 
-# Shifts backups one step older and drops the oldest so slot 1 is free.
 func _rotate_backups() -> void:
 	var oldest: String = _backup_path(MAX_BACKUPS)
 
