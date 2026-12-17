@@ -5,13 +5,11 @@ extends RefCounted
 
 var ball: Ball
 
-## Whether this approach has already dropped the paddle into its low stance.
-var low_stance_spent := false
-
 var _reaction_frames: int
 var _noise_offset: float
 var _targets: Array[float] = []
 var _oldest_index := 0
+var _low_stance_claimed := false
 
 
 func _init(approaching_ball: Ball, reaction_frames: int, noise_offset: float) -> void:
@@ -34,3 +32,13 @@ func react_to(target_y: float) -> float:
 	_oldest_index = (_oldest_index + 1) % _reaction_frames
 
 	return delayed_target
+
+
+## Returns true the first time only, as a paddle drops into its low stance once an approach.
+func claim_low_stance() -> bool:
+	if _low_stance_claimed:
+		return false
+
+	_low_stance_claimed = true
+
+	return true

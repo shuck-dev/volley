@@ -4,6 +4,7 @@ const MAX_SPEED := 420.0
 const ACCELERATION := 1000.0
 const SETTLE_DISTANCE := 8.0
 const STEP_SECONDS := 0.1
+const SWITCH_LEAD := 0.1
 
 # Each step changes speed by at most 100, and braking from 50px of room allows sqrt(2 * 1000 * 50).
 var approach_cases: Array = (
@@ -78,10 +79,11 @@ func test_noise_produces_nonzero_values() -> void:
 	assert_gt(nonzero_count, 50, "most noise samples should be nonzero")
 
 
-func test_chooses_ball_to_play(row = use_parameters(first_arrival_cases)) -> void:
+func test_paddle_ai_chooses_ball_to_play(row = use_parameters(first_arrival_cases)) -> void:
 	var arrival_seconds: Array[float] = []
 	arrival_seconds.assign(row.arrival_seconds)
 
 	assert_eq(
-		PaddleAIMath.first_arrival_index(arrival_seconds, row.held_index, 0.1), row.chosen_index
+		PaddleAIMath.first_arrival_index(arrival_seconds, row.held_index, SWITCH_LEAD),
+		row.chosen_index
 	)
