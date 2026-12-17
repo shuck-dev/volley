@@ -73,7 +73,6 @@ func _get_placement(ball_key: String) -> Placement.Location:
 	return _state.ball_placement.get(ball_key, Placement.Location.LOOSE_IN_VENUE)
 
 
-## Returns the current placement, one of STORED, ON_COURT, LOOSE_IN_VENUE, IN_KIT or IN_FEEDER.
 func get_placement(ball_key: String) -> Placement.Location:
 	return _get_placement(ball_key)
 

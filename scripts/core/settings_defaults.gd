@@ -2,7 +2,7 @@ class_name SettingsDefaults
 extends Resource
 
 @export_group("Window")
-## Default DisplayServer.WindowMode index, 0 windowed, 3 fullscreen and 4 exclusive fullscreen.
+## Default window mode as a DisplayServer.WindowMode index, 0 for windowed.
 @export var default_window_mode: int = 0
 
 ## Default VSync enabled, as the compatibility renderer only supports on/off.
@@ -19,7 +19,7 @@ extends Resource
 ## Default windowed resolution when no saved value is present.
 @export var default_resolution: Vector2i = Vector2i(1920, 1080)
 
-## Hardcoded 16 by 9 resolutions filtered at runtime against screen size.
+## Hardcoded 16:9 resolutions filtered at runtime against screen size.
 @export var resolution_list: Array[Vector2i] = [
 	Vector2i(1280, 720),
 	Vector2i(1600, 900),

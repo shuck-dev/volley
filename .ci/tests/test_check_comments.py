@@ -73,12 +73,16 @@ class FlagsColonsInComments(unittest.TestCase):
             ("a.gd", "# Loads from res://scenes/a.tscn once."),
             ("a.yml", "#   run: python3 check.py"),
             ("a.gd", "# Plain sentence, no colon."),
+            ("a.gd", "# Hardcoded 16:9 resolutions, a 1:2 ratio and a 12:30 start."),
             ("a.gd", "x = 1  # not: a whole-line comment"),
         ]
 
         for path, line in cases:
             with self.subTest(path=path, line=line):
                 self.assertEqual(check_comments.find_colons([line], path), [])
+
+    def test_colon_beside_digits_is_flagged_when_prose_follows(self):
+        self.assertEqual(check_comments.find_colons(["# A 16:9 ratio: widescreen."], "a.gd"), [0])
 
     def test_colon_after_the_todo_marker_does_not_excuse_a_later_one(self):
         self.assertEqual(check_comments.find_colons(["# todo: #1 fix this: later."], "a.gd"), [0])

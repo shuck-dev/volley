@@ -1,4 +1,4 @@
-## Owns the court scene, spawning the paddles, tracking the volley and wiring the ball tracker.
+## The root of the court scene, which sets up everything a volley needs.
 
 class_name Court
 extends Node2D
@@ -38,7 +38,7 @@ var partner_paddle: PartnerPaddle
 
 var _volley_streak_tracker: VolleyStreakTracker
 
-# Unused, but it loads the drag scripts at startup, or GUT leaks at exit, godot#122022 godot#123883.
+# Unread, but it loads the drag scripts at startup or GUT leaks at exit, godot#122022 godot#123883.
 @warning_ignore("unused_private_class_variable")
 var _load_order_anchor: ItemDragController
 
