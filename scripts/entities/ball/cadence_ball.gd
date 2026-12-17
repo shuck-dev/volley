@@ -35,6 +35,7 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 
 
+## Scales the base speed by the multiplier of the current mode.
 func refresh_scaled_speed() -> void:
 	pace.scaled_speed = pace.speed * MODE_MULTIPLIER[_mode]
 

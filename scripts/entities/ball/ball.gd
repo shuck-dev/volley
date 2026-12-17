@@ -157,6 +157,7 @@ func take_free_hit(launch_velocity: Vector2) -> void:
 	linear_velocity = launch_velocity
 
 
+## Counts this ball entering the zone as a miss, connecting once per zone.
 func register_miss_zone(zone: MissZone) -> void:
 	if not zone.body_entered.is_connected(_on_miss_zone_body_entered):
 		zone.body_entered.connect(_on_miss_zone_body_entered)
@@ -223,6 +224,7 @@ func reset_accumulated_soul() -> void:
 	accumulated_soul = 0.0
 
 
+## Switches the play state and announces it, doing nothing when it is already that state.
 func set_play_state(new_state: PlayState) -> void:
 	if play_state == new_state:
 		return
@@ -248,7 +250,7 @@ func _apply_grab_area_pickable() -> void:
 	grab_area.input_pickable = in_sight and grabbable
 
 
-# The caller sets the position.
+## Freezes the ball in storage, leaving its position to the caller.
 func enter_stored() -> void:
 	_suppress_miss_detection = false
 	STORED_CONFIG.apply(self)
@@ -257,6 +259,7 @@ func enter_stored() -> void:
 	set_play_state(PlayState.STORED)
 
 
+## Releases the ball into play, arcing when it starts above the soul bound.
 func enter_play() -> void:
 	_suppress_miss_detection = false
 	PLAY_ACTIVE_CONFIG.apply(self)
@@ -267,6 +270,7 @@ func enter_play() -> void:
 		_enter_normal()
 
 
+## Rests the ball out of play with its speed climb reset.
 func enter_out_rest() -> void:
 	_suppress_miss_detection = false
 	OUT_REST_CONFIG.apply(self)
@@ -277,7 +281,7 @@ func enter_out_rest() -> void:
 	set_play_state(PlayState.OUT_REST)
 
 
-# The drag controller drives the position.
+## Freezes the ball under the cursor, leaving its position to the drag and ignoring misses.
 func enter_out_held() -> void:
 	_suppress_miss_detection = true
 	STORED_CONFIG.apply(self)
@@ -295,6 +299,7 @@ func hide_art() -> void:
 	_apply_grab_area_pickable()
 
 
+## Steps the pace up and rescales the velocity to it, announcing a tier when one is reached.
 func increase_speed() -> void:
 	var stepped_up: bool = pace.climb()
 
@@ -358,10 +363,12 @@ func _on_grab_area_grabbed(_area: GrabArea) -> void:
 	grabbed.emit(self)
 
 
+## Returns the ball's own stats, falling back to the game rules' defaults.
 func get_stats() -> BaseBallStats:
 	return stats if stats != null else GameRules.base
 
 
+## Returns the ball's own speed tiers, falling back to the game rules' defaults.
 func get_speed_tiers() -> SpeedTierTable:
 	return speed_tiers if speed_tiers != null else GameRules.speed_tiers
 

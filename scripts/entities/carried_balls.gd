@@ -32,10 +32,12 @@ func _ready() -> void:
 	mouth_grab.grabbed.connect(pressed.emit.unbind(1))
 
 
+## How many balls the dog carries.
 func count() -> int:
 	return _balls.size()
 
 
+## True when the dog carries no ball.
 func is_empty() -> bool:
 	return _balls.is_empty()
 

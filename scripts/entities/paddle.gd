@@ -79,6 +79,7 @@ func low_stance_offset_y() -> float:
 	return INF
 
 
+## Moves the paddle up or down at `velocity_y` pixels per second, but never down through the ground.
 func drive(velocity_y: float) -> void:
 	if velocity_y > 0.0 and is_grounded():
 		velocity = Vector2.ZERO
@@ -91,18 +92,22 @@ func drive(velocity_y: float) -> void:
 	clamp_to_arena()
 
 
+## Keeps the paddle's top edge from rising above the arena.
 func clamp_to_arena() -> void:
 	position.y = maxf(position.y, get_top_bound_y())
 
 
+## The smallest y the paddle's centre may take, which keeps its top edge in the arena.
 func get_top_bound_y() -> float:
 	return top_y + get_half_height()
 
 
+## True while the ground ray touches something.
 func is_grounded() -> bool:
 	return ground_ray.is_colliding()
 
 
+## Returns the paddle's speed in pixels per second, as last refreshed from the stats.
 func get_speed() -> float:
 	return _paddle_speed
 
@@ -226,6 +231,7 @@ func get_half_height() -> float:
 	return racket_hitbox.get_half_height()
 
 
+## The steepest angle off horizontal a return can take, in degrees.
 func get_return_angle_max_degrees() -> float:
 	return GameRules.paddle.paddle_return_angle_max_degrees
 
@@ -235,10 +241,12 @@ func get_return_angle_floor_degrees() -> float:
 	return GameRules.paddle.paddle_bounce_min_angle_degrees
 
 
+## Re-resolves the animation state from the paddle's footing and height.
 func tick_animation_state() -> void:
 	_resolve_animation_state()
 
 
+## Returns the animation state the paddle last resolved.
 func get_movement_state() -> StringName:
 	return _animation_controller.get_state()
 

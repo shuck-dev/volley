@@ -42,6 +42,7 @@ func _resolved_paddle_speed() -> float:
 	return super() + UpgradeManager.get_bonus(&"movement_speed")
 
 
+## The smallest return angle off horizontal in degrees, narrowed by the return angle upgrade.
 func get_return_angle_floor_degrees() -> float:
 	return maxf(super() - UpgradeManager.get_bonus(&"return_angle"), 0.0)
 
@@ -62,6 +63,7 @@ func _on_animation_state_changed(state: StringName) -> void:
 		racket_hitbox.position = _default_racket_position
 
 
+## Takes the low stance threshold from the mid anchor's height.
 func low_stance_offset_y() -> float:
 	return mid_anchor.position.y
 

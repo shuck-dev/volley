@@ -83,6 +83,7 @@ func _on_miss_zone_body_entered(body: Node) -> void:
 		_rescue_available = true
 
 
+## Starts a half turn that saves the ball from a miss, returning false when none is available.
 func rescue() -> bool:
 	if _suppress_miss_detection or not _rescue_available:
 		return false
@@ -108,6 +109,7 @@ func _rescue_sweep_sign() -> float:
 	return sweep_sign if sweep_sign != 0.0 else 1.0
 
 
+## Turns the velocity by this frame's share of the rescue and ends it after a half turn.
 func rescuing(delta: float) -> void:
 	_update_play_state()
 

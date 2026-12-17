@@ -12,6 +12,7 @@ func _on_ball_tier_advanced(_ball: Ball, _new_tier: int) -> void:
 	shake()
 
 
+## Jitters the sprite for a moment, restarting any shake already under way.
 func shake() -> void:
 	if sprite == null:
 		return
