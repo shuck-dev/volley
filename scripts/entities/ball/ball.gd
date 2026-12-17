@@ -37,6 +37,9 @@ const SERVE_HEADING := Vector2(1.0, 0.5)
 ## Authored Area2D, wired from the scene, that routes pointer presses to the grab hit-box.
 @export var grab_area: GrabArea
 
+## The circle the ball collides with.
+@export var body_shape: CollisionShape2D
+
 ## Apex ceiling in pixels above the soul bound, injected by BallTracker at attach time.
 var arc_height_max: float
 
@@ -365,3 +368,8 @@ func get_stats() -> BaseBallStats:
 # Get speed tiers or base tiers if not defined.
 func get_speed_tiers() -> SpeedTierTable:
 	return speed_tiers if speed_tiers != null else GameRules.speed_tiers
+
+
+## Returns the radius, in pixels, of the circle the ball collides with.
+func get_radius() -> float:
+	return (body_shape.shape as CircleShape2D).radius

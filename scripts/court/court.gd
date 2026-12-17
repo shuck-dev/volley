@@ -19,6 +19,9 @@ signal partner_changed
 @export_group("Bounds")
 @export var soul_bound: Marker2D
 
+## The court floor's collider, whose top edge the paddle AI bounces predicted balls off.
+@export var floor_shape: CollisionShape2D
+
 @export_group("Spawns")
 @export var player_spawn: Marker2D
 @export var partner_spawn: Marker2D
@@ -73,6 +76,7 @@ func _spawn_player_paddle() -> void:
 
 func _wire_paddle() -> void:
 	autoplay_controller.paddle = player_paddle
+	autoplay_controller.floor_y = _floor_top()
 	soul_burst_handler.player_catcher = player_paddle.soul_catcher
 	player_paddle.paddle_hit.connect(_on_paddle_hit)
 
@@ -130,6 +134,7 @@ func _activate_partner() -> void:
 
 	add_child(partner_paddle)
 
+	partner_paddle.controller.floor_y = _floor_top()
 	partner_paddle.paddle_hit.connect(_on_paddle_hit)
 
 	partner_changed.emit()
@@ -145,3 +150,9 @@ func _deactivate_partner() -> void:
 	partner_paddle = null
 
 	partner_changed.emit()
+
+
+func _floor_top() -> float:
+	var floor_rectangle := floor_shape.shape as RectangleShape2D
+
+	return floor_shape.global_position.y - floor_rectangle.size.y / 2.0
