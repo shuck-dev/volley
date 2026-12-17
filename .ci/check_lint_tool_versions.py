@@ -11,12 +11,9 @@ PINS_FILE = Path(__file__).resolve().parents[1] / "requirements-lint.txt"
 PIN_LINE = re.compile(r"^([A-Za-z0-9_.-]+)==(\S+)$")
 VERSION_NUMBER = re.compile(r"\d+(?:\.\d+)+\S*")
 
-# Packages whose command is not the package name.
 VERSION_TIMEOUT_SECONDS = 10
-
 INSTALL_HINT = "pip install --user -r requirements-lint.txt"
-
-COMMAND_FOR_PACKAGE = {"gdtoolkit": "gdlint", "shellcheck-py": "shellcheck"}
+PACKAGE_COMMAND_OVERRIDES = {"gdtoolkit": "gdlint", "shellcheck-py": "shellcheck"}
 
 
 def read_pins(path):
@@ -34,7 +31,11 @@ def read_pins(path):
 def installed_version(command):
     try:
         result = subprocess.run(
-            [command, "--version"], capture_output=True, text=True, check=False, timeout=VERSION_TIMEOUT_SECONDS
+            [command, "--version"],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=VERSION_TIMEOUT_SECONDS,
         )
     except (OSError, subprocess.TimeoutExpired):
         return None
@@ -67,7 +68,7 @@ def find_mismatches(pins):
     mismatches = []
 
     for package, pinned in pins.items():
-        command = COMMAND_FOR_PACKAGE.get(package, package)
+        command = PACKAGE_COMMAND_OVERRIDES.get(package, package)
 
         if shutil.which(command) is None:
             mismatches.append(missing_message(package, command, pinned))
