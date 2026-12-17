@@ -115,7 +115,7 @@ func _definition(base: float, values: Array[float], text: String) -> UpgradeDefi
 
 	for value in values:
 		var level := UpgradeLevel.new()
-		level.value = value
+		level.total_bonus = value
 		definition.levels.append(level)
 
 	return definition
