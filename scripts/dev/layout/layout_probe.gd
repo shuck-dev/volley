@@ -1,4 +1,4 @@
-## Measures Control layout as numbers: rects, stylebox margins and drawn text boxes.
+## Reads a Control tree's layout as plain numbers.
 ## Pure static functions over a node tree, with no scene state.
 
 class_name LayoutProbe

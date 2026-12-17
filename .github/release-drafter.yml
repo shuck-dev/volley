@@ -99,7 +99,7 @@ autolabeler:
       - "/^(ci|build|chore|style|test)(\\(.+\\))?:/i"
       - "/^(ci|build|chore|style|test)(\\(.+\\))?!:/i"
       - "/^SH-\\d+ (ci|build|chore|style|test)(\\(.+\\))?:/i"
-  # The type list keeps titles like WIP!: from being labelled breaking.
+  # The type list keeps titles like `WIP!:` from being labelled breaking.
   - label: "breaking"
     title:
       - "/^(feat|fix|refactor|perf|chore|build|ci|docs|style|test|revert|asset|writing|audio|tune)(\\(.+\\))?!:/i"

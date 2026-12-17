@@ -1,6 +1,6 @@
 extends GutTest
 
-# An L-shaped stroke 20 long: 10 along, then 10 down.
+# An L-shaped stroke 20 long, 10 along and then 10 down.
 const ELBOW := [Vector2(0.0, 0.0), Vector2(10.0, 0.0), Vector2(10.0, 10.0)]
 
 

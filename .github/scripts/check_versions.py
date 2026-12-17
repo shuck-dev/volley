@@ -29,7 +29,7 @@ ISSUE_LABEL = "zaphod-dep"
 BUTLER_LATEST_URL = "https://broth.itch.zone/butler/linux-amd64/LATEST"
 REQUEST_TIMEOUT_SECONDS = 30
 
-# Stable versions only: "v9.7.1", "4.8-stable", "15.32.0". A pre-release suffix fails the match.
+# Only stable versions match, like "v9.7.1", "4.8-stable" and "15.32.0".
 VERSION_PATTERN = re.compile(
     r"^v?([0-9]+)\.([0-9]+)(?:\.([0-9]+))?(?:-stable)?$", re.ASCII
 )

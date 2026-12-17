@@ -17,7 +17,7 @@ var _purchase: SoulFlight = null
 
 ## Drains price from the counter to `target`, one mote per denomination.
 func drain_soul_purchase(target: Vector2, price: int) -> void:
-	# One purchase at a time: a second drain would orphan the flight paying for the first.
+	# One purchase at a time, as a second drain would orphan the flight paying for the first.
 	if _purchase != null:
 		return
 

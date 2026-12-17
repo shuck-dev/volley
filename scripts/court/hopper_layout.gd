@@ -1,5 +1,4 @@
-## The hopper's shape: how many tubes stand in its row and where each ball sits.
-## It also says how wide the chassis must be to carry them.
+## Lays out a hopper's tubes and chassis for the number of balls it holds.
 
 class_name HopperLayout
 extends RefCounted

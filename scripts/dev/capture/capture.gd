@@ -1,4 +1,4 @@
-## Entry point for the capture tool: hands the command line to a CaptureRunner in the tree.
+## Entry point for the capture tool, which hands the command line to a CaptureRunner in the tree.
 ## Run by capture.sh, or `godot --path . -s res://scripts/dev/capture/capture.gd -- --out <dir>`.
 
 extends SceneTree

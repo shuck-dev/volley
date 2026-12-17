@@ -31,7 +31,7 @@ static func arc_acceleration(
 	return maxf(ARC_BEND, turn_height / height_left)
 
 
-## The velocity after one arc frame: bent down to stay under the cap, then held at speed.
+## Returns the velocity after one arc frame, bent under the height cap at constant speed.
 static func arc_step(
 	velocity: Vector2, speed: float, arc_height_max: float, height_climbed: float, delta: float
 ) -> Vector2:

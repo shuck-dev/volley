@@ -53,7 +53,7 @@ static func use_autoloads(test: GutTest, items: Array[BallDefinition]) -> void:
 	BallManager.items.assign(items)
 
 	var restore: Callable = func() -> void:
-		# Every ball, not just the tracked ones: a test can parent an untracked body here.
+		# Every ball is freed, as a test can parent an untracked body here.
 		for child in BallTracker.get_children():
 			BallTracker.remove_child(child)
 			child.free()
@@ -72,7 +72,7 @@ static func use_autoloads(test: GutTest, items: Array[BallDefinition]) -> void:
 	test.add_child_autofree(RestoreOnFree.new(restore))
 
 
-## The world a drag plays out in: autoloads, real mouse input, a drag controller, court and venue.
+## A drag's world of autoloads, real mouse input, a drag controller, court and venue.
 static func use_drag_world(test: GutTest, items: Array[BallDefinition]) -> ItemDragController:
 	use_autoloads(test, items)
 	InputTestHelpers.use_real_input(test)

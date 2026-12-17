@@ -5,7 +5,7 @@ name: DCO
 
 on:
   pull_request:
-    # edited: retargeting a PR to another base fires only `edited` and changes the commit range.
+    # The `edited` type covers a retarget, which changes the commit range and fires no other type.
     types: [opened, reopened, synchronize, edited]
 
 permissions:
@@ -26,7 +26,7 @@ jobs:
       - name: Check out PR commits
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Fetch full history: every commit is checked, not just GitHub's pull_request merge-head.
+          # Fetch full history, as every commit is checked and not just GitHub's pull_request merge-head.
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha }}
 
