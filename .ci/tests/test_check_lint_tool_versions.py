@@ -1,0 +1,60 @@
+import sys
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import check_lint_tool_versions as check
+
+
+class ReadsPins(unittest.TestCase):
+    def test_pins_skip_comments_and_blank_lines(self):
+        with mock.patch.object(Path, "read_text", return_value="# note\n\ngdtoolkit==4.8.0\nruff==0.17.6\n"):
+            pins = check.read_pins(Path("requirements-lint.txt"))
+
+        self.assertEqual(pins, {"gdtoolkit": "4.8.0", "ruff": "0.17.6"})
+
+
+class ComparesVersions(unittest.TestCase):
+    def test_equal_versions_match(self):
+        self.assertTrue(check.versions_match("4.8.0", "4.8.0"))
+
+    def test_older_and_newer_versions_differ(self):
+        self.assertFalse(check.versions_match("4.5.0", "4.8.0"))
+        self.assertFalse(check.versions_match("2.4.4.dev0", "2.4.3"))
+
+    def test_packaging_revision_of_the_pin_matches_the_binary_version(self):
+        self.assertTrue(check.versions_match("0.11.0", "0.11.0.1"))
+
+    def test_a_shorter_prefix_of_a_different_version_differs(self):
+        self.assertFalse(check.versions_match("0.1", "0.11.0.1"))
+
+
+class ReportsMismatches(unittest.TestCase):
+    def find(self, installed, pinned="4.8.0"):
+        with (
+            mock.patch.object(check.shutil, "which", return_value="/bin/gdlint"),
+            mock.patch.object(check, "installed_version", return_value=installed),
+        ):
+            return check.find_mismatches({"gdtoolkit": pinned})
+
+    def test_matching_version_reports_nothing(self):
+        self.assertEqual(self.find("4.8.0"), [])
+
+    def test_mismatch_names_tool_both_versions_and_install_command(self):
+        self.assertEqual(
+            self.find("4.5.0"),
+            ["gdlint: installed 4.5.0, CI pins 4.8.0.\n  Fix: pipx install --force gdtoolkit==4.8.0"],
+        )
+
+    def test_unreadable_version_fails_closed(self):
+        self.assertEqual(len(self.find(None)), 1)
+
+    def test_tool_not_installed_is_skipped(self):
+        with mock.patch.object(check.shutil, "which", return_value=None):
+            self.assertEqual(check.find_mismatches({"ruff": "0.17.6"}), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

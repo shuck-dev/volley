@@ -17,6 +17,8 @@ commit-msg:
 pre-commit:
   piped: true
   commands:
+    lint-tool-versions:
+      run: python3 .ci/check_lint_tool_versions.py
     gitleaks:
       run: gitleaks protect --staged --redact --no-banner --config=.gitleaks.toml
     codespell:
@@ -99,7 +101,7 @@ pre-commit:
         - "build/**"
       run: python3 .ci/check_comments.py {staged_files}
     ci-tests:
-      glob: ".ci/{check_comments.py,tests/**}"
+      glob: ".ci/{check_comments.py,check_lint_tool_versions.py,tests/**}"
       run: python3 -m unittest discover -s .ci/tests
     docs-prose:
       glob: "docs/**/*.md"
