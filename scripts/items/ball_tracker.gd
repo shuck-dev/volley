@@ -31,7 +31,7 @@ func _ready() -> void:
 	SaveManager.save_cleared.connect(_on_save_cleared)
 
 
-## Pulls the scene-derived facts a Court owns: the court, its bounds, player paddle.
+## Holds the court it is given, with its bounds and player paddle.
 func set_court(court: Court) -> void:
 	_court = court
 	_court_bounds = court.bounds

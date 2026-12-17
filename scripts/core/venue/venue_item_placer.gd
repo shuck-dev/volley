@@ -12,7 +12,7 @@ const ITEM_Z_INDEX: int = -1
 ## The court whose centre the placed items aim at.
 @export var court: Court
 
-## Only its x is read: where the first placed item stands, each later one to the right.
+## The x where the first placed item stands, each later one to its right.
 @export var item_spawn: Marker2D
 
 ## The dog's rest point, where it lies down once there is nothing to fetch.

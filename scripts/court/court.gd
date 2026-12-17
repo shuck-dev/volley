@@ -26,7 +26,7 @@ signal partner_changed
 @export var player_spawn: Marker2D
 @export var partner_spawn: Marker2D
 
-## Only its x is read: the column where balls left out gather.
+## The x of the column where balls left out gather.
 @export var court_ball_spawn: Marker2D
 
 ## How far above the floor top a dropped ball's centre starts.
