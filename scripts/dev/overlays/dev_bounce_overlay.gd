@@ -4,8 +4,14 @@ extends Node2D
 const MARKER_ARROW_LENGTH := 90.0
 const MARKER_ARROW_HEAD := 14.0
 const CONE_LENGTH := 140.0
+
+## The [color=#ffff668c]yellow[/color] of the cone edges showing the returns a paddle can reach.
 const CONE_EDGE_COLOUR := Color(1.0, 1.0, 0.4, 0.55)
+
+## The [color=#ff6666e6]red[/color] of the dot marking where the last ball hit the paddle.
 const MARKER_DOT_COLOUR := Color(1.0, 0.4, 0.4, 0.9)
+
+## The [color=#66ff99e6]green[/color] of the arrow showing where the last hit sent the ball.
 const MARKER_ARROW_COLOUR := Color(0.4, 1.0, 0.6, 0.9)
 
 var dev_visible: bool = false

@@ -1,6 +1,7 @@
 class_name SoulBoundOverlay
 extends Node2D
 
+## The [color=#ffb33366]orange[/color] of the line marking the soul bound across the court.
 const BOUND_LINE_COLOUR := Color(1.0, 0.7, 0.2, 0.4)
 
 var dev_visible: bool = false
