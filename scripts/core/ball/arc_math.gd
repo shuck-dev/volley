@@ -35,12 +35,12 @@ static func arc_acceleration(
 static func arc_step(
 	velocity: Vector2, speed: float, arc_height_max: float, height_climbed: float, delta: float
 ) -> Vector2:
-	# Solved from where this frame's step will leave the ball, so the discrete climb cannot overshoot.
+	# Solved from where this frame's step leaves the ball, so the discrete climb stays under the cap.
 	var climb_this_frame: float = -velocity.y * delta
 	var bend: float = arc_acceleration(velocity, arc_height_max, height_climbed + climb_this_frame)
 	var bent: Vector2 = velocity + Vector2(0.0, bend * delta)
 
-	# Holding speed cannot turn a dead-vertical climb, so it slows under the bend instead.
+	# A dead-vertical climb keeps its heading under the bend, so it slows instead of holding speed.
 	if is_zero_approx(bent.x):
 		return bent
 

@@ -9,7 +9,7 @@ extends Resource
 @export var default_vsync: bool = true
 
 @export_group("Frame rate")
-## Default FPS cap. 0 means uncapped.
+## Default frame rate cap per second, 0 for uncapped.
 @export var default_fps_cap: int = 0
 
 ## Ordered list of available FPS cap choices (0 = uncapped).

@@ -3,7 +3,7 @@ extends Node
 
 @export var config: PaddleAIConfig
 
-## The paddle this controller drives, assigned at runtime by its owner.
+## The paddle this controller drives.
 var paddle: Paddle
 
 var ball: Ball
@@ -64,8 +64,7 @@ func _on_tracker_ball_added(new_ball: Ball) -> void:
 	ball = new_ball
 
 
-## Autoplay is a player intent toggle.
-## Transient ball-replacement (grab + drop) must not flip it off.
+## Autoplay stays as the player set it when a grab and drop swaps the ball.
 func _on_tracker_ball_removed(old_ball: Ball) -> void:
 	if old_ball == _low_stance_ball:
 		_low_stance_ball = null
@@ -74,8 +73,7 @@ func _on_tracker_ball_removed(old_ball: Ball) -> void:
 	ball = remaining.back() if not remaining.is_empty() else null
 
 
-## Soonest-to-arrive in-play approaching ball.
-## Falls back to the signal-bound `ball` when none qualifies.
+## Returns the soonest-to-arrive in-play approaching ball, else the signal-bound `ball`.
 func _select_tracked_ball() -> Ball:
 	var best: Ball = BallTracker.get_closest_approaching_ball(
 		paddle.position.x, -_court_side_sign()
@@ -90,7 +88,7 @@ func _ball_in_play(target: Ball) -> bool:
 	return state == Ball.PlayState.PLAY_NORMAL or state == Ball.PlayState.PLAY_ARC
 
 
-## Whether the given ball is moving toward the paddle and hasn't passed it yet.
+## Whether the given ball is moving toward the paddle and still short of it.
 func _ball_approaches(target: Ball) -> bool:
 	var direction: float = _court_side_sign()
 
@@ -128,7 +126,6 @@ func _track(delta: float) -> void:
 		)
 	)
 
-	# Update the player's low stance from the predicted ball position.
 	_update_low_stance(predicted_y)
 
 	var noisy_target: float = predicted_y + _noise_offset
@@ -199,8 +196,7 @@ func _apply_reaction_delay(target_y: float) -> float:
 	return delayed
 
 
-## Noise is sampled once per ball flight (when ball changes x-direction), not every frame.
-## This makes the AI commit to a slightly wrong position.
+## Samples noise once per ball flight, so the AI commits to a slightly wrong position.
 func _maybe_offset_position() -> void:
 	var current_direction_x: float = ball.linear_velocity.x
 

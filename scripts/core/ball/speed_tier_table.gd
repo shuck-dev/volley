@@ -28,6 +28,6 @@ func is_top_tier(tier: SpeedTier) -> bool:
 	return tier == tiers.back()
 
 
-## Number of tiers in the ladder.
+## Count of rungs on the speed ladder, one more than the top tier's index.
 func tier_count() -> int:
 	return tiers.size()
