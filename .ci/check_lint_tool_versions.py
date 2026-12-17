@@ -14,6 +14,8 @@ VERSION_NUMBER = re.compile(r"\d+(?:\.\d+)+\S*")
 # Packages whose command is not the package name.
 VERSION_TIMEOUT_SECONDS = 10
 
+INSTALL_HINT = "pip install --user -r requirements-lint.txt"
+
 COMMAND_FOR_PACKAGE = {"gdtoolkit": "gdlint", "shellcheck-py": "shellcheck"}
 
 
@@ -50,12 +52,15 @@ def versions_match(installed, pinned):
 def mismatch_message(package, command, installed, pinned):
     return (
         f"{command}: installed {installed or 'an unreadable version'}, CI pins {pinned}.\n"
-        f"  Fix: pipx install --force {package}=={pinned}"
+        f"  Fix: install {package}=={pinned}, as CI does with: {INSTALL_HINT}"
     )
 
 
 def missing_message(package, command, pinned):
-    return f"{command}: not installed, CI pins {pinned}.\n  Fix: pipx install --force {package}=={pinned}"
+    return (
+        f"{command}: not installed, CI pins {pinned}.\n"
+        f"  Fix: install {package}=={pinned}, as CI does with: {INSTALL_HINT}"
+    )
 
 
 def find_mismatches(pins):

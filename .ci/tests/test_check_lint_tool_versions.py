@@ -79,7 +79,7 @@ class ReportsMismatches(unittest.TestCase):
     def test_mismatch_names_tool_both_versions_and_install_command(self):
         self.assertEqual(
             self.find("4.5.0"),
-            ["gdlint: installed 4.5.0, CI pins 4.8.0.\n  Fix: pipx install --force gdtoolkit==4.8.0"],
+            ["gdlint: installed 4.5.0, CI pins 4.8.0.\n  Fix: install gdtoolkit==4.8.0, as CI does with: pip install --user -r requirements-lint.txt"],
         )
 
     def test_unreadable_version_fails_closed(self):
@@ -93,7 +93,7 @@ class ReportsMismatches(unittest.TestCase):
         with mock.patch.object(check.shutil, "which", return_value=None):
             self.assertEqual(
                 check.find_mismatches({"ruff": "0.17.6"}),
-                ["ruff: not installed, CI pins 0.17.6.\n  Fix: pipx install --force ruff==0.17.6"],
+                ["ruff: not installed, CI pins 0.17.6.\n  Fix: install ruff==0.17.6, as CI does with: pip install --user -r requirements-lint.txt"],
             )
 
 
