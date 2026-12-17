@@ -30,7 +30,7 @@ class ReadsInstalledVersion(unittest.TestCase):
     def test_each_tools_version_output_is_read(self):
         outputs = {
             "gdlint 4.8.0\n": "4.8.0",
-            "ShellCheck - shell script analysis tool\nversion: 0.11.0\nlicense: GNU GPL, version 3\n": "0.11.0",
+            "ShellCheck - shell script analysis tool\nversion: 0.11.0\nlicense: GNU GPL\n": "0.11.0",
             "2.4.3+dev\n": "2.4.3",
             "ruff 0.17.6\n": "0.17.6",
         }
@@ -84,7 +84,12 @@ class ReportsMismatches(unittest.TestCase):
     def test_mismatch_names_tool_both_versions_and_install_command(self):
         self.assertEqual(
             self.find("4.5.0"),
-            ["gdlint: installed 4.5.0, CI pins 4.8.0.\n  Fix: install gdtoolkit==4.8.0, as CI does with: pip install --user -r requirements-lint.txt"],
+            [
+                (
+                    "gdlint: installed 4.5.0, CI pins 4.8.0.\n"
+                    f"  Fix: install gdtoolkit==4.8.0, as CI does with: {check.INSTALL_HINT}"
+                )
+            ],
         )
 
     def test_unreadable_version_fails_closed(self):
@@ -98,7 +103,12 @@ class ReportsMismatches(unittest.TestCase):
         with mock.patch.object(check.shutil, "which", return_value=None):
             self.assertEqual(
                 check.find_mismatches({"ruff": "0.17.6"}),
-                ["ruff: not installed, CI pins 0.17.6.\n  Fix: install ruff==0.17.6, as CI does with: pip install --user -r requirements-lint.txt"],
+                [
+                    (
+                        "ruff: not installed, CI pins 0.17.6.\n"
+                        f"  Fix: install ruff==0.17.6, as CI does with: {check.INSTALL_HINT}"
+                    )
+                ],
             )
 
 
