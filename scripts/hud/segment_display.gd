@@ -158,6 +158,7 @@ func _on_screen_scale_changed() -> void:
 	queue_redraw()
 
 
+# Each segment is three glyph pixels thick with its outer lines a glyph pixel shorter at each end.
 # Neighbouring segments then meet with a one-glyph-pixel diagonal gap.
 static func _build_segment_pixels() -> Array[Array]:
 	var middle := floori((GLYPH_SIZE.y - 3) / 2.0)
