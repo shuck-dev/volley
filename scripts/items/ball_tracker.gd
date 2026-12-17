@@ -31,7 +31,7 @@ func _ready() -> void:
 	SaveManager.save_cleared.connect(_on_save_cleared)
 
 
-## Pulls the scene-derived facts a Court owns: spawn position, court bounds, player paddle.
+## Pulls the scene-derived facts a Court owns, being spawn position, court bounds and player paddle.
 func set_court(court: Court) -> void:
 	_court_ball_spawn = court.court_ball_spawn.global_position
 	_court_bounds = court.bounds

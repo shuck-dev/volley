@@ -1,4 +1,4 @@
-## The hopper's shape: how many tubes stand in its row and where each ball sits.
+## The hopper's shape, covering how many tubes stand in its row and where each ball sits.
 ## It also says how wide the chassis must be to carry them.
 
 class_name HopperLayout

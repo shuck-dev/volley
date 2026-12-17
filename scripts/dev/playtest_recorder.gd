@@ -1,4 +1,4 @@
-## Records a playtest to a CSV: what the player did, what the game did back, and every engine error.
+## Records a playtest to a CSV of player actions, game responses and every engine error.
 
 class_name PlaytestRecorder
 extends Node

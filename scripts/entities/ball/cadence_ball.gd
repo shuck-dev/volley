@@ -9,7 +9,7 @@ const MODE_MULTIPLIER := {
 	Mode.DOUBLE: 2.0,
 }
 
-## Cycle order starting from the initial mode: normal -> double -> half -> normal...
+## Cycle order starting from the initial mode, running normal -> double -> half -> normal...
 const MODE_ORDER: Array[Mode] = [Mode.NORMAL, Mode.DOUBLE, Mode.HALF]
 
 ## Particle cue fired on every speed-mode shift.

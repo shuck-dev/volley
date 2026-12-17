@@ -4,7 +4,7 @@
 
 set -eu
 
-# One frame per physics tick, run flat out: game time is exact and waits cost no wall-clock time.
+# One frame per physics tick, run flat out, so game time is exact and waits cost no wall-clock time.
 ticks=$(sed -n 's/^common\/physics_ticks_per_second=//p' project.godot | tr -d '\r')
 
 # An empty --fixed-fps silently means real time, so a missing setting stops the run instead.

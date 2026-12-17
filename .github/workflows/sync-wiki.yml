@@ -22,7 +22,7 @@ jobs:
     name: Mirror docs to wiki
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # contents: write lets the github-actions bot push to the associated .wiki.git repo.
+    # The `contents: write` permission lets the github-actions bot push to the associated .wiki.git repo.
     # Third-party GitHub Apps cannot request a Wikis permission, so only the bot token reaches it.
     permissions:
       contents: write
@@ -39,7 +39,7 @@ jobs:
 
           copy_with_rewrite() {
             local src="$1" dest="$2" dir="$3"
-            # [^):] in the character class excludes "://" so http URLs are untouched.
+            # `[^):]` in the character class excludes `://` so http URLs are untouched.
             # Slurp mode (-0777) lets us also strip the file's leading H1 in one pass.
             DIR="$dir" perl -0777 -pe '
               BEGIN {
@@ -77,7 +77,7 @@ jobs:
                 }
                 "]($target$a)"
               }ge;
-              # Strip the leading H1: the wiki publisher injects the title, so it would duplicate.
+              # Strip the leading H1, as the wiki publisher injects the title and it would duplicate.
               # Anchored at start-of-file, so _Sidebar.md (a bold-link first line) is untouched.
               s{\A\# [^\n]*\n\n?}{};
             ' "$src" > "$dest"
