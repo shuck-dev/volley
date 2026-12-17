@@ -12,7 +12,7 @@ const ITEM_Z_INDEX: int = -1
 ## The court whose centre the placed items aim at.
 @export var court: Court
 
-## Where the first placed item stands, each later one in its own place to the right.
+## Only its x is read: where the first placed item stands, each later one to the right.
 @export var item_spawn: Marker2D
 
 ## The dog's rest point, where it lies down once there is nothing to fetch.
@@ -69,4 +69,6 @@ func _spawn_position(definition: UpgradeDefinition) -> Vector2:
 
 	var item_index: int = UpgradeManager.item_definitions().find(definition)
 
-	return item_spawn.position + Vector2(item_index * item_spacing, 0.0)
+	var floor_y: float = to_local(Vector2(0.0, court.floor_top())).y
+
+	return Vector2(item_spawn.position.x + item_index * item_spacing, floor_y)
