@@ -35,10 +35,10 @@ func _ready() -> void:
 
 
 ## Default launch velocity for a ball that lacks a player-supplied gesture.
-func get_default_ball_launch_velocity() -> Vector2:
-	var min_speed: float = GameRules.base.ball_speed_min
+func get_serve_velocity() -> Vector2:
+	var serve_speed: float = GameRules.base.serve_speed
 
-	return Vector2(min_speed, min_speed * 0.5).normalized() * min_speed
+	return Vector2(serve_speed, serve_speed * 0.5).normalized() * serve_speed
 
 
 ## Returns current level of an item (0 if not owned).

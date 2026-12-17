@@ -4,8 +4,8 @@ class_name BaseBallStats
 extends Resource
 
 @export_group("Speed")
-## Speed of the default launch, given to a ball let go with no motion of its own.
-@export var ball_speed_min := 450.0
+## Speed a ball is served at when nothing throws it, in pixels per second.
+@export var serve_speed := 450.0
 
 ## Fastest a ball may travel.
 @export var ball_speed_max := 790.0
