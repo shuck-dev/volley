@@ -29,7 +29,7 @@ static func bounce_direction(
 	)
 
 
-## Returns a hit's direction along `horizontal_sign`, angled by contact, down at rest dead centre.
+## A hit's direction along [param horizontal_sign], angled by contact, down at rest dead centre.
 static func return_direction(
 	horizontal_sign: float,
 	incoming_y_sign: float,
@@ -55,12 +55,12 @@ static func return_direction(
 	return launch_direction(target_angle, horizontal_sign)
 
 
-## Returns the horizontal direction a swing from lane `paddle_x` drives a ball: toward the court.
+## The horizontal direction a swing from lane [param paddle_x] drives a ball, toward the court.
 static func court_facing_sign(paddle_x: float) -> float:
 	return -signf(paddle_x)
 
 
-## Returns a free ball's swung velocity, cancelling motion toward the paddle, capped at `max_speed`.
+## A free ball's swung velocity, cancelling motion toward the paddle, capped at [param max_speed].
 static func free_launch_velocity(
 	ball_velocity: Vector2, direction: Vector2, swing_speed: float, max_speed: float
 ) -> Vector2:
@@ -109,7 +109,7 @@ static func clamp_to_legal_bounce_range(
 	return direction_sign * magnitude
 
 
-## `velocity` turned no steeper than `max_degrees` off horizontal, keeping its speed and signs.
+## [param velocity] turned no steeper than [param max_degrees] off flat, keeping speed and signs.
 static func limit_steepness(velocity: Vector2, max_degrees: float) -> Vector2:
 	var steepest: float = deg_to_rad(max_degrees)
 

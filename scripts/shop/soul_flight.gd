@@ -37,7 +37,7 @@ func is_active() -> bool:
 	return not _queue.is_empty() or _in_flight > 0
 
 
-## Streams `values` out to `target`, debiting each mote's soul as it leaves.
+## Streams [param values] out to [param target], debiting each mote's soul as it leaves.
 func drain(target: Vector2, values: Array[int], spawn_position: Callable) -> void:
 	_spawn_position = spawn_position
 	_item_position = target

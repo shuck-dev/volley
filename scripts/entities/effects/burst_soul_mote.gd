@@ -25,7 +25,7 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 
 
-## Throws the mote out along `heading` before it homes on `catcher`.
+## Throws the mote out along [param heading] before it homes on [param catcher].
 func burst_toward(catcher: Node2D, heading: Vector2) -> void:
 	_catcher = catcher
 	_heading = heading

@@ -26,7 +26,7 @@ func _draw() -> void:
 			draw_circle(dot_centre, radius, _colour, false, outline_width, true)
 
 
-## Draws a dot per level up to `max_level`, filled for the first `level` and in the given colour.
+## Draws a dot per level to [param max_level], the first [param level] filled, in [param colour].
 func show_levels(level: int, max_level: int, colour: Color) -> void:
 	_level = level
 	_max_level = max_level

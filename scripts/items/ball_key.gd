@@ -15,7 +15,7 @@ static func is_instance(item_type: String, key: String) -> bool:
 	return _digits_only.search(key.substr(prefix.length())) != null
 
 
-## Returns the first key for the item type with a numeric suffix not in `existing_keys`.
+## Returns the first key for the item type with a numeric suffix not in [param existing_keys].
 static func generate(item_type: String, existing_keys: Dictionary) -> String:
 	var suffix := 1
 

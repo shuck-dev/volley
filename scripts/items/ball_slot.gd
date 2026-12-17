@@ -28,7 +28,7 @@ func _gui_input(event: InputEvent) -> void:
 	pressed.emit(_ball_key)
 
 
-## Displays `ball_key`'s icon, or clears the slot when `ball_key` is empty.
+## Displays [param ball_key]'s icon, or clears the slot when [param ball_key] is empty.
 func set_displayed_key(ball_key: String) -> void:
 	_ball_key = ball_key
 	_apply_icon()
@@ -40,7 +40,7 @@ func set_icon_hidden(is_hidden: bool) -> void:
 	_apply_icon()
 
 
-## The icon art for `ball_key`'s kind, or null when it has none.
+## The icon art for [param ball_key]'s kind, or null when it has none.
 static func icon_for(ball_key: String) -> Texture2D:
 	var path: String = ICON_DIR + BallKey.base_key(ball_key) + ".png"
 

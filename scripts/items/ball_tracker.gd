@@ -86,7 +86,7 @@ func count_balls_in_play() -> int:
 	return count
 
 
-## Returns the tracked Ball for the exact `ball_key`.
+## Returns the tracked Ball for the exact [param ball_key].
 func get_ball_for_key(ball_key: String) -> Ball:
 	for ball in _balls:
 		if ball.ball_key == ball_key:
@@ -95,7 +95,7 @@ func get_ball_for_key(ball_key: String) -> Ball:
 	return null
 
 
-## Ensures a registry Ball at `position`, in OUT_REST, carrying `velocity`.
+## Ensures a registry Ball at [param position], in OUT_REST, carrying [param velocity].
 func release_into_rest(ball_key: String, position: Vector2, velocity: Vector2) -> Ball:
 	var ball: Ball = get_ball_for_key(ball_key)
 
@@ -139,7 +139,7 @@ func bring_into_play(ball_key: String, spawn_position: Vector2, initial_velocity
 	return _create_ball(ball_key, spawn_position, initial_velocity)
 
 
-## Detaches and frees the tracked ball for `ball_key`, e.g. when it becomes a Kit's static icon.
+## Detaches and frees the ball for [param ball_key], e.g. when it becomes a Kit's static icon.
 func release_ball(ball_key: String) -> void:
 	var ball: Ball = get_ball_for_key(ball_key)
 
@@ -158,7 +158,7 @@ func get_balls() -> Array[Ball]:
 	return _balls
 
 
-## True while `ball` is a tracked, non-temporary ball asleep on the venue floor.
+## True while [param ball] is a tracked, non-temporary ball asleep on the venue floor.
 func is_loose(ball: Ball) -> bool:
 	return (
 		is_instance_valid(ball)
@@ -169,7 +169,7 @@ func is_loose(ball: Ball) -> bool:
 	)
 
 
-## Soonest-to-arrive in-play ball approaching a paddle at `paddle_x`, null when none qualifies.
+## Soonest-to-arrive in-play ball approaching a paddle at [param paddle_x], null if none qualifies.
 func get_closest_approaching_ball(paddle_x: float, lane_sign: float) -> Ball:
 	var best: Ball = null
 	var best_time: float = INF

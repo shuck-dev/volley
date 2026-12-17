@@ -44,7 +44,7 @@ func set_value(section: String, key: String, value: Variant) -> void:
 	_config.save(_config_path)
 
 
-## Returns the stored setting, or `default` when that section and key are unset.
+## Returns the stored setting, or [param default] when that section and key are unset.
 func get_value(section: String, key: String, default: Variant = null) -> Variant:
 	return _config.get_value(section, key, default)
 

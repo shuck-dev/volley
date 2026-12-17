@@ -163,7 +163,7 @@ static func text_report(
 	return report
 
 
-## Whether a selector names a node by name, path tail or glob, where `*` also crosses `/`.
+## Whether a selector matches by name, path tail or glob, where [code]*[/code] spans [code]/[/code].
 static func selector_matches(path: String, selector: String) -> bool:
 	if selector.is_empty():
 		return false

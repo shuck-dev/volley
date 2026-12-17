@@ -75,7 +75,7 @@ func autoload_connections() -> Array[Array]:
 	]
 
 
-## The signals of `node` paired with their handlers, empty when its type records nothing.
+## The signals of [param node] paired with their handlers, empty when its type records nothing.
 func node_connections(node: Node) -> Array[Array]:
 	for finder: Callable in _node_connection_finders:
 		var connections: Array[Array] = finder.call(node)

@@ -19,7 +19,7 @@ var tube_rim_texture: Texture2D
 var loaded_ball_colour: Color = Color(0.93, 0.88, 0.74)
 
 
-## Paints the chassis and the tubes, showing the first `visible_count` balls.
+## Paints the chassis and the tubes, showing the first [param visible_count] balls.
 func paint(
 	canvas: CanvasItem, layout: HopperLayout, loaded: Array[String], visible_count: int
 ) -> void:

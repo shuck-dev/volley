@@ -150,7 +150,7 @@ func hit() -> void:
 	increase_speed()
 
 
-## Sends a ball out of play flying at `launch_velocity`, under gravity with the free-hit material.
+## Sends a ball out of play at [param launch_velocity], under gravity with the free-hit material.
 func take_free_hit(launch_velocity: Vector2) -> void:
 	OUT_FREE_HIT_CONFIG.apply(self)
 	sleeping = false

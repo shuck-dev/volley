@@ -35,7 +35,7 @@ static func anticipated_speed_scale(
 	return speed_scale
 
 
-## Frames played before contact for `animation`, kept within 0 to its last frame, `frame_count`.
+## Frames before contact for [param animation], kept from 0 to its last frame, [param frame_count].
 static func resolve_contact_frame(
 	table: Dictionary[StringName, int],
 	animation: StringName,

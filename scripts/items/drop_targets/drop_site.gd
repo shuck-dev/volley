@@ -13,7 +13,7 @@ extends RefCounted
 @abstract func accept(item: HeldBall, world_position: Vector2, gesture_velocity: Vector2) -> bool
 
 
-## The site `node` answers drops through, or null when it is no drop target.
+## The site [param node] answers drops through, or null when it is no drop target.
 static func of(node: Node) -> DropSite:
 	var world_target: DropTarget = node as DropTarget
 

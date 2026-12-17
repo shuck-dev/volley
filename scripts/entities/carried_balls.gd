@@ -57,7 +57,7 @@ func keys() -> Array[String]:
 	return carried_keys
 
 
-## Takes `ball` into the mouth, in front of any ball already carried.
+## Takes [param ball] into the mouth, in front of any ball already carried.
 func hold(ball: Ball) -> void:
 	var carried_ball := CarriedBall.new()
 	carried_ball.key = ball.ball_key
@@ -102,7 +102,7 @@ func release_all() -> void:
 	_empty_mouth()
 
 
-## Places the mouth ball and snout for a dog facing `facing`, raised or lowered by `bob`.
+## Places the mouth ball and snout for a dog facing [param facing], bobbed by [param bob].
 func place(facing: float, bob: float) -> void:
 	var is_flipped: bool = facing < 0.0
 

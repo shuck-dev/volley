@@ -21,7 +21,7 @@ func clear() -> void:
 	ball_venue_position = {}
 
 
-## Stores `position` for `ball_key`, or clears it when null.
+## Stores [param position] for [param ball_key], or clears it when null.
 func record_venue_position(ball_key: String, position: Variant) -> void:
 	if position == null:
 		ball_venue_position.erase(ball_key)

@@ -52,5 +52,5 @@ static func read_string_name(
 ## Returns the slice as plain data for the save file.
 @abstract func to_save_dict() -> Dictionary
 
-## Restores the slice from `data`, which may be missing keys or hold stale values.
+## Restores the slice from [param data], which may be missing keys or hold stale values.
 @abstract func apply_save_dict(data: Dictionary) -> void

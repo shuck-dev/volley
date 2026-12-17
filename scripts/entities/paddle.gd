@@ -79,7 +79,7 @@ func low_stance_offset_y() -> float:
 	return INF
 
 
-## Moves the paddle up or down at `velocity_y` pixels per second, but never down through the ground.
+## Moves the paddle at [param velocity_y] pixels per second, never down through the ground.
 func drive(velocity_y: float) -> void:
 	if velocity_y > 0.0 and is_grounded():
 		velocity = Vector2.ZERO

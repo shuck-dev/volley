@@ -40,7 +40,7 @@ func follow(position: Vector2) -> void:
 		_held_node.global_position = position
 
 
-## Puts the ball into play at `position`, a temporary rejoining as itself and a keyed item anew.
+## Puts the ball into play at [param position], a temporary rejoining itself and a keyed item anew.
 func put_into_play(position: Vector2, velocity: Vector2) -> void:
 	if _is_temporary:
 		var ball: Ball = _held_node
