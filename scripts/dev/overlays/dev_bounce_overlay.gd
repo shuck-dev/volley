@@ -80,8 +80,7 @@ func _draw() -> void:
 		_draw_last_hit(paddle)
 
 
-# Map world to screen via the main canvas (camera applied).
-# Overlay's own canvas is the CanvasLayer's, not the world's.
+# The overlay draws on its CanvasLayer, so world points go through the main canvas transform.
 func _project_to_canvas(world_pos: Vector2) -> Vector2:
 	return get_viewport().get_canvas_transform() * world_pos
 
@@ -97,7 +96,6 @@ func _draw_cone(paddle: Paddle) -> void:
 	if half_height <= 0.0:
 		return
 
-	# The cone points away from the paddle's lane, toward the centre of the court.
 	# The player paddle sits right (x>0) and the partner mirrors, so the x sign picks the side.
 	var return_sign: float = -signf(paddle.global_position.x)
 
@@ -107,12 +105,8 @@ func _draw_cone(paddle: Paddle) -> void:
 	var floor_rad: float = deg_to_rad(paddle.get_return_angle_floor_degrees())
 	var ceil_rad: float = deg_to_rad(PaddleBounceMath.BOUNCE_MAX_ANGLE_DEGREES)
 	var requested_rad: float = deg_to_rad(max_degrees)
-
-	# Reachable cone half-angle is the requested max, clamped by the global floor/ceiling.
 	var reachable: float = clampf(requested_rad, floor_rad, ceil_rad)
 
-	# In follow mode the cone slides along the paddle to the last contact offset.
-	# Falls back to absolute if no hit recorded yet.
 	var origin_world: Vector2 = paddle.global_position
 
 	if follow_last_hit and _last_hits.has(paddle):
@@ -125,7 +119,6 @@ func _draw_cone(paddle: Paddle) -> void:
 	var floor_upper := Vector2(return_sign * cos(floor_rad), -sin(floor_rad)) * CONE_LENGTH
 	var floor_lower := Vector2(return_sign * cos(floor_rad), sin(floor_rad)) * CONE_LENGTH
 
-	# Edge lines mark the ceiling. Thin secondary lines mark the floor.
 	draw_line(origin, origin + upper, CONE_EDGE_COLOUR, 1.5)
 	draw_line(origin, origin + lower, CONE_EDGE_COLOUR, 1.5)
 	draw_line(origin, origin + floor_upper, CONE_EDGE_COLOUR * Color(1, 1, 1, 0.5), 1.0)
@@ -138,7 +131,7 @@ func _draw_last_hit(paddle: Paddle) -> void:
 
 	var hit: LastHit = _last_hits[paddle]
 
-	# Recompute contact world position fresh each frame so the marker stays glued to the paddle.
+	# Recomputed each frame so the marker tracks the paddle.
 	var contact_y_world: float = (
 		paddle.global_position.y + hit.offset_norm * paddle.get_half_height()
 	)
@@ -150,7 +143,6 @@ func _draw_last_hit(paddle: Paddle) -> void:
 	draw_circle(contact, 4.0, MARKER_DOT_COLOUR)
 	draw_line(contact, tip, MARKER_ARROW_COLOUR, 2.0)
 
-	# Two short barbs forming the arrowhead.
 	var back: Vector2 = -direction
 	var perp := Vector2(-direction.y, direction.x)
 
