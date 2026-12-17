@@ -15,7 +15,7 @@ signal ball_tier_advanced(ball: Ball, new_tier: int)
 ## Gap between stacked balls, and how far off the stack a ball still counts as on it.
 const COURT_BALL_SPAWN_STACK_OFFSET: float = 24.0
 
-var _court_heights := CourtHeights.new()
+var _court_bounds := CourtBounds.new()
 
 var _balls: Array[Ball] = []
 
@@ -31,10 +31,10 @@ func _ready() -> void:
 	SaveManager.save_cleared.connect(_on_save_cleared)
 
 
-## Pulls the scene-derived facts a Court owns: spawn position, court heights, player paddle.
+## Pulls the scene-derived facts a Court owns: spawn position, court bounds, player paddle.
 func set_court(court: Court) -> void:
 	_court_ball_spawn = court.court_ball_spawn.global_position
-	_court_heights = CourtHeights.from_court(court)
+	_court_bounds = court.bounds
 	_player_paddle = court.player_paddle
 
 	# Saved balls need the court's spawn point to load first.
@@ -214,7 +214,7 @@ func unregister_miss_zone(zone: MissZone) -> void:
 ## Spawns an temporary Ball, not tracked or saved.
 func spawn_temporary(scene: PackedScene, spawn_position: Vector2, velocity: Vector2) -> Ball:
 	var ball: Ball = scene.instantiate()
-	ball.court_heights = _court_heights
+	ball.court_bounds = _court_bounds
 	ball.is_temporary = true
 
 	# Addressable like any other ball, but never registered, so never saved.
@@ -249,7 +249,7 @@ func _create_ball(ball_key: String, spawn_position: Vector2, initial_velocity: V
 	var definition: BallDefinition = BallManager.get_item(ball_key)
 	var ball: Ball = definition.scene.instantiate()
 
-	ball.court_heights = _court_heights
+	ball.court_bounds = _court_bounds
 	ball.ball_key = ball_key
 	ball.stats = definition.stats
 	ball.speed_tiers = definition.speed_tiers

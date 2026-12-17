@@ -19,20 +19,20 @@ class Path:
 	var _position: Vector2
 	var _velocity: Vector2
 	var _speed: float
-	var _heights: CourtHeights
+	var _bounds: CourtBounds
 	var _lowest_y: float
 	var _heading_x := 0.0
 	var _elapsed := 0.0
 	var _has_turned_away := false
 
 	func _init(
-		position: Vector2, velocity: Vector2, speed: float, heights: CourtHeights, radius: float
+		position: Vector2, velocity: Vector2, speed: float, bounds: CourtBounds, radius: float
 	) -> void:
 		_position = position
 		_velocity = velocity
 		_speed = speed
-		_heights = heights
-		_lowest_y = heights.floor_y - radius
+		_bounds = bounds
+		_lowest_y = bounds.floor_y - radius
 
 	## Returns where and when the flight first crosses target_x, or null if it turns away or is late.
 	func arrival_at(target_x: float, step_seconds: float, max_seconds: float) -> Arrival:
@@ -42,7 +42,7 @@ class Path:
 		var arrival: Arrival = null
 
 		while arrival == null and not _has_turned_away and _elapsed < max_seconds:
-			if _position.y < _heights.bound_y:
+			if _position.y < _bounds.soul_bound_y:
 				arrival = _step_arc(target_x, step_seconds)
 			else:
 				arrival = _solve_straight_leg(target_x)
@@ -58,8 +58,8 @@ class Path:
 			. arc_step(
 				_velocity,
 				_speed,
-				_heights.arc_height_max,
-				_heights.bound_y - _position.y,
+				_bounds.arc_height_max,
+				_bounds.soul_bound_y - _position.y,
 				step_seconds,
 			)
 		)
@@ -106,7 +106,7 @@ class Path:
 			return maxf((_lowest_y - _position.y) / _velocity.y, 0.0)
 
 		if _velocity.y < 0.0:
-			return maxf((_heights.bound_y - _position.y) / _velocity.y, 0.0)
+			return maxf((_bounds.soul_bound_y - _position.y) / _velocity.y, 0.0)
 
 		return INF
 
@@ -115,7 +115,7 @@ class Path:
 			_velocity.y = -_velocity.y
 		else:
 			# Nudged over the bound so the next pass bends it, as Ball starts its arc there.
-			_position.y = _heights.bound_y - 0.01
+			_position.y = _bounds.soul_bound_y - 0.01
 
 
 ## Predicts the ball's flight as Ball moves it, or returns null if it heads away or is too late.
@@ -128,7 +128,7 @@ static func predict_arrival(
 			ball.global_position,
 			ball.linear_velocity,
 			ball.pace.scaled_speed,
-			ball.court_heights,
+			ball.court_bounds,
 			ball.get_radius(),
 		)
 	)

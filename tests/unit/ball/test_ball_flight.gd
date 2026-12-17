@@ -1,6 +1,6 @@
 extends GutTest
 
-const BOUND_Y := -400.0
+const SOUL_BOUND_Y := -400.0
 const ARC_HEIGHT_MAX := 120.0
 const LOWEST_Y := 300.0
 const STEP_SECONDS := 1.0 / 120.0
@@ -36,27 +36,27 @@ func test_flight_arrives_under_arc_ceiling_when_climbing_above_bound() -> void:
 	var arrival: BallFlight.Arrival = _predict(Vector2(300.0, -450.0), Vector2(-300.0, -100.0))
 
 	assert_not_null(arrival)
-	assert_gt(arrival.position_y, BOUND_Y - ARC_HEIGHT_MAX)
+	assert_gt(arrival.position_y, SOUL_BOUND_Y - ARC_HEIGHT_MAX)
 
 
 func test_flight_arrives_under_arc_ceiling_when_climbing_from_below_bound() -> void:
 	var arrival: BallFlight.Arrival = _predict(Vector2(300.0, -350.0), Vector2(-300.0, -300.0))
 
 	assert_not_null(arrival)
-	assert_gt(arrival.position_y, BOUND_Y - ARC_HEIGHT_MAX)
+	assert_gt(arrival.position_y, SOUL_BOUND_Y - ARC_HEIGHT_MAX)
 
 
 func test_flight_returns_no_arrival(row = use_parameters(no_arrival_cases)) -> void:
-	var path := BallFlight.Path.new(Vector2(300.0, 0.0), row.velocity, 300.0, _heights(), 0.0)
+	var path := BallFlight.Path.new(Vector2(300.0, 0.0), row.velocity, 300.0, _bounds(), 0.0)
 
 	assert_null(path.arrival_at(0.0, STEP_SECONDS, row.max_seconds))
 
 
 func _predict(position: Vector2, velocity: Vector2) -> BallFlight.Arrival:
-	var path := BallFlight.Path.new(position, velocity, velocity.length(), _heights(), 0.0)
+	var path := BallFlight.Path.new(position, velocity, velocity.length(), _bounds(), 0.0)
 
 	return path.arrival_at(0.0, STEP_SECONDS, MAX_SECONDS)
 
 
-func _heights() -> CourtHeights:
-	return CourtHeights.new(BOUND_Y, ARC_HEIGHT_MAX, LOWEST_Y)
+func _bounds() -> CourtBounds:
+	return CourtBounds.new(SOUL_BOUND_Y, ARC_HEIGHT_MAX, LOWEST_Y)

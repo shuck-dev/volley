@@ -128,7 +128,7 @@ func _draw() -> void:
 	if live_ball == null:
 		return
 
-	var apex_y: float = live_ball.court_heights.bound_y - live_ball.court_heights.arc_height_max
+	var apex_y: float = live_ball.court_bounds.soul_bound_y - live_ball.court_bounds.arc_height_max
 	var min_x: float = all_positions[0].x
 	var max_x: float = all_positions[0].x
 

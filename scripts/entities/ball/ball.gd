@@ -40,8 +40,8 @@ const SERVE_HEADING := Vector2(1.0, 0.5)
 ## The circle the ball collides with.
 @export var body_shape: CollisionShape2D
 
-## The court heights the ball flies by, given by BallTracker at attach time.
-var court_heights := CourtHeights.new()
+## The court bounds the ball flies by, shared from BallTracker at attach time.
+var court_bounds := CourtBounds.new()
 
 ## Speed and its climb up the tier ladder, built on ready from the ball's stats and tiers.
 var pace: BallPace
@@ -102,8 +102,8 @@ func _physics_process(delta: float) -> void:
 			. arc_step(
 				linear_velocity,
 				pace.scaled_speed,
-				court_heights.arc_height_max,
-				court_heights.bound_y - global_position.y,
+				court_bounds.arc_height_max,
+				court_bounds.soul_bound_y - global_position.y,
 				delta,
 			)
 		)
@@ -116,7 +116,7 @@ func _update_play_state() -> void:
 	if play_state != PlayState.PLAY_NORMAL and play_state != PlayState.PLAY_ARC:
 		return
 
-	var above_bound: bool = global_position.y < court_heights.bound_y
+	var above_bound: bool = global_position.y < court_bounds.soul_bound_y
 
 	if above_bound and play_state == PlayState.PLAY_NORMAL:
 		_enter_arc()
@@ -266,7 +266,7 @@ func enter_play() -> void:
 	_suppress_miss_detection = false
 	PLAY_ACTIVE_CONFIG.apply(self)
 
-	if global_position.y < court_heights.bound_y:
+	if global_position.y < court_bounds.soul_bound_y:
 		_enter_arc()
 	else:
 		_enter_normal()

@@ -30,6 +30,9 @@ signal partner_changed
 @export_group("Scenes")
 @export var player_paddle_scene: PackedScene
 
+## The flight bounds a ball in play follows, derived from the scene.
+var bounds: CourtBounds
+
 var player_paddle: PlayerPaddle
 var partner_paddle: PartnerPaddle
 
@@ -41,6 +44,7 @@ var _load_order_anchor: ItemDragController
 
 
 func _ready() -> void:
+	bounds = CourtBounds.new(soul_bound.global_position.y, arc_height_max, floor_top())
 	_start_volley_tracking()
 	_spawn_player_paddle()
 	_wire_paddle()
