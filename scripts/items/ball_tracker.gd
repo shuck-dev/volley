@@ -49,6 +49,11 @@ func get_player_paddle_position() -> Variant:
 	return _player_paddle.global_position
 
 
+## The y of the court floor's top edge.
+func get_floor_top() -> float:
+	return _court.floor_top()
+
+
 ## Where balls left on the floor gather next to Sam.
 func get_ball_drop_point() -> Vector2:
 	return _court.ball_drop_point()
