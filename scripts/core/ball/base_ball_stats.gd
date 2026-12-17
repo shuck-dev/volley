@@ -4,7 +4,7 @@ class_name BaseBallStats
 extends Resource
 
 @export_group("Speed")
-## Speed a ball is served at when nothing throws it, in pixels per second.
+## Speed of the default serve for a ball with no motion of its own, in pixels per second.
 @export var serve_speed := 450.0
 
 ## Fastest a ball may travel.
@@ -17,10 +17,10 @@ extends Resource
 @export var ball_speed_increment := 17.0
 
 @export_group("Miss")
-## Speed a missed ball eases down to, in pixels per second.
-@export var missed_ball_resting_speed := 300.0
+## Speed cap a missed ball is eased down to, in pixels per second.
+@export var missed_ball_speed_cap := 300.0
 
-## Time a missed ball takes to ease down to [member missed_ball_resting_speed], in seconds.
+## Time a missed ball takes to ease down to [member missed_ball_speed_cap], in seconds.
 @export var miss_ease_seconds := 0.25
 
 @export_group("Throw")

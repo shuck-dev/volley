@@ -34,7 +34,7 @@ func _ready() -> void:
 	state_changed.emit()
 
 
-## Default launch velocity for a ball that lacks a player-supplied gesture.
+## Default serve velocity for a ball that lacks a player-supplied gesture.
 func get_serve_velocity() -> Vector2:
 	var serve_speed: float = GameRules.base.serve_speed
 
