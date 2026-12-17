@@ -222,7 +222,7 @@ func _visible_count(loaded: Array[String]) -> int:
 
 
 func _serve_velocity() -> Vector2:
-	var speed: float = BallManager.get_serve_velocity().length()
+	var speed: float = BallManager.get_default_ball_launch_velocity().length()
 
 	return serve_point.global_position.direction_to(placement_link.aim_point) * speed
 

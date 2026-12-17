@@ -44,7 +44,7 @@ func _catch_thrown_ball(ball: Ball) -> void:
 	var entry: Vector2 = (
 		ball.linear_velocity
 		if _has_sideways_speed(ball.linear_velocity)
-		else BallManager.get_serve_velocity()
+		else BallManager.get_default_ball_launch_velocity()
 	)
 
 	BallTracker.bring_into_play(ball.ball_key, ball.global_position, entry)
@@ -57,7 +57,7 @@ func _rally_heading(entry: Vector2) -> Vector2:
 	if entry.y < 0.0:
 		return entry.normalized()
 
-	var serve: Vector2 = BallManager.get_serve_velocity()
+	var serve: Vector2 = BallManager.get_default_ball_launch_velocity()
 	var serve_degrees: float = rad_to_deg(atan2(absf(serve.y), absf(serve.x)))
 
 	return PaddleBounceMath.limit_steepness(entry, serve_degrees).normalized()
@@ -66,7 +66,7 @@ func _rally_heading(entry: Vector2) -> Vector2:
 # A rally keeps its heading, so a steep one would drop short of the far side.
 func _launch_velocity(velocity: Vector2) -> Vector2:
 	if not _has_sideways_speed(velocity):
-		return BallManager.get_serve_velocity()
+		return BallManager.get_default_ball_launch_velocity()
 
 	return PaddleBounceMath.limit_steepness(
 		velocity, GameRules.paddle.paddle_return_angle_max_degrees
