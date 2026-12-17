@@ -17,7 +17,7 @@ extends PanelContainer
 
 @export_group("Placement")
 ## Space between the node and the card.
-@export var gap := 14.0
+@export var card_gap := 14.0
 
 var _upgrade: UpgradeDefinition
 var _node_rect: Rect2
@@ -114,8 +114,8 @@ func _settle() -> void:
 func _place() -> void:
 	reset_size()
 
-	var right_x := _node_rect.end.x + gap
-	var left_x := _node_rect.position.x - gap - size.x
+	var right_x := _node_rect.end.x + card_gap
+	var left_x := _node_rect.position.x - card_gap - size.x
 	var top := _node_rect.get_center().y - size.y / 2.0
 
 	position.x = right_x if right_x + size.x <= _window_size.x else left_x
