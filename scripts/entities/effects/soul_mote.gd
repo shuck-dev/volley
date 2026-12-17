@@ -80,7 +80,6 @@ func _move_trail_head() -> void:
 	trail.set_point_position(count - 1, _previous_position.lerp(global_position, fraction))
 
 
-# Turns the heading toward `destination`, with a turn rate that lifts up close.
 func _steer_toward(destination: Vector2, delta: float, speed: float) -> void:
 	var to_destination: Vector2 = destination - global_position
 	var target_direction: Vector2 = to_destination.normalized()

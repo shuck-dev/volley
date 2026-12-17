@@ -231,7 +231,6 @@ func _release_lifting_ball() -> void:
 	_lifting_ball = null
 
 
-# The balls' resting height is the floor the dog walks on.
 func _floor_y() -> float:
 	return BallTracker.get_court_ball_spawn().y
 
@@ -276,7 +275,6 @@ func _feeder() -> Feeder:
 	return placement_link.find_placed(UpgradeManager.FEEDER_KEY) as Feeder
 
 
-# Without a feeder there is no room, so the dog carries to Sam.
 func _feeder_room() -> int:
 	var feeder: Feeder = _feeder()
 
@@ -381,7 +379,6 @@ func _continue_trip() -> void:
 	_play(&"carry_walk")
 
 
-# A ball taken mid-trip leaves the dog, and the next one takes its place.
 func _on_carried_pressed() -> void:
 	if _errand == Errand.PICKING_UP or carried.is_empty():
 		return
