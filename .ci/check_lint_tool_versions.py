@@ -46,6 +46,10 @@ def mismatch_message(package, command, installed, pinned):
     )
 
 
+def missing_message(package, command, pinned):
+    return f"{command}: not installed, CI pins {pinned}.\n  Fix: pipx install --force {package}=={pinned}"
+
+
 def find_mismatches(pins):
     mismatches = []
 
@@ -53,6 +57,7 @@ def find_mismatches(pins):
         command = COMMAND_FOR_PACKAGE.get(package, package)
 
         if shutil.which(command) is None:
+            mismatches.append(missing_message(package, command, pinned))
             continue
 
         installed = installed_version(command)

@@ -51,9 +51,12 @@ class ReportsMismatches(unittest.TestCase):
     def test_unreadable_version_fails_closed(self):
         self.assertEqual(len(self.find(None)), 1)
 
-    def test_tool_not_installed_is_skipped(self):
+    def test_tool_not_installed_fails_with_the_install_command(self):
         with mock.patch.object(check.shutil, "which", return_value=None):
-            self.assertEqual(check.find_mismatches({"ruff": "0.17.6"}), [])
+            self.assertEqual(
+                check.find_mismatches({"ruff": "0.17.6"}),
+                ["ruff: not installed, CI pins 0.17.6.\n  Fix: pipx install --force ruff==0.17.6"],
+            )
 
 
 if __name__ == "__main__":
