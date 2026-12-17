@@ -173,7 +173,7 @@ func _on_missed(_ball: Ball) -> void:
 # Levitation lets go on a miss, so the ball sheds its rally speed over a moment, not in one frame.
 func _ease_out_of_miss() -> void:
 	var from_speed: float = linear_velocity.length()
-	var to_speed: float = get_stats().missed_ball_speed_max
+	var to_speed: float = get_stats().missed_ball_speed_cap
 
 	_end_miss_ease()
 

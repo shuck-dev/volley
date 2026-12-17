@@ -35,12 +35,12 @@ extends Control
 
 @export_group("Pulse")
 ## How much brighter the sign swells as soul comes in.
-@export var swell := 0.6
+@export var earn_swell := 0.6
 
 ## How far the sign gutters as soul is spent.
-@export var gutter := 0.5
+@export var spend_dip := 0.5
 
-## Seconds for a swell or gutter to settle.
+## Seconds for a swell or dip to settle.
 @export var pulse_seconds := 0.5
 
 
@@ -123,7 +123,7 @@ func _on_soul_balance_changed(balance: int) -> void:
 	for index in changed:
 		_write_progress[index] = 0.0
 
-	_pulse = swell if balance > _value else -gutter
+	_pulse = earn_swell if balance > _value else -spend_dip
 	_value = balance
 
 	_fit_to_digits()

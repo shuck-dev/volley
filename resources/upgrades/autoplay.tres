@@ -13,6 +13,6 @@ script = ExtResource("1_upgdef")
 key = &"autoplay"
 display_name = "Autoplay"
 description = "Sam plays the rally alone"
-icon_path = "uid://ca43tn1dsq4en"
+icon_uid = "uid://ca43tn1dsq4en"
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_autoplay1")])
 required_upgrade = &"consolidation_amount"

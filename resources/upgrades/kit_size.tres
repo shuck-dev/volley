@@ -23,6 +23,6 @@ script = ExtResource("1_upgdef")
 key = &"kit_size"
 display_name = "Kit Size"
 description = "+1 Ball Kit slot"
-icon_path = "uid://bhuyeru86w48q"
+icon_uid = "uid://bhuyeru86w48q"
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_kit1"), SubResource("UpgradeLevel_kit2"), SubResource("UpgradeLevel_kit3")])
 required_upgrade = &"consolidation_amount"
