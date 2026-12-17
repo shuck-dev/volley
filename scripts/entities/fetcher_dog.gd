@@ -205,12 +205,10 @@ func _walk_to(target_x: float, delta: float) -> bool:
 	return false
 
 
-# The dog's foot position that puts its mouth over `ball_x`.
 func _mouth_lands_on(ball_x: float) -> float:
 	return ball_x - carried.mouth_reach() * _facing
 
 
-# Faces the dog along `direction`, carrying its mouth with it.
 func _face(direction: float) -> void:
 	if is_zero_approx(direction):
 		return

@@ -104,7 +104,6 @@ func _physics_process(delta: float) -> void:
 		linear_velocity = linear_velocity.normalized() * pace.scaled_speed
 
 
-# NORMAL <-> ARC crossing, read off the body's current Y vs the soul bound.
 func _update_play_state() -> void:
 	if play_state != PlayState.PLAY_NORMAL and play_state != PlayState.PLAY_ARC:
 		return
@@ -357,11 +356,9 @@ func _on_grab_area_grabbed(_area: GrabArea) -> void:
 	grabbed.emit(self)
 
 
-# Get stats or base stats if not defined.
 func get_stats() -> BaseBallStats:
 	return stats if stats != null else GameRules.base
 
 
-# Get speed tiers or base tiers if not defined.
 func get_speed_tiers() -> SpeedTierTable:
 	return speed_tiers if speed_tiers != null else GameRules.speed_tiers
