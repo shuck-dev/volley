@@ -40,14 +40,8 @@ const SERVE_HEADING := Vector2(1.0, 0.5)
 ## The circle the ball collides with.
 @export var body_shape: CollisionShape2D
 
-## Apex ceiling in pixels above the soul bound, injected by BallTracker at attach time.
-var arc_height_max: float
-
-## Apex-arc threshold y, injected by BallTracker at attach time from the SoulBound marker.
-var bound_y: float
-
-## Top edge of the court floor, injected by BallTracker at attach time.
-var floor_y := INF
+## The court heights the ball flies by, given by BallTracker at attach time.
+var court_heights := CourtHeights.new()
 
 ## Speed and its climb up the tier ladder, built on ready from the ball's stats and tiers.
 var pace: BallPace
@@ -103,8 +97,15 @@ func _physics_process(delta: float) -> void:
 
 	if play_state == PlayState.PLAY_ARC:
 		# Solved every frame, so entry overshoot, speed changes and self-steering balls stay capped.
-		linear_velocity = ArcMath.arc_step(
-			linear_velocity, pace.scaled_speed, arc_height_max, bound_y - global_position.y, delta
+		linear_velocity = (
+			ArcMath
+			. arc_step(
+				linear_velocity,
+				pace.scaled_speed,
+				court_heights.arc_height_max,
+				court_heights.bound_y - global_position.y,
+				delta,
+			)
 		)
 	elif play_state == PlayState.PLAY_NORMAL:
 		linear_velocity = linear_velocity.normalized() * pace.scaled_speed
@@ -115,7 +116,7 @@ func _update_play_state() -> void:
 	if play_state != PlayState.PLAY_NORMAL and play_state != PlayState.PLAY_ARC:
 		return
 
-	var above_bound: bool = global_position.y < bound_y
+	var above_bound: bool = global_position.y < court_heights.bound_y
 
 	if above_bound and play_state == PlayState.PLAY_NORMAL:
 		_enter_arc()
@@ -265,7 +266,7 @@ func enter_play() -> void:
 	_suppress_miss_detection = false
 	PLAY_ACTIVE_CONFIG.apply(self)
 
-	if global_position.y < bound_y:
+	if global_position.y < court_heights.bound_y:
 		_enter_arc()
 	else:
 		_enter_normal()

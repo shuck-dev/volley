@@ -15,11 +15,7 @@ signal ball_tier_advanced(ball: Ball, new_tier: int)
 ## Gap between stacked balls, and how far off the stack a ball still counts as on it.
 const COURT_BALL_SPAWN_STACK_OFFSET: float = 24.0
 
-var _bound_y: float
-var _floor_y: float
-
-## Apex arc ceiling above the soul bound.
-var _arc_height_max: float
+var _court_heights := CourtHeights.new()
 
 var _balls: Array[Ball] = []
 
@@ -35,12 +31,10 @@ func _ready() -> void:
 	SaveManager.save_cleared.connect(_on_save_cleared)
 
 
-## Pulls the scene-derived facts a Court owns: spawn position, apex height, bound, player paddle.
+## Pulls the scene-derived facts a Court owns: spawn position, court heights, player paddle.
 func set_court(court: Court) -> void:
 	_court_ball_spawn = court.court_ball_spawn.global_position
-	_arc_height_max = court.arc_height_max
-	_bound_y = court.soul_bound.global_position.y
-	_floor_y = court.floor_top()
+	_court_heights = CourtHeights.from_court(court)
 	_player_paddle = court.player_paddle
 
 	# Saved balls need the court's spawn point to load first.
@@ -220,7 +214,7 @@ func unregister_miss_zone(zone: MissZone) -> void:
 ## Spawns an temporary Ball, not tracked or saved.
 func spawn_temporary(scene: PackedScene, spawn_position: Vector2, velocity: Vector2) -> Ball:
 	var ball: Ball = scene.instantiate()
-	_give_court_facts(ball)
+	ball.court_heights = _court_heights
 	ball.is_temporary = true
 
 	# Addressable like any other ball, but never registered, so never saved.
@@ -250,18 +244,12 @@ func free_temporary(ball: Ball) -> void:
 	ball.queue_free()
 
 
-func _give_court_facts(ball: Ball) -> void:
-	ball.arc_height_max = _arc_height_max
-	ball.bound_y = _bound_y
-	ball.floor_y = _floor_y
-
-
 ## Internal: spawns a Ball node without key generation.
 func _create_ball(ball_key: String, spawn_position: Vector2, initial_velocity: Vector2) -> Ball:
 	var definition: BallDefinition = BallManager.get_item(ball_key)
 	var ball: Ball = definition.scene.instantiate()
 
-	_give_court_facts(ball)
+	ball.court_heights = _court_heights
 	ball.ball_key = ball_key
 	ball.stats = definition.stats
 	ball.speed_tiers = definition.speed_tiers

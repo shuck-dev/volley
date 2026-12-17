@@ -47,36 +47,16 @@ func test_flight_arrives_under_arc_ceiling_when_climbing_from_below_bound() -> v
 
 
 func test_flight_returns_no_arrival(row = use_parameters(no_arrival_cases)) -> void:
-	var arrival: BallFlight.Arrival = (
-		BallFlight
-		. predict_path_arrival(
-			Vector2(300.0, 0.0),
-			row.velocity,
-			300.0,
-			BOUND_Y,
-			ARC_HEIGHT_MAX,
-			LOWEST_Y,
-			0.0,
-			STEP_SECONDS,
-			row.max_seconds,
-		)
-	)
+	var path := BallFlight.Path.new(Vector2(300.0, 0.0), row.velocity, 300.0, _heights(), 0.0)
 
-	assert_null(arrival)
+	assert_null(path.arrival_at(0.0, STEP_SECONDS, row.max_seconds))
 
 
 func _predict(position: Vector2, velocity: Vector2) -> BallFlight.Arrival:
-	return (
-		BallFlight
-		. predict_path_arrival(
-			position,
-			velocity,
-			velocity.length(),
-			BOUND_Y,
-			ARC_HEIGHT_MAX,
-			LOWEST_Y,
-			0.0,
-			STEP_SECONDS,
-			MAX_SECONDS,
-		)
-	)
+	var path := BallFlight.Path.new(position, velocity, velocity.length(), _heights(), 0.0)
+
+	return path.arrival_at(0.0, STEP_SECONDS, MAX_SECONDS)
+
+
+func _heights() -> CourtHeights:
+	return CourtHeights.new(BOUND_Y, ARC_HEIGHT_MAX, LOWEST_Y)
