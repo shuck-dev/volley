@@ -12,6 +12,9 @@ extends Resource
 ## Standard deviation (pixels) of noise on the predicted intercept, sampled once per ball flight.
 @export_range(0.0, 120.0) var noise: float = 0.0
 
+## Seconds of a ball's flight followed ahead before it counts as too far off to plan for.
+@export var prediction_seconds := 4.0
+
 @export_group("Feel")
 ## How fast the paddle gains or sheds speed while tracking, in pixels per second squared.
 @export_range(1.0, 10000.0, 1.0, "or_greater") var tracking_acceleration: float = 1000.0

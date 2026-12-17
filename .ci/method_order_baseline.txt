@@ -1,4 +1,3 @@
-scripts/core/paddle/paddle_ai_math.gd
 scripts/core/paddle/paddle_animation_state_machine.gd
 scripts/core/settings.gd
 scripts/core/venue/perspective_guide.gd
