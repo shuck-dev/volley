@@ -66,6 +66,7 @@ var _trail_points := PackedVector2Array()
 var _trail_colours := PackedColorArray()
 var _trail_indices := PackedInt32Array()
 var _trail_taper := PackedFloat32Array()
+var _drawn_positions := PackedVector2Array()
 
 
 ## One mote in flight, positioned in global space.
@@ -99,6 +100,8 @@ func _ready() -> void:
 	for point_index in SoulMote.TRAIL_LENGTH:
 		_trail_taper[point_index] = float(point_index) / SEGMENTS_PER_TRAIL
 
+	glow_layer.draw.connect(_draw_glow_layer)
+
 	_set_flying(false)
 
 
@@ -125,29 +128,26 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(_delta: float) -> void:
+	var fraction: float = Engine.get_physics_interpolation_fraction()
+
+	_drawn_positions.resize(_motes.size())
+
+	for mote_index in _motes.size():
+		var mote: Mote = _motes[mote_index]
+		_drawn_positions[mote_index] = mote.previous_position.lerp(mote.position, fraction)
+
 	queue_redraw()
+	glow_layer.queue_redraw()
 
 	if _motes.is_empty():
 		_set_flying(false)
 
 
 func _draw() -> void:
-	var glow_item: RID = glow_layer.get_canvas_item()
-
-	RenderingServer.canvas_item_clear(glow_item)
-
-	if _motes.is_empty():
+	if not _has_drawn_positions():
 		return
 
-	var fraction: float = Engine.get_physics_interpolation_fraction()
-	var drawn_positions := PackedVector2Array()
-
-	for mote in _motes:
-		drawn_positions.append(mote.previous_position.lerp(mote.position, fraction))
-
-	_draw_trails(glow_item, drawn_positions)
-	_draw_glows(glow_item, drawn_positions)
-	_draw_bodies(drawn_positions)
+	_draw_bodies()
 
 
 ## Adds a mote at [param start] in global space that leaves along [param heading] before homing.
@@ -180,6 +180,11 @@ func _land_all() -> void:
 		souls_landed.emit(landed_soul)
 
 
+# A redraw the engine asks for before the next process step finds the positions a frame stale.
+func _has_drawn_positions() -> bool:
+	return not _motes.is_empty() and _drawn_positions.size() == _motes.size()
+
+
 func _set_flying(is_flying: bool) -> void:
 	set_physics_process(is_flying)
 	set_process(is_flying)
@@ -207,8 +212,17 @@ func _fly(mote: Mote, delta: float) -> void:
 	mote.trail.append(mote.position)
 
 
+# The layer is redrawn alongside the field, so the engine clears its canvas item each frame.
+func _draw_glow_layer() -> void:
+	if not _has_drawn_positions():
+		return
+
+	_draw_trails()
+	_draw_glows()
+
+
 # Every strip goes in one triangle array, as each polygon is its own draw call.
-func _draw_trails(glow_item: RID, drawn_positions: PackedVector2Array) -> void:
+func _draw_trails() -> void:
 	var mote_total := _motes.size()
 
 	_trail_points.resize(mote_total * VERTICES_PER_TRAIL)
@@ -217,11 +231,11 @@ func _draw_trails(glow_item: RID, drawn_positions: PackedVector2Array) -> void:
 
 	for mote_index in mote_total:
 		_write_trail(
-			_motes[mote_index], drawn_positions[mote_index], mote_index * VERTICES_PER_TRAIL
+			_motes[mote_index], _drawn_positions[mote_index], mote_index * VERTICES_PER_TRAIL
 		)
 
 	RenderingServer.canvas_item_add_triangle_array(
-		glow_item, _trail_indices, _trail_points, _trail_colours
+		glow_layer.get_canvas_item(), _trail_indices, _trail_points, _trail_colours
 	)
 
 
@@ -269,21 +283,19 @@ func _size_trail_indices(trail_total: int) -> void:
 		_trail_indices[index_start + 5] = far_left
 
 
-func _draw_glows(glow_item: RID, drawn_positions: PackedVector2Array) -> void:
+func _draw_glows() -> void:
 	var glow_size: Vector2 = glow_texture.get_size() * glow_scale
 
 	for mote_index in _motes.size():
-		var glow_rect := Rect2(drawn_positions[mote_index] - glow_size * 0.5, glow_size)
+		var glow_rect := Rect2(_drawn_positions[mote_index] - glow_size * 0.5, glow_size)
 
-		RenderingServer.canvas_item_add_texture_rect(
-			glow_item, glow_rect, glow_texture.get_rid(), false, _motes[mote_index].colour
-		)
+		glow_layer.draw_texture_rect(glow_texture, glow_rect, false, _motes[mote_index].colour)
 
 
-func _draw_bodies(drawn_positions: PackedVector2Array) -> void:
+func _draw_bodies() -> void:
 	var body_size: Vector2 = body_texture.get_size() * body_scale
 
 	for mote_index in _motes.size():
-		var body_rect := Rect2(drawn_positions[mote_index] - body_size * 0.5, body_size)
+		var body_rect := Rect2(_drawn_positions[mote_index] - body_size * 0.5, body_size)
 
 		draw_texture_rect(body_texture, body_rect, false, _motes[mote_index].colour)
