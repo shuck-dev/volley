@@ -88,7 +88,6 @@ body_texture = ExtResource("22_mote_body")
 glow_texture = ExtResource("23_mote_glow")
 
 [node name="GlowLayer" type="Node2D" parent="SoulMoteField" unique_id=1104673673]
-show_behind_parent = true
 material = SubResource("CanvasItemMaterial_mote_glow")
 
 [node name="TierRewardHandler" type="Node" parent="." unique_id=577807746 node_paths=PackedStringArray("soul_burst_handler")]

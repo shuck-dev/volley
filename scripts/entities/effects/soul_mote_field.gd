@@ -19,7 +19,7 @@ const SEGMENTS_PER_TRAIL := TRAIL_LENGTH - 1
 const VERTICES_PER_TRAIL := TRAIL_LENGTH * 2
 const INDICES_PER_TRAIL := SEGMENTS_PER_TRAIL * 6
 
-## The additive layer behind the bodies that the glows and trails draw on.
+## The additive layer over the bodies that the glows and trails draw on.
 @export var glow_layer: Node2D
 
 @export_group("Flight")
