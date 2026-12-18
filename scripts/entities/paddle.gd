@@ -123,7 +123,7 @@ func get_racket_offset_bounds_y() -> Vector2:
 	return Vector2(offset, offset)
 
 
-## Lowest and highest y offsets from the paddle centre its racket can strike at grounded.
+## Lowest and highest y offsets from the paddle centre its racket can strike at while grounded.
 func get_grounded_racket_offset_bounds_y() -> Vector2:
 	return get_racket_offset_bounds_y()
 
