@@ -5,10 +5,6 @@ const ACCELERATION := 1000.0
 const SETTLE_DISTANCE := 8.0
 const STEP_SECONDS := 0.1
 const SWITCH_LEAD := 0.1
-const HIT_OFFSETS := Vector2(-39.0, 60.0)
-const HIT_MARGIN := 75.0
-const HIT_TOP := -400.0
-const HIT_FLOOR := 250.0
 
 # Each step changes speed by at most 100, and braking from 50px of room allows sqrt(2 * 1000 * 50).
 var approach_cases: Array = (
@@ -39,35 +35,6 @@ var first_arrival_cases: Array = (
 			[[1.5, 1.0], 0, 1],  # clearly sooner, so the paddle switches
 			[[INF, 1.0], 0, 1],  # the held ball will not arrive, so the paddle switches
 			[[INF, INF], 1, 1],  # no ball arrives in time, so the held ball is kept
-		]
-	)
-)
-
-var reach_cases: Array = (
-	ParameterFactory
-	. named_parameters(
-		["current_position", "current_velocity", "target_position", "seconds", "reaches"],
-		[
-			[0.0, 0.0, 100.0, 0.2, false],  # too far in too little time from rest
-			[0.0, 0.0, 100.0, 0.5, true],  # reaches after accelerating to full speed
-			[0.0, 0.0, 100.0, 0.0, false],  # no time to cross a gap
-			[0.0, 420.0, 300.0, 0.5, false],  # already at full speed, still too far
-			[0.0, 420.0, 300.0, 0.8, true],  # full speed covers it in time
-			[0.0, -300.0, 50.0, 0.2, false],  # moving away with no time to reverse
-			[0.0, -300.0, 50.0, 2.0, true],  # reversing still leaves time to arrive
-			[1000.0, 0.0, 900.0, 0.5, true],  # below the paddle is reached the same way
-		]
-	)
-)
-
-var hit_target_cases: Array = (
-	ParameterFactory
-	. named_parameters(
-		["current_y", "arrival_y", "expected"],
-		[
-			[50.0, 100.0, 50.0],  # already inside
-			[-100.0, 100.0, -27.0],  # moves down to window
-			[300.0, 100.0, 206.0],  # moves up to window
 		]
 	)
 )
@@ -141,109 +108,6 @@ func test_paddle_ai_chooses_ball_to_play(row = use_parameters(first_arrival_case
 		PaddleAIMath.first_arrival_index(arrival_seconds, row.held_index, SWITCH_LEAD),
 		row.chosen_index
 	)
-
-
-func test_paddle_ai_can_reach_target(row = use_parameters(reach_cases)) -> void:
-	assert_eq(
-		(
-			PaddleAIMath
-			. can_reach(
-				row.current_position,
-				row.current_velocity,
-				row.target_position,
-				row.seconds,
-				MAX_SPEED,
-				ACCELERATION,
-			)
-		),
-		row.reaches,
-	)
-
-
-func test_paddle_ai_reaches_target_already_at_current_position() -> void:
-	assert_true(PaddleAIMath.can_reach(10.0, 0.0, 10.0, 0.0, MAX_SPEED, ACCELERATION))
-
-
-func test_paddle_ai_cannot_reach_without_speed_or_acceleration() -> void:
-	assert_false(PaddleAIMath.can_reach(0.0, 0.0, 100.0, 1.0, 0.0, ACCELERATION))
-	assert_false(PaddleAIMath.can_reach(0.0, 0.0, 100.0, 1.0, MAX_SPEED, 0.0))
-
-
-func test_paddle_ai_finds_nearest_hit_target_y(row = use_parameters(hit_target_cases)) -> void:
-	var target: float = PaddleAIMath.nearest_hit_target_y(
-		row.current_y, row.arrival_y, HIT_OFFSETS, HIT_MARGIN, SETTLE_DISTANCE, HIT_TOP, HIT_FLOOR
-	)
-
-	assert_almost_eq(target, row.expected, 0.001)
-
-
-func test_paddle_ai_clips_hit_target_to_bounds() -> void:
-	var top_clipped: float = PaddleAIMath.nearest_hit_target_y(
-		-100.0, 100.0, HIT_OFFSETS, HIT_MARGIN, SETTLE_DISTANCE, 0.0, HIT_FLOOR
-	)
-
-	assert_almost_eq(top_clipped, 0.0, 0.001)
-	assert_almost_eq(
-		PaddleAIMath.nearest_hit_target_y(
-			300.0, 100.0, HIT_OFFSETS, HIT_MARGIN, SETTLE_DISTANCE, HIT_TOP, 150.0
-		),
-		150.0,
-		0.001,
-	)
-
-
-func test_paddle_ai_keeps_signed_settle_margin_in_hit_window() -> void:
-	var normal_margin: float = PaddleAIMath.nearest_hit_target_y(
-		-100.0, 100.0, HIT_OFFSETS, HIT_MARGIN, SETTLE_DISTANCE, HIT_TOP, HIT_FLOOR
-	)
-
-	assert_almost_eq(normal_margin, -27.0, 0.001)
-	assert_almost_eq(
-		PaddleAIMath.nearest_hit_target_y(
-			-100.0, 100.0, HIT_OFFSETS, 4.0, SETTLE_DISTANCE, HIT_TOP, HIT_FLOOR
-		),
-		44.0,
-		0.001,
-	)
-	assert_true(
-		is_nan(
-			PaddleAIMath.nearest_hit_target_y(
-				-100.0, 100.0, HIT_OFFSETS, 4.0, 200.0, HIT_TOP, HIT_FLOOR
-			)
-		)
-	)
-
-
-func test_paddle_ai_has_no_hit_target_without_floor_bound() -> void:
-	var target: float = PaddleAIMath.nearest_hit_target_y(
-		300.0, 100.0, HIT_OFFSETS, HIT_MARGIN, SETTLE_DISTANCE, HIT_TOP, INF
-	)
-
-	assert_almost_eq(target, 206.0, 0.001)
-
-
-func test_paddle_ai_has_no_hit_target_when_window_is_outside_bounds() -> void:
-	var target: float = PaddleAIMath.nearest_hit_target_y(
-		0.0, 500.0, Vector2(-39.0, 60.0), 75.0, 8.0, -400.0, 265.0
-	)
-
-	assert_true(is_nan(target))
-
-
-func test_paddle_ai_grounded_hit_target_stays_at_bottom() -> void:
-	var target: float = PaddleAIMath.grounded_hit_target_y(
-		0.0, 350.0, Vector2(8.58, 59.29), 75.0, 8.0, 265.0
-	)
-
-	assert_almost_eq(target, 265.0, 0.001)
-
-
-func test_paddle_ai_grounded_hit_target_is_nan_when_bottom_is_out_of_window() -> void:
-	var target: float = PaddleAIMath.grounded_hit_target_y(
-		0.0, 100.0, Vector2(8.58, 59.29), 75.0, 8.0, 265.0
-	)
-
-	assert_true(is_nan(target))
 
 
 func test_paddle_ai_chooses_approach_ball(row = use_parameters(approach_choice_cases)) -> void:

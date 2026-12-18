@@ -27,82 +27,6 @@ static func random_offset(noise_range: float) -> float:
 	return clampf(randfn(0.0, noise_range), -noise_range * 2.0, noise_range * 2.0)
 
 
-## Whether the paddle can reach [param target_position] in [param seconds] from its current speed.
-static func can_reach(
-	current_position: float,
-	current_velocity: float,
-	target_position: float,
-	seconds: float,
-	max_speed: float,
-	acceleration: float,
-) -> bool:
-	var difference: float = target_position - current_position
-
-	if is_zero_approx(difference):
-		return true
-
-	if seconds <= 0.0 or max_speed <= 0.0 or acceleration <= 0.0:
-		return false
-
-	var direction: float = signf(difference)
-	var toward_speed: float = current_velocity * direction
-	var travel: float = 0.0
-
-	if toward_speed < 0.0:
-		var reverse_seconds: float = -toward_speed / acceleration
-
-		if seconds <= reverse_seconds:
-			return false
-
-		var away_distance: float = toward_speed * toward_speed / (2.0 * acceleration)
-		var remaining_seconds: float = seconds - reverse_seconds
-		var closing_distance: float = _distance_with_acceleration(
-			0.0, max_speed, acceleration, remaining_seconds
-		)
-
-		travel = closing_distance - away_distance
-	else:
-		travel = _distance_with_acceleration(toward_speed, max_speed, acceleration, seconds)
-
-	return travel >= absf(difference)
-
-
-## Nearest y to [param current_y] in [param arrival_y]'s shrunk hit window, or NAN.
-static func nearest_hit_target_y(
-	current_y: float,
-	arrival_y: float,
-	offsets: Vector2,
-	contact_margin: float,
-	settle_distance: float,
-	top: float,
-	bottom: float,
-) -> float:
-	var margin: float = contact_margin - settle_distance
-	var hit_min: float = arrival_y - offsets.y - margin
-	var hit_max: float = arrival_y - offsets.x + margin
-	var low: float = maxf(hit_min, top)
-	var high: float = hit_max if not is_finite(bottom) else minf(hit_max, bottom)
-
-	if low > high:
-		return NAN
-
-	return clampf(current_y, low, high)
-
-
-## Nearest y to [param current_y] in [param arrival_y]'s grounded hit window, or NAN.
-static func grounded_hit_target_y(
-	current_y: float,
-	arrival_y: float,
-	offsets: Vector2,
-	contact_margin: float,
-	settle_distance: float,
-	bottom: float,
-) -> float:
-	return nearest_hit_target_y(
-		current_y, arrival_y, offsets, contact_margin, settle_distance, bottom, bottom
-	)
-
-
 ## The soonest arrival's index, or [param held_index] unless beaten by [param switch_lead] seconds.
 static func first_arrival_index(
 	arrival_seconds: Array[float], held_index: int, switch_lead: float
@@ -145,17 +69,3 @@ static func choose_approach_index(
 	var chosen_candidate: int = first_arrival_index(candidate_seconds, held_candidate, switch_lead)
 
 	return candidate_indices[chosen_candidate]
-
-
-static func _distance_with_acceleration(
-	initial_speed: float, max_speed: float, acceleration: float, seconds: float
-) -> float:
-	var speed: float = clampf(initial_speed, 0.0, max_speed)
-	var time_to_max: float = (max_speed - speed) / acceleration
-
-	if seconds <= time_to_max:
-		return speed * seconds + 0.5 * acceleration * seconds * seconds
-
-	var distance_to_max: float = (speed + max_speed) * 0.5 * time_to_max
-
-	return distance_to_max + max_speed * (seconds - time_to_max)

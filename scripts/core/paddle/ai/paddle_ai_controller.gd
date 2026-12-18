@@ -99,58 +99,26 @@ func _wait_for_ball() -> void:
 
 
 func _can_reach(ball: Ball, arrival: FlightPrediction.Arrival) -> bool:
-	var contact_margin: float = paddle.get_half_height() + ball.get_radius()
-	var top: float = paddle.get_top_bound_y()
-	var bottom: float = paddle.get_bottom_bound_y()
-	var settle_distance: float = config.snap_threshold
-	var max_speed: float = _max_speed()
-
-	var standing_target: float = (
-		PaddleAIMath
-		. nearest_hit_target_y(
-			paddle.position.y,
+	var reach := (
+		PaddleAIReach
+		. new(
 			arrival.position_y,
 			paddle.get_racket_offset_bounds_y(),
-			contact_margin,
-			settle_distance,
-			top,
-			bottom,
-		)
-	)
-
-	if not is_nan(standing_target) and _can_move_to(standing_target, arrival.seconds, max_speed):
-		return true
-
-	if not is_finite(bottom):
-		return false
-
-	var grounded_target: float = (
-		PaddleAIMath
-		. grounded_hit_target_y(
-			paddle.position.y,
-			arrival.position_y,
 			paddle.get_grounded_racket_offset_bounds_y(),
-			contact_margin,
-			settle_distance,
-			bottom,
+			paddle.get_half_height() + ball.get_radius(),
+			config.snap_threshold,
+			paddle.get_top_bound_y(),
+			paddle.get_bottom_bound_y(),
 		)
 	)
 
-	if is_nan(grounded_target):
-		return false
-
-	return _can_move_to(grounded_target, arrival.seconds, max_speed)
-
-
-func _can_move_to(target_y: float, seconds: float, max_speed: float) -> bool:
 	return (
-		PaddleAIMath
-		. can_reach(
+		reach
+		. can_meet(
 			paddle.position.y,
 			paddle.velocity.y,
-			target_y,
-			seconds,
-			max_speed,
+			arrival.seconds,
+			_max_speed(),
 			config.tracking_acceleration,
 		)
 	)
