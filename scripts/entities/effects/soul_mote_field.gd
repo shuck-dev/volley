@@ -231,6 +231,10 @@ func _is_drawing(flight: SlotFlight) -> bool:
 func _position_of(flight: SlotFlight) -> Vector2:
 	var end := _catcher_position() if flight.follows_catcher else flight.end
 
+	# A landed flight's spawn time may belong to a clock that has since restarted.
+	if has_landed(flight):
+		return end
+
 	return SoulMoteCurve.point_at(flight.start, flight.control, end, flight.progress_at(_clock))
 
 
