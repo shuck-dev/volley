@@ -11,8 +11,8 @@ enum State { DRAINING, REFUNDING, SETTLED }
 
 const SPAWN_WINDOW := 0.5
 
-var _outbound: SoulMoteField
-var _returning: SoulMoteField
+var _outbound_field: SoulMoteField
+var _returning_field: SoulMoteField
 var _speed := 0.0
 var _launch_spread := 0.0
 
@@ -28,24 +28,24 @@ var _spawn_position: Callable
 var _item_position: Vector2
 
 
-## One mote of this flight, counting down to its landing on its own clock.
+## One mote of this flight, and the field drawing it.
 class FlyingMote:
 	var field: SoulMoteField
-	var slot := 0
-	var soul_value := 0
+	var flight: SoulMoteField.SlotFlight
 	var is_returning := false
-	var seconds_left := 0.0
 
 	func _init(
-		mote_field: SoulMoteField, mote_slot: int, carried_soul: int, returning: bool
+		mote_field: SoulMoteField, mote_flight: SoulMoteField.SlotFlight, is_heading_home: bool
 	) -> void:
 		field = mote_field
-		slot = mote_slot
-		soul_value = carried_soul
-		is_returning = returning
+		flight = mote_flight
+		is_returning = is_heading_home
 
-		# Counted here rather than on the field's clock, which restarts whenever the field idles.
-		seconds_left = mote_field.arrival_time(mote_slot) - mote_field.now()
+	func soul_value() -> int:
+		return flight.soul_value
+
+	func has_landed() -> bool:
+		return field.has_landed(flight)
 
 
 ## Flies motes on [param outbound_field] to the item and on [param returning_field] back from it.
@@ -56,8 +56,8 @@ func _init(
 	speed: float,
 	launch_spread_degrees: float
 ) -> void:
-	_outbound = outbound_field
-	_returning = returning_field
+	_outbound_field = outbound_field
+	_returning_field = returning_field
 	_speed = speed
 	_launch_spread = deg_to_rad(launch_spread_degrees)
 
@@ -71,7 +71,7 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
-	_land_due(delta)
+	_land_due()
 
 	if not _queue.is_empty():
 		_elapsed += delta
@@ -104,12 +104,15 @@ func refund(item: Vector2, spawn_position: Callable) -> void:
 	_spawn_position = spawn_position
 	_item_position = item
 
+	# A mote that reached the item is spent, so its soul comes back with the queue.
+	_land_due()
+
 	var owed: int = _spent
 	var turned: Array[FlyingMote] = []
 
 	for mote in _motes:
 		if not mote.is_returning:
-			owed -= mote.soul_value
+			owed -= mote.soul_value()
 
 		turned.append(_turn_back(mote))
 
@@ -119,18 +122,14 @@ func refund(item: Vector2, spawn_position: Callable) -> void:
 	_queue_release(SoulMath.split(owed))
 
 
-# A mote already headed home keeps flying, and one headed for the item turns where it is.
 func _turn_back(mote: FlyingMote) -> FlyingMote:
 	if mote.is_returning:
 		return mote
 
-	var turning_point := mote.field.position_of(mote.slot)
-
-	mote.field.retire(mote.slot)
-
 	var sign_point: Vector2 = _spawn_position.call()
+	var turned := mote.field.redirect(mote.flight, sign_point, _launch_angle(), _speed)
 
-	return _fly(mote.field, mote.soul_value, turning_point, sign_point, true)
+	return FlyingMote.new(mote.field, turned, true)
 
 
 func _queue_length_on_schedule() -> int:
@@ -148,36 +147,36 @@ func _release_next() -> void:
 	var sign_point: Vector2 = _spawn_position.call()
 
 	if _state == State.REFUNDING:
-		_motes.append(_fly(_returning, value, _item_position, sign_point, true))
+		_motes.append(_fly(_returning_field, value, _item_position, sign_point, true))
 
 		return
 
-	_motes.append(_fly(_outbound, value, sign_point, _item_position, false))
+	_motes.append(_fly(_outbound_field, value, sign_point, _item_position, false))
 
 	EconomyManager.subtract_soul(value)
 	_spent += value
 
 
 func _fly(
-	field: SoulMoteField, soul_value: int, start: Vector2, end: Vector2, is_returning: bool
+	field: SoulMoteField, soul_value: int, start: Vector2, end: Vector2, is_heading_home: bool
 ) -> FlyingMote:
-	var toward: Vector2 = (end - start).normalized()
-	var launch_direction := toward.rotated(randf_range(-_launch_spread, _launch_spread))
-	var slot := field.launch(soul_value, start, end, launch_direction, _speed)
+	var flight := field.launch(soul_value, start, end, _launch_angle(), _speed)
 
-	return FlyingMote.new(field, slot, soul_value, is_returning)
+	return FlyingMote.new(field, flight, is_heading_home)
 
 
-func _land_due(delta: float) -> void:
+func _launch_angle() -> float:
+	return randf_range(-_launch_spread, _launch_spread)
+
+
+func _land_due() -> void:
 	var still_flying: Array[FlyingMote] = []
 
 	for mote in _motes:
-		mote.seconds_left -= delta
-
-		if mote.seconds_left > 0.0:
+		if not mote.has_landed():
 			still_flying.append(mote)
 		elif mote.is_returning:
-			EconomyManager.refund_soul(mote.soul_value)
+			EconomyManager.refund_soul(mote.soul_value())
 
 	_motes = still_flying
 
