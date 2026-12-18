@@ -15,6 +15,10 @@ const BURST_END_SPEED := 20.0
 ## How many positions a trail keeps.
 const TRAIL_LENGTH := 12
 
+const SEGMENTS_PER_TRAIL := TRAIL_LENGTH - 1
+const VERTICES_PER_TRAIL := TRAIL_LENGTH * 2
+const INDICES_PER_TRAIL := SEGMENTS_PER_TRAIL * 6
+
 ## The additive layer behind the bodies that the glows and trails draw on.
 @export var glow_layer: Node2D
 
@@ -49,6 +53,12 @@ var catcher: SoulCatcher
 var _motes: Array[Mote] = []
 var _landing_shape := CircleShape2D.new()
 
+# Reused every frame, so the trails cost no allocation while the count holds.
+var _trail_points := PackedVector2Array()
+var _trail_colours := PackedColorArray()
+var _trail_indices := PackedInt32Array()
+var _trail_taper := PackedFloat32Array()
+
 
 ## One mote in flight, positioned in global space.
 class Mote:
@@ -64,6 +74,11 @@ class Mote:
 
 func _ready() -> void:
 	_landing_shape.radius = landing_radius
+
+	_trail_taper.resize(TRAIL_LENGTH)
+
+	for point_index in TRAIL_LENGTH:
+		_trail_taper[point_index] = float(point_index) / SEGMENTS_PER_TRAIL
 
 	_set_flying(false)
 
@@ -123,6 +138,10 @@ func release(soul_value: int, start: Vector2, heading: Vector2) -> void:
 	mote.previous_position = start
 	mote.heading = heading
 
+	# A full-length trail from the start keeps every strip the same shape.
+	mote.trail.resize(TRAIL_LENGTH)
+	mote.trail.fill(start)
+
 	_motes.append(mote)
 	_set_flying(true)
 
@@ -155,62 +174,69 @@ func _fly(mote: Mote, delta: float) -> void:
 		mote.speed = lerpf(BURST_SPEED, BURST_END_SPEED, mote.age / attract_delay)
 
 	mote.position += mote.heading * mote.speed * delta
+	mote.trail.remove_at(0)
 	mote.trail.append(mote.position)
-
-	if mote.trail.size() > TRAIL_LENGTH:
-		mote.trail.remove_at(0)
 
 
 # Every strip goes in one triangle array, as each polygon is its own draw call.
 func _draw_trails(glow_item: RID, drawn_positions: PackedVector2Array) -> void:
-	var points := PackedVector2Array()
-	var colours := PackedColorArray()
-	var indices := PackedInt32Array()
+	var mote_total := _motes.size()
+	var half_width := trail_width * 0.5
 
-	for mote_index in _motes.size():
+	_trail_points.resize(mote_total * VERTICES_PER_TRAIL)
+	_trail_colours.resize(mote_total * VERTICES_PER_TRAIL)
+	_size_trail_indices(mote_total)
+
+	for mote_index in mote_total:
 		var mote: Mote = _motes[mote_index]
-		var trail: PackedVector2Array = mote.trail.duplicate()
+		var trail: PackedVector2Array = mote.trail
+		var vertex := mote_index * VERTICES_PER_TRAIL
+		var previous_point: Vector2 = trail[0]
 
-		if trail.size() < 2:
-			continue
+		for point_index in TRAIL_LENGTH:
+			var taper: float = _trail_taper[point_index]
 
-		# The head follows the drawn mote rather than its last physics tick.
-		trail[trail.size() - 1] = drawn_positions[mote_index]
+			# The head follows the drawn mote rather than its last physics tick.
+			var point: Vector2 = (
+				drawn_positions[mote_index]
+				if point_index == SEGMENTS_PER_TRAIL
+				else trail[point_index]
+			)
+			var offset := (point - previous_point).orthogonal().normalized() * half_width * taper
+			var faded := Color(mote.colour, mote.colour.a * taper)
 
-		_add_trail_strip(trail, mote.colour, points, colours, indices)
+			_trail_points[vertex] = point + offset
+			_trail_points[vertex + 1] = point - offset
+			_trail_colours[vertex] = faded
+			_trail_colours[vertex + 1] = faded
 
-	if indices.is_empty():
-		return
+			vertex += 2
+			previous_point = point
 
-	RenderingServer.canvas_item_add_triangle_array(glow_item, indices, points, colours)
+	RenderingServer.canvas_item_add_triangle_array(
+		glow_item, _trail_indices, _trail_points, _trail_colours
+	)
 
 
-func _add_trail_strip(
-	trail: PackedVector2Array,
-	colour: Color,
-	points: PackedVector2Array,
-	colours: PackedColorArray,
-	indices: PackedInt32Array
-) -> void:
-	var first_vertex := points.size()
-	var last_index := trail.size() - 1
+# Each strip's indices depend only on its place in the array, so the array grows and truncates.
+func _size_trail_indices(trail_total: int) -> void:
+	var built := _trail_indices.size()
+	var needed := trail_total * INDICES_PER_TRAIL
 
-	for point_index in trail.size():
-		var along := float(point_index) / last_index
-		var segment_start := mini(point_index, last_index - 1)
-		var direction := trail[segment_start + 1] - trail[segment_start]
-		var offset := direction.orthogonal().normalized() * trail_width * 0.5 * along
-		var faded := Color(colour, colour.a * along)
+	_trail_indices.resize(needed)
 
-		points.append(trail[point_index] + offset)
-		points.append(trail[point_index] - offset)
-		colours.append(faded)
-		colours.append(faded)
+	for index_start in range(built, needed, 6):
+		var segment: int = index_start / 6
+		var corner: int = (
+			(segment / SEGMENTS_PER_TRAIL) * VERTICES_PER_TRAIL + (segment % SEGMENTS_PER_TRAIL) * 2
+		)
 
-	for segment_index in last_index:
-		var corner := first_vertex + segment_index * 2
-
-		indices.append_array([corner, corner + 1, corner + 2, corner + 1, corner + 3, corner + 2])
+		_trail_indices[index_start] = corner
+		_trail_indices[index_start + 1] = corner + 1
+		_trail_indices[index_start + 2] = corner + 2
+		_trail_indices[index_start + 3] = corner + 1
+		_trail_indices[index_start + 4] = corner + 3
+		_trail_indices[index_start + 5] = corner + 2
 
 
 func _draw_glows(glow_item: RID, drawn_positions: PackedVector2Array) -> void:
