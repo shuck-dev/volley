@@ -243,7 +243,7 @@ func _finish_sample() -> void:
 	_clear_sample()
 
 
-# Burst motes fly as data in a field, and shop motes are still nodes.
+# Burst motes are data in a field rather than nodes, so the node counter misses them.
 func _count_motes() -> int:
 	var total := _mote_nodes
 
