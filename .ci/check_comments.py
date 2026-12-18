@@ -24,6 +24,9 @@ TODO_LOWERCASE = re.compile(r"^\s*todo:")
 LINEAR_ID = re.compile(r"\bSH-\d+\b")
 URL = re.compile(r"\w+://\S*")
 BBCODE_SPAN = re.compile(r"\[code\].*?\[/code\]")
+BBCODE_TAG = re.compile(r"\[[^\]]*\]")
+SNAKE_CASE_NAME = re.compile(r"(?<![\w.])_?[A-Za-z0-9]+(?:_[A-Za-z0-9]+)+(?![\w])")
+CODE_FILE_NAME = re.compile(r"(?<![\w.])[\w/-]*\w\.(?:gd|tscn|tres|gdshaderinc|gdshader|png|svg|json|cfg)\b")
 DIGIT_COLON = re.compile(r"\d+(:\d+)+")
 LONG_LINE = 100
 VAR_DECLARATION = re.compile(r"^\s*(@\w+(\([^)]*\))?\s+)*(static\s+)?var\s")
@@ -276,6 +279,42 @@ def find_multi_sentence_docstrings(lines, path):
     return found
 
 
+def unmarked_name_problem(text):
+    """What a docstring line's text leaves unmarked, as a short message, or None when every code name sits in BBCode."""
+
+    if "`" in text:
+        return "docstring is BBCode, drop the backticks and wrap the name in [code] or a cross-reference tag"
+
+    prose = BBCODE_TAG.sub("", BBCODE_SPAN.sub("", URL.sub("", text)))
+
+    if CODE_FILE_NAME.search(prose):
+        return "docstring names a file bare, wrap it in [code]"
+
+    if SNAKE_CASE_NAME.search(prose):
+        return "docstring names a code identifier bare, wrap it in [code] or a cross-reference tag such as [member x] or [method x]"
+
+    return None
+
+
+def find_unmarked_docstring_names(lines, path):
+    """Docstring lines in a .gd file as (line index, message) where a code name sits outside BBCode."""
+    found = []
+
+    if not path.endswith(".gd"):
+        return found
+
+    for index, candidate in enumerate(comment_candidates(lines, path)):
+        if candidate is None or candidate.group(2) != "##":
+            continue
+
+        problem = unmarked_name_problem(candidate.group(3))
+
+        if problem is not None:
+            found.append((index, problem))
+
+    return found
+
+
 def find_multiline_var_docs(lines, path):
     found = []
 
@@ -476,6 +515,10 @@ def main(arguments):
         for index in find_multi_sentence_docstrings(lines, path):
             failed = True
             print(f"{path}:{index + 1}: a docstring holds one sentence: {lines[index].strip()}")
+
+        for index, problem in find_unmarked_docstring_names(lines, path):
+            failed = True
+            print(f"{path}:{index + 1}: {problem}: {lines[index].strip()}")
 
         for index in find_section_dividers(lines, path):
             failed = True
