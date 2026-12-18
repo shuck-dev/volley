@@ -9,10 +9,10 @@ const DENOMINATION_STEP := 10
 
 ## Colour for each denomination, smallest first.
 const DENOMINATION_COLOURS: Array[Color] = [
-	Color(1.0, 1.0, 1.0),
-	Color(0.45, 0.75, 1.0),
-	Color(0.6, 0.2, 0.9),
-	Color(1.0, 0.65, 0.15),
+	Color(1.0, 1.0, 1.0),  # White for 1 soul.
+	Color(0.45, 0.75, 1.0),  # Sky blue for 10.
+	Color(0.6, 0.2, 0.9),  # Purple for 100.
+	Color(1.0, 0.65, 0.15),  # Amber for 1,000 and up.
 ]
 
 
