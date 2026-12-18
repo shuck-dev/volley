@@ -6,10 +6,10 @@ var ball_levels: Dictionary[String, int] = {}
 ## Placement enum per owned ball.
 var ball_placement: Dictionary[String, int] = {}
 
-## Slot index per ball, meaningful only while IN_KIT (kit slot).
+## Slot index per ball, meaningful only while [constant Placement.IN_KIT] (kit slot).
 var ball_slot: Dictionary[String, int] = {}
 
-## World position per ball, meaningful only while LOOSE_IN_VENUE.
+## World position per ball, meaningful only while [constant Placement.LOOSE_IN_VENUE].
 var ball_venue_position: Dictionary[String, Vector2] = {}
 
 

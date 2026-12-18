@@ -129,7 +129,7 @@ func _dispatch_save_dict(data: Dictionary) -> void:
 			_slices[key].apply_save_dict({})
 
 
-## Clears progression and blocks writes until unblock_writes(), run deferred after a scene reload.
+## Clears progression and blocks writes until [method unblock_writes], run after a scene reload.
 func clear_save() -> void:
 	_write_blocked = true
 
@@ -146,7 +146,7 @@ func clear_save() -> void:
 	save_cleared.emit()
 
 
-## Lets saves write again and restarts autosave after clear_save().
+## Lets saves write again and restarts autosave after [method clear_save].
 func unblock_writes() -> void:
 	_write_blocked = false
 

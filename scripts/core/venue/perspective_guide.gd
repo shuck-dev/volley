@@ -7,7 +7,7 @@ extends Node2D
 const GRAB_RADIUS: float = 32.0
 
 @export_group("Horizon")
-## When on, dragging only slides the vanishing point along the horizon at horizon_y.
+## When on, dragging only slides the vanishing point along the horizon at [member horizon_y].
 @export var lock_horizon: bool = true:
 	set(value):
 		lock_horizon = value

@@ -4,7 +4,7 @@ class_name PaddleAIMath
 extends RefCounted
 
 
-## Speed that closes on the target and brakes to rest settle_distance short of it.
+## Speed that closes on the target and brakes to rest [param settle_distance] short of it.
 static func approach_velocity(
 	current_velocity: float,
 	difference: float,
@@ -19,7 +19,7 @@ static func approach_velocity(
 	return move_toward(current_velocity, signf(difference) * target_speed, acceleration * delta)
 
 
-## Returns a normally distributed offset in pixels, clamped to twice noise_range, or 0 for none.
+## Returns a normally distributed offset in pixels, clamped to twice [param noise_range].
 static func random_offset(noise_range: float) -> float:
 	if noise_range <= 0.0:
 		return 0.0

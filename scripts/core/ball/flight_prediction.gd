@@ -34,7 +34,7 @@ class Path:
 		_bounds = bounds
 		_lowest_y = bounds.floor_y - radius
 
-	## Returns where and when the flight first crosses target_x, or null if it turns away or is late.
+	## Returns where and when the flight first crosses [param target_x], or null if it never does.
 	func arrival_at(target_x: float, step_seconds: float, max_seconds: float) -> Arrival:
 		_heading_x = signf(target_x - _position.x)
 		_has_turned_away = _speed <= 0.0 or _heading_x * _velocity.x <= 0.0

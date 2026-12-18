@@ -78,7 +78,7 @@ func get_placement(ball_key: String) -> Placement.Location:
 	return _get_placement(ball_key)
 
 
-## True when the item's placement is LOOSE_IN_VENUE.
+## True when the item's placement is [constant Placement.LOOSE_IN_VENUE].
 func is_loose_in_venue(ball_key: String) -> bool:
 	return _state.ball_placement.get(ball_key, -1) == Placement.Location.LOOSE_IN_VENUE
 

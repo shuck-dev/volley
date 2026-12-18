@@ -7,7 +7,7 @@ const MAX_LEVELS := 3
 @export var key: StringName
 @export var display_name: String
 
-## Card text, with {per_level} and {top} filled from percentages of stat_base_value.
+## Text with [code]{per_level}[/code] and [code]{top}[/code] filled from [member stat_base_value].
 @export_multiline var description: String
 
 ## The icon texture's uid, loaded on demand so a missing file cannot break the definition.
@@ -17,14 +17,14 @@ const MAX_LEVELS := 3
 ## The stat the level values act on, where zero leaves the text as written.
 @export var stat_base_value := 0.0
 
-## At most MAX_LEVELS, with further levels on a card that sets continues_upgrade.
+## At most [constant MAX_LEVELS], with more levels on a card that sets [member continues_upgrade].
 @export var levels: Array[UpgradeLevel] = []
 
 @export_group("Unlock")
 ## Must be owned at level one or more before this upgrade can be bought, empty for the root.
 @export var required_upgrade: StringName
 
-## The line this card extends, while required_upgrade names the card before it.
+## The line this card extends, while [member required_upgrade] names the card before it.
 @export var continues_upgrade: StringName
 
 ## Kept off the board until play reveals it.
@@ -50,17 +50,17 @@ func is_continuation() -> bool:
 	return continues_upgrade != &""
 
 
-## Whether owning the required upgrade at required_level opens this one.
+## Whether owning the required upgrade at [param required_level] opens this one.
 func is_unlocked_by(required_level: int) -> bool:
 	return required_upgrade == &"" or required_level > 0
 
 
-## The soul cost of the level after owned_level.
+## The soul cost of the level after [param owned_level].
 func get_next_cost_at(owned_level: int) -> int:
 	return levels[owned_level].cost
 
 
-## Whether the next level can be bought from owned_level with the given soul balance.
+## Whether the next level can be bought from [param owned_level] with the given soul balance.
 func can_buy_at(owned_level: int, required_level: int, soul_balance: int) -> bool:
 	if not is_unlocked_by(required_level) or is_maxed_at(owned_level):
 		return false
@@ -68,7 +68,7 @@ func can_buy_at(owned_level: int, required_level: int, soul_balance: int) -> boo
 	return soul_balance >= get_next_cost_at(owned_level)
 
 
-## The level resource for owned_level, or null when none is owned.
+## The level resource for [param owned_level], or null when none is owned.
 func get_owned_level_at(owned_level: int) -> UpgradeLevel:
 	# A save can hold more levels than an upgrade has after a rebalance cuts some.
 	var capped_level := mini(owned_level, levels.size())

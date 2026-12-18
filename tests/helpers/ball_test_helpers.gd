@@ -1,7 +1,7 @@
 class_name BallTestHelpers
 extends RefCounted
 
-## Shared fixtures for ball-drag and ball_tracker test suites.
+## Shared fixtures for ball-drag and [BallTracker] test suites.
 
 const BallKitScript: GDScript = preload("res://scripts/items/kit/ball_kit.gd")
 
@@ -107,7 +107,7 @@ class RestoreOnFree:
 		_on_free.call()
 
 
-## Real ball.tscn instance so every BallDefinition has an instantiable scene.
+## Real [code]ball.tscn[/code] instance so every BallDefinition has an instantiable scene.
 static func stub_ball_scene() -> PackedScene:
 	return load("res://scenes/balls/ball.tscn")
 
