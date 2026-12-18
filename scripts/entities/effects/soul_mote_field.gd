@@ -169,15 +169,13 @@ func _draw_trails(glow_item: RID, drawn_positions: PackedVector2Array) -> void:
 
 	for mote_index in _motes.size():
 		var mote: Mote = _motes[mote_index]
-		var trail: PackedVector2Array = mote.trail.duplicate()
 
-		if trail.size() < 2:
+		if mote.trail.size() < 2:
 			continue
 
-		# The head follows the drawn mote rather than its last physics tick.
-		trail[trail.size() - 1] = drawn_positions[mote_index]
-
-		_add_trail_strip(trail, mote.colour, points, colours, indices)
+		_add_trail_strip(
+			mote.trail, drawn_positions[mote_index], mote.colour, points, colours, indices
+		)
 
 	if indices.is_empty():
 		return
@@ -185,8 +183,10 @@ func _draw_trails(glow_item: RID, drawn_positions: PackedVector2Array) -> void:
 	RenderingServer.canvas_item_add_triangle_array(glow_item, indices, points, colours)
 
 
+# The head point follows the drawn mote rather than its last physics tick.
 func _add_trail_strip(
 	trail: PackedVector2Array,
+	head: Vector2,
 	colour: Color,
 	points: PackedVector2Array,
 	colours: PackedColorArray,
@@ -197,13 +197,17 @@ func _add_trail_strip(
 
 	for point_index in trail.size():
 		var along := float(point_index) / last_index
+		var point: Vector2 = head if point_index == last_index else trail[point_index]
 		var segment_start := mini(point_index, last_index - 1)
-		var direction := trail[segment_start + 1] - trail[segment_start]
+		var segment_end: Vector2 = (
+			head if segment_start + 1 == last_index else trail[segment_start + 1]
+		)
+		var direction := segment_end - trail[segment_start]
 		var offset := direction.orthogonal().normalized() * trail_width * 0.5 * along
 		var faded := Color(colour, colour.a * along)
 
-		points.append(trail[point_index] + offset)
-		points.append(trail[point_index] - offset)
+		points.append(point + offset)
+		points.append(point - offset)
 		colours.append(faded)
 		colours.append(faded)
 
