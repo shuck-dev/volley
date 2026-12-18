@@ -7,8 +7,8 @@ const MOTE_CAP := 250
 ## The factor between neighbouring mote values.
 const DENOMINATION_STEP := 10
 
-## Motes of 1 and 10 are [color=#ffffff]white[/color] and [color=#73bfff]sky blue[/color].
-## Motes of 100 are [color=#9933e6]purple[/color], and larger ones [color=#ffa626]amber[/color].
+## 1 ([color=#ffffff]white[/color]), 10 ([color=#73bfff]sky blue[/color]).
+## 100 ([color=#9933e6]purple[/color]), 1,000+ ([color=#ffa626]amber[/color]).
 const DENOMINATION_COLOURS: Array[Color] = [
 	Color(1.0, 1.0, 1.0),
 	Color(0.45, 0.75, 1.0),
