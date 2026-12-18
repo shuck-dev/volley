@@ -115,7 +115,7 @@ func mote_count() -> int:
 	return _landings.size()
 
 
-# The shaders read a mote's flight out of its instance transform, which holds full precision.
+# The shaders read a mote's flight out of its single-precision instance transform.
 # The renderer hands colour and custom data over as half floats, too coarse for times.
 static func _pack_flight(
 	start: Vector2, drift_point: Vector2, spawn_time: float, flight_seconds: float
