@@ -1,0 +1,11 @@
+shader_type canvas_item;
+render_mode skip_vertex_transform;
+
+#include "res://assets/shaders/soul_mote_flight.gdshaderinc"
+
+// Width in pixels the body draws at.
+uniform float size = 15.36;
+
+void vertex() {
+	place_quad(MODEL_MATRIX, size, VERTEX, COLOR);
+}

@@ -15,6 +15,7 @@ signal partner_changed
 @export var autoplay_controller: AutoplayController
 @export var tier_reward_handler: TierRewardHandler
 @export var soul_burst_handler: SoulBurstHandler
+@export var soul_mote_field: SoulMoteField
 
 @export_group("Bounds")
 @export var soul_bound: Marker2D
@@ -97,7 +98,7 @@ func _spawn_player_paddle() -> void:
 
 func _wire_paddle() -> void:
 	autoplay_controller.paddle = player_paddle
-	soul_burst_handler.player_catcher = player_paddle.soul_catcher
+	soul_mote_field.catcher = player_paddle.soul_catcher
 	player_paddle.paddle_hit.connect(_on_paddle_hit)
 
 
