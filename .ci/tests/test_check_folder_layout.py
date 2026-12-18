@@ -1,0 +1,70 @@
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import check_folder_layout as check
+
+
+class CountsFolderFiles(unittest.TestCase):
+    def test_gd_tscn_and_tres_count_and_sidecars_and_other_files_do_not(self):
+        counts = check.folder_counts(
+            [
+                "scripts/effects/mote.gd",
+                "scripts/effects/mote.gd.uid",
+                "scripts/effects/mote.tscn",
+                "scripts/effects/mote.tres",
+                "scripts/effects/mote.gdshader",
+                "scripts/effects/README.md",
+            ]
+        )
+
+        self.assertEqual(counts, {"scripts/effects": 3})
+
+    def test_subfolder_files_count_toward_their_own_folder(self):
+        counts = check.folder_counts(["scripts/effects/mote.gd", "scripts/effects/motes/field.gd"])
+
+        self.assertEqual(counts, {"scripts/effects": 1, "scripts/effects/motes": 1})
+
+    def test_addon_files_do_not_count(self):
+        counts = check.folder_counts(["addons/gut/gut.gd"])
+
+        self.assertEqual(counts, {})
+
+    def test_leading_dot_slash_is_ignored(self):
+        counts = check.folder_counts(["./scripts/effects/mote.gd"])
+
+        self.assertEqual(counts, {"scripts/effects": 1})
+
+
+class SelectsChangedFolders(unittest.TestCase):
+    def test_only_counted_changed_files_name_their_folder(self):
+        folders = check.changed_folders(
+            ["scripts/effects/mote.gd", "scripts/effects/mote.gd.uid", "docs/guide.md"]
+        )
+
+        self.assertEqual(folders, {"scripts/effects"})
+
+
+class RejectsOverLimitFolders(unittest.TestCase):
+    def test_ten_direct_files_pass(self):
+        counts = check.folder_counts([f"scripts/many/file_{number}.gd" for number in range(10)])
+
+        self.assertEqual(list(check.violations({"scripts/many"}, counts)), [])
+
+    def test_eleven_direct_files_fail(self):
+        counts = check.folder_counts([f"scripts/many/file_{number}.gd" for number in range(11)])
+
+        self.assertEqual(list(check.violations({"scripts/many"}, counts)), [("scripts/many", 11)])
+
+    def test_sidecars_do_not_push_folder_over_limit(self):
+        paths = [f"scripts/many/file_{number}.gd" for number in range(10)]
+        counts = check.folder_counts(paths + [path + ".uid" for path in paths])
+
+        self.assertEqual(list(check.violations({"scripts/many"}, counts)), [])
+
+    def test_untouched_over_limit_folder_is_not_reported(self):
+        counts = check.folder_counts([f"scripts/many/file_{number}.gd" for number in range(11)])
+
+        self.assertEqual(list(check.violations(set(), counts)), [])
