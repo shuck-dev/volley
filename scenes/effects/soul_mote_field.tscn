@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://c8kt21m32iwr"]
+
+[ext_resource type="Script" uid="uid://b2c46csywkrnh" path="res://scripts/entities/effects/soul_mote_field.gd" id="1_field"]
+[ext_resource type="Texture2D" uid="uid://cwmjeugx3pay5" path="res://assets/sprites/ball.png" id="2_body_texture"]
+[ext_resource type="Texture2D" uid="uid://t2jmres1v5ti" path="res://assets/effects/glow.png" id="3_glow_texture"]
+[ext_resource type="Shader" uid="uid://l0jva6v41t4a" path="res://assets/shaders/soul_mote_body.gdshader" id="4_body_shader"]
+[ext_resource type="Shader" uid="uid://ljf7amh1akwk" path="res://assets/shaders/soul_mote_glow.gdshader" id="5_glow_shader"]
+[ext_resource type="Shader" uid="uid://bkq8kclj72gk1" path="res://assets/shaders/soul_mote_trail.gdshader" id="6_trail_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mote_body"]
+shader = ExtResource("4_body_shader")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mote_glow"]
+shader = ExtResource("5_glow_shader")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mote_trail"]
+shader = ExtResource("6_trail_shader")
+
+[node name="SoulMoteField" type="Node2D" unique_id=1174665063 node_paths=PackedStringArray("bodies", "glows", "trails")]
+top_level = true
+script = ExtResource("1_field")
+bodies = NodePath("Bodies")
+glows = NodePath("Glows")
+trails = NodePath("Trails")
+
+[node name="Bodies" type="MultiMeshInstance2D" parent="." unique_id=274192065]
+material = SubResource("ShaderMaterial_mote_body")
+texture = ExtResource("2_body_texture")
+
+[node name="Trails" type="MultiMeshInstance2D" parent="." unique_id=1850916784]
+material = SubResource("ShaderMaterial_mote_trail")
+
+[node name="Glows" type="MultiMeshInstance2D" parent="." unique_id=250611404]
+material = SubResource("ShaderMaterial_mote_glow")
+texture = ExtResource("3_glow_texture")

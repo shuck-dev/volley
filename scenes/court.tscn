@@ -9,12 +9,7 @@
 [ext_resource type="Script" uid="uid://ulwn26l028yy" path="res://scripts/court/tier_reward_handler.gd" id="18_trh"]
 [ext_resource type="Script" uid="uid://hlcqu17hse14" path="res://scripts/court/soul_burst_handler.gd" id="19_sbh"]
 [ext_resource type="Texture2D" uid="uid://dv1gp0gevfo0a" path="res://assets/ball_box.png" id="20_revm4"]
-[ext_resource type="Script" uid="uid://b2c46csywkrnh" path="res://scripts/entities/effects/soul_mote_field.gd" id="21_smf"]
-[ext_resource type="Texture2D" uid="uid://cwmjeugx3pay5" path="res://assets/sprites/ball.png" id="22_mote_body"]
-[ext_resource type="Texture2D" uid="uid://t2jmres1v5ti" path="res://assets/effects/glow.png" id="23_mote_glow"]
-[ext_resource type="Shader" uid="uid://l0jva6v41t4a" path="res://assets/shaders/soul_mote_body.gdshader" id="24_mote_body_shader"]
-[ext_resource type="Shader" uid="uid://ljf7amh1akwk" path="res://assets/shaders/soul_mote_glow.gdshader" id="25_mote_glow_shader"]
-[ext_resource type="Shader" uid="uid://bkq8kclj72gk1" path="res://assets/shaders/soul_mote_trail.gdshader" id="26_mote_trail_shader"]
+[ext_resource type="PackedScene" uid="uid://c8kt21m32iwr" path="res://scenes/effects/soul_mote_field.tscn" id="21_smf"]
 [ext_resource type="Script" uid="uid://cbjvktojqsqqd" path="res://scripts/items/drop_targets/court_drop_target.gd" id="26_cdt"]
 [ext_resource type="Script" uid="uid://clyfa8heojc04" path="res://scripts/items/drop_targets/venue_drop_target.gd" id="27_vdt"]
 [ext_resource type="PackedScene" uid="uid://dy6p4pqo6w2tv" path="res://scenes/entities/wall.tscn" id="28_wall"]
@@ -27,15 +22,6 @@ size = Vector2(1567, 1110)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_venue_drop"]
 size = Vector2(3800, 1440)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_mote_body"]
-shader = ExtResource("24_mote_body_shader")
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_mote_glow"]
-shader = ExtResource("25_mote_glow_shader")
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_mote_trail"]
-shader = ExtResource("26_mote_trail_shader")
 
 [node name="Court" type="Node2D" unique_id=75800363 node_paths=PackedStringArray("autoplay_controller", "tier_reward_handler", "soul_burst_handler", "soul_mote_field", "soul_bound", "floor_shape", "player_spawn", "partner_spawn", "court_ball_spawn")]
 script = ExtResource("1_tbgi4")
@@ -90,23 +76,7 @@ config = ExtResource("8_85g3d")
 script = ExtResource("19_sbh")
 mote_field = NodePath("../SoulMoteField")
 
-[node name="SoulMoteField" type="Node2D" parent="." unique_id=365321560 node_paths=PackedStringArray("bodies", "glows", "trails")]
-top_level = true
-script = ExtResource("21_smf")
-bodies = NodePath("Bodies")
-glows = NodePath("Glows")
-trails = NodePath("Trails")
-
-[node name="Bodies" type="MultiMeshInstance2D" parent="SoulMoteField" unique_id=274192065]
-material = SubResource("ShaderMaterial_mote_body")
-texture = ExtResource("22_mote_body")
-
-[node name="Trails" type="MultiMeshInstance2D" parent="SoulMoteField" unique_id=1850916784]
-material = SubResource("ShaderMaterial_mote_trail")
-
-[node name="Glows" type="MultiMeshInstance2D" parent="SoulMoteField" unique_id=250611404]
-material = SubResource("ShaderMaterial_mote_glow")
-texture = ExtResource("23_mote_glow")
+[node name="SoulMoteField" parent="." unique_id=365321560 instance=ExtResource("21_smf")]
 
 [node name="TierRewardHandler" type="Node" parent="." unique_id=577807746 node_paths=PackedStringArray("soul_burst_handler")]
 script = ExtResource("18_trh")
