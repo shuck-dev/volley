@@ -103,8 +103,8 @@ func _can_reach(ball: Ball, arrival: FlightPrediction.Arrival) -> bool:
 	var top: float = paddle.get_top_bound_y()
 	var bottom: float = paddle.get_bottom_bound_y()
 	var settle_distance: float = config.snap_threshold
-
 	var max_speed: float = _max_speed()
+
 	var standing_target: float = (
 		PaddleAIMath
 		. nearest_hit_target_y(
