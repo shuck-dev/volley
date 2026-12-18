@@ -53,6 +53,29 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## Returns the panel in the open tab, null when no tab is open.
+func get_active_panel() -> Control:
+	return _active_panel
+
+
+## Returns the panel node named [param name_str], or null when none matches.
+func get_panel_by_name(name_str: String) -> Control:
+	for panel in _panels:
+		if panel.name == name_str:
+			return panel
+
+	return null
+
+
+## Opens the tab of the panel node named [param name_str], doing nothing when none matches.
+func switch_tab_by_name(name_str: String) -> void:
+	for index in _panels.size():
+		if _panels[index].name == name_str:
+			_switch_tab(index)
+
+			return
+
+
 func _collect_panels() -> void:
 	for child in content_area.get_children():
 		var panel := child as Control
@@ -263,26 +286,3 @@ func _on_clear_save_pressed() -> void:
 	SaveManager.clear_save()
 	get_tree().reload_current_scene()
 	SaveManager.unblock_writes.call_deferred()
-
-
-## Returns the panel in the open tab, null when no tab is open.
-func get_active_panel() -> Control:
-	return _active_panel
-
-
-## Returns the panel node named [param name_str], or null when none matches.
-func get_panel_by_name(name_str: String) -> Control:
-	for panel in _panels:
-		if panel.name == name_str:
-			return panel
-
-	return null
-
-
-## Opens the tab of the panel node named [param name_str], doing nothing when none matches.
-func switch_tab_by_name(name_str: String) -> void:
-	for index in _panels.size():
-		if _panels[index].name == name_str:
-			_switch_tab(index)
-
-			return

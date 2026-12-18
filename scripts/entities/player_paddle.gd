@@ -21,6 +21,16 @@ func _ready() -> void:
 	super()
 
 
+## The smallest return angle off horizontal in degrees, lowered by the return angle upgrade.
+func get_return_angle_floor_degrees() -> float:
+	return maxf(super() - UpgradeManager.get_bonus(&"return_angle"), 0.0)
+
+
+## Where the racket rests in mid stance, so a ball at or below that height needs the low stance.
+func low_stance_offset_y() -> float:
+	return mid_anchor.position.y
+
+
 func _physics_move(_delta: float) -> void:
 	if input_blocked:
 		return
@@ -42,11 +52,6 @@ func _resolved_paddle_speed() -> float:
 	return super() + UpgradeManager.get_bonus(&"movement_speed")
 
 
-## The smallest return angle off horizontal in degrees, lowered by the return angle upgrade.
-func get_return_angle_floor_degrees() -> float:
-	return maxf(super() - UpgradeManager.get_bonus(&"return_angle"), 0.0)
-
-
 func _bind_stat_updates() -> void:
 	super()
 	UpgradeManager.upgrade_level_changed.connect(_refresh_from_stats.unbind(2))
@@ -61,11 +66,6 @@ func _on_animation_state_changed(state: StringName) -> void:
 		racket_hitbox.position = mid_anchor.position
 	else:
 		racket_hitbox.position = _default_racket_position
-
-
-## Where the racket rests in mid stance, so a ball at or below that height needs the low stance.
-func low_stance_offset_y() -> float:
-	return mid_anchor.position.y
 
 
 func _is_crouching() -> bool:

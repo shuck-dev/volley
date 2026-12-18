@@ -38,6 +38,20 @@ func _ready() -> void:
 	visible = false
 
 
+func _process(_delta: float) -> void:
+	if dev_visible:
+		queue_redraw()
+
+
+func _draw() -> void:
+	for paddle in _paddles:
+		if not is_instance_valid(paddle):
+			continue
+
+		_draw_cone(paddle)
+		_draw_last_hit(paddle)
+
+
 ## Sets the paddles whose bounce cones are drawn.
 func set_paddles(paddles: Array[Paddle]) -> void:
 	for subscribed: Variant in _paddle_subscriptions.keys():
@@ -71,20 +85,6 @@ func set_dev_visible(value: bool) -> void:
 
 	if value:
 		queue_redraw()
-
-
-func _process(_delta: float) -> void:
-	if dev_visible:
-		queue_redraw()
-
-
-func _draw() -> void:
-	for paddle in _paddles:
-		if not is_instance_valid(paddle):
-			continue
-
-		_draw_cone(paddle)
-		_draw_last_hit(paddle)
 
 
 # The overlay draws on its CanvasLayer, so world points go through the main canvas transform.

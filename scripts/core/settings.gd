@@ -49,6 +49,18 @@ func get_value(section: String, key: String, default: Variant = null) -> Variant
 	return _config.get_value(section, key, default)
 
 
+## Lists the configured resolutions that fit within the screen.
+func get_available_resolutions() -> Array[Vector2i]:
+	var screen: Vector2i = DisplayServer.screen_get_size()
+	var result: Array[Vector2i] = []
+
+	for res: Vector2i in _defaults.resolution_list:
+		if res.x <= screen.x and res.y <= screen.y:
+			result.append(res)
+
+	return result
+
+
 func _apply_all() -> void:
 	_apply_audio()
 	_apply_display()
@@ -140,15 +152,3 @@ func _set_bus_volume(bus_name: String, linear: float) -> void:
 		return
 
 	AudioServer.set_bus_volume_db(index, linear_to_db(linear))
-
-
-## Lists the configured resolutions that fit within the screen.
-func get_available_resolutions() -> Array[Vector2i]:
-	var screen: Vector2i = DisplayServer.screen_get_size()
-	var result: Array[Vector2i] = []
-
-	for res: Vector2i in _defaults.resolution_list:
-		if res.x <= screen.x and res.y <= screen.y:
-			result.append(res)
-
-	return result
