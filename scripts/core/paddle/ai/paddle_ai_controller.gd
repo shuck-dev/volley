@@ -173,7 +173,7 @@ func _track(arrival: FlightPrediction.Arrival, delta: float) -> void:
 	var arrival_y: float = (
 		arrival.position_y if arrival != null else _approach.ball.global_position.y
 	)
-	var predicted_y: float = PaddleAIMath.clamp_to_bounds(
+	var predicted_y: float = clampf(
 		arrival_y, paddle.get_top_bound_y(), paddle.get_bottom_bound_y()
 	)
 

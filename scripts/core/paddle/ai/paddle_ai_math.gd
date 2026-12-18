@@ -103,11 +103,6 @@ static func grounded_hit_target_y(
 	)
 
 
-## Clamps [param value] between [param top] and [param bottom].
-static func clamp_to_bounds(value: float, top: float, bottom: float) -> float:
-	return clampf(value, top, bottom)
-
-
 ## The soonest arrival's index, or [param held_index] unless beaten by [param switch_lead] seconds.
 static func first_arrival_index(
 	arrival_seconds: Array[float], held_index: int, switch_lead: float
