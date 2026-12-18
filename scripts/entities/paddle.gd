@@ -13,7 +13,7 @@ signal paddle_hit(ball: Ball)
 ## The hitbox a ball must overlap to be struck.
 @export var racket_hitbox: RacketHitbox
 
-## Detects the court floor, falling back to CharacterBody2D.is_on_floor() when null.
+## Detects the court floor, falling back to [method CharacterBody2D.is_on_floor] when null.
 @export var ground_ray: RayCast2D
 
 @export_group("Travel")

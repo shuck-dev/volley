@@ -127,6 +127,8 @@ class FlagsUnmarkedDocstringNames(unittest.TestCase):
         self.assertEqual(self.flagged("## It mirrors flight_point in the shader."), [0])
         self.assertEqual(self.flagged("## Counts soul_value per hit."), [0])
         self.assertEqual(self.flagged("## Caps at MAX_LEVELS."), [0])
+        self.assertEqual(self.flagged("## Falls back to CharacterBody2D.is_on_floor when null."), [0])
+        self.assertEqual(self.flagged("## Reads Ball.soul_value per hit."), [0])
 
     def test_bare_file_name_is_flagged(self):
         for name in ["ball.tscn", "soul_mote_flight.gdshaderinc", "icon.png", "capture.gd", "a.json"]:
