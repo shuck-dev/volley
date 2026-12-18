@@ -258,8 +258,10 @@ func _wake() -> void:
 
 # A landed slot keeps its old spawn time, which a restarted clock would bring back into flight.
 func _retire_used_slots() -> void:
+	var unused := _unused_flight()
+
 	for slot in _slots_used:
-		_write_slot_data(slot, _unused_flight())
+		_write_slot_data(slot, unused)
 
 	_slots_used = 0
 	_next_slot = 0
@@ -302,13 +304,14 @@ func _build_quad() -> ArrayMesh:
 	for corner in QUAD_CORNERS:
 		uvs.append(corner + Vector2(0.5, 0.5))
 
-	return _build_mesh(vertices, uvs, PackedInt32Array([0, 1, 2, 0, 2, 3]))
+	return _build_mesh(
+		Mesh.PRIMITIVE_TRIANGLES, vertices, uvs, PackedInt32Array([0, 1, 2, 0, 2, 3])
+	)
 
 
 # Each vertex holds how far along the trail it sits in x and its side in y, for the shader.
 func _build_strip() -> ArrayMesh:
 	var vertices := PackedVector2Array()
-	var indices := PackedInt32Array()
 	var last_point := trail_points - 1
 
 	for point_index in trail_points:
@@ -317,16 +320,16 @@ func _build_strip() -> ArrayMesh:
 		vertices.append(Vector2(along, -1.0))
 		vertices.append(Vector2(along, 1.0))
 
-	for segment_index in last_point:
-		var near := segment_index * 2
-
-		indices.append_array([near, near + 1, near + 2, near + 1, near + 3, near + 2])
-
-	return _build_mesh(vertices, PackedVector2Array(), indices)
+	return _build_mesh(
+		Mesh.PRIMITIVE_TRIANGLE_STRIP, vertices, PackedVector2Array(), PackedInt32Array()
+	)
 
 
 func _build_mesh(
-	vertices: PackedVector2Array, uvs: PackedVector2Array, indices: PackedInt32Array
+	primitive: Mesh.PrimitiveType,
+	vertices: PackedVector2Array,
+	uvs: PackedVector2Array,
+	indices: PackedInt32Array
 ) -> ArrayMesh:
 	var colours := PackedColorArray()
 	colours.resize(vertices.size())
@@ -336,14 +339,14 @@ func _build_mesh(
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices
 	arrays[Mesh.ARRAY_COLOR] = colours
-	arrays[Mesh.ARRAY_INDEX] = indices
 
 	if not uvs.is_empty():
 		arrays[Mesh.ARRAY_TEX_UV] = uvs
 
+	if not indices.is_empty():
+		arrays[Mesh.ARRAY_INDEX] = indices
+
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(
-		Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, Mesh.ARRAY_FLAG_USE_2D_VERTICES
-	)
+	mesh.add_surface_from_arrays(primitive, arrays, [], {}, Mesh.ARRAY_FLAG_USE_2D_VERTICES)
 
 	return mesh
