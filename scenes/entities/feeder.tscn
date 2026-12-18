@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bxmlkfhnfavmh"]
 
-[ext_resource type="Script" uid="uid://br3slm52quq3m" path="res://scripts/court/feeder.gd" id="1_feeder"]
+[ext_resource type="Script" uid="uid://br3slm52quq3m" path="res://scripts/court/feeder/feeder.gd" id="1_feeder"]
 [ext_resource type="Texture2D" uid="uid://bl0p5jlnp3ax8" path="res://assets/sprites/feeder.tmp.png" id="2_body"]
 [ext_resource type="Script" uid="uid://bsakcpqh60xqt" path="res://scripts/entities/ball/grab_area.gd" id="3_grab"]
 [ext_resource type="Script" uid="uid://bwflnunjkuy7w" path="res://scripts/items/placement_link.gd" id="4_link"]
@@ -11,6 +11,7 @@
 [ext_resource type="Shader" uid="uid://d4iuvwtborv6p" path="res://assets/shaders/glow.gdshader" id="9_glow"]
 [ext_resource type="Texture2D" uid="uid://c6vp4qb1fnnsi" path="res://assets/sprites/feeder_tube.tmp.png" id="10_tube"]
 [ext_resource type="Texture2D" uid="uid://xcvju0syhd1m" path="res://assets/sprites/feeder_tube_rim.tmp.png" id="11_rim"]
+[ext_resource type="Script" uid="uid://dd2bb5d8ulnvl" path="res://scripts/components/dial_needle.gd" id="12_needle"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feeder_drop"]
 size = Vector2(80, 110)
@@ -102,6 +103,10 @@ damping_min = 60.0
 damping_max = 100.0
 scale_amount_max = 1.6
 color_ramp = SubResource("Gradient_spark_cooling")
+
+[node name="Needle" type="Node2D" parent="DialPoint" unique_id=553346700 node_paths=PackedStringArray("gauge")]
+script = ExtResource("12_needle")
+gauge = NodePath("../../DialInset/Gauge")
 
 [node name="DialInset" type="Node2D" parent="." unique_id=944745292 node_paths=PackedStringArray("dial_point")]
 z_index = 10

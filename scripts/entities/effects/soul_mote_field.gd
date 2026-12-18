@@ -1,10 +1,10 @@
-## Flies burst soul motes on curves the GPU draws, so a flying mote costs the CPU nothing.
+## Flies soul motes on curves the GPU draws, so a flying mote costs the CPU nothing.
 ## The shaders draw in global space, so the field and its drawers stay at the origin.
 
 class_name SoulMoteField
 extends Node2D
 
-## Emitted once per frame with the soul of every mote whose flight ended in it.
+## Emitted once per frame with the soul of every released burst mote whose flight ended in it.
 signal souls_landed(soul: int)
 
 ## A spawn time this far back keeps an unused instance hidden.
@@ -30,30 +30,74 @@ const QUAD_CORNERS: Array[Vector2] = [
 ## Most motes drawn at once, past which the oldest stops drawing while its soul still lands.
 @export_range(1, 8192) var capacity := 2048
 
-@export_group("Flight")
-## Seconds a mote spends drifting out before it turns for the catcher.
+@export_group("Burst")
+## Seconds a burst mote spends drifting out before it turns for the catcher.
 @export_range(0.1, 10.0) var attract_delay := 2.0
 
-## Speed in pixels per second a mote closes on the catcher once it turns.
+## Speed in pixels per second a burst mote closes on the catcher once it turns.
 @export var attract_speed := 500.0
 
-## How far in pixels a mote drifts out on its opening heading.
+## How far in pixels a burst mote drifts out on its opening heading.
 @export var drift_distance := 200.0
+
+@export_group("Launch")
+## How far a launched mote's curve bows out along its launch direction, as a share of its trip.
+@export_range(0.0, 2.0) var launch_bow := 0.5
 
 @export_group("Trail")
 ## How many points each trail strip holds, tail to head.
 @export_range(2, 64) var trail_points := 12
 
-## The catcher the motes fly to, set by the court once the paddle spawns.
+## The catcher burst motes fly to, set by the court once the paddle spawns.
 var catcher: SoulCatcher
 
 var _clock := 0.0
+var _last_arrival := 0.0
 var _next_slot := 0
 var _slots_used := 0
 var _landings := SoulLandingSchedule.new()
+var _flights: Array[SlotFlight] = []
 var _catcher_previous := Vector2.ZERO
 var _catcher_current := Vector2.ZERO
 var _materials: Array[ShaderMaterial] = []
+
+
+## One mote's flight in its slot, the same data the shaders read, and the handle callers keep.
+class SlotFlight:
+	var slot := 0
+	var soul_value := 0
+	var curve: SoulMoteCurve
+	var spawn_time := UNUSED_SPAWN_TIME
+	var seconds := 1.0
+	var follows_catcher := false
+
+	func _init(
+		flight_slot: int,
+		carried_soul: int,
+		flight_curve: SoulMoteCurve,
+		flight_spawn_time: float,
+		flight_seconds: float,
+		is_following_catcher: bool
+	) -> void:
+		slot = flight_slot
+		soul_value = carried_soul
+		curve = flight_curve
+		spawn_time = flight_spawn_time
+		seconds = flight_seconds
+		follows_catcher = is_following_catcher
+
+	func arrival_time() -> float:
+		return spawn_time + seconds
+
+	## How far along its curve the mote is at [param clock], 0 at its start to 1 at its end.
+	func progress_at(clock: float) -> float:
+		return clampf((clock - spawn_time) / seconds, 0.0, 1.0)
+
+	func packed_transform() -> Transform2D:
+		return Transform2D(curve.start, curve.end, Vector2(spawn_time, seconds))
+
+	func packed_custom_data() -> Color:
+		return Color(curve.control.x, curve.control.y, 1.0 if follows_catcher else 0.0, 0.0)
 
 
 func _ready() -> void:
@@ -62,6 +106,8 @@ func _ready() -> void:
 	bodies.multimesh = instances
 	glows.multimesh = instances
 	trails.multimesh = _build_multimesh(_build_strip())
+
+	_flights.resize(capacity)
 
 	for drawer in _drawers():
 		_materials.append(drawer.material as ShaderMaterial)
@@ -78,49 +124,73 @@ func _physics_process(_delta: float) -> void:
 func _process(delta: float) -> void:
 	_clock += delta
 
-	var fraction: float = Engine.get_physics_interpolation_fraction()
-	var catcher_position := _catcher_previous.lerp(_catcher_current, fraction)
-
 	for material: ShaderMaterial in _materials:
 		material.set_shader_parameter(&"now", _clock)
-		material.set_shader_parameter(&"catcher_position", catcher_position)
+		material.set_shader_parameter(&"catcher_position", _catcher_position())
 
 	var landed_soul := _landings.land_due(_clock)
 
 	if landed_soul > 0:
 		souls_landed.emit(landed_soul)
 
-	if _landings.is_empty():
+	if _landings.is_empty() and _clock >= _last_arrival:
 		_set_flying(false)
 
 
-## Adds a mote at global [param start] that drifts along [param heading], then flies home.
+## Adds a burst mote at global [param start] that drifts along [param heading], then flies home.
 func release(soul_value: int, start: Vector2, heading: Vector2) -> void:
 	assert(catcher != null, "SoulMoteField was released into before the court wired its catcher")
 
-	if _landings.is_empty():
-		_start_flying()
+	_wake()
 
 	var drift_point := start + heading * drift_distance
-	var flight_seconds := attract_delay + drift_point.distance_to(_catcher_current) / attract_speed
+	var seconds := attract_delay + drift_point.distance_to(_catcher_current) / attract_speed
 
-	_write_slot(
-		_pack_flight(start, drift_point, _clock, flight_seconds), SoulMote.colour_for(soul_value)
-	)
-	_landings.book(_clock + flight_seconds, soul_value)
+	# A burst mote ends on the catcher, so its fixed end goes unread.
+	_launch_slot(soul_value, SoulMoteCurve.new(start, drift_point, start), seconds, true)
+	_landings.book(_clock + seconds, soul_value)
 
 
-## How many motes have soul still to land, which can pass [member capacity] while fewer draw.
+## Flies a mote of [param soul_value] from [param start] to a fixed [param end] at [param speed].
+## It sets off [param launch_angle] radians off the straight line and bows out along that heading.
+func launch(
+	soul_value: int, start: Vector2, end: Vector2, launch_angle: float, speed: float
+) -> SlotFlight:
+	_wake()
+
+	var launch_direction := (end - start).normalized().rotated(launch_angle)
+	var bow_distance := start.distance_to(end) * launch_bow
+	var curve := SoulMoteCurve.new(start, start + launch_direction * bow_distance, end)
+
+	return _launch_slot(soul_value, curve, curve.length_estimate() / speed, false)
+
+
+## Turns [param flight] from where it is drawn now and flies it to [param end], as launch does.
+func redirect(flight: SlotFlight, end: Vector2, launch_angle: float, speed: float) -> SlotFlight:
+	var turning_point := _position_of(flight)
+
+	if _is_drawing(flight):
+		_write_slot_data(flight.slot, _unused_flight())
+
+	return launch(flight.soul_value, turning_point, end, launch_angle, speed)
+
+
+## Whether [param flight] reached its end, or lost its slot to a newer mote.
+func has_landed(flight: SlotFlight) -> bool:
+	return not _is_drawing(flight) or _clock >= flight.arrival_time()
+
+
+## How many motes are in flight on the field's clock, burst and launched alike.
 func mote_count() -> int:
-	return _landings.size()
+	var in_flight := 0
 
+	for slot in _slots_used:
+		var flight := _flights[slot]
 
-# The shaders read a mote's flight out of its single-precision instance transform.
-# The renderer hands colour and custom data over as half floats, too coarse for times.
-static func _pack_flight(
-	start: Vector2, drift_point: Vector2, spawn_time: float, flight_seconds: float
-) -> Transform2D:
-	return Transform2D(start, drift_point, Vector2(spawn_time, flight_seconds))
+		if flight.spawn_time <= _clock and _clock < flight.arrival_time():
+			in_flight += 1
+
+	return in_flight
 
 
 func _drawers() -> Array[MultiMeshInstance2D]:
@@ -131,18 +201,68 @@ func _has_catcher() -> bool:
 	return is_instance_valid(catcher) and catcher.is_inside_tree()
 
 
-func _write_slot(flight: Transform2D, colour: Color) -> void:
-	for multimesh: MultiMesh in [bodies.multimesh, trails.multimesh]:
-		multimesh.set_instance_transform_2d(_next_slot, flight)
-		multimesh.set_instance_color(_next_slot, colour)
+func _catcher_position() -> Vector2:
+	var fraction: float = Engine.get_physics_interpolation_fraction()
 
+	return _catcher_previous.lerp(_catcher_current, fraction)
+
+
+func _unused_flight() -> SlotFlight:
+	var nowhere := SoulMoteCurve.new(Vector2.ZERO, Vector2.ZERO, Vector2.ZERO)
+
+	return SlotFlight.new(-1, 0, nowhere, UNUSED_SPAWN_TIME, 1.0, false)
+
+
+func _is_drawing(flight: SlotFlight) -> bool:
+	return _flights[flight.slot] == flight
+
+
+func _position_of(flight: SlotFlight) -> Vector2:
+	var curve := flight.curve
+
+	if flight.follows_catcher:
+		curve = curve.ending_at(_catcher_position())
+
+	# A landed flight's spawn time may belong to a clock that has since restarted.
+	if has_landed(flight):
+		return curve.end
+
+	return curve.point_at(flight.progress_at(_clock))
+
+
+func _launch_slot(
+	soul_value: int, curve: SoulMoteCurve, seconds: float, follows_catcher: bool
+) -> SlotFlight:
+	var flight := SlotFlight.new(_next_slot, soul_value, curve, _clock, seconds, follows_catcher)
+	var colour := SoulMath.colour_for(soul_value)
+
+	_write_slot_data(flight.slot, flight)
+
+	for multimesh: MultiMesh in [bodies.multimesh, trails.multimesh]:
+		multimesh.set_instance_color(flight.slot, colour)
+
+	_last_arrival = maxf(_last_arrival, flight.arrival_time())
 	_next_slot = (_next_slot + 1) % capacity
 	_slots_used = mini(_slots_used + 1, capacity)
 
+	return flight
 
-func _start_flying() -> void:
+
+func _write_slot_data(slot: int, flight: SlotFlight) -> void:
+	_flights[slot] = flight
+
+	for multimesh: MultiMesh in [bodies.multimesh, trails.multimesh]:
+		multimesh.set_instance_transform_2d(slot, flight.packed_transform())
+		multimesh.set_instance_custom_data(slot, flight.packed_custom_data())
+
+
+func _wake() -> void:
+	if is_processing():
+		return
+
 	# Nothing is in flight, so the clock restarts near zero and keeps the shader's time precise.
 	_clock = 0.0
+	_last_arrival = 0.0
 
 	_retire_used_slots()
 
@@ -155,11 +275,10 @@ func _start_flying() -> void:
 
 # A landed slot keeps its old spawn time, which a restarted clock would bring back into flight.
 func _retire_used_slots() -> void:
-	var unused := _pack_flight(Vector2.ZERO, Vector2.ZERO, UNUSED_SPAWN_TIME, 1.0)
+	var unused := _unused_flight()
 
 	for slot in _slots_used:
-		bodies.multimesh.set_instance_transform_2d(slot, unused)
-		trails.multimesh.set_instance_transform_2d(slot, unused)
+		_write_slot_data(slot, unused)
 
 	_slots_used = 0
 	_next_slot = 0
@@ -177,6 +296,7 @@ func _build_multimesh(mesh: ArrayMesh) -> MultiMesh:
 	var multimesh := MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_2D
 	multimesh.use_colors = true
+	multimesh.use_custom_data = true
 	multimesh.mesh = mesh
 	multimesh.instance_count = capacity
 
@@ -185,10 +305,11 @@ func _build_multimesh(mesh: ArrayMesh) -> MultiMesh:
 		Vector3(-DRAW_REACH, -DRAW_REACH, -1.0), Vector3(DRAW_REACH * 2.0, DRAW_REACH * 2.0, 2.0)
 	)
 
-	var unused := _pack_flight(Vector2.ZERO, Vector2.ZERO, UNUSED_SPAWN_TIME, 1.0)
+	var unused := _unused_flight()
 
 	for slot in capacity:
-		multimesh.set_instance_transform_2d(slot, unused)
+		multimesh.set_instance_transform_2d(slot, unused.packed_transform())
+		multimesh.set_instance_custom_data(slot, unused.packed_custom_data())
 
 	return multimesh
 

@@ -87,3 +87,15 @@ func test_zero_payout_returns_empty() -> void:
 
 func test_negative_payout_returns_empty() -> void:
 	assert_eq(SoulMath.split(-5), [])
+
+
+func test_colour_is_smallest_denomination_colour_when_soul_is_under_one_step() -> void:
+	assert_eq(SoulMath.colour_for(9), SoulMath.DENOMINATION_COLOURS[0])
+
+
+func test_colour_steps_up_when_soul_reaches_next_denomination() -> void:
+	assert_eq(SoulMath.colour_for(10), SoulMath.DENOMINATION_COLOURS[1])
+
+
+func test_colour_stays_on_largest_when_soul_passes_every_denomination() -> void:
+	assert_eq(SoulMath.colour_for(10000000), SoulMath.DENOMINATION_COLOURS[-1])

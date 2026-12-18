@@ -11,6 +11,7 @@ const SCENARIOS: Array[String] = [
 	"autoplay_tag",
 	"shop_open",
 	"feeder_dial",
+	"feeder_countdown",
 	"feeder_spark",
 	"feeder_reach",
 	"feeder_hopper",
@@ -19,6 +20,7 @@ const SCENARIOS: Array[String] = [
 
 const MOMENT_SCENARIOS: Array[String] = ["feeder_spark"]
 const SPARK_CAPTURE_SECONDS := 0.1
+const COUNTDOWN_NOTCH := 4
 const CROPPED_NODES: Array[String] = ["InterfaceBar", "KitZone", "Scoreboard", "ActionZone", "Shop"]
 const CROP_MARGIN := 12.0
 const FEEDER_BODY_OFFSET := Vector2(0.0, -55.0)
@@ -200,6 +202,15 @@ func _stage_events(scenario: String, venue: Node) -> void:
 
 		"feeder_dial":
 			await _hover_feeder(venue)
+
+		"feeder_countdown":
+			var feeder: Feeder = await _hover_feeder(venue)
+
+			# Below the break threshold of quick turns, onto a short interval the needles sweep.
+			feeder.knob.unlocked_notches = COUNTDOWN_NOTCH
+
+			for _turn in COUNTDOWN_NOTCH - 1:
+				feeder.knob.turn_up()
 
 		"feeder_reach":
 			var feeder: Feeder = await _hover_feeder(venue)

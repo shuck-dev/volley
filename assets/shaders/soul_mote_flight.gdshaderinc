@@ -1,53 +1,54 @@
-// Each soul mote's flight rides its instance transform, read back through MODEL_MATRIX.
-// These accessors are the one place that knows which column holds what.
+// Positions and times ride the single-precision transform, which read_flight unpacks.
+// The half-float custom data holds only what a pixel of error cannot show.
 
 const float SHORTEST_TANGENT = 0.0001;
 
 uniform float now;
 uniform vec2 catcher_position;
 
-vec2 flight_start(mat4 flight) {
-	return flight[0].xy;
+struct Flight {
+	vec2 start;
+	vec2 control;
+	vec2 end;
+	float spawn_time;
+	float seconds;
+};
+
+Flight read_flight(mat4 transform, vec4 custom) {
+	bool follows_catcher = custom.z > 0.5;
+
+	Flight flight;
+	flight.start = transform[0].xy;
+	flight.end = follows_catcher ? catcher_position : transform[1].xy;
+	flight.control = custom.xy;
+	flight.spawn_time = transform[3].x;
+	flight.seconds = transform[3].y;
+
+	return flight;
 }
 
-vec2 flight_drift(mat4 flight) {
-	return flight[1].xy;
+float flight_progress(Flight flight) {
+	return (now - flight.spawn_time) / flight.seconds;
 }
 
-float flight_spawn_time(mat4 flight) {
-	return flight[3].x;
-}
-
-float flight_seconds(mat4 flight) {
-	return flight[3].y;
-}
-
-float flight_progress(mat4 flight) {
-	return (now - flight_spawn_time(flight)) / flight_seconds(flight);
-}
-
-// A cubic Bezier from the start to the catcher's location this frame, bent by the drift point.
-// Both middle control points are the drift point, so their weights 3r²p and 3rp² combine into 3rp.
-vec2 flight_point(mat4 flight, float progress) {
+// A cubic Bezier from the start to the end, bent by the control point.
+// Both middle control points are the control point, so weights 3r²p and 3rp² combine into 3rp.
+vec2 flight_point(Flight flight, float progress) {
 	float remaining = 1.0 - progress;
 	float start_weight = remaining * remaining * remaining;
-	float drift_weight = 3.0 * remaining * progress;
-	float catcher_weight = progress * progress * progress;
+	float control_weight = 3.0 * remaining * progress;
+	float end_weight = progress * progress * progress;
 
-	return start_weight * flight_start(flight)
-		+ drift_weight * flight_drift(flight)
-		+ catcher_weight * catcher_position;
+	return start_weight * flight.start + control_weight * flight.control + end_weight * flight.end;
 }
 
 // The same curve's heading, from the rate each control point's weight changes at.
-vec2 flight_direction(mat4 flight, float progress) {
+vec2 flight_direction(Flight flight, float progress) {
 	float remaining = 1.0 - progress;
 	float start_rate = -3.0 * remaining * remaining;
-	float drift_rate = 3.0 * (remaining - progress);
-	float catcher_rate = 3.0 * progress * progress;
-	vec2 tangent = start_rate * flight_start(flight)
-		+ drift_rate * flight_drift(flight)
-		+ catcher_rate * catcher_position;
+	float control_rate = 3.0 * (remaining - progress);
+	float end_rate = 3.0 * progress * progress;
+	vec2 tangent = start_rate * flight.start + control_rate * flight.control + end_rate * flight.end;
 
 	return tangent / max(length(tangent), SHORTEST_TANGENT);
 }
@@ -63,7 +64,7 @@ void hide_vertex(inout vec2 vertex, inout vec4 colour) {
 }
 
 // Centres a quad corner on the mote at a given width, or hides it when the mote is not flying.
-void place_quad(mat4 flight, float size, inout vec2 vertex, inout vec4 colour) {
+void place_quad(Flight flight, float size, inout vec2 vertex, inout vec4 colour) {
 	float progress = flight_progress(flight);
 
 	if (is_in_flight(progress)) {

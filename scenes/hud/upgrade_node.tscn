@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://4jy78pw3ocbn"]
 
-[ext_resource type="Script" uid="uid://b6tmfdjc73opa" path="res://scripts/hud/upgrade_node.gd" id="1_node"]
-[ext_resource type="Script" uid="uid://bbki8fo6u4rle" path="res://scripts/hud/upgrade_pips.gd" id="2_pips"]
+[ext_resource type="Script" uid="uid://b6tmfdjc73opa" path="res://scripts/hud/upgrades/upgrade_node.gd" id="1_node"]
+[ext_resource type="Script" uid="uid://bbki8fo6u4rle" path="res://scripts/hud/upgrades/upgrade_pips.gd" id="2_pips"]
 [ext_resource type="Texture2D" uid="uid://bwgx1qq7i5hfu" path="res://assets/ui/upgrades/node_owned.tmp.png" id="3_owned"]
 [ext_resource type="Texture2D" uid="uid://dvh85fw758uf2" path="res://assets/ui/upgrades/node_open.tmp.png" id="4_open"]
 [ext_resource type="Texture2D" uid="uid://ci8biirs63s1q" path="res://assets/ui/upgrades/node_unaffordable.tmp.png" id="5_unaffordable"]
