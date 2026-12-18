@@ -3,6 +3,9 @@
 class_name DialGauge
 extends Node2D
 
+## Emitted when the needle points somewhere new, from a new reading or new marks.
+signal needle_moved
+
 const _SWEEP_START: float = PI * 0.8
 const _SWEEP_END: float = PI * 2.2
 
@@ -63,11 +66,15 @@ var numbered_marks: Array[float] = []:
 		numbered_marks.sort()
 		queue_redraw()
 
+		needle_moved.emit()
+
 ## The value the reading needle points at.
 var reading: float = 0.0:
 	set(value):
 		reading = value
 		queue_redraw()
+
+		needle_moved.emit()
 
 
 func _draw() -> void:
@@ -82,6 +89,11 @@ func _draw() -> void:
 ## The next reading towards [param target], falling at once and climbing at most [param max_rise].
 static func next_reading(current: float, target: float, max_rise: float) -> float:
 	return target if target <= current else minf(current + max_rise, target)
+
+
+## The way the reading needle points from the centre, as a unit vector.
+func needle_direction() -> Vector2:
+	return _direction_of(reading)
 
 
 ## How far along a sweep from [param lowest] to [param highest] a value sits, from 0 to 1.
