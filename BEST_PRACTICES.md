@@ -309,7 +309,7 @@ Keep the explicit values on any enum that is saved to disk, since those numbers 
 
 Godot removes a freed object's signal connections on its own. A node that connects to an autoload signal in `_ready` needs no `_exit_tree` to disconnect, because the node is the object that goes away, and the autoload carries on without it.
 
-Before, from `scripts/core/paddle/paddle_ai_controller.gd`:
+Before, from `scripts/core/paddle/ai/paddle_ai_controller.gd`:
 
 ```gdscript
 func _ready() -> void:
