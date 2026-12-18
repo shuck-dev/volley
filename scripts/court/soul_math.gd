@@ -7,12 +7,13 @@ const MOTE_CAP := 250
 ## The factor between neighbouring mote values.
 const DENOMINATION_STEP := 10
 
-## Colour for each denomination, smallest first.
+## Motes of 1 and 10 are [color=#ffffff]white[/color] and [color=#73bfff]sky blue[/color].
+## Motes of 100 are [color=#9933e6]purple[/color], and larger ones [color=#ffa626]amber[/color].
 const DENOMINATION_COLOURS: Array[Color] = [
-	Color(1.0, 1.0, 1.0),  # White for 1 soul.
-	Color(0.45, 0.75, 1.0),  # Sky blue for 10.
-	Color(0.6, 0.2, 0.9),  # Purple for 100.
-	Color(1.0, 0.65, 0.15),  # Amber for 1,000 and up.
+	Color(1.0, 1.0, 1.0),
+	Color(0.45, 0.75, 1.0),
+	Color(0.6, 0.2, 0.9),
+	Color(1.0, 0.65, 0.15),
 ]
 
 

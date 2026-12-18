@@ -1,5 +1,5 @@
 ## The curve a soul mote flies, for the CPU to find a mote the GPU is drawing.
-## It mirrors flight_point in soul_mote_flight.gdshaderinc, so the two change together.
+## It mirrors [code]flight_point[/code] in the flight shader include, so the two change together.
 
 class_name SoulMoteCurve
 extends RefCounted
