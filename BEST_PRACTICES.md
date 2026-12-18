@@ -274,7 +274,7 @@ while _cursor_samples.size() > 1:
 		break
 ```
 
-Preferred, in the style of `RescueState` in `scripts/entities/ball/comeback_ball.gd`:
+Preferred, in the style of `RescueState` in `scripts/entities/ball/kinds/comeback_ball.gd`:
 
 ```gdscript
 class CursorSample:
