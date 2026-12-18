@@ -102,6 +102,8 @@ func refund(item: Vector2, spawn_position: Callable) -> void:
 
 	_state = State.REFUNDING
 	_spawn_position = spawn_position
+
+	set_process(true)
 	_item_position = item
 
 	# A mote that reached the item is spent, so its soul comes back with the queue.
@@ -191,7 +193,13 @@ func _settle_if_done() -> void:
 	_settle()
 
 	# Deferred so a flight that finished spawning synchronously still gets awaited.
-	settled.emit.call_deferred(self)
+	_announce_settled.call_deferred()
+
+
+# A refund in the same frame reopens the flight, which then settles and announces again.
+func _announce_settled() -> void:
+	if _state == State.SETTLED:
+		settled.emit(self)
 
 
 func _settle() -> void:
@@ -199,6 +207,8 @@ func _settle() -> void:
 		return
 
 	_state = State.SETTLED
+
+	set_process(false)
 
 	SaveManager.unlock_save()
 	SaveManager.save()
