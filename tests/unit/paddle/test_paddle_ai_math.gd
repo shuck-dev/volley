@@ -49,9 +49,49 @@ var reach_cases: Array = (
 			[0.0, 0.0, 100.0, 0.0, false],  # no time to cross a gap
 			[0.0, 420.0, 300.0, 0.5, false],  # already at full speed, still too far
 			[0.0, 420.0, 300.0, 0.8, true],  # full speed covers it in time
-			[0.0, -300.0, 50.0, 0.5, false],  # moving away must reverse first
+			[0.0, -300.0, 50.0, 0.2, false],  # moving away with no time to reverse
+			[0.0, -300.0, 50.0, 0.5, false],  # moving away still cannot close the gap
 			[0.0, -300.0, 50.0, 2.0, true],  # reversing still leaves time to arrive
 			[1000.0, 0.0, 900.0, 0.5, true],  # below the paddle is reached the same way
+		]
+	)
+)
+
+var hit_target_cases: Array = (
+	ParameterFactory
+	. named_parameters(
+		["current_y", "arrival_y", "offsets", "margin", "settle", "top", "bottom", "expected"],
+		[
+			[50.0, 100.0, Vector2(-39.0, 60.0), 75.0, 8.0, -400.0, 250.0, 50.0],  # stays put inside
+			[-100.0, 100.0, Vector2(-39.0, 60.0), 75.0, 8.0, -400.0, 250.0, -27.0],  # above
+			[300.0, 100.0, Vector2(-39.0, 60.0), 75.0, 8.0, -400.0, 250.0, 206.0],  # below
+			[300.0, 100.0, Vector2(-39.0, 60.0), 75.0, 8.0, -400.0, 150.0, 150.0],  # floor clips
+			[-100.0, 100.0, Vector2(-39.0, 60.0), 75.0, 8.0, 0.0, 250.0, 0.0],  # top clips
+			[300.0, 100.0, Vector2(-39.0, 60.0), 75.0, 8.0, -400.0, INF, 206.0],  # no floor
+			[-100.0, 100.0, Vector2(-39.0, 60.0), 75.0, 0.0, -400.0, 250.0, -35.0],  # no settle
+		]
+	)
+)
+
+var approach_choice_cases: Array = (
+	ParameterFactory
+	. named_parameters(
+		[
+			"arrival_seconds",
+			"reachable",
+			"held_index",
+			"chases_unreachable",
+			"chosen_index",
+		],
+		[
+			[[2.0, 1.0, 3.0], [true, true, true], -1, false, 1],  # soonest ball played
+			[[1.0, 2.0], [false, true], -1, false, 1],  # unreachable ball skipped
+			[[1.0, 2.0], [false, true], 0, false, 1],  # held ball became unreachable
+			[[1.0, 2.0], [false, false], -1, false, -1],  # every ball out of reach
+			[[1.0, 2.0], [false, true], -1, true, 0],  # chasing unreachable ball
+			[[INF, 2.0], [false, true], -1, false, 1],  # unknown arrival still played
+			[[INF], [false], -1, false, 0],  # only unknown arrival kept
+			[[1.05, 1.0], [true, true], 0, false, 0],  # held ball barely sooner
 		]
 	)
 )
@@ -123,12 +163,59 @@ func test_paddle_ai_can_reach_target(row = use_parameters(reach_cases)) -> void:
 	)
 
 
-func test_paddle_ai_reaches_a_target_already_within_tolerance() -> void:
-	assert_true(
-		PaddleAIMath.can_reach(0.0, 0.0, 5.0, 0.0, MAX_SPEED, ACCELERATION, SETTLE_DISTANCE)
-	)
+func test_paddle_ai_reaches_target_already_at_current_position() -> void:
+	assert_true(PaddleAIMath.can_reach(10.0, 0.0, 10.0, 0.0, MAX_SPEED, ACCELERATION))
 
 
 func test_paddle_ai_cannot_reach_without_speed_or_acceleration() -> void:
 	assert_false(PaddleAIMath.can_reach(0.0, 0.0, 100.0, 1.0, 0.0, ACCELERATION))
 	assert_false(PaddleAIMath.can_reach(0.0, 0.0, 100.0, 1.0, MAX_SPEED, 0.0))
+
+
+func test_paddle_ai_finds_nearest_hit_target_y(row = use_parameters(hit_target_cases)) -> void:
+	assert_almost_eq(
+		(
+			PaddleAIMath
+			. nearest_hit_target_y(
+				row.current_y,
+				row.arrival_y,
+				row.offsets,
+				row.margin,
+				row.settle,
+				row.top,
+				row.bottom,
+			)
+		),
+		row.expected,
+		0.001,
+	)
+
+
+func test_paddle_ai_has_no_hit_target_when_window_is_outside_bounds() -> void:
+	var target: float = PaddleAIMath.nearest_hit_target_y(
+		0.0, 500.0, Vector2(-39.0, 60.0), 75.0, 8.0, -400.0, 265.0
+	)
+
+	assert_true(is_nan(target))
+
+
+func test_paddle_ai_chooses_approach_ball(row = use_parameters(approach_choice_cases)) -> void:
+	var arrival_seconds: Array[float] = []
+	arrival_seconds.assign(row.arrival_seconds)
+
+	var reachable: Array[bool] = []
+	reachable.assign(row.reachable)
+
+	assert_eq(
+		(
+			PaddleAIMath
+			. choose_approach_index(
+				arrival_seconds,
+				reachable,
+				row.held_index,
+				row.chases_unreachable,
+				SWITCH_LEAD,
+			)
+		),
+		row.chosen_index,
+	)

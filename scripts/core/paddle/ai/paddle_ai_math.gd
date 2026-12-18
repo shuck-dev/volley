@@ -27,7 +27,7 @@ static func random_offset(noise_range: float) -> float:
 	return clampf(randfn(0.0, noise_range), -noise_range * 2.0, noise_range * 2.0)
 
 
-## Whether the paddle can close on [param target_position] within [param seconds].
+## Whether the paddle can reach [param target_position] in [param seconds] from its current speed.
 static func can_reach(
 	current_position: float,
 	current_velocity: float,
@@ -35,11 +35,10 @@ static func can_reach(
 	seconds: float,
 	max_speed: float,
 	acceleration: float,
-	tolerance: float = 0.0,
 ) -> bool:
 	var difference: float = target_position - current_position
 
-	if absf(difference) <= tolerance:
+	if is_zero_approx(difference):
 		return true
 
 	if seconds <= 0.0 or max_speed <= 0.0 or acceleration <= 0.0:
@@ -65,7 +64,29 @@ static func can_reach(
 	else:
 		travel = _distance_with_acceleration(toward_speed, max_speed, acceleration, seconds)
 
-	return travel >= absf(difference) - tolerance
+	return travel >= absf(difference)
+
+
+## Nearest y to [param current_y] in [param arrival_y]'s shrunk hit window, or NAN.
+static func nearest_hit_target_y(
+	current_y: float,
+	arrival_y: float,
+	offsets: Vector2,
+	contact_margin: float,
+	settle_distance: float,
+	top: float,
+	bottom: float,
+) -> float:
+	var margin: float = maxf(contact_margin - settle_distance, 0.0)
+	var hit_min: float = arrival_y - offsets.y - margin
+	var hit_max: float = arrival_y - offsets.x + margin
+	var low: float = maxf(hit_min, top)
+	var high: float = hit_max if not is_finite(bottom) else minf(hit_max, bottom)
+
+	if low > high:
+		return NAN
+
+	return clampf(current_y, low, high)
 
 
 ## The soonest arrival's index, or [param held_index] unless beaten by [param switch_lead] seconds.
@@ -81,6 +102,35 @@ static func first_arrival_index(
 		return held_index
 
 	return first_index
+
+
+## Index of the ball to approach, or -1 when every ball is out of reach.
+static func choose_approach_index(
+	arrival_seconds: Array[float],
+	reachable: Array[bool],
+	held_index: int,
+	chases_unreachable: bool,
+	switch_lead: float,
+) -> int:
+	var candidate_indices: Array[int] = []
+	var candidate_seconds: Array[float] = []
+
+	for index in arrival_seconds.size():
+		var seconds: float = arrival_seconds[index]
+
+		if is_finite(seconds) and not reachable[index] and not chases_unreachable:
+			continue
+
+		candidate_indices.append(index)
+		candidate_seconds.append(seconds)
+
+	if candidate_indices.is_empty():
+		return -1
+
+	var held_candidate: int = candidate_indices.find(held_index)
+	var chosen_candidate: int = first_arrival_index(candidate_seconds, held_candidate, switch_lead)
+
+	return candidate_indices[chosen_candidate]
 
 
 static func _distance_with_acceleration(
