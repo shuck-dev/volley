@@ -25,15 +25,6 @@ func test_autoplay_turns_on_when_no_ball_is_in_play() -> void:
 	assert_true(_paddle.input_blocked)
 
 
-func test_autoplay_tracks_ball_put_into_play() -> void:
-	_controller.toggle()
-
-	var served: Ball = BallTestHelpers.put_ball_in_play("ball_alpha", Vector2.ZERO)
-
-	assert_true(_paddle.input_blocked, "autoplay stays on as the ball arrives")
-	assert_eq(_controller.ball, served)
-
-
 func test_autoplay_hands_control_back_when_turned_off() -> void:
 	_controller.toggle()
 

@@ -177,35 +177,6 @@ func is_loose(ball: Ball) -> bool:
 	)
 
 
-## Soonest-to-arrive in-play ball approaching a paddle at [param paddle_x], null if none qualifies.
-func get_closest_approaching_ball(paddle_x: float, lane_sign: float) -> Ball:
-	var best: Ball = null
-	var best_time: float = INF
-
-	for candidate in _balls:
-		if not candidate.is_in_play():
-			continue
-
-		if lane_sign * candidate.linear_velocity.x >= 0:
-			continue
-
-		if lane_sign * candidate.position.x <= lane_sign * paddle_x:
-			continue
-
-		var speed_x: float = absf(candidate.linear_velocity.x)
-
-		if speed_x < 1.0:
-			continue
-
-		var arrival: float = absf(paddle_x - candidate.position.x) / speed_x
-
-		if arrival < best_time:
-			best_time = arrival
-			best = candidate
-
-	return best
-
-
 ## Has every tracked ball watch the zone for misses, ignoring a null or repeated zone.
 func register_miss_zone(zone: MissZone) -> void:
 	if zone == null or _miss_zones.has(zone):

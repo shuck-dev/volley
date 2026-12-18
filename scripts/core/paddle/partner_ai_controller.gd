@@ -5,15 +5,14 @@ extends PaddleAIController
 func _ready() -> void:
 	super._ready()
 
+	BallTracker.ball_added.connect(_on_tracker_ball_added)
+
 	if BallTracker.has_ball_in_play():
 		_enabled = true
 
 
-func _on_tracker_ball_added(new_ball: Ball) -> void:
-	super(new_ball)
-
-	if not _enabled:
-		_enabled = true
+func _on_tracker_ball_added(_ball: Ball) -> void:
+	_enabled = true
 
 
 func _court_side_sign() -> float:

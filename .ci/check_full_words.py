@@ -64,7 +64,6 @@ ENGINE_NAMES = {
 LEGACY_GDSCRIPT_NAMES = {
     "_assemble_save_dict",
     "_dispatch_save_dict",
-    "_init_position_buffer",
     "_shape_idx",
     "_to_typed_int_dict",
     "_to_typed_string_name_dict",

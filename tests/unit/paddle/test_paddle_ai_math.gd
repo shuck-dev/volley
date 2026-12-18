@@ -4,6 +4,7 @@ const MAX_SPEED := 420.0
 const ACCELERATION := 1000.0
 const SETTLE_DISTANCE := 8.0
 const STEP_SECONDS := 0.1
+const SWITCH_LEAD := 0.1
 
 # Each step changes speed by at most 100, and braking from 50px of room allows sqrt(2 * 1000 * 50).
 var approach_cases: Array = (
@@ -20,6 +21,20 @@ var approach_cases: Array = (
 			[420.0, -5.0, 320.0],  # moving away inside the band, so it sheds speed toward rest
 			[250.0, 5.0, 150.0],  # inside the settle band, so it slows by one step
 			[0.0, 0.0, 0.0],  # on the target at rest, so it stays still
+		]
+	)
+)
+
+var first_arrival_cases: Array = (
+	ParameterFactory
+	. named_parameters(
+		["arrival_seconds", "held_index", "chosen_index"],
+		[
+			[[2.0, 1.0, 3.0], -1, 1],  # nothing held, so the soonest is played
+			[[1.05, 1.0], 0, 0],  # barely sooner, so the held ball is kept
+			[[1.5, 1.0], 0, 1],  # clearly sooner, so the paddle switches
+			[[INF, 1.0], 0, 1],  # the held ball will not arrive, so the paddle switches
+			[[INF, INF], 1, 1],  # no ball arrives in time, so the held ball is kept
 		]
 	)
 )
@@ -62,3 +77,13 @@ func test_noise_produces_nonzero_values() -> void:
 			nonzero_count += 1
 
 	assert_gt(nonzero_count, 50, "most noise samples should be nonzero")
+
+
+func test_paddle_ai_chooses_ball_to_play(row = use_parameters(first_arrival_cases)) -> void:
+	var arrival_seconds: Array[float] = []
+	arrival_seconds.assign(row.arrival_seconds)
+
+	assert_eq(
+		PaddleAIMath.first_arrival_index(arrival_seconds, row.held_index, SWITCH_LEAD),
+		row.chosen_index
+	)

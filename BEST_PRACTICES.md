@@ -313,8 +313,6 @@ Before, from `scripts/core/paddle/paddle_ai_controller.gd`:
 
 ```gdscript
 func _ready() -> void:
-	_init_position_buffer()
-
 	BallTracker.ball_added.connect(_on_tracker_ball_added)
 	BallTracker.ball_removed.connect(_on_tracker_ball_removed)
 
@@ -328,8 +326,6 @@ Preferred:
 
 ```gdscript
 func _ready() -> void:
-	_init_position_buffer()
-
 	BallTracker.ball_added.connect(_on_tracker_ball_added)
 	BallTracker.ball_removed.connect(_on_tracker_ball_removed)
 ```
