@@ -1,7 +1,5 @@
-// Each soul mote's flight rides its instance data, which read_flight unpacks in one place.
-// The transform holds single precision: start and end in columns 0 and 1, times in column 3.
-// The half-float custom data holds what a pixel of error cannot show: the control point,
-// and whether the flight ends on the catcher's location this frame instead of its fixed end.
+// Positions and times ride the single-precision transform, which read_flight unpacks.
+// The half-float custom data holds only what a pixel of error cannot show.
 
 const float SHORTEST_TANGENT = 0.0001;
 
