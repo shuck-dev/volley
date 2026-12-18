@@ -22,6 +22,9 @@ func _init(approaching_ball: Ball, reaction_frames: int, noise_offset: float) ->
 func react_to(target_y: float) -> float:
 	var noisy_target: float = target_y + _noise_offset
 
+	if _reaction_frames <= 0:
+		return noisy_target
+
 	if _targets.is_empty():
 		_targets.resize(_reaction_frames)
 		_targets.fill(noisy_target)

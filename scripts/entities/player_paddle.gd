@@ -26,6 +26,21 @@ func get_return_angle_floor_degrees() -> float:
 	return maxf(super() - UpgradeManager.get_bonus(&"return_angle"), 0.0)
 
 
+## Lowest and highest y offsets from the paddle centre its racket can strike at while airborne.
+func get_racket_offset_bounds_y() -> Vector2:
+	var offset: float = _default_racket_position.y
+
+	return Vector2(offset, offset)
+
+
+## Lowest and highest y offsets from the paddle centre its racket can strike at while grounded.
+func get_grounded_racket_offset_bounds_y() -> Vector2:
+	var mid_offset: float = mid_anchor.position.y
+	var low_offset: float = low_anchor.position.y
+
+	return Vector2(minf(mid_offset, low_offset), maxf(mid_offset, low_offset))
+
+
 ## Where the racket rests in mid stance, so a ball at or below that height needs the low stance.
 func low_stance_offset_y() -> float:
 	return mid_anchor.position.y

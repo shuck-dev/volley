@@ -40,3 +40,32 @@ static func first_arrival_index(
 		return held_index
 
 	return first_index
+
+
+## Index of the ball to approach, or -1 when no ball is eligible.
+static func choose_approach_index(
+	arrival_seconds: Array[float],
+	reachable: Array[bool],
+	held_index: int,
+	chases_unreachable: bool,
+	switch_lead: float,
+) -> int:
+	var candidate_indices: Array[int] = []
+	var candidate_seconds: Array[float] = []
+
+	for index in arrival_seconds.size():
+		var seconds: float = arrival_seconds[index]
+
+		if is_finite(seconds) and not reachable[index] and not chases_unreachable:
+			continue
+
+		candidate_indices.append(index)
+		candidate_seconds.append(seconds)
+
+	if candidate_indices.is_empty():
+		return -1
+
+	var held_candidate: int = candidate_indices.find(held_index)
+	var chosen_candidate: int = first_arrival_index(candidate_seconds, held_candidate, switch_lead)
+
+	return candidate_indices[chosen_candidate]

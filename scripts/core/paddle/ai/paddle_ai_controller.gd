@@ -21,10 +21,7 @@ func _physics_process(delta: float) -> void:
 	var approaching: Array[Ball] = _approaching_balls()
 
 	if approaching.is_empty():
-		_end_approach()
-
-		if not BallTracker.get_balls().is_empty():
-			_drift_to_centre()
+		_wait_for_ball()
 
 		return
 
@@ -60,14 +57,33 @@ func _speed_scale() -> float:
 	return config.speed_scale
 
 
+## Whether the paddle keeps chasing a ball it cannot reach in time.
+func _chases_unreachable() -> bool:
+	return config.chases_unreachable
+
+
 func _approach_first_arrival(approaching: Array[Ball], delta: float) -> void:
 	var arrivals: Array[FlightPrediction.Arrival] = []
+	var arrival_seconds: Array[float] = []
+	var reachable: Array[bool] = []
+	var chases_unreachable: bool = _chases_unreachable()
 
 	for candidate in approaching:
-		arrivals.append(_predict_arrival(candidate))
+		var arrival: FlightPrediction.Arrival = _predict_arrival(candidate)
+
+		arrivals.append(arrival)
+		arrival_seconds.append(arrival.seconds if arrival != null else INF)
+		reachable.append(arrival == null or _can_reach(candidate, arrival))
 
 	var held_index: int = approaching.find(_approach.ball) if _approach != null else -1
-	var chosen_index: int = _choose_arrival(arrivals, held_index)
+	var chosen_index: int = PaddleAIMath.choose_approach_index(
+		arrival_seconds, reachable, held_index, chases_unreachable, config.switch_lead_seconds
+	)
+
+	if chosen_index < 0:
+		_wait_for_ball()
+
+		return
 
 	if chosen_index != held_index:
 		_begin_approach(approaching[chosen_index])
@@ -75,13 +91,39 @@ func _approach_first_arrival(approaching: Array[Ball], delta: float) -> void:
 	_track(arrivals[chosen_index], delta)
 
 
-func _choose_arrival(arrivals: Array[FlightPrediction.Arrival], held_index: int) -> int:
-	var arrival_seconds: Array[float] = []
+func _wait_for_ball() -> void:
+	_end_approach()
 
-	for arrival in arrivals:
-		arrival_seconds.append(arrival.seconds if arrival != null else INF)
+	if not BallTracker.get_balls().is_empty():
+		_drift_to_centre()
 
-	return PaddleAIMath.first_arrival_index(arrival_seconds, held_index, config.switch_lead_seconds)
+
+func _can_reach(ball: Ball, arrival: FlightPrediction.Arrival) -> bool:
+	var contact_margin: float = paddle.get_half_height() + ball.get_radius()
+	var settle_distance: float = config.snap_threshold
+	var reach := (
+		PaddleAIReach
+		. new(
+			arrival.position_y,
+			paddle.get_racket_offset_bounds_y(),
+			paddle.get_grounded_racket_offset_bounds_y(),
+			contact_margin,
+			settle_distance,
+			paddle.get_top_bound_y(),
+			paddle.get_bottom_bound_y(),
+		)
+	)
+
+	return (
+		reach
+		. can_meet(
+			paddle.position.y,
+			paddle.velocity.y,
+			arrival.seconds,
+			_max_speed(),
+			config.tracking_acceleration,
+		)
+	)
 
 
 func _begin_approach(approaching_ball: Ball) -> void:
@@ -101,13 +143,14 @@ func _track(arrival: FlightPrediction.Arrival, delta: float) -> void:
 	var arrival_y: float = (
 		arrival.position_y if arrival != null else _approach.ball.global_position.y
 	)
-	var paddle_travel_bound: float = -paddle.top_y - paddle.get_half_height()
-	var predicted_y: float = clampf(arrival_y, -paddle_travel_bound, paddle_travel_bound)
+	var predicted_y: float = clampf(
+		arrival_y, paddle.get_top_bound_y(), paddle.get_bottom_bound_y()
+	)
 
 	_update_low_stance(predicted_y)
 
 	var difference: float = _approach.react_to(predicted_y) - paddle.position.y
-	var max_speed: float = _get_paddle_speed() * _speed_scale()
+	var max_speed: float = _max_speed()
 	var tracking_velocity: float = (
 		PaddleAIMath
 		. approach_velocity(
@@ -135,10 +178,14 @@ func _update_low_stance(predicted_y: float) -> void:
 		paddle.wants_low_stance = true
 
 
+func _max_speed() -> float:
+	return _get_paddle_speed() * _speed_scale()
+
+
 func _drift_to_centre() -> void:
 	var centre_difference: float = -paddle.position.y
 
-	var drift_speed: float = _get_paddle_speed() * _speed_scale() * config.centre_drift_scale
+	var drift_speed: float = _max_speed() * config.centre_drift_scale
 	var drift_velocity: float = clampf(centre_difference, -drift_speed, drift_speed)
 
 	var smoothed_velocity: float = lerpf(

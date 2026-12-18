@@ -39,6 +39,27 @@ var first_arrival_cases: Array = (
 	)
 )
 
+var approach_choice_cases: Array = (
+	ParameterFactory
+	. named_parameters(
+		[
+			"arrival_seconds",
+			"reachable",
+			"held_index",
+			"chases_unreachable",
+			"chosen_index",
+		],
+		[
+			[[2.0, 1.0, 3.0], [true, true, true], -1, false, 1],  # soonest ball played
+			[[1.0, 2.0], [false, true], -1, false, 1],  # unreachable ball skipped
+			[[1.0, 2.0], [false, true], 0, false, 1],  # held ball became unreachable
+			[[1.0, 2.0], [false, false], -1, false, -1],  # every ball out of reach
+			[[1.0, 2.0], [false, true], -1, true, 0],  # chasing unreachable ball
+			[[INF], [false], -1, false, 0],  # unknown arrival kept
+		]
+	)
+)
+
 
 func test_approach_velocity(row = use_parameters(approach_cases)) -> void:
 	var velocity: float = PaddleAIMath.approach_velocity(
@@ -86,4 +107,26 @@ func test_paddle_ai_chooses_ball_to_play(row = use_parameters(first_arrival_case
 	assert_eq(
 		PaddleAIMath.first_arrival_index(arrival_seconds, row.held_index, SWITCH_LEAD),
 		row.chosen_index
+	)
+
+
+func test_paddle_ai_chooses_approach_ball(row = use_parameters(approach_choice_cases)) -> void:
+	var arrival_seconds: Array[float] = []
+	arrival_seconds.assign(row.arrival_seconds)
+
+	var reachable: Array[bool] = []
+	reachable.assign(row.reachable)
+
+	assert_eq(
+		(
+			PaddleAIMath
+			. choose_approach_index(
+				arrival_seconds,
+				reachable,
+				row.held_index,
+				row.chases_unreachable,
+				SWITCH_LEAD,
+			)
+		),
+		row.chosen_index,
 	)
