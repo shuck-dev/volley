@@ -1,29 +1,53 @@
 // Each soul mote's flight rides its instance transform, read back through MODEL_MATRIX.
-// Column 0 holds its start, column 1 its drift point, column 3 its spawn time and flight time.
+// These accessors are the one place that knows which column holds what.
 
 const float SHORTEST_TANGENT = 0.0001;
 
 uniform float now;
 uniform vec2 catcher_position;
 
-float flight_progress(mat4 flight) {
-	return (now - flight[3].x) / flight[3].y;
+vec2 flight_start(mat4 flight) {
+	return flight[0].xy;
 }
 
-// A cubic from the start, bowing out through the drift point, to the catcher's location this frame.
+vec2 flight_drift(mat4 flight) {
+	return flight[1].xy;
+}
+
+float flight_spawn_time(mat4 flight) {
+	return flight[3].x;
+}
+
+float flight_seconds(mat4 flight) {
+	return flight[3].y;
+}
+
+float flight_progress(mat4 flight) {
+	return (now - flight_spawn_time(flight)) / flight_seconds(flight);
+}
+
+// A cubic Bezier from the start to the catcher's location this frame, bent by the drift point.
+// Both middle control points are the drift point, so their weights 3r²p and 3rp² combine into 3rp.
 vec2 flight_point(mat4 flight, float progress) {
 	float remaining = 1.0 - progress;
+	float start_weight = remaining * remaining * remaining;
+	float drift_weight = 3.0 * remaining * progress;
+	float catcher_weight = progress * progress * progress;
 
-	return remaining * remaining * remaining * flight[0].xy
-		+ 3.0 * remaining * progress * flight[1].xy
-		+ progress * progress * progress * catcher_position;
+	return start_weight * flight_start(flight)
+		+ drift_weight * flight_drift(flight)
+		+ catcher_weight * catcher_position;
 }
 
+// The same curve's heading, from the rate each control point's weight changes at.
 vec2 flight_direction(mat4 flight, float progress) {
 	float remaining = 1.0 - progress;
-	vec2 tangent = -3.0 * remaining * remaining * flight[0].xy
-		+ 3.0 * (1.0 - 2.0 * progress) * flight[1].xy
-		+ 3.0 * progress * progress * catcher_position;
+	float start_rate = -3.0 * remaining * remaining;
+	float drift_rate = 3.0 * (remaining - progress);
+	float catcher_rate = 3.0 * progress * progress;
+	vec2 tangent = start_rate * flight_start(flight)
+		+ drift_rate * flight_drift(flight)
+		+ catcher_rate * catcher_position;
 
 	return tangent / max(length(tangent), SHORTEST_TANGENT);
 }

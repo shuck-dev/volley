@@ -15,7 +15,7 @@ void vertex() {
 
 	if (is_in_flight(progress)) {
 		float along = VERTEX.x;
-		float span = trail_seconds / MODEL_MATRIX[3].y;
+		float span = trail_seconds / flight_seconds(MODEL_MATRIX);
 		float point_progress = max(progress - span * (1.0 - along), 0.0);
 		vec2 direction = flight_direction(MODEL_MATRIX, point_progress);
 		vec2 normal = vec2(-direction.y, direction.x);
