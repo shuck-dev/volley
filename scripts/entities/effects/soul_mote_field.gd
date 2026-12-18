@@ -137,7 +137,7 @@ func _write_slot(flight: Transform2D, colour: Color) -> void:
 		multimesh.set_instance_color(_next_slot, colour)
 
 	_next_slot = (_next_slot + 1) % capacity
-	_slots_used = maxi(_slots_used, _next_slot if _next_slot > 0 else capacity)
+	_slots_used = mini(_slots_used + 1, capacity)
 
 
 func _start_flying() -> void:
