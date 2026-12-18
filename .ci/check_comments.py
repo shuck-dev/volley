@@ -27,6 +27,7 @@ BBCODE_SPAN = re.compile(r"\[code\].*?\[/code\]")
 BBCODE_TAG = re.compile(r"\[[^\]]*\]")
 SNAKE_CASE_NAME = re.compile(r"(?<![\w.])_?[A-Za-z0-9]+(?:_[A-Za-z0-9]+)+(?![\w])")
 CODE_FILE_NAME = re.compile(r"(?<![\w.])[\w/-]*\w\.(?:gd|tscn|tres|gdshaderinc|gdshader|png|svg|json|cfg)\b")
+DOC_TAG = re.compile(r"^\s@(?:tutorial(?:\([^)]*\))?|deprecated|experimental):?\s*")
 DIGIT_COLON = re.compile(r"\d+(:\d+)+")
 LONG_LINE = 100
 VAR_DECLARATION = re.compile(r"^\s*(@\w+(\([^)]*\))?\s+)*(static\s+)?var\s")
@@ -296,6 +297,25 @@ def unmarked_name_problem(text):
     return None
 
 
+def docstring_prose(line, pattern):
+    """A docstring line's prose after any leading doc tag, or None when it is not a docstring line."""
+    match = pattern.match(line)
+
+    if match is None or match.group(2) != "##" or not match.group(3).startswith(" "):
+        return None
+
+    text = match.group(3)
+    tag = DOC_TAG.match(text)
+
+    if tag is not None:
+        return text[tag.end() :]
+
+    if NOT_PROSE.match(text) or DIRECTIVE.match(text):
+        return None
+
+    return text
+
+
 def find_unmarked_docstring_names(lines, path):
     """Docstring lines in a .gd file as (line index, message) where a code name sits outside BBCode."""
     found = []
@@ -303,11 +323,15 @@ def find_unmarked_docstring_names(lines, path):
     if not path.endswith(".gd"):
         return found
 
-    for index, candidate in enumerate(comment_candidates(lines, path)):
-        if candidate is None or candidate.group(2) != "##":
+    pattern = comment_pattern(path)
+
+    for index, line in enumerate(lines):
+        text = docstring_prose(line, pattern)
+
+        if text is None:
             continue
 
-        problem = unmarked_name_problem(candidate.group(3))
+        problem = unmarked_name_problem(text)
 
         if problem is not None:
             found.append((index, problem))

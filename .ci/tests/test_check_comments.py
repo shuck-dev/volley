@@ -149,6 +149,10 @@ class FlagsUnmarkedDocstringNames(unittest.TestCase):
     def test_tutorial_line_passes(self):
         self.assertEqual(self.flagged("## @tutorial: https://example.com/flight_point"), [])
 
+    def test_doc_tag_prose_is_checked(self):
+        self.assertEqual(self.flagged("## @deprecated Use foo_bar instead."), [0])
+        self.assertEqual(self.flagged("## @deprecated: Use [method foo_bar] instead."), [])
+
     def test_plain_comment_keeps_its_backticks_and_names(self):
         self.assertEqual(self.flagged("# Reads `flight_point` in ball.tscn here."), [])
 
