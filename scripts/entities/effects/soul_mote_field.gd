@@ -103,7 +103,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not is_instance_valid(catcher):
+	if not _has_catcher():
+		_land_all()
+
 		return
 
 	var landed_soul := 0
@@ -150,6 +152,8 @@ func _draw() -> void:
 
 ## Adds a mote at [param start] in global space that leaves along [param heading] before homing.
 func release(soul_value: int, start: Vector2, heading: Vector2) -> void:
+	assert(_has_catcher(), "SoulMoteField needs a catcher in the tree before a release")
+
 	_motes.append(Mote.new(soul_value, start, heading))
 	_set_flying(true)
 
@@ -157,6 +161,23 @@ func release(soul_value: int, start: Vector2, heading: Vector2) -> void:
 ## How many motes are in flight.
 func mote_count() -> int:
 	return _motes.size()
+
+
+func _has_catcher() -> bool:
+	return is_instance_valid(catcher) and catcher.is_inside_tree()
+
+
+# Losing the catcher mid-flight still pays out, so no soul is lost with it.
+func _land_all() -> void:
+	var landed_soul := 0
+
+	for mote in _motes:
+		landed_soul += mote.soul_value
+
+	_motes.clear()
+
+	if landed_soul > 0:
+		souls_landed.emit(landed_soul)
 
 
 func _set_flying(is_flying: bool) -> void:

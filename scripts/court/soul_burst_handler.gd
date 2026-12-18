@@ -9,9 +9,6 @@ const SPAWN_INTERVAL := 0.02
 ## The field the burst motes fly and draw in.
 @export var mote_field: SoulMoteField
 
-## The catcher the motes fly to.
-var player_catcher: SoulCatcher
-
 
 func _ready() -> void:
 	mote_field.souls_landed.connect(_on_souls_landed)
@@ -26,8 +23,6 @@ func release_burst(ball: Ball, payout: int) -> void:
 
 	if values.is_empty():
 		return
-
-	mote_field.catcher = player_catcher
 
 	var angle_step := TAU / values.size()
 

@@ -28,12 +28,13 @@ size = Vector2(3800, 1440)
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_mote_glow"]
 blend_mode = 1
 
-[node name="Court" type="Node2D" unique_id=75800363 node_paths=PackedStringArray("autoplay_controller", "tier_reward_handler", "soul_burst_handler", "soul_bound", "floor_shape", "player_spawn", "partner_spawn", "court_ball_spawn")]
+[node name="Court" type="Node2D" unique_id=75800363 node_paths=PackedStringArray("autoplay_controller", "tier_reward_handler", "soul_burst_handler", "soul_mote_field", "soul_bound", "floor_shape", "player_spawn", "partner_spawn", "court_ball_spawn")]
 script = ExtResource("1_tbgi4")
 arc_height_max = 120.0
 autoplay_controller = NodePath("AutoplayController")
 tier_reward_handler = NodePath("TierRewardHandler")
 soul_burst_handler = NodePath("SoulBurstHandler")
+soul_mote_field = NodePath("SoulMoteField")
 soul_bound = NodePath("Bounds/SoulBound")
 floor_shape = NodePath("Bounds/CourtFloor/CollisionShape2D")
 player_spawn = NodePath("PlayerSpawn")
