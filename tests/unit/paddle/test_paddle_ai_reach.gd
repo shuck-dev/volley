@@ -37,6 +37,7 @@ var target_cases: Array = (
 			[-600.0, -520.0, false, -500.0],  # clips at top bound
 			[300.0, 250.0, false, 265.0],  # clips at floor bound
 			[260.0, 350.0, true, 265.0],  # grounded low ball
+			[260.0, 100.0, true, NAN],  # grounded window misses bottom
 		]
 	)
 )
@@ -75,7 +76,14 @@ func test_paddle_ai_reach_moves_to_target(row = use_parameters(move_cases)) -> v
 func test_paddle_ai_reach_targets_hit_window(row = use_parameters(target_cases)) -> void:
 	var reach: PaddleAIReach = _reach(row.arrival_y)
 
-	assert_almost_eq(reach.target_y(row.current_y, row.grounded), row.expected, 0.001)
+	var target: float = reach.target_y(row.current_y, row.grounded)
+
+	if is_nan(row.expected):
+		assert_true(is_nan(target))
+
+		return
+
+	assert_almost_eq(target, row.expected, 0.001)
 
 
 func test_paddle_ai_reach_meets_arrival(row = use_parameters(can_meet_cases)) -> void:

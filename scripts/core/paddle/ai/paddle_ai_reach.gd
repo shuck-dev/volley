@@ -3,31 +3,40 @@
 class_name PaddleAIReach
 extends RefCounted
 
+## Predicted ball y where it crosses the paddle's lane, in world pixels.
 var arrival_y: float
+
+## Lowest and highest racket y offsets from the paddle centre while airborne, in pixels.
 var airborne_offsets: Vector2
+
+## Lowest and highest racket y offsets from the paddle centre while grounded, in pixels.
 var grounded_offsets: Vector2
-var contact_margin: float
-var settle_distance: float
+
+## Hit window margin inside the racket's reach after its settling distance, in pixels.
+var hit_margin: float
+
+## Topmost y the paddle's centre can reach, in world pixels.
 var top: float
+
+## Bottommost y the paddle's centre can reach, in world pixels.
 var bottom: float
 
 
 func _init(
-	arrival_y_value: float,
-	airborne: Vector2,
-	grounded: Vector2,
-	margin: float,
-	settle: float,
-	top_bound: float,
-	bottom_bound: float,
+	arrival_y: float,
+	airborne_offsets: Vector2,
+	grounded_offsets: Vector2,
+	contact_margin: float,
+	settle_distance: float,
+	top: float,
+	bottom: float,
 ) -> void:
-	arrival_y = arrival_y_value
-	airborne_offsets = airborne
-	grounded_offsets = grounded
-	contact_margin = margin
-	settle_distance = settle
-	top = top_bound
-	bottom = bottom_bound
+	self.arrival_y = arrival_y
+	self.airborne_offsets = airborne_offsets
+	self.grounded_offsets = grounded_offsets
+	hit_margin = contact_margin - settle_distance
+	self.top = top
+	self.bottom = bottom
 
 
 ## Whether the paddle can meet the arrival within [param seconds] from its current speed.
@@ -47,9 +56,6 @@ func can_meet(
 		)
 	):
 		return true
-
-	if not is_finite(bottom):
-		return false
 
 	var grounded_target: float = target_y(current_y, true)
 
@@ -95,11 +101,10 @@ static func can_move_to(
 func _window_target_y(
 	current_y: float, window_top: float, window_bottom: float, offsets: Vector2
 ) -> float:
-	var margin: float = contact_margin - settle_distance
-	var hit_min: float = arrival_y - offsets.y - margin
-	var hit_max: float = arrival_y - offsets.x + margin
+	var hit_min: float = arrival_y - offsets.y - hit_margin
+	var hit_max: float = arrival_y - offsets.x + hit_margin
 	var low: float = maxf(hit_min, window_top)
-	var high: float = hit_max if not is_finite(window_bottom) else minf(hit_max, window_bottom)
+	var high: float = minf(hit_max, window_bottom)
 
 	if low > high:
 		return NAN

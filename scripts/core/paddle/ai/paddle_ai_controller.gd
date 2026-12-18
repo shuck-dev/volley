@@ -99,14 +99,16 @@ func _wait_for_ball() -> void:
 
 
 func _can_reach(ball: Ball, arrival: FlightPrediction.Arrival) -> bool:
+	var contact_margin: float = paddle.get_half_height() + ball.get_radius()
+	var settle_distance: float = config.snap_threshold
 	var reach := (
 		PaddleAIReach
 		. new(
 			arrival.position_y,
 			paddle.get_racket_offset_bounds_y(),
 			paddle.get_grounded_racket_offset_bounds_y(),
-			paddle.get_half_height() + ball.get_radius(),
-			config.snap_threshold,
+			contact_margin,
+			settle_distance,
 			paddle.get_top_bound_y(),
 			paddle.get_bottom_bound_y(),
 		)
