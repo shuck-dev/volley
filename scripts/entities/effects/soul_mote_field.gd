@@ -66,9 +66,7 @@ var _materials: Array[ShaderMaterial] = []
 class SlotFlight:
 	var slot := 0
 	var soul_value := 0
-	var start := Vector2.ZERO
-	var control := Vector2.ZERO
-	var end := Vector2.ZERO
+	var curve: SoulMoteCurve
 	var spawn_time := UNUSED_SPAWN_TIME
 	var seconds := 1.0
 	var follows_catcher := false
@@ -76,18 +74,14 @@ class SlotFlight:
 	func _init(
 		flight_slot: int,
 		carried_soul: int,
-		flight_start: Vector2,
-		flight_control: Vector2,
-		flight_end: Vector2,
+		flight_curve: SoulMoteCurve,
 		flight_spawn_time: float,
 		flight_seconds: float,
 		is_following_catcher: bool
 	) -> void:
 		slot = flight_slot
 		soul_value = carried_soul
-		start = flight_start
-		control = flight_control
-		end = flight_end
+		curve = flight_curve
 		spawn_time = flight_spawn_time
 		seconds = flight_seconds
 		follows_catcher = is_following_catcher
@@ -100,10 +94,10 @@ class SlotFlight:
 		return clampf((clock - spawn_time) / seconds, 0.0, 1.0)
 
 	func packed_transform() -> Transform2D:
-		return Transform2D(start, end, Vector2(spawn_time, seconds))
+		return Transform2D(curve.start, curve.end, Vector2(spawn_time, seconds))
 
 	func packed_custom_data() -> Color:
-		return Color(control.x, control.y, 1.0 if follows_catcher else 0.0, 0.0)
+		return Color(curve.control.x, curve.control.y, 1.0 if follows_catcher else 0.0, 0.0)
 
 
 func _ready() -> void:
@@ -153,9 +147,7 @@ func release(soul_value: int, start: Vector2, heading: Vector2) -> void:
 	var seconds := attract_delay + drift_point.distance_to(_catcher_current) / attract_speed
 
 	# A burst mote ends on the catcher, so its fixed end goes unread.
-	_launch_slot(
-		SlotFlight.new(_next_slot, soul_value, start, drift_point, start, _clock, seconds, true)
-	)
+	_launch_slot(soul_value, SoulMoteCurve.new(start, drift_point, start), seconds, true)
 	_landings.book(_clock + seconds, soul_value)
 
 
@@ -168,12 +160,9 @@ func launch(
 
 	var launch_direction := (end - start).normalized().rotated(launch_angle)
 	var bow_distance := start.distance_to(end) * launch_bow
-	var control := start + launch_direction * bow_distance
-	var seconds := SoulMoteCurve.length_estimate(start, control, end) / speed
+	var curve := SoulMoteCurve.new(start, start + launch_direction * bow_distance, end)
 
-	return _launch_slot(
-		SlotFlight.new(_next_slot, soul_value, start, control, end, _clock, seconds, false)
-	)
+	return _launch_slot(soul_value, curve, curve.length_estimate() / speed, false)
 
 
 ## Turns [param flight] from where it is drawn now and flies it to [param end], as launch does.
@@ -219,9 +208,9 @@ func _catcher_position() -> Vector2:
 
 
 func _unused_flight() -> SlotFlight:
-	return SlotFlight.new(
-		-1, 0, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, UNUSED_SPAWN_TIME, 1.0, false
-	)
+	var nowhere := SoulMoteCurve.new(Vector2.ZERO, Vector2.ZERO, Vector2.ZERO)
+
+	return SlotFlight.new(-1, 0, nowhere, UNUSED_SPAWN_TIME, 1.0, false)
 
 
 func _is_drawing(flight: SlotFlight) -> bool:
@@ -229,17 +218,23 @@ func _is_drawing(flight: SlotFlight) -> bool:
 
 
 func _position_of(flight: SlotFlight) -> Vector2:
-	var end := _catcher_position() if flight.follows_catcher else flight.end
+	var curve := flight.curve
+
+	if flight.follows_catcher:
+		curve = curve.ending_at(_catcher_position())
 
 	# A landed flight's spawn time may belong to a clock that has since restarted.
 	if has_landed(flight):
-		return end
+		return curve.end
 
-	return SoulMoteCurve.point_at(flight.start, flight.control, end, flight.progress_at(_clock))
+	return curve.point_at(flight.progress_at(_clock))
 
 
-func _launch_slot(flight: SlotFlight) -> SlotFlight:
-	var colour := SoulMath.colour_for(flight.soul_value)
+func _launch_slot(
+	soul_value: int, curve: SoulMoteCurve, seconds: float, follows_catcher: bool
+) -> SlotFlight:
+	var flight := SlotFlight.new(_next_slot, soul_value, curve, _clock, seconds, follows_catcher)
+	var colour := SoulMath.colour_for(soul_value)
 
 	_write_slot_data(flight.slot, flight)
 

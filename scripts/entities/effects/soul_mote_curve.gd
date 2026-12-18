@@ -4,9 +4,22 @@
 class_name SoulMoteCurve
 extends RefCounted
 
+var start := Vector2.ZERO
 
-## The point at [param progress], 0 at [param start] to 1 at [param end], bent by [param control].
-static func point_at(start: Vector2, control: Vector2, end: Vector2, progress: float) -> Vector2:
+## The point the curve bends towards between its ends.
+var control := Vector2.ZERO
+
+var end := Vector2.ZERO
+
+
+func _init(curve_start: Vector2, curve_control: Vector2, curve_end: Vector2) -> void:
+	start = curve_start
+	control = curve_control
+	end = curve_end
+
+
+## The point at [param progress], 0 at [member start] to 1 at [member end].
+func point_at(progress: float) -> Vector2:
 	var remaining := 1.0 - progress
 
 	# Both middle control points are the control point, so 3r²p and 3rp² combine into 3rp.
@@ -18,8 +31,13 @@ static func point_at(start: Vector2, control: Vector2, end: Vector2, progress: f
 
 
 ## An estimate of the curve's length in pixels, the mean of its chord and its control polygon.
-static func length_estimate(start: Vector2, control: Vector2, end: Vector2) -> float:
+func length_estimate() -> float:
 	var chord := start.distance_to(end)
 	var polygon := start.distance_to(control) + control.distance_to(end)
 
 	return (chord + polygon) * 0.5
+
+
+## The same curve ending at [param new_end] instead, for a flight whose end moves.
+func ending_at(new_end: Vector2) -> SoulMoteCurve:
+	return SoulMoteCurve.new(start, control, new_end)
