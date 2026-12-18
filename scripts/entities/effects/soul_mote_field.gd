@@ -53,6 +53,7 @@ var catcher: SoulCatcher
 
 var _clock := 0.0
 var _next_slot := 0
+var _slots_used := 0
 var _arrivals := PackedFloat64Array()
 var _arrival_souls := PackedInt64Array()
 var _catcher_previous := Vector2.ZERO
@@ -116,6 +117,7 @@ func release(soul_value: int, start: Vector2, heading: Vector2) -> void:
 	trails.multimesh.set_instance_transform_2d(_next_slot, flight)
 	trails.multimesh.set_instance_color(_next_slot, colour)
 	_next_slot = (_next_slot + 1) % capacity
+	_slots_used = maxi(_slots_used, _next_slot if _next_slot > 0 else capacity)
 
 	_schedule(_clock + flight_seconds, soul_value)
 
@@ -129,11 +131,25 @@ func _start_flying() -> void:
 	# Nothing is in flight, so the clock restarts near zero and keeps the shader's time precise.
 	_clock = 0.0
 
+	_retire_used_slots()
+
 	if is_instance_valid(catcher):
 		_catcher_current = catcher.global_position
 		_catcher_previous = _catcher_current
 
 	_set_flying(true)
+
+
+# A landed slot keeps its old spawn time, which a restarted clock would bring back into flight.
+func _retire_used_slots() -> void:
+	var unused := Transform2D(Vector2.ZERO, Vector2.ZERO, Vector2(UNUSED_SPAWN_TIME, 1.0))
+
+	for slot in _slots_used:
+		bodies.multimesh.set_instance_transform_2d(slot, unused)
+		trails.multimesh.set_instance_transform_2d(slot, unused)
+
+	_slots_used = 0
+	_next_slot = 0
 
 
 func _set_flying(is_flying: bool) -> void:
