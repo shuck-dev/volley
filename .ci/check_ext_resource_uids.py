@@ -14,7 +14,10 @@ IMPORT_UID = re.compile(r'^uid="(uid://[^"]+)"', re.MULTILINE)
 def tracked_files():
     result = subprocess.run(["git", "ls-files", "-z", "*.tscn", "*.tres"], capture_output=True, text=True, check=True)
 
-    return [path for path in result.stdout.split("\0") if path and not path.startswith("addons/")]
+    paths = [path for path in result.stdout.split("\0") if path and not path.startswith("addons/")]
+
+    # The index still lists a file deleted from the working tree until the deletion is staged.
+    return [path for path in paths if os.path.exists(path)]
 
 
 def read(path):

@@ -1,0 +1,43 @@
+## The curve a soul mote flies, for the CPU to find a mote the GPU is drawing.
+## It mirrors [code]flight_point[/code] in [code]soul_mote_flight.gdshaderinc[/code].
+
+class_name SoulMoteCurve
+extends RefCounted
+
+var start := Vector2.ZERO
+
+## The point the curve bends towards between its ends.
+var control := Vector2.ZERO
+
+var end := Vector2.ZERO
+
+
+func _init(curve_start: Vector2, curve_control: Vector2, curve_end: Vector2) -> void:
+	start = curve_start
+	control = curve_control
+	end = curve_end
+
+
+## The point at [param progress], 0 at [member start] to 1 at [member end].
+func point_at(progress: float) -> Vector2:
+	var remaining := 1.0 - progress
+
+	# Both middle control points are the control point, so 3r²p and 3rp² combine into 3rp.
+	var start_weight := remaining * remaining * remaining
+	var control_weight := 3.0 * remaining * progress
+	var end_weight := progress * progress * progress
+
+	return start_weight * start + control_weight * control + end_weight * end
+
+
+## An estimate of the curve's length in pixels, the mean of its chord and its control polygon.
+func length_estimate() -> float:
+	var chord := start.distance_to(end)
+	var polygon := start.distance_to(control) + control.distance_to(end)
+
+	return (chord + polygon) * 0.5
+
+
+## The same curve ending at [param new_end] instead, for a flight whose end moves.
+func ending_at(new_end: Vector2) -> SoulMoteCurve:
+	return SoulMoteCurve.new(start, control, new_end)

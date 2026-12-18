@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://cmae2lmbcea60" path="res://scripts/shop/shop_shelf.gd" id="3_shelf"]
 [ext_resource type="Resource" uid="uid://chvlknec42lek" path="res://resources/shop_config.tres" id="4_config"]
 [ext_resource type="Theme" uid="uid://drdkx1tyfocn0" path="res://resources/themes/daylight_theme.tres" id="5_theme"]
+[ext_resource type="PackedScene" uid="uid://c8kt21m32iwr" path="res://scenes/effects/soul_mote_field.tscn" id="6_mote_field"]
 
 [node name="Shop" type="Control" unique_id=177934000 node_paths=PackedStringArray("table", "poster", "poster_image", "banner", "restock_button", "shelf", "purchase_handler")]
 anchors_preset = 3
@@ -126,7 +127,15 @@ grow_horizontal = 2
 grow_vertical = 2
 text = "Restock (Free)"
 
-[node name="SoulPurchaseHandler" type="Node" parent="." unique_id=1882445051]
+[node name="SoulPurchaseHandler" type="Node" parent="." unique_id=1882445051 node_paths=PackedStringArray("outbound_field", "returning_field")]
 script = ExtResource("2_xfvoa")
 spawn_spread = 0.0
+outbound_field = NodePath("../OutboundMotes")
+returning_field = NodePath("../ReturningMotes")
 metadata/_custom_type_script = "uid://c2a0087qtv261"
+
+[node name="OutboundMotes" parent="." unique_id=437783272 instance=ExtResource("6_mote_field")]
+z_index = 100
+
+[node name="ReturningMotes" parent="." unique_id=576058449 instance=ExtResource("6_mote_field")]
+z_index = -1

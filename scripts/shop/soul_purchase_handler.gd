@@ -9,6 +9,15 @@ signal purchase_completed
 ## Speed purchase motes fly at, in pixels per second.
 @export var mote_speed := 1800.0
 
+## Degrees either side of the line to its destination a mote may launch at.
+@export var launch_spread_degrees := 45.0
+
+## The field that draws motes flying to the item.
+@export var outbound_field: SoulMoteField
+
+## The field that draws refund motes flying from the item.
+@export var returning_field: SoulMoteField
+
 ## Where motes leave from.
 var spawn_point: Node2D
 
@@ -58,8 +67,7 @@ func settle_purchase() -> void:
 
 
 func _add_flight() -> SoulFlight:
-	var flight := SoulFlight.new()
-	flight.mote_speed = mote_speed
+	var flight := SoulFlight.new(outbound_field, returning_field, mote_speed, launch_spread_degrees)
 
 	add_child(flight)
 

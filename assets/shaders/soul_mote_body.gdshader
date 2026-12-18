@@ -7,5 +7,5 @@ render_mode skip_vertex_transform;
 uniform float size = 15.36;
 
 void vertex() {
-	place_quad(MODEL_MATRIX, size, VERTEX, COLOR);
+	place_quad(read_flight(MODEL_MATRIX, INSTANCE_CUSTOM), size, VERTEX, COLOR);
 }
