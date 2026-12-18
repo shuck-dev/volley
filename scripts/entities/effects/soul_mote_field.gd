@@ -54,8 +54,7 @@ var catcher: SoulCatcher
 var _clock := 0.0
 var _next_slot := 0
 var _slots_used := 0
-var _arrivals := PackedFloat64Array()
-var _arrival_souls := PackedInt64Array()
+var _landings := SoulLandingSchedule.new()
 var _catcher_previous := Vector2.ZERO
 var _catcher_current := Vector2.ZERO
 var _materials: Array[ShaderMaterial] = []
@@ -94,9 +93,12 @@ func _process(delta: float) -> void:
 		material.set_shader_parameter(&"now", _clock)
 		material.set_shader_parameter(&"catcher_position", catcher_position)
 
-	_land_arrivals()
+	var landed_soul := _landings.land_due(_clock)
 
-	if _arrivals.is_empty():
+	if landed_soul > 0:
+		souls_landed.emit(landed_soul)
+
+	if _landings.is_empty():
 		_set_flying(false)
 
 
@@ -104,7 +106,7 @@ func _process(delta: float) -> void:
 func release(soul_value: int, start: Vector2, heading: Vector2) -> void:
 	assert(catcher != null, "SoulMoteField was released into before the court wired its catcher")
 
-	if _arrivals.is_empty():
+	if _landings.is_empty():
 		_start_flying()
 
 	var drift_point := start + heading * drift_distance
@@ -119,12 +121,12 @@ func release(soul_value: int, start: Vector2, heading: Vector2) -> void:
 	_next_slot = (_next_slot + 1) % capacity
 	_slots_used = maxi(_slots_used, _next_slot if _next_slot > 0 else capacity)
 
-	_schedule(_clock + flight_seconds, soul_value)
+	_landings.book(_clock + flight_seconds, soul_value)
 
 
 ## How many motes are in flight.
 func mote_count() -> int:
-	return _arrivals.size()
+	return _landings.size()
 
 
 func _start_flying() -> void:
@@ -159,31 +161,6 @@ func _set_flying(is_flying: bool) -> void:
 	bodies.visible = is_flying
 	glows.visible = is_flying
 	trails.visible = is_flying
-
-
-# Arrivals stay sorted, so the motes due this frame are always at the front.
-func _schedule(arrival: float, soul_value: int) -> void:
-	var index := _arrivals.bsearch(arrival, false)
-
-	_arrivals.insert(index, arrival)
-	_arrival_souls.insert(index, soul_value)
-
-
-func _land_arrivals() -> void:
-	var landed_count := _arrivals.bsearch(_clock, false)
-
-	if landed_count == 0:
-		return
-
-	var landed_soul := 0
-
-	for arrival_index in landed_count:
-		landed_soul += _arrival_souls[arrival_index]
-
-	_arrivals = _arrivals.slice(landed_count)
-	_arrival_souls = _arrival_souls.slice(landed_count)
-
-	souls_landed.emit(landed_soul)
 
 
 func _build_multimesh(mesh: ArrayMesh) -> MultiMesh:
