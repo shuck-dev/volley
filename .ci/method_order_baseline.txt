@@ -11,7 +11,7 @@ scripts/dev/panels/dev_item_panel.gd
 scripts/dev/panels/dev_panel_container.gd
 scripts/dev/panels/player_sprite.gd
 scripts/entities/ball/ball.gd
-scripts/entities/ball/ball_shake.gd
+scripts/entities/ball/motion/ball_shake.gd
 scripts/entities/ball/comeback_ball.gd
 scripts/entities/ball/grab_area.gd
 scripts/entities/collider_overlay.gd
@@ -22,5 +22,5 @@ scripts/hud/segment_display.gd
 scripts/items/ball_manager.gd
 scripts/progression/save/save_manager.gd
 scripts/shop/shop.gd
-tests/unit/ball/test_paddle_bounce_math.gd
+tests/unit/paddle/test_paddle_bounce_math.gd
 tests/unit/paddle/test_paddle_animation_controller.gd

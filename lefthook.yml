@@ -89,6 +89,11 @@ pre-commit:
       exclude:
         - "addons/**"
       run: python3 .ci/check_ext_resource_uids.py
+    folder-layout:
+      glob: "*.{gd,tscn,tres}"
+      exclude:
+        - "addons/**"
+      run: python3 .ci/check_folder_layout.py {staged_files}
     test-names:
       glob: "tests/{unit,node}/**.gd"
       exclude:
@@ -101,7 +106,7 @@ pre-commit:
         - "build/**"
       run: python3 .ci/check_comments.py {staged_files}
     ci-tests:
-      glob: ".ci/{check_comments.py,check_lint_tool_versions.py,tests/**}"
+      glob: ".ci/{check_comments.py,check_folder_layout.py,check_lint_tool_versions.py,tests/**}"
       run: python3 -m unittest discover -s .ci/tests
     docs-prose:
       glob: "docs/**/*.md"
