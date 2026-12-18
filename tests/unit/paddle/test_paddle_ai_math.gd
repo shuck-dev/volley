@@ -39,6 +39,23 @@ var first_arrival_cases: Array = (
 	)
 )
 
+var reach_cases: Array = (
+	ParameterFactory
+	. named_parameters(
+		["current_position", "current_velocity", "target_position", "seconds", "reaches"],
+		[
+			[0.0, 0.0, 100.0, 0.2, false],  # too far in too little time from rest
+			[0.0, 0.0, 100.0, 0.5, true],  # reaches after accelerating to full speed
+			[0.0, 0.0, 100.0, 0.0, false],  # no time to cross a gap
+			[0.0, 420.0, 300.0, 0.5, false],  # already at full speed, still too far
+			[0.0, 420.0, 300.0, 0.8, true],  # full speed covers it in time
+			[0.0, -300.0, 50.0, 0.5, false],  # moving away must reverse first
+			[0.0, -300.0, 50.0, 2.0, true],  # reversing still leaves time to arrive
+			[1000.0, 0.0, 900.0, 0.5, true],  # below the paddle is reached the same way
+		]
+	)
+)
+
 
 func test_approach_velocity(row = use_parameters(approach_cases)) -> void:
 	var velocity: float = PaddleAIMath.approach_velocity(
@@ -87,3 +104,31 @@ func test_paddle_ai_chooses_ball_to_play(row = use_parameters(first_arrival_case
 		PaddleAIMath.first_arrival_index(arrival_seconds, row.held_index, SWITCH_LEAD),
 		row.chosen_index
 	)
+
+
+func test_paddle_ai_can_reach_target(row = use_parameters(reach_cases)) -> void:
+	assert_eq(
+		(
+			PaddleAIMath
+			. can_reach(
+				row.current_position,
+				row.current_velocity,
+				row.target_position,
+				row.seconds,
+				MAX_SPEED,
+				ACCELERATION,
+			)
+		),
+		row.reaches,
+	)
+
+
+func test_paddle_ai_reaches_a_target_already_within_tolerance() -> void:
+	assert_true(
+		PaddleAIMath.can_reach(0.0, 0.0, 5.0, 0.0, MAX_SPEED, ACCELERATION, SETTLE_DISTANCE)
+	)
+
+
+func test_paddle_ai_cannot_reach_without_speed_or_acceleration() -> void:
+	assert_false(PaddleAIMath.can_reach(0.0, 0.0, 100.0, 1.0, 0.0, ACCELERATION))
+	assert_false(PaddleAIMath.can_reach(0.0, 0.0, 100.0, 1.0, MAX_SPEED, 0.0))

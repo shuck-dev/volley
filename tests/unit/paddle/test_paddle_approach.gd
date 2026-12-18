@@ -28,6 +28,13 @@ func test_keeps_one_aim_error_through_approach() -> void:
 	assert_eq(approach.react_to(200.0), 210.0)
 
 
+func test_zero_reaction_delay_reacts_to_every_target_immediately() -> void:
+	var approach := PaddleApproach.new(null, 0, 0.0)
+
+	assert_eq(approach.react_to(200.0), 200.0)
+	assert_eq(approach.react_to(50.0), 50.0)
+
+
 func test_approach_claims_low_stance_only_first_time() -> void:
 	var approach := PaddleApproach.new(null, REACTION_FRAMES, 0.0)
 

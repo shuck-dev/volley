@@ -27,6 +27,47 @@ static func random_offset(noise_range: float) -> float:
 	return clampf(randfn(0.0, noise_range), -noise_range * 2.0, noise_range * 2.0)
 
 
+## Whether the paddle can close on [param target_position] within [param seconds].
+static func can_reach(
+	current_position: float,
+	current_velocity: float,
+	target_position: float,
+	seconds: float,
+	max_speed: float,
+	acceleration: float,
+	tolerance: float = 0.0,
+) -> bool:
+	var difference: float = target_position - current_position
+
+	if absf(difference) <= tolerance:
+		return true
+
+	if seconds <= 0.0 or max_speed <= 0.0 or acceleration <= 0.0:
+		return false
+
+	var direction: float = signf(difference)
+	var toward_speed: float = current_velocity * direction
+	var travel: float = 0.0
+
+	if toward_speed < 0.0:
+		var reverse_seconds: float = -toward_speed / acceleration
+
+		if seconds <= reverse_seconds:
+			return false
+
+		var away_distance: float = toward_speed * toward_speed / (2.0 * acceleration)
+		var remaining_seconds: float = seconds - reverse_seconds
+
+		travel = (
+			-away_distance
+			+ _distance_with_acceleration(0.0, max_speed, acceleration, remaining_seconds)
+		)
+	else:
+		travel = _distance_with_acceleration(toward_speed, max_speed, acceleration, seconds)
+
+	return travel >= absf(difference) - tolerance
+
+
 ## The soonest arrival's index, or [param held_index] unless beaten by [param switch_lead] seconds.
 static func first_arrival_index(
 	arrival_seconds: Array[float], held_index: int, switch_lead: float
@@ -40,3 +81,19 @@ static func first_arrival_index(
 		return held_index
 
 	return first_index
+
+
+static func _distance_with_acceleration(
+	initial_speed: float, max_speed: float, acceleration: float, seconds: float
+) -> float:
+	var speed: float = clampf(initial_speed, 0.0, max_speed)
+	var time_to_max: float = (max_speed - speed) / acceleration
+
+	if seconds <= time_to_max:
+		return speed * seconds + 0.5 * acceleration * seconds * seconds
+
+	return (
+		speed * time_to_max
+		+ 0.5 * acceleration * time_to_max * time_to_max
+		+ max_speed * (seconds - time_to_max)
+	)

@@ -108,6 +108,26 @@ func get_speed() -> float:
 	return _paddle_speed
 
 
+## The lowest y the paddle's centre can reach before the court floor stops it.
+func get_bottom_bound_y() -> float:
+	if ground_ray == null or not is_finite(BallTracker.get_floor_top()):
+		return INF
+
+	return BallTracker.get_floor_top() - ground_ray.position.y - ground_ray.target_position.y
+
+
+## Lowest and highest y offsets from the paddle centre its racket can strike at.
+func get_racket_offset_bounds_y() -> Vector2:
+	var offset: float = racket_hitbox.position.y
+
+	return Vector2(offset, offset)
+
+
+## Lowest and highest y offsets from the paddle centre its racket can strike at grounded.
+func get_grounded_racket_offset_bounds_y() -> Vector2:
+	return get_racket_offset_bounds_y()
+
+
 ## Strikes the ball, launching one out of play and bouncing one in the rally.
 func hit(ball: Ball) -> void:
 	if ball.freeze:
