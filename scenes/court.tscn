@@ -9,6 +9,9 @@
 [ext_resource type="Script" uid="uid://ulwn26l028yy" path="res://scripts/court/tier_reward_handler.gd" id="18_trh"]
 [ext_resource type="Script" uid="uid://hlcqu17hse14" path="res://scripts/court/soul_burst_handler.gd" id="19_sbh"]
 [ext_resource type="Texture2D" uid="uid://dv1gp0gevfo0a" path="res://assets/ball_box.png" id="20_revm4"]
+[ext_resource type="Script" uid="uid://b2c46csywkrnh" path="res://scripts/entities/effects/soul_mote_field.gd" id="21_smf"]
+[ext_resource type="Texture2D" uid="uid://cwmjeugx3pay5" path="res://assets/sprites/ball.png" id="22_mote_body"]
+[ext_resource type="Texture2D" uid="uid://t2jmres1v5ti" path="res://assets/effects/glow.png" id="23_mote_glow"]
 [ext_resource type="Script" uid="uid://cbjvktojqsqqd" path="res://scripts/items/drop_targets/court_drop_target.gd" id="26_cdt"]
 [ext_resource type="Script" uid="uid://clyfa8heojc04" path="res://scripts/items/drop_targets/venue_drop_target.gd" id="27_vdt"]
 [ext_resource type="PackedScene" uid="uid://dy6p4pqo6w2tv" path="res://scenes/entities/wall.tscn" id="28_wall"]
@@ -21,6 +24,9 @@ size = Vector2(1567, 1110)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_venue_drop"]
 size = Vector2(3800, 1440)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_mote_glow"]
+blend_mode = 1
 
 [node name="Court" type="Node2D" unique_id=75800363 node_paths=PackedStringArray("autoplay_controller", "tier_reward_handler", "soul_burst_handler", "soul_bound", "floor_shape", "player_spawn", "partner_spawn", "court_ball_spawn")]
 script = ExtResource("1_tbgi4")
@@ -70,8 +76,20 @@ position = Vector2(0, -400)
 script = ExtResource("7_tipki")
 config = ExtResource("8_85g3d")
 
-[node name="SoulBurstHandler" type="Node" parent="." unique_id=1313600645]
+[node name="SoulBurstHandler" type="Node" parent="." unique_id=1313600645 node_paths=PackedStringArray("mote_field")]
 script = ExtResource("19_sbh")
+mote_field = NodePath("../SoulMoteField")
+
+[node name="SoulMoteField" type="Node2D" parent="." unique_id=365321560 node_paths=PackedStringArray("glow_layer")]
+top_level = true
+script = ExtResource("21_smf")
+glow_layer = NodePath("GlowLayer")
+body_texture = ExtResource("22_mote_body")
+glow_texture = ExtResource("23_mote_glow")
+
+[node name="GlowLayer" type="Node2D" parent="SoulMoteField" unique_id=1104673673]
+show_behind_parent = true
+material = SubResource("CanvasItemMaterial_mote_glow")
 
 [node name="TierRewardHandler" type="Node" parent="." unique_id=577807746 node_paths=PackedStringArray("soul_burst_handler")]
 script = ExtResource("18_trh")

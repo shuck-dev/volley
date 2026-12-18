@@ -46,6 +46,38 @@ static func colour_for(soul: int) -> Color:
 	return DENOMINATION_COLOURS[mini(rung, DENOMINATION_COLOURS.size() - 1)]
 
 
+## The heading one step on, turning to [param destination] at [param turn_rate] degrees a second.
+## The turn tightens when the destination sits inside the turning circle.
+static func steered_heading(
+	heading: Vector2,
+	origin: Vector2,
+	destination: Vector2,
+	delta: float,
+	speed: float,
+	turn_rate: float
+) -> Vector2:
+	var to_destination: Vector2 = destination - origin
+	var target_direction: Vector2 = to_destination.normalized()
+
+	if target_direction == Vector2.ZERO:
+		return heading
+
+	var turn_degrees: float = turn_rate
+	var turning_radius: float = speed / deg_to_rad(turn_rate)
+	var distance: float = to_destination.length()
+
+	# Increase turn until target is hit, in case of orbiting.
+	if distance < turning_radius:
+		turn_degrees *= turning_radius / maxf(distance, 1.0)
+
+	var max_turn_radians := deg_to_rad(turn_degrees) * delta
+	var turn_radians := clampf(
+		heading.angle_to(target_direction), -max_turn_radians, max_turn_radians
+	)
+
+	return heading.rotated(turn_radians)
+
+
 func _physics_process(delta: float) -> void:
 	_previous_position = global_position
 
@@ -80,23 +112,6 @@ func _move_trail_head() -> void:
 
 
 func _steer_toward(destination: Vector2, delta: float, speed: float) -> void:
-	var to_destination: Vector2 = destination - global_position
-	var target_direction: Vector2 = to_destination.normalized()
-
-	if target_direction == Vector2.ZERO:
-		return
-
-	var turn_degrees: float = turn_degrees_per_second
-	var turning_radius: float = speed / deg_to_rad(turn_degrees_per_second)
-	var distance: float = to_destination.length()
-
-	# Increase turn until target is hit, in case of orbiting.
-	if distance < turning_radius:
-		turn_degrees *= turning_radius / maxf(distance, 1.0)
-
-	var max_turn_radians := deg_to_rad(turn_degrees) * delta
-	var turn_radians := clampf(
-		_heading.angle_to(target_direction), -max_turn_radians, max_turn_radians
+	_heading = steered_heading(
+		_heading, global_position, destination, delta, speed, turn_degrees_per_second
 	)
-
-	_heading = _heading.rotated(turn_radians)

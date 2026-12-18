@@ -1,13 +1,20 @@
+## Releases a tier payout as a burst of soul motes and credits the soul as they land.
+
 class_name SoulBurstHandler
 extends Node
-
-const MOTE_SCENE: PackedScene = preload("res://scenes/effects/burst_soul_mote.tscn")
 
 ## Seconds between each mote's spawn, so the burst streams out.
 const SPAWN_INTERVAL := 0.02
 
+## The field the burst motes fly and draw in.
+@export var mote_field: SoulMoteField
+
 ## The catcher the motes fly to.
 var player_catcher: SoulCatcher
+
+
+func _ready() -> void:
+	mote_field.souls_landed.connect(_on_souls_landed)
 
 
 ## Spawns one mote per denomination, fanned out in a star pattern, streamed over time.
@@ -19,6 +26,8 @@ func release_burst(ball: Ball, payout: int) -> void:
 
 	if values.is_empty():
 		return
+
+	mote_field.catcher = player_catcher
 
 	var angle_step := TAU / values.size()
 
@@ -38,16 +47,8 @@ func _spawn_mote(source: Variant, soul_value: int, angle: float) -> void:
 
 	var ball: Ball = source
 
-	var mote: BurstSoulMote = MOTE_SCENE.instantiate()
-	mote.soul_value = soul_value
-	mote.landed.connect(_on_mote_landed)
-
-	add_child(mote)
-
-	mote.global_position = ball.global_position
-	mote.reset_physics_interpolation()
-	mote.burst_toward(player_catcher, Vector2.RIGHT.rotated(angle))
+	mote_field.release(soul_value, ball.global_position, Vector2.RIGHT.rotated(angle))
 
 
-func _on_mote_landed(soul_value: int) -> void:
-	EconomyManager.add_soul(soul_value)
+func _on_souls_landed(soul: int) -> void:
+	EconomyManager.add_soul(soul)

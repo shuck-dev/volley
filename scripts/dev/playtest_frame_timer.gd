@@ -25,7 +25,8 @@ const LAST_PRIORITY := 1 << 30
 # Held from start to stop, as the recorder stops this node after it has left the tree.
 var _tree: SceneTree
 
-var _motes_in_flight := 0
+var _mote_nodes := 0
+var _mote_fields: Array[SoulMoteField] = []
 
 # Microsecond marks within the current frame.
 var _frame_began := 0
@@ -92,7 +93,8 @@ func start() -> void:
 		return
 
 	_tree = get_tree()
-	_motes_in_flight = _tree.root.find_children("*", "SoulMote", true, false).size()
+	_mote_nodes = _tree.root.find_children("*", "SoulMote", true, false).size()
+	_mote_fields.assign(_tree.root.find_children("*", "SoulMoteField", true, false))
 	_frame_began = 0
 	_last_mean_frame = 0.0
 
@@ -130,12 +132,16 @@ func stop() -> void:
 
 func _on_node_added(node: Node) -> void:
 	if node is SoulMote:
-		_motes_in_flight += 1
+		_mote_nodes += 1
+	elif node is SoulMoteField:
+		_mote_fields.append(node)
 
 
 func _on_node_removed(node: Node) -> void:
 	if node is SoulMote:
-		_motes_in_flight -= 1
+		_mote_nodes -= 1
+	elif node is SoulMoteField:
+		_mote_fields.erase(node)
 
 
 func _on_physics_frame() -> void:
@@ -188,7 +194,7 @@ func _finish_frame(now: int) -> void:
 		_spikes += 1
 
 		if _spikes <= SPIKE_ROWS_PER_SAMPLE:
-			spiked.emit("%s ticks=%d motes=%d" % [times.describe(1), _ticks, _motes_in_flight])
+			spiked.emit("%s ticks=%d motes=%d" % [times.describe(1), _ticks, _count_motes()])
 
 	if _total.frame >= SAMPLE_SECONDS * 1000.0:
 		_finish_sample()
@@ -218,7 +224,7 @@ func _finish_sample() -> void:
 	var load_counts := (
 		"motes=%d nodes=%d draw_calls=%d memory_mb=%.1f video_memory_mb=%.1f"
 		% [
-			_motes_in_flight,
+			_count_motes(),
 			Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
 			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 			(
@@ -235,6 +241,16 @@ func _finish_sample() -> void:
 	sampled.emit("%s %s" % [timing, load_counts])
 
 	_clear_sample()
+
+
+# Burst motes fly as data in a field, and shop motes are still nodes.
+func _count_motes() -> int:
+	var total := _mote_nodes
+
+	for field in _mote_fields:
+		total += field.mote_count()
+
+	return total
 
 
 func _clear_frame() -> void:

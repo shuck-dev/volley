@@ -85,9 +85,10 @@ target_position = Vector2(0, 10)
 script = ExtResource("11_lx3j3")
 sprite = NodePath("../Sprite")
 
-[node name="SoulCatcher" type="StaticBody2D" parent="." unique_id=862465815]
+[node name="SoulCatcher" type="StaticBody2D" parent="." unique_id=862465815 node_paths=PackedStringArray("catch_shape")]
 collision_layer = 32
 script = ExtResource("7_8ruhj")
+catch_shape = NodePath("CollisionShape2D")
 metadata/_custom_type_script = "uid://rjwckeufs7oj"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SoulCatcher" unique_id=1061200408]
