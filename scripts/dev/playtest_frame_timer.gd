@@ -25,7 +25,6 @@ const LAST_PRIORITY := 1 << 30
 # Held from start to stop, as the recorder stops this node after it has left the tree.
 var _tree: SceneTree
 
-var _mote_nodes := 0
 var _mote_fields: Array[SoulMoteField] = []
 
 # Microsecond marks within the current frame.
@@ -93,7 +92,6 @@ func start() -> void:
 		return
 
 	_tree = get_tree()
-	_mote_nodes = _tree.root.find_children("*", "SoulMote", true, false).size()
 	_mote_fields.assign(_tree.root.find_children("*", "SoulMoteField", true, false))
 	_frame_began = 0
 	_last_mean_frame = 0.0
@@ -131,16 +129,12 @@ func stop() -> void:
 
 
 func _on_node_added(node: Node) -> void:
-	if node is SoulMote:
-		_mote_nodes += 1
-	elif node is SoulMoteField:
+	if node is SoulMoteField:
 		_mote_fields.append(node)
 
 
 func _on_node_removed(node: Node) -> void:
-	if node is SoulMote:
-		_mote_nodes -= 1
-	elif node is SoulMoteField:
+	if node is SoulMoteField:
 		_mote_fields.erase(node)
 
 
@@ -243,9 +237,9 @@ func _finish_sample() -> void:
 	_clear_sample()
 
 
-# Burst motes are data in a field rather than nodes, so the node counter misses them.
+# Motes are data in their fields rather than nodes, so each field counts its own.
 func _count_motes() -> int:
-	var total := _mote_nodes
+	var total := 0
 
 	for field in _mote_fields:
 		total += field.mote_count()

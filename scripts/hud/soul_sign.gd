@@ -152,7 +152,7 @@ func _refresh_lines() -> void:
 
 	var glow := material as ShaderMaterial
 
-	glow.set_shader_parameter(&"soul_colour", SoulMote.colour_for(_value))
+	glow.set_shader_parameter(&"soul_colour", SoulMath.colour_for(_value))
 	glow.set_shader_parameter(&"brightness", 1.0 + _pulse)
 	glow.set_shader_parameter(&"texel_scale", float(render_scale))
 

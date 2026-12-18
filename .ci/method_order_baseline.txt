@@ -23,6 +23,5 @@ scripts/hud/segment_display.gd
 scripts/items/ball_manager.gd
 scripts/progression/save/save_manager.gd
 scripts/shop/shop.gd
-scripts/shop/soul_flight.gd
 tests/unit/ball/test_paddle_bounce_math.gd
 tests/unit/paddle/test_paddle_animation_controller.gd

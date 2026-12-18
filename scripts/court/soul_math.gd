@@ -7,6 +7,14 @@ const MOTE_CAP := 250
 ## The factor between neighbouring mote values.
 const DENOMINATION_STEP := 10
 
+## Colour for each denomination, smallest first.
+const DENOMINATION_COLOURS: Array[Color] = [
+	Color(1.0, 1.0, 1.0),
+	Color(0.45, 0.75, 1.0),
+	Color(0.6, 0.2, 0.9),
+	Color(1.0, 0.65, 0.15),
+]
+
 
 ## Breaks payout into motes of two neighbouring denominations, plus one odd mote for any leftover.
 static func split(payout: int) -> Array[int]:
@@ -41,6 +49,18 @@ static func split(payout: int) -> Array[int]:
 		parts.append(shortfall)
 
 	return parts
+
+
+## The colour of the largest denomination an amount of soul covers.
+static func colour_for(soul: int) -> Color:
+	var rung := 0
+	var denomination := 1
+
+	while denomination * DENOMINATION_STEP <= soul:
+		denomination *= DENOMINATION_STEP
+		rung += 1
+
+	return DENOMINATION_COLOURS[mini(rung, DENOMINATION_COLOURS.size() - 1)]
 
 
 static func _large_denomination(denomination: int) -> int:
