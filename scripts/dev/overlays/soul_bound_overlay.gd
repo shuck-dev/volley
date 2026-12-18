@@ -14,15 +14,6 @@ func _ready() -> void:
 	visible = false
 
 
-## Shows or hides the overlay, redrawing it when shown.
-func set_dev_visible(value: bool) -> void:
-	dev_visible = value
-	visible = value
-
-	if value:
-		queue_redraw()
-
-
 func _process(_delta: float) -> void:
 	if dev_visible:
 		queue_redraw()
@@ -37,6 +28,15 @@ func _draw() -> void:
 	var right: Vector2 = _project_to_canvas(Vector2(GameRules.COURT_WIDTH * 0.5, bound_y))
 
 	draw_line(left, right, BOUND_LINE_COLOUR, 2.0)
+
+
+## Shows or hides the overlay, redrawing it when shown.
+func set_dev_visible(value: bool) -> void:
+	dev_visible = value
+	visible = value
+
+	if value:
+		queue_redraw()
 
 
 func _project_to_canvas(world_pos: Vector2) -> Vector2:

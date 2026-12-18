@@ -103,6 +103,38 @@ func toggle_table() -> void:
 		_slide_tween.tween_callback(_show_table_contents.bind(false))
 
 
+## True while [param ball_key] is the ball being bought, carried by the drag controller.
+func is_carrying(ball_key: String) -> bool:
+	return _purchasing_item != null and _purchasing_item.carried_key == ball_key
+
+
+## Rolls a fresh offering onto the shelf, charging for every restock after the first.
+func restock() -> void:
+	if _purchasing_item != null:
+		return
+
+	var cost: int = _calculate_restock_cost()
+
+	if cost > 0:
+		if EconomyManager.get_soul_balance() < cost:
+			return
+
+		EconomyManager.subtract_soul(cost)
+
+	shelf.restock()
+	_show_restock()
+
+	_refresh_count += 1
+
+	_update_purchase_controls()
+
+
+## Shows or hides the shop, its button included.
+func set_available(is_available: bool) -> void:
+	visible = is_available
+	shop_button.visible = is_available
+
+
 # Only what sits on the table hides, so nothing off screen takes a press.
 func _show_table_contents(is_shown: bool) -> void:
 	for child: Node in table.get_children():
@@ -129,32 +161,6 @@ func _slide_to(amount: float) -> void:
 	offset_top += amount - _slide
 	offset_bottom += amount - _slide
 	_slide = amount
-
-
-## True while [param ball_key] is the ball being bought, carried by the drag controller.
-func is_carrying(ball_key: String) -> bool:
-	return _purchasing_item != null and _purchasing_item.carried_key == ball_key
-
-
-## Rolls a fresh offering onto the shelf, charging for every restock after the first.
-func restock() -> void:
-	if _purchasing_item != null:
-		return
-
-	var cost: int = _calculate_restock_cost()
-
-	if cost > 0:
-		if EconomyManager.get_soul_balance() < cost:
-			return
-
-		EconomyManager.subtract_soul(cost)
-
-	shelf.restock()
-	_show_restock()
-
-	_refresh_count += 1
-
-	_update_purchase_controls()
 
 
 func _calculate_restock_cost() -> int:
@@ -266,9 +272,3 @@ func _update_purchase_controls() -> void:
 		restock_button.text = "Restock (%d Soul)" % cost
 
 	restock_button.disabled = EconomyManager.get_soul_balance() < cost or _purchasing_item != null
-
-
-## Shows or hides the shop, its button included.
-func set_available(is_available: bool) -> void:
-	visible = is_available
-	shop_button.visible = is_available

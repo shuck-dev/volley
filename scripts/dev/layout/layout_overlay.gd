@@ -17,27 +17,6 @@ const LAYER := 100
 @export var text_colour := Color(0.2, 0.5, 1.0, 0.9)
 
 
-## Puts a fresh overlay on its own canvas layer under host and returns it.
-static func attach(host: Node) -> LayoutOverlay:
-	var layer := CanvasLayer.new()
-	layer.layer = LAYER
-	layer.set_meta(LayoutProbe.SKIP_META, true)
-
-	var overlay := LayoutOverlay.new()
-	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	layer.add_child(overlay)
-	host.add_child(layer)
-
-	return overlay
-
-
-## Frees the overlay and its layer at frame end.
-func detach() -> void:
-	get_parent().queue_free()
-
-
 func _process(_delta: float) -> void:
 	queue_redraw()
 
@@ -57,6 +36,27 @@ func _draw() -> void:
 			var text_box: Rect2 = entry["text"]["box"]
 
 			_outline(text_box, text_colour)
+
+
+## Puts a fresh overlay on its own canvas layer under host and returns it.
+static func attach(host: Node) -> LayoutOverlay:
+	var layer := CanvasLayer.new()
+	layer.layer = LAYER
+	layer.set_meta(LayoutProbe.SKIP_META, true)
+
+	var overlay := LayoutOverlay.new()
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	layer.add_child(overlay)
+	host.add_child(layer)
+
+	return overlay
+
+
+## Frees the overlay and its layer at frame end.
+func detach() -> void:
+	get_parent().queue_free()
 
 
 func _outline(rect: Rect2, colour: Color) -> void:

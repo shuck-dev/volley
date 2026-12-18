@@ -17,6 +17,19 @@ func _ready() -> void:
 		_on_ball_added(ball)
 
 
+func _process(_delta: float) -> void:
+	if not dev_visible or _labels.is_empty():
+		return
+
+	for ball: Ball in _labels.keys():
+		if not is_instance_valid(ball):
+			continue
+
+		var label: Label = _labels[ball]
+		var screen_pos := _project_to_canvas(ball.global_position)
+		label.position = screen_pos - Vector2(label.size.x * 0.5, label.size.y + 10)
+
+
 ## Shows or hides the ball name labels.
 func set_dev_visible(value: bool) -> void:
 	dev_visible = value
@@ -48,19 +61,6 @@ func _on_ball_removed(ball: Ball) -> void:
 		label.queue_free()
 
 	_labels.erase(ball)
-
-
-func _process(_delta: float) -> void:
-	if not dev_visible or _labels.is_empty():
-		return
-
-	for ball: Ball in _labels.keys():
-		if not is_instance_valid(ball):
-			continue
-
-		var label: Label = _labels[ball]
-		var screen_pos := _project_to_canvas(ball.global_position)
-		label.position = screen_pos - Vector2(label.size.x * 0.5, label.size.y + 10)
 
 
 func _project_to_canvas(world_pos: Vector2) -> Vector2:

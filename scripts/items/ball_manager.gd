@@ -65,14 +65,6 @@ func get_level(ball_key: String) -> int:
 	return maxi(max_level, get_owned_count(ball_key))
 
 
-func _get_placement(ball_key: String) -> Placement.Location:
-	assert(
-		_state.ball_placement.has(ball_key), "BallManager: no placement recorded for %s" % ball_key
-	)
-
-	return _state.ball_placement.get(ball_key, Placement.Location.LOOSE_IN_VENUE)
-
-
 ## Returns where the ball is placed, and asserts [param ball_key] has a recorded placement.
 func get_placement(ball_key: String) -> Placement.Location:
 	return _get_placement(ball_key)
@@ -183,22 +175,6 @@ func remove_from_kit(ball_key: String) -> bool:
 	return true
 
 
-func _register_existing_items() -> void:
-	for key in _state.ball_levels:
-		if _state.ball_levels[key] <= 0:
-			continue
-
-		var item := _get_item(key)
-
-		if item == null:
-			continue
-
-		if not _state.ball_placement.has(key):
-			mark_loose_in_venue(key)
-
-		SaveManager.save()
-
-
 ## Grants a copy of the ball and returns its new instance key, or empty if the kind is unknown.
 func take(ball_key: String) -> String:
 	var item := _get_item(ball_key)
@@ -226,6 +202,63 @@ func give_back(instance_key: String) -> void:
 	state_changed.emit()
 
 	SaveManager.save()
+
+
+## Counts the copies of a ball the player owns, each at level one or higher.
+func get_owned_count(base_key: String) -> int:
+	var count := 0
+
+	for key in _state.ball_levels:
+		if BallKey.is_instance(base_key, key) and _state.ball_levels[key] > 0:
+			count += 1
+		elif key == base_key and _state.ball_levels[key] > 0:
+			count += 1
+
+	return count
+
+
+## Mints a key without recording it, avoiding the issued-but-unregistered [param reserved] keys.
+func generate_instance_key(base_key: String, reserved: Dictionary = {}) -> String:
+	if reserved.is_empty():
+		return BallKey.generate(base_key, _state.ball_levels)
+
+	var issued: Dictionary = _state.ball_levels.duplicate()
+	issued.merge(reserved)
+
+	return BallKey.generate(base_key, issued)
+
+
+## Returns the definition for [param ball_key], asserting it exists.
+func get_item(ball_key: String) -> BallDefinition:
+	var item := _get_item(ball_key)
+
+	assert(item != null, "BallManager: expected a known item for key: %s" % ball_key)
+
+	return item
+
+
+func _get_placement(ball_key: String) -> Placement.Location:
+	assert(
+		_state.ball_placement.has(ball_key), "BallManager: no placement recorded for %s" % ball_key
+	)
+
+	return _state.ball_placement.get(ball_key, Placement.Location.LOOSE_IN_VENUE)
+
+
+func _register_existing_items() -> void:
+	for key in _state.ball_levels:
+		if _state.ball_levels[key] <= 0:
+			continue
+
+		var item := _get_item(key)
+
+		if item == null:
+			continue
+
+		if not _state.ball_placement.has(key):
+			mark_loose_in_venue(key)
+
+		SaveManager.save()
 
 
 func _set_item_placement(
@@ -266,30 +299,6 @@ func _base_key(ball_key: String) -> String:
 	return ball_key
 
 
-## Counts the copies of a ball the player owns, each at level one or higher.
-func get_owned_count(base_key: String) -> int:
-	var count := 0
-
-	for key in _state.ball_levels:
-		if BallKey.is_instance(base_key, key) and _state.ball_levels[key] > 0:
-			count += 1
-		elif key == base_key and _state.ball_levels[key] > 0:
-			count += 1
-
-	return count
-
-
-## Mints a key without recording it, avoiding the issued-but-unregistered [param reserved] keys.
-func generate_instance_key(base_key: String, reserved: Dictionary = {}) -> String:
-	if reserved.is_empty():
-		return BallKey.generate(base_key, _state.ball_levels)
-
-	var issued: Dictionary = _state.ball_levels.duplicate()
-	issued.merge(reserved)
-
-	return BallKey.generate(base_key, issued)
-
-
 func _register_instance(ball_key: String) -> void:
 	_state.ball_levels[ball_key] = 1
 	mark_loose_in_venue(ball_key)
@@ -307,12 +316,3 @@ func _get_item(ball_key: String) -> BallDefinition:
 			return item
 
 	return null
-
-
-## Returns the definition for [param ball_key], asserting it exists.
-func get_item(ball_key: String) -> BallDefinition:
-	var item := _get_item(ball_key)
-
-	assert(item != null, "BallManager: expected a known item for key: %s" % ball_key)
-
-	return item

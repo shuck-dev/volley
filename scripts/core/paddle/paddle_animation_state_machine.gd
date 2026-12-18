@@ -47,6 +47,14 @@ func is_swing_pending() -> bool:
 	return _swing_pending
 
 
+## Returns the swing state for [param grounded] and [param crouching], ahead of starting a swing.
+static func resolve_swing_state(grounded: bool, crouching: bool = false) -> StringName:
+	if grounded:
+		return &"swing_grounded_low" if crouching else &"swing_grounded"
+
+	return &"swing_flying"
+
+
 func _swing_footing_changed(grounded: bool) -> bool:
 	if _current_state == &"swing_flying":
 		return grounded
@@ -67,11 +75,3 @@ static func _resolve_state(
 		return &"flying_up" if vertical_motion < 0.0 else &"flying_down"
 
 	return &"ready_flying"
-
-
-## Returns the swing state for [param grounded] and [param crouching], ahead of starting a swing.
-static func resolve_swing_state(grounded: bool, crouching: bool = false) -> StringName:
-	if grounded:
-		return &"swing_grounded_low" if crouching else &"swing_grounded"
-
-	return &"swing_flying"

@@ -110,34 +110,6 @@ func _physics_process(delta: float) -> void:
 		linear_velocity = linear_velocity.normalized() * pace.scaled_speed
 
 
-func _update_play_state() -> void:
-	if play_state != PlayState.PLAY_NORMAL and play_state != PlayState.PLAY_ARC:
-		return
-
-	var above_bound: bool = global_position.y < court_bounds.soul_bound_y
-
-	if above_bound and play_state == PlayState.PLAY_NORMAL:
-		_enter_arc()
-	elif not above_bound and play_state == PlayState.PLAY_ARC:
-		_enter_normal()
-
-
-func _enter_arc() -> void:
-	# The court's arc rule bends the ball, so engine gravity stays off above the bound.
-	gravity_scale = 0.0
-	set_play_state(PlayState.PLAY_ARC)
-
-
-func _enter_normal() -> void:
-	set_play_state(PlayState.PLAY_NORMAL)
-
-
-func _emit_speed_changed() -> void:
-	pace.mark_reported()
-
-	speed_changed.emit(pace.speed, pace.tier_floor, pace.tier_ceiling)
-
-
 ## Whether the ball is in a rally, flying flat or arcing.
 func is_in_play() -> bool:
 	return play_state == PlayState.PLAY_NORMAL or play_state == PlayState.PLAY_ARC
@@ -161,52 +133,6 @@ func take_free_hit(launch_velocity: Vector2) -> void:
 func register_miss_zone(zone: MissZone) -> void:
 	if not zone.body_entered.is_connected(_on_miss_zone_body_entered):
 		zone.body_entered.connect(_on_miss_zone_body_entered)
-
-
-func _on_miss_zone_body_entered(body: Node) -> void:
-	if _suppress_miss_detection or throw.is_active():
-		return
-
-	if body == self:
-		missed.emit(self)
-
-
-func _on_missed(_ball: Ball) -> void:
-	reset_soul_multiplier()
-	reset_accumulated_soul()
-	enter_out_rest()
-	_ease_out_of_miss()
-
-
-# Levitation lets go on a miss, so the ball sheds its rally speed over a moment, not in one frame.
-func _ease_out_of_miss() -> void:
-	var from_speed: float = linear_velocity.length()
-	var to_speed: float = get_stats().missed_ball_speed_cap
-
-	_end_miss_ease()
-
-	if from_speed <= to_speed:
-		return
-
-	_miss_ease = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	_miss_ease.tween_method(_limit_miss_speed, from_speed, to_speed, get_stats().miss_ease_seconds)
-	_miss_ease.finished.connect(_end_miss_ease)
-
-
-func _limit_miss_speed(speed_limit: float) -> void:
-	# A grab or a return to play takes the ball out of the miss, which ends the ease.
-	if play_state != PlayState.OUT_REST:
-		_end_miss_ease()
-
-		return
-
-	linear_velocity = linear_velocity.limit_length(speed_limit)
-
-
-func _end_miss_ease() -> void:
-	if _miss_ease != null:
-		_miss_ease.kill()
-		_miss_ease = null
 
 
 ## Resets this ball's soul multiplier to the base value.
@@ -233,21 +159,6 @@ func set_play_state(new_state: PlayState) -> void:
 	_apply_grab_area_pickable()
 
 	play_state_changed.emit(new_state)
-
-
-# The grab area takes clicks even while frozen, so a ball out of play or sight turns it off.
-func _apply_grab_area_pickable() -> void:
-	if grab_area == null:
-		return
-
-	var in_sight: bool = sprite == null or sprite.visible
-	var grabbable: bool = (
-		play_state == PlayState.PLAY_NORMAL
-		or play_state == PlayState.PLAY_ARC
-		or play_state == PlayState.OUT_REST
-	)
-
-	grab_area.input_pickable = in_sight and grabbable
 
 
 ## Freezes the ball in storage, leaving its position to the caller.
@@ -317,6 +228,110 @@ func refresh_scaled_speed() -> void:
 	pace.scaled_speed = pace.speed
 
 
+## Returns the ball's own stats, falling back to the game rules' defaults.
+func get_stats() -> BaseBallStats:
+	return stats if stats != null else GameRules.base
+
+
+## Returns the ball's own speed tiers, falling back to the game rules' defaults.
+func get_speed_tiers() -> SpeedTierTable:
+	return speed_tiers if speed_tiers != null else GameRules.speed_tiers
+
+
+## Returns the radius, in pixels, of the circle the ball collides with.
+func get_radius() -> float:
+	return (body_shape.shape as CircleShape2D).radius
+
+
+func _update_play_state() -> void:
+	if play_state != PlayState.PLAY_NORMAL and play_state != PlayState.PLAY_ARC:
+		return
+
+	var above_bound: bool = global_position.y < court_bounds.soul_bound_y
+
+	if above_bound and play_state == PlayState.PLAY_NORMAL:
+		_enter_arc()
+	elif not above_bound and play_state == PlayState.PLAY_ARC:
+		_enter_normal()
+
+
+func _enter_arc() -> void:
+	# The court's arc rule bends the ball, so engine gravity stays off above the bound.
+	gravity_scale = 0.0
+	set_play_state(PlayState.PLAY_ARC)
+
+
+func _enter_normal() -> void:
+	set_play_state(PlayState.PLAY_NORMAL)
+
+
+func _emit_speed_changed() -> void:
+	pace.mark_reported()
+
+	speed_changed.emit(pace.speed, pace.tier_floor, pace.tier_ceiling)
+
+
+func _on_miss_zone_body_entered(body: Node) -> void:
+	if _suppress_miss_detection or throw.is_active():
+		return
+
+	if body == self:
+		missed.emit(self)
+
+
+func _on_missed(_ball: Ball) -> void:
+	reset_soul_multiplier()
+	reset_accumulated_soul()
+	enter_out_rest()
+	_ease_out_of_miss()
+
+
+# Levitation lets go on a miss, so the ball sheds its rally speed over a moment, not in one frame.
+func _ease_out_of_miss() -> void:
+	var from_speed: float = linear_velocity.length()
+	var to_speed: float = get_stats().missed_ball_speed_cap
+
+	_end_miss_ease()
+
+	if from_speed <= to_speed:
+		return
+
+	_miss_ease = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_miss_ease.tween_method(_limit_miss_speed, from_speed, to_speed, get_stats().miss_ease_seconds)
+	_miss_ease.finished.connect(_end_miss_ease)
+
+
+func _limit_miss_speed(speed_limit: float) -> void:
+	# A grab or a return to play takes the ball out of the miss, which ends the ease.
+	if play_state != PlayState.OUT_REST:
+		_end_miss_ease()
+
+		return
+
+	linear_velocity = linear_velocity.limit_length(speed_limit)
+
+
+func _end_miss_ease() -> void:
+	if _miss_ease != null:
+		_miss_ease.kill()
+		_miss_ease = null
+
+
+# The grab area takes clicks even while frozen, so a ball out of play or sight turns it off.
+func _apply_grab_area_pickable() -> void:
+	if grab_area == null:
+		return
+
+	var in_sight: bool = sprite == null or sprite.visible
+	var grabbable: bool = (
+		play_state == PlayState.PLAY_NORMAL
+		or play_state == PlayState.PLAY_ARC
+		or play_state == PlayState.OUT_REST
+	)
+
+	grab_area.input_pickable = in_sight and grabbable
+
+
 func _wire_grab_area() -> void:
 	if grab_area == null:
 		return
@@ -361,18 +376,3 @@ func _on_grab_area_grabbed(_area: GrabArea) -> void:
 		return
 
 	grabbed.emit(self)
-
-
-## Returns the ball's own stats, falling back to the game rules' defaults.
-func get_stats() -> BaseBallStats:
-	return stats if stats != null else GameRules.base
-
-
-## Returns the ball's own speed tiers, falling back to the game rules' defaults.
-func get_speed_tiers() -> SpeedTierTable:
-	return speed_tiers if speed_tiers != null else GameRules.speed_tiers
-
-
-## Returns the radius, in pixels, of the circle the ball collides with.
-func get_radius() -> float:
-	return (body_shape.shape as CircleShape2D).radius

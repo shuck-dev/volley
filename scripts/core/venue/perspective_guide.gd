@@ -74,11 +74,6 @@ func _ready() -> void:
 	visible = false
 
 
-## Shows or hides the guide.
-func set_dev_visible(value: bool) -> void:
-	visible = value
-
-
 func _unhandled_input(event: InputEvent) -> void:
 	if Engine.is_editor_hint() or not is_visible_in_tree():
 		return
@@ -106,11 +101,6 @@ func _notification(what: int) -> void:
 		queue_redraw()
 
 
-func _snap_to_horizon() -> void:
-	if lock_horizon and is_inside_tree() and not is_equal_approx(global_position.y, horizon_y):
-		global_position.y = horizon_y
-
-
 func _draw() -> void:
 	var bounds := Rect2(
 		Vector2(-half_width, top_y) - global_position, Vector2(half_width * 2.0, bottom_y - top_y)
@@ -127,6 +117,16 @@ func _draw() -> void:
 		4.0
 	)
 	draw_circle(Vector2.ZERO, 12.0, ground_colour)
+
+
+## Shows or hides the guide.
+func set_dev_visible(value: bool) -> void:
+	visible = value
+
+
+func _snap_to_horizon() -> void:
+	if lock_horizon and is_inside_tree() and not is_equal_approx(global_position.y, horizon_y):
+		global_position.y = horizon_y
 
 
 func _draw_rays(bounds: Rect2) -> void:

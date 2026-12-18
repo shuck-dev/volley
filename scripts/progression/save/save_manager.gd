@@ -52,6 +52,11 @@ func _ready() -> void:
 	add_child(_autosave_timer)
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		save()
+
+
 ## Test seam that swaps the storage backend before _ready() or between operations.
 func set_storage(storage: SaveStorage) -> void:
 	_storage = storage
@@ -105,30 +110,6 @@ func load_from_disk() -> bool:
 	return true
 
 
-func _write_to_disk() -> bool:
-	return _storage.write(JSON.stringify(_assemble_save_dict()))
-
-
-func _assemble_save_dict() -> Dictionary:
-	var assembled: Dictionary = {}
-
-	for key: String in _slices:
-		assembled[key] = _slices[key].to_save_dict()
-
-	return assembled
-
-
-func _dispatch_save_dict(data: Dictionary) -> void:
-	for key: String in _slices:
-		var slice_data: Variant = data.get(key, {})
-
-		if slice_data is Dictionary:
-			var slice_dict: Dictionary = slice_data
-			_slices[key].apply_save_dict(slice_dict)
-		else:
-			_slices[key].apply_save_dict({})
-
-
 ## Clears progression and blocks writes until [method unblock_writes], run after a scene reload.
 func clear_save() -> void:
 	_write_blocked = true
@@ -154,9 +135,28 @@ func unblock_writes() -> void:
 		_autosave_timer.start()
 
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		save()
+func _write_to_disk() -> bool:
+	return _storage.write(JSON.stringify(_assemble_save_dict()))
+
+
+func _assemble_save_dict() -> Dictionary:
+	var assembled: Dictionary = {}
+
+	for key: String in _slices:
+		assembled[key] = _slices[key].to_save_dict()
+
+	return assembled
+
+
+func _dispatch_save_dict(data: Dictionary) -> void:
+	for key: String in _slices:
+		var slice_data: Variant = data.get(key, {})
+
+		if slice_data is Dictionary:
+			var slice_dict: Dictionary = slice_data
+			_slices[key].apply_save_dict(slice_dict)
+		else:
+			_slices[key].apply_save_dict({})
 
 
 func _ensure_slices() -> void:

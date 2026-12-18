@@ -10,19 +10,31 @@ static var debug_visible: bool = false
 @export_range(1.0, 5.0, 0.01) var hitbox_inflation: float = 2.4
 
 
+func _ready() -> void:
+	add_to_group(&"grab_areas")
+
+	if not input_event.is_connected(_on_input_event):
+		input_event.connect(_on_input_event)
+
+
+func _draw() -> void:
+	if not GrabArea.debug_visible:
+		return
+
+	var circle: CircleShape2D = collision_shape.shape as CircleShape2D
+
+	if circle == null:
+		return
+
+	draw_arc(Vector2.ZERO, circle.radius, 0.0, TAU, 32, Color.YELLOW, 1.5, true)
+
+
 ## Shows or hides the debug drawing of every grab area in the tree.
 static func set_debug_visible(value: bool, tree: SceneTree) -> void:
 	debug_visible = value
 
 	if tree != null:
 		tree.call_group(&"grab_areas", "queue_redraw")
-
-
-func _ready() -> void:
-	add_to_group(&"grab_areas")
-
-	if not input_event.is_connected(_on_input_event):
-		input_event.connect(_on_input_event)
 
 
 ## Sets the grab circle to the authored radius scaled by [member hitbox_inflation].
@@ -36,18 +48,6 @@ func inflate_to(authored_radius: float) -> void:
 	var local_circle: CircleShape2D = circle.duplicate() as CircleShape2D
 	local_circle.radius = authored_radius * hitbox_inflation
 	collision_shape.shape = local_circle
-
-
-func _draw() -> void:
-	if not GrabArea.debug_visible:
-		return
-
-	var circle: CircleShape2D = collision_shape.shape as CircleShape2D
-
-	if circle == null:
-		return
-
-	draw_arc(Vector2.ZERO, circle.radius, 0.0, TAU, 32, Color.YELLOW, 1.5, true)
 
 
 func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> void:
