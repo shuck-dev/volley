@@ -70,10 +70,6 @@ func _physics_process(delta: float) -> void:
 	_try_anticipated_swing()
 
 
-func _physics_move(_delta: float) -> void:
-	pass
-
-
 ## Height offset from the paddle at or below which a ball needs the low stance, INF for never.
 func low_stance_offset_y() -> float:
 	return INF
@@ -112,19 +108,6 @@ func get_speed() -> float:
 	return _paddle_speed
 
 
-func _resolved_paddle_speed() -> float:
-	return GameRules.paddle.paddle_speed
-
-
-func _bind_stat_updates() -> void:
-	BallManager.item_level_changed.connect(_refresh_from_stats.unbind(1))
-	BallManager.item_placement_changed.connect(_refresh_from_stats.unbind(2))
-
-
-func _refresh_from_stats() -> void:
-	_paddle_speed = _resolved_paddle_speed()
-
-
 ## Strikes the ball, launching one out of play and bouncing one in the rally.
 func hit(ball: Ball) -> void:
 	if ball.freeze:
@@ -143,6 +126,48 @@ func hit(ball: Ball) -> void:
 		ball.hit()
 
 	_hit_ball(ball)
+
+
+## The normalised denominator for contact-offset return angle.
+func get_half_height() -> float:
+	return racket_hitbox.get_half_height()
+
+
+## The steepest angle off horizontal a return can take, in degrees.
+func get_return_angle_max_degrees() -> float:
+	return GameRules.paddle.paddle_return_angle_max_degrees
+
+
+## The smallest angle off horizontal a return can take, which centre hits come back at.
+func get_return_angle_floor_degrees() -> float:
+	return GameRules.paddle.paddle_bounce_min_angle_degrees
+
+
+## Re-resolves the animation state from the paddle's footing and height.
+func tick_animation_state() -> void:
+	_resolve_animation_state()
+
+
+## Returns the animation state the paddle last resolved.
+func get_movement_state() -> StringName:
+	return _animation_controller.get_state()
+
+
+func _physics_move(_delta: float) -> void:
+	pass
+
+
+func _resolved_paddle_speed() -> float:
+	return GameRules.paddle.paddle_speed
+
+
+func _bind_stat_updates() -> void:
+	BallManager.item_level_changed.connect(_refresh_from_stats.unbind(1))
+	BallManager.item_placement_changed.connect(_refresh_from_stats.unbind(2))
+
+
+func _refresh_from_stats() -> void:
+	_paddle_speed = _resolved_paddle_speed()
 
 
 func _on_racket_body_entered(body: Node) -> void:
@@ -224,31 +249,6 @@ func _hit_ball(ball: Ball) -> void:
 	var direction: Vector2 = bounce
 
 	ball.linear_velocity = direction * ball.pace.scaled_speed
-
-
-## The normalised denominator for contact-offset return angle.
-func get_half_height() -> float:
-	return racket_hitbox.get_half_height()
-
-
-## The steepest angle off horizontal a return can take, in degrees.
-func get_return_angle_max_degrees() -> float:
-	return GameRules.paddle.paddle_return_angle_max_degrees
-
-
-## The smallest angle off horizontal a return can take, which centre hits come back at.
-func get_return_angle_floor_degrees() -> float:
-	return GameRules.paddle.paddle_bounce_min_angle_degrees
-
-
-## Re-resolves the animation state from the paddle's footing and height.
-func tick_animation_state() -> void:
-	_resolve_animation_state()
-
-
-## Returns the animation state the paddle last resolved.
-func get_movement_state() -> StringName:
-	return _animation_controller.get_state()
 
 
 func _resolve_animation_state() -> void:

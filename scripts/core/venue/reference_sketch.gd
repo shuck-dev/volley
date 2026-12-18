@@ -25,11 +25,11 @@ func _ready() -> void:
 	visible = false
 
 
-## Shows or hides the sketch.
-func set_dev_visible(value: bool) -> void:
-	visible = value
-
-
 func _draw() -> void:
 	if _texture != null:
 		draw_texture(_texture, Vector2.ZERO)
+
+
+## Shows or hides the sketch.
+func set_dev_visible(value: bool) -> void:
+	visible = value

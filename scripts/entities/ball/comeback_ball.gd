@@ -43,6 +43,35 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 
 
+## Starts a half turn that saves the ball from a miss, returning false when none is available.
+func rescue() -> bool:
+	if _suppress_miss_detection or not _rescue_available:
+		return false
+
+	_rescue_available = false
+	_rescue.active = true
+	_rescue.swept_degrees = 0.0
+	_rescue.sweep_sign = _rescue_sweep_sign()
+	_suppress_miss_detection = true
+
+	return true
+
+
+## Turns the velocity by this frame's share of the rescue and ends it after a half turn.
+func rescuing(delta: float) -> void:
+	_update_play_state()
+
+	var turn_radians: float = deg_to_rad(rescue_degrees_per_second) * delta * _rescue.sweep_sign
+	linear_velocity = linear_velocity.rotated(turn_radians).normalized() * pace.scaled_speed
+	_rescue.swept_degrees += rescue_degrees_per_second * delta
+
+	if _rescue.swept_degrees < 180.0:
+		return
+
+	_rescue.active = false
+	_suppress_miss_detection = false
+
+
 func _on_tier_advanced(_ball: Ball, _new_tier: int) -> void:
 	_rescue_available = true
 
@@ -83,20 +112,6 @@ func _on_miss_zone_body_entered(body: Node) -> void:
 		_rescue_available = true
 
 
-## Starts a half turn that saves the ball from a miss, returning false when none is available.
-func rescue() -> bool:
-	if _suppress_miss_detection or not _rescue_available:
-		return false
-
-	_rescue_available = false
-	_rescue.active = true
-	_rescue.swept_degrees = 0.0
-	_rescue.sweep_sign = _rescue_sweep_sign()
-	_suppress_miss_detection = true
-
-	return true
-
-
 func _rescue_sweep_sign() -> float:
 	var paddle_position: Variant = BallTracker.get_player_paddle_position()
 
@@ -107,18 +122,3 @@ func _rescue_sweep_sign() -> float:
 	var sweep_sign: float = signf(vertical_gap)
 
 	return sweep_sign if sweep_sign != 0.0 else 1.0
-
-
-## Turns the velocity by this frame's share of the rescue and ends it after a half turn.
-func rescuing(delta: float) -> void:
-	_update_play_state()
-
-	var turn_radians: float = deg_to_rad(rescue_degrees_per_second) * delta * _rescue.sweep_sign
-	linear_velocity = linear_velocity.rotated(turn_radians).normalized() * pace.scaled_speed
-	_rescue.swept_degrees += rescue_degrees_per_second * delta
-
-	if _rescue.swept_degrees < 180.0:
-		return
-
-	_rescue.active = false
-	_suppress_miss_detection = false

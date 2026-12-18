@@ -27,6 +27,18 @@ func _exit_tree() -> void:
 		instance = null
 
 
+func _draw() -> void:
+	if _state == CursorState.State.DEFAULT:
+		return
+
+	var ring_colour: Color = _colour_for_state(_state)
+	draw_arc(
+		Vector2.ZERO, style.cursor_radius_px, 0.0, TAU, 32, ring_colour, style.ring_width_px, true
+	)
+
+	draw_circle(Vector2.ZERO, style.ring_width_px, ring_colour)
+
+
 ## Moves the ring to the screen point of a world position and redraws it when the state changes.
 func set_state(state: CursorState.State, world_position: Vector2) -> void:
 	global_position = get_viewport().get_canvas_transform() * world_position
@@ -43,18 +55,6 @@ func set_state(state: CursorState.State, world_position: Vector2) -> void:
 static func update_state(state: CursorState.State, world_position: Vector2) -> void:
 	if is_instance_valid(instance):
 		instance.set_state(state, world_position)
-
-
-func _draw() -> void:
-	if _state == CursorState.State.DEFAULT:
-		return
-
-	var ring_colour: Color = _colour_for_state(_state)
-	draw_arc(
-		Vector2.ZERO, style.cursor_radius_px, 0.0, TAU, 32, ring_colour, style.ring_width_px, true
-	)
-
-	draw_circle(Vector2.ZERO, style.ring_width_px, ring_colour)
 
 
 func _colour_for_state(state: CursorState.State) -> Color:

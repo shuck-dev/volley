@@ -8,10 +8,6 @@ extends Node
 var _tween: Tween
 
 
-func _on_ball_tier_advanced(_ball: Ball, _new_tier: int) -> void:
-	shake()
-
-
 ## Jitters the sprite for a moment, restarting any shake already under way.
 func shake() -> void:
 	if sprite == null:
@@ -23,6 +19,10 @@ func shake() -> void:
 	# Physics ticks keep the sprite in step with its interpolated body.
 	_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_tween.tween_method(_jitter, 0.0, 1.0, duration)
+
+
+func _on_ball_tier_advanced(_ball: Ball, _new_tier: int) -> void:
+	shake()
 
 
 func _jitter(progress: float) -> void:

@@ -11,17 +11,6 @@ const SWING_FPS := 5.0
 const SWING_FRAME_COUNT := 5
 
 
-func _swing_frames() -> SpriteFrames:
-	var frames := SpriteFrames.new()
-	frames.add_animation(&"swing_grounded")
-	frames.set_animation_speed(&"swing_grounded", SWING_FPS)
-
-	for _frame in SWING_FRAME_COUNT:
-		frames.add_frame(&"swing_grounded", PlaceholderTexture2D.new())
-
-	return frames
-
-
 func test_anticipated_swing_speed_scale_is_negative_one_when_there_are_no_sprite_frames() -> void:
 	var controller = ControllerScript.new(0.0, null)
 
@@ -100,3 +89,14 @@ func test_grounded_swing_covers_standing_and_crouched_swings_only() -> void:
 	assert_true(ControllerScript.is_grounded_swing(&"swing_grounded_low"))
 	assert_false(ControllerScript.is_grounded_swing(&"swing_flying"))
 	assert_false(ControllerScript.is_grounded_swing(&"ready_grounded"))
+
+
+func _swing_frames() -> SpriteFrames:
+	var frames := SpriteFrames.new()
+	frames.add_animation(&"swing_grounded")
+	frames.set_animation_speed(&"swing_grounded", SWING_FPS)
+
+	for _frame in SWING_FRAME_COUNT:
+		frames.add_frame(&"swing_grounded", PlaceholderTexture2D.new())
+
+	return frames

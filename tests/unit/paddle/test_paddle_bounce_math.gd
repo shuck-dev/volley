@@ -5,12 +5,6 @@ const MAX_DEGREES := 30.0
 const MIN_DEGREES := 3.0
 
 
-func _resolve(ball_velocity: Vector2, ball_position: Vector2) -> Variant:
-	return PaddleBounceMath.bounce_direction(
-		ball_velocity, ball_position, Vector2.ZERO, PADDLE_HALF_HEIGHT, MAX_DEGREES, MIN_DEGREES
-	)
-
-
 func test_bounce_direction_returns_within_min_angle_band_when_hit_at_centre() -> void:
 	var direction: Vector2 = _resolve(Vector2(100, 60), Vector2(0, 0))
 
@@ -79,3 +73,9 @@ func test_no_horizontal_motion_returns_null() -> void:
 	)
 
 	assert_null(direction, "A ball with no horizontal velocity has no direction to reverse")
+
+
+func _resolve(ball_velocity: Vector2, ball_position: Vector2) -> Variant:
+	return PaddleBounceMath.bounce_direction(
+		ball_velocity, ball_position, Vector2.ZERO, PADDLE_HALF_HEIGHT, MAX_DEGREES, MIN_DEGREES
+	)

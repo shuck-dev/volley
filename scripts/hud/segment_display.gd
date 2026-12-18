@@ -78,26 +78,6 @@ const BACKING_MARGIN := 2
 var _segment_pixels: Array[Array] = _build_segment_pixels()
 
 
-## The segment bits to light for each digit, left to right, with leading digits left dark.
-static func segments_for(number: int, digits: int) -> Array[int]:
-	var largest := int(pow(10, digits)) - 1
-	var shown := clampi(number, 0, largest)
-	var text := str(shown)
-	var segments: Array[int] = []
-
-	for index in digits:
-		var text_index := index - (digits - text.length())
-		segments.append(0 if text_index < 0 else DIGIT_SEGMENTS[int(text[text_index])])
-
-	return segments
-
-
-## Screen pixels one glyph pixel takes at [param screen_scale], rounded up to whole pixels.
-static func pixels_per_glyph_pixel(screen_scale: float) -> int:
-	# The tolerance keeps float noise on an exact scale from adding a whole extra pixel.
-	return maxi(1, ceili(screen_scale - SCALE_TOLERANCE))
-
-
 func _enter_tree() -> void:
 	get_viewport().size_changed.connect(_on_screen_scale_changed)
 
@@ -136,6 +116,26 @@ func _draw() -> void:
 
 			for run: Rect2i in _segment_pixels[segment]:
 				draw_rect(Rect2(run.position + origin, run.size), colour)
+
+
+## The segment bits to light for each digit, left to right, with leading digits left dark.
+static func segments_for(number: int, digits: int) -> Array[int]:
+	var largest := int(pow(10, digits)) - 1
+	var shown := clampi(number, 0, largest)
+	var text := str(shown)
+	var segments: Array[int] = []
+
+	for index in digits:
+		var text_index := index - (digits - text.length())
+		segments.append(0 if text_index < 0 else DIGIT_SEGMENTS[int(text[text_index])])
+
+	return segments
+
+
+## Screen pixels one glyph pixel takes at [param screen_scale], rounded up to whole pixels.
+static func pixels_per_glyph_pixel(screen_scale: float) -> int:
+	# The tolerance keeps float noise on an exact scale from adding a whole extra pixel.
+	return maxi(1, ceili(screen_scale - SCALE_TOLERANCE))
 
 
 func _glyph_row_size() -> Vector2i:

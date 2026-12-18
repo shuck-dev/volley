@@ -32,15 +32,6 @@ func _ready() -> void:
 	visible = false
 
 
-## Shows or hides the overlay, redrawing it when shown.
-func set_dev_visible(value: bool) -> void:
-	dev_visible = value
-	visible = value
-
-	if value:
-		queue_redraw()
-
-
 func _process(_delta: float) -> void:
 	if not dev_visible:
 		return
@@ -170,6 +161,15 @@ func _draw() -> void:
 			or (direction < 0 and dash_x < envelope_end_x)
 		):
 			break
+
+
+## Shows or hides the overlay, redrawing it when shown.
+func set_dev_visible(value: bool) -> void:
+	dev_visible = value
+	visible = value
+
+	if value:
+		queue_redraw()
 
 
 func _project_to_canvas(world_pos: Vector2) -> Vector2:

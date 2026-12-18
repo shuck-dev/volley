@@ -42,6 +42,10 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _draw() -> void:
+	pass
+
+
 func _refresh_buttons() -> void:
 	for item in BallManager.items:
 		if not _buttons.has(item.key):
@@ -89,10 +93,6 @@ func _on_add_soul_pressed(input: SpinBox) -> void:
 
 func _on_remove_soul_pressed(input: SpinBox) -> void:
 	EconomyManager.subtract_soul(int(input.value))
-
-
-func _draw() -> void:
-	pass
 
 
 func _add_header() -> void:
