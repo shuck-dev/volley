@@ -116,5 +116,62 @@ class FlagsColonsInComments(unittest.TestCase):
         self.assertTrue("comment uses a colon, say it as a plain sentence" in output.getvalue())
 
 
+class FlagsUnmarkedDocstringNames(unittest.TestCase):
+    def flagged(self, line, path="a.gd"):
+        return [index for index, _ in check_comments.find_unmarked_docstring_names([line], path)]
+
+    def test_backtick_is_flagged(self):
+        self.assertEqual(self.flagged("## Reads `value` here."), [0])
+
+    def test_bare_snake_case_name_is_flagged(self):
+        self.assertEqual(self.flagged("## It mirrors flight_point in the shader."), [0])
+        self.assertEqual(self.flagged("## Counts soul_value per hit."), [0])
+        self.assertEqual(self.flagged("## Caps at MAX_LEVELS."), [0])
+        self.assertEqual(self.flagged("## Falls back to CharacterBody2D.is_on_floor when null."), [0])
+        self.assertEqual(self.flagged("## Reads Ball.soul_value per hit."), [0])
+
+    def test_bare_file_name_is_flagged(self):
+        for name in ["ball.tscn", "soul_mote_flight.gdshaderinc", "icon.png", "capture.gd", "a.json"]:
+            with self.subTest(name=name):
+                self.assertEqual(self.flagged(f"## Defined in {name} beside it."), [0])
+
+    def test_marked_names_pass(self):
+        for line in [
+            "## It mirrors [code]flight_point[/code] in the shader.",
+            "## Counts [param soul_value] per hit.",
+            "## Caps at [constant MAX_LEVELS].",
+            "## Reads [member Ball.soul_value] and [method get_tier_by_key].",
+            "## Defined in [code]ball.tscn[/code] beside it.",
+            "## See https://example.com/some_page.html for more.",
+            "## Plain words, no names.",
+        ]:
+            with self.subTest(line=line):
+                self.assertEqual(self.flagged(line), [])
+
+    def test_tutorial_line_passes(self):
+        self.assertEqual(self.flagged("## @tutorial: https://example.com/flight_point"), [])
+
+    def test_doc_tag_prose_is_checked(self):
+        self.assertEqual(self.flagged("## @deprecated Use foo_bar instead."), [0])
+        self.assertEqual(self.flagged("## @deprecated: Use [method foo_bar] instead."), [])
+
+    def test_plain_comment_keeps_its_backticks_and_names(self):
+        self.assertEqual(self.flagged("# Reads `flight_point` in ball.tscn here."), [])
+
+    def test_other_file_kinds_are_not_checked(self):
+        self.assertEqual(self.flagged("## Reads `flight_point` here.", "a.py"), [])
+
+    def test_main_reports_the_name_with_its_line(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "a.gd"
+            path.write_text("extends Node\n\n## It mirrors flight_point here.\nvar x := 1\n")
+
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                status = check_comments.main([str(path)])
+
+        self.assertEqual(status, 1)
+        self.assertTrue(f"{path}:3: docstring names a code identifier bare" in output.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

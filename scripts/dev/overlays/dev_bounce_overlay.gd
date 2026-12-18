@@ -23,7 +23,7 @@ var _paddle_subscriptions: Dictionary = {}
 var _last_hits: Dictionary = {}
 
 
-## Paddle-relative offset_norm so the marker tracks the paddle.
+## Paddle-relative [member offset_norm] so the marker tracks the paddle.
 class LastHit:
 	extends RefCounted
 

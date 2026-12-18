@@ -33,12 +33,12 @@ static func open_venue(test: GutTest) -> Venue:
 	return venue
 
 
-## The node of the venue called `node_name`, wherever it sits in the venue's scenes.
+## The node of the venue called [param node_name], wherever it sits in the venue's scenes.
 static func find_in_venue(venue: Venue, node_name: String) -> Node:
 	return venue.find_child(node_name, true, false)
 
 
-## Clicks a control at its centre, then waits until `opened` holds, with no fixed frame count.
+## Clicks a control at its centre, then waits until [param opened] holds, with no fixed frame count.
 static func click_until(
 	test: GutTest, control: Control, opened: Callable, timeout_seconds: float = 2.0
 ) -> bool:

@@ -11,7 +11,7 @@ const MIN_COSINE: float = 0.0001
 const MIN_HEIGHT_LEFT: float = 1.0
 
 
-## Downward acceleration that levels a constant-speed climb off within arc_height_max of the bound.
+## Downward acceleration that levels a constant-speed climb off within [param arc_height_max].
 static func arc_acceleration(
 	velocity: Vector2, arc_height_max: float, height_climbed: float = 0.0
 ) -> float:

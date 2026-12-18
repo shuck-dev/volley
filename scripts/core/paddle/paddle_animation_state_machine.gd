@@ -10,7 +10,7 @@ var _current_state: StringName = &""
 var _swing_pending: bool = false
 
 
-## Resolves the animation state from footing and motion, emitting state_changed on a change.
+## Resolves the animation state from footing and motion, emitting [signal state_changed] on change.
 func update(grounded: bool, vertical_motion: float, crouching: bool = false) -> void:
 	if _swing_pending and _swing_footing_changed(grounded):
 		_swing_pending = false
@@ -25,7 +25,7 @@ func update(grounded: bool, vertical_motion: float, crouching: bool = false) -> 
 	state_changed.emit(_current_state)
 
 
-## Holds the swing state until finish_swing is called or the footing changes.
+## Holds the swing state until [method finish_swing] is called or the footing changes.
 func start_swing(grounded: bool, vertical_motion: float, crouching: bool = false) -> void:
 	_swing_pending = true
 	update(grounded, vertical_motion, crouching)

@@ -118,7 +118,7 @@ const _DIGIT_POINTS: Dictionary[int, Array] = {
 }
 
 
-## One digit as the points its pen stroke passes through, inside GLYPH_BOX.
+## One digit as the points its pen stroke passes through, inside [constant GLYPH_BOX].
 static func digit_stroke(digit: int) -> PackedVector2Array:
 	var points: Array = _DIGIT_POINTS[digit]
 

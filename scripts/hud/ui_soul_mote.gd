@@ -14,7 +14,7 @@ const TRAIL_LENGTH := 20
 @export var colour := Color.WHITE
 
 @export_group("Flight")
-## Half the sway and half the rise of the flight, at DESIGN_HEIGHT.
+## Half the sway and half the rise of the flight, at [constant DESIGN_HEIGHT].
 @export var path_extent := Vector2(1.5, 7.0)
 
 ## Full rise-and-fall loops per second.
@@ -25,14 +25,14 @@ const TRAIL_LENGTH := 20
 @export var glow_pulse := 0.15
 
 @export_group("Core")
-## Radius of the core, at DESIGN_HEIGHT.
+## Radius of the core, at [constant DESIGN_HEIGHT].
 @export var core_radius := 3.5
 
 @export_group("Trail")
-## Width of the tail where it meets the core, at DESIGN_HEIGHT.
+## Width of the tail where it meets the core, at [constant DESIGN_HEIGHT].
 @export var trail_width := 7.0
 
-## The tail's width at its far end, as a share of trail_width.
+## The tail's width at its far end, as a share of [member trail_width].
 @export var trail_end_share := 0.35
 
 var _time := 0.0
