@@ -105,9 +105,9 @@ func refund(item: Vector2, spawn_position: Callable) -> void:
 		SaveManager.lock_save()
 
 	_state = State.REFUNDING
-	_spawn_position = spawn_position
-
 	set_process(true)
+
+	_spawn_position = spawn_position
 	_item_position = item
 
 	# A mote that reached the item is spent, so its soul comes back with the queue.
@@ -194,7 +194,7 @@ func _soul_owed_back() -> int:
 	if _state == State.DRAINING:
 		return _spent
 
-	var owed: int = 0
+	var owed := 0
 
 	for value in _queue:
 		owed += value
