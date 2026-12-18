@@ -108,7 +108,7 @@ func get_speed() -> float:
 	return _paddle_speed
 
 
-## The lowest y the paddle's centre can reach before the court floor stops it.
+## The lowest y the paddle's centre can reach before the court floor stops it, or INF when unknown.
 func get_bottom_bound_y() -> float:
 	if ground_ray == null or not is_finite(BallTracker.get_floor_top()):
 		return INF
