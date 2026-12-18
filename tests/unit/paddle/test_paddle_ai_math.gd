@@ -69,6 +69,7 @@ var hit_target_cases: Array = (
 			[-100.0, 100.0, Vector2(-39.0, 60.0), 75.0, 8.0, 0.0, 250.0, 0.0],  # top clips
 			[300.0, 100.0, Vector2(-39.0, 60.0), 75.0, 8.0, -400.0, INF, 206.0],  # no floor
 			[-100.0, 100.0, Vector2(-39.0, 60.0), 75.0, 0.0, -400.0, 250.0, -35.0],  # no settle
+			[-100.0, 100.0, Vector2(-39.0, 60.0), 4.0, 8.0, -400.0, 250.0, 44.0],  # settle > margin
 		]
 	)
 )
@@ -89,7 +90,7 @@ var approach_choice_cases: Array = (
 			[[1.0, 2.0], [false, true], 0, false, 1],  # held ball became unreachable
 			[[1.0, 2.0], [false, false], -1, false, -1],  # every ball out of reach
 			[[1.0, 2.0], [false, true], -1, true, 0],  # chasing unreachable ball
-			[[INF, 2.0], [false, true], -1, false, 1],  # unknown arrival still played
+			[[INF, 2.0], [false, true], -1, false, 1],  # unreachable unknown arrival kept
 			[[INF], [false], -1, false, 0],  # only unknown arrival kept
 			[[1.05, 1.0], [true, true], 0, false, 0],  # held ball barely sooner
 		]
@@ -197,6 +198,28 @@ func test_paddle_ai_has_no_hit_target_when_window_is_outside_bounds() -> void:
 	)
 
 	assert_true(is_nan(target))
+
+
+func test_paddle_ai_grounded_hit_target_stays_at_bottom() -> void:
+	var target: float = PaddleAIMath.grounded_hit_target_y(
+		0.0, 350.0, Vector2(8.58, 59.29), 75.0, 8.0, 265.0
+	)
+
+	assert_almost_eq(target, 265.0, 0.001)
+
+
+func test_paddle_ai_grounded_hit_target_is_nan_when_bottom_is_out_of_window() -> void:
+	var target: float = PaddleAIMath.grounded_hit_target_y(
+		0.0, 100.0, Vector2(8.58, 59.29), 75.0, 8.0, 265.0
+	)
+
+	assert_true(is_nan(target))
+
+
+func test_paddle_ai_clamps_tracking_target_to_bounds() -> void:
+	assert_eq(PaddleAIMath.clamp_to_bounds(-500.0, -400.0, 250.0), -400.0)
+	assert_eq(PaddleAIMath.clamp_to_bounds(300.0, -400.0, 250.0), 250.0)
+	assert_eq(PaddleAIMath.clamp_to_bounds(100.0, -400.0, INF), 100.0)
 
 
 func test_paddle_ai_chooses_approach_ball(row = use_parameters(approach_choice_cases)) -> void:

@@ -73,7 +73,7 @@ func _approach_first_arrival(approaching: Array[Ball], delta: float) -> void:
 
 		arrivals.append(arrival)
 		arrival_seconds.append(arrival.seconds if arrival != null else INF)
-		reachable.append(arrival == null or chases_unreachable or _can_reach(candidate, arrival))
+		reachable.append(arrival == null or _can_reach(candidate, arrival))
 
 	var held_index: int = approaching.find(_approach.ball) if _approach != null else -1
 	var chosen_index: int = PaddleAIMath.choose_approach_index(
@@ -103,6 +103,7 @@ func _can_reach(ball: Ball, arrival: FlightPrediction.Arrival) -> bool:
 	var top: float = paddle.get_top_bound_y()
 	var bottom: float = paddle.get_bottom_bound_y()
 	var settle_distance: float = config.snap_threshold
+
 	var max_speed: float = _max_speed()
 	var standing_target: float = (
 		PaddleAIMath
@@ -125,13 +126,12 @@ func _can_reach(ball: Ball, arrival: FlightPrediction.Arrival) -> bool:
 
 	var grounded_target: float = (
 		PaddleAIMath
-		. nearest_hit_target_y(
+		. grounded_hit_target_y(
 			paddle.position.y,
 			arrival.position_y,
 			paddle.get_grounded_racket_offset_bounds_y(),
 			contact_margin,
 			settle_distance,
-			bottom,
 			bottom,
 		)
 	)
@@ -173,7 +173,7 @@ func _track(arrival: FlightPrediction.Arrival, delta: float) -> void:
 	var arrival_y: float = (
 		arrival.position_y if arrival != null else _approach.ball.global_position.y
 	)
-	var predicted_y: float = clampf(
+	var predicted_y: float = PaddleAIMath.clamp_to_bounds(
 		arrival_y, paddle.get_top_bound_y(), paddle.get_bottom_bound_y()
 	)
 

@@ -77,7 +77,7 @@ static func nearest_hit_target_y(
 	top: float,
 	bottom: float,
 ) -> float:
-	var margin: float = maxf(contact_margin - settle_distance, 0.0)
+	var margin: float = contact_margin - settle_distance
 	var hit_min: float = arrival_y - offsets.y - margin
 	var hit_max: float = arrival_y - offsets.x + margin
 	var low: float = maxf(hit_min, top)
@@ -87,6 +87,25 @@ static func nearest_hit_target_y(
 		return NAN
 
 	return clampf(current_y, low, high)
+
+
+## Nearest y to [param current_y] in [param arrival_y]'s grounded hit window, or NAN.
+static func grounded_hit_target_y(
+	current_y: float,
+	arrival_y: float,
+	offsets: Vector2,
+	contact_margin: float,
+	settle_distance: float,
+	bottom: float,
+) -> float:
+	return nearest_hit_target_y(
+		current_y, arrival_y, offsets, contact_margin, settle_distance, bottom, bottom
+	)
+
+
+## Clamps [param value] between [param top] and [param bottom].
+static func clamp_to_bounds(value: float, top: float, bottom: float) -> float:
+	return clampf(value, top, bottom)
 
 
 ## The soonest arrival's index, or [param held_index] unless beaten by [param switch_lead] seconds.
@@ -104,7 +123,7 @@ static func first_arrival_index(
 	return first_index
 
 
-## Index of the ball to approach, or -1 when every ball is out of reach.
+## Index of the ball to approach, or -1 when no ball is eligible.
 static func choose_approach_index(
 	arrival_seconds: Array[float],
 	reachable: Array[bool],
