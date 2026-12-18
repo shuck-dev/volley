@@ -152,7 +152,8 @@ func _draw() -> void:
 
 ## Adds a mote at [param start] in global space that leaves along [param heading] before homing.
 func release(soul_value: int, start: Vector2, heading: Vector2) -> void:
-	assert(_has_catcher(), "SoulMoteField needs a catcher in the tree before a release")
+	# A catcher lost later still pays out through _land_all, so only a missing wire fails here.
+	assert(catcher != null, "SoulMoteField was released into before the court wired its catcher")
 
 	_motes.append(Mote.new(soul_value, start, heading))
 	_set_flying(true)
