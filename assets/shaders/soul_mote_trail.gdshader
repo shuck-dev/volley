@@ -19,11 +19,11 @@ void vertex() {
 		float point_progress = max(progress - span * (1.0 - along), 0.0);
 		vec2 direction = flight_direction(MODEL_MATRIX, point_progress);
 		vec2 normal = vec2(-direction.y, direction.x);
+		float half_width = trail_width * 0.5 * along;
 
-		VERTEX = flight_point(MODEL_MATRIX, point_progress) + normal * VERTEX.y * trail_width * 0.5 * along;
+		VERTEX = flight_point(MODEL_MATRIX, point_progress) + normal * VERTEX.y * half_width;
 		COLOR.a *= along;
 	} else {
-		VERTEX = vec2(0.0);
-		COLOR.a = 0.0;
+		hide_vertex(VERTEX, COLOR);
 	}
 }

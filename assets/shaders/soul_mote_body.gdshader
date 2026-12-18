@@ -3,16 +3,9 @@ render_mode skip_vertex_transform;
 
 #include "res://assets/shaders/soul_mote_flight.gdshaderinc"
 
-// Width and height in pixels the quad draws at.
-uniform float size = 16.0;
+// Width in pixels the body draws at.
+uniform float size = 15.36;
 
 void vertex() {
-	float progress = flight_progress(MODEL_MATRIX);
-
-	if (is_in_flight(progress)) {
-		VERTEX = flight_point(MODEL_MATRIX, progress) + VERTEX * size;
-	} else {
-		VERTEX = vec2(0.0);
-		COLOR.a = 0.0;
-	}
+	place_quad(MODEL_MATRIX, size, VERTEX, COLOR);
 }
