@@ -10,7 +10,7 @@ float flight_progress(mat4 flight) {
 	return (now - flight[3].x) / flight[3].y;
 }
 
-// A cubic from the start, bowing out through the drift point, to the catcher as it is now.
+// A cubic from the start, bowing out through the drift point, to the catcher's location this frame.
 vec2 flight_point(mat4 flight, float progress) {
 	float remaining = 1.0 - progress;
 
