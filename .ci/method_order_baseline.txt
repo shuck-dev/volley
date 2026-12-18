@@ -12,7 +12,7 @@ scripts/dev/panels/dev_panel_container.gd
 scripts/dev/panels/player_sprite.gd
 scripts/entities/ball/ball.gd
 scripts/entities/ball/ball_shake.gd
-scripts/entities/ball/kinds/comeback_ball.gd
+scripts/entities/ball/comeback_ball.gd
 scripts/entities/ball/grab_area.gd
 scripts/entities/collider_overlay.gd
 scripts/entities/effects/soul_mote.gd
