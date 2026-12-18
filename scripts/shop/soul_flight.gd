@@ -67,6 +67,10 @@ func _enter_tree() -> void:
 
 
 func _exit_tree() -> void:
+	# Torn down before it settled, the flight gives back the soul its item never received.
+	if _state != State.SETTLED:
+		EconomyManager.refund_soul(_soul_owed_back())
+
 	_settle()
 
 
@@ -184,6 +188,21 @@ func _queue_release(values: Array[int]) -> void:
 	_queue = values.duplicate()
 	_queue_size = _queue.size()
 	_elapsed = 0.0
+
+
+func _soul_owed_back() -> int:
+	if _state == State.DRAINING:
+		return _spent
+
+	var owed: int = 0
+
+	for value in _queue:
+		owed += value
+
+	for mote in _motes:
+		owed += mote.soul_value()
+
+	return owed
 
 
 func _settle_if_done() -> void:
