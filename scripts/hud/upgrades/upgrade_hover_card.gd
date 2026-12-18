@@ -30,7 +30,7 @@ func _ready() -> void:
 	hide()
 
 
-## Shows the card beside node_rect, on the right unless that would leave the window.
+## Shows the card beside [param node_rect], on the right unless that would leave the window.
 func show_for(upgrade: UpgradeDefinition, node_rect: Rect2, window_size: Vector2) -> void:
 	_upgrade = upgrade
 	_node_rect = node_rect
