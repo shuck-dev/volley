@@ -12,10 +12,10 @@ signal purchase_completed
 ## Degrees either side of the line to its destination a mote may launch at.
 @export var launch_spread_degrees := 45.0
 
-## Draws motes headed for the item, above the shop.
+## The field that draws motes flying to the item.
 @export var outbound_field: SoulMoteField
 
-## Draws refund motes leaving the item, behind the shop.
+## The field that draws refund motes flying from the item.
 @export var returning_field: SoulMoteField
 
 ## Where motes leave from.

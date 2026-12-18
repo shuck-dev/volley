@@ -17,9 +17,11 @@ struct Flight {
 };
 
 Flight read_flight(mat4 transform, vec4 custom) {
+	bool follows_catcher = custom.z > 0.5;
+
 	Flight flight;
 	flight.start = transform[0].xy;
-	flight.end = custom.z > 0.5 ? catcher_position : transform[1].xy;
+	flight.end = follows_catcher ? catcher_position : transform[1].xy;
 	flight.control = custom.xy;
 	flight.spawn_time = transform[3].x;
 	flight.seconds = transform[3].y;
@@ -32,7 +34,7 @@ float flight_progress(Flight flight) {
 }
 
 // A cubic Bezier from the start to the end, bent by the control point.
-// Both middle control points are the control point, so their weights 3r²p and 3rp² combine into 3rp.
+// Both middle control points are the control point, so weights 3r²p and 3rp² combine into 3rp.
 vec2 flight_point(Flight flight, float progress) {
 	float remaining = 1.0 - progress;
 	float start_weight = remaining * remaining * remaining;

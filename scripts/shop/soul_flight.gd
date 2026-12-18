@@ -133,9 +133,6 @@ func _turn_back(mote: FlyingMote) -> FlyingMote:
 
 
 func _queue_length_on_schedule() -> int:
-	if SPAWN_WINDOW <= 0.0:
-		return 0
-
 	var elapsed_fraction: float = minf(_elapsed / SPAWN_WINDOW, 1.0)
 
 	return _queue_size - ceili(elapsed_fraction * _queue_size)
