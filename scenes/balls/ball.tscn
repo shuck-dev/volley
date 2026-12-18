@@ -6,7 +6,7 @@
 [ext_resource type="Script" uid="uid://bsakcpqh60xqt" path="res://scripts/entities/ball/grab_area.gd" id="4_press"]
 [ext_resource type="Script" uid="uid://b5bk7tx57bqwp" path="res://scripts/entities/ball/consolidation_cue.gd" id="5_cue"]
 [ext_resource type="Texture2D" uid="uid://cv278vwyo0awu" path="res://assets/ui/tier_cue_star.svg" id="6_star"]
-[ext_resource type="Script" uid="uid://bftf50muvimm" path="res://scripts/entities/ball/ball_shake.gd" id="7_shake"]
+[ext_resource type="Script" uid="uid://bftf50muvimm" path="res://scripts/entities/ball/motion/ball_shake.gd" id="7_shake"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_n1dj2"]
 radius = 11.04536
