@@ -56,11 +56,11 @@ static func can_reach(
 
 		var away_distance: float = toward_speed * toward_speed / (2.0 * acceleration)
 		var remaining_seconds: float = seconds - reverse_seconds
-
-		travel = (
-			-away_distance
-			+ _distance_with_acceleration(0.0, max_speed, acceleration, remaining_seconds)
+		var closing_distance: float = _distance_with_acceleration(
+			0.0, max_speed, acceleration, remaining_seconds
 		)
+
+		travel = closing_distance - away_distance
 	else:
 		travel = _distance_with_acceleration(toward_speed, max_speed, acceleration, seconds)
 
@@ -161,8 +161,6 @@ static func _distance_with_acceleration(
 	if seconds <= time_to_max:
 		return speed * seconds + 0.5 * acceleration * seconds * seconds
 
-	return (
-		speed * time_to_max
-		+ 0.5 * acceleration * time_to_max * time_to_max
-		+ max_speed * (seconds - time_to_max)
-	)
+	var distance_to_max: float = (speed + max_speed) * 0.5 * time_to_max
+
+	return distance_to_max + max_speed * (seconds - time_to_max)
