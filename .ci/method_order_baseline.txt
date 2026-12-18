@@ -15,7 +15,6 @@ scripts/entities/ball/ball_shake.gd
 scripts/entities/ball/comeback_ball.gd
 scripts/entities/ball/grab_area.gd
 scripts/entities/collider_overlay.gd
-scripts/entities/effects/soul_mote.gd
 scripts/entities/paddle.gd
 scripts/entities/player_paddle.gd
 scripts/hud/ball_drop_overlay.gd
