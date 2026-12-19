@@ -3,10 +3,23 @@
 
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
 from run_stage import CAP_SUBTYPES
+
+TEXT_LIMIT = 2000
+
+
+def fenced(text):
+    """Put model or issue text in a code fence, capped, so nothing in it renders as a link or image."""
+
+    shown = text if len(text) <= TEXT_LIMIT else text[:TEXT_LIMIT] + " [cut]"
+    longest_run = max((len(run) for run in re.findall(r"`+", shown)), default=0)
+    fence = "`" * max(3, longest_run + 1)
+
+    return f"{fence}text\n{shown}\n{fence}"
 
 
 def diagnosis_body(run):
@@ -18,13 +31,13 @@ def diagnosis_body(run):
         else:
             reason = f"Finished ({run['subtype']}) without a structured answer."
 
-        return f"{reason} Last notes:\n\n{run['partial_text']}"
+        return f"{reason} Last notes:\n\n{fenced(run['partial_text'])}"
 
     verdict = "A headless test can reproduce it." if output["headless_reproducible"] else "No headless test can reproduce it."
 
     return (
-        f"Root cause: `{output['location']}`\n\n{output['summary']}\n\n"
-        f"Reproduction: {output['reproduction']}\n\n{verdict}"
+        f"Root cause location:\n\n{fenced(output['location'])}\n\nSummary:\n\n{fenced(output['summary'])}\n\n"
+        f"Reproduction:\n\n{fenced(output['reproduction'])}\n\n{verdict}"
     )
 
 
@@ -42,7 +55,7 @@ def main():
     run = json.loads(Path(os.environ["RUN_FILE"]).read_text())
 
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
-        summary.write(f"## Dry run: {pick['title']}\n\n{diagnosis_body(run)}\n\nBillable tokens: {run['billable_tokens']}. First turn: {usage_line(run['first_turn_usage'])}.\n")
+        summary.write(f"## Dry run\n\nIssue title:\n\n{fenced(pick['title'])}\n\n{diagnosis_body(run)}\n\nBillable tokens: {run['billable_tokens']}. First turn: {usage_line(run['first_turn_usage'])}.\n")
 
     return 0
 

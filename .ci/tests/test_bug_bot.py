@@ -100,6 +100,16 @@ class UsageLineTests(unittest.TestCase):
         )
 
 
+class FenceTests(unittest.TestCase):
+    def test_model_text_is_fenced_capped_and_cannot_close_its_fence(self) -> None:
+        body = report.fenced("![x](http://example.test) ```` " + "a" * 5000)
+
+        self.assertTrue(body.startswith("`````text\n"))
+        self.assertTrue(body.endswith("\n`````"))
+        self.assertTrue("[cut]" in body)
+        self.assertTrue(len(body) < report.TEXT_LIMIT + 40)
+
+
 class DiagnosisTests(unittest.TestCase):
     def test_a_missing_answer_is_not_reported_as_a_budget_stop(self) -> None:
         body = report.diagnosis_body({"structured_output": None, "subtype": "success", "partial_text": "Notes"})
@@ -112,7 +122,7 @@ class DiagnosisTests(unittest.TestCase):
 
         body = report.diagnosis_body({"structured_output": output})
 
-        self.assertTrue("`scripts/ball.gd:42`" in body)
+        self.assertTrue("scripts/ball.gd:42" in body)
         self.assertTrue("A headless test can reproduce it." in body)
 
 
