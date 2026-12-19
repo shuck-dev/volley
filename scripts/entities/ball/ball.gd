@@ -280,7 +280,7 @@ func _emit_speed_changed() -> void:
 
 
 func _on_miss_zone_body_entered(body: Node) -> void:
-	if _suppress_miss_detection or throw.is_active():
+	if _suppress_miss_detection or throw.is_in_flight():
 		return
 
 	if body == self:
