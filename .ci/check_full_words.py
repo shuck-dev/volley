@@ -11,6 +11,7 @@ import shlex
 import sys
 from pathlib import Path
 
+# The shared scanner lives in the gdscript checks folder.
 sys.path.insert(0, str(Path(__file__).resolve().parent / "gdscript"))
 
 from check_gd_spacing import scan_script
