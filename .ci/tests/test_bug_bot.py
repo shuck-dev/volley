@@ -118,6 +118,15 @@ class AnswerTests(unittest.TestCase):
         self.assertFalse(run_stage.lacks_answer({**finished, "subtype": "error_max_turns"}))
 
 
+class UsageLineTests(unittest.TestCase):
+    def test_usage_reads_as_one_line(self) -> None:
+        usage = {"input_tokens": 2, "cache_creation_input_tokens": 14282, "output_tokens": 8}
+
+        self.assertEqual(
+            report.usage_line(usage), "2 input, 14282 cache written, 0 cache read, 8 output tokens"
+        )
+
+
 class DiagnosisTests(unittest.TestCase):
     def test_a_capped_run_comments_its_notes(self) -> None:
         run = {"structured_output": None, "subtype": "error_max_turns", "partial_text": "Likely in ball.gd"}

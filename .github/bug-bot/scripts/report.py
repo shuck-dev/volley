@@ -28,12 +28,21 @@ def diagnosis_body(run):
     )
 
 
+def usage_line(usage):
+    """Return input, cache and output tokens as one readable line."""
+
+    return (
+        f"{usage.get('input_tokens', 0)} input, {usage.get('cache_creation_input_tokens', 0)} cache written, "
+        f"{usage.get('cache_read_input_tokens', 0)} cache read, {usage.get('output_tokens', 0)} output tokens"
+    )
+
+
 def main():
     pick = json.loads(Path(os.environ["PICK_FILE"]).read_text())
     run = json.loads(Path(os.environ["RUN_FILE"]).read_text())
 
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
-        summary.write(f"## Dry run: {pick['title']}\n\n{diagnosis_body(run)}\n\nBillable tokens: {run['billable_tokens']}, first turn: {run['first_turn_usage']}\n")
+        summary.write(f"## Dry run: {pick['title']}\n\n{diagnosis_body(run)}\n\nBillable tokens: {run['billable_tokens']}. First turn: {usage_line(run['first_turn_usage'])}.\n")
 
     return 0
 
