@@ -2,18 +2,16 @@
 
 [ext_resource type="Script" uid="uid://piijcvunbv4u" path="res://scripts/ambience/soundscape_definition.gd" id="1_definition"]
 [ext_resource type="Script" uid="uid://k67yvm50ql0a" path="res://scripts/ambience/soundscape_loop_layer.gd" id="2_layer"]
-[ext_resource type="AudioStream" uid="uid://yv4a62aumydp" path="res://assets/sfx/court_ambience/court_ambience_1.wav" id="3_birds_1"]
-[ext_resource type="AudioStream" uid="uid://bw7u6e8jl3lu" path="res://assets/sfx/court_ambience/court_ambience_2.wav" id="4_birds_2"]
 
 [sub_resource type="Resource" id="SoundscapeLoopLayer_birds_1"]
 script = ExtResource("2_layer")
-stream = ExtResource("3_birds_1")
+stream_uid = "uid://yv4a62aumydp"
 volume_db = -18.0
 point = Vector2(-800, 60)
 
 [sub_resource type="Resource" id="SoundscapeLoopLayer_birds_2"]
 script = ExtResource("2_layer")
-stream = ExtResource("4_birds_2")
+stream_uid = "uid://bw7u6e8jl3lu"
 volume_db = -18.0
 point = Vector2(680, 140)
 

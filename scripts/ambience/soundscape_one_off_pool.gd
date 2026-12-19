@@ -3,8 +3,8 @@
 class_name SoundscapeOneOffPool
 extends Resource
 
-## Recordings one of which plays at each firing, a fresh pick each time.
-@export var takes: Array[AudioStream] = []
+## Recording uids, one of which loads for each play.
+@export var take_uids: Array[String] = []
 
 ## Shortest rest between two plays, in seconds.
 @export var minimum_gap_seconds := 8.0

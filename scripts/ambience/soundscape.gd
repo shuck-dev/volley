@@ -40,12 +40,14 @@ func apply_definition(new_definition: SoundscapeDefinition) -> void:
 
 
 func _start_layer(layer: SoundscapeLoopLayer) -> void:
-	if layer.stream == null:
+	var stream := _load_stream(layer.stream_uid)
+
+	if stream == null:
 		return
 
 	var voice := AudioStreamPlayer2D.new()
 	voice.bus = BUS
-	voice.stream = layer.stream
+	voice.stream = stream
 	voice.position = layer.point
 	voice.volume_db = SILENT_DB
 
@@ -58,7 +60,7 @@ func _start_layer(layer: SoundscapeLoopLayer) -> void:
 
 
 func _start_pool(pool: SoundscapeOneOffPool) -> void:
-	if pool.takes.is_empty():
+	if pool.take_uids.is_empty():
 		return
 
 	var timer := Timer.new()
@@ -78,9 +80,15 @@ func _on_pool_timeout(pool: SoundscapeOneOffPool, timer: Timer) -> void:
 
 
 func _play_pool_take(pool: SoundscapeOneOffPool) -> void:
+	var take_uid: String = pool.take_uids[_random.randi_range(0, pool.take_uids.size() - 1)]
+	var stream := _load_stream(take_uid)
+
+	if stream == null:
+		return
+
 	var voice := AudioStreamPlayer2D.new()
 	voice.bus = BUS
-	voice.stream = pool.takes[_random.randi_range(0, pool.takes.size() - 1)]
+	voice.stream = stream
 	voice.position = pool.point_at(Vector2(_random.randf(), _random.randf()))
 	voice.finished.connect(_on_voice_finished.bind(voice))
 
@@ -89,6 +97,13 @@ func _play_pool_take(pool: SoundscapeOneOffPool) -> void:
 	voice.play()
 
 	_voices.append(voice)
+
+
+func _load_stream(uid: String) -> AudioStream:
+	if uid.is_empty():
+		return null
+
+	return load(uid) as AudioStream
 
 
 func _on_voice_finished(voice: AudioStreamPlayer2D) -> void:
