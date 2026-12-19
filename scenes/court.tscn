@@ -13,6 +13,8 @@
 [ext_resource type="Script" uid="uid://cbjvktojqsqqd" path="res://scripts/items/drop_targets/court_drop_target.gd" id="26_cdt"]
 [ext_resource type="Script" uid="uid://clyfa8heojc04" path="res://scripts/items/drop_targets/venue_drop_target.gd" id="27_vdt"]
 [ext_resource type="PackedScene" uid="uid://dy6p4pqo6w2tv" path="res://scenes/entities/wall.tscn" id="28_wall"]
+[ext_resource type="Script" uid="uid://df115q3mnqx1y" path="res://scripts/court/court_surface.gd" id="29_surface"]
+[ext_resource type="PackedScene" uid="uid://bfvoqeim7i7e4" path="res://scenes/effects/court_bounce_sound.tscn" id="30_bounce"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_court_floor"]
 size = Vector2(1600, 20)
@@ -54,11 +56,15 @@ color = Color(0.12, 0.15, 0.25, 1)
 [node name="RightWall" parent="Bounds" unique_id=1091055427 instance=ExtResource("28_wall")]
 position = Vector2(767, 139)
 
-[node name="CourtFloor" type="StaticBody2D" parent="Bounds" unique_id=1779452318]
+[node name="CourtFloor" type="StaticBody2D" parent="Bounds" unique_id=1779452318 node_paths=PackedStringArray("impact_sound")]
 position = Vector2(0, 400)
+script = ExtResource("29_surface")
+impact_sound = NodePath("BounceSound")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Bounds/CourtFloor" unique_id=1779452319]
 shape = SubResource("RectangleShape2D_court_floor")
+
+[node name="BounceSound" parent="Bounds/CourtFloor" unique_id=1927758866 instance=ExtResource("30_bounce")]
 
 [node name="MissZones" type="Node2D" parent="Bounds" unique_id=2106668172]
 

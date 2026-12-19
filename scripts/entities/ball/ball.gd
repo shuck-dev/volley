@@ -70,6 +70,9 @@ var _suppress_miss_detection: bool = false
 
 var _miss_ease: Tween
 
+# Read before the physics step, since a ball that does not bounce has stopped by the contact.
+var _velocity_before_step := Vector2.ZERO
+
 
 func _ready() -> void:
 	pace = BallPace.new(get_stats(), get_speed_tiers())
@@ -86,6 +89,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_velocity_before_step = linear_velocity
+
 	if linear_velocity == Vector2.ZERO:
 		return
 
@@ -279,6 +284,15 @@ func _on_miss_zone_body_entered(body: Node) -> void:
 		missed.emit(self)
 
 
+func _on_surface_reached(body: Node) -> void:
+	var surface := body as CourtSurface
+
+	if surface == null:
+		return
+
+	surface.play_landing(_velocity_before_step)
+
+
 func _on_missed(_ball: Ball) -> void:
 	reset_soul_multiplier()
 	reset_accumulated_soul()
@@ -364,6 +378,9 @@ func _configure_physics_body() -> void:
 func _connect_ball_signals() -> void:
 	if not missed.is_connected(_on_missed):
 		missed.connect(_on_missed)
+
+	if not body_entered.is_connected(_on_surface_reached):
+		body_entered.connect(_on_surface_reached)
 
 
 func _serve() -> void:

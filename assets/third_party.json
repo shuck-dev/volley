@@ -56,6 +56,21 @@
       "author_name": "jacklilley",
       "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "license_name": "Creative Commons 0"
+    },
+    {
+      "files": [
+        "assets/sfx/court_bounce_1.wav",
+        "assets/sfx/court_bounce_2.wav",
+        "assets/sfx/court_bounce_3.wav",
+        "assets/sfx/court_bounce_4.wav"
+      ],
+      "changes": "Cut into single bounces, mixed to mono, rumble and noise reduced, softened above 3.5 kHz, tail shortened, levels matched, converted to 16-bit 44.1 kHz",
+      "sound_url": "https://freesound.org/people/drivr3joe/sounds/533410/",
+      "sound_name": "TennisBallBounce.wav",
+      "author_url": "https://freesound.org/people/drivr3joe/",
+      "author_name": "drivr3joe",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "license_name": "Creative Commons 0"
     }
   ]
 }
