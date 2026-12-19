@@ -11,7 +11,7 @@ A GitHub Action diagnoses a triaged bug, so a root-cause analysis is waiting for
 
 Run the workflow by hand from the Actions tab with `dry_run` on, which is the default. Name a bug in `issue`, or leave it blank. It labels nothing and comments nothing, and a run with `dry_run` off stops at the pick with an error.
 
-Set the repository variable `BUG_BOT_VOLLEY_AI_REF` to a reviewed volley-ai commit first. The job fails without it, because the hooks and memory it checks out run inside the job.
+Set the repository variable `BUG_BOT_VOLLEY_AI_REF` to a reviewed 40-character volley-ai commit sha first. The job fails without one, because the skills and agents it stages come from that checkout.
 
 The schedule, the claim label, the nightly count and token cap, the Linear comment, and the fix, replay, pull request and review stages come next.
 
@@ -19,16 +19,10 @@ The schedule, the claim label, the nightly count and token cap, the Linear comme
 
 Only the pick holds `LINEAR_API_KEY`, and only the Claude steps hold `CLAUDE_CODE_OAUTH_TOKEN`. The agent has no push credential and no Linear key. The workflow runs on `workflow_dispatch` only, never on `pull_request`, as `carnival-urgent.yml` does.
 
-Its file tools reach only the workspace and the staged folder, with `/proc`, `/sys` and `/etc` denied, and it has no shell. It reads source with Read, Grep and Glob, and history can return in a sandboxed stage later. The full volley-ai checkout moves out of the workspace before the agent runs. A preflight plants a canary and fails the job if the agent can read it back through `/proc/self/environ`. Claude Code also scrubs credentials from any subprocess it starts. The prompt carries only the issue title and description, wrapped as untrusted content. Comments and attachments stay out.
-
-The stage does not run `./.ci/run_gut.sh`. It cannot write a test, so the suite could not confirm a reproduction, and running project code would widen what injected text can steer. The replay stage runs the suite once the fix stage lands.
+Its file tools reach only the workspace and the staged folder, with `/proc`, `/sys` and `/etc` denied, and it has no shell. It reads source with Read, Grep and Glob, and history can return in a sandboxed stage later. The full volley-ai checkout moves out of the workspace before the agent runs. A preflight plants a canary and fails the job if the agent can read it back through `/proc/self/environ`. Claude Code also scrubs credentials from any subprocess it starts. The prompt carries only the issue title and description, wrapped as untrusted content. Comments and attachments stay out. The stage does not run `./.ci/run_gut.sh`. It cannot write a test, so the suite could not confirm a reproduction, and running project code would widen what injected text can steer. The replay stage runs the suite once the fix stage lands.
 
 ## Memory and skills
 
 The bot runs `claude -p` without `--bare`, because bare mode ignores `CLAUDE_CODE_OAUTH_TOKEN`. The short start comes from `--setting-sources user`, `--strict-mcp-config`, and the `CLAUDE_CODE_DISABLE_CLAUDE_MDS` and `CLAUDE_CODE_DISABLE_AUTO_MEMORY` settings.
 
-`stage.py` copies only what the bot may read into one folder, passed with `--add-dir`: seven skills and `ai/godot-quirks.md`. Three agents go in as `--agents` JSON. The memory forest comes next, with an index in the prompt that opens a node only when the work touches it. A local first turn cost about 14,000 tokens, and the job summary shows the runner's figure.
-
-The guard hooks and their preflight come next, ahead of any stage that writes. This stage has no shell, so a Bash hook would guard nothing here.
-
-The workflow pins Claude Code to a version past v2.1.217, where `--max-budget-usd` is enforced. The dollar figure is a client-side estimate and whether an OAuth login enforces it is unconfirmed, so `--max-turns` backs it up.
+`stage.py` copies only what the bot may read into one folder, passed with `--add-dir`: seven skills and `ai/godot-quirks.md`. Three agents go in as `--agents` JSON. The memory forest comes next, with an index in the prompt that opens a node only when the work touches it. A local first turn cost about 14,000 tokens, and the job summary shows the runner's figure. The guard hooks and their preflight come next, ahead of any stage that writes. This stage has no shell, so a Bash hook would guard nothing here. The workflow pins Claude Code to a version past v2.1.217, where `--max-budget-usd` is enforced. The dollar figure is a client-side estimate and whether an OAuth login enforces it is unconfirmed, so `--max-turns` backs it up.
