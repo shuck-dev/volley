@@ -1,6 +1,6 @@
 # Asset License
 
-Except for the [third-party assets](#third-party-assets) listed below, all art, music, sound effects, and narrative content in this repository are:
+Except for the [third-party assets](#third-party-assets) described below, all art, music, sound effects, and narrative content in this repository are:
 
 **Copyright © 2026 Josh Hartley. All rights reserved.**
 
@@ -16,14 +16,9 @@ The source code of this project is separately licensed under the MIT License; se
 
 ## Third-party assets
 
-The assets in this table come from other creators, or are made from their work. Each one stays under its own license, and Josh Hartley claims no ownership of the original work. That license decides whether you may reuse the asset. This notice grants no extra rights to it.
+The assets listed in [`assets/third_party.json`](assets/third_party.json) come from other creators, or are made from their work. Each entry gives the source, author and license. Each asset stays under its own license, and Josh Hartley claims no ownership of the original work. That license decides whether you may reuse the asset. This notice grants no extra rights to it.
 
-| Asset | Source | License |
-|---|---|---|
-| `assets/fonts/` Fraunces | [The Fraunces Project Authors](https://github.com/undercasetype/Fraunces) | SIL Open Font License 1.1, [notice](assets/fonts/fraunces_license.txt) |
-| `assets/fonts/` Nunito | [The Nunito Project Authors](https://github.com/googlefonts/nunito) | SIL Open Font License 1.1, [notice](assets/fonts/nunito_license.txt) |
-
-The license notices that these assets require ship with every build, and any credit a license requires appears in the game's credits. A change that adds a third-party asset adds its row to this table. This repository is public, so an asset whose license forbids sharing the file publicly stays out of it.
+The license notices that these assets require ship with every build, and any credit a license requires appears in the game's credits. A change that adds a third-party asset adds its entry to that file. This repository is public, so an asset whose license forbids sharing the file publicly stays out of it.
 
 ## Contributions
 
