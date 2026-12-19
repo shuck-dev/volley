@@ -8,8 +8,11 @@ func before_each() -> void:
 
 	_handler = TierRewardHandler.new()
 	_handler.burst_delay = 0.0
+	_handler.consolidation_sound = PitchedSound.new()
 
 	add_child_autofree(_handler)
+
+	_handler.add_child(_handler.consolidation_sound)
 
 	watch_signals(_handler)
 

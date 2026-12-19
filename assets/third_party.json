@@ -106,6 +106,55 @@
       "author_name": "Sadiquecat",
       "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "license_name": "Creative Commons 0"
+    },
+    {
+      "files": [
+        "assets/sfx/soul/soul_consolidation.wav",
+        "assets/sfx/soul/soul_flight_loop.wav"
+      ],
+      "changes": "Cut into two takes and looped with a crossfade; the build layers both takes and swells over one second. Levels matched, converted to 16-bit 44.1 kHz",
+      "sound_url": "https://freesound.org/people/mattfinarelli/sounds/533147/",
+      "sound_name": "Bubbling",
+      "author_url": "https://freesound.org/people/mattfinarelli/",
+      "author_name": "mattfinarelli",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "license_name": "Creative Commons 0"
+    },
+    {
+      "files": [
+        "assets/sfx/soul/soul_mote_1.wav"
+      ],
+      "changes": "Trimmed, lowered three semitones, highs softened, levels matched, faded out, converted to 16-bit 44.1 kHz",
+      "sound_url": "https://freesound.org/people/LilMati/sounds/506546/",
+      "sound_name": "Pop 01",
+      "author_url": "https://freesound.org/people/LilMati/",
+      "author_name": "LilMati",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "license_name": "Creative Commons 0"
+    },
+    {
+      "files": [
+        "assets/sfx/soul/soul_mote_2.wav"
+      ],
+      "changes": "Trimmed, lowered three semitones, attack softened, highs softened, levels matched, faded out, converted to 16-bit 44.1 kHz",
+      "sound_url": "https://freesound.org/people/Breviceps/sounds/447910/",
+      "sound_name": "Plop!",
+      "author_url": "https://freesound.org/people/Breviceps/",
+      "author_name": "Breviceps",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "license_name": "Creative Commons 0"
+    },
+    {
+      "files": [
+        "assets/sfx/soul/soul_mote_3.wav"
+      ],
+      "changes": "Trimmed, lowered three semitones, attack softened, highs softened, levels matched, faded out, converted to 16-bit 44.1 kHz",
+      "sound_url": "https://freesound.org/people/deleted_user_3854053/sounds/269583/",
+      "sound_name": "Bubble",
+      "author_url": "https://freesound.org/people/deleted_user_3854053/",
+      "author_name": "deleted_user_3854053",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "license_name": "Creative Commons 0"
     }
   ]
 }

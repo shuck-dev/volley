@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://b2xhlvep7015i"]
+
+[ext_resource type="Script" uid="uid://gh5l5m7885kj" path="res://scripts/components/pitched_sound.gd" id="1_script"]
+[ext_resource type="AudioStreamRandomizer" uid="uid://y5sdgkgd88t3" path="res://resources/sounds/soul_motes.tres" id="2_motes"]
+
+[sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_motes"]
+
+[node name="SoulMoteSound" type="AudioStreamPlayer" unique_id=1109596592]
+stream = SubResource("AudioStreamPolyphonic_motes")
+autoplay = true
+bus = &"SFX"
+script = ExtResource("1_script")
+take = ExtResource("2_motes")
+pitch_spread_semitones = 1.0

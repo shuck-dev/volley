@@ -9,9 +9,17 @@ const SPAWN_INTERVAL := 0.02
 ## The field the burst motes fly and draw in.
 @export var mote_field: SoulMoteField
 
+@export_group("Sounds")
+## Plays as each mote leaves the ball.
+@export var release_sound: PitchedSound
+
+## Plays as each mote lands on Sam.
+@export var landing_sound: PitchedSound
+
 
 func _ready() -> void:
 	mote_field.souls_landed.connect(_on_souls_landed)
+	mote_field.motes_landed.connect(_on_motes_landed)
 
 
 ## Spawns one mote per denomination, fanned out in a star pattern, streamed over time.
@@ -43,7 +51,12 @@ func _spawn_mote(source: Variant, soul_value: int, angle: float) -> void:
 	var ball: Ball = source
 
 	mote_field.release(soul_value, ball.global_position, Vector2.RIGHT.rotated(angle))
+	release_sound.play_varied()
 
 
 func _on_souls_landed(soul: int) -> void:
 	EconomyManager.add_soul(soul)
+
+
+func _on_motes_landed() -> void:
+	landing_sound.play_varied()

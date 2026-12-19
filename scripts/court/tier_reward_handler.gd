@@ -9,11 +9,16 @@ signal payout_computed(ball: Ball, banked_soul: float, payout: int)
 ## Seconds between the shake cue and the motes spawning.
 @export var burst_delay := 1.0
 
+## Swells through the shake and peaks as the burst releases, so its take lasts [member burst_delay].
+@export var consolidation_sound: PitchedSound
+
 
 ## Computes the consolidation reward for whichever ball crossed a tier.
 func on_tier_advanced(ball: Ball, _new_tier: int) -> void:
 	if ball == null:
 		return
+
+	consolidation_sound.play_take()
 
 	ball.increment_soul_multiplier(1.0)
 
