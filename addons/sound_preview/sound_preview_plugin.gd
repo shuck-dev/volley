@@ -1,8 +1,11 @@
 @tool
 extends EditorPlugin
 
-## In the FileSystem dock, Space plays and inspects the selected sound, and Up and Down select the next file.
+## In the FileSystem dock, Space plays and inspects the selected sound, and Up and Down select the next item.
 ## A dock floated into its own window is out of reach.
+
+## The dock's tree holds each path in its only column.
+const _PATH_COLUMN := 0
 
 var _player := AudioStreamPlayer.new()
 
@@ -23,25 +26,14 @@ func _input(event: InputEvent) -> void:
 	if dock_list == null:
 		return
 
-	var file_list := dock_list as ItemList
-	var file_tree := dock_list as Tree
-	var is_up_or_down := key.keycode == KEY_UP or key.keycode == KEY_DOWN
-
 	if key.keycode == KEY_SPACE and not key.echo:
 		_play_or_stop_selected_sound()
-	elif is_up_or_down and file_tree != null:
-		_select_tree_cursor.call_deferred(file_tree)
-	elif is_up_or_down and file_list != null and _is_single_column(file_list):
-		_step_selection(file_list, -1 if key.keycode == KEY_UP else 1)
+	elif key.keycode == KEY_UP or key.keycode == KEY_DOWN:
+		_select_with_arrow(dock_list, -1 if key.keycode == KEY_UP else 1)
 
 
 func _is_plain_press(key: InputEventKey) -> bool:
 	return key.pressed and not (key.is_command_or_control_pressed() or key.shift_pressed or key.alt_pressed)
-
-
-# The thumbnail grid keeps its own arrows, since Up and Down there move by a row.
-func _is_single_column(file_list: ItemList) -> bool:
-	return file_list.get_max_columns() == 1
 
 
 func _play_or_stop_selected_sound() -> void:
@@ -63,7 +55,33 @@ func _play_or_stop_selected_sound() -> void:
 	EditorInterface.edit_resource(stream)
 
 
-# The file list only moves its cursor on an arrow, so the selection, which Space reads, moves with it here.
+# Either dock list moves only its cursor on an arrow, so the selection, which Space reads, moves with it here.
+func _select_with_arrow(dock_list: Control, step: int) -> void:
+	if dock_list is Tree:
+		# Waits for the tree to move its cursor first.
+		_select_tree_cursor.call_deferred(dock_list)
+	elif dock_list is ItemList and _is_single_column(dock_list):
+		_step_selection(dock_list, step)
+
+
+func _select_tree_cursor(file_tree: Tree) -> void:
+	var cursor := file_tree.get_selected()
+
+	if cursor == null or cursor.is_selected(_PATH_COLUMN):
+		return
+
+	file_tree.deselect_all()
+	cursor.select(_PATH_COLUMN)
+
+	# The dock reads the new path from this signal, as it does after a click.
+	file_tree.multi_selected.emit(cursor, _PATH_COLUMN, true)
+
+
+# The thumbnail grid keeps its own arrows, since Up and Down there move by a row.
+func _is_single_column(file_list: ItemList) -> bool:
+	return file_list.get_max_columns() == 1
+
+
 func _step_selection(file_list: ItemList, step: int) -> void:
 	get_viewport().set_input_as_handled()
 
@@ -77,22 +95,7 @@ func _step_selection(file_list: ItemList, step: int) -> void:
 	file_list.select(next_index)
 	file_list.ensure_current_is_visible()
 
-	# The dock reads the new path from this signal, as it does after a click.
 	file_list.multi_selected.emit(next_index, true)
-
-
-# The tree moves only its cursor on an arrow, so once it has, the selection follows the cursor.
-func _select_tree_cursor(file_tree: Tree) -> void:
-	var cursor := file_tree.get_selected()
-
-	if cursor == null or cursor.is_selected(0):
-		return
-
-	file_tree.deselect_all()
-	cursor.select(0)
-
-	# The dock reads the new path from this signal, as it does after a click.
-	file_tree.multi_selected.emit(cursor, 0, true)
 
 
 # With no selection, either arrow starts from the top.
