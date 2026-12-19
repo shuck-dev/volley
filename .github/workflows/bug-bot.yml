@@ -104,6 +104,12 @@ jobs:
       - name: Preflight the hooks
         run: python3 .github/bug-bot/scripts/preflight_hooks.py
 
+      - name: Preflight the read permissions
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          STAGED_DIR: ${{ runner.temp }}/staged
+        run: python3 .github/bug-bot/scripts/preflight_reads.py
+
       - name: Build the prompt
         run: |
           out="$RUNNER_TEMP/root-cause"

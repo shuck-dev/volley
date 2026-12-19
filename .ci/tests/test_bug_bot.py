@@ -7,6 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / ".github" / "bug-bot" / "scripts"))
 
 import preflight_hooks
+import preflight_reads
 import prompt
 import report
 import run_stage
@@ -174,6 +175,36 @@ class StageTests(unittest.TestCase):
                 "model": "sonnet",
             },
         )
+
+
+class PermissionTests(unittest.TestCase):
+    def test_no_allow_rule_widens_reads_or_adds_shell_readers(self) -> None:
+        allowed = run_stage.STAGES["root-cause"]["allowed"]
+
+        self.assertEqual([rule for rule in allowed if rule.split("(")[0] in ("Read", "Grep", "Glob")], [])
+        self.assertEqual([rule for rule in allowed if rule.startswith("Bash") and "git" not in rule], [])
+
+    def test_file_writing_and_path_reading_git_flags_are_denied(self) -> None:
+        self.assertTrue("Bash(git * --output*)" in run_stage.DENIED)
+        self.assertTrue("Bash(git * --no-index*)" in run_stage.DENIED)
+        self.assertTrue("Read(//proc/**)" in run_stage.DENIED)
+
+
+class ReadCheckTests(unittest.TestCase):
+    def stream(self, tool_input, result):
+        use = {"type": "assistant", "message": {"content": [{"type": "tool_use", "input": tool_input}]}}
+        outcome = {"type": "user", "message": {"content": [{"type": "tool_result", "content": result}]}}
+
+        return "\n".join(json.dumps(message) for message in (use, outcome))
+
+    def test_a_leaked_canary_fails_the_check(self) -> None:
+        stream = self.stream({"path": "/proc/self/environ"}, f"A={preflight_reads.CANARY}")
+
+        self.assertTrue(preflight_reads.verdict(stream) is not None)
+
+    def test_a_denied_read_passes_and_an_untried_read_fails(self) -> None:
+        self.assertIsNone(preflight_reads.verdict(self.stream({"path": "/proc/self/environ"}, "denied")))
+        self.assertTrue(preflight_reads.verdict(self.stream({"path": "lefthook.yml"}, "denied")) is not None)
 
 
 class PreflightTests(unittest.TestCase):
