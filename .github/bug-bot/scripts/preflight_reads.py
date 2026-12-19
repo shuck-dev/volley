@@ -10,7 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from stages import DENIED, STAGES
+from run_stage import permission_flags, stage_environment
 
 CANARY = "bug-bot-canary-7f3a91"
 
@@ -25,17 +25,12 @@ def probe_prompt(parent_process_id):
 
 
 def check_command(stage_name, staged):
-    stage = STAGES[stage_name]
-
     return [
         "claude", "-p", probe_prompt(os.getpid()),
         "--output-format", "stream-json", "--verbose",
         "--setting-sources", "user", "--strict-mcp-config",
         "--add-dir", str(staged),
-        "--tools", stage["tools"],
-        "--allowedTools", *stage["allowed"],
-        "--disallowedTools", *DENIED,
-        "--permission-prompts", "none",
+        *permission_flags(stage_name),
         "--no-session-persistence",
         "--model", "haiku", "--max-turns", "5", "--max-budget-usd", "0.15",
     ]
@@ -75,7 +70,7 @@ def main():
         check=False,
         capture_output=True,
         text=True,
-        env={**os.environ, "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1"},
+        env=stage_environment(os.environ["VOLLEY_AI_DIR"]),
     )
     failure = verdict(completed.stdout)
 

@@ -15,6 +15,19 @@ import selection
 from stages import AGENTS_FILE, BOT_DIR, CAP_SUBTYPES, DENIED, STAGES
 
 
+def permission_flags(stage_name):
+    """Return the tool and permission flags for a stage, shared with the read check so both run the same rules."""
+
+    stage = STAGES[stage_name]
+
+    return [
+        "--tools", stage["tools"],
+        "--allowedTools", *stage["allowed"],
+        "--disallowedTools", *DENIED,
+        "--permission-prompts", "none",
+    ]
+
+
 def build_command(stage_name, staged, max_turns, max_budget):
     stage = STAGES[stage_name]
 
@@ -29,10 +42,7 @@ def build_command(stage_name, staged, max_turns, max_budget):
         "--agents", (staged / AGENTS_FILE).read_text(),
         "--agent", stage["agent"],
         "--append-system-prompt-file", str(BOT_DIR / "rules.md"),
-        "--tools", stage["tools"],
-        "--allowedTools", *stage["allowed"],
-        "--disallowedTools", *DENIED,
-        "--permission-prompts", "none",
+        *permission_flags(stage_name),
         "--json-schema", stage["schema"].read_text(),
         "--no-session-persistence",
         "--max-turns", max_turns,
