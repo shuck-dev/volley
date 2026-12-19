@@ -116,6 +116,9 @@ jobs:
           mv "$GITHUB_WORKSPACE/volley-ai" "$RUNNER_TEMP/volley-ai"
           echo "VOLLEY_AI_DIR=$RUNNER_TEMP/volley-ai" >> "$GITHUB_ENV"
 
+      - name: Preflight the hooks
+        run: python3 .github/bug-bot/scripts/preflight_hooks.py
+
       - name: Preflight the read permissions
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

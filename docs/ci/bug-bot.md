@@ -34,6 +34,6 @@ The bot runs `claude -p` without `--bare`, because bare mode ignores `CLAUDE_COD
 | `battle-check.py`, `battle-reminder.py`, `approve-cleanup.sh`, `sleep-guard.py`, `limit-cause-reminder.sh`, `review-verdict-guard.sh`, `memory-scan-gate.sh` | Drop | Built for an interactive dispatcher. `battle-check.py` would loop a headless run. |
 | `pr-skill-gate.sh`, `code-style-skill-gate.sh` | Replace | The skills load through `--add-dir`. |
 
-A broken hook fails open inside Claude Code. The hook preflight comes next, ahead of any stage that writes: it runs each kept hook on a known-bad input, fails the job unless it blocks, and fails if `settings.json` holds no hooks.
+A broken hook fails open inside Claude Code, so a preflight runs each kept hook on a known-bad input and fails the job unless it blocks. It also fails if `settings.json` holds no hooks.
 
 The workflow pins Claude Code to a version past v2.1.217, where `--max-budget-usd` is enforced. The dollar figure is a client-side estimate and whether an OAuth login enforces it is unconfirmed, so `--max-turns` backs it up.
