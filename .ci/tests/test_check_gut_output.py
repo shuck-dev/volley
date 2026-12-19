@@ -190,6 +190,14 @@ class ReadsOutput(unittest.TestCase):
 
             self.assertEqual(gate.read_lines(path), ["ERROR: broke", "Tests     3"])
 
+    def test_non_utf8_stdin_is_read_with_replacement_characters(self):
+        stdin = io.TextIOWrapper(io.BytesIO(b"Tests 1\n\xff\xfe bad\n"))
+
+        with mock.patch.object(gate.sys, "stdin", stdin):
+            lines = gate.read_lines(None)
+
+        self.assertEqual(lines, ["Tests 1", "\ufffd\ufffd bad"])
+
     def test_a_missing_file_is_reported_and_fails(self):
         with contextlib.redirect_stderr(io.StringIO()) as problem:
             status = gate.main(["/nonexistent/zz_gut_output.txt"])

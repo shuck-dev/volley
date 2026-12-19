@@ -159,7 +159,7 @@ def write_step_summary(lines, destination):
 
 def read_lines(path):
     if path is None:
-        text = sys.stdin.read()
+        text = sys.stdin.buffer.read().decode("utf-8", errors="replace")
     else:
         text = Path(path).read_text(encoding="utf-8", errors="replace")
 
