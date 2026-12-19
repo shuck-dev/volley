@@ -33,6 +33,8 @@ jobs:
         run: |
           git diff --name-only --diff-filter=d "origin/${{ github.base_ref }}...HEAD" -- 'assets/**.png' > /tmp/changed.txt
           echo "count=$(wc -l < /tmp/changed.txt)" >> "$GITHUB_OUTPUT"
+          git diff --name-only --diff-filter=d "origin/${{ github.base_ref }}...HEAD" -- 'assets/**.wav' 'assets/**.ogg' 'assets/**.mp3' 'assets/**.flac' > /tmp/changed_audio.txt
+          echo "audio_count=$(wc -l < /tmp/changed_audio.txt)" >> "$GITHUB_OUTPUT"
 
       - name: Pull LFS objects
         if: steps.changed.outputs.count != '0'
@@ -50,3 +52,28 @@ jobs:
           COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
           REPOSITORY: ${{ github.repository }}
         run: python3 .github/scripts/post_asset_previews.py /tmp/changed.txt
+
+      - name: Install ffmpeg
+        id: install_ffmpeg
+        if: ${{ !cancelled() && steps.changed.outputs.audio_count != '0' }}
+        continue-on-error: true
+        run: sudo apt update && sudo apt install -y ffmpeg
+
+      - name: Pull audio LFS objects
+        id: pull_audio
+        if: ${{ !cancelled() && steps.changed.outputs.audio_count != '0' }}
+        continue-on-error: true
+        run: |
+          git config lfs.url "https://volley:${{ secrets.LFS_UPLOAD_KEY }}@volley-lfs-proxy.volcanoem.workers.dev"
+          include=$(paste -sd, /tmp/changed_audio.txt)
+          git lfs pull --include="${include}"
+
+      - name: Post audio previews
+        if: ${{ !cancelled() && steps.changed.outputs.audio_count != '0' && steps.install_ffmpeg.outcome == 'success' && steps.pull_audio.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LFS_UPLOAD_KEY: ${{ secrets.LFS_UPLOAD_KEY }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          REPOSITORY: ${{ github.repository }}
+        run: python3 .github/scripts/post_audio_previews.py /tmp/changed_audio.txt
