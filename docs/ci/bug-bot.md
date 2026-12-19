@@ -23,7 +23,7 @@ Only dry runs work so far. The claim label, the nightly count and token ledger, 
 | Pick | `LINEAR_API_KEY` |
 | Root-cause analysis | `CLAUDE_CODE_OAUTH_TOKEN`, in the one step that runs Claude |
 
-The agent holds no push credential and no Linear key. Claude Code starts its commands with credentials scrubbed (`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`). The prompt carries only the issue title and description, wrapped as untrusted content with its angle brackets escaped. Comments and attachments stay out.
+The agent holds no push credential and no Linear key. Claude Code starts its commands with credentials scrubbed (`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`). The prompt carries only the issue title and description, wrapped as untrusted content with its angle brackets escaped. Comments and attachments stay out. The workflow runs on `schedule` and `workflow_dispatch` only, never on `pull_request`, as `carnival-urgent.yml` does.
 
 ## Memory, skills and hooks
 
@@ -47,7 +47,3 @@ The prompt carries a memory index, the mounted tree and one line per trunk, and 
 A hook that is missing or broken fails open inside Claude Code. The preflight step runs each kept hook once with a known-bad input and fails the job unless it blocks, and it fails for any hook in `settings.json` that has no known-bad case.
 
 The workflow pins Claude Code to a version past v2.1.217, where `--max-budget-usd` is enforced. The dollar figure is a client-side estimate, and whether an OAuth login enforces it is unconfirmed, so `--max-turns` backs it up and each run records its token usage.
-
-## Secrets
-
-The workflow reads `CLAUDE_CODE_OAUTH_TOKEN` and `LINEAR_API_KEY`, both already in the repository. It runs on `schedule` and `workflow_dispatch` only, never on `pull_request`, as `carnival-urgent.yml` does.

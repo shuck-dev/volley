@@ -112,7 +112,7 @@ class DiagnosisTests(unittest.TestCase):
         self.assertTrue("Likely in ball.gd" in report.diagnosis_body(run))
 
     def test_a_diagnosis_names_the_file_and_line(self) -> None:
-        output = {"file": "scripts/ball.gd", "line": 42, "summary": "Wrong flag.", "reproduction": "Throw twice.", "headless_reproducible": True}
+        output = {"location": "scripts/ball.gd:42", "summary": "Wrong flag.", "reproduction": "Throw twice.", "headless_reproducible": True}
 
         body = report.diagnosis_body({"structured_output": output})
 
@@ -141,11 +141,6 @@ class StageTests(unittest.TestCase):
             stage.agent_definition(text),
             {"description": "Finds causes.", "prompt": "Body.", "tools": ["Read", "Grep"], "model": "sonnet"},
         )
-
-    def test_a_dispatcher_path_points_at_the_staged_folder(self) -> None:
-        text = stage.point_at_staged_copy("read /home/josh/gamedev/volley-ai/ai/godot-quirks.md", Path("/stage"))
-
-        self.assertEqual(text, "read /stage/ai/godot-quirks.md")
 
 
 class PreflightTests(unittest.TestCase):

@@ -3,8 +3,7 @@
   "required": [
     "outcome",
     "summary",
-    "file",
-    "line",
+    "location",
     "reproduction",
     "headless_reproducible"
   ],
@@ -18,17 +17,15 @@
     "summary": {
       "type": "string"
     },
-    "file": {
-      "type": "string"
-    },
-    "line": {
-      "type": "integer"
-    },
     "reproduction": {
       "type": "string"
     },
     "headless_reproducible": {
       "type": "boolean"
+    },
+    "location": {
+      "type": "string",
+      "description": "path:line of the cause"
     }
   }
 }
