@@ -1,20 +1,22 @@
 # Labels
 
-Every issue carries one intent label that names its discipline. Labels drive issue shape (see [Issue Writing](issue-writing.md)) and branch naming (see [Contributing](../../CONTRIBUTING.md)); the branch prefix follows the label.
+Every issue carries one intent label that names its kind of work. Labels drive issue shape (see [Issue Writing](issue-writing.md)) and branch naming (see [Contributing](../../../CONTRIBUTING.md)); the branch prefix follows the label.
 
 ## Taxonomy
 
-The label set is trimmed to the intents in real use. Each discipline group still exists in Linear; several now hold a single leaf or none.
+The label set is trimmed to the intents in real use. Each group still exists in Linear under its name; several now hold a single leaf or none.
 
-| Discipline  | Labels                                |
-| ----------- | ------------------------------------- |
-| **tech**    | `spike`, `feature`, `bug`, `refactor` |
-| **art**     | `concept`, `asset`                    |
-| **audio**   | `sfx`                                 |
-| **writing** | `narrative`                           |
-| **design**  | `spec`                                |
+| Kind of work | Labels                               |
+| ------------ | ------------------------------------ |
+| **tech**     | `spike`, `feature`, `bug`, `refactor` |
+| **art**      | `concept`, `asset`                   |
+| **audio**    | `sfx`                                |
+| **writing**  | `narrative`                          |
+| **design**   | `spec`                               |
 
-Pick the label whose discipline and intent best match the work.
+The groups sort the kind of work. Anyone can pick up an issue in any group.
+
+Pick the label whose kind of work and intent best match the work.
 
 ---
 

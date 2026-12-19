@@ -12,7 +12,7 @@ Authoring every sprite twice, once for each style, is the path the bible already
 
 ## Authoring contract
 
-The artist delivers neutral sprites against the rules already named in [the tech pipeline](../art/tech-pipeline.md): PNG, sRGB, 32-bit with alpha, no embedded profile, painted at the @2x density the pipeline calls for. Painted shadow and form lighting stay in the sprite; the grade does not replace them. The painting carries the light direction, the modelling, the weight; the grade shifts the colour temperature, the saturation, the contrast curve.
+Neutral sprites follow the rules already named in [the tech pipeline](../art/tech-pipeline.md): PNG, sRGB, 32-bit with alpha, no embedded profile, painted at the @2x density the pipeline calls for. Painted shadow and form lighting stay in the sprite; the grade does not replace them. The painting carries the light direction, the modelling, the weight; the grade shifts the colour temperature, the saturation, the contrast curve.
 
 Per-character variation rides the grade rather than fighting it. A particular outfit colour is authored against the neutral baseline; the LUT modulates everything in the frame uniformly, so a character whose blue sits a notch warmer than the cast in Construction sits a notch warmer than the cast in Reality too. The relationship holds across styles because the grade is uniform.
 
@@ -38,7 +38,7 @@ The interface layer and the developer HUD sit above the graded layer, so the sho
 
 ## LUT authoring
 
-LUTs are authored in any tool that supports them: Photoshop, Affinity Photo, DaVinci Resolve, free tools like LUT Calculator. The artist works in their tool of choice, exports as a 3D LUT (`.cube`) or as a 2D strip image readable by Godot, and the integrator commits the LUT asset under `resources/grades/` with the rest of the rendering resources. The pipeline that places a sprite under `assets/...` places a LUT under `resources/grades/` with the same care.
+LUTs are authored in any tool that supports them: Photoshop, Affinity Photo, DaVinci Resolve, free tools like LUT Calculator. A LUT's maker works in their tool of choice and exports a 3D LUT (`.cube`) or a 2D strip image readable by Godot. Whoever has the file commits it under `resources/grades/` with the rest of the rendering resources. The pipeline that places a sprite under `assets/...` places a LUT under `resources/grades/` with the same care.
 
 Iteration is fast because the LUT is the variable. A grade tweak ships as one file; the sprites stay where they are.
 

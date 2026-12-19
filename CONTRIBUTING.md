@@ -2,7 +2,7 @@
 
 Volley! is an idle pong game about a chase for the world volley record, built openly so anyone who wants to can help shape it. If you are here to fix a bug, ship an animation, sketch a concept, write a piece of dialogue, or dig into a tricky system, thanks for stopping in.
 
-This guide covers the practical parts: picking up an issue, running the project, submitting a PR, and signing off. For how issues are shaped and what the labels mean, see [`docs/process/issue-writing.md`](docs/process/issue-writing.md) and [`docs/process/labels.md`](docs/process/labels.md).
+This guide covers the practical parts: picking up an issue, running the project, submitting a PR, and signing off. For how issues are shaped and what the labels mean, see [`docs/process/planning/issue-writing.md`](docs/process/planning/issue-writing.md) and [`docs/process/planning/labels.md`](docs/process/planning/labels.md).
 
 ## Picking up an issue
 
@@ -95,7 +95,7 @@ A pre-commit hook also enforces a **500 KB size gate** on staged files. Any bina
 
 ## Submitting a PR
 
-Open the PR against `main`. Branch name format is `<intent>/<gh-issue>-<short-description>`, where `<intent>` matches the issue's label and `<gh-issue>` is the GitHub issue number. See [`docs/process/labels.md`](docs/process/labels.md) for the full label set and examples.
+Open the PR against `main`. Branch name format is `<intent>/<gh-issue>-<short-description>`, where `<intent>` matches the issue's label and `<gh-issue>` is the GitHub issue number. See [`docs/process/planning/labels.md`](docs/process/planning/labels.md) for the full label set and examples.
 
 Keep the issue number in the branch name only; leave it out of the PR body and the commits. Never put a closing verb (`closes`, `fixes`, `resolves`) in front of a number: it auto-closes the issue when the PR merges, which is earlier than it should close.
 
@@ -122,7 +122,7 @@ A set of AI reviewers read your PR first. Small fixes land as commits on your br
 
 A maintainer then reads the PR and adds `human-approved` to sign off. The PR merges on its own once it has `human-approved` and no open reviewer comments. If you push new commits, `human-approved` comes off so the next push gets a fresh look.
 
-Full list of labels in [`docs/process/labels.md`](docs/process/labels.md).
+Full list of labels in [`docs/process/planning/labels.md`](docs/process/planning/labels.md).
 
 ## Asking questions
 
