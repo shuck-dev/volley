@@ -1,3 +1,4 @@
+import io
 import sys
 import unittest
 import urllib.error
@@ -103,6 +104,20 @@ class UploadTests(unittest.TestCase):
             self.assertEqual(previews_module.main(), 1)
 
         self.assertTrue("(https://proxy.test/a/one.wav)" in posted[0])
+
+    def test_main_reports_a_comment_listing_that_is_not_json(self) -> None:
+        with (
+            mock.patch.object(previews_module.Environment, "from_os", return_value=ENVIRONMENT),
+            mock.patch.object(previews_module, "preview_one", return_value=make_preview("a/one.wav")),
+            mock.patch.object(previews_module, "upload_player_page", return_value="https://proxy.test/audio.html"),
+            mock.patch.object(previews_module, "gh_api", return_value="not json"),
+            mock.patch.object(Path, "read_text", return_value="a/one.wav"),
+            mock.patch.object(sys, "argv", ["x", "list.txt"]),
+            mock.patch.object(sys, "stderr", new_callable=io.StringIO) as stderr,
+        ):
+            self.assertEqual(previews_module.main(), 1)
+
+        self.assertTrue("comment failed" in stderr.getvalue())
 
 
 if __name__ == "__main__":

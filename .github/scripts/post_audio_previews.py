@@ -266,7 +266,7 @@ def main() -> int:
 
         try:
             post_comment(environment, build_comment(previews, player_url))
-        except subprocess.SubprocessError as error:
+        except (subprocess.SubprocessError, json.JSONDecodeError) as error:
             failures += 1
             print(f"comment failed: {describe_failure(error)}", file=sys.stderr)
 
