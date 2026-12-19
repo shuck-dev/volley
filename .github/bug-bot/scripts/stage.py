@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage the skills, agents and engine quirks note the bug bot may read into one folder for --add-dir.
+"""Stage the skills, agents and engine quirks note the bug bot may read into a folder that becomes its working folder.
 Usage: stage.py <volley-ai checkout> <staged folder>. Nothing outside the lists below is copied."""
 
 import json

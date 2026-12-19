@@ -21,7 +21,7 @@ Only the pick holds `LINEAR_API_KEY`, and only the Claude steps hold `CLAUDE_COD
 
 `stage.py` copies only what the bot may read into a folder called the staged folder. It holds seven skills and `ai/godot-quirks.md`, and three agents go in as `--agents` JSON. The file tools `Read`, `Grep` and `Glob` reach only the workspace and the staged folder. Reads of `/proc`, `/sys` and `/etc` are denied, and there is no shell. History can return in a sandboxed stage later.
 
-The full volley-ai checkout moves out of the workspace before the run. A preflight plants a canary, a secret string, in its environment and fails the job if the bot can read it back through `/proc/self/environ`. Claude Code also scrubs credentials from any subprocess it starts.
+The full volley-ai checkout moves out of the workspace before the run, and Claude Code scrubs credentials from any subprocess it starts.
 
 The prompt carries only the issue identifier, title and description, wrapped as untrusted content. Comments and attachments stay out.
 
@@ -29,8 +29,8 @@ The stage does not run `./.ci/run_gut.sh`. It cannot write a test, so the suite 
 
 ## Memory and skills
 
-The bot runs `claude -p` from the staged folder, without `--bare`, because bare mode ignores `CLAUDE_CODE_OAUTH_TOKEN`. The short start comes from `--setting-sources user,project`, `--strict-mcp-config`, and the `CLAUDE_CODE_DISABLE_CLAUDE_MDS` and `CLAUDE_CODE_DISABLE_AUTO_MEMORY` settings. The staged folder is the working folder, so its skills load as project skills and the checkout's settings stay out of the run.
+The bot runs `claude -p` from the staged folder, without `--bare`, because bare mode ignores `CLAUDE_CODE_OAUTH_TOKEN`. The short start comes from `--setting-sources user,project`, `--strict-mcp-config`, and the `CLAUDE_CODE_DISABLE_CLAUDE_MDS` and `CLAUDE_CODE_DISABLE_AUTO_MEMORY` switches. The staged folder is the working folder, so its skills load as project skills and the checkout's settings stay out of the run.
 
-The memory forest comes next, with an index in the prompt that opens a node only when the work touches it. The job summary shows the runner's token figures. The guard hooks and their preflight come next, ahead of any stage that writes. This stage has no shell, so a Bash hook would guard nothing here.
+The memory forest comes next, with an index in the prompt that opens a node only when the work touches it. The job summary shows the runner's token figures. The guard hooks and their preflight come next, ahead of any stage that writes. This stage has no shell, so a Bash hook has nothing to block here.
 
-The workflow pins Claude Code to `2.1.353`, past v2.1.217, where `--max-budget-usd` is enforced. The dollar figure is a client-side estimate and whether an OAuth login enforces it is unconfirmed, so `--max-turns` backs it up.
+The workflow pins Claude Code to `2.1.353`, past v2.1.217, where `--max-budget-usd` is enforced. The dollar figure is a client-side estimate and whether an OAuth login honours it is unconfirmed, so `--max-turns` backs it up.

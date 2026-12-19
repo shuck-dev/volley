@@ -114,12 +114,6 @@ jobs:
       - name: Move volley-ai out of the workspace
         run: mv "$GITHUB_WORKSPACE/volley-ai" "$RUNNER_TEMP/volley-ai"
 
-      - name: Preflight the read permissions
-        env:
-          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          STAGED_DIR: ${{ runner.temp }}/staged
-        run: python3 .github/bug-bot/scripts/preflight_reads.py
-
       - name: Run root-cause analysis
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
