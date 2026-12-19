@@ -22,8 +22,7 @@ cd "$download_directory"
 curl -sSfL -o "${binary}.zip" "${base_url}/${binary}.zip"
 curl -sSfL -o SHA512-SUMS.txt "${base_url}/SHA512-SUMS.txt"
 
-# The sums come from the same release as the binary, so they catch corruption, not tampering.
-# That is acceptable for a monthly check that runs with a read-only token.
+# The sums come from the same release as the binary, so they catch corruption but not tampering, enough for a monthly read-only check.
 # A tag with no matching line leaves sha512sum nothing to check, which fails.
 grep -F "  ${binary}.zip" SHA512-SUMS.txt | sha512sum -c -
 

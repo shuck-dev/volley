@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Runs the gut test suite and prints only the summary highlights on success.
-# On failure, prints full output so the breaking test is visible.
+# Runs the gut suite, printing only the summary on success and the full output on failure.
 # The output gate is check_gut_output.py, the one CI runs too.
 
 set -eu

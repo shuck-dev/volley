@@ -1,10 +1,7 @@
 name: Bot Approved Label
 
-# Keeps the informational zaphod-approved label equal to the bot's approval on the current head.
-# pull_request_target gives a write token on fork PRs, so this job never checks out or runs PR code.
-# It runs the base branch's script, which reads the PR through the API.
-# GITHUB_TOKEN edits fire no workflow events, so the sync's own label change cannot loop.
-# The App key stays out of this trigger, as the label needs only `pull-requests: write`.
+# pull_request_target gives a write token on fork PRs, so this job runs only the base branch's script and never checks out PR code.
+# GITHUB_TOKEN edits fire no workflow events, so the label change cannot loop.
 
 on:
   pull_request_target:

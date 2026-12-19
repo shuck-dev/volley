@@ -23,20 +23,20 @@ var bottom: float
 
 
 func _init(
-	arrival_y: float,
-	airborne_offsets: Vector2,
-	grounded_offsets: Vector2,
+	reach_arrival_y: float,
+	reach_airborne_offsets: Vector2,
+	reach_grounded_offsets: Vector2,
 	contact_margin: float,
 	settle_distance: float,
-	top: float,
-	bottom: float,
+	reach_top: float,
+	reach_bottom: float,
 ) -> void:
-	self.arrival_y = arrival_y
-	self.airborne_offsets = airborne_offsets
-	self.grounded_offsets = grounded_offsets
+	arrival_y = reach_arrival_y
+	airborne_offsets = reach_airborne_offsets
+	grounded_offsets = reach_grounded_offsets
 	hit_margin = contact_margin - settle_distance
-	self.top = top
-	self.bottom = bottom
+	top = reach_top
+	bottom = reach_bottom
 
 
 ## Whether the paddle can meet the arrival within [param seconds] from its current speed.

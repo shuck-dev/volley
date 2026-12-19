@@ -221,5 +221,94 @@ class ChecksShaderComments(unittest.TestCase):
         self.assertTrue("mid-sentence" in self.problems("// One sentence that\n// carries on.\n"))
 
 
+class CapsCommentBlocks(unittest.TestCase):
+    def blocks(self, source, path):
+        return check_comments.find_long_comment_blocks(source.split("\n"), path)
+
+    def test_three_line_block_is_flagged_in_each_language(self):
+        cases = {
+            "a.gd": "# One.\n# Two.\n# Three.\nvar x := 1\n",
+            "a.py": "# One.\n# Two.\n# Three.\nx = 1\n",
+            "a.sh": "# One.\n# Two.\n# Three.\necho hi\n",
+            "a.yml": "# One.\n# Two.\n# Three.\non: push\n",
+            "a.yaml": "# One.\n# Two.\n# Three.\non: push\n",
+            "a.gdshader": "// One.\n// Two.\n// Three.\nuniform float a;\n",
+        }
+
+        for path, source in cases.items():
+            with self.subTest(path=path):
+                self.assertEqual(self.blocks(source, path), [(0, 3)])
+
+    def test_doc_comment_block_is_flagged_in_gdscript(self):
+        self.assertEqual(self.blocks("## One.\n## Two.\n## Three.\nvar x := 1\n", "a.gd"), [(0, 3)])
+
+    def test_one_and_two_line_blocks_pass(self):
+        for source in ["# One.\nx = 1\n", "# One.\n# Two.\nx = 1\n"]:
+            with self.subTest(source=source):
+                self.assertEqual(self.blocks(source, "a.py"), [])
+
+    def test_blank_line_splits_a_block(self):
+        self.assertEqual(self.blocks("# One.\n# Two.\n\n# Three.\n# Four.\nx = 1\n", "a.sh"), [])
+
+    def test_indented_block_is_counted(self):
+        self.assertEqual(self.blocks("jobs:\n  # One.\n  # Two.\n  # Three.\n  build: {}\n", "a.yml"), [(1, 3)])
+
+    def test_indent_change_splits_a_block(self):
+        self.assertEqual(self.blocks("# One.\n# Two.\n  # Three.\nx: 1\n", "a.yml"), [])
+
+    def test_doc_and_plain_comments_are_separate_blocks(self):
+        self.assertEqual(self.blocks("## One.\n## Two.\n# Three.\n# Four.\nvar x := 1\n", "a.gd"), [])
+
+    def test_exempt_lines_sit_in_the_run_without_counting(self):
+        cases = [
+            ("a.sh", "#!/usr/bin/env bash\n# One.\n# Two.\necho hi\n"),
+            ("a.sh", "# One.\n# shellcheck disable=SC2086\n# Two.\necho hi\n"),
+            ("a.py", "# One.\n# noqa: E501\n# Two.\nx = 1\n"),
+            ("a.yml", "# One.\n# Two.\n#   run: python3 check.py\non: push\n"),
+            ("a.yml", "# One.\n# Two.\n# - a bullet\non: push\n"),
+        ]
+
+        for path, source in cases:
+            with self.subTest(source=source):
+                self.assertEqual(self.blocks(source, path), [])
+
+    def test_directive_does_not_hide_a_third_prose_line(self):
+        self.assertEqual(self.blocks("# One.\n# shellcheck disable=SC2086\n# Two.\n# Three.\necho hi\n", "a.sh"), [(0, 3)])
+
+    def test_heredoc_body_is_not_a_comment_block(self):
+        source = "cat <<EOF\n# One.\n# Two.\n# Three.\nEOF\n"
+
+        self.assertEqual(self.blocks(source, "a.sh"), [])
+
+    def test_python_docstring_body_is_not_a_comment_block(self):
+        source = '"""Doc.\n# One.\n# Two.\n# Three.\n"""\n'
+
+        self.assertEqual(self.blocks(source, "a.py"), [])
+
+    def test_trailing_comments_do_not_join_a_block(self):
+        self.assertEqual(self.blocks("a = 1  # One.\nb = 2  # Two.\nc = 3  # Three.\n", "a.py"), [])
+
+    def test_main_reports_the_block(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "a.yml"
+            path.write_text("# One.\n# Two.\n# Three.\non: push\n")
+
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                status = check_comments.main([str(path)])
+
+        self.assertEqual(status, 1)
+        self.assertTrue(f"{path}:1: comment block runs to 3 lines, keep it to two" in output.getvalue())
+
+    def test_a_long_gdscript_header_is_reported_once(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "a.gd"
+            path.write_text("## One.\n## Two.\n## Three.\n\nextends Node\n")
+
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                check_comments.main([str(path)])
+
+        self.assertEqual(output.getvalue().count("runs to 3 lines"), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
