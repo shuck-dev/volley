@@ -1,7 +1,7 @@
 @tool
 extends EditorPlugin
 
-## In the FileSystem dock, Space plays and inspects the selected sound, and Up and Down select the next item.
+## In the FileSystem dock, Space plays and inspects the selected sound, and Up and Down select and inspect the next item.
 ## A dock floated into its own window is out of reach.
 
 ## The dock's tree holds each path in its only column.
@@ -76,6 +76,8 @@ func _select_tree_cursor(file_tree: Tree) -> void:
 	# The dock reads the new path from this signal, as it does after a click.
 	file_tree.multi_selected.emit(cursor, _PATH_COLUMN, true)
 
+	_inspect_selected_sound()
+
 
 # The thumbnail grid keeps its own arrows, since Up and Down there move by a row.
 func _is_single_column(file_list: ItemList) -> bool:
@@ -96,6 +98,16 @@ func _step_selection(file_list: ItemList, step: int) -> void:
 	file_list.ensure_current_is_visible()
 
 	file_list.multi_selected.emit(next_index, true)
+
+	_inspect_selected_sound()
+
+
+# Only a sound opens, so arrowing past a scene or a model loads nothing.
+func _inspect_selected_sound() -> void:
+	var stream := _selected_sound()
+
+	if stream != null:
+		EditorInterface.edit_resource(stream)
 
 
 # With no selection, either arrow starts from the top.
