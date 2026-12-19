@@ -97,9 +97,15 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Require a reviewed volley-ai ref
+        env:
+          VOLLEY_AI_REF: ${{ vars.BUG_BOT_VOLLEY_AI_REF }}
+        run: test -n "$VOLLEY_AI_REF" || { echo "::error::Set the repository variable BUG_BOT_VOLLEY_AI_REF to a reviewed volley-ai commit."; exit 1; }
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: shuck-dev/volley-ai
+          ref: ${{ vars.BUG_BOT_VOLLEY_AI_REF }}
           path: volley-ai
           persist-credentials: false
 
