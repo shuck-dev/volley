@@ -70,7 +70,7 @@ def render_waveform(audio_path: str, waveform_path: str) -> None:
     subprocess.run(
         [
             "ffmpeg", "-hide_banner", "-nostats", "-y", "-i", audio_path,
-            "-filter_complex", f"showwavespic=s={WAVEFORM_SIZE}:colors={WAVEFORM_COLOUR}",
+            "-filter_complex", f"showwavespic=s={WAVEFORM_SIZE}:colors={WAVEFORM_COLOUR}:scale=sqrt",
             "-frames:v", "1", waveform_path,
         ],
         check=True, capture_output=True, text=True,
