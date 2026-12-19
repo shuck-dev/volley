@@ -1,7 +1,6 @@
 [gd_resource type="AudioBusLayout" format=3 uid="uid://b3m7kkbv55mt0"]
 
 [sub_resource type="AudioEffectHardLimiter" id="AudioEffectHardLimiter_master"]
-resource_name = &"HardLimiter"
 ceiling_db = -1.0
 
 [resource]
