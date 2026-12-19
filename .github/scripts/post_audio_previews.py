@@ -167,7 +167,11 @@ def main() -> int:
                 print(f"preview failed for {audio_path!r}: {describe_failure(error)}", file=sys.stderr)
 
     if previews:
-        post_comment(environment, build_comment(previews))
+        try:
+            post_comment(environment, build_comment(previews))
+        except subprocess.CalledProcessError as error:
+            failures += 1
+            print(f"comment failed: {describe_failure(error)}", file=sys.stderr)
 
     return 1 if failures else 0
 
