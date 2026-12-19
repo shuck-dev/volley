@@ -1,37 +1,16 @@
 [gd_scene format=3 uid="uid://1mjq3ei1i6ir"]
 
 [ext_resource type="Script" uid="uid://ch63fao4nmv2k" path="res://scripts/components/racket_hit_sound.gd" id="1_script"]
-[ext_resource type="AudioStream" uid="uid://bd3x53mm2lb14" path="res://assets/sfx/racket_hit_gentle_1.wav" id="gentle_1"]
-[ext_resource type="AudioStream" uid="uid://6hox6a8cqoqn" path="res://assets/sfx/racket_hit_gentle_2.wav" id="gentle_2"]
-[ext_resource type="AudioStream" uid="uid://bork16m1c5rpt" path="res://assets/sfx/racket_hit_gentle_3.wav" id="gentle_3"]
-[ext_resource type="AudioStream" uid="uid://bdbs04pixj4nq" path="res://assets/sfx/racket_hit_gentle_4.wav" id="gentle_4"]
-[ext_resource type="AudioStream" uid="uid://ch4n8hvo5bepk" path="res://assets/sfx/racket_hit_gentle_5.wav" id="gentle_5"]
-[ext_resource type="AudioStream" uid="uid://bdgbkwx6dpmhq" path="res://assets/sfx/racket_hit_gentle_6.wav" id="gentle_6"]
-[ext_resource type="AudioStream" uid="uid://scycc8f8gfg2" path="res://assets/sfx/racket_hit_hard_1.wav" id="hard_1"]
-[ext_resource type="AudioStream" uid="uid://wq1cdwd875aw" path="res://assets/sfx/racket_hit_hard_2.wav" id="hard_2"]
-[ext_resource type="AudioStream" uid="uid://bvjm08p6lv6qv" path="res://assets/sfx/racket_hit_hard_3.wav" id="hard_3"]
+[ext_resource type="AudioStreamRandomizer" uid="uid://h15xv7oftwo5" path="res://resources/sounds/racket_hits_gentle.tres" id="gentle_takes"]
+[ext_resource type="AudioStreamRandomizer" uid="uid://bpygxic51ctjk" path="res://resources/sounds/racket_hits_hard.tres" id="hard_takes"]
 
 [sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_hits"]
-
-[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_gentle"]
-streams_count = 6
-stream_0/stream = ExtResource("gentle_1")
-stream_1/stream = ExtResource("gentle_2")
-stream_2/stream = ExtResource("gentle_3")
-stream_3/stream = ExtResource("gentle_4")
-stream_4/stream = ExtResource("gentle_5")
-stream_5/stream = ExtResource("gentle_6")
-
-[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_hard"]
-streams_count = 3
-stream_0/stream = ExtResource("hard_1")
-stream_1/stream = ExtResource("hard_2")
-stream_2/stream = ExtResource("hard_3")
 
 [node name="RacketHitSound" type="AudioStreamPlayer" unique_id=1593658306]
 stream = SubResource("AudioStreamPolyphonic_hits")
 volume_db = -6.0
+autoplay = true
 bus = &"SFX"
 script = ExtResource("1_script")
-gentle_takes = SubResource("AudioStreamRandomizer_gentle")
-hard_takes = SubResource("AudioStreamRandomizer_hard")
+gentle_takes = ExtResource("gentle_takes")
+hard_takes = ExtResource("hard_takes")

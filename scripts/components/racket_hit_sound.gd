@@ -20,9 +20,6 @@ extends AudioStreamPlayer
 
 ## Plays one hit for a ball arriving at [param ball_speed] pixels a second, over any still ringing.
 func play_hit(ball_speed: float) -> void:
-	if not playing:
-		play()
-
 	var hardness := hardness_at(ball_speed, gentle_up_to, hard_from)
 
 	# A quarter turn keeps the two takes' combined loudness level across the blend.
@@ -42,7 +39,8 @@ static func hardness_at(ball_speed: float, all_gentle: float, all_hard: float) -
 
 # Each voice takes its own volume, so a new hit leaves the one still ringing as it was.
 func _play_take(takes: AudioStreamRandomizer, volume: float) -> void:
-	if is_zero_approx(volume):
+	# A checkout without the LFS audio loads no takes.
+	if takes == null or is_zero_approx(volume):
 		return
 
 	var voices := get_stream_playback() as AudioStreamPlaybackPolyphonic

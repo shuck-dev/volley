@@ -1,0 +1,17 @@
+[gd_resource type="AudioStreamRandomizer" format=3 uid="uid://h15xv7oftwo5"]
+
+[ext_resource type="AudioStream" uid="uid://bd3x53mm2lb14" path="res://assets/sfx/racket_hit_gentle_1.wav" id="gentle_1"]
+[ext_resource type="AudioStream" uid="uid://6hox6a8cqoqn" path="res://assets/sfx/racket_hit_gentle_2.wav" id="gentle_2"]
+[ext_resource type="AudioStream" uid="uid://bork16m1c5rpt" path="res://assets/sfx/racket_hit_gentle_3.wav" id="gentle_3"]
+[ext_resource type="AudioStream" uid="uid://bdbs04pixj4nq" path="res://assets/sfx/racket_hit_gentle_4.wav" id="gentle_4"]
+[ext_resource type="AudioStream" uid="uid://ch4n8hvo5bepk" path="res://assets/sfx/racket_hit_gentle_5.wav" id="gentle_5"]
+[ext_resource type="AudioStream" uid="uid://bdgbkwx6dpmhq" path="res://assets/sfx/racket_hit_gentle_6.wav" id="gentle_6"]
+
+[resource]
+streams_count = 6
+stream_0/stream = ExtResource("gentle_1")
+stream_1/stream = ExtResource("gentle_2")
+stream_2/stream = ExtResource("gentle_3")
+stream_3/stream = ExtResource("gentle_4")
+stream_4/stream = ExtResource("gentle_5")
+stream_5/stream = ExtResource("gentle_6")

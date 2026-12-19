@@ -85,6 +85,8 @@ jobs:
             if (match($0, /^ERROR: (res:\/\/[^ :]+):[0-9]+ - Parse Error: \[ext_resource\] referenced non-existent resource at: res:\/\/assets\/[^ ]+\.(png|webp|exr|hdr|gif|apng|wav|ogg|mp3|flac|mp4|webm|mov|ogv|psd|aseprite|ase|kra|svg)\.?$/, m)) {
               missing_art_users[m[1]] = 1
             }
+            # Audio that is an LFS pointer has no imported copy, which Godot reports besides the file itself.
+            if ($0 ~ /^ERROR: (Cannot open file .|Failed loading resource: )res:\/\/\.godot\/imported\/[^ ]+\.(wav|ogg|mp3|flac)-[0-9a-f]+\.[a-z0-9]+/) next
             if (match($0, /^ERROR: Failed loading resource: (res:\/\/[^ ]+)\./, m)) {
               if (m[1] in cold_paths) next
               if (m[1] in missing_art_users) next
