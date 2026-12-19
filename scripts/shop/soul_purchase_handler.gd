@@ -18,6 +18,13 @@ signal purchase_completed
 ## The field that draws refund motes flying from the item.
 @export var returning_field: SoulMoteField
 
+@export_group("Sounds")
+## Plays as a purchase's soul drains into the item.
+@export var drain_sound: PitchedSound
+
+## Plays as a refund sends the soul back out.
+@export var refund_sound: PitchedSound
+
 ## Where motes leave from.
 var spawn_point: Node2D
 
@@ -41,6 +48,7 @@ func drain_soul_purchase(target: Vector2, price: int) -> void:
 	_purchase = _add_flight()
 
 	_purchase.drain(target, values, _spawn_position)
+	drain_sound.play_take()
 
 
 ## Sends back every soul taken before a complete purchase.
@@ -53,6 +61,7 @@ func refund(origin: Vector2) -> void:
 	_purchase = null
 
 	flight.refund(origin, _spawn_position)
+	refund_sound.play_take()
 
 	if flight.is_active():
 		await flight.settled

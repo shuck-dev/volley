@@ -14,6 +14,10 @@
 [ext_resource type="Script" uid="uid://clyfa8heojc04" path="res://scripts/items/drop_targets/venue_drop_target.gd" id="27_vdt"]
 [ext_resource type="PackedScene" uid="uid://dy6p4pqo6w2tv" path="res://scenes/entities/wall.tscn" id="28_wall"]
 [ext_resource type="PackedScene" uid="uid://8sxeogblk4ck" path="res://scenes/effects/miss_sound.tscn" id="40_miss_sound"]
+[ext_resource type="Script" uid="uid://gh5l5m7885kj" path="res://scripts/components/pitched_sound.gd" id="41_pitched_sound"]
+[ext_resource type="AudioStream" uid="uid://85gevnobbgq1" path="res://assets/sfx/soul/soul_consolidation.wav" id="42_consolidation"]
+[ext_resource type="AudioStream" uid="uid://ccjnni8a884bu" path="res://assets/sfx/soul/soul_burst.wav" id="43_burst"]
+[ext_resource type="AudioStream" uid="uid://1neht1s0oc0i" path="res://assets/sfx/soul/soul_mote.wav" id="44_landing"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_court_floor"]
 size = Vector2(1600, 20)
@@ -24,7 +28,13 @@ size = Vector2(1567, 1110)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_venue_drop"]
 size = Vector2(3800, 1440)
 
-[node name="Court" type="Node2D" unique_id=75800363 node_paths=PackedStringArray("autoplay_controller", "tier_reward_handler", "soul_burst_handler", "soul_mote_field", "soul_bound", "floor_shape", "player_spawn", "partner_spawn", "court_ball_spawn", "miss_sound")]
+[sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_consolidation"]
+
+[sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_burst"]
+
+[sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_landing"]
+
+[node name="Court" type="Node2D" unique_id=75800363 node_paths=PackedStringArray("autoplay_controller", "tier_reward_handler", "soul_burst_handler", "soul_mote_field", "soul_bound", "floor_shape", "player_spawn", "partner_spawn", "court_ball_spawn", "miss_sound", "consolidation_sound")]
 script = ExtResource("1_tbgi4")
 arc_height_max = 120.0
 autoplay_controller = NodePath("AutoplayController")
@@ -37,6 +47,7 @@ player_spawn = NodePath("PlayerSpawn")
 partner_spawn = NodePath("PartnerSpawn")
 court_ball_spawn = NodePath("CourtBallSpawn")
 miss_sound = NodePath("MissSound")
+consolidation_sound = NodePath("ConsolidationSound")
 player_paddle_scene = ExtResource("9_0tnpc")
 
 [node name="CourtBackground" type="CanvasLayer" parent="." unique_id=1053024008]
@@ -74,9 +85,11 @@ position = Vector2(0, -400)
 script = ExtResource("7_tipki")
 config = ExtResource("8_85g3d")
 
-[node name="SoulBurstHandler" type="Node" parent="." unique_id=1313600645 node_paths=PackedStringArray("mote_field")]
+[node name="SoulBurstHandler" type="Node" parent="." unique_id=1313600645 node_paths=PackedStringArray("mote_field", "burst_sound", "landing_sound")]
 script = ExtResource("19_sbh")
 mote_field = NodePath("../SoulMoteField")
+burst_sound = NodePath("../BurstSound")
+landing_sound = NodePath("../LandingSound")
 
 [node name="SoulMoteField" parent="." unique_id=365321560 instance=ExtResource("21_smf")]
 
@@ -129,3 +142,27 @@ flip_h = true
 position = Vector2(-865, 385)
 
 [node name="MissSound" parent="." unique_id=1569003680 instance=ExtResource("40_miss_sound")]
+
+[node name="ConsolidationSound" type="AudioStreamPlayer" parent="." unique_id=451198573]
+stream = SubResource("AudioStreamPolyphonic_consolidation")
+volume_db = -12.0
+autoplay = true
+bus = &"SFX"
+script = ExtResource("41_pitched_sound")
+take = ExtResource("42_consolidation")
+
+[node name="BurstSound" type="AudioStreamPlayer" parent="." unique_id=451076785]
+stream = SubResource("AudioStreamPolyphonic_burst")
+volume_db = -12.0
+autoplay = true
+bus = &"SFX"
+script = ExtResource("41_pitched_sound")
+take = ExtResource("43_burst")
+
+[node name="LandingSound" type="AudioStreamPlayer" parent="." unique_id=172856298]
+stream = SubResource("AudioStreamPolyphonic_landing")
+volume_db = -21.0
+autoplay = true
+bus = &"SFX"
+script = ExtResource("41_pitched_sound")
+take = ExtResource("44_landing")
