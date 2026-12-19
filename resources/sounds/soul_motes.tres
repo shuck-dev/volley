@@ -1,0 +1,11 @@
+[gd_resource type="AudioStreamRandomizer" format=3 uid="uid://y5sdgkgd88t3"]
+
+[ext_resource type="AudioStream" uid="uid://3npejqivl5ne" path="res://assets/sfx/soul/soul_mote_1.wav" id="mote_1"]
+[ext_resource type="AudioStream" uid="uid://ckx35pevu4hxa" path="res://assets/sfx/soul/soul_mote_2.wav" id="mote_2"]
+[ext_resource type="AudioStream" uid="uid://b4c1svgipt6wo" path="res://assets/sfx/soul/soul_mote_3.wav" id="mote_3"]
+
+[resource]
+streams_count = 3
+stream_0/stream = ExtResource("mote_1")
+stream_1/stream = ExtResource("mote_2")
+stream_2/stream = ExtResource("mote_3")

@@ -1,7 +1,7 @@
 name: Bot Approved Label
 
-# pull_request_target gives a write token on fork PRs, so this job runs only the base branch's script and never checks out PR code.
-# GITHUB_TOKEN edits fire no workflow events, so the label change cannot loop.
+# pull_request_target gives a write token on fork PRs, so this job runs only the base branch's script.
+# It never checks out PR code or mints the App key, and GITHUB_TOKEN edits fire no events, so it cannot loop.
 
 on:
   pull_request_target:

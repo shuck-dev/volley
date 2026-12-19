@@ -18,6 +18,16 @@ signal purchase_completed
 ## The field that draws refund motes flying from the item.
 @export var returning_field: SoulMoteField
 
+@export_group("Sounds")
+## Plays as each mote of a purchase or refund sets off.
+@export var release_sound: PitchedSound
+
+## Plays as each mote of a purchase or refund lands.
+@export var landing_sound: PitchedSound
+
+## Runs while any purchase or refund has motes in flight.
+@export var flight_sound: LoopingSound
+
 ## Where motes leave from.
 var spawn_point: Node2D
 
@@ -41,6 +51,7 @@ func drain_soul_purchase(target: Vector2, price: int) -> void:
 	_purchase = _add_flight()
 
 	_purchase.drain(target, values, _spawn_position)
+	_refresh_flight_sound()
 
 
 ## Sends back every soul taken before a complete purchase.
@@ -53,6 +64,7 @@ func refund(origin: Vector2) -> void:
 	_purchase = null
 
 	flight.refund(origin, _spawn_position)
+	_refresh_flight_sound()
 
 	if flight.is_active():
 		await flight.settled
@@ -72,11 +84,18 @@ func _add_flight() -> SoulFlight:
 	add_child(flight)
 
 	flight.settled.connect(_on_flight_settled)
+	flight.mote_launched.connect(_on_mote_launched)
+	flight.mote_landed.connect(_on_mote_landed)
+
+	# A flight freed before it settles never announces it, so its exit refreshes the loop too.
+	flight.tree_exited.connect(_refresh_flight_sound, CONNECT_DEFERRED)
 
 	return flight
 
 
 func _on_flight_settled(flight: SoulFlight) -> void:
+	_refresh_flight_sound()
+
 	if flight == _purchase:
 		purchase_completed.emit()
 
@@ -85,7 +104,26 @@ func _on_flight_settled(flight: SoulFlight) -> void:
 	flight.queue_free()
 
 
+func _refresh_flight_sound() -> void:
+	var is_any_flying := get_children().any(
+		func(child: Node) -> bool:
+			var flight := child as SoulFlight
+
+			return flight != null and flight.is_active()
+	)
+
+	flight_sound.set_running(is_any_flying)
+
+
 func _spawn_position() -> Vector2:
 	var sideways := randf_range(-spawn_spread, spawn_spread) * 0.5
 
 	return spawn_point.global_position + Vector2(sideways, 0.0)
+
+
+func _on_mote_launched() -> void:
+	release_sound.play_varied()
+
+
+func _on_mote_landed() -> void:
+	landing_sound.play_varied()
