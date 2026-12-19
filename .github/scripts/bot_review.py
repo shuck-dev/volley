@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Post the volley-reviewer bot's synthesis review on a PR, or with DISMISS hide its own APPROVED reviews as outdated.
+# Post the volley-reviewer bot's synthesis review on a PR, or with DISMISS dismiss and hide its own APPROVED reviews.
 # It reads its inputs from the environment as bot-review.yml sets them, and --dry-run prints the plan without touching GitHub.
 import base64
 import json
