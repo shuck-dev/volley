@@ -16,8 +16,7 @@
 [ext_resource type="PackedScene" uid="uid://8sxeogblk4ck" path="res://scenes/effects/miss_sound.tscn" id="40_miss_sound"]
 [ext_resource type="Script" uid="uid://gh5l5m7885kj" path="res://scripts/components/pitched_sound.gd" id="41_pitched_sound"]
 [ext_resource type="AudioStream" uid="uid://85gevnobbgq1" path="res://assets/sfx/soul/soul_consolidation.wav" id="42_consolidation"]
-[ext_resource type="AudioStream" uid="uid://dommdkl2h38ox" path="res://assets/sfx/soul/soul_mote_release.wav" id="43_release"]
-[ext_resource type="AudioStream" uid="uid://drhtg3krd5upt" path="res://assets/sfx/soul/soul_mote_landing.wav" id="44_landing"]
+[ext_resource type="AudioStreamRandomizer" uid="uid://y5sdgkgd88t3" path="res://resources/sounds/soul_motes.tres" id="43_motes"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_court_floor"]
 size = Vector2(1600, 20)
@@ -157,7 +156,7 @@ volume_db = -18.0
 autoplay = true
 bus = &"SFX"
 script = ExtResource("41_pitched_sound")
-take = ExtResource("43_release")
+take = ExtResource("43_motes")
 min_gap_seconds = 0.06
 
 [node name="LandingSound" type="AudioStreamPlayer" parent="." unique_id=172856298]
@@ -166,5 +165,5 @@ volume_db = -18.0
 autoplay = true
 bus = &"SFX"
 script = ExtResource("41_pitched_sound")
-take = ExtResource("44_landing")
+take = ExtResource("43_motes")
 min_gap_seconds = 0.06
