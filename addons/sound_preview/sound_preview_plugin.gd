@@ -51,8 +51,10 @@ func _file_list_has_focus() -> bool:
 
 # The selection can start with the open folder, so the first sound in it is the one played.
 func _selected_sound() -> AudioStream:
+	var files := EditorInterface.get_resource_filesystem()
+
 	for path in EditorInterface.get_selected_paths():
-		if ClassDB.is_parent_class(ResourceLoader.get_resource_type(path), "AudioStream"):
+		if ClassDB.is_parent_class(files.get_file_type(path), "AudioStream"):
 			return load(path) as AudioStream
 
 	return null
