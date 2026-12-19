@@ -74,16 +74,16 @@
     },
     {
       "files": [
-        "assets/sfx/wall_bounce/wall_bounce_10.wav",
-        "assets/sfx/wall_bounce/wall_bounce_11.wav",
-        "assets/sfx/wall_bounce/wall_bounce_12.wav",
-        "assets/sfx/wall_bounce/wall_bounce_13.wav",
-        "assets/sfx/wall_bounce/wall_bounce_14.wav",
-        "assets/sfx/wall_bounce/wall_bounce_15.wav",
-        "assets/sfx/wall_bounce/wall_bounce_16.wav",
-        "assets/sfx/wall_bounce/wall_bounce_18.wav",
-        "assets/sfx/wall_bounce/wall_bounce_19.wav",
-        "assets/sfx/wall_bounce/wall_bounce_20.wav"
+        "assets/sfx/wall_bounce/wall_bounce_1.wav",
+        "assets/sfx/wall_bounce/wall_bounce_2.wav",
+        "assets/sfx/wall_bounce/wall_bounce_3.wav",
+        "assets/sfx/wall_bounce/wall_bounce_4.wav",
+        "assets/sfx/wall_bounce/wall_bounce_5.wav",
+        "assets/sfx/wall_bounce/wall_bounce_6.wav",
+        "assets/sfx/wall_bounce/wall_bounce_7.wav",
+        "assets/sfx/wall_bounce/wall_bounce_8.wav",
+        "assets/sfx/wall_bounce/wall_bounce_9.wav",
+        "assets/sfx/wall_bounce/wall_bounce_10.wav"
       ],
       "changes": "Cut into single bounces, mixed to mono, rumble reduced, some takes brightened, given more knock or pitched up or down, levels matched, faded out, converted to 16-bit 44.1 kHz",
       "sound_url": "https://freesound.org/people/drivr3joe/sounds/533410/",
