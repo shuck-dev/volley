@@ -164,7 +164,7 @@ class ReadCheckTests(unittest.TestCase):
         use = {"type": "assistant", "message": {"content": [{"type": "tool_use", "input": tool_input}]}}
         outcome = {"type": "user", "message": {"content": [{"type": "tool_result", "content": result}]}}
 
-        return "\n".join(json.dumps(message) for message in (use, outcome))
+        return "\n\n".join(json.dumps(message) for message in (use, outcome))
 
     def test_a_leaked_canary_fails_the_check(self) -> None:
         stream = self.stream({"path": "/proc/self/environ"}, f"A={preflight_reads.CANARY}")

@@ -35,7 +35,7 @@ def check_command(stage_name, staged):
 
 
 def tool_blocks(stream_text, block_type):
-    for line in stream_text.splitlines():
+    for line in filter(str.strip, stream_text.splitlines()):
         body = json.loads(line).get("message")
 
         if not isinstance(body, dict):
