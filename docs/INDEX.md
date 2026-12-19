@@ -50,7 +50,7 @@ How the work gets made, from the issue through to the build.
 
 | Page | What it covers |
 |---|---|
-| [Process](process/INDEX.md) | How the team writes, files, and runs the work. |
+| [Process](process/INDEX.md) | How the work gets written, filed, and run. |
 | [Art](process/art/INDEX.md) | The visual design, the pipeline, the references. |
 | [Audio](process/audio/INDEX.md) | The score, the sound design, the engine seam. |
 | [Continuous integration](ci/INDEX.md) | Assets, the LFS proxy, exports. |

@@ -1,6 +1,6 @@
 # Audio
 
-The living reference for Volley!'s sonic direction. The composer briefs against the bible; the engine team briefs against the pipeline.
+The living reference for Volley!'s sonic direction. The composer briefs against the bible, and anyone wiring audio into the game briefs against the pipeline.
 
 | Doc | Purpose |
 |---|---|

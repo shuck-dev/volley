@@ -1,6 +1,6 @@
 # Process
 
-How the work gets made: writing it down, filing it, building it, and the craft disciplines that feed it.
+How the work gets made: writing it down, filing it, building it, and the art and audio work that feeds it.
 
 | Area | What lives there |
 |---|---|
