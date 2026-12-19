@@ -12,7 +12,7 @@ from stages import AGENTS_FILE, BOT_DIR, CAP_SUBTYPES, DENIED, STAGES
 
 
 def permission_flags(stage_name):
-    """Return the tool and permission flags, shared with the read check so both run the same rules."""
+    """Return the tool and permission flags for a stage."""
 
     stage = STAGES[stage_name]
 

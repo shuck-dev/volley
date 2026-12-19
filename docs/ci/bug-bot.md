@@ -21,7 +21,7 @@ Only the pick holds `LINEAR_API_KEY`, and only the Claude steps hold `CLAUDE_COD
 
 `stage.py` copies only what the bot may read into a folder called the staged folder. It holds seven skills and `ai/godot-quirks.md`, and three agents go in as `--agents` JSON. The file tools `Read`, `Grep` and `Glob` reach only the workspace and the staged folder. Reads of `/proc`, `/sys` and `/etc` are denied, and there is no shell. History can return in a sandboxed stage later.
 
-The full volley-ai checkout moves out of the workspace before the run, and Claude Code scrubs credentials from any subprocess it starts.
+The full volley-ai checkout moves out of the workspace before the run, and Claude Code scrubs credentials from any subprocess it starts. The read-permission preflight that proves the agent cannot read environment files is deferred to the next change. Do not dispatch this workflow until that change lands.
 
 The prompt carries only the issue identifier, title and description, wrapped as untrusted content. Comments and attachments stay out.
 
