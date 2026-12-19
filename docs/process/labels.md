@@ -48,7 +48,7 @@ Pick the label whose discipline and intent best match the work.
 
 ## Choosing the right label
 
-1. **Which discipline owns the work?** Tech, art, audio, writing, design.
+1. **Which kind of work is it?** Tech, art, audio, writing, design.
 2. **What kind of output?**
    - `spec` if the answer to an open design question is not yet known.
    - `feature`, `asset`, `sfx`, or `narrative` if the output is a concrete deliverable.
@@ -115,7 +115,7 @@ The reviewer verdict is not a label. Specialist reviewers from `.claude/agents/`
 
 ### Merge gate
 
-The required status checks are `Tests` and `Lint`. The maintainer reviews and merges by hand (Merge when ready); that manual merge is the approval. The agent reviewer verdict (the bot synthesis review) is attribution, not a required check. GitHub's native merge queue handles pre-merge rebasing on `main`.
+The required status checks are `Tests` and `Lint`. The maintainer reviews and merges by hand (Merge when ready); that manual merge is the approval. The agent reviewer verdict (the bot synthesis review) is attribution, not a required check. GitHub's native merge queue tests each PR against the latest `main` before it merges.
 
 ### Dependency updates
 
@@ -123,4 +123,4 @@ The required status checks are `Tests` and `Lint`. The maintainer reviews and me
 - **`zaphod-dep-action`**: the dependency is a GitHub Action.
 - **`zaphod-dep-pip`**: the dependency is a Python package from `requirements-dev.txt`.
 
-Pinned in `.github/dependabot.yml` per ecosystem. The `zaphod-` prefix groups every bot-applied label together at the bottom of the picker, Dependabot is treated as another head of the same Zaphod that handles AI review.
+Pinned in `.github/dependabot.yml` per ecosystem. The `zaphod-` prefix groups every bot-applied label together at the bottom of the picker, Dependabot is treated as another head of the same Zaphod that runs AI review.

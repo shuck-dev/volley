@@ -1,8 +1,8 @@
 # Tech Art
 
-The seam between art and engine. Pipelines that need both disciplines to land sit here: the painted sprite that the runtime tints, the authored animation that the rig drives, the LUT that the artist tunes and the shader that applies it.
+Pipelines that join painted assets to runtime behaviour sit here: the painted sprite that the runtime tints, the authored animation that the rig drives, the LUT its maker tunes and the shader that applies it.
 
-The bible says what the work feels like. The art-side pipeline says how a sprite gets delivered. The engine-side scenes say how a node behaves. Tech art is the work in between: the contract that lets a painting and a shader meet without either side losing.
+The bible says what the work feels like. Tech art holds the contracts that let a painting and a shader work together, so the painting keeps its look and the shader applies its effect.
 
 ## Documents
 

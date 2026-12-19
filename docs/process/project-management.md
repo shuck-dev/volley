@@ -6,7 +6,7 @@ How Shuck shapes, sizes, splits, names, and orders Linear projects. Issue-level 
 
 A project holds every issue about one thing. Court covers the equip loop, the court visuals, and the court sfx. Cast covers concept art, animation, and character audio. Workshop covers the tinkerer's corner end to end: the space, the character, the mechanics, the sound.
 
-Projects are thing-based and span disciplines. They are not discipline buckets. Art and tech and audio for the same thing live in the same project so the work around that thing stays coherent.
+Projects are thing-based and span disciplines. Art, tech and audio work for the same thing lives in the same project so the work around that thing stays coherent.
 
 ## How to size
 
@@ -18,7 +18,7 @@ Foundations (Art Foundation, Music Direction) and ops projects (Demo Release, Se
 
 Split when the project has grown past one milestone, when two scopes inside it now have different target dates, or when the work has diverged into two things that happen to share a name.
 
-Do not split by discipline inside a project. A separate "Court Art" project alongside "Court Tech" breaks the principle above; use priority and `blocks` across issues within one Court project instead.
+Keep a project whole across disciplines. Court art and Court tech issues share one Court project, ordered with priority and `blocks`.
 
 ## Naming
 
