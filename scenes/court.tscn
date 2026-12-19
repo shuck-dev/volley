@@ -172,6 +172,6 @@ take = ExtResource("44_landing")
 
 [node name="FlightSound" type="AudioStreamPlayer" parent="." unique_id=403736239]
 stream = ExtResource("46_flight")
-volume_db = -18.0
+volume_db = -26.0
 bus = &"SFX"
 script = ExtResource("45_looping_sound")

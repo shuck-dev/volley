@@ -37,7 +37,7 @@ signal partner_changed
 ## Plays as a ball passes Sam into the miss zone, louder the faster it was going.
 @export var miss_sound: ImpactSound
 
-## Plays as a ball consolidates, higher for each tier it has reached.
+## Swells through a consolidating ball's shake and peaks as its burst releases.
 @export var consolidation_sound: PitchedSound
 
 @export_group("Scenes")
@@ -141,9 +141,8 @@ func _on_ball_missed(missed_ball: Ball) -> void:
 	miss_sound.play_impact(missed_ball.linear_velocity.length())
 
 
-func _on_ball_tier_advanced(_advancing_ball: Ball, new_tier: int) -> void:
-	# Each tier climbs a minor third, levelling off an octave up.
-	consolidation_sound.play_take(minf(3.0 * (new_tier - 1), 12.0))
+func _on_ball_tier_advanced(_advancing_ball: Ball, _new_tier: int) -> void:
+	consolidation_sound.play_take()
 
 
 func _on_auto_play_changed(is_active: bool) -> void:
