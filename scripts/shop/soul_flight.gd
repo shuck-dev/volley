@@ -6,6 +6,12 @@ extends Node
 ## Emitted once every mote of this flight has landed.
 signal settled(flight: SoulFlight)
 
+## Emitted as each mote of this flight sets off.
+signal mote_launched
+
+## Emitted as each mote of this flight reaches its end.
+signal mote_landed
+
 ## The state of a soul flight depending on if player is still purchasing.
 enum State { DRAINING, REFUNDING, SETTLED }
 
@@ -165,6 +171,8 @@ func _fly(
 ) -> FlyingMote:
 	var flight := field.launch(soul_value, start, end, _launch_angle(), _speed)
 
+	mote_launched.emit()
+
 	return FlyingMote.new(field, flight, is_heading_home)
 
 
@@ -178,7 +186,12 @@ func _land_due() -> void:
 	for mote in _motes:
 		if not mote.has_landed():
 			still_flying.append(mote)
-		elif mote.is_returning:
+
+			continue
+
+		mote_landed.emit()
+
+		if mote.is_returning:
 			EconomyManager.refund_soul(mote.soul_value())
 
 	_motes = still_flying

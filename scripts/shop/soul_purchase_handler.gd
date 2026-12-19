@@ -19,21 +19,16 @@ signal purchase_completed
 @export var returning_field: SoulMoteField
 
 @export_group("Sounds")
-## Runs while a purchase's soul streams into the item.
-@export var drain_sound: LoopingSound
+## Plays as each mote of a purchase or refund sets off.
+@export var release_sound: PitchedSound
 
-## Runs while a refund streams the soul back out.
-@export var refund_sound: LoopingSound
+## Plays as each mote of a purchase or refund lands.
+@export var landing_sound: PitchedSound
 
 ## Where motes leave from.
 var spawn_point: Node2D
 
 var _purchase: SoulFlight = null
-
-
-func _ready() -> void:
-	outbound_field.flying_changed.connect(drain_sound.set_running)
-	returning_field.flying_changed.connect(refund_sound.set_running)
 
 
 ## Drains [param price] from the counter to [param target], one mote per denomination.
@@ -84,6 +79,8 @@ func _add_flight() -> SoulFlight:
 	add_child(flight)
 
 	flight.settled.connect(_on_flight_settled)
+	flight.mote_launched.connect(_on_mote_launched)
+	flight.mote_landed.connect(_on_mote_landed)
 
 	return flight
 
@@ -101,3 +98,15 @@ func _spawn_position() -> Vector2:
 	var sideways := randf_range(-spawn_spread, spawn_spread) * 0.5
 
 	return spawn_point.global_position + Vector2(sideways, 0.0)
+
+
+func _on_mote_launched() -> void:
+	release_sound.play_take(
+		randf_range(-SoulBurstHandler.MOTE_PITCH_SPREAD, SoulBurstHandler.MOTE_PITCH_SPREAD)
+	)
+
+
+func _on_mote_landed() -> void:
+	landing_sound.play_take(
+		randf_range(-SoulBurstHandler.MOTE_PITCH_SPREAD, SoulBurstHandler.MOTE_PITCH_SPREAD)
+	)

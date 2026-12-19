@@ -10,9 +10,6 @@ signal souls_landed(soul: int)
 ## Emitted once per frame with how many released burst motes landed in it.
 signal motes_landed(count: int)
 
-## Emitted when the field starts flying motes, and again when its last one lands.
-signal flying_changed(is_flying: bool)
-
 ## A spawn time this far back keeps an unused instance hidden.
 const UNUSED_SPAWN_TIME := -1000.0
 
@@ -293,9 +290,6 @@ func _retire_used_slots() -> void:
 
 
 func _set_flying(is_flying: bool) -> void:
-	if is_flying != is_processing():
-		flying_changed.emit(is_flying)
-
 	set_physics_process(is_flying)
 	set_process(is_flying)
 
