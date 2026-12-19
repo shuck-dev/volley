@@ -48,8 +48,3 @@ def order_candidates(issues):
 
     return sorted(eligible, key=lambda issue: (priority_rank(issue), issue["createdAt"]))
 
-
-def billable_tokens(usage):
-    """Count the tokens a run spent that draw on the subscription, leaving out cheap cache reads."""
-
-    return sum(usage.get(field, 0) for field in ("input_tokens", "output_tokens", "cache_creation_input_tokens"))

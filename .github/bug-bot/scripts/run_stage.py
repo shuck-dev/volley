@@ -8,7 +8,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-import selection
 from stages import AGENTS_FILE, BOT_DIR, CAP_SUBTYPES, DENIED, STAGES
 
 
@@ -59,6 +58,12 @@ def stage_environment(volley_ai_dir):
     }
 
 
+def billable_tokens(usage):
+    """Count the tokens that draw on the subscription, leaving out cheap cache reads."""
+
+    return sum(usage.get(field, 0) for field in ("input_tokens", "output_tokens", "cache_creation_input_tokens"))
+
+
 def last_assistant_text(messages):
     for message in reversed(messages):
         if message.get("type") != "assistant":
@@ -90,7 +95,7 @@ def summarise_run(stream_text):
         "failed": result["is_error"] and result["subtype"] not in CAP_SUBTYPES,
         "num_turns": result.get("num_turns", 0),
         "cost_usd": result.get("total_cost_usd", 0),
-        "billable_tokens": selection.billable_tokens(usage),
+        "billable_tokens": billable_tokens(usage),
         "first_turn_usage": first_turn["message"]["usage"] if first_turn else {},
         "structured_output": result.get("structured_output"),
         "partial_text": last_assistant_text(messages),
