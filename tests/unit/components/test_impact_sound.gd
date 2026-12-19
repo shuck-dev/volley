@@ -28,9 +28,9 @@ func test_impact_hardness_steps_when_blend_has_no_width() -> void:
 
 
 func test_impact_blends_takes_at_level_loudness_when_both_sets_play() -> void:
-	var volumes := ImpactSound.take_volumes(0.5, true, 0.0)
+	var volumes := ImpactSound.take_volumes(0.5, true, -18.0)
 
-	assert_almost_eq(volumes.length(), 1.0, 0.001)
+	assert_almost_eq(volumes.length(), db_to_linear(-9.0), 0.001)
 	assert_almost_eq(volumes.x, volumes.y, 0.001)
 
 
@@ -41,7 +41,7 @@ func test_impact_plays_hard_takes_alone_when_it_has_no_gentle_takes(
 			. named_parameters(
 				["hardness", "hard_volume"],
 				[
-					[0.0, 0.125893],  # gentlest, 18 dB down
+					[0.0, db_to_linear(-18.0)],  # gentlest
 					[1.0, 1.0],  # hardest, at full volume
 				]
 			)
