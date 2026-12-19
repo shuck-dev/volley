@@ -14,6 +14,8 @@ from pathlib import Path
 import selection
 
 BOT_DIR = Path(__file__).resolve().parents[1]
+# A stage that stops at its turn or budget cap still has its notes, so only other errors fail the job.
+CAP_SUBTYPES = ("error_max_turns", "error_max_budget_usd")
 READ_ONLY_COMMANDS = ("git log", "git show", "git diff", "git blame", "grep", "rg", "cat", "head", "tail", "wc", "ls")
 STAGES = {
     "root-cause": {
@@ -41,7 +43,7 @@ def build_command(stage_name, staged, max_turns, max_budget):
         "--append-system-prompt-file", str(BOT_DIR / "rules.md"),
         "--tools", stage["tools"],
         "--allowedTools", *stage["allowed"],
-        "--permission-mode", "dontAsk",
+        "--permission-prompts", "none",
         "--json-schema", stage["schema"].read_text(),
         "--no-session-persistence",
         "--max-turns", max_turns,
@@ -89,7 +91,7 @@ def summarise_run(stream_text):
 
     return {
         "subtype": result["subtype"],
-        "is_error": result["is_error"],
+        "is_error": result["is_error"] and result["subtype"] not in CAP_SUBTYPES,
         "num_turns": result.get("num_turns", 0),
         "cost_usd": result.get("total_cost_usd", 0),
         "usage": usage,

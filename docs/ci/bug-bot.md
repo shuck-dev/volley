@@ -31,7 +31,7 @@ The bot runs `claude -p` without `--bare`. Bare mode ignores `CLAUDE_CODE_OAUTH_
 
 `stage.py` copies only what the bot may read into one folder, passed with `--add-dir`: the skills `commits`, `pr`, `code-style`, `code-comments`, `test`, `godot-reference` and `untrusted-content`, the trunks `trunk_volley`, `trunk_dev_cycle` and `trunk_docs`, and `ai/godot-quirks.md`. The agents `root-cause-analyst`, `integration-scenario-author` and `verifier` go in as `--agents` JSON. Paths under `/home/josh/gamedev/volley-ai/` in them are rewritten to the folder. The letters and the relational trunk stay unmounted.
 
-The prompt carries a memory index, the mounted tree and one line per trunk, and tells the bot to open a node only when the work touches it. The index is about 8.6 KB, roughly 2,000 tokens. Each run's `run.json` records the first turn's usage as `first_turn_usage`, so the real startup cost reads off the first dry run.
+The prompt carries a memory index, the mounted tree and one line per trunk, and tells the bot to open a node only when the work touches it. The index is about 8.6 KB, roughly 2,000 tokens. A local run spent about 14,000 tokens on its first turn, and the job summary shows the runner's figure.
 
 | Hook | Decision | Why |
 | - | - | - |
