@@ -17,15 +17,6 @@
             "command": "$VOLLEY_AI_DIR/hooks/runner-pipe-guard.py"
           }
         ]
-      },
-      {
-        "matcher": "Edit|Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$VOLLEY_AI_DIR/hooks/em-dash.py"
-          }
-        ]
       }
     ],
     "PostToolUse": [

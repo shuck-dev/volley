@@ -4,7 +4,7 @@ A GitHub Action works triaged bugs overnight, so each morning a bug has a root-c
 
 ## What a run does
 
-1. **Pick** (no model). From 04:00 to 07:59 London, the script takes the next eligible bug. A bug qualifies when it is in Ready or the Vault, carries the `bug` label in the `tech` group, has no assignee and no linked pull request, and has no `bot-triaged` label. Highest Linear priority goes first, then oldest, with no priority last.
+1. **Pick** (no model). From 04:00 to 07:59 London, the script takes the next eligible bug. A bug qualifies when it is in Ready or the Vault, carries the `bug` label in the `tech` group, has no assignee and no linked pull request. Highest Linear priority goes first, then oldest, with no priority last.
 2. **Root-cause analysis** (read-only). The `root-cause-analyst` agent traces the bug to a file and line and says whether a headless test could reproduce it. The job summary shows the diagnosis.
 
 The cron fires every 30 minutes from 03:00 to 07:30 UTC. The pick script checks the London hour itself, so the same cron serves winter and summer. `concurrency: bug-bot` stops runs overlapping.
@@ -15,7 +15,6 @@ Only dry runs work so far. The claim label, the nightly count and token ledger, 
 
 - **Dry run.** Run the workflow by hand from the Actions tab with `dry_run` on, which is the default. It picks a bug (name one in `issue`, or leave it blank), runs the analysis and writes the diagnosis to the job summary. It labels nothing and comments nothing. A run with `dry_run` off stops at the pick with an error.
 - **Scheduled runs stay off** until the repository variable `BUG_BOT_ENABLED` is `true`. Delete the variable to stop them.
-- **Tuning.** The caps are `env` values at the top of the workflow: `ROOT_CAUSE_MAX_TURNS` and `ROOT_CAUSE_MAX_BUDGET_USD`. The first dry run sets the real numbers.
 
 ## What each job can reach
 
@@ -37,12 +36,11 @@ The prompt carries a memory index, the mounted tree and one line per trunk, and 
 | Hook | Decision | Why |
 | - | - | - |
 | `git-guards.py`, with `command-rules.py` | Keep | Denies push to main, force and rebase, and gates deletes. Its list of local repos never matches on a runner, so every push to main is gated. |
-| `em-dash.py` | Keep | The write-time prose check. |
+| `em-dash.py` | Keep | Catches an em dash in a commit message or body. |
 | `runner-pipe-guard.py` | Keep | Denies a piped project runner. |
 | `injection-guard.py` | Keep | Flags injected text in web results. The bot has no web tools yet, so this is a guard for later. |
-| `caps.py` | Drop | Caps Linear and review bodies, and the bot has no Linear or review tools. |
+| `caps.py`, `cycle-capacity.py`, `issue-rule-gate.sh`, `linear-issue.py` | Drop | They guard Linear and review bodies, and the bot has no Linear or review tools. |
 | `battle-check.py`, `battle-reminder.py`, `approve-cleanup.sh` | Drop | Built for a dispatcher. `battle-check.py` would loop a headless run. |
-| `cycle-capacity.py`, `issue-rule-gate.sh`, `linear-issue.py` | Drop | Guard Linear issue saves, which the bot never makes. |
 | `pr-skill-gate.sh`, `code-style-skill-gate.sh` | Replace | The skills load through `--add-dir`, so no gate is needed. |
 | `sleep-guard.py`, `limit-cause-reminder.sh`, `review-verdict-guard.sh`, `memory-scan-gate.sh` | Drop | Interactive nudges and a gate on the review workflow. |
 

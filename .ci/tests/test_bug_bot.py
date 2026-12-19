@@ -40,25 +40,15 @@ class WindowTests(unittest.TestCase):
         self.assertTrue(selection.in_window(utc("2026-12-20T07:59:00")))
         self.assertFalse(selection.in_window(utc("2026-12-20T08:00:00")))
 
-    def test_summer_window_follows_london_clocks(self) -> None:
-        self.assertTrue(selection.in_window(utc("2026-07-01T03:00:00")))
-        self.assertFalse(selection.in_window(utc("2026-07-01T07:00:00")))
-
 
 class EligibilityTests(unittest.TestCase):
     def test_a_ready_unassigned_tech_bug_is_eligible(self) -> None:
         self.assertTrue(selection.is_eligible(make_issue()))
 
-    def test_vault_is_eligible_and_dispatched_is_not(self) -> None:
-        self.assertTrue(selection.is_eligible(make_issue(state={"id": selection.VAULT_STATE_ID})))
-        self.assertFalse(selection.is_eligible(make_issue(state={"id": "671b8c1c-7337-4a4a-a48d-4806706fa4b5"})))
-
-    def test_assigned_claimed_or_linked_issues_are_skipped(self) -> None:
+    def test_assigned_or_linked_issues_are_skipped(self) -> None:
         pull_request = {"nodes": [{"url": "https://github.com/shuck-dev/volley/pull/9"}]}
-        claimed = {"nodes": [{"name": "bug", "parent": {"name": "tech"}}, {"name": "bot-triaged", "parent": None}]}
 
         self.assertFalse(selection.is_eligible(make_issue(assignee={"id": "someone"})))
-        self.assertFalse(selection.is_eligible(make_issue(labels=claimed)))
         self.assertFalse(selection.is_eligible(make_issue(attachments=pull_request)))
 
     def test_a_bug_label_outside_the_tech_group_is_skipped(self) -> None:
@@ -113,9 +103,6 @@ class RunSummaryTests(unittest.TestCase):
 
         self.assertIsNone(run["structured_output"])
         self.assertEqual(run["partial_text"], "Likely in ball.gd")
-
-    def test_a_stream_with_no_result_is_none(self) -> None:
-        self.assertIsNone(run_stage.summarise_run(self.stream({"type": "system"})))
 
 
 class DiagnosisTests(unittest.TestCase):

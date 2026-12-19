@@ -13,7 +13,6 @@ ELIGIBLE_STATE_IDS = (READY_STATE_ID, VAULT_STATE_ID)
 
 BUG_LABEL = "bug"
 BUG_LABEL_GROUP = "tech"
-CLAIM_LABEL = "bot-triaged"
 
 NO_PRIORITY = 0
 
@@ -31,22 +30,17 @@ def has_bug_label(issue):
     )
 
 
-def has_claim_label(issue):
-    return any(label["name"].lower() == CLAIM_LABEL for label in issue["labels"]["nodes"])
-
-
 def has_linked_pull_request(issue):
     return any("/pull/" in attachment["url"] for attachment in issue["attachments"]["nodes"])
 
 
 def is_eligible(issue):
-    """Return whether the bot may take the issue: a triaged, unassigned, unclaimed bug with no PR."""
+    """Return whether the bot may take the issue: a triaged, unassigned bug with no PR."""
 
     return (
         issue["state"]["id"] in ELIGIBLE_STATE_IDS
         and issue["assignee"] is None
         and has_bug_label(issue)
-        and not has_claim_label(issue)
         and not has_linked_pull_request(issue)
     )
 
