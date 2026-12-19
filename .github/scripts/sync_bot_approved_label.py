@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
-# Make the zaphod-approved label on a PR match the volley-reviewer bot's standing approval.
-# The label is derived, present exactly when the bot's latest verdict is APPROVED on the current head.
-# It reads the PR and decides from that state alone, so running it again changes nothing.
-# Reads PR, REPO, BOT_LOGIN and GH_TOKEN from the environment.
+# Make the zaphod-approved label match the volley-reviewer bot's latest verdict on the PR's current head.
+# It decides from the PR state alone so a re-run changes nothing, and reads PR, REPO, BOT_LOGIN and GH_TOKEN from the environment.
 import json
 import os
 import re
