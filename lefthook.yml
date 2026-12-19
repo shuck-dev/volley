@@ -12,7 +12,7 @@ output:
 commit-msg:
   commands:
     check-format:
-      run: ./.ci/git/check_commit_msg.sh {1}
+      run: ./.ci/check_commit_msg.sh {1}
 
 pre-commit:
   piped: true
