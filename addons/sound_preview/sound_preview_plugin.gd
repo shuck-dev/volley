@@ -1,8 +1,8 @@
 @tool
 extends EditorPlugin
 
-## On Space in the FileSystem dock, plays the selected sound and opens it in the Inspector, and a second press stops it.
-## Up and Down select the next file in the dock's file list. A dock floated into its own window is out of reach.
+## In the FileSystem dock, Space plays and inspects the selected sound, and Up and Down select in the file list.
+## A dock floated into its own window is out of reach.
 
 var _player: AudioStreamPlayer
 
@@ -17,7 +17,7 @@ func _enter_tree() -> void:
 func _input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 
-	if key == null or not key.pressed or key.is_command_or_control_pressed() or key.shift_pressed:
+	if key == null or not key.pressed or key.is_command_or_control_pressed() or key.shift_pressed or key.alt_pressed:
 		return
 
 	var focus_owner := _dock_list_with_focus()
@@ -56,10 +56,19 @@ func _select_neighbour(files: ItemList, step: int) -> void:
 		return
 
 	var selected := files.get_selected_items()
-	var from: int = selected[0] if not selected.is_empty() else -step
-	var to := clampi(from + step, 0, files.item_count - 1)
+	var to: int = selected[0] if not selected.is_empty() else -step
 
 	get_viewport().set_input_as_handled()
+
+	# Steps over the folder's "..", which cannot be selected.
+	while true:
+		to += step
+
+		if to < 0 or to >= files.item_count:
+			return
+
+		if files.is_item_selectable(to):
+			break
 
 	files.select(to)
 	files.ensure_current_is_visible()
