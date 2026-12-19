@@ -8,11 +8,11 @@ The grading contract covers the neutral PNG its maker paints, the grade the runt
 
 Each Construction venue and Reality scene has its own colour register, locked per the design in [the world bible](../art/bible.md) Section 3 and Section 15. Construction holds saturated colour and generous warm light; Reality pulls cooler, plainer, more atmospheric. Reconstruction is the arc between the two, not a third style; a Reconstruction scene renders in whichever style it sits inside.
 
-Authoring every sprite twice, once for each style, is the path the bible already takes for character renders and venue paintings where the style shift is felt. Repainting is right when the line-weight, edge treatment, and pigment selection have to change with the style. Grading is right when the same painted surface needs to read warmer here, cooler there, without the artist redoing the work. Most surfaces sit in the second category: a prop on the workshop bench, a stray ball at rest, a gear-rack item, the friend's stall. The grade carries those.
+Authoring every sprite twice, once for each style, is the path the bible already takes for character renders and venue paintings where the style shift is felt. Repainting is right when the line-weight, edge treatment, and pigment selection have to change with the style. Grading is right when the same painted surface needs to read warmer here, cooler there, without repainting it. Most surfaces sit in the second category: a prop on the workshop bench, a stray ball at rest, a gear-rack item, the friend's stall. The grade carries those.
 
 ## Authoring contract
 
-Neutral sprites follow the rules already named in [the tech pipeline](../art/tech-pipeline.md): PNG, sRGB, 32-bit with alpha, no embedded profile, painted at the @2x density the pipeline calls for. Painted shadow and form lighting stay in the sprite; the grade does not replace them. The painting carries the light direction, the modelling, the weight; the grade shifts the colour temperature, the saturation, the contrast curve.
+Neutral sprites are delivered against the rules already named in [the tech pipeline](../art/tech-pipeline.md): PNG, sRGB, 32-bit with alpha, no embedded profile, painted at the @2x density the pipeline calls for. Painted shadow and form lighting stay in the sprite; the grade does not replace them. The painting carries the light direction, the modelling, the weight; the grade shifts the colour temperature, the saturation, the contrast curve.
 
 Per-character variation rides the grade rather than fighting it. A particular outfit colour is authored against the neutral baseline; the LUT modulates everything in the frame uniformly, so a character whose blue sits a notch warmer than the cast in Construction sits a notch warmer than the cast in Reality too. The relationship holds across styles because the grade is uniform.
 
@@ -52,4 +52,4 @@ The constructed-to-real shift inside a venue, where the same place is rendered i
 
 ---
 
-For broader tech context the artist works against, see [the artist tech context](tech-context.md). For the asset delivery pipeline the LUT slots into, see [the tech pipeline](../art/tech-pipeline.md). For the per-style colour design the grades implement, see [the world bible](../art/bible.md) Section 3 and Section 15.
+For the broader tech context behind the art, see [the tech context](tech-context.md). For the asset delivery pipeline the LUT slots into, see [the tech pipeline](../art/tech-pipeline.md). For the per-style colour design the grades implement, see [the world bible](../art/bible.md) Section 3 and Section 15.

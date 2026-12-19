@@ -4,7 +4,7 @@ Every issue carries one intent label that names its kind of work. Labels drive i
 
 ## Taxonomy
 
-The label set is trimmed to the intents in real use. Each group still exists in Linear under its name; several now hold a single leaf or none.
+The label set is trimmed to the intents in real use. Each group still exists in Linear under its name; some now hold a single leaf or none.
 
 | Kind of work | Labels                               |
 | ------------ | ------------------------------------ |
@@ -14,7 +14,7 @@ The label set is trimmed to the intents in real use. Each group still exists in 
 | **writing**  | `narrative`                          |
 | **design**   | `spec`                               |
 
-The groups sort the kind of work. Anyone can pick up an issue in any group.
+Anyone can pick up an issue in any group.
 
 Pick the label whose kind of work and intent best match the work.
 

@@ -94,7 +94,7 @@ Volley!'s animation philosophy is **fewer frames, better chosen**. Technical cho
 
 **Individual PNG frames**, not sprite sheets. Reasons:
 
-- Artists iterate on single frames without re-exporting a whole sheet.
+- A single frame changes without re-exporting a whole sheet.
 - Godot's `AnimatedSprite2D` + `SpriteFrames` resource assembles frames in the editor with no rebuild step.
 - Frame reordering, insertion, and deletion are trivial in version control.
 - Sheets only win on memory; at Volley!'s character count that saving is in the tens of MB.
@@ -122,7 +122,7 @@ Indicative budgets, framed in traditional animator terms. The base tick is **24 
 | React (celebrate, sigh, shrug) | 4-8 | on twos to threes | 8-12 | Body language; character moment. |
 | Enter / exit | 3-6 | on twos | 12 | Scene transitions. |
 
-**Anticipation, contact, follow-through on every meaningful action.** The bible's rule; the numbers above are scaffolding for it. Steps may vary within a single state: an idle breathing on fours may drop to sixes at the end of the loop, a follow-through on twos may ease into fours as energy dissipates. Each state takes the step that reads; the table is the starting point, not the ceiling.
+**Anticipation, contact, follow-through on every meaningful action.** The bible's rule; the numbers above are scaffolding for it. Steps may vary within a single state: an idle breathing on fours may drop to sixes at the end of the loop, a follow-through on twos may ease into fours as energy dissipates. The step that reads wins; the table is the starting point, not the ceiling.
 
 ### Style-bend moments
 
@@ -260,7 +260,7 @@ The bible's "time stretches at the moment of impact" is implemented as `Engine.t
 
 ## Asset delivery pipeline
 
-The workflow that takes a finished asset from its maker's machine to the game. Whoever has the asset takes it through to its PR. The asset belongs to its maker, and anyone may land it.
+The workflow that takes a finished asset from its maker's machine to the game. The asset belongs to its maker, and anyone may take it through to its PR.
 
 1. **Brief.** The maker reads the bible, direction, the Tech Art Pipeline, and the issue. Per-asset briefs reference the bible sections that apply rather than restating them.
 2. **Draft.** The maker shares WIP through the shared board (not the repo) until sign-off.

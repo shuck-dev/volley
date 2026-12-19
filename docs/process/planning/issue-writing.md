@@ -44,7 +44,7 @@ Applies to every issue, whatever its kind of work.
 
 ## The intent labels
 
-The label set is trimmed to the intents in real use. Each label names a kind of work and the output expected. Anyone can pick up an issue in any group:
+The label set is trimmed to the intents in real use. Each label names a kind of work and the output expected:
 
 | Kind of work | Labels                       |
 | ------------ | ---------------------------- |
