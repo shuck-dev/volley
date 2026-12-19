@@ -70,7 +70,7 @@ var _suppress_miss_detection: bool = false
 
 var _miss_ease: Tween
 
-# Read before the physics step, since a ball that does not bounce has stopped by the contact.
+# Read before each step, as a stopped ball has lost it, from a notification no subclass can skip.
 var _velocity_before_step := Vector2.ZERO
 
 
@@ -88,9 +88,12 @@ func _ready() -> void:
 		_serve()
 
 
-func _physics_process(delta: float) -> void:
-	_velocity_before_step = linear_velocity
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PHYSICS_PROCESS:
+		_velocity_before_step = linear_velocity
 
+
+func _physics_process(delta: float) -> void:
 	if linear_velocity == Vector2.ZERO:
 		return
 
