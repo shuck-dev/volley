@@ -16,8 +16,10 @@
 [ext_resource type="PackedScene" uid="uid://8sxeogblk4ck" path="res://scenes/effects/miss_sound.tscn" id="40_miss_sound"]
 [ext_resource type="Script" uid="uid://gh5l5m7885kj" path="res://scripts/components/pitched_sound.gd" id="41_pitched_sound"]
 [ext_resource type="AudioStream" uid="uid://85gevnobbgq1" path="res://assets/sfx/soul/soul_consolidation.wav" id="42_consolidation"]
-[ext_resource type="AudioStream" uid="uid://ccjnni8a884bu" path="res://assets/sfx/soul/soul_burst.wav" id="43_burst"]
-[ext_resource type="AudioStream" uid="uid://1neht1s0oc0i" path="res://assets/sfx/soul/soul_mote.wav" id="44_landing"]
+[ext_resource type="AudioStream" uid="uid://dommdkl2h38ox" path="res://assets/sfx/soul/soul_mote_release.wav" id="43_release"]
+[ext_resource type="AudioStream" uid="uid://drhtg3krd5upt" path="res://assets/sfx/soul/soul_mote_landing.wav" id="44_landing"]
+[ext_resource type="Script" uid="uid://c03o6rdac2j4d" path="res://scripts/components/looping_sound.gd" id="45_looping_sound"]
+[ext_resource type="AudioStream" uid="uid://wvag860w4ugi" path="res://assets/sfx/soul/soul_mote_flight_loop.wav" id="46_flight"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_court_floor"]
 size = Vector2(1600, 20)
@@ -30,7 +32,7 @@ size = Vector2(3800, 1440)
 
 [sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_consolidation"]
 
-[sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_burst"]
+[sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_release"]
 
 [sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_landing"]
 
@@ -85,11 +87,12 @@ position = Vector2(0, -400)
 script = ExtResource("7_tipki")
 config = ExtResource("8_85g3d")
 
-[node name="SoulBurstHandler" type="Node" parent="." unique_id=1313600645 node_paths=PackedStringArray("mote_field", "burst_sound", "landing_sound")]
+[node name="SoulBurstHandler" type="Node" parent="." unique_id=1313600645 node_paths=PackedStringArray("mote_field", "release_sound", "landing_sound", "flight_sound")]
 script = ExtResource("19_sbh")
 mote_field = NodePath("../SoulMoteField")
-burst_sound = NodePath("../BurstSound")
+release_sound = NodePath("../ReleaseSound")
 landing_sound = NodePath("../LandingSound")
+flight_sound = NodePath("../FlightSound")
 
 [node name="SoulMoteField" parent="." unique_id=365321560 instance=ExtResource("21_smf")]
 
@@ -151,18 +154,24 @@ bus = &"SFX"
 script = ExtResource("41_pitched_sound")
 take = ExtResource("42_consolidation")
 
-[node name="BurstSound" type="AudioStreamPlayer" parent="." unique_id=451076785]
-stream = SubResource("AudioStreamPolyphonic_burst")
-volume_db = -12.0
+[node name="ReleaseSound" type="AudioStreamPlayer" parent="." unique_id=451076785]
+stream = SubResource("AudioStreamPolyphonic_release")
+volume_db = -18.0
 autoplay = true
 bus = &"SFX"
 script = ExtResource("41_pitched_sound")
-take = ExtResource("43_burst")
+take = ExtResource("43_release")
 
 [node name="LandingSound" type="AudioStreamPlayer" parent="." unique_id=172856298]
 stream = SubResource("AudioStreamPolyphonic_landing")
-volume_db = -21.0
+volume_db = -18.0
 autoplay = true
 bus = &"SFX"
 script = ExtResource("41_pitched_sound")
 take = ExtResource("44_landing")
+
+[node name="FlightSound" type="AudioStreamPlayer" parent="." unique_id=403736239]
+stream = ExtResource("46_flight")
+volume_db = -18.0
+bus = &"SFX"
+script = ExtResource("45_looping_sound")
