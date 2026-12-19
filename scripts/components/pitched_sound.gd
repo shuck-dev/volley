@@ -1,4 +1,4 @@
-## Plays its take at a chosen pitch, over any play still ringing.
+## Plays its take at a chosen pitch.
 
 class_name PitchedSound
 extends AudioStreamPlayer
