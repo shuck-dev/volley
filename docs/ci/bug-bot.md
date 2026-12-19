@@ -25,7 +25,9 @@ Only dry runs work so far. The claim label, the nightly count and token ledger, 
 | Pick | `LINEAR_API_KEY` |
 | Root-cause analysis | `CLAUDE_CODE_OAUTH_TOKEN`, in the one step that runs Claude |
 
-The agent holds no push credential and no Linear key. Claude Code starts its commands with credentials scrubbed (`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`). The prompt carries only the issue title and description, wrapped as untrusted content with its angle brackets escaped. Comments and attachments stay out. The workflow runs on `schedule` and `workflow_dispatch` only, never on `pull_request`, as `carnival-urgent.yml` does.
+The agent holds no push credential and no Linear key. Its file tools reach only the workspace and the staged folder, with `/proc`, `/sys` and `/etc` denied, and its shell is limited to `git log`, `show`, `diff` and `blame`. A preflight plants a canary and fails the job if the agent can read it back through `/proc/self/environ`.
+
+The analysis stage does not run `./.ci/run_gut.sh`. It cannot write a test, so the suite could not confirm a reproduction, and running project code would widen what injected text can steer. The replay stage runs the suite on a clean main once the fix stage lands. Claude Code starts its commands with credentials scrubbed (`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`). The prompt carries only the issue title and description, wrapped as untrusted content with its angle brackets escaped. Comments and attachments stay out. The workflow runs on `schedule` and `workflow_dispatch` only, never on `pull_request`, as `carnival-urgent.yml` does.
 
 ## Memory, skills and hooks
 
