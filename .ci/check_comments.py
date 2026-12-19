@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check comment prose in .gd, .py, .sh, .yml and shader files, covering sentence structure, issue references, semicolons, colons, and the file header cap.
+"""Check comment prose in .gd, .py, .sh, .yml and shader files, covering sentence structure, issue references, semicolons, colons, and the two-line cap on a comment block.
 Every prose comment line ends a sentence, and an issue reference sits last before the final full stop or right after `todo:`, which always carries one.
 A GDScript file carries no section divider, and a test file carries no header comment detached from the line below it.
 """
@@ -67,7 +67,7 @@ def comment_prose(line, pattern, skip_commented_code):
     return match
 
 
-def comment_candidates(lines, path, skip_commented_code=False):
+def comment_candidates(lines, path, skip_commented_code=False, keep_exempt=False):
     pattern = comment_pattern(path)
     candidates = []
     in_triple_quote = False
@@ -97,7 +97,7 @@ def comment_candidates(lines, path, skip_commented_code=False):
         if is_shell_command and any(later.strip() == started.group(1) for later in lines[index + 1 :]):
             heredoc_end = started.group(1)
 
-        candidates.append(comment_prose(line, pattern, skip_commented_code))
+        candidates.append(pattern.match(line) if keep_exempt else comment_prose(line, pattern, skip_commented_code))
 
     return candidates
 
@@ -494,29 +494,33 @@ def find_long_file_headers(lines, path):
     return found
 
 
-def find_long_shader_blocks(lines, path):
-    """Shader comment blocks as (first line index, line count) where a run of `//` lines passes two, the file header included.
-    A `/** */` doc comment is left alone, since its star-prefixed lines are not `//` comments.
+def find_long_comment_blocks(lines, path):
+    """Comment blocks as (first line index, prose line count) where a run of whole-line comments passes MAX_BLOCK_LINES.
+    A run shares one indent and one marker, so `##` and `#` lines make separate blocks.
+    A shebang, directive, bullet or commented-out code line sits in the run but is not counted, and a blank, code, heredoc or docstring line ends it.
     """
+    pattern = comment_pattern(path)
+    matches = comment_candidates(lines, path, keep_exempt=True)
     found = []
-
-    if not path.endswith(SHADER_SUFFIXES):
-        return found
-
     index = 0
 
-    while index < len(lines):
-        if not lines[index].lstrip().startswith("//"):
+    while index < len(matches):
+        if matches[index] is None:
             index += 1
             continue
 
         start = index
+        count = 0
+        kind = matches[index].group(1, 2)
 
-        while index < len(lines) and lines[index].lstrip().startswith("//"):
+        while index < len(matches) and matches[index] is not None and matches[index].group(1, 2) == kind:
+            if comment_prose(lines[index], pattern, True) is not None:
+                count += 1
+
             index += 1
 
-        if index - start > MAX_BLOCK_LINES:
-            found.append((start, index - start))
+        if count > MAX_BLOCK_LINES:
+            found.append((start, count))
 
     return found
 
@@ -584,13 +588,17 @@ def main(arguments):
             failed = True
             print(f"{path}:{index + 1}: test header comment, attach a why to the line it explains or drop it: {lines[index].strip()}")
 
+        header_starts = set()
+
         for start, count in find_long_file_headers(lines, path):
             failed = True
+            header_starts.add(start)
             print(f"{path}:{start + 1}: file header runs to {count} lines, keep it to two")
 
-        for start, count in find_long_shader_blocks(lines, path):
-            failed = True
-            print(f"{path}:{start + 1}: comment block runs to {count} lines, keep it to two")
+        for start, count in find_long_comment_blocks(lines, path):
+            if start not in header_starts:
+                failed = True
+                print(f"{path}:{start + 1}: comment block runs to {count} lines, keep it to two")
 
     return 1 if failed else 0
 
