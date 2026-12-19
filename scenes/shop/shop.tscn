@@ -147,12 +147,12 @@ z_index = -1
 
 [node name="DrainSound" type="AudioStreamPlayer" parent="." unique_id=876296608]
 stream = ExtResource("31_drain")
-volume_db = -12.0
+volume_db = -18.0
 bus = &"SFX"
 script = ExtResource("30_looping_sound")
 
 [node name="RefundSound" type="AudioStreamPlayer" parent="." unique_id=928354376]
 stream = ExtResource("32_refund")
-volume_db = -12.0
+volume_db = -18.0
 bus = &"SFX"
 script = ExtResource("30_looping_sound")
