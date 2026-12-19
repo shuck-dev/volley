@@ -39,7 +39,7 @@ Set a sound's level so that its peak plus the usual rise stays below -1 dB. To e
 
 - Measure loudness over a long stretch of play, never one sound. Sony asks for at least 30 minutes.
 - Aim for -16 LUFS, within 2 either way, with peaks below -1 dB. That is a published figure for mobile games, where console games use -24. We found no published figure for desktop or web, so -16 is our choice.
-- A limiter belongs last on the Master bus, to catch the rare pile-up. The mix has to hold without it. The Master bus carries Godot's hard limiter, with its ceiling at -1 dB.
+- A limiter belongs last on the Master bus, to catch the rare pile-up. The mix has to hold without it. The Master bus has no limiter yet.
 - On the web, Godot hands plain WAV and Ogg sounds to the browser, which skips bus effects. A limiter there misses those sounds, so check levels in a web build too.
 
 ## Sources
