@@ -25,7 +25,7 @@ Its file tools reach only the workspace and the staged folder, with `/proc`, `/s
 
 The bot runs `claude -p` without `--bare`, because bare mode ignores `CLAUDE_CODE_OAUTH_TOKEN` and does not run hooks passed with `--settings`. The short start comes from `--setting-sources user`, `--strict-mcp-config`, and the `CLAUDE_CODE_DISABLE_CLAUDE_MDS` and `CLAUDE_CODE_DISABLE_AUTO_MEMORY` settings.
 
-`stage.py` copies only what the bot may read into one folder, passed with `--add-dir`: seven skills and `ai/godot-quirks.md`. Three agents go in as `--agents` JSON. The memory forest comes next, with an index in the prompt that opens a node only when the work touches it. A local first turn cost about 14,000 tokens, and the job summary shows the runner's figure.
+`stage.py` copies only what the bot may read into one folder, passed with `--add-dir`: seven skills, the trunks `trunk_volley`, `trunk_dev_cycle` and `trunk_docs`, and `ai/godot-quirks.md`. Three agents go in as `--agents` JSON. The prompt holds an index of the mounted tree, about 2,000 tokens, and tells the bot to open a node only when the work touches it. A local first turn cost about 14,000 tokens, and the job summary shows the runner's figure.
 
 | Hook | Decision | Why |
 | - | - | - |

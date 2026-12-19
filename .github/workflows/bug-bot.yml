@@ -101,14 +101,15 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/claude-code" "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
           echo "$RUNNER_TEMP/claude-code/node_modules/.bin" >> "$GITHUB_PATH"
 
-      - name: Stage the skills and agents
+      - name: Stage the memory, skills and agents
         run: python3 .github/bug-bot/scripts/stage.py "$GITHUB_WORKSPACE/volley-ai" "$RUNNER_TEMP/staged"
 
       - name: Build the prompt
         run: |
           out="$RUNNER_TEMP/root-cause"
           mkdir -p "$out"
-          python3 .github/bug-bot/scripts/prompt.py .github/bug-bot/root-cause.md "$RUNNER_TEMP/pick/pick.json" > "$out/prompt.md"
+          "$GITHUB_WORKSPACE/volley-ai/scripts/memory/lint-graph-edges.sh" --tree > "$out/tree.txt"
+          python3 .github/bug-bot/scripts/prompt.py .github/bug-bot/root-cause.md "$RUNNER_TEMP/pick/pick.json" "$out/tree.txt" "$RUNNER_TEMP/staged" > "$out/prompt.md"
 
       # The agent can read the workspace, so the full checkout moves out and only the hooks use it.
       - name: Move volley-ai out of the workspace

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage the skills, agents and engine quirks note the bug bot may read into one folder for --add-dir.
+"""Stage the memory, skills and agents the bug bot may read into one folder for --add-dir.
 Usage: stage.py <volley-ai checkout> <staged folder>. Nothing outside the lists below is copied."""
 
 import json
@@ -11,7 +11,9 @@ from stages import AGENTS_FILE
 
 SKILLS = ("commits", "pr", "code-style", "code-comments", "test", "godot-reference", "untrusted-content")
 AGENTS = ("root-cause-analyst", "integration-scenario-author", "verifier")
-QUIRKS_FILE = "ai/godot-quirks.md"
+# The relational and dispatcher branches assume an interactive session, so they stay unmounted.
+TRUNKS = ("trunk_volley", "trunk_dev_cycle", "trunk_docs")
+MEMORY_FILES = ("ai/godot-quirks.md",)
 RUNNER_TOOLS = ("StructuredOutput", "Skill")
 DISPATCHER_VOLLEY_AI_PATH = Path("/home") / "josh" / "gamedev" / "volley-ai"
 
@@ -68,8 +70,13 @@ def stage(ai_dir, staged_dir):
     for skill in SKILLS:
         copy_text_tree(ai_dir / "skills" / skill, staged_dir / ".claude" / "skills" / skill, staged_dir)
 
-    (staged_dir / QUIRKS_FILE).parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy(ai_dir / QUIRKS_FILE, staged_dir / QUIRKS_FILE)
+    for trunk in TRUNKS:
+        shutil.copy(ai_dir / f"{trunk}.md", staged_dir / f"{trunk}.md")
+        copy_text_tree(ai_dir / trunk, staged_dir / trunk, staged_dir)
+
+    for memory_file in MEMORY_FILES:
+        (staged_dir / memory_file).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ai_dir / memory_file, staged_dir / memory_file)
 
     agents = {}
 
@@ -85,7 +92,7 @@ def main():
     staged_dir = Path(sys.argv[2]).resolve()
     staged_dir.mkdir(parents=True, exist_ok=True)
     stage(ai_dir, staged_dir)
-    print(f"Staged {len(SKILLS)} skills and {len(AGENTS)} agents into {staged_dir}.")
+    print(f"Staged {len(SKILLS)} skills, {len(TRUNKS)} trunks and {len(AGENTS)} agents into {staged_dir}.")
 
     return 0
 
