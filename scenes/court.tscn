@@ -149,7 +149,7 @@ position = Vector2(-865, 385)
 
 [node name="ConsolidationSound" type="AudioStreamPlayer" parent="." unique_id=451198573]
 stream = SubResource("AudioStreamPolyphonic_consolidation")
-volume_db = -12.0
+volume_db = -24.0
 autoplay = true
 bus = &"SFX"
 script = ExtResource("41_pitched_sound")
