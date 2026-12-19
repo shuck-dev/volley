@@ -287,6 +287,10 @@ class CapsCommentBlocks(unittest.TestCase):
 
         self.assertEqual(self.blocks(source, "a.py"), [])
 
+    def test_region_fold_markers_do_not_count(self):
+        self.assertEqual(self.blocks("#region Setup\n# One.\n# Two.\n#endregion\nvar x := 1\n", "a.gd"), [])
+        self.assertEqual(self.blocks("#region Setup\n# One.\n# Two.\n# Three.\n#endregion\n", "a.gd"), [(0, 3)])
+
     def test_directive_does_not_hide_a_third_prose_line(self):
         self.assertEqual(self.blocks("# One.\n# shellcheck disable=SC2086\n# Two.\n# Three.\necho hi\n", "a.sh"), [(0, 3)])
 
