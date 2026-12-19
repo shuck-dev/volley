@@ -1,10 +1,4 @@
-"""The pure rules of the overnight bug bot: when it may run, which bugs it may take and in what order."""
-
-from zoneinfo import ZoneInfo
-
-LONDON = ZoneInfo("Europe/London")
-WINDOW_FIRST_HOUR = 4
-WINDOW_LAST_HOUR = 6
+"""The pure rules of the overnight bug bot: which bugs it may take and in what order."""
 
 TEAM_KEY = "SH"
 READY_STATE_ID = "3db79f36-2f0e-4952-91fe-dea458d1a69f"
@@ -15,12 +9,6 @@ BUG_LABEL = "bug"
 BUG_LABEL_GROUP = "tech"
 
 NO_PRIORITY = 0
-
-
-def in_window(moment):
-    """Return whether the London hour is from 04:00 to 06:59."""
-
-    return WINDOW_FIRST_HOUR <= moment.astimezone(LONDON).hour <= WINDOW_LAST_HOUR
 
 
 def has_bug_label(issue):

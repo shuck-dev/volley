@@ -8,7 +8,6 @@ it reads Linear and changes nothing there.
 import json
 import os
 import sys
-from datetime import UTC, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
@@ -62,9 +61,6 @@ def main():
         print("::error::Real runs claim bugs and write back to Linear, which lands in a follow-up. Run with dry_run on.")
 
         return 1
-
-    if os.environ["RESPECT_WINDOW"] == "true" and not selection.in_window(datetime.now(UTC)):
-        return stop("outside 04:00 to 06:59 London.")
 
     candidates = find_candidates(os.environ["LINEAR_API_KEY"])
     wanted_identifier = os.environ.get("ISSUE", "").strip().upper()

@@ -2,7 +2,6 @@ import json
 import sys
 import tempfile
 import unittest
-from datetime import UTC, datetime
 from pathlib import Path
 from unittest import mock
 
@@ -30,22 +29,6 @@ def make_issue(identifier="SH-1", priority=3, created_at="2026-01-01T00:00:00Z",
     issue.update(overrides)
 
     return issue
-
-
-def utc(text):
-    return datetime.fromisoformat(text).replace(tzinfo=UTC)
-
-
-class WindowTests(unittest.TestCase):
-    def test_winter_window_opens_at_four_and_closes_before_seven(self) -> None:
-        self.assertFalse(selection.in_window(utc("2026-12-20T03:59:00")))
-        self.assertTrue(selection.in_window(utc("2026-12-20T04:00:00")))
-        self.assertTrue(selection.in_window(utc("2026-12-20T06:59:00")))
-        self.assertFalse(selection.in_window(utc("2026-12-20T07:00:00")))
-
-    def test_summer_window_follows_london_clocks(self) -> None:
-        self.assertTrue(selection.in_window(utc("2026-07-01T03:00:00")))
-        self.assertFalse(selection.in_window(utc("2026-07-01T06:00:00")))
 
 
 class EligibilityTests(unittest.TestCase):
