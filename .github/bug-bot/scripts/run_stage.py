@@ -102,6 +102,12 @@ def summarise_run(stream_text):
     }
 
 
+def lacks_answer(run):
+    """Return whether a run that was not capped or errored ended without the structured answer it was asked for."""
+
+    return not run["is_error"] and run["subtype"] not in CAP_SUBTYPES and run["structured_output"] is None
+
+
 def main():
     out_dir = Path(os.environ["OUT_DIR"])
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -127,6 +133,11 @@ def main():
 
     (out_dir / "run.json").write_text(json.dumps(run))
     print(f"{run['subtype']}: {run['num_turns']} turns, {run['billable_tokens']} billable tokens, ${run['cost_usd']}.")
+
+    if lacks_answer(run):
+        print("::error::The stage finished without a structured answer, so there is no diagnosis to report.")
+
+        return 1
 
     return 1 if run["is_error"] else 0
 

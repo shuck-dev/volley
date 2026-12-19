@@ -15,6 +15,7 @@ AGENTS = ("root-cause-analyst", "integration-scenario-author", "verifier")
 # The relational and dispatcher branches assume an interactive session, so they stay unmounted.
 TRUNKS = ("trunk_volley", "trunk_dev_cycle", "trunk_docs")
 MEMORY_FILES = ("ai/godot-quirks.md",)
+RUNNER_TOOLS = ("StructuredOutput", "Skill")
 JOSH_CHECKOUT = "/home/josh/gamedev/volley-ai/"
 
 
@@ -40,12 +41,17 @@ def split_frontmatter(text):
 
 
 def agent_definition(text):
+    """Build the --agents entry, adding the tools an agent file leaves out.
+
+    StructuredOutput is how --json-schema delivers the final answer, so an agent without it ends in prose.
+    """
+
     fields, body = split_frontmatter(text)
 
     return {
         "description": fields["description"],
         "prompt": body,
-        "tools": [tool.strip() for tool in fields["tools"].split(",")],
+        "tools": [*(tool.strip() for tool in fields["tools"].split(",")), *RUNNER_TOOLS],
         "model": fields["model"],
     }
 

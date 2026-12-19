@@ -109,6 +109,15 @@ class RunSummaryTests(unittest.TestCase):
         self.assertEqual(run["partial_text"], "Likely in ball.gd")
 
 
+class AnswerTests(unittest.TestCase):
+    def test_a_finished_run_without_structured_output_lacks_its_answer(self) -> None:
+        finished = {"is_error": False, "subtype": "success", "structured_output": None}
+
+        self.assertTrue(run_stage.lacks_answer(finished))
+        self.assertFalse(run_stage.lacks_answer({**finished, "structured_output": {}}))
+        self.assertFalse(run_stage.lacks_answer({**finished, "subtype": "error_max_turns"}))
+
+
 class DiagnosisTests(unittest.TestCase):
     def test_a_capped_run_comments_its_notes(self) -> None:
         run = {"structured_output": None, "subtype": "error_max_turns", "partial_text": "Likely in ball.gd"}
@@ -143,7 +152,12 @@ class StageTests(unittest.TestCase):
 
         self.assertEqual(
             stage.agent_definition(text),
-            {"description": "Finds causes.", "prompt": "Body.", "tools": ["Read", "Grep"], "model": "sonnet"},
+            {
+                "description": "Finds causes.",
+                "prompt": "Body.",
+                "tools": ["Read", "Grep", "StructuredOutput", "Skill"],
+                "model": "sonnet",
+            },
         )
 
 
