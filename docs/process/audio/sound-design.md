@@ -1,23 +1,16 @@
 # Sound design
 
-Everything that is not the score. The world's foreground and the player's interface. Like the [bible](bible.md), this is the team's opening position; the per-event treatments belong to the practitioner who picks this up.
+The sounds of the world, everything the player hears besides the score. Like the [bible](bible.md), this is the team's opening position.
 
 ## The rally is the metronome
 
-The ball is the loudest thing the player hears most of the time. Every other sound design choice has to sit politely under it. Pitch and timbre vary by venue.
+The ball is the loudest thing the player hears, and every other sound sits under it.
 
-The racket is the one place the playback layer adds variety. Each hit plays a different take, so a long rally does not repeat one recording. The ball's speed sets how hard the hit sounds, so the player hears the rally speed up.
+Each racket hit and each bounce on the ground plays a fresh recorded take, so every hit of a long rally sounds new. The ball's speed sets how each one sounds, so the player hears the rally speed up:
 
-## UI is quiet
-
-Menus are quiet. Errors are not buzzers. The interface sits under the world, not on top of it.
-
-## What we are not building
-
-No voice barks. No dramatic stingers tied to gameplay events; the score is the score and the rally is the rally, and neither needs help to land. No randomised one-shots anywhere but the racket. Elsewhere, variety comes from the venue.
-
-The bibles' "what we are not" rules apply here as well.
+- A racket hit blends from gentle takes into hard ones and grows louder as the ball arrives faster.
+- A bounce grows louder the faster the ball lands, and a ball settling to rest lands in silence.
 
 ## Owners
 
-Sound design is its own discipline once the team grows. Currently it sits with the engine team. The composer ([Audio Bible](bible.md)) does not write sound design.
+The engine team owns sound design. The composer ([Audio Bible](bible.md)) writes the score.
