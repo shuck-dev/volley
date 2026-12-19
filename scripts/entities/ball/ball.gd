@@ -290,7 +290,7 @@ func _on_surface_reached(body: Node) -> void:
 	if surface == null:
 		return
 
-	surface.play_landing(_velocity_before_step)
+	surface.play_bounce(_velocity_before_step)
 
 
 func _on_missed(_ball: Ball) -> void:

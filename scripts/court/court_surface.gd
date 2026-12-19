@@ -1,20 +1,20 @@
-## A court floor or wall that sounds when a ball lands on it, harder the faster the ball meets it.
+## A court floor or wall that sounds when a ball bounces on it, harder the faster the ball meets it.
 
 class_name CourtSurface
 extends StaticBody2D
 
-## Sound the surface plays when a ball lands on it.
+## Sound the surface plays when a ball bounces on it.
 @export var impact_sound: ImpactSound
 
-## Direction the surface faces into the court, so only the ball's speed into the surface counts.
+## Direction the surface faces into the court.
 @export var facing := Vector2.UP
 
-## Speed into the surface, in pixels a second, below which a settling ball lands silently.
+## Speed into the surface, in pixels a second, below which a settling ball bounces silently.
 @export var silent_below := 40.0
 
 
-## Plays a landing for a ball meeting the surface at [param ball_velocity].
-func play_landing(ball_velocity: Vector2) -> void:
+## Plays a bounce for a ball meeting the surface at [param ball_velocity].
+func play_bounce(ball_velocity: Vector2) -> void:
 	var speed := speed_into(ball_velocity, facing)
 
 	if speed < silent_below:
