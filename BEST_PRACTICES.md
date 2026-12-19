@@ -85,7 +85,7 @@ Treat a loaded `Resource` as read-only. `load()` and `preload()` hand every hold
 Wire child node references through `@export var name: NodeType` (or `@export var name: NodePath`) rather than `@onready var name = $Path`. Exports survive scene renames, fail loudly when the wire breaks, and show the dependency in the inspector, all of which save time the next time someone reorganises a scene.
 
 ```gdscript
-@export var hit_sound: AudioStreamPlayer
+@export var hit_sound: RacketHitSound
 @export var collision: CollisionShape2D
 ```
 
