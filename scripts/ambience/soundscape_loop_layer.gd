@@ -4,7 +4,7 @@ class_name SoundscapeLoopLayer
 extends Resource
 
 ## The looping recording's uid, loaded on demand so a missing file cannot break the definition.
-@export_file("*.wav") var stream_uid: String
+@export var stream_uid: String
 
 ## Volume the layer plays at before distance fall-off, in decibels.
 @export var volume_db := -18.0
