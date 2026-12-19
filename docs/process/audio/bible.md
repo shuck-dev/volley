@@ -2,11 +2,11 @@
 
 A racquet, a ball, a counter that climbs. Late afternoon light, a friend at a small wooden stall watching the rally, glad to be there. The score sits inside that picture and inside the picture that pulls the protagonist out of it. Two halves, two voices, a long arc where one half learns the other is there.
 
-This document is the team's opening position on the score, written for the composer reading it for the first time. Nothing here is settled. The references and principles are starting positions to argue against. What survives the composer's first pass becomes the next version. The world this music renders sits in [Story](../../story/INDEX.md) and [the art bible](../art/bible.md); the setting it shares with both lives at [Story](../../story/INDEX.md) and [the art bible, Setting](../art/bible.md#2-setting-and-period). Those bibles are further along; when this document and they disagree on what a moment is, they win and the audio bends to fit.
+The bible is an opening position on the score, written for the composer reading it for the first time. Nothing here is settled. The references and principles are starting positions to argue against. What survives the composer's first pass becomes the next version. The world this music renders sits in [Story](../../story/INDEX.md) and [the art bible](../art/bible.md); the setting it shares with both lives at [Story](../../story/INDEX.md) and [the art bible, Setting](../art/bible.md#2-setting-and-period). Those bibles are further along; when the audio bible and they disagree on what a moment is, they win and the audio bends to fit.
 
 ## Construction
 
-The lulling half. The player is inside a constructed world the protagonist has built and tended, and they do not know it yet. The score is part of how the construct holds. The references the team is reaching for: the Nintendo first-party tradition Koji Kondo helped set, foregrounded motifs the player can hum after one playthrough, propulsion that feels like the thing it accompanies, joy that does not apologise for itself. The racing-game cousin of that tradition in the Mario Kart line is in the same neighbourhood. Other reaches welcome.
+The lulling half. The player is inside a constructed world the protagonist has built and tended, and they do not know it yet. The score is part of how the construct holds. The starting references: the Nintendo first-party tradition Koji Kondo helped set, foregrounded motifs the player can hum after one playthrough, propulsion that feels like the thing it accompanies, joy that does not apologise for itself. The racing-game cousin of that tradition in the Mario Kart line is in the same neighbourhood. Other reaches welcome.
 
 This is also the multi-genre half of the game. The opening proposal: an under-utilised instrument carries the line and the piano answers it, or the inverse. Vibraphone, talk box, harp, a wild synth: prompts on the table, not picks. The choice is the composer's, made against what each candidate can actually do for the piece.
 
@@ -26,7 +26,7 @@ The Construction theme stops. The art bible at [The break](../art/bible.md#7-the
 
 The grounded half. The player moves between Construction and Reality, carrying things across, and the score moves with them.
 
-Reality is acoustic, less intense, more room. The references the team is reaching for are Joe Hisaishi and Philip Glass: scores that trust restraint to do what loudness cannot. Other reaches welcome.
+Reality is acoustic, less intense, more room. The starting references are Joe Hisaishi and Philip Glass: scores that trust restraint to do what loudness cannot. Other reaches welcome.
 
 The two leitmotifs do not work together at first. They are not supposed to. By Reconstruction they begin to find each other, the way a person who has been refusing to think about something starts to think about it. The reconciliation is in the score because it is in the protagonist; the music tracks the acceptance, not the other way around.
 

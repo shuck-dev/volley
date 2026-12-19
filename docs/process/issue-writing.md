@@ -1,6 +1,6 @@
 # Issue Writing Guide
 
-How we write issues so anyone can pick up work without a briefing call: team members and open-source contributors arriving cold from a link. The goal is issues that describe outcomes clearly enough for a stranger to make good decisions, without locking them into one solution.
+How we write issues so anyone can pick up work without a briefing call: contributors arriving cold from a link. The goal is issues that describe outcomes clearly enough for a stranger to make good decisions, without locking them into one solution.
 
 Shuck plans internally in Linear and mirrors the public work to GitHub issues. Open-source contributors work through GitHub, which has everything needed to pick up and ship an issue. The "For contributors" section below is the short version for contributors.
 
@@ -12,7 +12,7 @@ Shuck plans internally in Linear and mirrors the public work to GitHub issues. O
 
 If you have landed here as a contributor, welcome. Reading an issue well lets you dive in with confidence. The practical side, picking up an issue, running the project, submitting a PR, lives in [`CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
-**Issue shape.** Every issue carries a label from the [intent taxonomy](labels.md): `feature`, `spike`, `bug`, `concept`, `asset`, `sfx`, `narrative`, or `spec`. The label tells you what kind of output is expected and which discipline the work belongs to. The body tells you what done looks like. If the label and the body disagree, ask in the thread; the body usually wins.
+**Issue shape.** Every issue carries a label from the [intent taxonomy](labels.md): `feature`, `spike`, `bug`, `concept`, `asset`, `sfx`, `narrative`, or `spec`. The label tells you what kind of output is expected and what kind of work it is. The body tells you what done looks like. If the label and the body disagree, ask in the thread; the body usually wins.
 
 **Acceptance criteria are the contract.** If the AC is met, the issue is done. If any of it is unclear, ask in the issue thread before opening a PR; we would rather answer a question than ask for a rework.
 
@@ -118,7 +118,7 @@ Label: `spec`.
 
 Jesse Schell (*The Art of Game Design*, 3rd ed. 2019) and Raph Koster (*A Theory of Fun*, 2004) frame design work as answering an open question toward a realised idea.
 
-**Spec**. Sketch how a feature could work, far enough to prototype it. Open direction question; output is a short [design doc](design-docs.md) (the idea and the shape) and the issues to build the first playable version. Jonathan Blow and Jenova Chen push "playable question" as the artifact: a prototype that lets the team feel the answer, not read it. "Done" is the question answered. Design has no produce label of its own because design output is always a spec that tech, art, or writing then produces; a design decision ships through another discipline's issue.
+**Spec**. Sketch how a feature could work, far enough to prototype it. Open direction question; output is a short [design doc](design-docs.md) (the idea and the shape) and the issues to build the first playable version. Jonathan Blow and Jenova Chen push "playable question" as the artifact: a prototype that lets everyone feel the answer, not read it. "Done" is the question answered. Design has no produce label of its own because design output is always a spec, and a design decision ships through a `feature`, `asset`, `sfx` or `narrative` issue.
 
 ### Audio
 

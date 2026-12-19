@@ -2,7 +2,7 @@
 
 How the bible's two voices live in the music: the themes and how they meet across the arc.
 
-The arc itself sits in [Story](../../story/INDEX.md) and [the art bible](../art/bible.md). This document maps the score onto the same beats those bibles use, so the music tracks the picture and the prose without inventing its own structure. Like the [bible](bible.md), this is the team's opening position; the per-beat shapes are the composer's.
+The arc itself sits in [Story](../../story/INDEX.md) and [the art bible](../art/bible.md). Score structure maps the score onto the same beats those bibles use, so the music tracks the picture and the prose without inventing its own structure. Like the [bible](bible.md), this is an opening position; the per-beat shapes are the composer's.
 
 ## Two themes
 
@@ -31,7 +31,3 @@ The shape of each theme is the composer's; the relation between them is what the
 ## What we are not writing
 
 Not stingers tied to gameplay events. Not a victory cue every round. Not a separate menu theme that lives outside the world. The score is the world's, not the game-shell's.
-
-## Owners
-
-The composer holds the themes. The engine team holds the seam between composition and runtime ([Tech Pipeline](tech-pipeline.md)). Sound effects are their own work, mixed by the [sound mixing](sound-mixing.md) guide.

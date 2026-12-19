@@ -1,8 +1,8 @@
 # Colour Grade Pipeline
 
-The garden in late afternoon is warm, saturated, gleaming. The same garden in Reality is cooler, looser, weather in the air. Same silhouettes, same staging, different register. Volley! ships both, and the seam where the artist's neutral PNG becomes a registered surface is a runtime colour grade.
+The garden in late afternoon is warm, saturated, gleaming. The same garden in Reality is cooler, looser, weather in the air. Same silhouettes, same staging, different register. Volley! ships both. A runtime colour grade turns the neutral PNG its maker paints into a registered surface.
 
-This document fixes the grading contract: what the artist delivers, what the engine applies, and where each style's grade lives.
+The grading contract covers the neutral PNG its maker paints, the grade the runtime shader applies, and where each style's grade lives.
 
 ## Why a grade lives in code
 
