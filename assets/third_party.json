@@ -25,5 +25,52 @@
       "license_notice": "assets/fonts/nunito_license.txt"
     }
   ],
-  "sounds": []
+  "sounds": [
+    {
+      "files": [
+        "assets/sfx/racket_hit_gentle_1.wav",
+        "assets/sfx/racket_hit_gentle_2.wav",
+        "assets/sfx/racket_hit_gentle_3.wav",
+        "assets/sfx/racket_hit_gentle_4.wav",
+        "assets/sfx/racket_hit_gentle_5.wav",
+        "assets/sfx/racket_hit_gentle_6.wav"
+      ],
+      "changes": "Cut into single hits, levels matched, faded out, converted to 16-bit 44.1 kHz",
+      "sound_url": "https://freesound.org/people/jamesdrake89/sounds/662263/",
+      "sound_name": "Tennis Forehand 2",
+      "author_url": "https://freesound.org/people/jamesdrake89/",
+      "author_name": "jamesdrake89",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "license_name": "Creative Commons 0"
+    },
+    {
+      "files": [
+        "assets/sfx/racket_hit_hard_1.wav",
+        "assets/sfx/racket_hit_hard_2.wav",
+        "assets/sfx/racket_hit_hard_3.wav"
+      ],
+      "changes": "Cut into single hits, mixed to mono, levels matched, faded out, converted to 16-bit 44.1 kHz",
+      "sound_url": "https://freesound.org/people/jacklilley/sounds/338122/",
+      "sound_name": "Tennis Ball being hit",
+      "author_url": "https://freesound.org/people/jacklilley/",
+      "author_name": "jacklilley",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "license_name": "Creative Commons 0"
+    },
+    {
+      "files": [
+        "assets/sfx/court_bounce_1.wav",
+        "assets/sfx/court_bounce_2.wav",
+        "assets/sfx/court_bounce_3.wav",
+        "assets/sfx/court_bounce_4.wav"
+      ],
+      "changes": "Cut into single bounces, mixed to mono, rumble and noise reduced, softened above 3.5 kHz, tail shortened, levels matched, converted to 16-bit 44.1 kHz",
+      "sound_url": "https://freesound.org/people/drivr3joe/sounds/533410/",
+      "sound_name": "TennisBallBounce.wav",
+      "author_url": "https://freesound.org/people/drivr3joe/",
+      "author_name": "drivr3joe",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "license_name": "Creative Commons 0"
+    }
+  ]
 }

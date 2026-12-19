@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bqd7j26158kap" path="res://scripts/entities/partner_paddle.gd" id="1_unscj"]
 [ext_resource type="SpriteFrames" uid="uid://bmartha01anim" path="res://resources/animations/martha.tres" id="2_bmne2"]
-[ext_resource type="AudioStream" uid="uid://c3n0vt2mith7b" path="res://assets/sfx/paddle_hit_3_clean_tick.sfxr" id="2_sfxr"]
+[ext_resource type="PackedScene" uid="uid://1mjq3ei1i6ir" path="res://scenes/effects/racket_hit_sound.tscn" id="2_hit_sound"]
 [ext_resource type="Texture2D" uid="uid://c833m4yxk2atr" path="res://assets/art/martha_bow.svg" id="3_kpkwm"]
 [ext_resource type="Script" uid="uid://c8iymx66khaof" path="res://scripts/core/hit_tracker.gd" id="3_tracker"]
 [ext_resource type="Script" uid="uid://deu5sl253eppb" path="res://scripts/core/paddle/ai/partner_ai_controller.gd" id="4_ai"]
@@ -33,9 +33,7 @@ rotation = 0.436
 scale = Vector2(0.6, 0.6)
 texture = ExtResource("3_kpkwm")
 
-[node name="HitSound" type="AudioStreamPlayer" parent="." unique_id=658437194]
-stream = ExtResource("2_sfxr")
-bus = &"SFX"
+[node name="HitSound" parent="." unique_id=658437194 instance=ExtResource("2_hit_sound")]
 
 [node name="HitTracker" type="Node" parent="." unique_id=494973318]
 script = ExtResource("3_tracker")
