@@ -37,9 +37,6 @@ signal partner_changed
 ## Plays as a ball passes Sam into the miss zone, louder the faster it was going.
 @export var miss_sound: ImpactSound
 
-## Swells through a consolidating ball's shake and peaks as its burst releases.
-@export var consolidation_sound: PitchedSound
-
 @export_group("Scenes")
 @export var player_paddle_scene: PackedScene
 
@@ -114,7 +111,6 @@ func _set_up_ball_tracker() -> void:
 	BallTracker.restore_resting_balls()
 	BallTracker.ball_missed.connect(_on_ball_missed)
 	BallTracker.ball_tier_advanced.connect(tier_reward_handler.on_tier_advanced)
-	BallTracker.ball_tier_advanced.connect(_on_ball_tier_advanced)
 
 
 func _restore_partner() -> void:
@@ -139,10 +135,6 @@ func _on_paddle_hit(_hitting_ball: Ball) -> void:
 func _on_ball_missed(missed_ball: Ball) -> void:
 	_volley_streak_tracker.record_miss(BallTracker.has_ball_in_play())
 	miss_sound.play_impact(missed_ball.linear_velocity.length())
-
-
-func _on_ball_tier_advanced(_advancing_ball: Ball, _new_tier: int) -> void:
-	consolidation_sound.play_take()
 
 
 func _on_auto_play_changed(is_active: bool) -> void:

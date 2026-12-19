@@ -29,7 +29,7 @@ size = Vector2(3800, 1440)
 
 [sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_consolidation"]
 
-[node name="Court" type="Node2D" unique_id=75800363 node_paths=PackedStringArray("autoplay_controller", "tier_reward_handler", "soul_burst_handler", "soul_mote_field", "soul_bound", "floor_shape", "player_spawn", "partner_spawn", "court_ball_spawn", "miss_sound", "consolidation_sound")]
+[node name="Court" type="Node2D" unique_id=75800363 node_paths=PackedStringArray("autoplay_controller", "tier_reward_handler", "soul_burst_handler", "soul_mote_field", "soul_bound", "floor_shape", "player_spawn", "partner_spawn", "court_ball_spawn", "miss_sound")]
 script = ExtResource("1_tbgi4")
 arc_height_max = 120.0
 autoplay_controller = NodePath("AutoplayController")
@@ -42,7 +42,6 @@ player_spawn = NodePath("PlayerSpawn")
 partner_spawn = NodePath("PartnerSpawn")
 court_ball_spawn = NodePath("CourtBallSpawn")
 miss_sound = NodePath("MissSound")
-consolidation_sound = NodePath("ConsolidationSound")
 player_paddle_scene = ExtResource("9_0tnpc")
 
 [node name="CourtBackground" type="CanvasLayer" parent="." unique_id=1053024008]
@@ -88,9 +87,10 @@ landing_sound = NodePath("../LandingSound")
 
 [node name="SoulMoteField" parent="." unique_id=365321560 instance=ExtResource("21_smf")]
 
-[node name="TierRewardHandler" type="Node" parent="." unique_id=577807746 node_paths=PackedStringArray("soul_burst_handler")]
+[node name="TierRewardHandler" type="Node" parent="." unique_id=577807746 node_paths=PackedStringArray("soul_burst_handler", "consolidation_sound")]
 script = ExtResource("18_trh")
 soul_burst_handler = NodePath("../SoulBurstHandler")
+consolidation_sound = NodePath("../ConsolidationSound")
 
 [node name="PartnerSpawn" type="Marker2D" parent="." unique_id=618859562]
 position = Vector2(700, 0)
