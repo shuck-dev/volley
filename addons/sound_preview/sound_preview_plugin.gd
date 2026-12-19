@@ -102,7 +102,7 @@ func _step_selection(file_list: ItemList, step: int) -> void:
 	_inspect_selected_sound()
 
 
-# Only a sound opens, so arrowing past a scene or a model loads nothing.
+# Arrowing past scenes and models would load each one, so only a sound opens.
 func _inspect_selected_sound() -> void:
 	var stream := _selected_sound()
 
