@@ -1,20 +1,29 @@
 # Asset License
 
-All art, music, sound effects, and narrative content in this repository are:
+Except for the [third-party assets](#third-party-assets) listed below, all art, music, sound effects, and narrative content in this repository are:
 
 **Copyright © 2026 Josh Hartley. All rights reserved.**
 
 This includes, but is not limited to:
 
-- Visual art: sprites, textures, illustrations, concept art, UI elements, fonts (unless otherwise noted per-font).
+- Visual art: sprites, textures, illustrations, concept art, UI elements.
 - Audio: music, sound effects, voice recordings, stingers.
 - Narrative: character names, story beats, dialogue, barks, written in-game text, item descriptions, world lore.
-
-Fraunces and Nunito in `assets/fonts/` are third-party fonts under the SIL Open Font License 1.1. Their notices are in `assets/fonts/fraunces_license.txt` and `assets/fonts/nunito_license.txt` and ship with every build.
 
 These assets are made publicly visible so the game can be developed in the open, but they are **not licensed for reuse, redistribution, modification, or commercial use**. You may not extract, repackage, or ship these assets in any other project.
 
 The source code of this project is separately licensed under the MIT License; see [LICENSE](LICENSE). Forks of the code are welcome under MIT, but forks must remove or replace all assets covered by this notice before distribution.
+
+## Third-party assets
+
+Some assets come from other creators, or are made from their work. Each one stays under its own license, and Josh Hartley claims no ownership of the original work. That license decides whether you may reuse the asset. Where it does not clearly allow reuse, treat the asset as not licensed for reuse outside this game.
+
+| Asset | Source | License |
+|---|---|---|
+| `assets/fonts/` Fraunces | [The Fraunces Project Authors](https://github.com/undercasetype/Fraunces) | SIL Open Font License 1.1, [notice](assets/fonts/fraunces_license.txt) |
+| `assets/fonts/` Nunito | [The Nunito Project Authors](https://github.com/googlefonts/nunito) | SIL Open Font License 1.1, [notice](assets/fonts/nunito_license.txt) |
+
+The font notices ship with every build. A change that adds a third-party asset adds its row to this table. An asset whose license forbids sharing the file publicly does not go in this repository.
 
 ## Contributions
 
