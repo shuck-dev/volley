@@ -29,14 +29,13 @@ func play_take(semitones := 0.0) -> void:
 	if now_msec - _last_play_msec < min_gap_seconds * 1000.0:
 		return
 
-	_last_play_msec = now_msec
-
 	var voices := get_stream_playback() as AudioStreamPlaybackPolyphonic
 
 	# A stopped player, such as one leaving the tree, has no playback to add voices to.
 	if voices == null:
 		return
 
+	_last_play_msec = now_msec
 	voices.play_stream(take, 0.0, 0.0, _pitch_for(semitones))
 
 
