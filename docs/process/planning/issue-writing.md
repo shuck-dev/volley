@@ -10,7 +10,7 @@ Shuck plans internally in Linear and mirrors the public work to GitHub issues. O
 
 ## Reading issues
 
-If you have landed here as a contributor, welcome. Reading an issue well lets you dive in with confidence. The practical side, picking up an issue, running the project, submitting a PR, lives in [`CONTRIBUTING.md`](../../CONTRIBUTING.md).
+If you have landed here as a contributor, welcome. Reading an issue well lets you dive in with confidence. The practical side, picking up an issue, running the project, submitting a PR, lives in [`CONTRIBUTING.md`](../../../CONTRIBUTING.md).
 
 **Issue shape.** Every issue carries a label from the [intent taxonomy](labels.md): `feature`, `spike`, `bug`, `concept`, `asset`, `sfx`, `narrative`, or `spec`. The label tells you what kind of output is expected and what kind of work it is. The body tells you what done looks like. If the label and the body disagree, ask in the thread; the body usually wins.
 
@@ -22,7 +22,7 @@ If you have landed here as a contributor, welcome. Reading an issue well lets yo
 
 ## Principles
 
-Applies to every issue, every discipline.
+Applies to every issue, whatever its kind of work.
 
 **Write outcomes, not tasks.** An issue describes what the system, player, or asset will look like when the work is done. It does not describe the steps or the files. Inspired by Mike Cohn's reminder that stories named "update the database" are tasks in disguise.
 
@@ -44,9 +44,9 @@ Applies to every issue, every discipline.
 
 ## The intent labels
 
-The label set is trimmed to the intents in real use. Each label names a discipline and the kind of output expected:
+The label set is trimmed to the intents in real use. Each label names a kind of work and the output expected:
 
-| Discipline   | Labels                       |
+| Kind of work | Labels                       |
 | ------------ | ---------------------------- |
 | tech         | `spike`, `feature`, `bug`    |
 | art          | `concept`, `asset`           |
@@ -60,7 +60,7 @@ Some issues answer a question before any output is committed: can we, how would 
 
 "Done" means the question is answered and a decision is documented. Coverage matters more than polish. A prototype that kills three options and points at a fourth is a win.
 
-We work prototype first. A design doc on an exploring issue is an idea and its rough shape, not a spec; play settles the details. See [Design Docs](design-docs.md).
+We work prototype first. A design doc on an exploring issue is an idea and its rough shape, not a spec; play settles the details. See [Design Docs](../design-docs.md).
 
 Timebox exploratory work. Kent Beck's original spike, in *Extreme Programming Explained* (1999), is time-bounded investigation producing knowledge, not shippable code.
 
@@ -80,7 +80,7 @@ Acceptance criteria confirm the bug is gone and nothing adjacent regressed.
 
 ---
 
-## By discipline
+## By kind of work
 
 ### Tech
 
@@ -98,7 +98,7 @@ A spike for a feature that does not yet exist in the game is filed as at least t
 
 Labels: `concept`, `asset`.
 
-The discipline-level reference is the [art bible](https://github.com/shuck-dev/volley/blob/main/docs/process/art/bible.md): a living document of silhouette rules, palette, line, mood, era, faction. Issues lean on the bible rather than repeating it. Chris Solarski (*Drawing Basics and Video Game Art*, 2012) and Riot's public art team posts set the pattern.
+The reference for art work is the [art bible](https://github.com/shuck-dev/volley/blob/main/docs/process/art/bible.md): a living document of silhouette rules, palette, line, mood, era, faction. Issues lean on the bible rather than repeating it. Chris Solarski (*Drawing Basics and Video Game Art*, 2012) and Riot's public art team posts set the pattern.
 
 **Concept** (explore). Concept work. Carries: function in world, silhouette and read at distance, mood words, reference board, constraints (palette band, era, faction). "Done" is when the concept answers the direction question the art director asked, per Samwise Didier (Blizzard, GDC) and Jaime Jones (Bungie, GDC 2018). Polish is not the point; coverage of options is.
 
@@ -118,7 +118,7 @@ Label: `spec`.
 
 Jesse Schell (*The Art of Game Design*, 3rd ed. 2019) and Raph Koster (*A Theory of Fun*, 2004) frame design work as answering an open question toward a realised idea.
 
-**Spec**. Sketch how a feature could work, far enough to prototype it. Open direction question; output is a short [design doc](design-docs.md) (the idea and the shape) and the issues to build the first playable version. Jonathan Blow and Jenova Chen push "playable question" as the artifact: a prototype that lets everyone feel the answer, not read it. "Done" is the question answered. Design has no produce label of its own because design output is always a spec, and a design decision ships through a `feature`, `asset`, `sfx` or `narrative` issue.
+**Spec**. Sketch how a feature could work, far enough to prototype it. Open direction question; output is a short [design doc](../design-docs.md) (the idea and the shape) and the issues to build the first playable version. Jonathan Blow and Jenova Chen push "playable question" as the artifact: a prototype that lets everyone feel the answer, not read it. "Done" is the question answered. Design has no produce label of its own because design output is always a spec, and a design decision ships through a `feature`, `asset`, `sfx` or `narrative` issue.
 
 ### Audio
 
@@ -221,11 +221,11 @@ The project is developed openly. Issues are public, and strangers land on them f
 
 **Assume no context at all.** The contributor has not read the design docs, has not played the game, does not know what a "timeout" means in our vocabulary. Link and define, briefly, anything that would otherwise require tribal knowledge. The first sentence of the issue body should tell a stranger what this piece of the game is.
 
-**State the discipline and the label plainly.** "This is an art asset issue. We need a 2D sprite sheet." or "This is a tech feature issue. We need a new signal wired into the game loop." Labels are data; the body tells a human what the labels mean for them.
+**State the kind of work and the label plainly.** "This is an art asset issue. We need a 2D sprite sheet." or "This is a tech feature issue. We need a new signal wired into the game loop." Labels are data; the body tells a human what the labels mean for them.
 
 **Give entry points into the codebase.** Not "implement this in the shop system", but "the shop system lives in `scenes/shop/`; the current entry point is `scripts/shop/shop.gd`. You will most likely touch these files, though you are welcome to restructure." Contributors save hours if the starting path is named.
 
-**Make the merge criteria concrete.** Beyond acceptance criteria, what does a reviewer check? Tests green, lint green, manual playtest of the affected scene, screenshots for UI changes. State it if the issue has anything beyond the project defaults in [`CONTRIBUTING.md`](../../CONTRIBUTING.md).
+**Make the merge criteria concrete.** Beyond acceptance criteria, what does a reviewer check? Tests green, lint green, manual playtest of the affected scene, screenshots for UI changes. State it if the issue has anything beyond the project defaults in [`CONTRIBUTING.md`](../../../CONTRIBUTING.md).
 
 **Close the loop in public.** When an issue lands, the PR link, the release it shipped in, and a thank-you in the issue thread make the next contributor more likely to engage. A closed issue with no trail is demotivating.
 
@@ -237,7 +237,7 @@ For open-source contributors, the standard view of an issue is on GitHub. Here i
 
 **Title and body.** The body is Markdown. Images, code blocks, links, and headings all render. Keep the title short; put detail in the body.
 
-**Labels.** Applied per issue. Our set is listed in "By discipline" above. Each label's description leads with its discipline group (`tech:`, `art:`, `audio:`, `writing:`, `design:`) so the family reads at a glance. `good first issue` is applied by contributors themselves to issues that turned out to be approachable.
+**Labels.** Applied per issue. Our set is listed in "By kind of work" above. Each label's description leads with its group (`tech:`, `art:`, `audio:`, `writing:`, `design:`) so the family reads at a glance. `good first issue` is applied by contributors themselves to issues that turned out to be approachable.
 
 **Assignees.** An issue with an assignee is being worked on. An unassigned issue is open for anyone to claim by commenting. Self-assignment works if you have push access; otherwise comment and a maintainer will assign you.
 
@@ -261,7 +261,7 @@ Internal to Shuck. Covers cycles, estimates, priority, and typed relationships t
 
 **New issues go to Backlog, no cycle.** Josh promotes issues to Ready and adds them to cycles. Triage is for external/incoming issues only, not for our own work.
 
-**Labels by discipline.** Pick the most specific label that fits the intent and discipline. If in doubt between `feature` and `spike`, ask whether there is a committed output (feature) or an open question (spike). Between `spec` and `feature`, ask whether the work answers how something should behave (spec) or builds it (feature).
+**Labels by kind of work.** Pick the most specific label that fits the intent and the kind of work. If in doubt between `feature` and `spike`, ask whether there is a committed output (feature) or an open question (spike). Between `spec` and `feature`, ask whether the work answers how something should behave (spec) or builds it (feature).
 
 **Fibonacci estimates.** 1, 2, 3, 5, 8, 13, 21. Bugs are 0. Spikes are 1. Stories stay unpointed until Josh sizes them.
 

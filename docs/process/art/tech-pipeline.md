@@ -28,7 +28,7 @@ Switch via `project.godot` → `rendering/renderer/rendering_method` (and `rende
 
 ### Authoring
 
-Artists deliver **PNG, sRGB, 32-bit with alpha**. No interlacing, no colour profiles embedded (Godot strips them; exported profile mismatches cause subtle hue drift). SVG is acceptable for a handful of graphic props and UI marks that need to scale cleanly across resolutions (see the existing `assets/art/martha_bow.svg` and `assets/ui/friend_pick_note.svg`), but the default is PNG because the bible calls for line with life in it, and SVG renders the line mechanically.
+Sprites are **PNG, sRGB, 32-bit with alpha**. No interlacing, no colour profiles embedded (Godot strips them; exported profile mismatches cause subtle hue drift). SVG is acceptable for a handful of graphic props and UI marks that need to scale cleanly across resolutions (see the existing `assets/art/martha_bow.svg` and `assets/ui/friend_pick_note.svg`), but the default is PNG because the bible calls for line with life in it, and SVG renders the line mechanically.
 
 Deliverables target their intended on-screen role, with headroom for upscaling. The base resolution is 1080p, but 4K and ultrawide are first-class display targets: assets authored at exactly 1x will soften when the viewport scales up. The working rule:
 
@@ -42,7 +42,7 @@ Two authored scales ship alongside the @2x base:
 - **@1x** for assets shown much smaller in UI than in the world (item thumbnails), where aliasing at runtime-downscale is visible.
 - **@1x** for nine-slice `StyleBoxTexture` pieces such as the plank behind an interface button, because slice margins draw at the texture's pixel size.
 
-Default to @2x only. Add scales as the need shows up in review, not preemptively. The consistent rule is that artists author above target pixel density so the downscale path carries the weight, not the upscale path.
+Default to @2x only. Add scales as the need shows up in review, not preemptively. The consistent rule is to author above target pixel density so the downscale path carries the weight, not the upscale path.
 
 ### Temporary art
 
@@ -94,7 +94,7 @@ Volley!'s animation philosophy is **fewer frames, better chosen**. Technical cho
 
 **Individual PNG frames**, not sprite sheets. Reasons:
 
-- Artists iterate on single frames without re-exporting a whole sheet.
+- A single frame changes without re-exporting a whole sheet.
 - Godot's `AnimatedSprite2D` + `SpriteFrames` resource assembles frames in the editor with no rebuild step.
 - Frame reordering, insertion, and deletion are trivial in version control.
 - Sheets only win on memory; at Volley!'s character count that saving is in the tens of MB.
@@ -111,7 +111,7 @@ Characters use **`AnimatedSprite2D` with a `SpriteFrames` resource per character
 
 Indicative budgets, framed in traditional animator terms. The base tick is **24 frames per second**, matching the century-old feature-animation standard: per traditional animation practice, fully animated films are drawn on twos (12 unique drawings per second) and step up to ones (24) for fast action, so 24 fps is the tick the drawings slot into rather than the drawing rate itself. Indie 2D game references sit on the same tick: per Cuphead's creators, StudioMDHR animate on ones at 24 fps while the game runs at 60; per Hollow Knight's art breakdowns and Rain World's rigging, hand-drawn states read at roughly 12 unique drawings per second even when the engine presents them at 60. Volley! picks 24 as the base tick and defaults to on-twos, stepping up or down per state.
 
-"On ones" is every tick (24 dps), "on twos" is every other tick (12 dps), "on fours" every fourth (6 dps), "on sixes" every sixth (4 dps). Godot's `SpriteFrames` authors in FPS rather than step counts; the column below gives both so an animator and an integrator read the same row.
+"On ones" is every tick (24 dps), "on twos" is every other tick (12 dps), "on fours" every fourth (6 dps), "on sixes" every sixth (4 dps). Godot's `SpriteFrames` authors in FPS rather than step counts; the column below gives both so the same row reads in either unit.
 
 | State | Frames | Step | Equivalent FPS | Notes |
 |---|---|---|---|---|
@@ -122,7 +122,7 @@ Indicative budgets, framed in traditional animator terms. The base tick is **24 
 | React (celebrate, sigh, shrug) | 4-8 | on twos to threes | 8-12 | Body language; character moment. |
 | Enter / exit | 3-6 | on twos | 12 | Scene transitions. |
 
-**Anticipation, contact, follow-through on every meaningful action.** The bible's rule; the numbers above are scaffolding for it. Steps may vary within a single state: an idle breathing on fours may drop to sixes at the end of the loop, a follow-through on twos may ease into fours as energy dissipates. Animators pick the step that reads; the table is the starting point, not the ceiling.
+**Anticipation, contact, follow-through on every meaningful action.** The bible's rule; the numbers above are scaffolding for it. Steps may vary within a single state: an idle breathing on fours may drop to sixes at the end of the loop, a follow-through on twos may ease into fours as energy dissipates. The step that reads wins; the table is the starting point, not the ceiling.
 
 ### Style-bend moments
 
@@ -166,7 +166,7 @@ Volley!'s lighting is **painted first, runtime second.**
 
 ### Painted
 
-Shadows, form lighting, and ambient occlusion are **painted into the sprites** by the artist. Oga's watercolour afternoons are not a shader; they are a painting. Runtime lighting cannot recover what the painting establishes, and fighting the painted light with runtime light produces the mechanical, over-rendered look the bible rejects.
+Shadows, form lighting, and ambient occlusion are **painted into the sprites** by their maker. Oga's watercolour afternoons are not a shader; they are a painting. Runtime lighting cannot recover what the painting establishes, and fighting the painted light with runtime light produces the mechanical, over-rendered look the bible rejects.
 
 This is tractable because characters occupy a narrow spatial range per venue: paddle positions are constrained, the ball's path is readable, and the camera is near-static. The painted light in a venue is the light the characters see, and the characters are painted to match it.
 
@@ -260,12 +260,12 @@ The bible's "time stretches at the moment of impact" is implemented as `Engine.t
 
 ## Asset delivery pipeline
 
-The workflow that takes a finished asset from an artist's machine to the game.
+The workflow that takes a finished asset from its maker's machine to the game. The asset belongs to its maker, and anyone may take it through to its PR.
 
-1. **Brief.** The artist receives the bible, direction, the Tech Art Pipeline, and the issue. Per-asset briefs reference the bible sections that apply rather than restating them.
-2. **Draft.** Artist delivers WIP through the shared board (not the repo) until sign-off.
-3. **Final.** Artist delivers the final PNG (and source file: `.psd`, `.ase`, `.clip`, `.procreate`) into a staging folder in the shared board. Source files are not committed to the repo; only the exported PNG is.
-4. **Integration PR.** A Volley! contributor opens a PR that:
+1. **Brief.** The maker reads the bible, direction, the Tech Art Pipeline, and the issue. Per-asset briefs reference the bible sections that apply rather than restating them.
+2. **Draft.** The maker shares WIP through the shared board (not the repo) until sign-off.
+3. **Final.** The maker exports the final PNG with its target path in the filename (see [File naming at delivery](#file-naming-at-delivery)). The PNG and its source file (`.psd`, `.ase`, `.clip`, `.procreate`) go into a staging folder in the shared board. Source files are not committed to the repo; only the exported PNG is.
+4. **PR.** Whoever has the asset opens a PR that:
     - Places the PNG under the right `assets/...` path.
     - Commits the `.import` sidecar generated by opening Godot.
     - Wires the sprite into the relevant scene (`node_ops` + `save_scene`, never by hand-editing `.tscn`).
@@ -273,11 +273,11 @@ The workflow that takes a finished asset from an artist's machine to the game.
     - Verifies with `spatial_audit` and a smoke play.
 5. **Review.** The PR carries the `asset` label (art, produce tier). Label-dispatched specialist reviewers pick it up from there; asset-pipeline checks import settings, path, and `.import` sidecar, and godot-scene checks scene wiring. Integration work that grows a new engine capability instead carries `feature` (tech, produce); spikes like this document carry `spike`.
 
-The artist does not open PRs. The integration PR is the contract: everything needed to get the asset into the game lives there, reviewable in one place.
+The PR is the contract: everything needed to get the asset into the game lives there, reviewable in one place.
 
 ### File naming at delivery
 
-Artists deliver with the target path baked into the filename so the integrator can drop it in without guessing:
+The asset's maker bakes its target path into the filename. Whoever opens the PR can then place the file without guessing:
 
 ```
 characters_martha_idle_01.png
@@ -286,13 +286,13 @@ surfaces_grip_tape.png
 vfx_hit_spark_frames.png
 ```
 
-Underscore-separated; the first segment matches the folder under `assets/`. The integrator strips the prefix when committing.
+Underscore-separated; the first segment matches the folder under `assets/`. The PR's author strips the prefix when committing.
 
 Frame indexing is two-digit zero-padded (`_01`, `_02`, …, `_99`). If an animation runs past 99 frames, switch to letter indexing (`_a`, `_b`, …, `_z`, `_aa`, …) rather than widening to three digits; the letter sequence reads unambiguously and sorts correctly at any count, and 100+ frames on a single state is rare enough that the visual break from digits is a useful signal something has gone outside the frame budget.
 
 ### Source files
 
-`.psd`, `.ase`, `.clip`, `.procreate` live in the shared board under a mirrored folder tree. Never committed to the repo. When an asset needs revision, the integrator links the PR to the source file path in the board; the artist edits the source, re-exports, re-delivers.
+`.psd`, `.ase`, `.clip`, `.procreate` live in the shared board under a mirrored folder tree. Never committed to the repo. When review asks for a change, the PR links the source file's path in the board. The asset's maker edits the source and exports again with the target path. Whoever holds the PR pushes the new PNG.
 
 ---
 

@@ -15,7 +15,7 @@ If the Carnival clears, week two carries on with the cycle's in-flight work; the
 
 ### Cycle-close Monday (day 14): Cycle retro
 
-The end-of-cycle reflection fires on the cycle-close Monday. Per `project-management.md`, the buffer day also covers next-cycle setup.
+The end-of-cycle reflection fires on the cycle-close Monday. Per [Project Management](planning/project-management.md), the buffer day also covers next-cycle setup.
 
 ## What rolls forward
 

@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Issue writing guide
-    url: https://github.com/shuck-dev/volley/blob/main/docs/process/issue-writing.md
+    url: https://github.com/shuck-dev/volley/blob/main/docs/process/planning/issue-writing.md
     about: How our issues are structured, what the labels mean, and how to read them.
   - name: Contributing guide
     url: https://github.com/shuck-dev/volley/blob/main/CONTRIBUTING.md

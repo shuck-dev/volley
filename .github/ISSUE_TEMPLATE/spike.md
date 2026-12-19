@@ -4,7 +4,7 @@ about: Timeboxed investigation of a technical unknown
 labels: spike
 ---
 
-<!-- Guide: docs/process/issue-writing.md -->
+<!-- Guide: docs/process/planning/issue-writing.md -->
 
 SPIKE: [question]
 So that [downstream decision that depends on the answer]

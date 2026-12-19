@@ -60,7 +60,7 @@ The bible's calibration paragraph is the answer in one line: characters as simpl
 
 ## Reality is a different rig
 
-Reality, the second style, is a different game with different tooling. It is not pong. It is interaction-driven scenes in the protagonist's hometown: walking into a room, doing small attentive things, leaving. The interaction surfaces, scene state, and dialogue layering are downstream design (`SH-279`); none of the Construction rig described above carries over directly. The artist work for Reality lands once that tooling exists.
+Reality, the second style, is a different game with different tooling. It is not pong. It is interaction-driven scenes in the protagonist's hometown: walking into a room, doing small attentive things, leaving. The interaction surfaces, scene state, and dialogue layering are downstream design (`SH-279`); none of the Construction rig described above carries over directly. Art for Reality lands once that tooling exists.
 
 ---
 

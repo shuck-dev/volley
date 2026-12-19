@@ -30,7 +30,7 @@ A layer underneath the structure. It sits next to the grief, not under it.
 
 The pull is the urge to do the destructive thing when nothing forces it. To jump from the bridge. To swerve into traffic. The cliff is the specific shape of this for them: the place the friend died, the place the protagonist did not go that day. The structure holds them present in the loss; it also holds them present alongside this. Grief is what they are sheltering from. The void is what they live alongside, daily.
 
-It surfaces in places the artist and animator can feel for, not script:
+It surfaces in places each maker can feel for, not script:
 
 - The cliffhanger leap to the next venue. The player triggers it; the world thins on the brink of something else; the choice to fall is theirs.
 - The locked gate at the back of the garden. The protagonist tries it. It does not open. They turn back.
