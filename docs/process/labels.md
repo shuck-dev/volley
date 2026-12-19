@@ -115,7 +115,7 @@ The reviewer verdict is not a label. Specialist reviewers from `.claude/agents/`
 
 ### Merge gate
 
-The required status checks are `Tests` and `Lint`. The maintainer reviews and merges by hand (Merge when ready); that manual merge is the approval. The agent reviewer verdict (the bot synthesis review) is attribution, not a required check. GitHub's native merge queue rebases each PR on `main` before it merges.
+The required status checks are `Tests` and `Lint`. The maintainer reviews and merges by hand (Merge when ready); that manual merge is the approval. The agent reviewer verdict (the bot synthesis review) is attribution, not a required check. GitHub's native merge queue tests each PR against the latest `main` before it merges.
 
 ### Dependency updates
 
