@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check comment prose in .gd, .py, .sh and .yml files, covering sentence structure, issue references, semicolons, colons, and the GDScript file header cap.
+"""Check comment prose in .gd, .py, .sh, .yml and shader files, covering sentence structure, issue references, semicolons, colons, and the file header cap.
 Every prose comment line ends a sentence, and an issue reference sits last before the final full stop or right after `todo:`, which always carries one.
 A GDScript file carries no section divider, and a test file carries no header comment detached from the line below it.
 """
@@ -38,11 +38,16 @@ SECTION_DIVIDER = re.compile(r"^#+\s*[-=_*~#]{3,}")
 TEST_FILE = re.compile(r"(^|/)tests/(.*/)?test_[^/]*\.gd$")
 TEST_COMMENT_ALLOWED = re.compile(r"^#+\s*(todo:|gdlint:|gdformat:)", re.IGNORECASE)
 HEREDOC_START = re.compile(r"(?<!<)<<-?\s*[\"']?(\w+)[\"']?")
+SHADER_SUFFIXES = (".gdshader", ".gdshaderinc")
+MAX_BLOCK_LINES = 2
 
 
 def comment_pattern(path):
     if path.endswith(".gd"):
         return re.compile(r"^(\s*)(##|#)(.*)$")
+
+    if path.endswith(SHADER_SUFFIXES):
+        return re.compile(r"^(\s*)(//)(.*)$")
 
     return re.compile(r"^(\s*)(#)(.*)$")
 
@@ -87,7 +92,7 @@ def comment_candidates(lines, path, skip_commented_code=False):
 
         started = HEREDOC_START.search(line)
 
-        is_shell_command = started is not None and not line.lstrip().startswith("#") and not path.endswith((".gd", ".py"))
+        is_shell_command = started is not None and not line.lstrip().startswith("#") and not path.endswith((".gd", ".py", *SHADER_SUFFIXES))
 
         if is_shell_command and any(later.strip() == started.group(1) for later in lines[index + 1 :]):
             heredoc_end = started.group(1)
@@ -489,6 +494,33 @@ def find_long_file_headers(lines, path):
     return found
 
 
+def find_long_shader_blocks(lines, path):
+    """Shader comment blocks as (first line index, line count) where a run of `//` lines passes two, the file header included.
+    A `/** */` doc comment is left alone, since its star-prefixed lines are not `//` comments.
+    """
+    found = []
+
+    if not path.endswith(SHADER_SUFFIXES):
+        return found
+
+    index = 0
+
+    while index < len(lines):
+        if not lines[index].lstrip().startswith("//"):
+            index += 1
+            continue
+
+        start = index
+
+        while index < len(lines) and lines[index].lstrip().startswith("//"):
+            index += 1
+
+        if index - start > MAX_BLOCK_LINES:
+            found.append((start, index - start))
+
+    return found
+
+
 def main(arguments):
     failed = False
 
@@ -555,6 +587,10 @@ def main(arguments):
         for start, count in find_long_file_headers(lines, path):
             failed = True
             print(f"{path}:{start + 1}: file header runs to {count} lines, keep it to two")
+
+        for start, count in find_long_shader_blocks(lines, path):
+            failed = True
+            print(f"{path}:{start + 1}: comment block runs to {count} lines, keep it to two")
 
     return 1 if failed else 0
 

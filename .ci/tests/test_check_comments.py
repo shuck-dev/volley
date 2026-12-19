@@ -173,5 +173,56 @@ class FlagsUnmarkedDocstringNames(unittest.TestCase):
         self.assertTrue(f"{path}:3: docstring names a code identifier bare" in output.getvalue())
 
 
+class ChecksShaderComments(unittest.TestCase):
+    def problems(self, source, path="a.gdshader"):
+        with tempfile.TemporaryDirectory() as directory:
+            shader = Path(directory) / path
+            shader.write_text(source)
+
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                check_comments.main([str(shader)])
+
+        return output.getvalue()
+
+    def test_three_line_block_is_flagged(self):
+        source = "// One.\n// Two.\n// Three.\nshader_type canvas_item;\n"
+
+        self.assertTrue("comment block runs to 3 lines" in self.problems(source))
+
+    def test_two_line_block_passes(self):
+        self.assertEqual(self.problems("// One.\n// Two.\nshader_type canvas_item;\n"), "")
+
+    def test_each_block_is_counted_on_its_own(self):
+        source = "// One.\n// Two.\nuniform float a;\n// Three.\n// Four.\nuniform float b;\n"
+
+        self.assertEqual(self.problems(source), "")
+
+    def test_semicolon_in_comment_is_flagged(self):
+        self.assertTrue("semicolon" in self.problems("// One; two.\nuniform float a;\n"))
+
+    def test_hash_line_is_not_a_comment(self):
+        self.assertEqual(self.problems('# one; two\n#include "res://a.gdshaderinc"\n'), "")
+
+    def test_double_slash_in_code_is_not_a_comment(self):
+        self.assertEqual(self.problems("float half = total // 2;\n"), "")
+
+    def test_trailing_comment_is_left_alone(self):
+        self.assertEqual(self.problems("float a = 1.0; // one; two\n"), "")
+
+    def test_doc_comment_block_is_left_alone(self):
+        self.assertEqual(self.problems("/**\n * One; two.\n * Three\n * Four\n */\nuniform float a;\n"), "")
+
+    def test_shift_operator_is_not_a_heredoc(self):
+        source = "int a = 1 << count;\n// One; two.\ncount\n"
+
+        self.assertTrue("semicolon" in self.problems(source))
+
+    def test_include_file_is_checked_too(self):
+        self.assertTrue("semicolon" in self.problems("// One; two.\n", "a.gdshaderinc"))
+
+    def test_split_sentence_is_flagged(self):
+        self.assertTrue("mid-sentence" in self.problems("// One sentence that\n// carries on.\n"))
+
+
 if __name__ == "__main__":
     unittest.main()
