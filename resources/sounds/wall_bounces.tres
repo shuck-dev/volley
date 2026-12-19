@@ -1,0 +1,45 @@
+[gd_resource type="AudioStreamRandomizer" format=3 uid="uid://j0rc3t4ixjcn"]
+
+[ext_resource type="AudioStream" uid="uid://y3tiloeujwf3" path="res://assets/sfx/wall_bounce_1.wav" id="bounce_1"]
+[ext_resource type="AudioStream" uid="uid://bi22j286luq2d" path="res://assets/sfx/wall_bounce_2.wav" id="bounce_2"]
+[ext_resource type="AudioStream" uid="uid://brk5820htjjwp" path="res://assets/sfx/wall_bounce_3.wav" id="bounce_3"]
+[ext_resource type="AudioStream" uid="uid://cahvbuw8q7b3y" path="res://assets/sfx/wall_bounce_4.wav" id="bounce_4"]
+[ext_resource type="AudioStream" uid="uid://hei068maf20g" path="res://assets/sfx/wall_bounce_5.wav" id="bounce_5"]
+[ext_resource type="AudioStream" uid="uid://bpfsbww6apuyt" path="res://assets/sfx/wall_bounce_6.wav" id="bounce_6"]
+[ext_resource type="AudioStream" uid="uid://bni0diy4n81u1" path="res://assets/sfx/wall_bounce_7.wav" id="bounce_7"]
+[ext_resource type="AudioStream" uid="uid://fyf2lhcgwdup" path="res://assets/sfx/wall_bounce_8.wav" id="bounce_8"]
+[ext_resource type="AudioStream" uid="uid://onde0amed071" path="res://assets/sfx/wall_bounce_9.wav" id="bounce_9"]
+[ext_resource type="AudioStream" uid="uid://cllnuw0xvjwj3" path="res://assets/sfx/wall_bounce_10.wav" id="bounce_10"]
+[ext_resource type="AudioStream" uid="uid://dxmq4x471m7cd" path="res://assets/sfx/wall_bounce_11.wav" id="bounce_11"]
+[ext_resource type="AudioStream" uid="uid://cnx3jtiv3ruum" path="res://assets/sfx/wall_bounce_12.wav" id="bounce_12"]
+[ext_resource type="AudioStream" uid="uid://dloyluh7d50js" path="res://assets/sfx/wall_bounce_13.wav" id="bounce_13"]
+[ext_resource type="AudioStream" uid="uid://cap3f2wvrumuk" path="res://assets/sfx/wall_bounce_14.wav" id="bounce_14"]
+[ext_resource type="AudioStream" uid="uid://cbmhhfo746cj2" path="res://assets/sfx/wall_bounce_15.wav" id="bounce_15"]
+[ext_resource type="AudioStream" uid="uid://dipndbb4b6ypu" path="res://assets/sfx/wall_bounce_16.wav" id="bounce_16"]
+[ext_resource type="AudioStream" uid="uid://dxb7kkd86e4eb" path="res://assets/sfx/wall_bounce_17.wav" id="bounce_17"]
+[ext_resource type="AudioStream" uid="uid://dmub8sa5dy5iw" path="res://assets/sfx/wall_bounce_18.wav" id="bounce_18"]
+[ext_resource type="AudioStream" uid="uid://8ijxcffgxp3s" path="res://assets/sfx/wall_bounce_19.wav" id="bounce_19"]
+[ext_resource type="AudioStream" uid="uid://c3uvm2bepk66y" path="res://assets/sfx/wall_bounce_20.wav" id="bounce_20"]
+
+[resource]
+streams_count = 20
+stream_0/stream = ExtResource("bounce_1")
+stream_1/stream = ExtResource("bounce_2")
+stream_2/stream = ExtResource("bounce_3")
+stream_3/stream = ExtResource("bounce_4")
+stream_4/stream = ExtResource("bounce_5")
+stream_5/stream = ExtResource("bounce_6")
+stream_6/stream = ExtResource("bounce_7")
+stream_7/stream = ExtResource("bounce_8")
+stream_8/stream = ExtResource("bounce_9")
+stream_9/stream = ExtResource("bounce_10")
+stream_10/stream = ExtResource("bounce_11")
+stream_11/stream = ExtResource("bounce_12")
+stream_12/stream = ExtResource("bounce_13")
+stream_13/stream = ExtResource("bounce_14")
+stream_14/stream = ExtResource("bounce_15")
+stream_15/stream = ExtResource("bounce_16")
+stream_16/stream = ExtResource("bounce_17")
+stream_17/stream = ExtResource("bounce_18")
+stream_18/stream = ExtResource("bounce_19")
+stream_19/stream = ExtResource("bounce_20")
