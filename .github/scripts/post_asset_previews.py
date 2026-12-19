@@ -52,15 +52,15 @@ def render_webp(png_path: str, webp_path: str) -> None:
     subprocess.run(["cwebp", "-q", "80", "-m", "6", "-mt", png_path, "-o", webp_path, "-quiet"], check=True)
 
 
-def upload(webp_path: str, key: str, upload_key: str) -> None:
+def upload(file_path: str, key: str, upload_key: str, content_type: str = "image/webp") -> None:
     credentials = base64.b64encode(f"volley:{upload_key}".encode()).decode()
     request = urllib.request.Request(
         preview_url(key),
-        data=Path(webp_path).read_bytes(),
+        data=Path(file_path).read_bytes(),
         method="PUT",
         headers={
             "Authorization": f"Basic {credentials}",
-            "Content-Type": "image/webp",
+            "Content-Type": content_type,
             "User-Agent": USER_AGENT,
         },
     )
