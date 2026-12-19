@@ -2,7 +2,7 @@
 
 Shuck is a game studio that makes things in full view of the people who might one day play them. Volley! is the first of those things.
 
-We build in the open. The repository is public, the design documents are public, the devlog is public, and the work is visible while it is happening, not only after it ships. Open development is a family of practices on a spectrum: a public commit history, an open-source codebase, design docs anyone can read, playtest feedback taken seriously and credited by name. Shuck tries to sit as far along that spectrum as the work allows.
+We build openly. The repository is public, the design documents are public, the devlog is public, and the work is visible while it is happening, not only after it ships. Open development is a family of practices on a spectrum: a public commit history, an open-source codebase, design docs anyone can read, playtest feedback taken seriously and credited by name. Shuck tries to sit as far along that spectrum as the work allows.
 
 The wager behind the practice is simple. Work seen by strangers can be remembered, recommended, and returned to. Work kept hidden cannot. A community forms in the years before a launch, not in the weeks after. The makers who show their process find the people who care about that process, and those people carry the work further than any launch-day push would.
 

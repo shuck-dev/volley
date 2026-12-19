@@ -1,6 +1,6 @@
 # Security policy
 
-Volley! is developed in the open. If you find a security issue in the code, the build pipeline, or the CI that ships releases, this page is how to get it to us.
+Volley! is developed openly. If you find a security issue in the code, the build pipeline, or the CI that ships releases, this page is how to get it to us.
 
 ## Scope
 
