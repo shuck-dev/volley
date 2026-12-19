@@ -68,7 +68,7 @@ def main():
         check=False,
         capture_output=True,
         text=True,
-        env=stage_environment(os.environ["VOLLEY_AI_DIR"]),
+        env=stage_environment(),
     )
     failure = verdict(completed.stdout)
 

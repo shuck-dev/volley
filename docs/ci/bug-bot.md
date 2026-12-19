@@ -23,19 +23,12 @@ Its file tools reach only the workspace and the staged folder, with `/proc`, `/s
 
 The stage does not run `./.ci/run_gut.sh`. It cannot write a test, so the suite could not confirm a reproduction, and running project code would widen what injected text can steer. The replay stage runs the suite once the fix stage lands.
 
-## Memory, skills and hooks
+## Memory and skills
 
-The bot runs `claude -p` without `--bare`, because bare mode ignores `CLAUDE_CODE_OAUTH_TOKEN` and does not run hooks passed with `--settings`. The short start comes from `--setting-sources user`, `--strict-mcp-config`, and the `CLAUDE_CODE_DISABLE_CLAUDE_MDS` and `CLAUDE_CODE_DISABLE_AUTO_MEMORY` settings.
+The bot runs `claude -p` without `--bare`, because bare mode ignores `CLAUDE_CODE_OAUTH_TOKEN`. The short start comes from `--setting-sources user`, `--strict-mcp-config`, and the `CLAUDE_CODE_DISABLE_CLAUDE_MDS` and `CLAUDE_CODE_DISABLE_AUTO_MEMORY` settings.
 
 `stage.py` copies only what the bot may read into one folder, passed with `--add-dir`: seven skills and `ai/godot-quirks.md`. Three agents go in as `--agents` JSON. The memory forest comes next, with an index in the prompt that opens a node only when the work touches it. A local first turn cost about 14,000 tokens, and the job summary shows the runner's figure.
 
-| Hook | Decision | Why |
-| - | - | - |
-| `git-guards.py`, `em-dash.py`, `runner-pipe-guard.py`, `injection-guard.py` | Keep | The guards on pushes, deletes, prose, piped runners and injected web text. |
-| `caps.py`, `cycle-capacity.py`, `issue-rule-gate.sh`, `linear-issue.py` | Drop | They guard Linear bodies, and the bot has no Linear tools. |
-| `battle-check.py`, `battle-reminder.py`, `approve-cleanup.sh`, `sleep-guard.py`, `limit-cause-reminder.sh`, `review-verdict-guard.sh`, `memory-scan-gate.sh` | Drop | Built for an interactive dispatcher. `battle-check.py` would loop a headless run. |
-| `pr-skill-gate.sh`, `code-style-skill-gate.sh` | Replace | The skills load through `--add-dir`. |
-
-A broken hook fails open inside Claude Code. The hook preflight comes next, ahead of any stage that writes: it runs each kept hook on a known-bad input, fails the job unless it blocks, and fails if `settings.json` holds no hooks.
+The guard hooks and their preflight come next, ahead of any stage that writes. This stage has no shell, so a Bash hook would guard nothing here.
 
 The workflow pins Claude Code to a version past v2.1.217, where `--max-budget-usd` is enforced. The dollar figure is a client-side estimate and whether an OAuth login enforces it is unconfirmed, so `--max-turns` backs it up.
