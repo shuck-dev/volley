@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Stage the skills, agents and engine quirks note the bug bot may read into one folder for --add-dir.
-Usage: stage.py <volley-ai checkout> <output folder>. Nothing outside the lists below is copied."""
+Usage: stage.py <volley-ai checkout> <staged folder>. Nothing outside the lists below is copied."""
 
 import json
 import shutil
@@ -13,13 +13,13 @@ SKILLS = ("commits", "pr", "code-style", "code-comments", "test", "godot-referen
 AGENTS = ("root-cause-analyst", "integration-scenario-author", "verifier")
 QUIRKS_FILE = "ai/godot-quirks.md"
 RUNNER_TOOLS = ("StructuredOutput", "Skill")
-JOSH_CHECKOUT = "/home/josh/gamedev/volley-ai/"
+DISPATCHER_VOLLEY_AI_PATH = Path("/home") / "josh" / "gamedev" / "volley-ai"
 
 
-def point_at_staged_copy(text, output):
+def point_at_staged_copy(text, staged_dir):
     """Rewrite the dispatcher's local checkout path to the staged folder, so a path a skill names resolves."""
 
-    return text.replace(JOSH_CHECKOUT, f"{output}/")
+    return text.replace(f"{DISPATCHER_VOLLEY_AI_PATH}/", f"{staged_dir}/")
 
 
 def split_frontmatter(text):
@@ -50,7 +50,7 @@ def agent_definition(text):
     }
 
 
-def copy_text_tree(source, destination, output):
+def copy_text_tree(source, destination, staged_dir):
     destination.mkdir(parents=True, exist_ok=True)
 
     for path in sorted(source.rglob("*")):
@@ -59,33 +59,33 @@ def copy_text_tree(source, destination, output):
         if path.is_dir():
             target.mkdir(parents=True, exist_ok=True)
         elif path.suffix == ".md":
-            target.write_text(point_at_staged_copy(path.read_text(), output))
+            target.write_text(point_at_staged_copy(path.read_text(), staged_dir))
         else:
             shutil.copy(path, target)
 
 
-def stage(ai_dir, output):
+def stage(ai_dir, staged_dir):
     for skill in SKILLS:
-        copy_text_tree(ai_dir / "skills" / skill, output / ".claude" / "skills" / skill, output)
+        copy_text_tree(ai_dir / "skills" / skill, staged_dir / ".claude" / "skills" / skill, staged_dir)
 
-    (output / QUIRKS_FILE).parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy(ai_dir / QUIRKS_FILE, output / QUIRKS_FILE)
+    (staged_dir / QUIRKS_FILE).parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(ai_dir / QUIRKS_FILE, staged_dir / QUIRKS_FILE)
 
     agents = {}
 
     for name in AGENTS:
-        text = point_at_staged_copy((ai_dir / "agents" / "claude" / f"{name}.md").read_text(), output)
+        text = point_at_staged_copy((ai_dir / "agents" / "claude" / f"{name}.md").read_text(), staged_dir)
         agents[name] = agent_definition(text)
 
-    (output / AGENTS_FILE).write_text(json.dumps(agents))
+    (staged_dir / AGENTS_FILE).write_text(json.dumps(agents))
 
 
 def main():
     ai_dir = Path(sys.argv[1]).resolve()
-    output = Path(sys.argv[2]).resolve()
-    output.mkdir(parents=True, exist_ok=True)
-    stage(ai_dir, output)
-    print(f"Staged {len(SKILLS)} skills and {len(AGENTS)} agents into {output}.")
+    staged_dir = Path(sys.argv[2]).resolve()
+    staged_dir.mkdir(parents=True, exist_ok=True)
+    stage(ai_dir, staged_dir)
+    print(f"Staged {len(SKILLS)} skills and {len(AGENTS)} agents into {staged_dir}.")
 
     return 0
 
