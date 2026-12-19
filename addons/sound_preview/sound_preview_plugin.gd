@@ -1,7 +1,7 @@
 @tool
 extends EditorPlugin
 
-## Plays the sound selected in the FileSystem dock when Space is pressed there, and stops it on a second press.
+## On Space in the FileSystem dock, plays the selected sound and opens it in the Inspector, and a second press stops it.
 ## A dock floated into its own window is out of reach, since its keys go to that window.
 
 var _player: AudioStreamPlayer
@@ -37,6 +37,8 @@ func _input(event: InputEvent) -> void:
 
 	_player.stream = stream
 	_player.play()
+
+	EditorInterface.edit_resource(stream)
 
 
 # Only the dock's file tree and file list, so a space typed into its filter or a rename still goes in.
