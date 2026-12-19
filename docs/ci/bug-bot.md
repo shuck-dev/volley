@@ -14,6 +14,7 @@ Only dry runs work so far. The claim label, the nightly count and token ledger, 
 ## Running it
 
 - **Dry run.** Run the workflow by hand from the Actions tab with `dry_run` on, which is the default. It picks a bug (name one in `issue`, or leave it blank), runs the analysis and writes the diagnosis to the job summary. It labels nothing and comments nothing. A run with `dry_run` off stops at the pick with an error.
+- **Scheduled runs are dry runs, once a night.** A cache entry named for the London date marks the night as diagnosed, so later ticks stop at the pick. It stands in for the claim label until claiming lands.
 - **Scheduled runs stay off** until the repository variable `BUG_BOT_ENABLED` is `true`. Delete the variable to stop them.
 
 ## What each job can reach

@@ -41,17 +41,34 @@ jobs:
       contents: read
     outputs:
       picked: ${{ steps.pick.outputs.picked }}
+      night: ${{ steps.night.outputs.date }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: .github
           persist-credentials: false
 
+      - name: Name tonight by its London date
+        id: night
+        run: echo "date=$(TZ=Europe/London date +%F)" >> "$GITHUB_OUTPUT"
+
+      # Until claiming lands, a cache entry is what stops every tick diagnosing the same top bug.
+      - name: Look for tonight's marker
+        id: done
+        if: github.event_name == 'schedule'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/pick/pick.json
+          key: bug-bot-night-${{ steps.night.outputs.date }}
+          lookup-only: true
+
       - name: Pick a bug
         id: pick
+        if: steps.done.outputs.cache-hit != 'true'
         env:
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
-          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          # A scheduled run is a dry run until claiming lands, so it never exits on the real-run guard.
+          DRY_RUN: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run }}
           RESPECT_WINDOW: ${{ github.event_name == 'schedule' }}
           ISSUE: ${{ inputs.issue }}
           PICK_FILE: ${{ runner.temp }}/pick/pick.json
@@ -133,3 +150,10 @@ jobs:
           PICK_FILE: ${{ runner.temp }}/pick/pick.json
           RUN_FILE: ${{ runner.temp }}/root-cause/run.json
         run: python3 .github/bug-bot/scripts/report.py
+
+      - name: Mark tonight as diagnosed
+        if: ${{ !cancelled() && github.event_name == 'schedule' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/pick/pick.json
+          key: bug-bot-night-${{ needs.pick.outputs.night }}
