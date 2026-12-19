@@ -8,10 +8,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / ".github" / "bug-bo
 
 import preflight_hooks
 import prompt
+import report
 import run_stage
 import selection
 import stage
-import writeback
 
 
 def make_issue(identifier="SH-1", priority=3, created_at="2026-01-01T00:00:00Z", **overrides):
@@ -43,9 +43,6 @@ class WindowTests(unittest.TestCase):
     def test_summer_window_follows_london_clocks(self) -> None:
         self.assertTrue(selection.in_window(utc("2026-07-01T03:00:00")))
         self.assertFalse(selection.in_window(utc("2026-07-01T07:00:00")))
-
-    def test_night_is_the_london_date(self) -> None:
-        self.assertEqual(selection.night_of(utc("2026-07-01T23:30:00")), "2026-07-02")
 
 
 class EligibilityTests(unittest.TestCase):
@@ -82,18 +79,7 @@ class OrderingTests(unittest.TestCase):
         self.assertEqual(ordered, ["urgent", "low-old", "low-new", "none"])
 
 
-class LedgerTests(unittest.TestCase):
-    def test_night_is_full_at_five_claims_or_the_token_cap(self) -> None:
-        self.assertFalse(selection.night_is_full(4, 100, 1000))
-        self.assertTrue(selection.night_is_full(5, 100, 1000))
-        self.assertTrue(selection.night_is_full(1, 1000, 1000))
-
-    def test_tokens_round_trip_through_the_ledger_line(self) -> None:
-        line = selection.ledger_line("2026-12-20", 48211, "https://example.test/run")
-
-        self.assertEqual(selection.tokens_in_ledger_comment(f"Root cause.\n\n{line}"), 48211)
-        self.assertEqual(selection.tokens_in_ledger_comment("no ledger here"), 0)
-
+class UsageTests(unittest.TestCase):
     def test_billable_tokens_leave_out_cache_reads(self) -> None:
         usage = {"input_tokens": 10, "output_tokens": 20, "cache_creation_input_tokens": 30, "cache_read_input_tokens": 9999}
 
@@ -136,12 +122,12 @@ class DiagnosisTests(unittest.TestCase):
     def test_a_capped_run_comments_its_notes(self) -> None:
         run = {"structured_output": None, "subtype": "error_max_turns", "partial_text": "Likely in ball.gd"}
 
-        self.assertTrue("Likely in ball.gd" in writeback.diagnosis_body(run))
+        self.assertTrue("Likely in ball.gd" in report.diagnosis_body(run))
 
     def test_a_diagnosis_names_the_file_and_line(self) -> None:
         output = {"file": "scripts/ball.gd", "line": 42, "summary": "Wrong flag.", "reproduction": "Throw twice.", "headless_reproducible": True}
 
-        body = writeback.diagnosis_body({"structured_output": output})
+        body = report.diagnosis_body({"structured_output": output})
 
         self.assertTrue("`scripts/ball.gd:42`" in body)
         self.assertTrue("A headless test can reproduce it." in body)

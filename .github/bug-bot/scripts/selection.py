@@ -6,7 +6,6 @@ LONDON = ZoneInfo("Europe/London")
 WINDOW_FIRST_HOUR = 4
 WINDOW_LAST_HOUR = 7
 
-TEAM_ID = "7ae806b6-e367-499e-84e3-b556bcb7b90d"
 TEAM_KEY = "SH"
 READY_STATE_ID = "3db79f36-2f0e-4952-91fe-dea458d1a69f"
 VAULT_STATE_ID = "d41fb73e-32af-40b2-a7e5-5052900ab0fc"
@@ -16,18 +15,7 @@ BUG_LABEL = "bug"
 BUG_LABEL_GROUP = "tech"
 CLAIM_LABEL = "bot-triaged"
 
-# The claim and ledger comments carry these phrases so the next run can count them from Linear.
-CLAIM_PHRASE = "Bug bot claim: night"
-LEDGER_PHRASE = "Bug bot ledger: night"
-
-NIGHTLY_PICK_LIMIT = 5
 NO_PRIORITY = 0
-
-
-def night_of(moment):
-    """Return the London date a run belongs to, which is one night's ledger key."""
-
-    return moment.astimezone(LONDON).date().isoformat()
 
 
 def in_window(moment):
@@ -82,39 +70,4 @@ def order_candidates(issues):
 def billable_tokens(usage):
     """Count the tokens a run spent that draw on the subscription, leaving out cheap cache reads."""
 
-    return sum(
-        usage.get(field, 0)
-        for field in ("input_tokens", "output_tokens", "cache_creation_input_tokens")
-    )
-
-
-def tokens_in_ledger_comment(body):
-    """Read the token count from a ledger comment, or 0 when the comment holds none."""
-
-    marker = "tokens "
-    start = body.find(marker)
-
-    if start == -1:
-        return 0
-
-    digits = ""
-
-    for character in body[start + len(marker) :]:
-        if not character.isdigit():
-            break
-
-        digits += character
-
-    return int(digits) if digits else 0
-
-
-def night_is_full(claim_count, token_total, token_cap):
-    return claim_count >= NIGHTLY_PICK_LIMIT or token_total >= token_cap
-
-
-def ledger_line(night, tokens, run_url):
-    return f"_{LEDGER_PHRASE} {night}, tokens {tokens}, run {run_url}_"
-
-
-def claim_line(night, run_url):
-    return f"_{CLAIM_PHRASE} {night}, run {run_url}_"
+    return sum(usage.get(field, 0) for field in ("input_tokens", "output_tokens", "cache_creation_input_tokens"))

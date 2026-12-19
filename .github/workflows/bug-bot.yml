@@ -28,7 +28,6 @@ concurrency:
 
 env:
   CLAUDE_CODE_VERSION: "2.1.353"
-  NIGHTLY_TOKEN_CAP: "3000000"
   ROOT_CAUSE_MAX_TURNS: "40"
   ROOT_CAUSE_MAX_BUDGET_USD: "4"
 
@@ -43,21 +42,19 @@ jobs:
       contents: read
     outputs:
       picked: ${{ steps.pick.outputs.picked }}
-      claimed: ${{ steps.pick.outputs.claimed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: .github
           persist-credentials: false
 
-      - name: Pick and claim a bug
+      - name: Pick a bug
         id: pick
         env:
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
           RESPECT_WINDOW: ${{ github.event_name == 'schedule' }}
           ISSUE: ${{ inputs.issue }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           PICK_FILE: ${{ runner.temp }}/pick/pick.json
         run: |
           mkdir -p "$(dirname "$PICK_FILE")"
@@ -114,7 +111,6 @@ jobs:
           mkdir -p "$out"
           "$VOLLEY_AI_DIR/scripts/memory/lint-graph-edges.sh" --tree > "$out/tree.txt"
           python3 .github/bug-bot/scripts/prompt.py .github/bug-bot/root-cause.md "$RUNNER_TEMP/pick/pick.json" "$out/tree.txt" "$RUNNER_TEMP/staged" > "$out/prompt.md"
-          touch "$out/started"
 
       - name: Run root-cause analysis
         env:
@@ -127,53 +123,16 @@ jobs:
           PROMPT_FILE: ${{ runner.temp }}/root-cause/prompt.md
         run: python3 .github/bug-bot/scripts/run_stage.py
 
-      - name: Show a dry run's diagnosis
-        if: needs.pick.outputs.claimed == 'false'
+      - name: Show the diagnosis in the job summary
         env:
           PICK_FILE: ${{ runner.temp }}/pick/pick.json
           RUN_FILE: ${{ runner.temp }}/root-cause/run.json
-        run: python3 .github/bug-bot/scripts/writeback.py --summary
+        run: python3 .github/bug-bot/scripts/report.py
 
       - name: Keep the run record
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: root-cause
-          path: |
-            ${{ runner.temp }}/root-cause/run.json
-            ${{ runner.temp }}/root-cause/started
+          path: ${{ runner.temp }}/root-cause/run.json
           if-no-files-found: ignore
-
-  write-back:
-    name: Write back to Linear
-    needs: [pick, root-cause]
-    if: always() && needs.pick.outputs.claimed == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          sparse-checkout: .github
-          persist-credentials: false
-
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: pick
-          path: ${{ runner.temp }}/pick
-
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        continue-on-error: true
-        with:
-          name: root-cause
-          path: ${{ runner.temp }}/root-cause
-
-      - name: Comment the diagnosis or release the claim
-        env:
-          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
-          PICK_FILE: ${{ runner.temp }}/pick/pick.json
-          RUN_FILE: ${{ runner.temp }}/root-cause/run.json
-          STARTED_FILE: ${{ runner.temp }}/root-cause/started
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: python3 .github/bug-bot/scripts/writeback.py
