@@ -22,6 +22,10 @@ def fenced(text):
     return f"{fence}text\n{shown}\n{fence}"
 
 
+def reproduction_verdict(output):
+    return "A headless test can reproduce it." if output["headless_reproducible"] else "No headless test can reproduce it."
+
+
 def diagnosis_body(run):
     output = run["structured_output"]
 
@@ -33,7 +37,7 @@ def diagnosis_body(run):
 
         return f"{reason} Last notes:\n\n{fenced(run['partial_text'])}"
 
-    verdict = "A headless test can reproduce it." if output["headless_reproducible"] else "No headless test can reproduce it."
+    verdict = reproduction_verdict(output)
 
     return (
         f"Root cause location:\n\n{fenced(output['location'])}\n\nSummary:\n\n{fenced(output['summary'])}\n\n"
@@ -48,12 +52,18 @@ def usage_line(usage):
     )
 
 
+def summary_text(pick, run):
+    usage = f"Billable tokens: {run['billable_tokens']}. First turn: {usage_line(run['first_turn_usage'])}."
+
+    return f"## Dry run\n\nIssue title:\n\n{fenced(pick['title'])}\n\n{diagnosis_body(run)}\n\n{usage}\n"
+
+
 def main():
     pick = json.loads(Path(os.environ["PICK_FILE"]).read_text())
     run = json.loads(Path(os.environ["RUN_FILE"]).read_text())
 
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
-        summary.write(f"## Dry run\n\nIssue title:\n\n{fenced(pick['title'])}\n\n{diagnosis_body(run)}\n\nBillable tokens: {run['billable_tokens']}. First turn: {usage_line(run['first_turn_usage'])}.\n")
+        summary.write(summary_text(pick, run))
 
     return 0
 
