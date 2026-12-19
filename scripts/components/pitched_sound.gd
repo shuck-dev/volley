@@ -3,7 +3,7 @@
 class_name PitchedSound
 extends AudioStreamPlayer
 
-## Lets the first play sound whatever the gap.
+## Lets the first sound play whatever the gap.
 const NEVER_PLAYED_MSEC := -1000000
 
 ## The recording each play uses, a single take or a randomizer of several.
