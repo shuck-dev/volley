@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://1mjq3ei1i6ir"]
 
-[ext_resource type="Script" uid="uid://ch63fao4nmv2k" path="res://scripts/components/racket_hit_sound.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://ch63fao4nmv2k" path="res://scripts/components/impact_sound.gd" id="1_script"]
 [ext_resource type="AudioStreamRandomizer" uid="uid://h15xv7oftwo5" path="res://resources/sounds/racket_hits_gentle.tres" id="gentle_takes"]
 [ext_resource type="AudioStreamRandomizer" uid="uid://bpygxic51ctjk" path="res://resources/sounds/racket_hits_hard.tres" id="hard_takes"]
 
