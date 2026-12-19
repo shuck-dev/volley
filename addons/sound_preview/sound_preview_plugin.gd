@@ -1,7 +1,7 @@
 @tool
 extends EditorPlugin
 
-## In the FileSystem dock, Space plays and inspects the selected sound, and Up and Down select in the file list.
+## In the FileSystem dock, Space plays and inspects the selected sound, and Up and Down select the next file.
 ## A dock floated into its own window is out of reach.
 
 var _player := AudioStreamPlayer.new()
@@ -24,14 +24,15 @@ func _input(event: InputEvent) -> void:
 		return
 
 	var file_list := dock_list as ItemList
+	var file_tree := dock_list as Tree
+	var is_up_or_down := key.keycode == KEY_UP or key.keycode == KEY_DOWN
 
 	if key.keycode == KEY_SPACE and not key.echo:
 		_play_or_stop_selected_sound()
-	elif file_list != null and _is_single_column(file_list):
-		if key.keycode == KEY_UP:
-			_step_selection(file_list, -1)
-		elif key.keycode == KEY_DOWN:
-			_step_selection(file_list, 1)
+	elif is_up_or_down and file_tree != null:
+		_select_tree_cursor.call_deferred(file_tree)
+	elif is_up_or_down and file_list != null and _is_single_column(file_list):
+		_step_selection(file_list, -1 if key.keycode == KEY_UP else 1)
 
 
 func _is_plain_press(key: InputEventKey) -> bool:
@@ -78,6 +79,20 @@ func _step_selection(file_list: ItemList, step: int) -> void:
 
 	# The dock reads the new path from this signal, as it does after a click.
 	file_list.multi_selected.emit(next_index, true)
+
+
+# The tree moves only its cursor on an arrow, so once it has, the selection follows the cursor.
+func _select_tree_cursor(file_tree: Tree) -> void:
+	var cursor := file_tree.get_selected()
+
+	if cursor == null or cursor.is_selected(0):
+		return
+
+	file_tree.deselect_all()
+	cursor.select(0)
+
+	# The dock reads the new path from this signal, as it does after a click.
+	file_tree.multi_selected.emit(cursor, 0, true)
 
 
 # With no selection, either arrow starts from the top.
