@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 # Post, or dismiss, the volley-reviewer bot's synthesis review on a PR.
-# Reads its inputs from the environment, as bot-review.yml sets them.
-# Pass --dry-run to check the inputs and print the plan without touching GitHub.
+# It reads its inputs from the environment as bot-review.yml sets them, and --dry-run prints the plan without touching GitHub.
 import base64
 import json
 import os

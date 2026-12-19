@@ -1,8 +1,7 @@
 name: Version check
 
 # Runs on a schedule and by hand, never on pull_request, so no fork code reaches the `issues: write` token.
-# Only the report job holds `issues: write`.
-# The compat job runs the repo's own code with a read-only token.
+# Only the report job holds that token, and the compat job runs the repo's own code read-only.
 
 on:
   schedule:
