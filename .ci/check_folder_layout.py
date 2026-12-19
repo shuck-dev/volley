@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Reject a folder that holds more than ten direct .gd, .tscn or .tres files.
-Sidecars do not count, subfolder files count toward their own folder, and only folders a change touches are checked."""
+"""Reject a folder that holds more than ten direct files of any type.
+Sidecars, files in the repository root, addons and .github/workflows do not count, subfolder files count toward their own folder, and only folders a change touches are checked."""
 
 import collections
 import os
@@ -8,8 +8,10 @@ import subprocess
 import sys
 
 LIMIT = 10
-COUNTED_SUFFIXES = (".gd", ".tscn", ".tres")
+SIDECAR_SUFFIXES = (".import", ".uid")
 EXCLUDED_PREFIX = "addons/"
+# GitHub only reads workflows from this flat folder, so it cannot be split.
+EXEMPT_FOLDERS = {".github/workflows"}
 SECTION = "CODE_STYLE.md, Folder layout"
 
 
@@ -20,11 +22,16 @@ def normalised(path):
 
 
 def is_counted(path):
-    """Return whether the path is a counted file outside the addons folder."""
+    """Return whether the path is a non-sidecar file in a checked folder."""
 
     normalised_path = normalised(path)
 
-    return normalised_path.endswith(COUNTED_SUFFIXES) and not normalised_path.startswith(EXCLUDED_PREFIX)
+    return (
+        not normalised_path.endswith(SIDECAR_SUFFIXES)
+        and not normalised_path.startswith(EXCLUDED_PREFIX)
+        and folder_of(normalised_path) not in EXEMPT_FOLDERS
+        and folder_of(normalised_path) != "."
+    )
 
 
 def folder_of(path):
@@ -76,7 +83,7 @@ def main(paths):
     for folder, count in violations(changed_folders(paths), counts):
         failed = True
         print(
-            f"{folder}: holds {count} direct .gd, .tscn or .tres files, "
+            f"{folder}: holds {count} direct files, "
             f"split the folder to at most {LIMIT}, see {SECTION}"
         )
 

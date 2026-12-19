@@ -76,7 +76,7 @@ A comment line past 100 characters holds one sentence. When two sentences would 
 
 `.ci/check_comments.py` flags both on commit: a semicolon in comment prose, and a long line holding several sentences. A semicolon inside a code span is fine.
 
-When a comment runs to two lines, each line holds whole sentences. A sentence is never split across the line break. A comment block is two lines at most, and two is not usual. A GDScript file header is one or two lines. `.ci/check_comments.py` enforces the length. One blank line separates the header from the class line, and `.ci/check_gd_spacing.py` enforces that.
+When a comment runs to two lines, each line holds whole sentences. A sentence is never split across the line break. A comment block is two lines at most, and two is not usual. A GDScript file header is one or two lines. `.ci/check_comments.py` enforces the length. One blank line separates the header from the class line, and `.ci/gdscript/check_gd_spacing.py` enforces that.
 
 ### Blank lines
 
@@ -179,11 +179,11 @@ const _DEFINITION_PATHS: Array[String] = [
 ]
 ```
 
-`.ci/check_gd_spacing.py` checks these on commit; run it with `--fix` to insert the missing lines.
+`.ci/gdscript/check_gd_spacing.py` checks these on commit; run it with `--fix` to insert the missing lines.
 
 ### Folder layout
 
-Split a folder once it holds more than 10 direct files, counting `.gd`, `.tscn` and `.tres` but not their `.uid` or `.import` sidecars. `.ci/check_folder_layout.py` checks this limit on every folder a change touches. Each subfolder takes at least 3 files and a cohesive noun for a name, such as `scripts/dev/overlays` or `scripts/dev/panels`, never `misc` or `utils`. Move a file with `git mv` and carry its sidecar with it so its uid stays stable. Nothing shipped moves under a `dev/` prefix, because release exports exclude `scripts/dev/*` and `scenes/dev/*`.
+Split a folder once it holds more than 10 direct files of any type, not counting `.uid` or `.import` sidecars. The repository root, `addons/` and `.github/workflows/` are exempt, the last because GitHub only reads workflows from that flat folder. `.ci/check_folder_layout.py` checks this limit on every folder a change touches. Each subfolder takes at least 3 files and a cohesive noun for a name, such as `scripts/dev/overlays` or `scripts/dev/panels`, never `misc` or `utils`. Move a file with `git mv` and carry its sidecar with it so its uid stays stable. Nothing shipped moves under a `dev/` prefix, because release exports exclude `scripts/dev/*` and `scenes/dev/*`.
 
 ### Scripts and workflows
 

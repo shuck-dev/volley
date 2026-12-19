@@ -39,7 +39,7 @@ jobs:
 
       # Re-enable before demo releases, so temporary art cannot ship, #1386.
       # - name: Block temporary art
-      #   run: python3 .ci/check_tmp_assets.py --release
+      #   run: python3 .ci/assets/check_tmp_assets.py --release
 
       - name: Fetch LFS assets
         run: |

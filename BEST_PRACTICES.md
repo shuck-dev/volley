@@ -59,7 +59,7 @@ Name each `@export_group` after the part it shapes: Face, Hand, Spark. The engin
 
 A group holds at most five exports. Past five, split it by part. The ungrouped exports at the top of a script, before the first group, count as one group too. Node wiring and the like sit there.
 
-`.ci/check_export_groups.py` enforces the count and the catch-all names, in the pre-commit hook and the CI lint job. A subgroup or category starts a new counted group, and an empty group name returns to the ungrouped exports.
+`.ci/gdscript/check_export_groups.py` enforces the count and the catch-all names, in the pre-commit hook and the CI lint job. A subgroup or category starts a new counted group, and an empty group name returns to the ungrouped exports.
 
 ### A `Resource` answers questions about its own fields
 
@@ -131,7 +131,7 @@ Why a direct reference wins:
 - **It fails at the source.** A missing `@export` fails the scene wiring test, and an asserted `setup` argument stops a debug run the moment it is null. A group lookup that finds nothing hands back an empty array or a null with no error, so a renamed group, a typo in the name, or a node that has not entered the tree yet fails silently, somewhere later.
 - **It says what it is.** A group with one member reads like a set, and invites code that loops over it or takes the first match.
 
-`.ci/check_singleton_groups.py` enforces this by rejecting `get_first_node_in_group`, in the pre-commit hook and the CI lint job.
+`.ci/gdscript/check_singleton_groups.py` enforces this by rejecting `get_first_node_in_group`, in the pre-commit hook and the CI lint job.
 
 ### Hand placed items their references through a link node
 

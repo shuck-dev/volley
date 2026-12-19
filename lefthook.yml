@@ -48,7 +48,7 @@ pre-commit:
       glob: "*.{gd,sh,py}"
       exclude:
         - "addons/**"
-      run: python3 .ci/check_gd_spacing.py {staged_files}
+      run: python3 .ci/gdscript/check_gd_spacing.py {staged_files}
     shellcheck:
       glob: "*.sh"
       exclude:
@@ -63,7 +63,7 @@ pre-commit:
       glob: "*.md"
       exclude:
         - "addons/**"
-      run: command -v codespell >/dev/null || { echo "codespell not installed, skipping" >&2; exit 0; }; python3 .ci/check_british_spelling.py {staged_files}
+      run: command -v codespell >/dev/null || { echo "codespell not installed, skipping" >&2; exit 0; }; python3 .ci/spelling/check_british_spelling.py {staged_files}
     full-words:
       glob: "*.{gd,sh,py}"
       exclude:
@@ -73,24 +73,24 @@ pre-commit:
       glob: "*.gd"
       exclude:
         - "addons/**"
-      run: python3 .ci/check_method_order.py {staged_files}
+      run: python3 .ci/gdscript/check_method_order.py {staged_files}
     singleton-groups:
       glob: "*.gd"
       exclude:
         - "addons/**"
-      run: python3 .ci/check_singleton_groups.py {staged_files}
+      run: python3 .ci/gdscript/check_singleton_groups.py {staged_files}
     export-groups:
       glob: "*.gd"
       exclude:
         - "addons/**"
-      run: python3 .ci/check_export_groups.py {staged_files}
+      run: python3 .ci/gdscript/check_export_groups.py {staged_files}
     ext-resource-uids:
       glob: "*.{tscn,tres,import,uid}"
       exclude:
         - "addons/**"
-      run: python3 .ci/check_ext_resource_uids.py
+      run: python3 .ci/assets/check_ext_resource_uids.py
     folder-layout:
-      glob: "*.{gd,tscn,tres}"
+      glob: "*"
       exclude:
         - "addons/**"
       run: python3 .ci/check_folder_layout.py {staged_files}
@@ -98,7 +98,7 @@ pre-commit:
       glob: "tests/{unit,node}/**.gd"
       exclude:
         - "addons/**"
-      run: python3 .ci/check_test_names.py {staged_files}
+      run: python3 .ci/gdscript/check_test_names.py {staged_files}
     comment-sentences:
       glob: "*.{gd,py,sh,yml,yaml,gdshader,gdshaderinc}"
       exclude:
@@ -125,7 +125,7 @@ pre-commit:
       exclude:
         - "addons/**"
         - "*.import"
-      run: ./.ci/check_asset_size.sh
+      run: ./.ci/assets/check_asset_size.sh
     pip-audit:
       glob: "requirements-dev.txt"
       run: pip-audit --requirement requirements-dev.txt --strict

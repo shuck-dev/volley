@@ -6,7 +6,7 @@ import re
 import sys
 from pathlib import Path, PurePosixPath
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 NAME = re.compile(r"^test_(?P<script>[a-z0-9_]+)(\.(?P<concern>[a-z0-9_]+))?\.gd$")
 NAMED_AFTER_SCRIPT = (("tests", "unit"), ("tests", "node"))
 EXEMPT = (("tests", "unit", "build"),)
