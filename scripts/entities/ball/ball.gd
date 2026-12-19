@@ -371,7 +371,9 @@ func _baseline_collision_radius() -> float:
 func _configure_physics_body() -> void:
 	lock_rotation = true
 	contact_monitor = true
-	max_contacts_reported = 1
+
+	# The court floor, the venue ground and other balls can all touch at once.
+	max_contacts_reported = 4
 	input_pickable = false
 
 
