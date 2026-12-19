@@ -13,6 +13,8 @@ SENTENCE_END = re.compile(r"[.!?][)\]}\"'`]*$")
 NOT_PROSE = re.compile(r"^\s*([-*+]\s|\d+[.)]\s|@|[^\w\s]*$|[-=#_*~]{3})")
 DIRECTIVE = re.compile(r"^\s*((shellcheck|noqa|yamllint|nosec|pragma|gdlint|gdformat)\b|(type|pylint|mypy|pyright|ruff|fmt):)")
 COMMENTED_CODE = re.compile(r"^ {2,}\S")
+REGION_MARKER = re.compile(r"^(end)?region\b")
+BLOCK_EXEMPT = re.compile(r"^\s*([^\w\s]*$|[-=#_*~]{3})")
 CODE_SPAN = re.compile(r"`[^`]*`")
 SENTENCE_BREAK = re.compile(r"(?<!\be\.g)(?<!\bi\.e)(?<!\bvs)(?<!\betc)[.!?]\s+(?=[A-Z(\"'])")
 ISSUE_REFERENCE = r"(?:godot(?:-proposals)?#\d+|#\d{1,5})\b"
@@ -40,6 +42,7 @@ TEST_COMMENT_ALLOWED = re.compile(r"^#+\s*(todo:|gdlint:|gdformat:)", re.IGNOREC
 HEREDOC_START = re.compile(r"(?<!<)<<-?\s*[\"']?(\w+)[\"']?")
 SHADER_SUFFIXES = (".gdshader", ".gdshaderinc")
 MAX_BLOCK_LINES = 2
+TRIPLE_QUOTES = ('"""', "'''")
 
 
 def comment_pattern(path):
@@ -70,7 +73,7 @@ def comment_prose(line, pattern, skip_commented_code):
 def comment_candidates(lines, path, skip_commented_code=False, keep_exempt=False):
     pattern = comment_pattern(path)
     candidates = []
-    in_triple_quote = False
+    open_triple_quote = None
     heredoc_end = None
 
     for index, line in enumerate(lines):
@@ -81,12 +84,14 @@ def comment_candidates(lines, path, skip_commented_code=False, keep_exempt=False
             candidates.append(None)
             continue
 
-        if path.endswith(".py") and line.count('"""') % 2 == 1:
-            in_triple_quote = not in_triple_quote
+        toggled = [quote for quote in TRIPLE_QUOTES if line.count(quote) % 2 == 1 and open_triple_quote in (None, quote)]
+
+        if path.endswith(".py") and toggled:
+            open_triple_quote = None if open_triple_quote else toggled[0]
             candidates.append(None)
             continue
 
-        if in_triple_quote:
+        if open_triple_quote:
             candidates.append(None)
             continue
 
@@ -494,12 +499,21 @@ def find_long_file_headers(lines, path):
     return found
 
 
+def counts_toward_block(match):
+    """Whether a comment line is text, so it counts toward the block cap. Bullets, numbered lines and `#a` lines count."""
+    text = match.group(3)
+
+    if text.startswith("!") or DIRECTIVE.match(text) or REGION_MARKER.match(text) or COMMENTED_CODE.match(text):
+        return False
+
+    return BLOCK_EXEMPT.match(text) is None
+
+
 def find_long_comment_blocks(lines, path):
-    """Comment blocks as (first line index, prose line count) where a run of whole-line comments passes MAX_BLOCK_LINES.
+    """Comment blocks as (first line index, text line count) where a run of whole-line comments passes MAX_BLOCK_LINES.
     A run shares one indent and one marker, so `##` and `#` lines make separate blocks.
-    A shebang, directive, bullet or commented-out code line sits in the run but is not counted, and a blank, code, heredoc or docstring line ends it.
+    A shebang, directive, region marker, commented-out code, divider or bare `#` line sits in the run but is not counted, and a blank, code, heredoc or docstring line ends it.
     """
-    pattern = comment_pattern(path)
     matches = comment_candidates(lines, path, keep_exempt=True)
     found = []
     index = 0
@@ -514,7 +528,7 @@ def find_long_comment_blocks(lines, path):
         kind = matches[index].group(1, 2)
 
         while index < len(matches) and matches[index] is not None and matches[index].group(1, 2) == kind:
-            if comment_prose(lines[index], pattern, True) is not None:
+            if counts_toward_block(matches[index]):
                 count += 1
 
             index += 1

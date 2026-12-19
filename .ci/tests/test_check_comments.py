@@ -265,12 +265,31 @@ class CapsCommentBlocks(unittest.TestCase):
             ("a.sh", "# One.\n# shellcheck disable=SC2086\n# Two.\necho hi\n"),
             ("a.py", "# One.\n# noqa: E501\n# Two.\nx = 1\n"),
             ("a.yml", "# One.\n# Two.\n#   run: python3 check.py\non: push\n"),
-            ("a.yml", "# One.\n# Two.\n# - a bullet\non: push\n"),
         ]
 
         for path, source in cases:
             with self.subTest(source=source):
                 self.assertEqual(self.blocks(source, path), [])
+
+    def test_bullet_and_numbered_lines_count(self):
+        self.assertEqual(self.blocks("# One.\n# - a\n# - b\non: push\n", "a.yml"), [(0, 3)])
+        self.assertEqual(self.blocks("# 1. a\n# 2. b\n# 3. c\non: push\n", "a.yml"), [(0, 3)])
+        self.assertEqual(self.blocks("# One.\n# - a\non: push\n", "a.yml"), [])
+
+    def test_no_space_lines_count(self):
+        self.assertEqual(self.blocks("#a\n#b\n#c\non: push\n", "a.yml"), [(0, 3)])
+
+    def test_divider_and_bare_hash_lines_do_not_count(self):
+        self.assertEqual(self.blocks("# One.\n#\n# Two.\n# ----\non: push\n", "a.yml"), [])
+
+    def test_single_quote_docstring_body_is_not_a_comment_block(self):
+        source = "'''Doc.\n# One.\n# Two.\n# Three.\n'''\n"
+
+        self.assertEqual(self.blocks(source, "a.py"), [])
+
+    def test_region_fold_markers_do_not_count(self):
+        self.assertEqual(self.blocks("#region Setup\n# One.\n# Two.\n#endregion\nvar x := 1\n", "a.gd"), [])
+        self.assertEqual(self.blocks("#region Setup\n# One.\n# Two.\n# Three.\n#endregion\n", "a.gd"), [(0, 3)])
 
     def test_directive_does_not_hide_a_third_prose_line(self):
         self.assertEqual(self.blocks("# One.\n# shellcheck disable=SC2086\n# Two.\n# Three.\necho hi\n", "a.sh"), [(0, 3)])
