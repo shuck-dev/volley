@@ -22,14 +22,13 @@ const LANDINGS_HEARD_PER_FRAME := 3
 ## Plays as each mote lands on Sam.
 @export var landing_sound: PitchedSound
 
-## Runs while any burst mote is in the air.
-@export var flight_sound: LoopingSound
+## Plays as each mote sets off, carrying it through its flight.
+@export var flight_sound: PitchedSound
 
 
 func _ready() -> void:
 	mote_field.souls_landed.connect(_on_souls_landed)
 	mote_field.motes_landed.connect(_on_motes_landed)
-	mote_field.flying_changed.connect(flight_sound.set_running)
 
 
 ## Spawns one mote per denomination, fanned out in a star pattern, streamed over time.
@@ -62,6 +61,7 @@ func _spawn_mote(source: Variant, soul_value: int, angle: float) -> void:
 
 	mote_field.release(soul_value, ball.global_position, Vector2.RIGHT.rotated(angle))
 	release_sound.play_take(randf_range(-MOTE_PITCH_SPREAD, MOTE_PITCH_SPREAD))
+	flight_sound.play_take(randf_range(-MOTE_PITCH_SPREAD, MOTE_PITCH_SPREAD))
 
 
 func _on_souls_landed(soul: int) -> void:

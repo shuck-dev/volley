@@ -18,8 +18,7 @@
 [ext_resource type="AudioStream" uid="uid://85gevnobbgq1" path="res://assets/sfx/soul/soul_consolidation.wav" id="42_consolidation"]
 [ext_resource type="AudioStream" uid="uid://dommdkl2h38ox" path="res://assets/sfx/soul/soul_mote_release.wav" id="43_release"]
 [ext_resource type="AudioStream" uid="uid://drhtg3krd5upt" path="res://assets/sfx/soul/soul_mote_landing.wav" id="44_landing"]
-[ext_resource type="Script" uid="uid://c03o6rdac2j4d" path="res://scripts/components/looping_sound.gd" id="45_looping_sound"]
-[ext_resource type="AudioStream" uid="uid://wvag860w4ugi" path="res://assets/sfx/soul/soul_mote_flight_loop.wav" id="46_flight"]
+[ext_resource type="AudioStream" uid="uid://cqebkinhfnewi" path="res://assets/sfx/soul/soul_mote_flight.wav" id="46_flight"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_court_floor"]
 size = Vector2(1600, 20)
@@ -35,6 +34,8 @@ size = Vector2(3800, 1440)
 [sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_release"]
 
 [sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_landing"]
+
+[sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_flight"]
 
 [node name="Court" type="Node2D" unique_id=75800363 node_paths=PackedStringArray("autoplay_controller", "tier_reward_handler", "soul_burst_handler", "soul_mote_field", "soul_bound", "floor_shape", "player_spawn", "partner_spawn", "court_ball_spawn", "miss_sound", "consolidation_sound")]
 script = ExtResource("1_tbgi4")
@@ -171,7 +172,9 @@ script = ExtResource("41_pitched_sound")
 take = ExtResource("44_landing")
 
 [node name="FlightSound" type="AudioStreamPlayer" parent="." unique_id=403736239]
-stream = ExtResource("46_flight")
-volume_db = -26.0
+stream = SubResource("AudioStreamPolyphonic_flight")
+volume_db = -24.0
+autoplay = true
 bus = &"SFX"
-script = ExtResource("45_looping_sound")
+script = ExtResource("41_pitched_sound")
+take = ExtResource("46_flight")
