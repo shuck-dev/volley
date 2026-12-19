@@ -30,8 +30,9 @@ def build_command(stage_name, staged, max_turns, max_budget):
     return [
         "claude", "-p",
         "--output-format", "stream-json", "--verbose",
-        # The user source is empty on a runner, and project settings are left out so the checkout cannot change the run.
+        # The user source is empty on a runner, and project settings are left out so only the bot's own hooks run.
         "--setting-sources", "user",
+        "--settings", str(BOT_DIR / "settings.json"),
         "--strict-mcp-config",
         "--add-dir", str(staged),
         "--agents", (staged / AGENTS_FILE).read_text(),
@@ -45,9 +46,10 @@ def build_command(stage_name, staged, max_turns, max_budget):
     ]
 
 
-def stage_environment():
+def stage_environment(volley_ai_dir):
     return {
         **os.environ,
+        "VOLLEY_AI_DIR": volley_ai_dir,
         "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
         "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
         "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1",
@@ -118,7 +120,7 @@ def main():
         input=Path(os.environ["PROMPT_FILE"]).read_text(),
         capture_output=True,
         text=True,
-        env=stage_environment(),
+        env=stage_environment(os.environ["VOLLEY_AI_DIR"]),
     )
     (out_dir / "stream.jsonl").write_text(completed.stdout)
     sys.stderr.write(completed.stderr)

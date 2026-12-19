@@ -110,9 +110,11 @@ jobs:
           mkdir -p "$out"
           python3 .github/bug-bot/scripts/prompt.py .github/bug-bot/root-cause.md "$RUNNER_TEMP/pick/pick.json" > "$out/prompt.md"
 
-      # The agent can read the workspace, so the full checkout moves out of it.
+      # The agent can read the workspace, so the full checkout moves out and only the hooks use it.
       - name: Move volley-ai out of the workspace
-        run: mv "$GITHUB_WORKSPACE/volley-ai" "$RUNNER_TEMP/volley-ai"
+        run: |
+          mv "$GITHUB_WORKSPACE/volley-ai" "$RUNNER_TEMP/volley-ai"
+          echo "VOLLEY_AI_DIR=$RUNNER_TEMP/volley-ai" >> "$GITHUB_ENV"
 
       - name: Preflight the read permissions
         env:
