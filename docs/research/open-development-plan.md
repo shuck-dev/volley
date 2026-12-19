@@ -6,7 +6,7 @@ A scaffolding document. The essay earns its argument through peer evidence befor
 
 ## 1. Central argument structure
 
-**Single claim to land:** For a new indie developer with no audience, no budget, and no break, working in the open is not a sacrifice of advantage but the substantive source of it. The mark a new indie needs to make is made by people who watched it being made.
+**Single claim to land:** For a new indie developer with no audience, no budget, and no break, working openly is not a sacrifice of advantage but the substantive source of it. The mark a new indie needs to make is made by people who watched it being made.
 
 **The build.** Each sub-claim is earned by the one before:
 

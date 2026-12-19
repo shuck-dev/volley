@@ -217,7 +217,7 @@ Notice that the criteria name what the player sees, not the classes, signals, or
 
 ## Writing for open-source contributors
 
-The project is developed in the open. Issues are public, and strangers land on them from search engines, social posts, or the "good first issue" feed. A few extra habits keep those issues useful.
+The project is developed openly. Issues are public, and strangers land on them from search engines, social posts, or the "good first issue" feed. A few extra habits keep those issues useful.
 
 **Assume no context at all.** The contributor has not read the design docs, has not played the game, does not know what a "timeout" means in our vocabulary. Link and define, briefly, anything that would otherwise require tribal knowledge. The first sentence of the issue body should tell a stranger what this piece of the game is.
 

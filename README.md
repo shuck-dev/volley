@@ -2,7 +2,7 @@
 
 An idle pong game that lives on your desktop. A small window, always there, gently bouncing away while you work. The main character has a dream: beat the world volley record. You train, buy items, recruit partners, and inch toward that number one bounce at a time.
 
-Built in [Godot](https://godotengine.org) and developed in the open.
+Built in [Godot](https://godotengine.org) and developed openly.
 
 ## Play
 
@@ -18,13 +18,13 @@ The design thinking behind the game is public and lives in [`docs/`](docs/): the
 
 ## Contributing
 
-Volley! is developed in the open and contributions are warmly welcome, whether that is a bug fix, an animation, a concept sketch, a line of writing, a balance adjustment, or a tricky system. Everyone who lands a PR is credited.
+Volley! is developed openly and contributions are warmly welcome, whether that is a bug fix, an animation, a concept sketch, a line of writing, a balance adjustment, or a tricky system. Everyone who lands a PR is credited.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how to pick up an issue, run the project, and submit your work, and [`docs/process/issue-writing.md`](docs/process/issue-writing.md) for how issues are structured.
 
 ## How AI is used
 
-Volley! is developed with AI assistance (Claude Code) folded into the open-development practice. The maintainer signs off every commit, AI does not author fiction or final art, no image model is used, and merge decisions stay human. See [AI.md](AI.md) for the full picture, and [The Case for Open Development](docs/research/the-case-for-open-development.md) for why building in the open is the bigger move underneath this one.
+Volley! is developed with AI assistance (Claude Code) folded into the open-development practice. The maintainer signs off every commit, AI does not author fiction or final art, no image model is used, and merge decisions stay human. See [AI.md](AI.md) for the full picture, and [The Case for Open Development](docs/research/the-case-for-open-development.md) for why building openly is the bigger move underneath this one.
 
 ## Security
 
