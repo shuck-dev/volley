@@ -19,7 +19,7 @@
 [ext_resource type="Script" uid="uid://df115q3mnqx1y" path="res://scripts/court/court_surface.gd" id="24_surface"]
 [ext_resource type="PackedScene" uid="uid://bfvoqeim7i7e4" path="res://scenes/effects/court_bounce_sound.tscn" id="25_bounce"]
 [ext_resource type="Script" uid="uid://ccemedygvxk2m" path="res://scripts/ambience/soundscape.gd" id="26_soundscape"]
-[ext_resource type="Resource" uid="uid://ate7rokkr4er1" path="res://resources/garden_soundscape.tres" id="27_ambience"]
+[ext_resource type="Resource" uid="uid://te7rokkr4er1" path="res://resources/garden_soundscape.tres" id="27_ambience"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_j16ra"]
 size = Vector2(40, 4000)
