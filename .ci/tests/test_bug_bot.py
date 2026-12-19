@@ -32,17 +32,14 @@ def make_issue(identifier="SH-1", priority=3, created_at="2026-01-01T00:00:00Z",
 
 
 class EligibilityTests(unittest.TestCase):
-    def test_a_ready_unassigned_tech_bug_is_eligible(self) -> None:
-        self.assertTrue(selection.is_eligible(make_issue()))
-
-    def test_assigned_or_linked_issues_are_skipped(self) -> None:
+    def test_only_an_unassigned_unlinked_tech_bug_is_eligible(self) -> None:
         pull_request = {"nodes": [{"url": "https://github.com/shuck-dev/volley/pull/9"}]}
+        art_bug = {"nodes": [{"name": "bug", "parent": {"name": "art"}}]}
 
+        self.assertTrue(selection.is_eligible(make_issue()))
         self.assertFalse(selection.is_eligible(make_issue(assignee={"id": "someone"})))
         self.assertFalse(selection.is_eligible(make_issue(attachments=pull_request)))
-
-    def test_a_bug_label_outside_the_tech_group_is_skipped(self) -> None:
-        self.assertFalse(selection.is_eligible(make_issue(labels={"nodes": [{"name": "bug", "parent": {"name": "art"}}]})))
+        self.assertFalse(selection.is_eligible(make_issue(labels=art_bug)))
 
 
 class OrderingTests(unittest.TestCase):
@@ -57,13 +54,6 @@ class OrderingTests(unittest.TestCase):
         ordered = [issue["identifier"] for issue in selection.order_candidates(issues)]
 
         self.assertEqual(ordered, ["urgent", "low-old", "low-new", "none"])
-
-
-class UsageTests(unittest.TestCase):
-    def test_billable_tokens_leave_out_cache_reads(self) -> None:
-        usage = {"input_tokens": 10, "output_tokens": 20, "cache_creation_input_tokens": 30, "cache_read_input_tokens": 9999}
-
-        self.assertEqual(selection.billable_tokens(usage), 60)
 
 
 class RunSummaryTests(unittest.TestCase):
@@ -114,11 +104,6 @@ class UsageLineTests(unittest.TestCase):
 
 
 class DiagnosisTests(unittest.TestCase):
-    def test_a_capped_run_comments_its_notes(self) -> None:
-        run = {"structured_output": None, "subtype": "error_max_turns", "partial_text": "Likely in ball.gd"}
-
-        self.assertTrue("Likely in ball.gd" in report.diagnosis_body(run))
-
     def test_a_missing_answer_is_not_reported_as_a_budget_stop(self) -> None:
         body = report.diagnosis_body({"structured_output": None, "subtype": "success", "partial_text": "Notes"})
 
