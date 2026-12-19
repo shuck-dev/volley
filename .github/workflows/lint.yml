@@ -65,7 +65,7 @@ jobs:
         run: find scripts tests -name '*.gd' -print0 | xargs -0 gdlint
 
       - name: blank line rules
-        run: find scripts tests -name '*.gd' -print0 | xargs -0 python3 .ci/check_gd_spacing.py
+        run: find scripts tests -name '*.gd' -print0 | xargs -0 python3 .ci/gdscript/check_gd_spacing.py
 
   text-checks:
     name: text-checks
@@ -104,7 +104,7 @@ jobs:
             | tar -xz -C ~/.local/bin gitleaks
 
       - name: ext_resource uids
-        run: python3 .ci/check_ext_resource_uids.py
+        run: python3 .ci/assets/check_ext_resource_uids.py
 
       - name: shellcheck
         run: git ls-files -z '*.sh' ':(exclude)addons' | xargs -0 shellcheck
@@ -113,25 +113,25 @@ jobs:
         run: git ls-files -z '*.py' ':(exclude)addons' | xargs -0 ruff check
 
       - name: blank line rules for shell and python
-        run: git ls-files -z '*.sh' '*.py' ':(exclude)addons' | xargs -0 python3 .ci/check_gd_spacing.py
+        run: git ls-files -z '*.sh' '*.py' ':(exclude)addons' | xargs -0 python3 .ci/gdscript/check_gd_spacing.py
 
       - name: full words
         run: git ls-files -z '*.gd' '*.sh' '*.py' ':(exclude)addons' | xargs -0 python3 .ci/check_full_words.py
 
       - name: method order
-        run: git diff -z --name-only --diff-filter=d HEAD^1 HEAD -- '*.gd' ':(exclude)addons' | xargs -0 -r python3 .ci/check_method_order.py
+        run: git diff -z --name-only --diff-filter=d HEAD^1 HEAD -- '*.gd' ':(exclude)addons' | xargs -0 -r python3 .ci/gdscript/check_method_order.py
 
       - name: singleton groups
-        run: git diff -z --name-only --diff-filter=d HEAD^1 HEAD -- '*.gd' ':(exclude)addons' | xargs -0 -r python3 .ci/check_singleton_groups.py
+        run: git diff -z --name-only --diff-filter=d HEAD^1 HEAD -- '*.gd' ':(exclude)addons' | xargs -0 -r python3 .ci/gdscript/check_singleton_groups.py
 
       - name: export groups
-        run: git ls-files -z '*.gd' ':(exclude)addons' | xargs -0 python3 .ci/check_export_groups.py
+        run: git ls-files -z '*.gd' ':(exclude)addons' | xargs -0 python3 .ci/gdscript/check_export_groups.py
 
       - name: folder layout
         run: git diff -z --name-only --diff-filter=d HEAD^1 HEAD -- . ':(exclude)addons' | xargs -0 -r python3 .ci/check_folder_layout.py
 
       - name: test file names
-        run: git ls-files -z 'tests/*.gd' | xargs -0 python3 .ci/check_test_names.py
+        run: git ls-files -z 'tests/*.gd' | xargs -0 python3 .ci/gdscript/check_test_names.py
 
       - name: comment sentences
         run: git ls-files -z '*.gd' '*.py' '*.sh' '*.yml' '*.yaml' '*.gdshader' '*.gdshaderinc' ':(exclude)addons' ':(exclude)build' | xargs -0 python3 .ci/check_comments.py
@@ -145,13 +145,13 @@ jobs:
           python3 .ci/check_docs_prose.py --base HEAD^1
 
       - name: temporary assets
-        run: python3 .ci/check_tmp_assets.py
+        run: python3 .ci/assets/check_tmp_assets.py
 
       - name: british dictionary
-        run: python3 .ci/build_en_gb_dictionary.py --check
+        run: python3 .ci/spelling/build_en_gb_dictionary.py --check
 
       - name: british spelling
-        run: git ls-files -z '*.md' ':(exclude)addons' | xargs -0 python3 .ci/check_british_spelling.py
+        run: git ls-files -z '*.md' ':(exclude)addons' | xargs -0 python3 .ci/spelling/check_british_spelling.py
 
       - name: codespell
         run: codespell

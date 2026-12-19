@@ -76,7 +76,7 @@ A comment line past 100 characters holds one sentence. When two sentences would 
 
 `.ci/check_comments.py` flags both on commit: a semicolon in comment prose, and a long line holding several sentences. A semicolon inside a code span is fine.
 
-When a comment runs to two lines, each line holds whole sentences. A sentence is never split across the line break. A comment block is two lines at most, and two is not usual. A GDScript file header is one or two lines. `.ci/check_comments.py` enforces the length. One blank line separates the header from the class line, and `.ci/check_gd_spacing.py` enforces that.
+When a comment runs to two lines, each line holds whole sentences. A sentence is never split across the line break. A comment block is two lines at most, and two is not usual. A GDScript file header is one or two lines. `.ci/check_comments.py` enforces the length. One blank line separates the header from the class line, and `.ci/gdscript/check_gd_spacing.py` enforces that.
 
 ### Blank lines
 
@@ -179,7 +179,7 @@ const _DEFINITION_PATHS: Array[String] = [
 ]
 ```
 
-`.ci/check_gd_spacing.py` checks these on commit; run it with `--fix` to insert the missing lines.
+`.ci/gdscript/check_gd_spacing.py` checks these on commit; run it with `--fix` to insert the missing lines.
 
 ### Folder layout
 

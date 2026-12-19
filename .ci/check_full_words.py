@@ -11,6 +11,8 @@ import shlex
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "gdscript"))
+
 from check_gd_spacing import scan_script
 
 FULL_WORDS = {
@@ -50,7 +52,7 @@ FULL_WORDS = {
     "val": "value",
     "vel": "velocity",
 }
-BRITISH_DICTIONARY = Path(__file__).with_name("dictionary_en_gb.txt")
+BRITISH_DICTIONARY = Path(__file__).resolve().parent / "spelling" / "dictionary_en_gb.txt"
 AMERICAN_WORDS = dict(line.split("->") for line in BRITISH_DICTIONARY.read_text().splitlines() if "->" in line)
 ABBREVIATIONS = {word: full for short, full in FULL_WORDS.items() for word in (short, short + "s")}
 

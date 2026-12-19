@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write .ci/dictionary_en_gb.txt from codespell's Oxford-spelling dictionary, flipped to plain British with -ise.
+"""Write .ci/spelling/dictionary_en_gb.txt from codespell's Oxford-spelling dictionary, flipped to plain British with -ise.
 Bumping the codespell pin in requirements-lint.txt means regenerating the dictionary.
 """
 
