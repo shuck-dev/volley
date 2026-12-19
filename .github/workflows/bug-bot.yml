@@ -78,7 +78,11 @@ jobs:
       - name: Require a reviewed volley-ai ref
         env:
           VOLLEY_AI_REF: ${{ vars.BUG_BOT_VOLLEY_AI_REF }}
-        run: test -n "$VOLLEY_AI_REF" || { echo "::error::Set the repository variable BUG_BOT_VOLLEY_AI_REF to a reviewed volley-ai commit."; exit 1; }
+        run: |
+          if [[ ! "$VOLLEY_AI_REF" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Set the repository variable BUG_BOT_VOLLEY_AI_REF to a full 40-character volley-ai commit sha."
+            exit 1
+          fi
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
