@@ -1,0 +1,11 @@
+[gd_resource type="AudioStreamRandomizer" format=3 uid="uid://b6e0a82wypa52"]
+
+[ext_resource type="AudioStream" uid="uid://b8gy244ptbhax" path="res://assets/sfx/miss/miss_1.wav" id="take_1"]
+[ext_resource type="AudioStream" uid="uid://bxnv7kj4x115d" path="res://assets/sfx/miss/miss_2.wav" id="take_2"]
+[ext_resource type="AudioStream" uid="uid://gim14g08edxx" path="res://assets/sfx/miss/miss_3.wav" id="take_3"]
+
+[resource]
+streams_count = 3
+stream_0/stream = ExtResource("take_1")
+stream_1/stream = ExtResource("take_2")
+stream_2/stream = ExtResource("take_3")

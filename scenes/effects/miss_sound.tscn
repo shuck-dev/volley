@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://8sxeogblk4ck"]
+
+[ext_resource type="Script" uid="uid://ch63fao4nmv2k" path="res://scripts/components/impact_sound.gd" id="1_script"]
+[ext_resource type="AudioStreamRandomizer" uid="uid://b6e0a82wypa52" path="res://resources/sounds/miss_releases.tres" id="releases"]
+
+[sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_releases"]
+
+[node name="MissSound" type="AudioStreamPlayer" unique_id=212462100]
+stream = SubResource("AudioStreamPolyphonic_releases")
+volume_db = -24.0
+autoplay = true
+bus = &"SFX"
+script = ExtResource("1_script")
+hard_takes = ExtResource("releases")
+gentle_up_to = 300.0
+hard_from = 800.0
+gentlest_volume_db = -9.0
