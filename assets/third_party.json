@@ -28,12 +28,12 @@
   "sounds": [
     {
       "files": [
-        "assets/sfx/racket_hit_gentle_1.wav",
-        "assets/sfx/racket_hit_gentle_2.wav",
-        "assets/sfx/racket_hit_gentle_3.wav",
-        "assets/sfx/racket_hit_gentle_4.wav",
-        "assets/sfx/racket_hit_gentle_5.wav",
-        "assets/sfx/racket_hit_gentle_6.wav"
+        "assets/sfx/racket_hit/racket_hit_gentle_1.wav",
+        "assets/sfx/racket_hit/racket_hit_gentle_2.wav",
+        "assets/sfx/racket_hit/racket_hit_gentle_3.wav",
+        "assets/sfx/racket_hit/racket_hit_gentle_4.wav",
+        "assets/sfx/racket_hit/racket_hit_gentle_5.wav",
+        "assets/sfx/racket_hit/racket_hit_gentle_6.wav"
       ],
       "changes": "Cut into single hits, levels matched, faded out, converted to 16-bit 44.1 kHz",
       "sound_url": "https://freesound.org/people/jamesdrake89/sounds/662263/",
@@ -45,9 +45,9 @@
     },
     {
       "files": [
-        "assets/sfx/racket_hit_hard_1.wav",
-        "assets/sfx/racket_hit_hard_2.wav",
-        "assets/sfx/racket_hit_hard_3.wav"
+        "assets/sfx/racket_hit/racket_hit_hard_1.wav",
+        "assets/sfx/racket_hit/racket_hit_hard_2.wav",
+        "assets/sfx/racket_hit/racket_hit_hard_3.wav"
       ],
       "changes": "Cut into single hits, mixed to mono, levels matched, faded out, converted to 16-bit 44.1 kHz",
       "sound_url": "https://freesound.org/people/jacklilley/sounds/338122/",
@@ -59,10 +59,10 @@
     },
     {
       "files": [
-        "assets/sfx/court_bounce_1.wav",
-        "assets/sfx/court_bounce_2.wav",
-        "assets/sfx/court_bounce_3.wav",
-        "assets/sfx/court_bounce_4.wav"
+        "assets/sfx/court_bounce/court_bounce_1.wav",
+        "assets/sfx/court_bounce/court_bounce_2.wav",
+        "assets/sfx/court_bounce/court_bounce_3.wav",
+        "assets/sfx/court_bounce/court_bounce_4.wav"
       ],
       "changes": "Cut into single bounces, mixed to mono, rumble and noise reduced, softened above 3.5 kHz, tail shortened, levels matched, converted to 16-bit 44.1 kHz",
       "sound_url": "https://freesound.org/people/drivr3joe/sounds/533410/",
@@ -74,26 +74,16 @@
     },
     {
       "files": [
-        "assets/sfx/wall_bounce_1.wav",
-        "assets/sfx/wall_bounce_2.wav",
-        "assets/sfx/wall_bounce_3.wav",
-        "assets/sfx/wall_bounce_4.wav",
-        "assets/sfx/wall_bounce_5.wav",
-        "assets/sfx/wall_bounce_6.wav",
-        "assets/sfx/wall_bounce_7.wav",
-        "assets/sfx/wall_bounce_8.wav",
-        "assets/sfx/wall_bounce_9.wav",
-        "assets/sfx/wall_bounce_10.wav",
-        "assets/sfx/wall_bounce_11.wav",
-        "assets/sfx/wall_bounce_12.wav",
-        "assets/sfx/wall_bounce_13.wav",
-        "assets/sfx/wall_bounce_14.wav",
-        "assets/sfx/wall_bounce_15.wav",
-        "assets/sfx/wall_bounce_16.wav",
-        "assets/sfx/wall_bounce_17.wav",
-        "assets/sfx/wall_bounce_18.wav",
-        "assets/sfx/wall_bounce_19.wav",
-        "assets/sfx/wall_bounce_20.wav"
+        "assets/sfx/wall_bounce/wall_bounce_1.wav",
+        "assets/sfx/wall_bounce/wall_bounce_2.wav",
+        "assets/sfx/wall_bounce/wall_bounce_3.wav",
+        "assets/sfx/wall_bounce/wall_bounce_4.wav",
+        "assets/sfx/wall_bounce/wall_bounce_5.wav",
+        "assets/sfx/wall_bounce/wall_bounce_6.wav",
+        "assets/sfx/wall_bounce/wall_bounce_7.wav",
+        "assets/sfx/wall_bounce/wall_bounce_8.wav",
+        "assets/sfx/wall_bounce/wall_bounce_9.wav",
+        "assets/sfx/wall_bounce/wall_bounce_10.wav"
       ],
       "changes": "Cut into single bounces, mixed to mono, rumble reduced, some takes brightened, given more knock or pitched up or down, levels matched, faded out, converted to 16-bit 44.1 kHz",
       "sound_url": "https://freesound.org/people/drivr3joe/sounds/533410/",

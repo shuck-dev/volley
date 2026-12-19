@@ -1,8 +1,8 @@
 [gd_resource type="AudioStreamRandomizer" format=3 uid="uid://bpygxic51ctjk"]
 
-[ext_resource type="AudioStream" uid="uid://scycc8f8gfg2" path="res://assets/sfx/racket_hit_hard_1.wav" id="hard_1"]
-[ext_resource type="AudioStream" uid="uid://wq1cdwd875aw" path="res://assets/sfx/racket_hit_hard_2.wav" id="hard_2"]
-[ext_resource type="AudioStream" uid="uid://bvjm08p6lv6qv" path="res://assets/sfx/racket_hit_hard_3.wav" id="hard_3"]
+[ext_resource type="AudioStream" uid="uid://scycc8f8gfg2" path="res://assets/sfx/racket_hit/racket_hit_hard_1.wav" id="hard_1"]
+[ext_resource type="AudioStream" uid="uid://wq1cdwd875aw" path="res://assets/sfx/racket_hit/racket_hit_hard_2.wav" id="hard_2"]
+[ext_resource type="AudioStream" uid="uid://bvjm08p6lv6qv" path="res://assets/sfx/racket_hit/racket_hit_hard_3.wav" id="hard_3"]
 
 [resource]
 streams_count = 3
