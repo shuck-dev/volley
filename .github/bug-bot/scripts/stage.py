@@ -7,13 +7,28 @@ import shutil
 import sys
 from pathlib import Path
 
-from stages import AGENTS_FILE
+from stages import AGENTS_FILE, STAGES
 
 SKILLS = ("commits", "pr", "code-style", "code-comments", "test", "godot-reference", "untrusted-content")
 AGENTS = ("root-cause-analyst", "integration-scenario-author", "verifier")
 QUIRKS_FILE = "ai/godot-quirks.md"
 RUNNER_TOOLS = ("StructuredOutput", "Skill")
 DISPATCHER_VOLLEY_AI_PATH = Path("/home") / "josh" / "gamedev" / "volley-ai"
+
+
+def stage_tools():
+    """Return the tools the stage definitions allow, gathered across every stage."""
+
+    tools = []
+
+    for stage in STAGES.values():
+        for tool in stage["tools"].split(","):
+            name = tool.strip()
+
+            if name and name not in tools:
+                tools.append(name)
+
+    return tools
 
 
 def point_at_staged_copy(text, staged_dir):
@@ -37,15 +52,20 @@ def split_frontmatter(text):
     return fields, body.strip()
 
 
-def agent_definition(text):
-    """Build the --agents entry, adding StructuredOutput, which --json-schema needs to deliver its answer."""
+def agent_definition(text, allowed_tools):
+    """Build the --agents entry, keeping only the allowed tools and adding StructuredOutput for --json-schema."""
 
     fields, body = split_frontmatter(text)
+    tools = [tool.strip() for tool in fields["tools"].split(",") if tool.strip() in allowed_tools]
+
+    for tool in RUNNER_TOOLS:
+        if tool not in tools:
+            tools.append(tool)
 
     return {
         "description": fields["description"],
         "prompt": body,
-        "tools": [*(tool.strip() for tool in fields["tools"].split(",")), *RUNNER_TOOLS],
+        "tools": tools,
         "model": fields["model"],
     }
 
@@ -72,10 +92,11 @@ def stage(ai_dir, staged_dir):
     shutil.copy(ai_dir / QUIRKS_FILE, staged_dir / QUIRKS_FILE)
 
     agents = {}
+    allowed_tools = stage_tools()
 
     for name in AGENTS:
         text = point_at_staged_copy((ai_dir / "agents" / "claude" / f"{name}.md").read_text(), staged_dir)
-        agents[name] = agent_definition(text)
+        agents[name] = agent_definition(text, allowed_tools)
 
     (staged_dir / AGENTS_FILE).write_text(json.dumps(agents))
 

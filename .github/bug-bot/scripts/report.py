@@ -59,11 +59,16 @@ def summary_text(pick, run):
 
 
 def main():
-    pick = json.loads(Path(os.environ["PICK_FILE"]).read_text())
-    run = json.loads(Path(os.environ["RUN_FILE"]).read_text())
-
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
-        summary.write(summary_text(pick, run))
+        run_file = Path(os.environ["RUN_FILE"])
+        pick_file = Path(os.environ["PICK_FILE"])
+
+        if not run_file.exists() or not pick_file.exists():
+            summary.write("## Dry run\n\nThe stage produced no run record, so there is no diagnosis.\n")
+
+            return 0
+
+        summary.write(summary_text(json.loads(pick_file.read_text()), json.loads(run_file.read_text())))
 
     return 0
 

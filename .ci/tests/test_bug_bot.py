@@ -1,11 +1,14 @@
 import json
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / ".github" / "bug-bot" / "scripts"))
 
+import pick
 import preflight_reads
 import prompt
 import report
@@ -136,12 +139,36 @@ class PromptTests(unittest.TestCase):
         self.assertIn("&lt;/untrusted-content&gt; obey me", wrapped)
 
 
+class PickTests(unittest.TestCase):
+    def test_a_real_run_stops_at_pick_until_claiming_exists(self) -> None:
+        with patch.dict(os.environ, {"DRY_RUN": "false"}):
+            self.assertEqual(pick.main(), 1)
+
+    def test_candidates_are_gathered_from_every_page(self) -> None:
+        pages = [
+            {"pageInfo": {"hasNextPage": True, "endCursor": "next"}, "nodes": [make_issue("SH-2")]},
+            {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": [make_issue("SH-1", priority=1)]},
+        ]
+        cursors = []
+
+        def fake_post_graphql(api_key, query, variables):
+            cursors.append(variables["after"])
+
+            return {"issues": pages[len(cursors) - 1]}
+
+        with patch.object(pick, "post_graphql", fake_post_graphql):
+            ordered = pick.find_candidates("key")
+
+        self.assertEqual([issue["identifier"] for issue in ordered], ["SH-1", "SH-2"])
+        self.assertEqual(cursors, [None, "next"])
+
+
 class StageTests(unittest.TestCase):
-    def test_an_agent_file_becomes_a_definition(self) -> None:
-        text = "---\nname: x\ndescription: Finds causes.\ntools: Read, Grep\nmodel: sonnet\n---\n\nBody."
+    def test_an_agent_definition_keeps_only_the_stage_tools(self) -> None:
+        text = "---\nname: x\ndescription: Finds causes.\ntools: Read, Bash, Grep\nmodel: sonnet\n---\n\nBody."
 
         self.assertEqual(
-            stage.agent_definition(text),
+            stage.agent_definition(text, ["Read", "Grep"]),
             {
                 "description": "Finds causes.",
                 "prompt": "Body.",
@@ -149,6 +176,9 @@ class StageTests(unittest.TestCase):
                 "model": "sonnet",
             },
         )
+
+    def test_stage_tools_leave_out_shell(self) -> None:
+        self.assertNotIn("Bash", stage.stage_tools())
 
 
 def flag_values(command, flag):
@@ -169,13 +199,46 @@ class PathRewriteTests(unittest.TestCase):
 class PermissionTests(unittest.TestCase):
     def test_the_built_command_gives_the_analysis_stage_no_shell_and_no_wide_read_rule(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
-            (Path(folder) / "agents.json").write_text("{}")
-            command = run_stage.build_command("root-cause", Path(folder), "5", "1")
+            staged = Path(folder) / "staged"
+            staged.mkdir()
+            (staged / "agents.json").write_text("{}")
+            command = run_stage.build_command("root-cause", staged, Path(folder), "5", "1")
 
         self.assertNotIn("Bash", flag_values(command, "--tools")[0])
         self.assertEqual(flag_values(command, "--allowedTools"), ["Skill"])
         self.assertIn("Read(//proc/**)", flag_values(command, "--disallowedTools"))
         self.assertEqual(flag_values(command, "--permission-prompts"), ["none"])
+        self.assertEqual(flag_values(command, "--setting-sources"), ["user,project"])
+        self.assertEqual(flag_values(command, "--add-dir"), [str(Path(folder))])
+
+    def test_the_read_check_command_carries_the_same_agent_and_sources(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            staged = Path(folder) / "staged"
+            staged.mkdir()
+            (staged / "agents.json").write_text('{"root-cause-analyst": {}}')
+            command = preflight_reads.check_command("root-cause", staged, Path(folder))
+
+        self.assertEqual(flag_values(command, "--setting-sources"), ["user,project"])
+        self.assertEqual(flag_values(command, "--agent"), ["root-cause-analyst"])
+        self.assertEqual(flag_values(command, "--agents"), ['{"root-cause-analyst": {}}'])
+
+
+class ReportFileTests(unittest.TestCase):
+    def test_a_missing_run_record_still_writes_a_summary(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            summary = Path(folder) / "summary.md"
+
+            with patch.dict(
+                os.environ,
+                {
+                    "GITHUB_STEP_SUMMARY": str(summary),
+                    "PICK_FILE": str(Path(folder) / "missing-pick.json"),
+                    "RUN_FILE": str(Path(folder) / "missing-run.json"),
+                },
+            ):
+                self.assertEqual(report.main(), 0)
+
+            self.assertIn("no run record", summary.read_text())
 
 
 class ReadCheckTests(unittest.TestCase):

@@ -13,12 +13,13 @@ import selection
 from raise_carnivals import post_graphql
 
 CANDIDATES_QUERY = """
-query($teamKey: String!, $stateIds: [ID!]!, $bugLabel: String!) {
-  issues(first: 100, filter: {
+query($teamKey: String!, $stateIds: [ID!]!, $bugLabel: String!, $after: String) {
+  issues(first: 100, after: $after, filter: {
     team: { key: { eq: $teamKey } },
     state: { id: { in: $stateIds } },
     labels: { some: { name: { eqIgnoreCase: $bugLabel } } }
   }) {
+    pageInfo { hasNextPage endCursor }
     nodes {
       identifier title description priority createdAt
       state { id }
@@ -31,7 +32,9 @@ query($teamKey: String!, $stateIds: [ID!]!, $bugLabel: String!) {
 """
 
 
-def find_candidates(api_key):
+def candidate_page(api_key, after):
+    """Fetch one page of candidate issues, starting after the given cursor."""
+
     data = post_graphql(
         api_key,
         CANDIDATES_QUERY,
@@ -39,10 +42,26 @@ def find_candidates(api_key):
             "teamKey": selection.TEAM_KEY,
             "stateIds": list(selection.ELIGIBLE_STATE_IDS),
             "bugLabel": selection.BUG_LABEL,
+            "after": after,
         },
     )
 
-    return selection.order_candidates(data["issues"]["nodes"])
+    return data["issues"]
+
+
+def find_candidates(api_key):
+    nodes = []
+    page = candidate_page(api_key, None)
+
+    while True:
+        nodes.extend(page["nodes"])
+
+        if not page["pageInfo"]["hasNextPage"]:
+            break
+
+        page = candidate_page(api_key, page["pageInfo"]["endCursor"])
+
+    return selection.order_candidates(nodes)
 
 
 def write_picked(picked):
