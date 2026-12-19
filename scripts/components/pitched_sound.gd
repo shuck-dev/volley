@@ -6,12 +6,24 @@ extends AudioStreamPlayer
 ## The recording each play uses, a single take or a randomizer of several.
 @export var take: AudioStream
 
+## Seconds after a play during which another is skipped, so a fast run stays distinct.
+@export var min_gap_seconds := 0.0
+
+var _last_play_msec := -1000000
+
 
 ## Plays the take [param semitones] above its recorded pitch.
 func play_take(semitones := 0.0) -> void:
 	# A checkout without the LFS audio loads no take.
 	if take == null:
 		return
+
+	var now_msec := Time.get_ticks_msec()
+
+	if now_msec - _last_play_msec < min_gap_seconds * 1000.0:
+		return
+
+	_last_play_msec = now_msec
 
 	var voices := get_stream_playback() as AudioStreamPlaybackPolyphonic
 

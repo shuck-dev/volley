@@ -9,9 +9,6 @@ const SPAWN_INTERVAL := 0.02
 ## Semitones either side of its pitch a mote's release or landing may play at.
 const MOTE_PITCH_SPREAD := 1.0
 
-## Most landing sounds one frame plays, so a crowd of arrivals stays light.
-const LANDINGS_HEARD_PER_FRAME := 3
-
 ## The field the burst motes fly and draw in.
 @export var mote_field: SoulMoteField
 
@@ -64,6 +61,5 @@ func _on_souls_landed(soul: int) -> void:
 	EconomyManager.add_soul(soul)
 
 
-func _on_motes_landed(count: int) -> void:
-	for _landing in mini(count, LANDINGS_HEARD_PER_FRAME):
-		landing_sound.play_take(randf_range(-MOTE_PITCH_SPREAD, MOTE_PITCH_SPREAD))
+func _on_motes_landed(_count: int) -> void:
+	landing_sound.play_take(randf_range(-MOTE_PITCH_SPREAD, MOTE_PITCH_SPREAD))

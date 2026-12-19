@@ -158,6 +158,7 @@ autoplay = true
 bus = &"SFX"
 script = ExtResource("41_pitched_sound")
 take = ExtResource("43_release")
+min_gap_seconds = 0.06
 
 [node name="LandingSound" type="AudioStreamPlayer" parent="." unique_id=172856298]
 stream = SubResource("AudioStreamPolyphonic_landing")
@@ -166,3 +167,4 @@ autoplay = true
 bus = &"SFX"
 script = ExtResource("41_pitched_sound")
 take = ExtResource("44_landing")
+min_gap_seconds = 0.06
