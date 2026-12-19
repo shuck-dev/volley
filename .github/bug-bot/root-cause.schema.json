@@ -1,0 +1,31 @@
+{
+  "type": "object",
+  "required": [
+    "outcome",
+    "summary",
+    "location",
+    "reproduction",
+    "headless_reproducible"
+  ],
+  "properties": {
+    "outcome": {
+      "enum": [
+        "diagnosis",
+        "hand_off"
+      ]
+    },
+    "summary": {
+      "type": "string"
+    },
+    "reproduction": {
+      "type": "string"
+    },
+    "headless_reproducible": {
+      "type": "boolean"
+    },
+    "location": {
+      "type": "string",
+      "description": "path:line of the cause"
+    }
+  }
+}

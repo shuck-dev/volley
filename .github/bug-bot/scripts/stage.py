@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Stage the skills, agents and engine quirks note the bug bot may read into a folder that becomes its working folder.
+Usage: stage.py <volley-ai checkout> <staged folder>. Nothing outside the lists below is copied."""
+
+import json
+import shutil
+import sys
+from pathlib import Path
+
+from stages import AGENTS_FILE, STAGES
+
+SKILLS = ("commits", "pr", "code-style", "code-comments", "test", "godot-reference", "untrusted-content")
+AGENTS = ("root-cause-analyst", "integration-scenario-author", "verifier")
+QUIRKS_FILE = "ai/godot-quirks.md"
+RUNNER_TOOLS = ("StructuredOutput", "Skill")
+DISPATCHER_VOLLEY_AI_PATH = Path("/home") / "josh" / "gamedev" / "volley-ai"
+
+
+def stage_tools():
+    """Return the tools the stage definitions allow, gathered across every stage."""
+
+    tools = []
+
+    for stage in STAGES.values():
+        for tool in stage["tools"].split(","):
+            name = tool.strip()
+
+            if name and name not in tools:
+                tools.append(name)
+
+    return tools
+
+
+def point_at_staged_copy(text, staged_dir):
+    """Rewrite the dispatcher's local checkout path to the staged folder, so a path a skill names resolves."""
+
+    return text.replace(f"{DISPATCHER_VOLLEY_AI_PATH}/", f"{staged_dir}/")
+
+
+def split_frontmatter(text):
+    """Return the frontmatter key and value pairs and the body of a markdown file."""
+
+    _, header, body = text.split("---\n", 2)
+    fields = {}
+
+    for line in header.splitlines():
+        key, separator, value = line.partition(":")
+
+        if separator:
+            fields[key.strip()] = value.strip().strip('"')
+
+    return fields, body.strip()
+
+
+def agent_definition(text, allowed_tools):
+    """Build the --agents entry, keeping only the allowed tools and adding StructuredOutput for --json-schema."""
+
+    fields, body = split_frontmatter(text)
+    tools = [tool.strip() for tool in fields["tools"].split(",") if tool.strip() in allowed_tools]
+
+    for tool in RUNNER_TOOLS:
+        if tool not in tools:
+            tools.append(tool)
+
+    return {
+        "description": fields["description"],
+        "prompt": body,
+        "tools": tools,
+        "model": fields["model"],
+    }
+
+
+def copy_text_tree(source, destination, staged_dir):
+    destination.mkdir(parents=True, exist_ok=True)
+
+    for path in sorted(source.rglob("*")):
+        target = destination / path.relative_to(source)
+
+        if path.is_dir():
+            target.mkdir(parents=True, exist_ok=True)
+        elif path.suffix == ".md":
+            target.write_text(point_at_staged_copy(path.read_text(), staged_dir))
+        else:
+            shutil.copy(path, target)
+
+
+def stage(ai_dir, staged_dir):
+    for skill in SKILLS:
+        copy_text_tree(ai_dir / "skills" / skill, staged_dir / ".claude" / "skills" / skill, staged_dir)
+
+    (staged_dir / QUIRKS_FILE).parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(ai_dir / QUIRKS_FILE, staged_dir / QUIRKS_FILE)
+
+    agents = {}
+    allowed_tools = stage_tools()
+
+    for name in AGENTS:
+        text = point_at_staged_copy((ai_dir / "agents" / "claude" / f"{name}.md").read_text(), staged_dir)
+        agents[name] = agent_definition(text, allowed_tools)
+
+    (staged_dir / AGENTS_FILE).write_text(json.dumps(agents))
+
+
+def main():
+    ai_dir = Path(sys.argv[1]).resolve()
+    staged_dir = Path(sys.argv[2]).resolve()
+    staged_dir.mkdir(parents=True, exist_ok=True)
+    stage(ai_dir, staged_dir)
+    print(f"Staged {len(SKILLS)} skills and {len(AGENTS)} agents into {staged_dir}.")
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,133 @@
+name: Bug Bot
+
+# Dispatch only, as a pull_request trigger would expose the Linear and Claude secrets to contributors.
+on:
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Linear issue to take, such as SH-123 (blank takes the next eligible bug)
+        required: false
+        type: string
+        default: ""
+      dry_run:
+        description: Pick and diagnose only, claiming nothing and posting nothing
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bug-bot
+  cancel-in-progress: false
+
+env:
+  CLAUDE_CODE_VERSION: "2.1.353"
+  ROOT_CAUSE_MAX_TURNS: "40"
+  ROOT_CAUSE_MAX_BUDGET_USD: "4"
+
+jobs:
+  pick:
+    name: Pick a bug
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      picked: ${{ steps.pick.outputs.picked }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github
+          persist-credentials: false
+
+      - name: Pick a bug
+        id: pick
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          ISSUE: ${{ inputs.issue }}
+          PICK_FILE: ${{ runner.temp }}/pick/pick.json
+        run: |
+          mkdir -p "$(dirname "$PICK_FILE")"
+          python3 .github/bug-bot/scripts/pick.py
+
+      - name: Hand the pick to the later jobs
+        if: steps.pick.outputs.picked == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pick
+          path: ${{ runner.temp }}/pick/pick.json
+          retention-days: 1
+
+  root-cause:
+    name: Root-cause analysis
+    needs: pick
+    if: needs.pick.outputs.picked == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # No push credential reaches this job, and only the Claude step holds the Claude token.
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Require a reviewed volley-ai ref
+        env:
+          VOLLEY_AI_REF: ${{ vars.BUG_BOT_VOLLEY_AI_REF }}
+        run: |
+          if [[ ! "$VOLLEY_AI_REF" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Set the repository variable BUG_BOT_VOLLEY_AI_REF to a full 40-character volley-ai commit sha."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: shuck-dev/volley-ai
+          ref: ${{ vars.BUG_BOT_VOLLEY_AI_REF }}
+          path: volley-ai
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pick
+          path: ${{ runner.temp }}/pick
+
+      - name: Install Claude Code
+        run: |
+          npm install --prefix "$RUNNER_TEMP/claude-code" "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+          echo "$RUNNER_TEMP/claude-code/node_modules/.bin" >> "$GITHUB_PATH"
+
+      - name: Stage the skills and agents
+        run: python3 .github/bug-bot/scripts/stage.py "$GITHUB_WORKSPACE/volley-ai" "$RUNNER_TEMP/staged"
+
+      - name: Build the prompt
+        run: |
+          out="$RUNNER_TEMP/root-cause"
+          mkdir -p "$out"
+          python3 .github/bug-bot/scripts/prompt.py .github/bug-bot/root-cause.md "$RUNNER_TEMP/pick/pick.json" > "$out/prompt.md"
+
+      # The agent can read the workspace, so the full checkout moves out of it.
+      - name: Move volley-ai out of the workspace
+        run: mv "$GITHUB_WORKSPACE/volley-ai" "$RUNNER_TEMP/volley-ai"
+
+      - name: Run root-cause analysis
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          STAGE: root-cause
+          MAX_TURNS: ${{ env.ROOT_CAUSE_MAX_TURNS }}
+          MAX_BUDGET_USD: ${{ env.ROOT_CAUSE_MAX_BUDGET_USD }}
+          STAGED_DIR: ${{ runner.temp }}/staged
+          OUT_DIR: ${{ runner.temp }}/root-cause
+          PROMPT_FILE: ${{ runner.temp }}/root-cause/prompt.md
+        run: python3 .github/bug-bot/scripts/run_stage.py
+
+      - name: Show the diagnosis in the job summary
+        if: always()
+        env:
+          PICK_FILE: ${{ runner.temp }}/pick/pick.json
+          RUN_FILE: ${{ runner.temp }}/root-cause/run.json
+        run: python3 .github/bug-bot/scripts/report.py

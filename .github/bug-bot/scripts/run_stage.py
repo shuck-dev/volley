@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Run one bug bot stage through `claude -p`, reading its settings from the environment bug-bot.yml sets.
+A stage that hits its turn or budget cap still counts as a result, so its partial diagnosis is kept."""
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+from stages import AGENTS_FILE, BOT_DIR, CAP_SUBTYPES, DENIED, STAGES
+
+
+def permission_flags(stage_name):
+    """Return the tool and permission flags for a stage."""
+
+    stage = STAGES[stage_name]
+
+    return [
+        "--tools", stage["tools"],
+        "--allowedTools", *stage["allowed"],
+        "--disallowedTools", *DENIED,
+        "--permission-prompts", "none",
+    ]
+
+
+def build_command(stage_name, staged, workspace, max_turns, max_budget):
+    stage = STAGES[stage_name]
+
+    return [
+        "claude", "-p",
+        "--output-format", "stream-json", "--verbose",
+        # The staged folder is the working folder, so its project skills load and the checkout's settings stay out.
+        "--setting-sources", "user,project",
+        "--strict-mcp-config",
+        "--add-dir", str(workspace),
+        "--agents", (staged / AGENTS_FILE).read_text(),
+        "--agent", stage["agent"],
+        "--append-system-prompt-file", str(BOT_DIR / "rules.md"),
+        *permission_flags(stage_name),
+        "--json-schema", stage["schema"].read_text(),
+        "--no-session-persistence",
+        "--max-turns", max_turns,
+        "--max-budget-usd", max_budget,
+    ]
+
+
+def stage_environment():
+    return {
+        **os.environ,
+        "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+        "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
+        "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1",
+        "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
+        "DISABLE_AUTOUPDATER": "1",
+    }
+
+
+def billable_tokens(usage):
+    """Count the tokens that draw on the subscription, leaving out cheap cache reads."""
+
+    return sum(usage.get(field, 0) for field in ("input_tokens", "output_tokens", "cache_creation_input_tokens"))
+
+
+def last_assistant_text(messages):
+    for message in reversed(messages):
+        if message.get("type") != "assistant":
+            continue
+
+        texts = [block["text"] for block in message["message"]["content"] if block.get("type") == "text"]
+
+        if texts:
+            return "\n".join(texts)
+
+    return ""
+
+
+def summarise_run(stream_text):
+    """Return the run's outcome, usage and diagnosis from its stream, or None when it ended with no result."""
+
+    messages = [json.loads(line) for line in stream_text.splitlines() if line.strip()]
+    results = [message for message in messages if message.get("type") == "result"]
+
+    if not results:
+        return None
+
+    result = results[-1]
+    usage = result.get("usage") or {}
+    first_turn = next((message for message in messages if message.get("type") == "assistant"), None)
+
+    return {
+        "subtype": result["subtype"],
+        "failed": result["is_error"] and result["subtype"] not in CAP_SUBTYPES,
+        "num_turns": result.get("num_turns", 0),
+        "cost_usd": result.get("total_cost_usd", 0),
+        "billable_tokens": billable_tokens(usage),
+        "first_turn_usage": (first_turn["message"].get("usage") or {}) if first_turn else {},
+        "structured_output": result.get("structured_output"),
+        "partial_text": last_assistant_text(messages),
+    }
+
+
+def lacks_answer(run):
+    """Return whether an uncapped, error-free run ended without its structured answer."""
+
+    return not run["failed"] and run["subtype"] not in CAP_SUBTYPES and run["structured_output"] is None
+
+
+def main():
+    out_dir = Path(os.environ["OUT_DIR"])
+    out_dir.mkdir(parents=True, exist_ok=True)
+    staged = Path(os.environ["STAGED_DIR"])
+    command = build_command(
+        os.environ["STAGE"], staged, Path.cwd(), os.environ["MAX_TURNS"], os.environ["MAX_BUDGET_USD"]
+    )
+    completed = subprocess.run(
+        command,
+        check=False,
+        input=Path(os.environ["PROMPT_FILE"]).read_text(),
+        capture_output=True,
+        text=True,
+        env=stage_environment(),
+        cwd=staged,
+    )
+    (out_dir / "stream.jsonl").write_text(completed.stdout)
+    sys.stderr.write(completed.stderr)
+    run = summarise_run(completed.stdout)
+
+    if run is None:
+        print(f"::error::claude exited {completed.returncode} with no result message.")
+
+        return 1
+
+    (out_dir / "run.json").write_text(json.dumps(run))
+    print(f"{run['subtype']}: {run['num_turns']} turns, {run['billable_tokens']} billable tokens, ${run['cost_usd']}.")
+
+    if lacks_answer(run):
+        print("::error::The stage finished without a structured answer, so there is no diagnosis to report.")
+
+        return 1
+
+    return 1 if run["failed"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
