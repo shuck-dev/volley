@@ -13,14 +13,14 @@ import selection
 from raise_carnivals import post_graphql
 
 CANDIDATES_QUERY = """
-query($teamKey: String!, $stateIds: [ID!]!) {
+query($teamKey: String!, $stateIds: [ID!]!, $bugLabel: String!) {
   issues(first: 100, filter: {
     team: { key: { eq: $teamKey } },
     state: { id: { in: $stateIds } },
-    labels: { some: { name: { eqIgnoreCase: "bug" } } }
+    labels: { some: { name: { eqIgnoreCase: $bugLabel } } }
   }) {
     nodes {
-      id identifier title description url priority createdAt
+      identifier title description priority createdAt
       state { id }
       assignee { id }
       labels { nodes { name parent { name } } }
@@ -35,7 +35,11 @@ def find_candidates(api_key):
     data = post_graphql(
         api_key,
         CANDIDATES_QUERY,
-        {"teamKey": selection.TEAM_KEY, "stateIds": list(selection.ELIGIBLE_STATE_IDS)},
+        {
+            "teamKey": selection.TEAM_KEY,
+            "stateIds": list(selection.ELIGIBLE_STATE_IDS),
+            "bugLabel": selection.BUG_LABEL,
+        },
     )
 
     return selection.order_candidates(data["issues"]["nodes"])
@@ -46,7 +50,7 @@ def write_picked(picked):
         output_file.write(f"picked={str(picked).lower()}\n")
 
 
-def stop(reason):
+def decline_to_pick(reason):
     print(f"No bug taken: {reason}")
     write_picked(False)
 
@@ -66,11 +70,12 @@ def main():
         candidates = [issue for issue in candidates if issue["identifier"] == wanted_identifier]
 
     if not candidates:
-        return stop(f"no eligible bug{' named ' + wanted_identifier if wanted_identifier else ''}.")
+        named = f" named {wanted_identifier}" if wanted_identifier else ""
+
+        return decline_to_pick(f"no eligible bug{named}.")
 
     issue = candidates[0]
-    pick = {key: issue[key] for key in ("id", "identifier", "title", "url")}
-    pick["description"] = issue["description"] or ""
+    pick = {"identifier": issue["identifier"], "title": issue["title"], "description": issue["description"] or ""}
     Path(os.environ["PICK_FILE"]).write_text(json.dumps(pick))
     write_picked(True)
     print(f"Picked {issue['identifier']} (dry run, not claimed).")
