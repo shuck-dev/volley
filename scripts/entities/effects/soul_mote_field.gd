@@ -7,8 +7,8 @@ extends Node2D
 ## Emitted once per frame with the soul of every released burst mote whose flight ended in it.
 signal souls_landed(soul: int)
 
-## Emitted once per frame with how many released burst motes landed in it.
-signal motes_landed(count: int)
+## Emitted once per frame when any released burst mote landed in it.
+signal motes_landed
 
 ## A spawn time this far back keeps an unused instance hidden.
 const UNUSED_SPAWN_TIME := -1000.0
@@ -131,12 +131,11 @@ func _process(delta: float) -> void:
 		shader_material.set_shader_parameter(&"now", _clock)
 		shader_material.set_shader_parameter(&"catcher_position", _catcher_position())
 
-	var waiting_count := _landings.size()
 	var landed_soul := _landings.land_due(_clock)
 
 	if landed_soul > 0:
 		souls_landed.emit(landed_soul)
-		motes_landed.emit(waiting_count - _landings.size())
+		motes_landed.emit()
 
 	if _landings.is_empty() and _clock >= _last_arrival:
 		_set_flying(false)
