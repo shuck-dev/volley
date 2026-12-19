@@ -183,7 +183,7 @@ const _DEFINITION_PATHS: Array[String] = [
 
 ### Folder layout
 
-Split a folder once it holds more than 10 direct files, counting `.gd`, `.tscn` and `.tres` but not their `.uid` or `.import` sidecars. `.ci/check_folder_layout.py` checks this limit on every folder a change touches. Each subfolder takes at least 3 files and a cohesive noun for a name, such as `scripts/dev/overlays` or `scripts/dev/panels`, never `misc` or `utils`. Move a file with `git mv` and carry its sidecar with it so its uid stays stable. Nothing shipped moves under a `dev/` prefix, because release exports exclude `scripts/dev/*` and `scenes/dev/*`.
+Split a folder once it holds more than 10 direct files of any type, not counting `.uid` or `.import` sidecars. The repository root, `addons/` and `.github/workflows/` are exempt, the last because GitHub only reads workflows from that flat folder. `.ci/check_folder_layout.py` checks this limit on every folder a change touches. Each subfolder takes at least 3 files and a cohesive noun for a name, such as `scripts/dev/overlays` or `scripts/dev/panels`, never `misc` or `utils`. Move a file with `git mv` and carry its sidecar with it so its uid stays stable. Nothing shipped moves under a `dev/` prefix, because release exports exclude `scripts/dev/*` and `scenes/dev/*`.
 
 ### Scripts and workflows
 

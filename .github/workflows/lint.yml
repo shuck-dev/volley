@@ -128,7 +128,7 @@ jobs:
         run: git ls-files -z '*.gd' ':(exclude)addons' | xargs -0 python3 .ci/check_export_groups.py
 
       - name: folder layout
-        run: git diff -z --name-only --diff-filter=d HEAD^1 HEAD -- '*.gd' '*.tscn' '*.tres' ':(exclude)addons' | xargs -0 -r python3 .ci/check_folder_layout.py
+        run: git diff -z --name-only --diff-filter=d HEAD^1 HEAD -- . ':(exclude)addons' | xargs -0 -r python3 .ci/check_folder_layout.py
 
       - name: test file names
         run: git ls-files -z 'tests/*.gd' | xargs -0 python3 .ci/check_test_names.py

@@ -90,7 +90,7 @@ pre-commit:
         - "addons/**"
       run: python3 .ci/check_ext_resource_uids.py
     folder-layout:
-      glob: "*.{gd,tscn,tres}"
+      glob: "*"
       exclude:
         - "addons/**"
       run: python3 .ci/check_folder_layout.py {staged_files}

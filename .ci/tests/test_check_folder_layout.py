@@ -8,11 +8,12 @@ import check_folder_layout as check
 
 
 class CountsFolderFiles(unittest.TestCase):
-    def test_gd_tscn_and_tres_count_and_sidecars_and_other_files_do_not(self):
+    def test_files_of_any_type_count_and_sidecars_do_not(self):
         counts = check.folder_counts(
             [
                 "scripts/effects/mote.gd",
                 "scripts/effects/mote.gd.uid",
+                "scripts/effects/mote.wav.import",
                 "scripts/effects/mote.tscn",
                 "scripts/effects/mote.tres",
                 "scripts/effects/mote.gdshader",
@@ -20,7 +21,7 @@ class CountsFolderFiles(unittest.TestCase):
             ]
         )
 
-        self.assertEqual(counts, {"scripts/effects": 3})
+        self.assertEqual(counts, {"scripts/effects": 5})
 
     def test_subfolder_files_count_toward_their_own_folder(self):
         counts = check.folder_counts(["scripts/effects/mote.gd", "scripts/effects/motes/field.gd"])
@@ -32,6 +33,16 @@ class CountsFolderFiles(unittest.TestCase):
 
         self.assertEqual(counts, {})
 
+    def test_root_files_do_not_count(self):
+        counts = check.folder_counts(["README.md", "./project.godot"])
+
+        self.assertEqual(counts, {})
+
+    def test_workflow_files_do_not_count(self):
+        counts = check.folder_counts([".github/workflows/lint.yml", ".github/dependabot.yml"])
+
+        self.assertEqual(counts, {".github": 1})
+
     def test_leading_dot_slash_is_ignored(self):
         counts = check.folder_counts(["./scripts/effects/mote.gd"])
 
@@ -41,10 +52,10 @@ class CountsFolderFiles(unittest.TestCase):
 class SelectsChangedFolders(unittest.TestCase):
     def test_only_counted_changed_files_name_their_folder(self):
         folders = check.changed_folders(
-            ["scripts/effects/mote.gd", "scripts/effects/mote.gd.uid", "docs/guide.md"]
+            ["scripts/effects/mote.gd", "scripts/effects/mote.gd.uid", "docs/guide.md", "README.md"]
         )
 
-        self.assertEqual(folders, {"scripts/effects"})
+        self.assertEqual(folders, {"scripts/effects", "docs"})
 
 
 class RejectsOverLimitFolders(unittest.TestCase):
@@ -63,6 +74,11 @@ class RejectsOverLimitFolders(unittest.TestCase):
         counts = check.folder_counts(paths + [path + ".uid" for path in paths])
 
         self.assertEqual(list(check.violations({"scripts/many"}, counts)), [])
+
+    def test_non_script_files_push_folder_over_limit(self):
+        counts = check.folder_counts([f"docs/notes/note_{number}.md" for number in range(11)])
+
+        self.assertEqual(list(check.violations({"docs/notes"}, counts)), [("docs/notes", 11)])
 
     def test_untouched_over_limit_folder_is_not_reported(self):
         counts = check.folder_counts([f"scripts/many/file_{number}.gd" for number in range(11)])
