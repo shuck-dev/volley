@@ -1,11 +1,10 @@
 name: Bug Bot
 
-# Works triaged bugs overnight. See docs/ci/bug-bot.md.
-# Runs on schedule and by hand only, as a pull_request trigger would expose LINEAR_API_KEY and the Claude token to contributors.
-# The cron is every 30 minutes from 03:00 to 07:30 UTC, and the pick script goes ahead only from 04:00 to 07:59 London.
+# Schedule and dispatch only, as a pull_request trigger would expose the Linear and Claude secrets to contributors.
 on:
   schedule:
-    - cron: "*/30 3-7 * * *"
+    # Covers 04:00 to 06:59 London in both GMT and BST, and the pick script checks the hour itself.
+    - cron: "*/30 3-6 * * *"
   workflow_dispatch:
     inputs:
       issue:

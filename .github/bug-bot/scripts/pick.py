@@ -64,7 +64,7 @@ def main():
         return 1
 
     if os.environ["RESPECT_WINDOW"] == "true" and not selection.in_window(datetime.now(UTC)):
-        return stop("outside 04:00 to 07:59 London.")
+        return stop("outside 04:00 to 06:59 London.")
 
     candidates = find_candidates(os.environ["LINEAR_API_KEY"])
     wanted_identifier = os.environ.get("ISSUE", "").strip().upper()

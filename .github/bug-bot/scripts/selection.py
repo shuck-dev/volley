@@ -4,7 +4,7 @@ from zoneinfo import ZoneInfo
 
 LONDON = ZoneInfo("Europe/London")
 WINDOW_FIRST_HOUR = 4
-WINDOW_LAST_HOUR = 7
+WINDOW_LAST_HOUR = 6
 
 TEAM_KEY = "SH"
 READY_STATE_ID = "3db79f36-2f0e-4952-91fe-dea458d1a69f"
@@ -18,7 +18,7 @@ NO_PRIORITY = 0
 
 
 def in_window(moment):
-    """Return whether the London hour is from 04:00 to 07:59."""
+    """Return whether the London hour is from 04:00 to 06:59."""
 
     return WINDOW_FIRST_HOUR <= moment.astimezone(LONDON).hour <= WINDOW_LAST_HOUR
 

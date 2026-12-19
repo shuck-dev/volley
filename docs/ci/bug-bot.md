@@ -4,10 +4,10 @@ A GitHub Action works triaged bugs overnight, so each morning a bug has a root-c
 
 ## What a run does
 
-1. **Pick** (no model). From 04:00 to 07:59 London, the script takes the next eligible bug. A bug qualifies when it is in Ready or the Vault, carries the `bug` label in the `tech` group, has no assignee and no linked pull request. Highest Linear priority goes first, then oldest, with no priority last.
+1. **Pick** (no model). From 04:00 to 06:59 London, the script takes the next eligible bug. A bug qualifies when it is in Ready or the Vault, carries the `bug` label in the `tech` group, has no assignee and no linked pull request. Highest Linear priority goes first, then oldest, with no priority last.
 2. **Root-cause analysis** (read-only). The `root-cause-analyst` agent traces the bug to a file and line and says whether a headless test could reproduce it. The job summary shows the diagnosis.
 
-The cron fires every 30 minutes from 03:00 to 07:30 UTC. The pick script checks the London hour itself, so the same cron serves winter and summer. `concurrency: bug-bot` stops runs overlapping.
+The cron fires every 30 minutes from 03:00 to 06:30 UTC, which covers the window in both GMT and BST. The pick script checks the London hour itself, so the same cron serves winter and summer. `concurrency: bug-bot` stops runs overlapping.
 
 Only dry runs work so far. The claim label, the nightly count and token ledger, the Linear comment, and the fix, replay, pull request and review stages are follow-ups.
 
