@@ -85,7 +85,7 @@ class RunSummaryTests(unittest.TestCase):
 
 class AnswerTests(unittest.TestCase):
     def test_a_finished_run_without_structured_output_lacks_its_answer(self) -> None:
-        finished = {"is_error": False, "subtype": "success", "structured_output": None}
+        finished = {"failed": False, "subtype": "success", "structured_output": None}
 
         self.assertTrue(run_stage.lacks_answer(finished))
         self.assertFalse(run_stage.lacks_answer({**finished, "structured_output": {}}))

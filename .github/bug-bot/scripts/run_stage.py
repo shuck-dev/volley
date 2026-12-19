@@ -87,10 +87,9 @@ def summarise_run(stream_text):
 
     return {
         "subtype": result["subtype"],
-        "is_error": result["is_error"] and result["subtype"] not in CAP_SUBTYPES,
+        "failed": result["is_error"] and result["subtype"] not in CAP_SUBTYPES,
         "num_turns": result.get("num_turns", 0),
         "cost_usd": result.get("total_cost_usd", 0),
-        "usage": usage,
         "billable_tokens": selection.billable_tokens(usage),
         "first_turn_usage": first_turn["message"]["usage"] if first_turn else {},
         "structured_output": result.get("structured_output"),
@@ -101,7 +100,7 @@ def summarise_run(stream_text):
 def lacks_answer(run):
     """Return whether an uncapped, error-free run ended without its structured answer."""
 
-    return not run["is_error"] and run["subtype"] not in CAP_SUBTYPES and run["structured_output"] is None
+    return not run["failed"] and run["subtype"] not in CAP_SUBTYPES and run["structured_output"] is None
 
 
 def main():
@@ -135,7 +134,7 @@ def main():
 
         return 1
 
-    return 1 if run["is_error"] else 0
+    return 1 if run["failed"] else 0
 
 
 if __name__ == "__main__":
