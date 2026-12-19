@@ -11,6 +11,7 @@ import report
 import run_stage
 import selection
 import stage
+import stages
 
 
 def make_issue(identifier="SH-1", priority=3, created_at="2026-01-01T00:00:00Z", **overrides):
@@ -151,11 +152,11 @@ class StageTests(unittest.TestCase):
 
 class PermissionTests(unittest.TestCase):
     def test_the_analysis_stage_has_no_shell_and_no_wide_read_rule(self) -> None:
-        stage = run_stage.STAGES["root-cause"]
+        stage = stages.STAGES["root-cause"]
 
         self.assertFalse("Bash" in stage["tools"])
         self.assertEqual([rule for rule in stage["allowed"] if rule != "Skill"], [])
-        self.assertTrue("Read(//proc/**)" in run_stage.DENIED)
+        self.assertTrue("Read(//proc/**)" in stages.DENIED)
 
 
 class ReadCheckTests(unittest.TestCase):

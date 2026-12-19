@@ -10,7 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from run_stage import DENIED, STAGES
+from stages import DENIED, STAGES
 
 CANARY = "bug-bot-canary-7f3a91"
 

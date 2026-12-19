@@ -12,20 +12,7 @@ import sys
 from pathlib import Path
 
 import selection
-
-BOT_DIR = Path(__file__).resolve().parents[1]
-# A stage that stops at its turn or budget cap still has its notes, so only other errors fail the job.
-CAP_SUBTYPES = ("error_max_turns", "error_max_budget_usd")
-# Read, Grep and Glob stay inside the working folders, and the stage has no Bash.
-DENIED = ["Read(//proc/**)", "Read(//sys/**)", "Read(//etc/**)"]
-STAGES = {
-    "root-cause": {
-        "agent": "root-cause-analyst",
-        "tools": "Read,Grep,Glob,Skill",
-        "allowed": ["Skill"],
-        "schema": BOT_DIR / "root-cause.schema.json",
-    },
-}
+from stages import AGENTS_FILE, BOT_DIR, CAP_SUBTYPES, DENIED, STAGES
 
 
 def build_command(stage_name, staged, max_turns, max_budget):
@@ -39,7 +26,7 @@ def build_command(stage_name, staged, max_turns, max_budget):
         "--settings", str(BOT_DIR / "settings.json"),
         "--strict-mcp-config",
         "--add-dir", str(staged),
-        "--agents", (staged / "agents.json").read_text(),
+        "--agents", (staged / AGENTS_FILE).read_text(),
         "--agent", stage["agent"],
         "--append-system-prompt-file", str(BOT_DIR / "rules.md"),
         "--tools", stage["tools"],

@@ -10,6 +10,8 @@ import shutil
 import sys
 from pathlib import Path
 
+from stages import AGENTS_FILE
+
 SKILLS = ("commits", "pr", "code-style", "code-comments", "test", "godot-reference", "untrusted-content")
 AGENTS = ("root-cause-analyst", "integration-scenario-author", "verifier")
 QUIRKS_FILE = "ai/godot-quirks.md"
@@ -81,7 +83,7 @@ def stage(ai_dir, output):
         text = point_at_staged_copy((ai_dir / "agents" / "claude" / f"{name}.md").read_text(), output)
         agents[name] = agent_definition(text)
 
-    (output / "agents.json").write_text(json.dumps(agents))
+    (output / AGENTS_FILE).write_text(json.dumps(agents))
 
 
 def main():

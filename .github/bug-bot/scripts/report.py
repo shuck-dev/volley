@@ -7,7 +7,7 @@ import re
 import sys
 from pathlib import Path
 
-from run_stage import CAP_SUBTYPES
+from stages import CAP_SUBTYPES
 
 TEXT_LIMIT = 2000
 
