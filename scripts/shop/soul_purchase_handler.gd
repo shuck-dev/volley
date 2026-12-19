@@ -87,6 +87,9 @@ func _add_flight() -> SoulFlight:
 	flight.mote_launched.connect(_on_mote_launched)
 	flight.mote_landed.connect(_on_mote_landed)
 
+	# A flight freed before it settles never announces it, so its exit refreshes the loop too.
+	flight.tree_exited.connect(_refresh_flight_sound, CONNECT_DEFERRED)
+
 	return flight
 
 
