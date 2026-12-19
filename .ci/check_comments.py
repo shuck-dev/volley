@@ -41,6 +41,7 @@ TEST_COMMENT_ALLOWED = re.compile(r"^#+\s*(todo:|gdlint:|gdformat:)", re.IGNOREC
 HEREDOC_START = re.compile(r"(?<!<)<<-?\s*[\"']?(\w+)[\"']?")
 SHADER_SUFFIXES = (".gdshader", ".gdshaderinc")
 MAX_BLOCK_LINES = 2
+TRIPLE_QUOTES = ('"""', "'''")
 
 
 def comment_pattern(path):
@@ -71,7 +72,7 @@ def comment_prose(line, pattern, skip_commented_code):
 def comment_candidates(lines, path, skip_commented_code=False, keep_exempt=False):
     pattern = comment_pattern(path)
     candidates = []
-    in_triple_quote = False
+    open_triple_quote = None
     heredoc_end = None
 
     for index, line in enumerate(lines):
@@ -82,12 +83,14 @@ def comment_candidates(lines, path, skip_commented_code=False, keep_exempt=False
             candidates.append(None)
             continue
 
-        if path.endswith(".py") and line.count('"""') % 2 == 1:
-            in_triple_quote = not in_triple_quote
+        toggled = [quote for quote in TRIPLE_QUOTES if line.count(quote) % 2 == 1 and open_triple_quote in (None, quote)]
+
+        if path.endswith(".py") and toggled:
+            open_triple_quote = None if open_triple_quote else toggled[0]
             candidates.append(None)
             continue
 
-        if in_triple_quote:
+        if open_triple_quote:
             candidates.append(None)
             continue
 

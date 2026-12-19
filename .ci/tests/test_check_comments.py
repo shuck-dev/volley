@@ -282,6 +282,11 @@ class CapsCommentBlocks(unittest.TestCase):
     def test_divider_and_bare_hash_lines_do_not_count(self):
         self.assertEqual(self.blocks("# One.\n#\n# Two.\n# ----\non: push\n", "a.yml"), [])
 
+    def test_single_quote_docstring_body_is_not_a_comment_block(self):
+        source = "'''Doc.\n# One.\n# Two.\n# Three.\n'''\n"
+
+        self.assertEqual(self.blocks(source, "a.py"), [])
+
     def test_directive_does_not_hide_a_third_prose_line(self):
         self.assertEqual(self.blocks("# One.\n# shellcheck disable=SC2086\n# Two.\n# Three.\necho hi\n", "a.sh"), [(0, 3)])
 
