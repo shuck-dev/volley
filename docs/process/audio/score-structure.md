@@ -34,4 +34,4 @@ Not stingers tied to gameplay events. Not a victory cue every round. Not a separ
 
 ## Owners
 
-The composer holds the themes. The engine team holds the seam between composition and runtime ([Tech Pipeline](tech-pipeline.md)). Sound design ([Sound Design](sound-design.md)) is a separate discipline; its work is not the leitmotifs.
+The composer holds the themes. The engine team holds the seam between composition and runtime ([Tech Pipeline](tech-pipeline.md)). Sound effects are their own work, mixed by the [sound mixing](sound-mixing.md) guide.

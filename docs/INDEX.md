@@ -52,7 +52,7 @@ How the work gets made, from the issue through to the build.
 |---|---|
 | [Process](process/INDEX.md) | How the team writes, files, and runs the work. |
 | [Art](process/art/INDEX.md) | The visual design, the pipeline, the references. |
-| [Audio](process/audio/INDEX.md) | The score, the sound design, the engine seam. |
+| [Audio](process/audio/INDEX.md) | The score, sound mixing, the engine seam. |
 | [Continuous integration](ci/INDEX.md) | Assets, the LFS proxy, exports. |
 
 ## Reference
