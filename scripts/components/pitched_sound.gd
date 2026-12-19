@@ -27,6 +27,10 @@ func play_take(semitones := 0.0) -> void:
 
 	var voices := get_stream_playback() as AudioStreamPlaybackPolyphonic
 
+	# A stopped player, such as one leaving the tree, has no playback to add voices to.
+	if voices == null:
+		return
+
 	voices.play_stream(take, 0.0, 0.0, pitch_for(semitones))
 
 
