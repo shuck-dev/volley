@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://dipndbb4b6ypu"
-path="res://.godot/imported/wall_bounce_16.wav-0522180ec2cb71b6ae6ede9e6cf637bf.sample"
+path="res://.godot/imported/wall_bounce_16.wav-cd3107fa3cf13dd7d61371193cc2770b.sample"
 
 [deps]
 
-source_file="res://assets/sfx/wall_bounce/takes_11_20/wall_bounce_16.wav"
-dest_files=["res://.godot/imported/wall_bounce_16.wav-0522180ec2cb71b6ae6ede9e6cf637bf.sample"]
+source_file="res://assets/sfx/wall_bounce/wall_bounce_16.wav"
+dest_files=["res://.godot/imported/wall_bounce_16.wav-cd3107fa3cf13dd7d61371193cc2770b.sample"]
 
 [params]
 
