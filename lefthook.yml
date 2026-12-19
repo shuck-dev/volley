@@ -106,7 +106,7 @@ pre-commit:
         - "build/**"
       run: python3 .ci/check_comments.py {staged_files}
     ci-tests:
-      glob: ".ci/{check_comments.py,check_folder_layout.py,check_gut_output.py,check_lint_tool_versions.py,tests/**}"
+      glob: "{.ci/{check_comments.py,check_folder_layout.py,check_gut_output.py,check_lint_tool_versions.py,tests/**},.github/scripts/post_audio_previews.py}"
       run: python3 -m unittest discover -s .ci/tests
     docs-prose:
       glob: "docs/**/*.md"
