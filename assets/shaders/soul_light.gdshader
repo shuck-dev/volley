@@ -1,4 +1,4 @@
-// Soul's light: a tight halo and a wide one in soul's colour, turning white-hot toward each stroke's centre.
+// Soul's light is a tight halo and a wide one, turning white-hot toward each stroke's centre.
 shader_type canvas_item;
 render_mode blend_add;
 
