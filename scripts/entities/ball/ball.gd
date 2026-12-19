@@ -70,6 +70,9 @@ var _suppress_miss_detection: bool = false
 
 var _miss_ease: Tween
 
+# Velocity going into each step, since a ball that does not bounce has stopped by the contact.
+var _velocity_before_step := Vector2.ZERO
+
 
 func _ready() -> void:
 	pace = BallPace.new(get_stats(), get_speed_tiers())
@@ -83,6 +86,11 @@ func _ready() -> void:
 	# Only a ball that is still at its default serves itself on ready.
 	if play_state != PlayState.STORED:
 		_serve()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PHYSICS_PROCESS:
+		_velocity_before_step = linear_velocity
 
 
 func _physics_process(delta: float) -> void:
@@ -279,6 +287,15 @@ func _on_miss_zone_body_entered(body: Node) -> void:
 		missed.emit(self)
 
 
+func _on_surface_reached(body: Node) -> void:
+	var surface := body as CourtSurface
+
+	if surface == null:
+		return
+
+	surface.play_bounce(_velocity_before_step)
+
+
 func _on_missed(_ball: Ball) -> void:
 	reset_soul_multiplier()
 	reset_accumulated_soul()
@@ -357,13 +374,18 @@ func _baseline_collision_radius() -> float:
 func _configure_physics_body() -> void:
 	lock_rotation = true
 	contact_monitor = true
-	max_contacts_reported = 1
+
+	# The court floor, the venue ground and other balls can all touch at once.
+	max_contacts_reported = 4
 	input_pickable = false
 
 
 func _connect_ball_signals() -> void:
 	if not missed.is_connected(_on_missed):
 		missed.connect(_on_missed)
+
+	if not body_entered.is_connected(_on_surface_reached):
+		body_entered.connect(_on_surface_reached)
 
 
 func _serve() -> void:

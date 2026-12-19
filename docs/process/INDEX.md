@@ -5,7 +5,7 @@ How the work gets made: writing it down, filing it, building it, and the craft d
 | Area | What lives there |
 |---|---|
 | [Art](art/INDEX.md) | The visual direction, the pipeline, the references. |
-| [Audio](audio/INDEX.md) | The score, the sound design, the engine seam. |
+| [Audio](audio/INDEX.md) | The score, sound mixing, the engine seam. |
 | [Continuous integration](../ci/INDEX.md) | Assets, the LFS proxy, exports. |
 
 | Doc | Purpose |

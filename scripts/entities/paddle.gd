@@ -5,7 +5,7 @@ extends CharacterBody2D
 signal paddle_hit(ball: Ball)
 
 ## Played on a successful hit.
-@export var hit_sound: AudioStreamPlayer
+@export var hit_sound: ImpactSound
 
 @export var sprite: AnimatedSprite2D
 @export var tracker: HitTracker
@@ -136,7 +136,7 @@ func hit(ball: Ball) -> void:
 		return
 
 	if tracker.try_hit():
-		hit_sound.play()
+		hit_sound.play_impact(ball.linear_velocity.length())
 
 		paddle_hit.emit(ball)
 
@@ -212,10 +212,6 @@ func _on_racket_body_exited(body: Node) -> void:
 
 # A free ball takes a full hit but stays out of play, so the hit counts toward no volley.
 func _hit_free_ball(ball: Ball) -> void:
-	if tracker.try_hit():
-		hit_sound.play()
-		_start_hit_swing()
-
 	var direction := _free_hit_direction(ball)
 	var launch_velocity: Vector2 = (
 		PaddleBounceMath
@@ -226,6 +222,11 @@ func _hit_free_ball(ball: Ball) -> void:
 			ball.get_stats().free_ball_speed_max,
 		)
 	)
+
+	if tracker.try_hit():
+		# The swing sets how hard a free hit sounds, since the ball may be lying still.
+		hit_sound.play_impact(launch_velocity.length())
+		_start_hit_swing()
 
 	ball.take_free_hit(launch_velocity)
 

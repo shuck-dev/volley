@@ -16,6 +16,8 @@
 [ext_resource type="Script" uid="uid://ch7pngojy7clf" path="res://scripts/hud/segment_display.gd" id="20_segments"]
 [ext_resource type="PackedScene" uid="uid://c4fy6f3iju06s" path="res://scenes/hud/bar_tag.tscn" id="22_tag"]
 [ext_resource type="Script" uid="uid://bw3d40qejvwsn" path="res://scripts/core/venue/venue_item_placer.gd" id="23_placer"]
+[ext_resource type="Script" uid="uid://df115q3mnqx1y" path="res://scripts/court/court_surface.gd" id="24_surface"]
+[ext_resource type="PackedScene" uid="uid://bfvoqeim7i7e4" path="res://scenes/effects/court_bounce_sound.tscn" id="25_bounce"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_j16ra"]
 size = Vector2(40, 4000)
@@ -197,9 +199,13 @@ shape = SubResource("RectangleShape2D_j16ra")
 
 [node name="VenueFloor" type="Node2D" parent="." unique_id=529474721]
 
-[node name="FloorCollision" type="StaticBody2D" parent="VenueFloor" unique_id=935009470]
+[node name="FloorCollision" type="StaticBody2D" parent="VenueFloor" unique_id=935009470 node_paths=PackedStringArray("impact_sound")]
 position = Vector2(0, 400)
+script = ExtResource("24_surface")
+impact_sound = NodePath("BounceSound")
 
 [node name="CollisionShape" type="CollisionShape2D" parent="VenueFloor/FloorCollision" unique_id=1701255113]
 position = Vector2(0, 162.5)
 shape = SubResource("RectangleShape2D_o1mbd")
+
+[node name="BounceSound" parent="VenueFloor/FloorCollision" unique_id=1202500942 instance=ExtResource("25_bounce")]
