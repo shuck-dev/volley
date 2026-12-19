@@ -24,6 +24,7 @@ COMMENT_MARKER = "<!-- audio-preview -->"
 WAVEFORM_SIZE = "360x48"
 WAVEFORM_COLOUR = "0x3b82f6"
 CONTENT_TYPES = {".wav": "audio/wav", ".ogg": "audio/ogg", ".mp3": "audio/mpeg", ".flac": "audio/flac"}
+FAILURE_ROW_LENGTH = 80
 PEAK_PATTERN = re.compile(r"max_volume: (-?\d+(?:\.\d+)?) dB")
 
 
@@ -34,6 +35,12 @@ class AudioPreview:
     waveform_url: str
     duration_seconds: float
     peak_decibels: float
+
+
+@dataclass(frozen=True)
+class FailedPreview:
+    path: str
+    reason: str
 
 
 def audio_key(pull_request_number: str, commit_sha: str, audio_path: str) -> str:
@@ -77,18 +84,25 @@ def render_waveform(audio_path: str, waveform_path: str) -> None:
     )
 
 
-def table_row(preview: AudioPreview) -> str:
+def failed_row(failed: FailedPreview) -> str:
+    return f"| `{Path(failed.path).name}` | not previewed: {failed.reason} | | |"
+
+
+def table_row(preview: AudioPreview | FailedPreview) -> str:
+    if isinstance(preview, FailedPreview):
+        return failed_row(preview)
+
     name = Path(preview.path).name
     waveform = f"[![{name}]({preview.waveform_url})]({preview.audio_url})"
 
     return f"| [`{name}`]({preview.audio_url}) | {waveform} | {preview.duration_seconds:.2f} s | {preview.peak_decibels:.1f} dB |"
 
 
-def folder_of(preview: AudioPreview) -> str:
+def folder_of(preview: AudioPreview | FailedPreview) -> str:
     return str(Path(preview.path).parent)
 
 
-def build_comment(previews: list[AudioPreview]) -> str:
+def build_comment(previews: list[AudioPreview | FailedPreview]) -> str:
     lines = [COMMENT_MARKER, "### Audio previews", "Click a waveform or a name to play the sound."]
 
     for folder, folder_previews in groupby(sorted(previews, key=lambda preview: preview.path), key=folder_of):
@@ -152,6 +166,13 @@ def describe_failure(error: Exception) -> str:
     return f"{type(error).__name__}: {error}"
 
 
+def failure_reason(error: Exception) -> str:
+    lines = describe_failure(error).strip().splitlines()
+    last_line = lines[-1] if lines else type(error).__name__
+
+    return last_line.replace("|", "/")[:FAILURE_ROW_LENGTH]
+
+
 def main() -> int:
     environment = Environment.from_os()
     audio_paths = Path(sys.argv[1]).read_text().splitlines()
@@ -164,6 +185,7 @@ def main() -> int:
                 previews.append(preview_one(audio_path, environment, work_dir))
             except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
                 failures += 1
+                previews.append(FailedPreview(audio_path, failure_reason(error)))
                 print(f"preview failed for {audio_path!r}: {describe_failure(error)}", file=sys.stderr)
 
     if previews:
