@@ -25,6 +25,7 @@ COMMENT_AUTHOR = "github-actions[bot]"
 WAVEFORM_SIZE = "360x48"
 WAVEFORM_COLOUR = "0x3b82f6"
 CONTENT_TYPES = {".wav": "audio/wav", ".ogg": "audio/ogg", ".mp3": "audio/mpeg", ".flac": "audio/flac"}
+SUBPROCESS_TIMEOUT_SECONDS = 60
 FAILURE_ROW_LENGTH = 80
 PEAK_PATTERN = re.compile(r"max_volume: (-?\d+(?:\.\d+)?) dB")
 
@@ -55,7 +56,7 @@ def waveform_key(pull_request_number: str, commit_sha: str, audio_path: str) -> 
 def probe_duration_seconds(audio_path: str) -> float:
     probe = subprocess.run(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", audio_path],
-        check=True, capture_output=True, text=True,
+        check=True, capture_output=True, text=True, timeout=SUBPROCESS_TIMEOUT_SECONDS,
     )
 
     return float(probe.stdout)
@@ -64,7 +65,7 @@ def probe_duration_seconds(audio_path: str) -> float:
 def measure_peak_decibels(audio_path: str) -> float:
     detect = subprocess.run(
         ["ffmpeg", "-hide_banner", "-nostats", "-i", audio_path, "-af", "volumedetect", "-f", "null", "-"],
-        check=True, capture_output=True, text=True,
+        check=True, capture_output=True, text=True, timeout=SUBPROCESS_TIMEOUT_SECONDS,
     )
     match = PEAK_PATTERN.search(detect.stderr)
 
@@ -81,7 +82,7 @@ def render_waveform(audio_path: str, waveform_path: str) -> None:
             "-filter_complex", f"showwavespic=s={WAVEFORM_SIZE}:colors={WAVEFORM_COLOUR}:scale=sqrt",
             "-frames:v", "1", waveform_path,
         ],
-        check=True, capture_output=True, text=True,
+        check=True, capture_output=True, text=True, timeout=SUBPROCESS_TIMEOUT_SECONDS,
     )
 
 
@@ -143,6 +144,8 @@ def preview_one(audio_path: str, environment: Environment, work_dir: str) -> Aud
     audio_upload_key = audio_key(pull_request_number, commit_sha, audio_path)
     waveform_upload_key = waveform_key(pull_request_number, commit_sha, audio_path)
     waveform_path = str(Path(work_dir) / "waveform.png")
+    duration_seconds = probe_duration_seconds(audio_path)
+    peak_decibels = measure_peak_decibels(audio_path)
 
     render_waveform(audio_path, waveform_path)
     upload(audio_path, audio_upload_key, environment.lfs_upload_key, CONTENT_TYPES[Path(audio_path).suffix.lower()])
@@ -152,8 +155,8 @@ def preview_one(audio_path: str, environment: Environment, work_dir: str) -> Aud
         path=audio_path,
         audio_url=preview_url(audio_upload_key),
         waveform_url=preview_url(waveform_upload_key),
-        duration_seconds=probe_duration_seconds(audio_path),
-        peak_decibels=measure_peak_decibels(audio_path),
+        duration_seconds=duration_seconds,
+        peak_decibels=peak_decibels,
     )
 
 
@@ -184,7 +187,7 @@ def main() -> int:
         for audio_path in audio_paths:
             try:
                 previews.append(preview_one(audio_path, environment, work_dir))
-            except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
+            except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
                 failures += 1
                 previews.append(FailedPreview(audio_path, failure_reason(error)))
                 print(f"preview failed for {audio_path!r}: {describe_failure(error)}", file=sys.stderr)
@@ -192,7 +195,7 @@ def main() -> int:
     if previews:
         try:
             post_comment(environment, build_comment(previews))
-        except subprocess.CalledProcessError as error:
+        except subprocess.SubprocessError as error:
             failures += 1
             print(f"comment failed: {describe_failure(error)}", file=sys.stderr)
 
