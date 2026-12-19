@@ -140,15 +140,11 @@ class StageTests(unittest.TestCase):
 
 
 class PermissionTests(unittest.TestCase):
-    def test_no_allow_rule_widens_reads_or_adds_shell_readers(self) -> None:
-        allowed = run_stage.STAGES["root-cause"]["allowed"]
+    def test_the_analysis_stage_has_no_shell_and_no_wide_read_rule(self) -> None:
+        stage = run_stage.STAGES["root-cause"]
 
-        self.assertEqual([rule for rule in allowed if rule.split("(")[0] in ("Read", "Grep", "Glob")], [])
-        self.assertEqual([rule for rule in allowed if rule.startswith("Bash") and "git" not in rule], [])
-
-    def test_file_writing_and_path_reading_git_flags_are_denied(self) -> None:
-        self.assertTrue("Bash(git * --output*)" in run_stage.DENIED)
-        self.assertTrue("Bash(git * --no-index*)" in run_stage.DENIED)
+        self.assertFalse("Bash" in stage["tools"])
+        self.assertEqual([rule for rule in stage["allowed"] if rule != "Skill"], [])
         self.assertTrue("Read(//proc/**)" in run_stage.DENIED)
 
 

@@ -16,15 +16,13 @@ import selection
 BOT_DIR = Path(__file__).resolve().parents[1]
 # A stage that stops at its turn or budget cap still has its notes, so only other errors fail the job.
 CAP_SUBTYPES = ("error_max_turns", "error_max_budget_usd")
-# No allow rule names Read, Grep or Glob, so they reach only the working folders, where they need no approval.
-HISTORY_COMMANDS = ("git log", "git show", "git diff", "git blame")
-# A read of the runner's own files can leak the token, and these git flags write files or read any path.
-DENIED = ["Read(//proc/**)", "Read(//sys/**)", "Read(//etc/**)", "Bash(git * --output*)", "Bash(git * --no-index*)"]
+# Read, Grep and Glob stay inside the working folders, and the stage has no Bash.
+DENIED = ["Read(//proc/**)", "Read(//sys/**)", "Read(//etc/**)"]
 STAGES = {
     "root-cause": {
         "agent": "root-cause-analyst",
-        "tools": "Read,Grep,Glob,Bash,Skill",
-        "allowed": ["Skill", *[f"Bash({command}:*)" for command in HISTORY_COMMANDS]],
+        "tools": "Read,Grep,Glob,Skill",
+        "allowed": ["Skill"],
         "schema": BOT_DIR / "root-cause.schema.json",
     },
 }

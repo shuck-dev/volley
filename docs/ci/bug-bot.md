@@ -19,7 +19,7 @@ The schedule, the claim label, the nightly count and token cap, the Linear comme
 
 Only the pick holds `LINEAR_API_KEY`, and only the Claude steps hold `CLAUDE_CODE_OAUTH_TOKEN`. The agent has no push credential and no Linear key. The workflow runs on `workflow_dispatch` only, never on `pull_request`, as `carnival-urgent.yml` does.
 
-Its file tools reach only the workspace and the staged folder, with `/proc`, `/sys` and `/etc` denied, and its shell is limited to `git log`, `show`, `diff` and `blame`. The full volley-ai checkout moves out of the workspace before the agent runs. A preflight plants a canary and fails the job if the agent can read it back through `/proc/self/environ`. Claude Code also starts its commands with credentials scrubbed. The prompt carries only the issue title and description, wrapped as untrusted content. Comments and attachments stay out.
+Its file tools reach only the workspace and the staged folder, with `/proc`, `/sys` and `/etc` denied, and it has no shell. It reads source with Read, Grep and Glob, and history can return in a sandboxed stage later. The full volley-ai checkout moves out of the workspace before the agent runs. A preflight plants a canary and fails the job if the agent can read it back through `/proc/self/environ`. Claude Code also scrubs credentials from any subprocess it starts. The prompt carries only the issue title and description, wrapped as untrusted content. Comments and attachments stay out.
 
 The stage does not run `./.ci/run_gut.sh`. It cannot write a test, so the suite could not confirm a reproduction, and running project code would widen what injected text can steer. The replay stage runs the suite once the fix stage lands.
 
