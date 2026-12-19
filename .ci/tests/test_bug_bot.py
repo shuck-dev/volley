@@ -124,6 +124,12 @@ class DiagnosisTests(unittest.TestCase):
 
         self.assertTrue("Likely in ball.gd" in report.diagnosis_body(run))
 
+    def test_a_missing_answer_is_not_reported_as_a_budget_stop(self) -> None:
+        body = report.diagnosis_body({"structured_output": None, "subtype": "success", "partial_text": "Notes"})
+
+        self.assertTrue("without a structured answer" in body)
+        self.assertFalse("budget" in body)
+
     def test_a_diagnosis_names_the_file_and_line(self) -> None:
         output = {"location": "scripts/ball.gd:42", "summary": "Wrong flag.", "reproduction": "Throw twice.", "headless_reproducible": True}
 

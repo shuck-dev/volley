@@ -6,12 +6,19 @@ import os
 import sys
 from pathlib import Path
 
+from run_stage import CAP_SUBTYPES
+
 
 def diagnosis_body(run):
     output = run["structured_output"]
 
     if output is None:
-        return f"Ran out of budget before a final answer ({run['subtype']}). Last notes:\n\n{run['partial_text']}"
+        if run["subtype"] in CAP_SUBTYPES:
+            reason = f"Stopped at its turn or budget cap ({run['subtype']}) before a final answer."
+        else:
+            reason = f"Finished ({run['subtype']}) without a structured answer."
+
+        return f"{reason} Last notes:\n\n{run['partial_text']}"
 
     verdict = "A headless test can reproduce it." if output["headless_reproducible"] else "No headless test can reproduce it."
 
