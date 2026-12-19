@@ -1,16 +1,11 @@
 [gd_scene format=3 uid="uid://dy6p4pqo6w2tv"]
 
 [ext_resource type="Texture2D" uid="uid://dbulxk3bfubwj" path="res://assets/backgrounds/garden/wall.png" id="2_wall"]
-[ext_resource type="Script" uid="uid://df115q3mnqx1y" path="res://scripts/court/court_surface.gd" id="3_surface"]
-[ext_resource type="PackedScene" uid="uid://bf5fuhferwnpq" path="res://scenes/effects/wall_bounce_sound.tscn" id="4_bounce"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
 size = Vector2(22, 1005.5)
 
-[node name="Wall" type="StaticBody2D" unique_id=269038762 node_paths=PackedStringArray("impact_sound")]
-script = ExtResource("3_surface")
-impact_sound = NodePath("BounceSound")
-facing = Vector2(-1, 0)
+[node name="Wall" type="StaticBody2D" unique_id=269038762]
 
 [node name="Sprite" type="Sprite2D" parent="." unique_id=1929291471]
 z_index = -100
@@ -22,5 +17,3 @@ centered = false
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1929161501]
 position = Vector2(0, -247.25)
 shape = SubResource("RectangleShape2D_wall")
-
-[node name="BounceSound" parent="." unique_id=1679403696 instance=ExtResource("4_bounce")]
