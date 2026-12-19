@@ -119,12 +119,8 @@ func _spawn_position() -> Vector2:
 
 
 func _on_mote_launched() -> void:
-	release_sound.play_take(
-		randf_range(-SoulBurstHandler.MOTE_PITCH_SPREAD, SoulBurstHandler.MOTE_PITCH_SPREAD)
-	)
+	release_sound.play_varied()
 
 
 func _on_mote_landed() -> void:
-	landing_sound.play_take(
-		randf_range(-SoulBurstHandler.MOTE_PITCH_SPREAD, SoulBurstHandler.MOTE_PITCH_SPREAD)
-	)
+	landing_sound.play_varied()

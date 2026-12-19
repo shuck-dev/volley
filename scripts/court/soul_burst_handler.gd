@@ -6,9 +6,6 @@ extends Node
 ## Seconds between each mote's spawn, so the burst streams out.
 const SPAWN_INTERVAL := 0.02
 
-## Semitones either side of its pitch a mote's release or landing may play at.
-const MOTE_PITCH_SPREAD := 1.0
-
 ## The field the burst motes fly and draw in.
 @export var mote_field: SoulMoteField
 
@@ -54,12 +51,12 @@ func _spawn_mote(source: Variant, soul_value: int, angle: float) -> void:
 	var ball: Ball = source
 
 	mote_field.release(soul_value, ball.global_position, Vector2.RIGHT.rotated(angle))
-	release_sound.play_take(randf_range(-MOTE_PITCH_SPREAD, MOTE_PITCH_SPREAD))
+	release_sound.play_varied()
 
 
 func _on_souls_landed(soul: int) -> void:
 	EconomyManager.add_soul(soul)
 
 
-func _on_motes_landed(_count: int) -> void:
-	landing_sound.play_take(randf_range(-MOTE_PITCH_SPREAD, MOTE_PITCH_SPREAD))
+func _on_motes_landed() -> void:
+	landing_sound.play_varied()

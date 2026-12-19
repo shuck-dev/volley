@@ -16,7 +16,7 @@
 [ext_resource type="PackedScene" uid="uid://8sxeogblk4ck" path="res://scenes/effects/miss_sound.tscn" id="40_miss_sound"]
 [ext_resource type="Script" uid="uid://gh5l5m7885kj" path="res://scripts/components/pitched_sound.gd" id="41_pitched_sound"]
 [ext_resource type="AudioStream" uid="uid://85gevnobbgq1" path="res://assets/sfx/soul/soul_consolidation.wav" id="42_consolidation"]
-[ext_resource type="AudioStreamRandomizer" uid="uid://y5sdgkgd88t3" path="res://resources/sounds/soul_motes.tres" id="43_motes"]
+[ext_resource type="PackedScene" uid="uid://b2xhlvep7015i" path="res://scenes/effects/soul_mote_sound.tscn" id="43_mote_sound"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_court_floor"]
 size = Vector2(1600, 20)
@@ -28,10 +28,6 @@ size = Vector2(1567, 1110)
 size = Vector2(3800, 1440)
 
 [sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_consolidation"]
-
-[sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_release"]
-
-[sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_landing"]
 
 [node name="Court" type="Node2D" unique_id=75800363 node_paths=PackedStringArray("autoplay_controller", "tier_reward_handler", "soul_burst_handler", "soul_mote_field", "soul_bound", "floor_shape", "player_spawn", "partner_spawn", "court_ball_spawn", "miss_sound", "consolidation_sound")]
 script = ExtResource("1_tbgi4")
@@ -150,20 +146,10 @@ bus = &"SFX"
 script = ExtResource("41_pitched_sound")
 take = ExtResource("42_consolidation")
 
-[node name="ReleaseSound" type="AudioStreamPlayer" parent="." unique_id=451076785]
-stream = SubResource("AudioStreamPolyphonic_release")
+[node name="ReleaseSound" parent="." unique_id=451076785 instance=ExtResource("43_mote_sound")]
 volume_db = -18.0
-autoplay = true
-bus = &"SFX"
-script = ExtResource("41_pitched_sound")
-take = ExtResource("43_motes")
 min_gap_seconds = 0.06
 
-[node name="LandingSound" type="AudioStreamPlayer" parent="." unique_id=172856298]
-stream = SubResource("AudioStreamPolyphonic_landing")
+[node name="LandingSound" parent="." unique_id=172856298 instance=ExtResource("43_mote_sound")]
 volume_db = -18.0
-autoplay = true
-bus = &"SFX"
-script = ExtResource("41_pitched_sound")
-take = ExtResource("43_motes")
 min_gap_seconds = 0.06

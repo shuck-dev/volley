@@ -6,14 +6,9 @@
 [ext_resource type="Resource" uid="uid://chvlknec42lek" path="res://resources/shop_config.tres" id="4_config"]
 [ext_resource type="Theme" uid="uid://drdkx1tyfocn0" path="res://resources/themes/daylight_theme.tres" id="5_theme"]
 [ext_resource type="PackedScene" uid="uid://c8kt21m32iwr" path="res://scenes/effects/soul_mote_field.tscn" id="6_mote_field"]
-[ext_resource type="Script" uid="uid://gh5l5m7885kj" path="res://scripts/components/pitched_sound.gd" id="30_pitched_sound"]
-[ext_resource type="AudioStreamRandomizer" uid="uid://y5sdgkgd88t3" path="res://resources/sounds/soul_motes.tres" id="31_motes"]
+[ext_resource type="PackedScene" uid="uid://b2xhlvep7015i" path="res://scenes/effects/soul_mote_sound.tscn" id="31_mote_sound"]
 [ext_resource type="Script" uid="uid://c03o6rdac2j4d" path="res://scripts/components/looping_sound.gd" id="33_looping_sound"]
 [ext_resource type="AudioStream" uid="uid://cddwmfgba5sr2" path="res://assets/sfx/soul/soul_flight_loop.wav" id="34_flight_loop"]
-
-[sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_release"]
-
-[sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_landing"]
 
 [node name="Shop" type="Control" unique_id=177934000 node_paths=PackedStringArray("table", "poster", "poster_image", "banner", "restock_button", "shelf", "purchase_handler")]
 anchors_preset = 3
@@ -151,22 +146,12 @@ z_index = 100
 [node name="ReturningMotes" parent="." unique_id=576058449 instance=ExtResource("6_mote_field")]
 z_index = -1
 
-[node name="ReleaseSound" type="AudioStreamPlayer" parent="." unique_id=876296608]
-stream = SubResource("AudioStreamPolyphonic_release")
+[node name="ReleaseSound" parent="." unique_id=876296608 instance=ExtResource("31_mote_sound")]
 volume_db = -26.0
-autoplay = true
-bus = &"SFX"
-script = ExtResource("30_pitched_sound")
-take = ExtResource("31_motes")
 min_gap_seconds = 0.08
 
-[node name="LandingSound" type="AudioStreamPlayer" parent="." unique_id=928354376]
-stream = SubResource("AudioStreamPolyphonic_landing")
+[node name="LandingSound" parent="." unique_id=928354376 instance=ExtResource("31_mote_sound")]
 volume_db = -26.0
-autoplay = true
-bus = &"SFX"
-script = ExtResource("30_pitched_sound")
-take = ExtResource("31_motes")
 min_gap_seconds = 0.08
 
 [node name="FlightSound" type="AudioStreamPlayer" parent="." unique_id=1105248051]
