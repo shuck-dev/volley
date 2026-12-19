@@ -1,8 +1,10 @@
 import json
 import sys
+import tempfile
 import unittest
 from datetime import UTC, datetime
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / ".github" / "bug-bot" / "scripts"))
 
@@ -208,6 +210,14 @@ class ReadCheckTests(unittest.TestCase):
 
 
 class PreflightTests(unittest.TestCase):
+    def test_settings_with_no_hooks_fail_the_preflight(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            empty = Path(folder) / "settings.json"
+            empty.write_text('{"hooks": {}}')
+
+            with mock.patch.object(preflight_hooks, "SETTINGS", empty):
+                self.assertEqual(preflight_hooks.main(), 1)
+
     def test_every_hook_in_the_settings_has_a_known_bad_case(self) -> None:
         settings = json.loads(preflight_hooks.SETTINGS.read_text())
 

@@ -59,6 +59,9 @@ def main():
     settings = json.loads(SETTINGS.read_text())
     failures = [f"{script} has no preflight case" for script in uncovered_scripts(settings)]
 
+    if not hook_commands(settings):
+        failures.append("settings.json holds no hooks, so the bot would run unguarded")
+
     for command in sorted(set(hook_commands(settings))):
         for event, expected_text in CASES.get(Path(command).name, []):
             try:
