@@ -12,7 +12,7 @@ def wrap_untrusted_issue(identifier, title, description):
     """Wrap the issue text so a closing tag inside it cannot end the wrapper."""
 
     return (
-        f'<untrusted-content source="linear issue {identifier}">\n'
+        f'<untrusted-content source="linear issue {html.escape(identifier, quote=True)}">\n'
         f"<title>{html.escape(title, quote=False)}</title>\n"
         f"<description>\n{html.escape(description, quote=False)}\n</description>\n"
         "</untrusted-content>"
