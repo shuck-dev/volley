@@ -154,22 +154,24 @@ z_index = -1
 
 [node name="ReleaseSound" type="AudioStreamPlayer" parent="." unique_id=876296608]
 stream = SubResource("AudioStreamPolyphonic_release")
-volume_db = -18.0
+volume_db = -26.0
 autoplay = true
 bus = &"SFX"
 script = ExtResource("30_pitched_sound")
 take = ExtResource("31_release")
+min_gap_seconds = 0.08
 
 [node name="LandingSound" type="AudioStreamPlayer" parent="." unique_id=928354376]
 stream = SubResource("AudioStreamPolyphonic_landing")
-volume_db = -18.0
+volume_db = -26.0
 autoplay = true
 bus = &"SFX"
 script = ExtResource("30_pitched_sound")
 take = ExtResource("32_landing")
+min_gap_seconds = 0.08
 
 [node name="FlightSound" type="AudioStreamPlayer" parent="." unique_id=1105248051]
 stream = ExtResource("34_flight_loop")
-volume_db = -20.0
+volume_db = -30.0
 bus = &"SFX"
 script = ExtResource("33_looping_sound")
