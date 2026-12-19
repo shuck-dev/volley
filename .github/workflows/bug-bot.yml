@@ -82,6 +82,7 @@ jobs:
         with:
           name: pick
           path: ${{ runner.temp }}/pick/pick.json
+          retention-days: 1
 
   root-cause:
     name: Root-cause analysis
