@@ -70,7 +70,7 @@ var _suppress_miss_detection: bool = false
 
 var _miss_ease: Tween
 
-# Read before each step, as a stopped ball has lost it, from a notification no subclass can skip.
+# Velocity going into each step, since a ball that does not bounce has stopped by the contact.
 var _velocity_before_step := Vector2.ZERO
 
 
