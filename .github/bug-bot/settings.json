@@ -1,0 +1,43 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$VOLLEY_AI_DIR/hooks/git-guards.py"
+          },
+          {
+            "type": "command",
+            "command": "$VOLLEY_AI_DIR/hooks/em-dash.py"
+          },
+          {
+            "type": "command",
+            "command": "$VOLLEY_AI_DIR/hooks/runner-pipe-guard.py"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$VOLLEY_AI_DIR/hooks/em-dash.py"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "WebSearch|WebFetch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$VOLLEY_AI_DIR/hooks/injection-guard.py"
+          }
+        ]
+      }
+    ]
+  }
+}
