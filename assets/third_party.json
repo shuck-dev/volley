@@ -155,6 +155,30 @@
       "author_name": "deleted_user_3854053",
       "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "license_name": "Creative Commons 0"
+    },
+    {
+      "files": [
+        "assets/sfx/court_ambience/court_ambience_1.wav"
+      ],
+      "changes": "Mixed to mono, level matched, converted to 16-bit 44.1 kHz, looped",
+      "sound_url": "https://freesound.org/people/richwise/sounds/573023/",
+      "sound_name": "UK Spring/Summer birdsong - loopable #1",
+      "author_url": "https://freesound.org/people/richwise/",
+      "author_name": "richwise",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "license_name": "Creative Commons 0"
+    },
+    {
+      "files": [
+        "assets/sfx/court_ambience/court_ambience_2.wav"
+      ],
+      "changes": "Mixed to mono, level matched, converted to 16-bit 44.1 kHz, looped",
+      "sound_url": "https://freesound.org/people/richwise/sounds/573022/",
+      "sound_name": "UK Spring/Summer birdsong - loopable #2",
+      "author_url": "https://freesound.org/people/richwise/",
+      "author_name": "richwise",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "license_name": "Creative Commons 0"
     }
   ]
 }

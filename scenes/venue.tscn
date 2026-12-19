@@ -18,6 +18,8 @@
 [ext_resource type="Script" uid="uid://bw3d40qejvwsn" path="res://scripts/core/venue/venue_item_placer.gd" id="23_placer"]
 [ext_resource type="Script" uid="uid://df115q3mnqx1y" path="res://scripts/court/court_surface.gd" id="24_surface"]
 [ext_resource type="PackedScene" uid="uid://bfvoqeim7i7e4" path="res://scenes/effects/court_bounce_sound.tscn" id="25_bounce"]
+[ext_resource type="Script" uid="uid://ccemedygvxk2m" path="res://scripts/ambience/soundscape.gd" id="26_soundscape"]
+[ext_resource type="Resource" uid="uid://ate7rokkr4er1" path="res://resources/garden_soundscape.tres" id="27_ambience"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_j16ra"]
 size = Vector2(40, 4000)
@@ -209,3 +211,7 @@ position = Vector2(0, 162.5)
 shape = SubResource("RectangleShape2D_o1mbd")
 
 [node name="BounceSound" parent="VenueFloor/FloorCollision" unique_id=1202500942 instance=ExtResource("25_bounce")]
+
+[node name="Soundscape" type="Node2D" parent="." unique_id=2100010001]
+script = ExtResource("26_soundscape")
+definition = ExtResource("27_ambience")
