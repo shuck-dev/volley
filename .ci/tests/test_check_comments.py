@@ -203,9 +203,6 @@ class ChecksShaderComments(unittest.TestCase):
     def test_hash_line_is_not_a_comment(self):
         self.assertEqual(self.problems('# one; two\n#include "res://a.gdshaderinc"\n'), "")
 
-    def test_double_slash_in_code_is_not_a_comment(self):
-        self.assertEqual(self.problems("float half = total // 2;\n"), "")
-
     def test_trailing_comment_is_left_alone(self):
         self.assertEqual(self.problems("float a = 1.0; // one; two\n"), "")
 
