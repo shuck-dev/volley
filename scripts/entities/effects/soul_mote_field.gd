@@ -130,9 +130,9 @@ func _physics_process(_delta: float) -> void:
 func _process(delta: float) -> void:
 	_clock += delta
 
-	for material: ShaderMaterial in _materials:
-		material.set_shader_parameter(&"now", _clock)
-		material.set_shader_parameter(&"catcher_position", _catcher_position())
+	for shader_material: ShaderMaterial in _materials:
+		shader_material.set_shader_parameter(&"now", _clock)
+		shader_material.set_shader_parameter(&"catcher_position", _catcher_position())
 
 	var waiting_count := _landings.size()
 	var landed_soul := _landings.land_due(_clock)
