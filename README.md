@@ -33,7 +33,7 @@ Found a security issue? See [SECURITY.md](SECURITY.md) for how to report it priv
 ## License
 
 - **Code**: [MIT](LICENSE).
-- **Art, music, sound, narrative**: All Rights Reserved. See [ASSETS-LICENSE.md](ASSETS-LICENSE.md).
+- **Art, music, sound, narrative**: All Rights Reserved, except third-party assets, which keep their own licenses. See [ASSETS-LICENSE.md](ASSETS-LICENSE.md).
 - **Design docs** (`docs/`): [CC-BY 4.0](docs/LICENSE).
 
 Contributions are accepted under the [Developer Certificate of Origin](https://developercertificate.org); sign your commits with `git commit -s`. See [CONTRIBUTING.md](CONTRIBUTING.md) for details.

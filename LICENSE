@@ -25,5 +25,6 @@ SOFTWARE.
 Note: this MIT license covers the source code only. Art, music, sound
 effects, narrative content (character names, story, dialogue), and other
 creative assets shipped with this project are All Rights Reserved and are
-licensed separately. See ASSETS-LICENSE.md for details. Design documents
-under docs/ are licensed under CC-BY 4.0; see docs/LICENSE.
+licensed separately, except third-party assets, which keep their own
+licenses. See ASSETS-LICENSE.md for details. Design documents under docs/
+are licensed under CC-BY 4.0; see docs/LICENSE.
