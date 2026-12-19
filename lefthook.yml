@@ -100,7 +100,7 @@ pre-commit:
         - "addons/**"
       run: python3 .ci/check_test_names.py {staged_files}
     comment-sentences:
-      glob: "*.{gd,py,sh,yml,yaml}"
+      glob: "*.{gd,py,sh,yml,yaml,gdshader,gdshaderinc}"
       exclude:
         - "addons/**"
         - "build/**"

@@ -1,4 +1,30 @@
 {
+  "fonts": [
+    {
+      "files": [
+        "assets/fonts/fraunces.ttf"
+      ],
+      "font_url": "https://github.com/undercasetype/Fraunces",
+      "font_name": "Fraunces",
+      "author_url": "https://github.com/undercasetype/Fraunces",
+      "author_name": "The Fraunces Project Authors",
+      "license_url": "https://openfontlicense.org",
+      "license_name": "SIL Open Font License 1.1",
+      "license_notice": "assets/fonts/fraunces_license.txt"
+    },
+    {
+      "files": [
+        "assets/fonts/nunito.ttf"
+      ],
+      "font_url": "https://github.com/googlefonts/nunito",
+      "font_name": "Nunito",
+      "author_url": "https://github.com/googlefonts/nunito",
+      "author_name": "The Nunito Project Authors",
+      "license_url": "https://openfontlicense.org",
+      "license_name": "SIL Open Font License 1.1",
+      "license_notice": "assets/fonts/nunito_license.txt"
+    }
+  ],
   "sounds": [
     {
       "files": [
