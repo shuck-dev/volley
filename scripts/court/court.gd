@@ -33,6 +33,10 @@ signal partner_changed
 ## How far above the floor top a dropped ball's centre starts.
 @export var ball_drop_height: float = 5.0
 
+@export_group("Sounds")
+## Plays as a ball passes Sam into the miss zone, louder the faster it was going.
+@export var miss_sound: ImpactSound
+
 @export_group("Scenes")
 @export var player_paddle_scene: PackedScene
 
@@ -128,8 +132,9 @@ func _on_paddle_hit(_hitting_ball: Ball) -> void:
 		personal_volley_best_changed.emit(SaveManager.records.personal_volley_best)
 
 
-func _on_ball_missed(_missed_ball: Ball) -> void:
+func _on_ball_missed(missed_ball: Ball) -> void:
 	_volley_streak_tracker.record_miss(BallTracker.has_ball_in_play())
+	miss_sound.play_impact(missed_ball.linear_velocity.length())
 
 
 func _on_auto_play_changed(is_active: bool) -> void:

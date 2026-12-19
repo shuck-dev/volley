@@ -13,6 +13,7 @@
 [ext_resource type="Script" uid="uid://cbjvktojqsqqd" path="res://scripts/items/drop_targets/court_drop_target.gd" id="26_cdt"]
 [ext_resource type="Script" uid="uid://clyfa8heojc04" path="res://scripts/items/drop_targets/venue_drop_target.gd" id="27_vdt"]
 [ext_resource type="PackedScene" uid="uid://dy6p4pqo6w2tv" path="res://scenes/entities/wall.tscn" id="28_wall"]
+[ext_resource type="PackedScene" uid="uid://8sxeogblk4ck" path="res://scenes/effects/miss_sound.tscn" id="40_miss_sound"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_court_floor"]
 size = Vector2(1600, 20)
@@ -23,7 +24,7 @@ size = Vector2(1567, 1110)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_venue_drop"]
 size = Vector2(3800, 1440)
 
-[node name="Court" type="Node2D" unique_id=75800363 node_paths=PackedStringArray("autoplay_controller", "tier_reward_handler", "soul_burst_handler", "soul_mote_field", "soul_bound", "floor_shape", "player_spawn", "partner_spawn", "court_ball_spawn")]
+[node name="Court" type="Node2D" unique_id=75800363 node_paths=PackedStringArray("autoplay_controller", "tier_reward_handler", "soul_burst_handler", "soul_mote_field", "soul_bound", "floor_shape", "player_spawn", "partner_spawn", "court_ball_spawn", "miss_sound")]
 script = ExtResource("1_tbgi4")
 arc_height_max = 120.0
 autoplay_controller = NodePath("AutoplayController")
@@ -35,6 +36,7 @@ floor_shape = NodePath("Bounds/CourtFloor/CollisionShape2D")
 player_spawn = NodePath("PlayerSpawn")
 partner_spawn = NodePath("PartnerSpawn")
 court_ball_spawn = NodePath("CourtBallSpawn")
+miss_sound = NodePath("MissSound")
 player_paddle_scene = ExtResource("9_0tnpc")
 
 [node name="CourtBackground" type="CanvasLayer" parent="." unique_id=1053024008]
@@ -125,3 +127,5 @@ flip_h = true
 
 [node name="CourtBallSpawn" type="Marker2D" parent="." unique_id=2000363944]
 position = Vector2(-865, 385)
+
+[node name="MissSound" parent="." unique_id=1569003680 instance=ExtResource("40_miss_sound")]
