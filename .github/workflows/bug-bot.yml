@@ -92,8 +92,6 @@ jobs:
     # No push credential reaches this job, and only the Claude step holds the Claude token.
     permissions:
       contents: read
-    env:
-      VOLLEY_AI_DIR: ${{ github.workspace }}/volley-ai
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -116,7 +114,20 @@ jobs:
           echo "$RUNNER_TEMP/claude-code/node_modules/.bin" >> "$GITHUB_PATH"
 
       - name: Stage the memory, skills and agents
-        run: python3 .github/bug-bot/scripts/stage.py "$VOLLEY_AI_DIR" "$RUNNER_TEMP/staged"
+        run: python3 .github/bug-bot/scripts/stage.py "$GITHUB_WORKSPACE/volley-ai" "$RUNNER_TEMP/staged"
+
+      - name: Build the prompt
+        run: |
+          out="$RUNNER_TEMP/root-cause"
+          mkdir -p "$out"
+          "$GITHUB_WORKSPACE/volley-ai/scripts/memory/lint-graph-edges.sh" --tree > "$out/tree.txt"
+          python3 .github/bug-bot/scripts/prompt.py .github/bug-bot/root-cause.md "$RUNNER_TEMP/pick/pick.json" "$out/tree.txt" "$RUNNER_TEMP/staged" > "$out/prompt.md"
+
+      # The agent can read the workspace, so the full checkout moves out and only the hooks use it.
+      - name: Move volley-ai out of the workspace
+        run: |
+          mv "$GITHUB_WORKSPACE/volley-ai" "$RUNNER_TEMP/volley-ai"
+          echo "VOLLEY_AI_DIR=$RUNNER_TEMP/volley-ai" >> "$GITHUB_ENV"
 
       - name: Preflight the hooks
         run: python3 .github/bug-bot/scripts/preflight_hooks.py
@@ -126,13 +137,6 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           STAGED_DIR: ${{ runner.temp }}/staged
         run: python3 .github/bug-bot/scripts/preflight_reads.py
-
-      - name: Build the prompt
-        run: |
-          out="$RUNNER_TEMP/root-cause"
-          mkdir -p "$out"
-          "$VOLLEY_AI_DIR/scripts/memory/lint-graph-edges.sh" --tree > "$out/tree.txt"
-          python3 .github/bug-bot/scripts/prompt.py .github/bug-bot/root-cause.md "$RUNNER_TEMP/pick/pick.json" "$out/tree.txt" "$RUNNER_TEMP/staged" > "$out/prompt.md"
 
       - name: Run root-cause analysis
         env:
