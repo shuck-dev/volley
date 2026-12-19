@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """Build a stage's prompt: the stage text, then the issue wrapped as untrusted content.
-
-Usage: prompt.py <stage text> <pick.json>
-"""
+Usage: prompt.py <stage text> <pick.json>"""
 
 import html
 import json

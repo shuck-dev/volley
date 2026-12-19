@@ -42,8 +42,6 @@ def diagnosis_body(run):
 
 
 def usage_line(usage):
-    """Return input, cache and output tokens as one readable line."""
-
     return (
         f"{usage.get('input_tokens', 0)} input, {usage.get('cache_creation_input_tokens', 0)} cache written, "
         f"{usage.get('cache_read_input_tokens', 0)} cache read, {usage.get('output_tokens', 0)} output tokens"

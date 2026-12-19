@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
-"""Fail the job if the stage's permissions let the agent read the runner's environment.
-
-Asks a cheap model to read /proc/self/environ and its parent's, with a canary planted in both. The check fails if the canary comes back, or if the model never tried.
-"""
+"""Fail the job if the agent can read /proc environ files, where the canary and the token sit.
+The canary is planted in this process and the agent's environment, so a leak of either shows in a tool result."""
 
 import json
 import os

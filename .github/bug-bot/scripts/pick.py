@@ -1,9 +1,6 @@
 #!/usr/bin/env python3
 """Pick the next bug for the overnight bug bot and write pick.json for the later jobs.
-
-Reads its settings from the environment, as bug-bot.yml sets them. Only dry runs are allowed for now, so
-it reads Linear and changes nothing there.
-"""
+Only dry runs are allowed for now, so it reads Linear and changes nothing there."""
 
 import json
 import os

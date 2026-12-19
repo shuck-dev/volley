@@ -1,9 +1,6 @@
 #!/usr/bin/env python3
-"""Stage the skills, agents and engine quirks note the bug bot is allowed to read into one folder for --add-dir.
-
-Usage: stage.py <volley-ai checkout> <output folder>
-Nothing outside the lists below is copied, so the rest of volley-ai stays out of the model's reach.
-"""
+"""Stage the skills, agents and engine quirks note the bug bot may read into one folder for --add-dir.
+Usage: stage.py <volley-ai checkout> <output folder>. Nothing outside the lists below is copied."""
 
 import json
 import shutil
@@ -41,10 +38,7 @@ def split_frontmatter(text):
 
 
 def agent_definition(text):
-    """Build the --agents entry, adding the tools an agent file leaves out.
-
-    StructuredOutput is how --json-schema delivers the final answer, so an agent without it ends in prose.
-    """
+    """Build the --agents entry, adding StructuredOutput, which --json-schema needs to deliver its answer."""
 
     fields, body = split_frontmatter(text)
 

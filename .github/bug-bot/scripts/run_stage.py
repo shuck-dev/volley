@@ -1,9 +1,6 @@
 #!/usr/bin/env python3
-"""Run one bug bot stage through `claude -p` and record its token usage.
-
-Reads its settings from the environment, as bug-bot.yml sets them. Writes stream.jsonl and run.json to OUT_DIR.
-A stage that hits its turn or budget cap still counts as a result, so its partial diagnosis is kept.
-"""
+"""Run one bug bot stage through `claude -p`, reading its settings from the environment bug-bot.yml sets.
+A stage that hits its turn or budget cap still counts as a result, so its partial diagnosis is kept."""
 
 import json
 import os
@@ -16,7 +13,7 @@ from stages import AGENTS_FILE, BOT_DIR, CAP_SUBTYPES, DENIED, STAGES
 
 
 def permission_flags(stage_name):
-    """Return the tool and permission flags for a stage, shared with the read check so both run the same rules."""
+    """Return the tool and permission flags, shared with the read check so both run the same rules."""
 
     stage = STAGES[stage_name]
 
@@ -102,7 +99,7 @@ def summarise_run(stream_text):
 
 
 def lacks_answer(run):
-    """Return whether a run that was not capped or errored ended without the structured answer it was asked for."""
+    """Return whether an uncapped, error-free run ended without its structured answer."""
 
     return not run["is_error"] and run["subtype"] not in CAP_SUBTYPES and run["structured_output"] is None
 
