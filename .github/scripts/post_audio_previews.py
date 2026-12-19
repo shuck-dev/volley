@@ -21,6 +21,7 @@ from post_asset_previews import (
 )
 
 COMMENT_MARKER = "<!-- audio-preview -->"
+COMMENT_AUTHOR = "github-actions[bot]"
 WAVEFORM_SIZE = "360x48"
 WAVEFORM_COLOUR = "0x3b82f6"
 CONTENT_TYPES = {".wav": "audio/wav", ".ogg": "audio/ogg", ".mp3": "audio/mpeg", ".flac": "audio/flac"}
@@ -114,7 +115,7 @@ def build_comment(previews: list[AudioPreview | FailedPreview]) -> str:
 
 def existing_comment_id(issue_comments: list[dict]) -> int | None:
     for comment in issue_comments:
-        if COMMENT_MARKER in comment["body"]:
+        if COMMENT_MARKER in comment["body"] and comment["user"]["login"] == COMMENT_AUTHOR:
             return comment["id"]
 
     return None
