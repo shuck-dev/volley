@@ -55,13 +55,13 @@ jobs:
 
       - name: Install ffmpeg
         id: install_ffmpeg
-        if: steps.changed.outputs.audio_count != '0'
+        if: ${{ !cancelled() && steps.changed.outputs.audio_count != '0' }}
         continue-on-error: true
         run: sudo apt update && sudo apt install -y ffmpeg
 
       - name: Pull audio LFS objects
         id: pull_audio
-        if: steps.changed.outputs.audio_count != '0'
+        if: ${{ !cancelled() && steps.changed.outputs.audio_count != '0' }}
         continue-on-error: true
         run: |
           git config lfs.url "https://volley:${{ secrets.LFS_UPLOAD_KEY }}@volley-lfs-proxy.volcanoem.workers.dev"
@@ -69,7 +69,7 @@ jobs:
           git lfs pull --include="${include}"
 
       - name: Post audio previews
-        if: steps.changed.outputs.audio_count != '0'
+        if: ${{ !cancelled() && steps.changed.outputs.audio_count != '0' && steps.install_ffmpeg.outcome == 'success' && steps.pull_audio.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
           LFS_UPLOAD_KEY: ${{ secrets.LFS_UPLOAD_KEY }}
