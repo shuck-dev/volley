@@ -2,9 +2,7 @@
 
 The sounds of the world, everything the player hears besides the score. Like the [bible](bible.md), this is the team's opening position.
 
-## The rally is the metronome
-
-The ball is the loudest thing the player hears, and every other sound sits under it.
+## The rally
 
 Each racket hit and each bounce on the ground plays a fresh recorded take, so a long rally stays lively. The ball's speed sets how each one sounds, so the player hears the rally speed up:
 
