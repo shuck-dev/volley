@@ -55,6 +55,18 @@ class PlayerPageTests(unittest.TestCase):
         self.assertEqual(comment.count(f"(https://proxy.test/player.html#{anchor})"), 2)
         self.assertTrue(f'<section id="{anchor}">' in previews_module.build_player_page([preview]))
 
+    def test_colliding_paths_get_distinct_anchors_that_page_and_comment_share(self) -> None:
+        previews = [make_preview("a/b.wav"), make_preview("a-b.wav"), make_preview("a/\u00e9.wav"), make_preview("a/\u00e8.wav")]
+        anchors = [previews_module.anchor_of(preview.path) for preview in previews]
+        page = previews_module.build_player_page(previews)
+        comment = previews_module.build_comment(previews, "https://proxy.test/player.html")
+
+        self.assertEqual(len(set(anchors)), 4)
+
+        for anchor in anchors:
+            self.assertTrue(f'<section id="{anchor}">' in page)
+            self.assertEqual(comment.count(f"player.html#{anchor})"), 2)
+
     def test_comment_falls_back_to_the_raw_audio_without_a_page(self) -> None:
         comment = previews_module.build_comment([make_preview("a/one.wav")], None)
 

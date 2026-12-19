@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Upload each changed sound with a waveform per head commit, and keep one table of them in a PR comment.
 # Reads the environment post_asset_previews.py reads, and audio paths from argv[1].
+import hashlib
 import html
 import json
 import re
@@ -30,6 +31,7 @@ SUBPROCESS_TIMEOUT_SECONDS = 60
 FAILURE_ROW_LENGTH = 80
 PEAK_PATTERN = re.compile(r"max_volume: (-?\d+(?:\.\d+)?) dB")
 ANCHOR_UNSAFE_PATTERN = re.compile(r"[^A-Za-z0-9_-]+")
+ANCHOR_HASH_LENGTH = 8
 PLAYER_PAGE_NAME = "audio.html"
 PLAYER_CONTENT_TYPE = "text/html; charset=utf-8"
 PLAYER_STYLE = "body{font:16px system-ui,sans-serif;margin:2rem auto;max-width:48rem;padding:0 1rem}audio{width:100%}"
@@ -63,7 +65,10 @@ def player_key(pull_request_number: str, commit_sha: str) -> str:
 
 
 def anchor_of(audio_path: str) -> str:
-    return ANCHOR_UNSAFE_PATTERN.sub("-", audio_path)
+    # The hash keeps two paths that sanitise alike, such as a/b.wav and a-b.wav, on separate anchors.
+    path_hash = hashlib.sha256(audio_path.encode()).hexdigest()[:ANCHOR_HASH_LENGTH]
+
+    return f"{ANCHOR_UNSAFE_PATTERN.sub('-', audio_path)}-{path_hash}"
 
 
 def probe_duration_seconds(audio_path: str) -> float:
