@@ -25,6 +25,9 @@ signal purchase_completed
 ## Plays as each mote of a purchase or refund lands.
 @export var landing_sound: PitchedSound
 
+## Runs while any purchase or refund has motes in flight.
+@export var flight_sound: LoopingSound
+
 ## Where motes leave from.
 var spawn_point: Node2D
 
@@ -48,6 +51,7 @@ func drain_soul_purchase(target: Vector2, price: int) -> void:
 	_purchase = _add_flight()
 
 	_purchase.drain(target, values, _spawn_position)
+	_refresh_flight_sound()
 
 
 ## Sends back every soul taken before a complete purchase.
@@ -60,6 +64,7 @@ func refund(origin: Vector2) -> void:
 	_purchase = null
 
 	flight.refund(origin, _spawn_position)
+	_refresh_flight_sound()
 
 	if flight.is_active():
 		await flight.settled
@@ -86,12 +91,25 @@ func _add_flight() -> SoulFlight:
 
 
 func _on_flight_settled(flight: SoulFlight) -> void:
+	_refresh_flight_sound()
+
 	if flight == _purchase:
 		purchase_completed.emit()
 
 		return
 
 	flight.queue_free()
+
+
+func _refresh_flight_sound() -> void:
+	var is_any_flying := get_children().any(
+		func(child: Node) -> bool:
+			var flight := child as SoulFlight
+
+			return flight != null and flight.is_active()
+	)
+
+	flight_sound.set_running(is_any_flying)
 
 
 func _spawn_position() -> Vector2:

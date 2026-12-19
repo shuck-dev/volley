@@ -9,6 +9,8 @@
 [ext_resource type="Script" uid="uid://gh5l5m7885kj" path="res://scripts/components/pitched_sound.gd" id="30_pitched_sound"]
 [ext_resource type="AudioStream" uid="uid://dommdkl2h38ox" path="res://assets/sfx/soul/soul_mote_release.wav" id="31_release"]
 [ext_resource type="AudioStream" uid="uid://drhtg3krd5upt" path="res://assets/sfx/soul/soul_mote_landing.wav" id="32_landing"]
+[ext_resource type="Script" uid="uid://c03o6rdac2j4d" path="res://scripts/components/looping_sound.gd" id="33_looping_sound"]
+[ext_resource type="AudioStream" uid="uid://cddwmfgba5sr2" path="res://assets/sfx/soul/soul_flight_loop.wav" id="34_flight_loop"]
 
 [sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_release"]
 
@@ -134,13 +136,14 @@ grow_horizontal = 2
 grow_vertical = 2
 text = "Restock (Free)"
 
-[node name="SoulPurchaseHandler" type="Node" parent="." unique_id=1882445051 node_paths=PackedStringArray("outbound_field", "returning_field", "release_sound", "landing_sound")]
+[node name="SoulPurchaseHandler" type="Node" parent="." unique_id=1882445051 node_paths=PackedStringArray("outbound_field", "returning_field", "release_sound", "landing_sound", "flight_sound")]
 script = ExtResource("2_xfvoa")
 spawn_spread = 0.0
 outbound_field = NodePath("../OutboundMotes")
 returning_field = NodePath("../ReturningMotes")
 release_sound = NodePath("../ReleaseSound")
 landing_sound = NodePath("../LandingSound")
+flight_sound = NodePath("../FlightSound")
 metadata/_custom_type_script = "uid://c2a0087qtv261"
 
 [node name="OutboundMotes" parent="." unique_id=437783272 instance=ExtResource("6_mote_field")]
@@ -164,3 +167,9 @@ autoplay = true
 bus = &"SFX"
 script = ExtResource("30_pitched_sound")
 take = ExtResource("32_landing")
+
+[node name="FlightSound" type="AudioStreamPlayer" parent="." unique_id=1105248051]
+stream = ExtResource("34_flight_loop")
+volume_db = -20.0
+bus = &"SFX"
+script = ExtResource("33_looping_sound")
