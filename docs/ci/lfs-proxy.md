@@ -96,6 +96,7 @@ release. `release/` only ever holds released content, so orphans are structurall
 
 The bucket also holds `pr-previews/` for the generated PR preview images. These sit outside
 the LFS flow, and the `pr-previews-expiry` lifecycle rule expires them at 30 days.
+`pr-previews/` also serves the per-run `audio.html` player page as `text/html`.
 
 ## What goes into LFS: track by path, gate by size
 
