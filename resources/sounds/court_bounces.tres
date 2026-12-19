@@ -1,9 +1,9 @@
 [gd_resource type="AudioStreamRandomizer" format=3 uid="uid://bubg3wo8rrdcu"]
 
-[ext_resource type="AudioStream" uid="uid://obbh07t2tkck" path="res://assets/sfx/court_bounce_1.wav" id="bounce_1"]
-[ext_resource type="AudioStream" uid="uid://cqojfm2lqmwcr" path="res://assets/sfx/court_bounce_2.wav" id="bounce_2"]
-[ext_resource type="AudioStream" uid="uid://c3r7hqpmb1pup" path="res://assets/sfx/court_bounce_3.wav" id="bounce_3"]
-[ext_resource type="AudioStream" uid="uid://cdsds6ld5pufq" path="res://assets/sfx/court_bounce_4.wav" id="bounce_4"]
+[ext_resource type="AudioStream" uid="uid://obbh07t2tkck" path="res://assets/sfx/court_bounce/court_bounce_1.wav" id="bounce_1"]
+[ext_resource type="AudioStream" uid="uid://cqojfm2lqmwcr" path="res://assets/sfx/court_bounce/court_bounce_2.wav" id="bounce_2"]
+[ext_resource type="AudioStream" uid="uid://c3r7hqpmb1pup" path="res://assets/sfx/court_bounce/court_bounce_3.wav" id="bounce_3"]
+[ext_resource type="AudioStream" uid="uid://cdsds6ld5pufq" path="res://assets/sfx/court_bounce/court_bounce_4.wav" id="bounce_4"]
 
 [resource]
 streams_count = 4
