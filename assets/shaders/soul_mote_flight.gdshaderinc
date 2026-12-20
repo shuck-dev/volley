@@ -1,28 +1,34 @@
-// Positions and times ride the single-precision transform, which read_flight unpacks.
-// The half-float custom data holds only what a pixel of error cannot show.
+// Curve flights pack start, end and time in the transform columns.
+// Steered flights pack position, trail tail and heading instead.
 
 const float SHORTEST_TANGENT = 0.0001;
 
 uniform float now;
-uniform vec2 catcher_position;
 
 struct Flight {
+	bool steered;
 	vec2 start;
 	vec2 control;
-	vec2 end;
+	vec2 fixed_end;
+	vec2 position;
+	vec2 heading;
+	vec2 trail_tail;
 	float spawn_time;
 	float seconds;
 };
 
 Flight read_flight(mat4 transform, vec4 custom) {
-	bool follows_catcher = custom.z > 0.5;
-
 	Flight flight;
+
+	flight.steered = custom.z > 0.5;
 	flight.start = transform[0].xy;
-	flight.end = follows_catcher ? catcher_position : transform[1].xy;
 	flight.control = custom.xy;
+	flight.fixed_end = transform[1].xy;
 	flight.spawn_time = transform[3].x;
 	flight.seconds = transform[3].y;
+	flight.position = transform[0].xy;
+	flight.trail_tail = transform[1].xy;
+	flight.heading = transform[3].xy;
 
 	return flight;
 }
@@ -39,7 +45,7 @@ vec2 flight_point(Flight flight, float progress) {
 	float control_weight = 3.0 * remaining * progress;
 	float end_weight = progress * progress * progress;
 
-	return start_weight * flight.start + control_weight * flight.control + end_weight * flight.end;
+	return start_weight * flight.start + control_weight * flight.control + end_weight * flight.fixed_end;
 }
 
 // The same curve's heading, from the rate each control point's weight changes at.
@@ -48,9 +54,20 @@ vec2 flight_direction(Flight flight, float progress) {
 	float start_rate = -3.0 * remaining * remaining;
 	float control_rate = 3.0 * (remaining - progress);
 	float end_rate = 3.0 * progress * progress;
-	vec2 tangent = start_rate * flight.start + control_rate * flight.control + end_rate * flight.end;
+	vec2 tangent = start_rate * flight.start + control_rate * flight.control + end_rate * flight.fixed_end;
 
 	return tangent / max(length(tangent), SHORTEST_TANGENT);
+}
+
+vec2 steered_direction(Flight flight) {
+	vec2 trail_chord = flight.position - flight.trail_tail;
+	float chord_length = length(trail_chord);
+
+	if (chord_length <= SHORTEST_TANGENT) {
+		return flight.heading;
+	}
+
+	return trail_chord / chord_length;
 }
 
 bool is_in_flight(float progress) {
@@ -65,6 +82,12 @@ void hide_vertex(inout vec2 vertex, inout vec4 colour) {
 
 // Centres a quad corner on the mote at a given width, or hides it when the mote is not flying.
 void place_quad(Flight flight, float size, inout vec2 vertex, inout vec4 colour) {
+	if (flight.steered) {
+		vertex = flight.position + vertex * size;
+
+		return;
+	}
+
 	float progress = flight_progress(flight);
 
 	if (is_in_flight(progress)) {

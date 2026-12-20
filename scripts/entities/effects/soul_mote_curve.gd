@@ -1,5 +1,5 @@
-## The curve a soul mote flies, for the CPU to find a mote the GPU is drawing.
-## It mirrors [code]flight_point[/code] in [code]soul_mote_flight.gdshaderinc[/code].
+## The curve a launched soul mote flies, for the CPU to find a mote the GPU is drawing.
+## It mirrors [code]flight_point[/code] in the flight shader include.
 
 class_name SoulMoteCurve
 extends RefCounted
@@ -36,8 +36,3 @@ func length_estimate() -> float:
 	var polygon := start.distance_to(control) + control.distance_to(end)
 
 	return (chord + polygon) * 0.5
-
-
-## The same curve ending at [param new_end] instead, for a flight whose end moves.
-func ending_at(new_end: Vector2) -> SoulMoteCurve:
-	return SoulMoteCurve.new(start, control, new_end)
