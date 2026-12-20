@@ -5,7 +5,7 @@ extends Node
 
 const READOUT_UPGRADES: Array[StringName] = [&"volley_count_readout", &"personal_best_readout"]
 const KIT_UPGRADE := &"kit_size"
-const KIT_BALLS: Array[String] = ["standard_ball", "cadence_ball"]
+const KIT_BALLS: Array[String] = ["standard_ball", "cadence"]
 const HOPPER_BALLS := 3
 const FULL_CAPACITY_LEVELS := 3
 const STAGED_VOLLEY_COUNT := 12
