@@ -1,0 +1,115 @@
+[gd_scene format=3 uid="uid://boi2oyti7eten"]
+
+[ext_resource type="Script" uid="uid://ddtg482s1a25" path="res://scripts/hud/settings_menu.gd" id="1_menu"]
+[ext_resource type="Theme" uid="uid://drdkx1tyfocn0" path="res://resources/themes/daylight_theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" uid="uid://qjaqxeduc0dt" path="res://assets/ui/interface_bar/settings_cog.tmp.svg" id="3_cog"]
+[ext_resource type="Script" uid="uid://ccw00wramdx0f" path="res://scripts/hud/volume_slider.gd" id="4_slider"]
+
+[node name="SettingsMenu" type="Control" unique_id=1904417301 node_paths=PackedStringArray("cog_button", "panel")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_menu")
+cog_button = NodePath("CogButton")
+panel = NodePath("Panel")
+
+[node name="CogButton" type="Button" parent="." unique_id=1904417302]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -68.0
+offset_top = 12.0
+offset_right = -20.0
+offset_bottom = 60.0
+grow_horizontal = 0
+focus_mode = 0
+tooltip_text = "Settings"
+theme_override_colors/icon_hover_color = Color(1.15, 1.1, 1.05, 1)
+theme_override_colors/icon_pressed_color = Color(0.85, 0.8, 0.75, 1)
+icon = ExtResource("3_cog")
+flat = true
+icon_alignment = 1
+
+[node name="Panel" type="PanelContainer" parent="." unique_id=1904417303]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -340.0
+offset_top = 68.0
+offset_right = -20.0
+offset_bottom = 68.0
+grow_horizontal = 0
+theme_type_variation = &"CardPanel"
+
+[node name="Content" type="VBoxContainer" parent="Panel" unique_id=1904417304]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Heading" type="Label" parent="Panel/Content" unique_id=1904417305]
+layout_mode = 2
+theme_type_variation = &"DarkHeadingLabel"
+text = "Volume"
+
+[node name="Volumes" type="GridContainer" parent="Panel/Content" unique_id=1904417306]
+layout_mode = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 12
+columns = 2
+
+[node name="MasterLabel" type="Label" parent="Panel/Content/Volumes" unique_id=1904417307]
+layout_mode = 2
+theme_type_variation = &"DarkSoftLabel"
+text = "Master"
+
+[node name="MasterSlider" type="HSlider" parent="Panel/Content/Volumes" unique_id=1904417308]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+max_value = 1.0
+step = 0.01
+value = 1.0
+script = ExtResource("4_slider")
+volume_key = "master_volume"
+
+[node name="MusicLabel" type="Label" parent="Panel/Content/Volumes" unique_id=1904417309]
+layout_mode = 2
+theme_type_variation = &"DarkSoftLabel"
+text = "Music"
+
+[node name="MusicSlider" type="HSlider" parent="Panel/Content/Volumes" unique_id=1904417310]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+max_value = 1.0
+step = 0.01
+value = 1.0
+script = ExtResource("4_slider")
+volume_key = "music_volume"
+
+[node name="SoundEffectsLabel" type="Label" parent="Panel/Content/Volumes" unique_id=1904417311]
+layout_mode = 2
+theme_type_variation = &"DarkSoftLabel"
+text = "Sound effects"
+
+[node name="SoundEffectsSlider" type="HSlider" parent="Panel/Content/Volumes" unique_id=1904417312]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+max_value = 1.0
+step = 0.01
+value = 1.0
+script = ExtResource("4_slider")
+volume_key = "sfx_volume"
