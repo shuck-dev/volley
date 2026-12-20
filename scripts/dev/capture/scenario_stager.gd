@@ -179,7 +179,7 @@ func _stage_long_price_shelf() -> void:
 		shop_copies_upgrade.get_max_level()
 	)
 
-	var extra_copies := roundi(UpgradeManager.get_bonus(UpgradeManager.SHOP_COPIES_KEY))
+	var extra_copies := ShopShelf.extra_copies()
 
 	for definition: BallDefinition in BallManager.items:
 		if definition.is_starting_ball:
