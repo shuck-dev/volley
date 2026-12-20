@@ -38,7 +38,7 @@ static func screen_scale(control: Control) -> float:
 	return maxf(to_screen(control).get_scale().x, MIN_SCREEN_SCALE)
 
 
-## Parent-local [param target_position] nudged to a whole screen pixel under [param to_screen].
+## Parent-local [param target_position] nudged to whole screen pixels, exact with identity basis.
 static func snapped_target(
 	to_screen: Transform2D, control_position: Vector2, target_position: Vector2
 ) -> Vector2:
@@ -49,7 +49,7 @@ static func snapped_target(
 	return target_position + position_offset(to_screen, screen_target)
 
 
-## The parent-local position that lands [param target_position] on a whole screen pixel.
+## Snaps parent-local [param target_position] to a screen pixel, exact with identity basis.
 static func snapped_position(control: Control, target_position: Vector2) -> Vector2:
 	return snapped_target(to_screen(control), control.position, target_position)
 

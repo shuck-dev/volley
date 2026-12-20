@@ -280,7 +280,7 @@ func _write_json(path: String, value: Variant) -> void:
 
 
 func _screen_crop_rect(control: Control, image_size: Vector2i) -> Rect2i:
-	var to_screen := ScreenPixelSnap.to_screen(control)
+	var to_screen := get_window().get_final_transform() * control.get_global_transform_with_canvas()
 	var screen_rect := to_screen * Rect2(Vector2.ZERO, control.size)
 	var margin := CROP_MARGIN * get_window().get_final_transform().get_scale().x
 	var grown := screen_rect.grow(margin)
