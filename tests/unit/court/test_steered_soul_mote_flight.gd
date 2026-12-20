@@ -90,11 +90,13 @@ func test_steered_mote_lands_after_attract_delay_within_landing_distance() -> vo
 	var at_delay_edge := _make_flight(
 		target + Vector2(LANDING_DISTANCE, 0.0), Vector2.RIGHT, ATTRACT_SPEED, 0.0
 	)
+
 	at_delay_edge.age = ATTRACT_DELAY
 
 	var outside_landing := _make_flight(
 		target + Vector2(LANDING_DISTANCE + 0.01, 0.0), Vector2.RIGHT, ATTRACT_SPEED, 0.0
 	)
+
 	outside_landing.age = ATTRACT_DELAY + 1.0
 
 	var after_delay_on_target := _make_flight(target, Vector2.RIGHT, ATTRACT_SPEED, 0.0)
