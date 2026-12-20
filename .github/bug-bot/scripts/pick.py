@@ -20,7 +20,7 @@ query($teamKey: String!, $stateIds: [ID!]!, $bugLabel: String!) {
     labels: { some: { name: { eqIgnoreCase: $bugLabel } } }
   }) {
     nodes {
-      identifier title description priority createdAt
+      id identifier title description priority createdAt
       state { id }
       assignee { id }
       labels { nodes { name parent { name } } }
@@ -75,7 +75,8 @@ def main():
         return decline_to_pick(f"no eligible bug{named}.")
 
     issue = candidates[0]
-    pick = {"identifier": issue["identifier"], "title": issue["title"], "description": issue["description"] or ""}
+    pick = {key: issue[key] for key in ("id", "identifier", "title")}
+    pick["description"] = issue["description"] or ""
     Path(os.environ["PICK_FILE"]).write_text(json.dumps(pick))
     write_picked(True)
     print(f"Picked {issue['identifier']} (dry run, not claimed).")

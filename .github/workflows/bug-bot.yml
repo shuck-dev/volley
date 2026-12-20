@@ -141,4 +141,7 @@ jobs:
         env:
           PICK_FILE: ${{ runner.temp }}/pick/pick.json
           RUN_FILE: ${{ runner.temp }}/root-cause/run.json
+          DRY_RUN: ${{ inputs.dry_run }}
+          LINEAR_API_KEY: ${{ !inputs.dry_run && secrets.LINEAR_API_KEY || '' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python3 .github/bug-bot/scripts/report.py

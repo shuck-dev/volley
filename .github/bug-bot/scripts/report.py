@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Show a dry run's diagnosis in the job summary, since a dry run posts nothing to Linear or GitHub."""
+"""Show the diagnosis in the job summary and, on a real run, write it to Linear as a document on the issue."""
 
 import json
 import os
@@ -7,9 +7,15 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+
+from raise_carnivals import post_graphql
 from stages import CAP_SUBTYPES
 
 TEXT_LIMIT = 2000
+DOCUMENT_MUTATION = """
+mutation($input: DocumentCreateInput!) { documentCreate(input: $input) { success } }
+"""
 
 
 def fenced(text):
@@ -58,12 +64,36 @@ def summary_text(pick, run):
     return f"## Dry run\n\nIssue title:\n\n{fenced(pick['title'])}\n\n{diagnosis_body(run)}\n\n{usage}\n"
 
 
+def document_body(run, run_url):
+    output = run["structured_output"]
+    summary = output["summary"] if output else run["partial_text"]
+    reproduction = output["reproduction"] if output else "The stage gave no structured answer."
+
+    return (
+        f"## Summary\n\n{fenced(summary)}\n\n## Reproduction\n\n{fenced(reproduction)}\n\n"
+        f"Stop reason: {run['subtype']}.\n\n[Bug bot run]({run_url})\n"
+    )
+
+
+def write_document(api_key, pick, run, run_url):
+    fields = {"issueId": pick["id"], "title": f"{pick['title']}: root cause (bug bot)", "content": document_body(run, run_url)}
+    data = post_graphql(api_key, DOCUMENT_MUTATION, {"input": fields})
+
+    if data["documentCreate"]["success"] is not True:
+        raise RuntimeError("Linear reported success false for the document")
+
+
 def main():
     pick = json.loads(Path(os.environ["PICK_FILE"]).read_text())
     run = json.loads(Path(os.environ["RUN_FILE"]).read_text())
+    dry_run = os.environ["DRY_RUN"] == "true"
 
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
         summary.write(summary_text(pick, run))
+        summary.write("\nDry run: no Linear document was written.\n" if dry_run else "\nLinear document written.\n")
+
+    if not dry_run:
+        write_document(os.environ["LINEAR_API_KEY"], pick, run, os.environ["RUN_URL"])
 
     return 0
 
