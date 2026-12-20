@@ -11,6 +11,18 @@ mouse_filter = 2
 script = ExtResource("1_slot")
 ball_slot = NodePath("BallSlot")
 
+[node name="Well" type="Panel" parent="." unique_id=1402917735]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_top = -4.0
+offset_bottom = 2.0
+mouse_filter = 2
+theme_type_variation = &"BarWell"
+
 [node name="BallSlot" parent="." instance=ExtResource("2_ball_slot")]
 custom_minimum_size = Vector2(54, 48)
 layout_mode = 1

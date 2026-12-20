@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://dfbo0uxoxlyd5" path="res://assets/ui/interface_bar/bar_button_normal.tmp.png" id="4_plank_normal"]
 [ext_resource type="Texture2D" uid="uid://dfwtr0cd4rolr" path="res://assets/ui/interface_bar/bar_button_hover.tmp.png" id="5_plank_hover"]
 [ext_resource type="Texture2D" uid="uid://bsf0uuwgvvwvk" path="res://assets/ui/interface_bar/bar_button_pressed.tmp.png" id="6_plank_pressed"]
+[ext_resource type="Texture2D" uid="uid://5cuh4sr7wnwd" path="res://assets/ui/interface_bar/well.tmp.png" id="7_well"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_accent_hover"]
 content_margin_left = 18.0
@@ -116,6 +117,17 @@ corner_radius_top_left = 10
 corner_radius_top_right = 10
 shadow_color = Color(0, 0, 0, 0.18)
 shadow_size = 3
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bar_well"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+texture = ExtResource("7_well")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
 
@@ -281,6 +293,8 @@ BarValueLabel/constants/outline_size = 5
 BarValueLabel/font_sizes/font_size = 24
 BarValueLabel/fonts/font = SubResource("FontVariation_body_bold")
 BarValueLabel/styles/normal = SubResource("StyleBoxEmpty_bar_text")
+BarWell/base_type = &"Panel"
+BarWell/styles/panel = SubResource("StyleBoxTexture_bar_well")
 Button/colors/font_color = Color(0.133, 0.227, 0.224, 1)
 Button/colors/font_focus_color = Color(0.133, 0.227, 0.224, 1)
 Button/colors/font_hover_color = Color(0.133, 0.227, 0.224, 1)
