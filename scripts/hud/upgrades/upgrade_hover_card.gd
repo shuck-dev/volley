@@ -3,6 +3,9 @@
 class_name UpgradeHoverCard
 extends PanelContainer
 
+## How far a screen size may sit above a whole number of pixels and still count as it.
+const SCALE_TOLERANCE := 0.01
+
 ## The smallest screen scale the card uses, keeping a collapsed transform above zero.
 const MIN_SCREEN_SCALE := 0.01
 
@@ -141,7 +144,9 @@ func _on_screen_scale_changed() -> void:
 func _snap_size_to_screen_pixels() -> void:
 	var screen_scale := _screen_scale()
 
-	size = (size * screen_scale).ceil() / screen_scale
+	var screen_size := size * screen_scale - Vector2.ONE * SCALE_TOLERANCE
+
+	size = screen_size.ceil() / screen_scale
 
 
 func _snap_position_to_screen_pixels() -> void:
