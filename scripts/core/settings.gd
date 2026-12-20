@@ -63,6 +63,8 @@ func set_volume(key: String, linear: float) -> void:
 
 ## Plays the linear volume under [param key] without storing it, for a slider still being dragged.
 func preview_volume(key: String, linear: float) -> void:
+	assert(_AUDIO_BUSES.has(key), "%s is not a volume setting" % key)
+
 	_apply_audio_key(key, linear)
 
 
