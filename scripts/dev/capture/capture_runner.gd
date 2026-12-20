@@ -10,6 +10,7 @@ const SCENARIOS: Array[String] = [
 	"best_tag",
 	"autoplay_tag",
 	"shop_open",
+	"settings_open",
 	"feeder_dial",
 	"feeder_countdown",
 	"feeder_spark",
@@ -237,6 +238,11 @@ func _stage_events(scenario: String, venue: Node) -> void:
 			var shop := venue.find_child("Shop", true, false) as Shop
 
 			shop.toggle_table()
+
+		"settings_open":
+			var settings_menu := venue.find_child("SettingsMenu", true, false) as SettingsMenu
+
+			settings_menu.cog_button.pressed.emit()
 
 	# An animation is filmed from the trigger, so settling first would swallow it.
 	if not _is_filming():
