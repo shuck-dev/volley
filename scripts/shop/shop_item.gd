@@ -81,7 +81,7 @@ func configure(definition: BallDefinition) -> void:
 	ball_definition = definition
 	ball_slot.set_displayed_key(definition.key)
 	price_label.text = str(purchase_price())
-	_reserve_price_width()
+	_fit_width_to_price_tag()
 	_refresh_case_overlay()
 
 
@@ -166,7 +166,7 @@ func refund() -> void:
 
 
 # The tag hangs outside the layout, so the row spaces for it only through this minimum width.
-func _reserve_price_width() -> void:
+func _fit_width_to_price_tag() -> void:
 	custom_minimum_size.x = price_label.get_combined_minimum_size().x
 
 
