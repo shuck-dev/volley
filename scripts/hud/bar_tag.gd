@@ -16,12 +16,14 @@ extends PanelContainer
 @export var hold_seconds: float = 1.4
 
 var _tween: Tween
+var _anchor: Control
 
 
 func _ready() -> void:
 	assert(rises_from != null, "%s needs a control to rise out of" % name)
 	assert(label != null, "%s needs a label for its words" % name)
 
+	get_viewport().size_changed.connect(_on_screen_scale_changed)
 	visible = false
 
 
@@ -38,26 +40,25 @@ func _rise(text: String, over: Control) -> void:
 	ScreenPixelSnap.snap_size(self)
 
 	var hidden_y := _hidden_y()
-	var anchor := over if over.is_visible_in_tree() else rises_from
+	_anchor = over if over.is_visible_in_tree() else rises_from
 
-	global_position.x = anchor.get_global_rect().get_center().x - size.x * 0.5
+	position.x = _to_local(_anchor.get_global_rect().get_center()).x - size.x * 0.5
 
 	# A tag already up rises from where it is, so a repeat holds it up without a jump.
 	if not visible:
-		global_position.y = hidden_y
+		position.y = hidden_y
 		modulate.a = 0.0
 		visible = true
 
-	global_position = ScreenPixelSnap.snapped_position(self, global_position)
+	position = ScreenPixelSnap.snapped_position(self, position)
 
-	var shown_y := (
-		ScreenPixelSnap.snapped_position(self, Vector2(global_position.x, hidden_y - size.y)).y
-	)
+	var risen_target := Vector2(position.x, hidden_y - size.y)
+	var shown_y := ScreenPixelSnap.snapped_position(self, risen_target).y
 
 	_restart_tween()
 	(
 		_tween
-		. tween_property(self, "global_position:y", shown_y, travel_seconds)
+		. tween_property(self, "position:y", shown_y, travel_seconds)
 		. set_trans(Tween.TRANS_BACK)
 		. set_ease(Tween.EASE_OUT)
 	)
@@ -66,10 +67,21 @@ func _rise(text: String, over: Control) -> void:
 	_tween.parallel().tween_property(self, "modulate:a", 1.0, travel_seconds)
 
 
+func _on_screen_scale_changed() -> void:
+	if not visible:
+		return
+
+	ScreenPixelSnap.snap_size(self)
+
+	var anchor_centre := _to_local(_anchor.get_global_rect().get_center())
+	position.x = anchor_centre.x - size.x * 0.5
+	position = ScreenPixelSnap.snapped_position(self, position)
+
+
 func _sink_after_rise() -> void:
 	(
 		_tween
-		. tween_property(self, "global_position:y", _hidden_y(), travel_seconds)
+		. tween_property(self, "position:y", _hidden_y(), travel_seconds)
 		. set_trans(Tween.TRANS_CUBIC)
 		. set_ease(Tween.EASE_IN)
 	)
@@ -84,5 +96,14 @@ func _restart_tween() -> void:
 	_tween = create_tween()
 
 
+func _to_local(canvas_position: Vector2) -> Vector2:
+	var parent_canvas_item := get_parent() as CanvasItem
+
+	if parent_canvas_item == null:
+		return canvas_position
+
+	return parent_canvas_item.get_global_transform().affine_inverse() * canvas_position
+
+
 func _hidden_y() -> float:
-	return rises_from.get_global_rect().position.y
+	return _to_local(rises_from.get_global_rect().position).y

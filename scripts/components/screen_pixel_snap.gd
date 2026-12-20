@@ -18,14 +18,17 @@ static func snapped_size(local_size: Vector2, screen_scale: float) -> Vector2:
 	return screen_size.ceil() / effective_scale
 
 
-## Local movement snapping [param screen_position] to a whole screen pixel under [param to_screen].
+## Local-space offset that lands [param screen_position] on a whole pixel, zero if singular.
 static func position_offset(to_screen: Transform2D, screen_position: Vector2) -> Vector2:
+	if is_zero_approx(to_screen.determinant()):
+		return Vector2.ZERO
+
 	var screen_remainder := screen_position.round() - screen_position
 
 	return to_screen.affine_inverse().basis_xform(screen_remainder)
 
 
-## The transform from [param control]'s canvas space to the viewport's final screen pixels.
+## The transform from [param control]'s local space to the viewport's final screen pixels.
 static func to_screen(control: Control) -> Transform2D:
 	return control.get_viewport().get_final_transform() * control.get_global_transform_with_canvas()
 
@@ -35,14 +38,20 @@ static func screen_scale(control: Control) -> float:
 	return maxf(to_screen(control).get_scale().x, MIN_SCREEN_SCALE)
 
 
-## The position for [param control] that lands [param target_position] on a whole screen pixel.
-static func snapped_position(control: Control, target_position: Vector2) -> Vector2:
-	var screen_transform := to_screen(control)
+## Parent-local [param target_position] nudged to a whole screen pixel under [param to_screen].
+static func snapped_target(
+	to_screen: Transform2D, control_position: Vector2, target_position: Vector2
+) -> Vector2:
 	var screen_target := (
-		screen_transform.origin + screen_transform.basis_xform(target_position - control.position)
+		to_screen.origin + to_screen.basis_xform(target_position - control_position)
 	)
 
-	return target_position + position_offset(screen_transform, screen_target)
+	return target_position + position_offset(to_screen, screen_target)
+
+
+## The parent-local position that lands [param target_position] on a whole screen pixel.
+static func snapped_position(control: Control, target_position: Vector2) -> Vector2:
+	return snapped_target(to_screen(control), control.position, target_position)
 
 
 ## Rounds [param control]'s size up to whole screen pixels in place.
