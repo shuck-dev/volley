@@ -140,16 +140,15 @@ func _snap_size_to_screen_pixels() -> void:
 
 
 func _snap_position_to_screen_pixels() -> void:
-	var to_screen := _parent_to_screen()
+	var to_screen := _to_screen()
+	var screen_remainder := to_screen.origin.round() - to_screen.origin
 
-	position = to_screen.affine_inverse() * (to_screen * position).round()
+	position += to_screen.affine_inverse().basis_xform(screen_remainder)
 
 
 func _screen_scale() -> float:
-	return maxf(_parent_to_screen().get_scale().x, MIN_SCREEN_SCALE)
+	return maxf(_to_screen().get_scale().x, MIN_SCREEN_SCALE)
 
 
-func _parent_to_screen() -> Transform2D:
-	var parent := get_parent() as CanvasItem
-
-	return get_viewport().get_final_transform() * parent.get_global_transform_with_canvas()
+func _to_screen() -> Transform2D:
+	return get_viewport().get_final_transform() * get_global_transform_with_canvas()
