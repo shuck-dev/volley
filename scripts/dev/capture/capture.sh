@@ -177,10 +177,10 @@ prepare_comparison_worktree() {
 
 	# The ref may predate the capture tools, so lend it this tree's copy.
 	mkdir -p "$comparison_worktree/scripts/dev"
-	cp -r "$project_directory/scripts/dev/capture" "$project_directory/scripts/dev/layout" \
+	cp -R "$project_directory/scripts/dev/capture" "$project_directory/scripts/dev/layout" \
 		"$comparison_worktree/scripts/dev/"
 
-	cp -r "$project_directory/.godot" "$comparison_worktree/" 2>/dev/null || true
+	cp -R "$project_directory/.godot" "$comparison_worktree/" 2>/dev/null || true
 
 	import_tree "$comparison_worktree"
 }
