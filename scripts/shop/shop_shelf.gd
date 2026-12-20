@@ -73,6 +73,11 @@ static func sellable(
 	return available
 
 
+## Copies of each ball kind past its first that the shop may still offer.
+static func extra_copies() -> int:
+	return roundi(UpgradeManager.get_bonus(UpgradeManager.SHOP_COPIES_KEY))
+
+
 func _add_item(definition: BallDefinition) -> void:
 	var item: ShopItem = ShopItemScene.instantiate()
 	item.name = "ShopItem_%s" % definition.key
@@ -95,7 +100,7 @@ func _roll_offering() -> Array[BallDefinition]:
 
 
 func _available() -> Array[BallDefinition]:
-	return sellable(BallManager.items, _owned_counts(), _extra_copies())
+	return sellable(BallManager.items, _owned_counts(), extra_copies())
 
 
 func _owned_counts() -> Dictionary[String, int]:
@@ -105,7 +110,3 @@ func _owned_counts() -> Dictionary[String, int]:
 		owned_counts[definition.key] = BallManager.get_owned_count(definition.key)
 
 	return owned_counts
-
-
-func _extra_copies() -> int:
-	return roundi(UpgradeManager.get_bonus(UpgradeManager.SHOP_COPIES_KEY))

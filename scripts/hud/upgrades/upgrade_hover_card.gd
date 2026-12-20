@@ -3,6 +3,12 @@
 class_name UpgradeHoverCard
 extends PanelContainer
 
+## How far a screen size may sit above a whole number of pixels and still count as it.
+const SCALE_TOLERANCE := 0.01
+
+## The smallest screen scale the card uses, keeping a collapsed transform above zero.
+const MIN_SCREEN_SCALE := 0.01
+
 @export var name_label: Label
 @export var description_label: Label
 @export var divider: Control
@@ -25,6 +31,7 @@ var _window_size: Vector2
 
 
 func _ready() -> void:
+	get_viewport().size_changed.connect(_on_screen_scale_changed)
 	UpgradeManager.upgrade_level_changed.connect(_refill.unbind(2))
 	EconomyManager.soul_balance_changed.connect(_refill.unbind(1))
 	hide()
@@ -41,9 +48,13 @@ func show_for(upgrade: UpgradeDefinition, node_rect: Rect2, window_size: Vector2
 
 
 func _refill() -> void:
-	if visible and _upgrade != null:
+	if _is_showing():
 		_fill(_upgrade)
 		_place_after_layout()
+
+
+func _is_showing() -> bool:
+	return visible and _upgrade != null
 
 
 func _fill(upgrade: UpgradeDefinition) -> void:
@@ -113,6 +124,7 @@ func _settle() -> void:
 
 func _place() -> void:
 	reset_size()
+	_snap_size_to_screen_pixels()
 
 	var right_x := _node_rect.end.x + card_gap
 	var left_x := _node_rect.position.x - card_gap - size.x
@@ -120,3 +132,33 @@ func _place() -> void:
 
 	position.x = right_x if right_x + size.x <= _window_size.x else left_x
 	position.y = clampf(top, 0.0, maxf(_window_size.y - size.y, 0.0))
+	_snap_position_to_screen_pixels()
+
+
+func _on_screen_scale_changed() -> void:
+	if _is_showing():
+		_window_size = get_parent_area_size()
+		_place_after_layout()
+
+
+func _snap_size_to_screen_pixels() -> void:
+	var screen_scale := _screen_scale()
+
+	var screen_size := size * screen_scale - Vector2.ONE * SCALE_TOLERANCE
+
+	size = screen_size.ceil() / screen_scale
+
+
+func _snap_position_to_screen_pixels() -> void:
+	var to_screen := _to_screen()
+	var screen_remainder := to_screen.origin.round() - to_screen.origin
+
+	position += to_screen.affine_inverse().basis_xform(screen_remainder)
+
+
+func _screen_scale() -> float:
+	return maxf(_to_screen().get_scale().x, MIN_SCREEN_SCALE)
+
+
+func _to_screen() -> Transform2D:
+	return get_viewport().get_final_transform() * get_global_transform_with_canvas()
