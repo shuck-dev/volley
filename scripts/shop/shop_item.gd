@@ -81,6 +81,7 @@ func configure(definition: BallDefinition) -> void:
 	ball_definition = definition
 	ball_slot.set_displayed_key(definition.key)
 	price_label.text = str(purchase_price())
+	_reserve_price_width()
 	_refresh_case_overlay()
 
 
@@ -162,6 +163,14 @@ func refund() -> void:
 	_is_refunding = true
 
 	refund_owed.emit(self)
+
+
+# The tag hangs outside the layout, so the row spaces for it only through this minimum width.
+func _reserve_price_width() -> void:
+	var slot_width: float = ball_slot.custom_minimum_size.x
+	var tag_width: float = price_label.get_combined_minimum_size().x
+
+	custom_minimum_size.x = maxf(slot_width, tag_width)
 
 
 func _is_settling() -> bool:
