@@ -1,5 +1,6 @@
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -24,10 +25,26 @@ def run_check(result=None, godot="/usr/bin/godot", failure=None):
 
 
 class FindsDiagnostics(unittest.TestCase):
-    def test_each_error_and_warning_kind_is_reported(self):
-        for kind in ("SCRIPT ERROR", "SCRIPT WARNING", "ERROR", "WARNING", "USER ERROR", "USER WARNING"):
-            with self.subTest(kind=kind):
-                self.assertEqual(check.diagnostics_in([f"{kind}: broke"]), [f"{kind}: broke"])
+    def test_script_diagnostics_and_failures_are_reported(self):
+        lines = [
+            "SCRIPT ERROR: Parse Error: shadowed",
+            "SCRIPT WARNING: shadowed",
+            'ERROR: Failed to load script "res://scripts/core/game_rules.gd" with error "Parse error".',
+            "SCRIPT WARNING CHECK FAILED: res://scripts/core/game_rules.gd",
+        ]
+
+        self.assertEqual(check.diagnostics_in(lines), lines)
+
+    def test_unrelated_engine_errors_and_warnings_are_not_reported(self):
+        lines = [
+            "ERROR: Failed loading resource: res://assets/lawn.png",
+            "WARNING: something unrelated",
+            "ERROR: Failed to load script \"res://addons/gut/gut.gd\" with error \"Parse error\".",
+            "USER ERROR: noise",
+            "USER WARNING: noise",
+        ]
+
+        self.assertEqual(check.diagnostics_in(lines), [])
 
     def test_an_indented_or_embedded_kind_is_not_reported(self):
         self.assertEqual(check.diagnostics_in(["  ERROR: indented", "an ERROR: embedded"]), [])
@@ -42,6 +59,14 @@ class PassesCleanRun(unittest.TestCase):
 
         self.assertEqual(run_check(result=result), [])
 
+    def test_missing_lfs_resource_errors_pass(self):
+        result = completed(
+            "ERROR: Failed loading resource: res://assets/backgrounds/garden/lawn.png\n"
+            "ERROR: Failed loading resource: res://assets/audio/hit.ogg\n"
+        )
+
+        self.assertEqual(run_check(result=result), [])
+
 
 class FailsOnProblem(unittest.TestCase):
     def test_script_error_line_fails_even_with_exit_zero(self):
@@ -49,6 +74,23 @@ class FailsOnProblem(unittest.TestCase):
         output = run_check(result=result)
 
         self.assertEqual(output, ["SCRIPT ERROR: Parse Error: shadowed"])
+
+    def test_only_diagnostic_lines_are_reported(self):
+        result = completed(
+            "Godot Engine v4.7.2.stable - https://godotengine.org\n"
+            "ERROR: Failed loading resource: res://assets/lawn.png\n"
+            "SCRIPT ERROR: Parse Error: shadowed\n"
+            'ERROR: Failed to load script "res://scripts/core/game_rules.gd" with error "Parse error".\n'
+        )
+        output = run_check(result=result)
+
+        self.assertEqual(
+            output,
+            [
+                "SCRIPT ERROR: Parse Error: shadowed",
+                'ERROR: Failed to load script "res://scripts/core/game_rules.gd" with error "Parse error".',
+            ],
+        )
 
     def test_nonzero_exit_with_no_diagnostic_line_fails(self):
         result = completed("", returncode=1)
@@ -79,6 +121,27 @@ class LoaderCoversScripts(unittest.TestCase):
         self.assertIn('_find_scripts("res://scripts")', check.LOADER_SCRIPT)
         self.assertIn("quit(1 if not failures.is_empty() else 0)", check.LOADER_SCRIPT)
         self.assertIn("script.can_instantiate()", check.LOADER_SCRIPT)
+        self.assertIn('print("SCRIPT WARNING CHECK FAILED: ", script_path)', check.LOADER_SCRIPT)
+
+
+class IsolatesUserData(unittest.TestCase):
+    def test_environment_points_home_and_xdg_dirs_at_the_scratch_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            environment = check.isolated_environment(directory)
+
+            self.assertEqual(environment["HOME"], directory)
+            self.assertTrue(environment["XDG_DATA_HOME"].startswith(directory))
+            self.assertTrue(environment["XDG_CONFIG_HOME"].startswith(directory))
+            self.assertTrue(Path(environment["XDG_DATA_HOME"]).is_dir())
+            self.assertTrue(Path(environment["XDG_CONFIG_HOME"]).is_dir())
+
+    def test_run_godot_passes_the_isolated_environment_to_the_subprocess(self):
+        with tempfile.TemporaryDirectory() as directory:
+            environment = check.isolated_environment(directory)
+            with mock.patch.object(check.subprocess, "run", return_value=completed()) as run:
+                check.run_godot("/usr/bin/godot", Path(directory) / "loader.gd", environment)
+
+            self.assertIs(run.call_args.kwargs["env"], environment)
 
 
 if __name__ == "__main__":

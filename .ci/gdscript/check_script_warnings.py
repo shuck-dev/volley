@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Load every script with Godot and fail on GDScript errors or warnings that project.godot gates as errors."""
 
+import os
 import re
 import shutil
 import subprocess
@@ -11,7 +12,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 GODOT_TIMEOUT_SECONDS = 120
 ANSI_COLOUR = re.compile(r"\x1b\[[0-9;]*m")
-DIAGNOSTIC = re.compile(r"^(SCRIPT ERROR|SCRIPT WARNING|ERROR|WARNING|USER ERROR|USER WARNING):")
+DIAGNOSTIC = re.compile(
+    r"^(SCRIPT ERROR|SCRIPT WARNING):"
+    r"|^ERROR: Failed to load script \"res://scripts/"
+    r"|^SCRIPT WARNING CHECK FAILED: "
+)
 LOADER_SCRIPT = """extends SceneTree
 
 func _init() -> void:
@@ -56,13 +61,25 @@ def diagnostics_in(lines):
     return [line for line in lines if DIAGNOSTIC.match(line)]
 
 
-def run_godot(godot, loader_path):
+def isolated_environment(directory):
+    environment = os.environ.copy()
+    environment["HOME"] = str(directory)
+    environment["XDG_DATA_HOME"] = str(Path(directory) / "data")
+    environment["XDG_CONFIG_HOME"] = str(Path(directory) / "config")
+    Path(environment["XDG_DATA_HOME"]).mkdir(parents=True, exist_ok=True)
+    Path(environment["XDG_CONFIG_HOME"]).mkdir(parents=True, exist_ok=True)
+
+    return environment
+
+
+def run_godot(godot, loader_path, environment):
     return subprocess.run(
         [godot, "--headless", "--path", str(ROOT), "--script", str(loader_path)],
         capture_output=True,
         text=True,
         check=False,
         timeout=GODOT_TIMEOUT_SECONDS,
+        env=environment,
     )
 
 
@@ -77,16 +94,20 @@ def check():
         loader_path.write_text(LOADER_SCRIPT, encoding="utf-8")
 
         try:
-            result = run_godot(godot, loader_path)
+            result = run_godot(godot, loader_path, isolated_environment(directory))
         except subprocess.TimeoutExpired:
             return [f"godot timed out after {GODOT_TIMEOUT_SECONDS} seconds"]
         except OSError as problem:
             return [f"godot could not run: {problem}"]
 
     lines = strip_colour((result.stdout or "") + (result.stderr or "")).splitlines()
+    diagnostics = diagnostics_in(lines)
 
-    if result.returncode != 0 or diagnostics_in(lines):
-        return lines or [f"godot exited with status {result.returncode}"]
+    if diagnostics:
+        return diagnostics
+
+    if result.returncode != 0:
+        return [f"godot exited with status {result.returncode}"]
 
     return []
 
