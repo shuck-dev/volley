@@ -35,6 +35,7 @@ func pop(text: String, over: Control) -> void:
 func _rise(text: String, over: Control) -> void:
 	label.text = text
 	reset_size()
+	ScreenPixelSnap.snap_size(self)
 
 	var hidden_y := _hidden_y()
 	var anchor := over if over.is_visible_in_tree() else rises_from
@@ -47,10 +48,16 @@ func _rise(text: String, over: Control) -> void:
 		modulate.a = 0.0
 		visible = true
 
+	global_position = ScreenPixelSnap.snapped_position(self, global_position)
+
+	var shown_y := (
+		ScreenPixelSnap.snapped_position(self, Vector2(global_position.x, hidden_y - size.y)).y
+	)
+
 	_restart_tween()
 	(
 		_tween
-		. tween_property(self, "global_position:y", hidden_y - size.y, travel_seconds)
+		. tween_property(self, "global_position:y", shown_y, travel_seconds)
 		. set_trans(Tween.TRANS_BACK)
 		. set_ease(Tween.EASE_OUT)
 	)
