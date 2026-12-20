@@ -1,12 +1,12 @@
-## One mote's flight in its slot, the same data the shaders read, and the handle callers keep.
+## A launched soul mote's curve flight in its slot, the same data the shaders read.
 
 class_name SoulMoteFlight
-extends RefCounted
+extends SoulMoteSlot
 
-var slot := 0
-var soul_value := 0
+## The Bezier path this mote follows from its start to its end.
 var curve: SoulMoteCurve
-var spawn_time := 0.0
+
+## Seconds the curve takes to reach its end.
 var seconds := 1.0
 
 
@@ -17,10 +17,8 @@ func _init(
 	flight_spawn_time: float,
 	flight_seconds: float
 ) -> void:
-	slot = flight_slot
-	soul_value = carried_soul
+	super(flight_slot, carried_soul, flight_spawn_time)
 	curve = flight_curve
-	spawn_time = flight_spawn_time
 	seconds = flight_seconds
 
 
@@ -32,6 +30,16 @@ func arrival_time() -> float:
 ## How far along its curve the mote is at [param clock], 0 at its start to 1 at its end.
 func progress_at(clock: float) -> float:
 	return clampf((clock - spawn_time) / seconds, 0.0, 1.0)
+
+
+## Point in world space the mote is drawn at on the field clock [param clock].
+func position_at(clock: float) -> Vector2:
+	return curve.point_at(progress_at(clock))
+
+
+## Point in world space the mote is drawn at once it has landed or lost its slot.
+func end_position() -> Vector2:
+	return curve.end
 
 
 ## The transform the shaders unpack as this flight's curve data.

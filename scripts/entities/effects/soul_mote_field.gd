@@ -1,4 +1,4 @@
-## Flies soul motes on curves the GPU draws, so a flying mote costs the CPU nothing.
+## Flies launched motes on GPU curves and steps burst motes home on the CPU each frame.
 ## The shaders draw in their canvas space, so the field and its drawers stay at the origin.
 
 class_name SoulMoteField
@@ -12,14 +12,6 @@ signal motes_landed
 
 ## A spawn time this far back keeps an unused instance hidden.
 const UNUSED_SPAWN_TIME := -1000.0
-
-## Half the side of the square the motes are drawn within, far past any court.
-const DRAW_REACH := 100000.0
-
-## The corners of the quad each body and halo draws on, centred on the mote.
-const QUAD_CORNERS: Array[Vector2] = [
-	Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.5), Vector2(-0.5, 0.5)
-]
 
 ## Draws every mote's body.
 @export var bodies: MultiMeshInstance2D
@@ -68,28 +60,41 @@ var _last_arrival := 0.0
 var _next_slot := 0
 var _slots_used := 0
 var _landings := SoulLandingSchedule.new()
-var _flights: Array[SoulMoteFlight] = []
+var _flights: Array[SoulMoteSlot] = []
 var _steered: Array[SteeredSoulMoteFlight] = []
+var _steered_tuning: SteeredSoulMoteFlight.Tuning
 var _catcher_previous := Vector2.ZERO
 var _catcher_current := Vector2.ZERO
 var _materials: Array[ShaderMaterial] = []
 
 
 func _ready() -> void:
-	var instances := _build_multimesh(_build_quad())
+	for drawer in _drawers():
+		# Flight data is written every process frame, so the drawers must not interpolate it.
+		drawer.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		_materials.append(drawer.material as ShaderMaterial)
+
+	var unused := _unused_flight()
+	var instances := SoulMoteMeshes.build_quad_multimesh(capacity, unused)
 
 	bodies.multimesh = instances
 	glows.multimesh = instances
-	trails.multimesh = _build_multimesh(_build_strip())
+	trails.multimesh = SoulMoteMeshes.build_strip_multimesh(capacity, trail_points, unused)
 
 	_flights.resize(capacity)
-
-	for drawer in _drawers():
-		_materials.append(drawer.material as ShaderMaterial)
 
 	var trail_material := trails.material as ShaderMaterial
 
 	trail_material.set_shader_parameter(&"trail_seconds", trail_seconds)
+
+	_steered_tuning = SteeredSoulMoteFlight.Tuning.new(
+		attract_delay,
+		attract_speed,
+		drift_distance,
+		turn_degrees_per_second,
+		trail_seconds,
+		landing_distance
+	)
 
 	_set_flying(false)
 
@@ -125,7 +130,12 @@ func release(soul_value: int, start: Vector2, heading: Vector2) -> void:
 	_wake()
 
 	var flight := SteeredSoulMoteFlight.new(
-		_next_slot, soul_value, start, heading.normalized(), _drift_start_speed(), _clock
+		_next_slot,
+		soul_value,
+		start,
+		heading.normalized(),
+		_steered_tuning.drift_start_speed(),
+		_clock
 	)
 
 	_add_slot(flight)
@@ -154,18 +164,23 @@ func launch(
 
 ## Turns [param flight] from where it is drawn now and flies it to [param end], as launch does.
 func redirect(
-	flight: SoulMoteFlight, end: Vector2, launch_angle: float, speed: float
+	flight: SoulMoteSlot, end: Vector2, launch_angle: float, speed: float
 ) -> SoulMoteFlight:
 	var turning_point := _position_of(flight)
 
 	if _is_drawing(flight):
 		_write_slot_data(flight.slot, _unused_flight())
 
+	var steered := flight as SteeredSoulMoteFlight
+
+	if steered != null:
+		_steered.erase(steered)
+
 	return launch(flight.soul_value, turning_point, end, launch_angle, speed)
 
 
 ## Whether [param flight] reached its end, or lost its slot to a newer mote.
-func has_landed(flight: SoulMoteFlight) -> bool:
+func has_landed(flight: SoulMoteSlot) -> bool:
 	return not _is_drawing(flight) or _clock >= flight.arrival_time()
 
 
@@ -196,29 +211,22 @@ func _catcher_position() -> Vector2:
 	return _catcher_previous.lerp(_catcher_current, fraction)
 
 
-func _unused_flight() -> SoulMoteFlight:
+func _unused_flight() -> SoulMoteSlot:
 	var nowhere := SoulMoteCurve.new(Vector2.ZERO, Vector2.ZERO, Vector2.ZERO)
 
 	return SoulMoteFlight.new(-1, 0, nowhere, UNUSED_SPAWN_TIME, 1.0)
 
 
-func _is_drawing(flight: SoulMoteFlight) -> bool:
+func _is_drawing(flight: SoulMoteSlot) -> bool:
 	return _flights[flight.slot] == flight
 
 
-func _position_of(flight: SoulMoteFlight) -> Vector2:
-	if flight is SteeredSoulMoteFlight:
-		return (flight as SteeredSoulMoteFlight).position
-
+func _position_of(flight: SoulMoteSlot) -> Vector2:
 	# A landed flight's spawn time may belong to a clock that has since restarted.
 	if has_landed(flight):
-		return flight.curve.end
+		return flight.end_position()
 
-	return flight.curve.point_at(flight.progress_at(_clock))
-
-
-func _drift_start_speed() -> float:
-	return 2.0 * drift_distance / attract_delay
+	return flight.position_at(_clock)
 
 
 func _advance_steered(delta: float) -> void:
@@ -230,31 +238,19 @@ func _advance_steered(delta: float) -> void:
 	for index in range(_steered.size() - 1, -1, -1):
 		var flight := _steered[index]
 
-		_advance_steered_flight(flight, delta, target)
+		flight.advance(delta, target, _clock, _steered_tuning)
 
-		if flight.position.distance_to(target) <= landing_distance:
-			_write_slot_data(flight.slot, _unused_flight())
+		if flight.has_landed(target, _steered_tuning):
+			if _is_drawing(flight):
+				_write_slot_data(flight.slot, _unused_flight())
+
 			_landings.book(_clock, flight.soul_value)
 			_steered.remove_at(index)
-		else:
+		elif _is_drawing(flight):
 			_write_slot_transform(flight.slot, flight)
 
 
-func _advance_steered_flight(flight: SteeredSoulMoteFlight, delta: float, target: Vector2) -> void:
-	flight.age += delta
-
-	if flight.age < attract_delay:
-		var drift_fraction := flight.age / attract_delay
-		flight.speed = _drift_start_speed() * (1.0 - drift_fraction)
-	else:
-		flight.turn_toward(target, delta, turn_degrees_per_second)
-		flight.speed = move_toward(flight.speed, attract_speed, attract_speed * delta)
-
-	flight.position += flight.heading * flight.speed * delta
-	flight.record_trail(_clock, trail_seconds)
-
-
-func _add_slot(flight: SoulMoteFlight) -> void:
+func _add_slot(flight: SoulMoteSlot) -> void:
 	var colour := SoulMath.colour_for(flight.soul_value)
 
 	_write_slot_data(flight.slot, flight)
@@ -266,7 +262,7 @@ func _add_slot(flight: SoulMoteFlight) -> void:
 	_slots_used = mini(_slots_used + 1, capacity)
 
 
-func _write_slot_data(slot: int, flight: SoulMoteFlight) -> void:
+func _write_slot_data(slot: int, flight: SoulMoteSlot) -> void:
 	_flights[slot] = flight
 
 	_write_slot_transform(slot, flight)
@@ -277,11 +273,11 @@ func _write_slot_data(slot: int, flight: SoulMoteFlight) -> void:
 		multimesh.set_instance_custom_data(slot, custom_data)
 
 
-func _write_slot_transform(slot: int, flight: SoulMoteFlight) -> void:
-	var transform := flight.packed_transform()
+func _write_slot_transform(slot: int, flight: SoulMoteSlot) -> void:
+	var slot_transform := flight.packed_transform()
 
 	for multimesh: MultiMesh in [bodies.multimesh, trails.multimesh]:
-		multimesh.set_instance_transform_2d(slot, transform)
+		multimesh.set_instance_transform_2d(slot, slot_transform)
 
 
 func _wake() -> void:
@@ -319,80 +315,3 @@ func _set_flying(is_flying: bool) -> void:
 
 	for drawer in _drawers():
 		drawer.visible = is_flying
-
-
-func _build_multimesh(mesh: ArrayMesh) -> MultiMesh:
-	var multimesh := MultiMesh.new()
-	multimesh.transform_format = MultiMesh.TRANSFORM_2D
-	multimesh.use_colors = true
-	multimesh.use_custom_data = true
-	multimesh.mesh = mesh
-	multimesh.instance_count = capacity
-
-	# The transforms hold flight data rather than placements, so culling reads this square instead.
-	multimesh.custom_aabb = AABB(
-		Vector3(-DRAW_REACH, -DRAW_REACH, -1.0), Vector3(DRAW_REACH * 2.0, DRAW_REACH * 2.0, 2.0)
-	)
-
-	var unused := _unused_flight()
-
-	for slot in capacity:
-		multimesh.set_instance_transform_2d(slot, unused.packed_transform())
-		multimesh.set_instance_custom_data(slot, unused.packed_custom_data())
-
-	return multimesh
-
-
-func _build_quad() -> ArrayMesh:
-	var vertices := PackedVector2Array(QUAD_CORNERS)
-	var uvs := PackedVector2Array()
-
-	for corner in QUAD_CORNERS:
-		uvs.append(corner + Vector2(0.5, 0.5))
-
-	return _build_mesh(
-		Mesh.PRIMITIVE_TRIANGLES, vertices, uvs, PackedInt32Array([0, 1, 2, 0, 2, 3])
-	)
-
-
-# Each vertex holds how far along the trail it sits in x and its side in y, for the shader.
-func _build_strip() -> ArrayMesh:
-	var vertices := PackedVector2Array()
-	var last_point := trail_points - 1
-
-	for point_index in trail_points:
-		var along := float(point_index) / last_point
-
-		vertices.append(Vector2(along, -1.0))
-		vertices.append(Vector2(along, 1.0))
-
-	return _build_mesh(
-		Mesh.PRIMITIVE_TRIANGLE_STRIP, vertices, PackedVector2Array(), PackedInt32Array()
-	)
-
-
-func _build_mesh(
-	primitive: Mesh.PrimitiveType,
-	vertices: PackedVector2Array,
-	uvs: PackedVector2Array,
-	indices: PackedInt32Array
-) -> ArrayMesh:
-	var colours := PackedColorArray()
-	colours.resize(vertices.size())
-	colours.fill(Color.WHITE)
-
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = vertices
-	arrays[Mesh.ARRAY_COLOR] = colours
-
-	if not uvs.is_empty():
-		arrays[Mesh.ARRAY_TEX_UV] = uvs
-
-	if not indices.is_empty():
-		arrays[Mesh.ARRAY_INDEX] = indices
-
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(primitive, arrays, [], {}, Mesh.ARRAY_FLAG_USE_2D_VERTICES)
-
-	return mesh

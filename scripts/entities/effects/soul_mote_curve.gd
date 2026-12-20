@@ -1,4 +1,4 @@
-## The curve a soul mote flies, for the CPU to find a mote the GPU is drawing.
+## The curve a launched soul mote flies, for the CPU to find a mote the GPU is drawing.
 ## It mirrors [code]flight_point[/code] in the flight shader include.
 
 class_name SoulMoteCurve

@@ -23,4 +23,4 @@ func test_curve_weights_points_by_progress_midway() -> void:
 func test_length_estimate_matches_distance_when_curve_is_straight() -> void:
 	var curve := SoulMoteCurve.new(START, START.lerp(END, 0.5), END)
 
-	assert_almost_eq(curve.length_estimate(), 400.0, 0.001)
+	assert_almost_eq(curve.length_estimate(), START.distance_to(END), 0.001)
