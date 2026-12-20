@@ -232,7 +232,7 @@ Both faces defer to the bible; the theme slots them in once they lock.
 
 ### HUD
 
-Player interface sits in the interface `CanvasLayer` and uses Control nodes. Every element goes through the theme and aims for an in-fiction look. The ball kit floats in the bottom-left corner, and the recruit panel, upgrades button and shop button float in the bottom-right. The shop table rises from the bottom edge beside them. The volley count reads from a pixel-art seven-segment board, sized once in layout units like the soul balance sign. The developer HUD sits in its own `CanvasLayer`.
+Player interface sits in the interface `CanvasLayer` and uses Control nodes. Every element goes through the theme and aims for an in-fiction look. The ball kit floats in the bottom-left corner, and the recruit panel, upgrades button and shop button float in the bottom-right. The shop table rises from the edge beside them. The volley count reads from a pixel-art seven-segment board at one logical size, scaling with the interface like the soul balance board. The developer HUD sits in its own `CanvasLayer`.
 
 ### Input handling
 
