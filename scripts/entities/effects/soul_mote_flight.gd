@@ -1,7 +1,7 @@
-## A launched soul mote's curve flight in its slot, the same data the shaders read.
+## A launched soul mote's curve flight in its instance, the same data the shaders read.
 
 class_name SoulMoteFlight
-extends SoulMoteSlot
+extends SoulMoteInstance
 
 ## The Bezier path this mote follows from its start to its end.
 var curve: SoulMoteCurve
@@ -11,13 +11,13 @@ var seconds := 1.0
 
 
 func _init(
-	flight_slot: int,
+	flight_instance: int,
 	carried_soul: int,
 	flight_curve: SoulMoteCurve,
 	flight_spawn_time: float,
 	flight_seconds: float
 ) -> void:
-	super(flight_slot, carried_soul, flight_spawn_time)
+	super(flight_instance, carried_soul, flight_spawn_time)
 	curve = flight_curve
 	seconds = flight_seconds
 
@@ -37,7 +37,7 @@ func position_at(clock: float) -> Vector2:
 	return curve.point_at(progress_at(clock))
 
 
-## Point in world space the mote is drawn at once it has landed or lost its slot.
+## Point in world space the mote is drawn at once it has landed or lost its instance.
 func end_position() -> Vector2:
 	return curve.end
 

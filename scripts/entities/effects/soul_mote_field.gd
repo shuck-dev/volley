@@ -57,10 +57,10 @@ var catcher: SoulCatcher
 
 var _clock := 0.0
 var _last_arrival := 0.0
-var _next_slot := 0
-var _slots_used := 0
+var _next_instance := 0
+var _instances_used := 0
 var _landings := SoulLandingSchedule.new()
-var _flights: Array[SoulMoteSlot] = []
+var _flights: Array[SoulMoteInstance] = []
 var _steered: Array[SteeredSoulMoteFlight] = []
 var _steered_tuning: SteeredSoulMoteFlight.Tuning
 var _catcher_previous := Vector2.ZERO
@@ -130,7 +130,7 @@ func release(soul_value: int, start: Vector2, heading: Vector2) -> void:
 	_wake()
 
 	var flight := SteeredSoulMoteFlight.new(
-		_next_slot,
+		_next_instance,
 		soul_value,
 		start,
 		heading.normalized(),
@@ -138,7 +138,7 @@ func release(soul_value: int, start: Vector2, heading: Vector2) -> void:
 		_clock
 	)
 
-	_add_slot(flight)
+	_add_instance(flight)
 	_steered.append(flight)
 
 
@@ -153,10 +153,10 @@ func launch(
 	var bow_distance := start.distance_to(end) * launch_bow
 	var curve := SoulMoteCurve.new(start, start + launch_direction * bow_distance, end)
 	var flight := SoulMoteFlight.new(
-		_next_slot, soul_value, curve, _clock, curve.length_estimate() / speed
+		_next_instance, soul_value, curve, _clock, curve.length_estimate() / speed
 	)
 
-	_add_slot(flight)
+	_add_instance(flight)
 	_last_arrival = maxf(_last_arrival, flight.arrival_time())
 
 	return flight
@@ -164,12 +164,12 @@ func launch(
 
 ## Turns [param flight] from where it is drawn now and flies it to [param end], as launch does.
 func redirect(
-	flight: SoulMoteSlot, end: Vector2, launch_angle: float, speed: float
+	flight: SoulMoteInstance, end: Vector2, launch_angle: float, speed: float
 ) -> SoulMoteFlight:
 	var turning_point := _position_of(flight)
 
 	if _is_drawing(flight):
-		_write_slot_data(flight.slot, _unused_flight())
+		_write_instance_data(flight.instance_index, _unused_flight())
 
 	var steered := flight as SteeredSoulMoteFlight
 
@@ -179,8 +179,8 @@ func redirect(
 	return launch(flight.soul_value, turning_point, end, launch_angle, speed)
 
 
-## Whether [param flight] reached its end, or lost its slot to a newer mote.
-func has_landed(flight: SoulMoteSlot) -> bool:
+## Whether [param flight] reached its end, or lost its instance to a newer mote.
+func has_landed(flight: SoulMoteInstance) -> bool:
 	return not _is_drawing(flight) or _clock >= flight.arrival_time()
 
 
@@ -188,8 +188,8 @@ func has_landed(flight: SoulMoteSlot) -> bool:
 func mote_count() -> int:
 	var in_flight := 0
 
-	for slot in _slots_used:
-		var flight := _flights[slot]
+	for instance_index in _instances_used:
+		var flight := _flights[instance_index]
 
 		if flight.spawn_time <= _clock and _clock < flight.arrival_time():
 			in_flight += 1
@@ -211,17 +211,17 @@ func _catcher_position() -> Vector2:
 	return _catcher_previous.lerp(_catcher_current, fraction)
 
 
-func _unused_flight() -> SoulMoteSlot:
+func _unused_flight() -> SoulMoteInstance:
 	var nowhere := SoulMoteCurve.new(Vector2.ZERO, Vector2.ZERO, Vector2.ZERO)
 
 	return SoulMoteFlight.new(-1, 0, nowhere, UNUSED_SPAWN_TIME, 1.0)
 
 
-func _is_drawing(flight: SoulMoteSlot) -> bool:
-	return _flights[flight.slot] == flight
+func _is_drawing(flight: SoulMoteInstance) -> bool:
+	return _flights[flight.instance_index] == flight
 
 
-func _position_of(flight: SoulMoteSlot) -> Vector2:
+func _position_of(flight: SoulMoteInstance) -> Vector2:
 	# A landed flight's spawn time may belong to a clock that has since restarted.
 	if has_landed(flight):
 		return flight.end_position()
@@ -242,42 +242,42 @@ func _advance_steered(delta: float) -> void:
 
 		if flight.has_landed(target, _steered_tuning):
 			if _is_drawing(flight):
-				_write_slot_data(flight.slot, _unused_flight())
+				_write_instance_data(flight.instance_index, _unused_flight())
 
 			_landings.book(_clock, flight.soul_value)
 			_steered.remove_at(index)
 		elif _is_drawing(flight):
-			_write_slot_transform(flight.slot, flight)
+			_write_instance_transform(flight.instance_index, flight)
 
 
-func _add_slot(flight: SoulMoteSlot) -> void:
+func _add_instance(flight: SoulMoteInstance) -> void:
 	var colour := SoulMath.colour_for(flight.soul_value)
 
-	_write_slot_data(flight.slot, flight)
+	_write_instance_data(flight.instance_index, flight)
 
 	for multimesh: MultiMesh in [bodies.multimesh, trails.multimesh]:
-		multimesh.set_instance_color(flight.slot, colour)
+		multimesh.set_instance_color(flight.instance_index, colour)
 
-	_next_slot = (_next_slot + 1) % capacity
-	_slots_used = mini(_slots_used + 1, capacity)
+	_next_instance = (_next_instance + 1) % capacity
+	_instances_used = mini(_instances_used + 1, capacity)
 
 
-func _write_slot_data(slot: int, flight: SoulMoteSlot) -> void:
-	_flights[slot] = flight
+func _write_instance_data(instance_index: int, flight: SoulMoteInstance) -> void:
+	_flights[instance_index] = flight
 
-	_write_slot_transform(slot, flight)
+	_write_instance_transform(instance_index, flight)
 
 	var custom_data := flight.packed_custom_data()
 
 	for multimesh: MultiMesh in [bodies.multimesh, trails.multimesh]:
-		multimesh.set_instance_custom_data(slot, custom_data)
+		multimesh.set_instance_custom_data(instance_index, custom_data)
 
 
-func _write_slot_transform(slot: int, flight: SoulMoteSlot) -> void:
-	var slot_transform := flight.packed_transform()
+func _write_instance_transform(instance_index: int, flight: SoulMoteInstance) -> void:
+	var instance_transform := flight.packed_transform()
 
 	for multimesh: MultiMesh in [bodies.multimesh, trails.multimesh]:
-		multimesh.set_instance_transform_2d(slot, slot_transform)
+		multimesh.set_instance_transform_2d(instance_index, instance_transform)
 
 
 func _wake() -> void:
@@ -288,7 +288,7 @@ func _wake() -> void:
 	_clock = 0.0
 	_last_arrival = 0.0
 
-	_retire_used_slots()
+	_retire_used_instances()
 	_steered.clear()
 
 	if _has_catcher():
@@ -298,15 +298,15 @@ func _wake() -> void:
 	_set_flying(true)
 
 
-# A landed slot keeps its old spawn time, which a restarted clock would bring back into flight.
-func _retire_used_slots() -> void:
+# A landed instance keeps its old spawn time, which a restarted clock would bring back into flight.
+func _retire_used_instances() -> void:
 	var unused := _unused_flight()
 
-	for slot in _slots_used:
-		_write_slot_data(slot, unused)
+	for instance_index in _instances_used:
+		_write_instance_data(instance_index, unused)
 
-	_slots_used = 0
-	_next_slot = 0
+	_instances_used = 0
+	_next_instance = 0
 
 
 func _set_flying(is_flying: bool) -> void:

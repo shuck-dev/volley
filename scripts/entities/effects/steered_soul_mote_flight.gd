@@ -1,7 +1,7 @@
 ## A burst mote stepped toward the catcher on the CPU so Sam moving turns it, not shifts it.
 
 class_name SteeredSoulMoteFlight
-extends SoulMoteSlot
+extends SoulMoteInstance
 
 
 ## Tunables one steered step reads, matching the field's burst exports.
@@ -67,14 +67,14 @@ var trail_times: Array[float] = []
 
 
 func _init(
-	flight_slot: int,
+	flight_instance: int,
 	carried_soul: int,
 	start: Vector2,
 	heading_direction: Vector2,
 	start_speed: float,
 	flight_spawn_time: float
 ) -> void:
-	super(flight_slot, carried_soul, flight_spawn_time)
+	super(flight_instance, carried_soul, flight_spawn_time)
 	position = start
 	heading = heading_direction
 	speed = start_speed
@@ -83,7 +83,7 @@ func _init(
 	trail_times.append(flight_spawn_time)
 
 
-## Infinities keep this flight counted until its slot clears on landing.
+## Infinities keep this flight counted until its instance clears on landing.
 func arrival_time() -> float:
 	return INF
 

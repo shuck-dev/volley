@@ -13,18 +13,18 @@ const QUAD_CORNERS: Array[Vector2] = [
 
 
 ## A MultiMesh of [param capacity] quads drawn for bodies and glows, hidden by [param unused].
-static func build_quad_multimesh(capacity: int, unused: SoulMoteSlot) -> MultiMesh:
+static func build_quad_multimesh(capacity: int, unused: SoulMoteInstance) -> MultiMesh:
 	return _build_multimesh(_build_quad(), capacity, unused)
 
 
 ## A MultiMesh of trail strips with [param trail_points] vertices, hidden by [param unused].
 static func build_strip_multimesh(
-	capacity: int, trail_points: int, unused: SoulMoteSlot
+	capacity: int, trail_points: int, unused: SoulMoteInstance
 ) -> MultiMesh:
 	return _build_multimesh(_build_strip(trail_points), capacity, unused)
 
 
-static func _build_multimesh(mesh: ArrayMesh, capacity: int, unused: SoulMoteSlot) -> MultiMesh:
+static func _build_multimesh(mesh: ArrayMesh, capacity: int, unused: SoulMoteInstance) -> MultiMesh:
 	var multimesh := MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_2D
 	multimesh.use_colors = true
@@ -37,9 +37,9 @@ static func _build_multimesh(mesh: ArrayMesh, capacity: int, unused: SoulMoteSlo
 		Vector3(-DRAW_REACH, -DRAW_REACH, -1.0), Vector3(DRAW_REACH * 2.0, DRAW_REACH * 2.0, 2.0)
 	)
 
-	for slot in capacity:
-		multimesh.set_instance_transform_2d(slot, unused.packed_transform())
-		multimesh.set_instance_custom_data(slot, unused.packed_custom_data())
+	for instance_index in capacity:
+		multimesh.set_instance_transform_2d(instance_index, unused.packed_transform())
+		multimesh.set_instance_custom_data(instance_index, unused.packed_custom_data())
 
 	return multimesh
 

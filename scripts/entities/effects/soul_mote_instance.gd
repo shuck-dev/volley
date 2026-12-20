@@ -1,20 +1,20 @@
-## One mote's slot on the field, the handle callers keep and the data the shaders read.
+## One mote's MultiMesh instance on the field, the handle callers keep and the shaders read.
 
-@abstract class_name SoulMoteSlot
+@abstract class_name SoulMoteInstance
 extends RefCounted
 
-## Slot index on the field, -1 once retired.
-var slot := -1
+## Instance index into the field's MultiMesh, -1 for the unused placeholder.
+var instance_index := -1
 
 ## Soul value this mote carries on landing.
 var soul_value := 0
 
-## Seconds on the field clock when this flight entered its slot.
+## Seconds on the field clock when this flight entered its instance.
 var spawn_time := 0.0
 
 
-func _init(flight_slot: int, carried_soul: int, flight_spawn_time: float) -> void:
-	slot = flight_slot
+func _init(flight_instance: int, carried_soul: int, flight_spawn_time: float) -> void:
+	instance_index = flight_instance
 	soul_value = carried_soul
 	spawn_time = flight_spawn_time
 
@@ -25,7 +25,7 @@ func _init(flight_slot: int, carried_soul: int, flight_spawn_time: float) -> voi
 ## Point in world space the mote is drawn at on the field clock [param clock].
 @abstract func position_at(clock: float) -> Vector2
 
-## Point in world space the mote is drawn at once it has landed or lost its slot.
+## Point in world space the mote is drawn at once it has landed or lost its instance.
 @abstract func end_position() -> Vector2
 
 ## The transform the shaders unpack as this flight's curve or steered data.
