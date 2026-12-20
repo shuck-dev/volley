@@ -34,16 +34,7 @@ extends Control
 ## Seconds the lean takes.
 @export var cog_lean_seconds := 0.18
 
-@export_group("Panel")
-## Scale the bubble grows from as it pops open, and shrinks to as it closes.
-@export var panel_closed_scale := 0.2
-
-## Seconds the panel takes to pop open.
-@export var open_seconds := 0.22
-
-## Seconds the panel takes to close.
-@export var close_seconds := 0.14
-
+@export_group("Hover")
 ## Seconds a hover-opened panel stays up after the mouse leaves the cog and the panel.
 @export var hover_close_delay := 0.12
 
@@ -51,7 +42,6 @@ var _open := false
 var _pinned := false
 var _cog_rest_degrees := 0.0
 var _cog_tween: Tween
-var _panel_tween: Tween
 var _hover_close_tween: Tween
 
 
@@ -64,10 +54,10 @@ func _ready() -> void:
 	panel.mouse_entered.connect(_cancel_hover_close)
 	panel.mouse_exited.connect(_on_pointer_left)
 	cog_button.resized.connect(_pivot_cog_at_centre)
-	panel.resized.connect(_anchor_bubble_to_cog_corner)
+	panel.resized.connect(_place_tail_at_panel_corner)
 
 	_pivot_cog_at_centre()
-	_anchor_bubble_to_cog_corner()
+	_place_tail_at_panel_corner()
 	_colour_tail_like_panel()
 
 
@@ -171,38 +161,7 @@ func _set_open(open: bool) -> void:
 
 	_turn_cog_to(_cog_rest_degrees + _hover_lean_degrees(), cog_turn_seconds)
 
-	if _open:
-		_pop_open()
-	else:
-		_close()
-
-
-func _pop_open() -> void:
-	_restart_panel_tween()
-
-	# A panel reopened mid-close grows on from where it is.
-	if not panel.visible:
-		panel.visible = true
-		panel.scale = Vector2.ONE * panel_closed_scale
-
-	(
-		_panel_tween
-		. tween_property(panel, "scale", Vector2.ONE, open_seconds)
-		. set_trans(Tween.TRANS_BACK)
-		. set_ease(Tween.EASE_OUT)
-	)
-
-
-func _close() -> void:
-	_restart_panel_tween()
-
-	(
-		_panel_tween
-		. tween_property(panel, "scale", Vector2.ONE * panel_closed_scale, close_seconds)
-		. set_trans(Tween.TRANS_CUBIC)
-		. set_ease(Tween.EASE_IN)
-	)
-	_panel_tween.tween_callback(panel.hide)
+	panel.visible = _open
 
 
 func _lean_cog(lean_degrees: float) -> void:
@@ -221,12 +180,6 @@ func _turn_cog_to(degrees: float, seconds: float) -> void:
 	_cog_tween.parallel().tween_property(cog_shadow, "rotation_degrees", degrees, seconds)
 
 
-func _restart_panel_tween() -> void:
-	_kill(_panel_tween)
-
-	_panel_tween = create_tween()
-
-
 func _kill(tween: Tween) -> void:
 	if tween != null:
 		tween.kill()
@@ -237,8 +190,7 @@ func _pivot_cog_at_centre() -> void:
 	cog_shadow.pivot_offset = cog_shadow.size * 0.5
 
 
-func _anchor_bubble_to_cog_corner() -> void:
-	panel.pivot_offset = Vector2(panel.size.x, 0.0)
+func _place_tail_at_panel_corner() -> void:
 	tail.position.x = panel.size.x
 
 
