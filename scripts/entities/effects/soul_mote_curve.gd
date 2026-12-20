@@ -41,3 +41,14 @@ func length_estimate() -> float:
 ## The same curve ending at [param new_end] instead, for a flight whose end moves.
 func ending_at(new_end: Vector2) -> SoulMoteCurve:
 	return SoulMoteCurve.new(start, control, new_end)
+
+
+## How far a flight has turned towards its catcher at [param progress], from 0 to 1.
+static func homing_at(progress: float, drift_share: float) -> float:
+	if progress >= 1.0:
+		return 1.0
+
+	var homing_span := maxf(1.0 - drift_share, 0.0001)
+	var homing_progress := clampf((progress - drift_share) / homing_span, 0.0, 1.0)
+
+	return smoothstep(0.0, 1.0, homing_progress)
