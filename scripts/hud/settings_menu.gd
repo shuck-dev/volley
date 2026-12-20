@@ -35,20 +35,17 @@ extends Control
 @export var cog_lean_seconds := 0.18
 
 @export_group("Panel")
-## Scale the panel grows from as it pops open, and shrinks to as it closes.
-@export var panel_closed_scale := 0.85
+## Scale the bubble grows from as it pops open, and shrinks to as it closes.
+@export var panel_closed_scale := 0.2
 
 ## Seconds the panel takes to pop open.
 @export var open_seconds := 0.22
-
-## Seconds the panel takes to fade in as it pops open.
-@export var open_fade_seconds := 0.13
 
 ## Seconds the panel takes to close.
 @export var close_seconds := 0.14
 
 ## Seconds a hover-opened panel stays up after the mouse leaves the cog and the panel.
-@export var hover_close_delay := 0.35
+@export var hover_close_delay := 0.12
 
 var _open := false
 var _pinned := false
@@ -141,18 +138,20 @@ func _close_if_pointer_away() -> void:
 
 
 func _is_pointer_over_menu() -> bool:
-	var pointer := get_global_mouse_position()
+	var pointer := get_local_mouse_position()
+
+	# The cog turns about its centre, so its layout box, not its rotated rect, is where it sits.
+	var cog_box := Rect2(cog_button.position, cog_button.size)
 
 	if not panel.visible:
-		return cog_button.get_global_rect().has_point(pointer)
+		return cog_box.has_point(pointer)
 
-	var panel_rect := panel.get_global_rect()
-	var cog_rect := cog_button.get_global_rect()
+	var panel_box := panel.get_rect()
 
 	# The cog's column reaches down to the panel, so the gap and the tail count as the menu.
-	var cog_column := cog_rect.expand(Vector2(cog_rect.get_center().x, panel_rect.position.y))
+	var cog_column := cog_box.expand(Vector2(cog_box.get_center().x, panel_box.position.y))
 
-	return cog_column.has_point(pointer) or panel_rect.has_point(pointer)
+	return cog_column.has_point(pointer) or panel_box.has_point(pointer)
 
 
 func _set_open(open: bool) -> void:
@@ -185,7 +184,6 @@ func _pop_open() -> void:
 	if not panel.visible:
 		panel.visible = true
 		panel.scale = Vector2.ONE * panel_closed_scale
-		panel.modulate.a = 0.0
 
 	(
 		_panel_tween
@@ -193,7 +191,6 @@ func _pop_open() -> void:
 		. set_trans(Tween.TRANS_BACK)
 		. set_ease(Tween.EASE_OUT)
 	)
-	_panel_tween.parallel().tween_property(panel, "modulate:a", 1.0, open_fade_seconds)
 
 
 func _close() -> void:
@@ -205,7 +202,6 @@ func _close() -> void:
 		. set_trans(Tween.TRANS_CUBIC)
 		. set_ease(Tween.EASE_IN)
 	)
-	_panel_tween.parallel().tween_property(panel, "modulate:a", 0.0, close_seconds)
 	_panel_tween.tween_callback(panel.hide)
 
 
