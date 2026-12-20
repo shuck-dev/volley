@@ -12,6 +12,7 @@ LABEL_COLOUR = "0e8a16"
 LABEL_DESCRIPTION = "volley-reviewer's approval stands on the current head; informational, not required"
 
 # A COMMENTED review leaves an earlier approval standing, as GitHub treats it.
+# A dismissed review is a verdict with state DISMISSED, so it replaces any earlier approval.
 NON_VERDICT_STATES = ("COMMENTED", "PENDING")
 
 # A run that read the PR before a verdict landed may write stale state, so each write is re-checked.
