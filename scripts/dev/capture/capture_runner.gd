@@ -242,7 +242,7 @@ func _stage_events(scenario: String, venue: Node) -> void:
 		"settings_open":
 			var settings_menu := venue.find_child("SettingsMenu", true, false) as SettingsMenu
 
-			settings_menu.cog_button.pressed.emit()
+			settings_menu.toggle()
 
 	# An animation is filmed from the trigger, so settling first would swallow it.
 	if not _is_filming():
