@@ -173,9 +173,11 @@ func cleanup() -> void:
 
 
 func _stage_long_price_shelf() -> void:
-	var shop_copies := UpgradeManager.definitions[UpgradeManager.SHOP_COPIES_KEY]
+	var shop_copies_upgrade := UpgradeManager.definitions[UpgradeManager.SHOP_COPIES_KEY]
 
-	SaveManager.upgrades.levels[UpgradeManager.SHOP_COPIES_KEY] = shop_copies.get_max_level()
+	SaveManager.upgrades.levels[UpgradeManager.SHOP_COPIES_KEY] = (
+		shop_copies_upgrade.get_max_level()
+	)
 
 	var extra_copies := roundi(UpgradeManager.get_bonus(UpgradeManager.SHOP_COPIES_KEY))
 
