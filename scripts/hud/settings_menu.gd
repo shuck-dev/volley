@@ -18,12 +18,18 @@ extends Control
 ## Degrees the cog leans while the mouse is over it.
 @export var cog_hover_degrees := 15.0
 
+## Seconds the lean takes.
+@export var cog_lean_seconds := 0.18
+
 @export_group("Panel")
 ## Scale the panel grows from as it pops open, and shrinks to as it closes.
 @export var panel_closed_scale := 0.85
 
 ## Seconds the panel takes to pop open.
 @export var open_seconds := 0.22
+
+## Seconds the panel takes to fade in as it pops open.
+@export var open_fade_seconds := 0.13
 
 ## Seconds the panel takes to close.
 @export var close_seconds := 0.14
@@ -40,11 +46,11 @@ func _ready() -> void:
 	cog_button.pressed.connect(toggle)
 	cog_button.mouse_entered.connect(_lean_cog.bind(cog_hover_degrees))
 	cog_button.mouse_exited.connect(_lean_cog.bind(0.0))
-	cog_button.resized.connect(_centre_cog_pivot)
-	panel.resized.connect(_corner_panel_pivot)
+	cog_button.resized.connect(_pivot_cog_at_centre)
+	panel.resized.connect(_pivot_panel_from_top_right)
 
-	_centre_cog_pivot()
-	_corner_panel_pivot()
+	_pivot_cog_at_centre()
+	_pivot_panel_from_top_right()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -56,9 +62,12 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Opens the panel when it is closed and closes it when it is open, turning the cog either way.
 func toggle() -> void:
 	_open = not _open
-	_cog_rest_degrees += cog_turn_degrees if _open else -cog_turn_degrees
 
-	_turn_cog_to(_cog_rest_degrees, cog_turn_seconds)
+	var turn_degrees := cog_turn_degrees if _open else -cog_turn_degrees
+
+	_cog_rest_degrees += turn_degrees
+
+	_turn_cog_to(_cog_rest_degrees + _hover_lean_degrees(), cog_turn_seconds)
 
 	if _open:
 		_pop_open()
@@ -69,9 +78,11 @@ func toggle() -> void:
 func _pop_open() -> void:
 	_restart_panel_tween()
 
-	panel.visible = true
-	panel.scale = Vector2.ONE * panel_closed_scale
-	panel.modulate.a = 0.0
+	# A panel reopened mid-close grows on from where it is.
+	if not panel.visible:
+		panel.visible = true
+		panel.scale = Vector2.ONE * panel_closed_scale
+		panel.modulate.a = 0.0
 
 	(
 		_panel_tween
@@ -79,7 +90,7 @@ func _pop_open() -> void:
 		. set_trans(Tween.TRANS_BACK)
 		. set_ease(Tween.EASE_OUT)
 	)
-	_panel_tween.parallel().tween_property(panel, "modulate:a", 1.0, open_seconds * 0.6)
+	_panel_tween.parallel().tween_property(panel, "modulate:a", 1.0, open_fade_seconds)
 
 
 func _close() -> void:
@@ -96,7 +107,11 @@ func _close() -> void:
 
 
 func _lean_cog(lean_degrees: float) -> void:
-	_turn_cog_to(_cog_rest_degrees + lean_degrees, cog_turn_seconds * 0.5)
+	_turn_cog_to(_cog_rest_degrees + lean_degrees, cog_lean_seconds)
+
+
+func _hover_lean_degrees() -> float:
+	return cog_hover_degrees if cog_button.is_hovered() else 0.0
 
 
 func _turn_cog_to(degrees: float, seconds: float) -> void:
@@ -114,10 +129,9 @@ func _restart_panel_tween() -> void:
 	_panel_tween = create_tween()
 
 
-func _centre_cog_pivot() -> void:
+func _pivot_cog_at_centre() -> void:
 	cog_button.pivot_offset = cog_button.size * 0.5
 
 
-# The panel hangs below the cog, so it grows out of its top-right corner.
-func _corner_panel_pivot() -> void:
+func _pivot_panel_from_top_right() -> void:
 	panel.pivot_offset = Vector2(panel.size.x, 0.0)
