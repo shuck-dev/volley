@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" uid="uid://bfvoqeim7i7e4" path="res://scenes/effects/court_bounce_sound.tscn" id="25_bounce"]
 [ext_resource type="Script" uid="uid://ccemedygvxk2m" path="res://scripts/ambience/soundscape.gd" id="26_soundscape"]
 [ext_resource type="Resource" uid="uid://te7rokkr4er1" path="res://resources/garden_soundscape.tres" id="27_ambience"]
+[ext_resource type="PackedScene" uid="uid://boi2oyti7eten" path="res://scenes/hud/settings_menu.tscn" id="28_settings"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_j16ra"]
 size = Vector2(40, 4000)
@@ -176,6 +177,8 @@ size_flags_vertical = 4
 focus_mode = 0
 theme_type_variation = &"BarButton"
 text = "Shop"
+
+[node name="SettingsMenu" parent="InterfaceLayer" unique_id=1904417300 instance=ExtResource("28_settings")]
 
 [node name="Shop" parent="InterfaceLayer" unique_id=1688593906 node_paths=PackedStringArray("shop_button", "soul_sign", "beside", "drag_controller") instance=ExtResource("3_shop")]
 layout_mode = 3
