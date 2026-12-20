@@ -117,11 +117,41 @@ class FailsOnProblem(unittest.TestCase):
 
 
 class LoaderCoversScripts(unittest.TestCase):
+    def test_loader_reads_the_committed_gdscript_file(self):
+        self.assertEqual(
+            check.LOADER_PATH,
+            Path(check.__file__).resolve().parent / "project_script_loader.gd",
+        )
+        self.assertTrue(check.LOADER_PATH.is_file())
+
     def test_loader_scans_the_scripts_tree_and_quits_nonzero_on_failure(self):
-        self.assertIn('_find_scripts("res://scripts")', check.LOADER_SCRIPT)
-        self.assertIn("quit(1 if not failures.is_empty() else 0)", check.LOADER_SCRIPT)
-        self.assertIn("script.can_instantiate()", check.LOADER_SCRIPT)
-        self.assertIn('print("SCRIPT WARNING CHECK FAILED: ", script_path)', check.LOADER_SCRIPT)
+        loader_script = check.LOADER_PATH.read_text(encoding="utf-8")
+
+        self.assertIn('_find_scripts("res://scripts")', loader_script)
+        self.assertIn("quit(1 if not failures.is_empty() else 0)", loader_script)
+        self.assertIn("script.can_instantiate()", loader_script)
+        self.assertIn('print("SCRIPT WARNING CHECK FAILED: ", script_path)', loader_script)
+
+
+class CopiesLoaderToScratch(unittest.TestCase):
+    def test_check_writes_the_loader_into_a_scratch_directory_outside_the_project(self):
+        seen = {}
+
+        def capture(godot, loader_path, environment):
+            seen["path"] = loader_path
+            seen["contents"] = loader_path.read_text(encoding="utf-8")
+
+            return completed()
+
+        with (
+            mock.patch.object(check.shutil, "which", return_value="/usr/bin/godot"),
+            mock.patch.object(check, "run_godot", side_effect=capture),
+        ):
+            check.check()
+
+        self.assertEqual(seen["path"].name, "zz_load_project_scripts.gd")
+        self.assertFalse(seen["path"].is_relative_to(check.ROOT))
+        self.assertEqual(seen["contents"], check.LOADER_PATH.read_text(encoding="utf-8"))
 
 
 class IsolatesUserData(unittest.TestCase):
