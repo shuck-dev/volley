@@ -53,6 +53,9 @@ jobs:
       - name: Import Project
         run: godot --headless --path . --import 2>&1 || true
 
+      - name: Check GDScript warnings
+        run: python3 .ci/gdscript/check_script_warnings.py
+
       - name: Run Tests
         run: |
           mkdir -p logs
