@@ -105,6 +105,7 @@ func _draw() -> void:
 	var bounds := Rect2(
 		Vector2(-half_width, top_y) - global_position, Vector2(half_width * 2.0, bottom_y - top_y)
 	)
+
 	var local_ground_y: float = ground_y - global_position.y
 
 	draw_line(Vector2(bounds.position.x, 0), Vector2(bounds.end.x, 0), guide_colour, 3.0)
@@ -132,10 +133,12 @@ func _snap_to_horizon() -> void:
 func _draw_rays(bounds: Rect2) -> void:
 	for index in ray_count:
 		var direction := Vector2.RIGHT.rotated(TAU * index / ray_count)
+
 		var reach: float = minf(
 			_axis_reach(direction.x, bounds.position.x, bounds.end.x),
 			_axis_reach(direction.y, bounds.position.y, bounds.end.y)
 		)
+
 		draw_line(Vector2.ZERO, direction * maxf(reach, 0.0), guide_colour, 2.0)
 
 

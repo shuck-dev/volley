@@ -24,9 +24,11 @@ func on_tier_advanced(ball: Ball, _new_tier: int) -> void:
 
 	var banked_soul := ball.accumulated_soul
 	var consolidation_bonus := UpgradeManager.get_bonus(UpgradeManager.CONSOLIDATION_AMOUNT_KEY)
+
 	var payout := roundi(
 		banked_soul * (ball.get_stats().consolidation_multiplier + consolidation_bonus)
 	)
+
 	ball.reset_accumulated_soul()
 
 	payout_computed.emit(ball, banked_soul, payout)

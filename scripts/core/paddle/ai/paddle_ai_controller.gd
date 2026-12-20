@@ -76,6 +76,7 @@ func _approach_first_arrival(approaching: Array[Ball], delta: float) -> void:
 		reachable.append(arrival == null or _can_reach(candidate, arrival))
 
 	var held_index: int = approaching.find(_approach.ball) if _approach != null else -1
+
 	var chosen_index: int = PaddleAIMath.choose_approach_index(
 		arrival_seconds, reachable, held_index, chases_unreachable, config.switch_lead_seconds
 	)
@@ -100,6 +101,7 @@ func _wait_for_ball() -> void:
 
 func _can_reach(ball: Ball, arrival: FlightPrediction.Arrival) -> bool:
 	var contact_margin: float = paddle.get_half_height() + ball.get_radius()
+
 	var reach := (
 		PaddleAIReach
 		. new(
@@ -149,6 +151,7 @@ func _track(arrival: FlightPrediction.Arrival, delta: float) -> void:
 	var arrival_y: float = (
 		arrival.position_y if arrival != null else _approach.ball.global_position.y
 	)
+
 	var predicted_y: float = clampf(
 		arrival_y, paddle.get_top_bound_y(), paddle.get_bottom_bound_y()
 	)

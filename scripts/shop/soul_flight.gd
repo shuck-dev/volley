@@ -37,11 +37,11 @@ var _item_position: Vector2
 ## One mote of this flight, and the field drawing it.
 class FlyingMote:
 	var field: SoulMoteField
-	var flight: SoulMoteField.SlotFlight
+	var flight: SoulMoteFlight
 	var is_returning := false
 
 	func _init(
-		mote_field: SoulMoteField, mote_flight: SoulMoteField.SlotFlight, is_heading_home: bool
+		mote_field: SoulMoteField, mote_flight: SoulMoteFlight, is_heading_home: bool
 	) -> void:
 		field = mote_field
 		flight = mote_flight

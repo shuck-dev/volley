@@ -144,7 +144,7 @@ metadata/_custom_type_script = "uid://c2a0087qtv261"
 z_index = 100
 
 [node name="ReturningMotes" parent="." unique_id=576058449 instance=ExtResource("6_mote_field")]
-z_index = -1
+z_index = 100
 
 [node name="ReleaseSound" parent="." unique_id=876296608 instance=ExtResource("31_mote_sound")]
 volume_db = -26.0

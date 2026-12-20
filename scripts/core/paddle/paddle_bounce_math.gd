@@ -45,6 +45,7 @@ static func return_direction(
 		)
 		* deg_to_rad(return_angle_max_degrees)
 	)
+
 	var target_angle: float = clamp_to_legal_bounce_range(
 		placement_angle,
 		incoming_y_sign,

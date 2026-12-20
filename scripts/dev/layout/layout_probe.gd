@@ -144,6 +144,7 @@ static func text_report(
 		-1,
 		TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND
 	)
+
 	var box := aligned_box(content, text_size, label.horizontal_alignment, label.vertical_alignment)
 	var ascent := font.get_ascent(font_size)
 	var baseline := box.position.y + ascent
@@ -216,12 +217,14 @@ static func _collect(
 
 static func _entry(control: Control, root: Node, measure_glyphs: bool) -> Dictionary:
 	var rect := control.get_global_rect()
+
 	var entry := {
 		"path": str(root.get_path_to(control)),
 		"class": control.get_class(),
 		"rect": rect,
 		"minimum_size": control.get_combined_minimum_size(),
 	}
+
 	var style := active_stylebox(control)
 
 	if style != null:
@@ -300,6 +303,7 @@ static func _match_result(entry: Dictionary, entries: Array[Dictionary]) -> Dict
 
 static func _child_summary(child: Dictionary, content: Rect2) -> Dictionary:
 	var child_rect: Rect2 = child["rect"]
+
 	var summary := {
 		"path": child["path"],
 		"rect": child_rect,

@@ -47,6 +47,7 @@ func test_serve_ball_at_paddle_and_return_it() -> void:
 	assert_true(returned, "the paddle sends the ball back across the court")
 
 	var scoreboard: SegmentDisplay = VenueTestHelpers.find_in_venue(_venue, "Display")
+
 	var counted: bool = await wait_until(
 		func() -> bool: return scoreboard.value == 1, RALLY_TIMEOUT_SECONDS
 	)

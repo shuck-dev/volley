@@ -95,7 +95,7 @@ Separate from intent labels, a small set of GitHub labels are applied automatica
 
 ### Bot approval label
 
-`zaphod-approved` is informational and never required, unlike the retired `zaphod-approved` gate (#773), which a merge waited on. This one is derived: present exactly when `volley-reviewer[bot]`'s latest verdict on the PR is an approval of the current head commit. `.github/scripts/sync_bot_approved_label.py` sets it, from `bot-review.yml` after every bot review and from `bot-approved-label.yml` on a push, a reopen, or a hand edit of the label, so an edit by anyone else is reverted. It is not a release label, so it never reaches the release notes.
+`zaphod-approved` is informational and never required, unlike the retired `zaphod-approved` gate (#773), which a merge waited on. This one is derived: present exactly when `volley-reviewer[bot]`'s latest verdict on the PR is an approval of the current head commit. `.github/scripts/sync_bot_approved_label.py` sets it, from `bot-review.yml` after every bot review and from `bot-approved-label.yml` on a push, a reopen, a review dismissal, a draft/ready transition, or a hand edit of the label, so an edit by anyone else is reverted. It is not a release label, so it never reaches the release notes.
 
 ### Release note labels
 
