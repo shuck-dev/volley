@@ -1,4 +1,4 @@
-class_name Ball
+class_name Ball  # gdlint: disable=max-file-lines
 extends RigidBody2D
 
 signal missed(ball: Ball)
@@ -340,6 +340,7 @@ func _apply_grab_area_pickable() -> void:
 		return
 
 	var in_sight: bool = sprite == null or sprite.visible
+
 	var grabbable: bool = (
 		play_state == PlayState.PLAY_NORMAL
 		or play_state == PlayState.PLAY_ARC

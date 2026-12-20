@@ -141,6 +141,7 @@ func _draw_last_hit(paddle: Paddle) -> void:
 	var contact_y_world: float = (
 		paddle.global_position.y + hit.offset_norm * paddle.get_half_height()
 	)
+
 	var world_contact := Vector2(paddle.global_position.x, contact_y_world)
 	var contact: Vector2 = _project_to_canvas(world_contact)
 	var direction := Vector2(hit.horizontal_sign * cos(hit.target_angle), sin(hit.target_angle))
@@ -167,6 +168,7 @@ func _on_paddle_hit(ball: Ball, struck_paddle: Paddle) -> void:
 		return
 
 	var return_angle_max_degrees: float = struck_paddle.get_return_angle_max_degrees()
+
 	var offset_norm: float = (
 		PaddleBounceMath
 		. contact_placement(
@@ -176,7 +178,9 @@ func _on_paddle_hit(ball: Ball, struck_paddle: Paddle) -> void:
 			return_angle_max_degrees,
 		)
 	)
+
 	var placement_angle: float = offset_norm * deg_to_rad(return_angle_max_degrees)
+
 	var target_angle: float = (
 		PaddleBounceMath
 		. clamp_to_legal_bounce_range(

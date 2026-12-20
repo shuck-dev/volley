@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check or fix the blank-line rules in GDScript function bodies, above documented and commented members, around assert blocks, after var-built steps, around tree entry, around top-level declarations whose value spans several lines, and after the file doc.
+"""Check or fix the blank-line rules in GDScript function bodies, above documented and commented members, around assert blocks, after var-built steps, around tree entry, around declarations whose value spans several lines, and after the file doc.
 Shell and Python files get the shorter rule: a blank line above a control keyword that follows another statement in its block.
 """
 
@@ -8,6 +8,9 @@ import sys
 
 SPACED = re.compile(r"^\s+(if|for|while|match|return|await)\b")
 SPREAD_DECLARATION = re.compile(r"^(?:(?:@\w+(?:\([^)]*\))?|static)\s+)*(const|var|enum)\b")
+LOCAL_SPREAD_DECLARATION = re.compile(
+    r"^\s+(?:(?:@\w+(?:\([^)]*\))?|static)\s+)*(const|var|enum)\b"
+)
 TOP_ANNOTATION = re.compile(r"^@\w+(\(.*\))?\s*$")
 EMIT = re.compile(r"^\s+[\w.\[\]]*\.emit\(")
 ASSERT = re.compile(r"^\s+assert\w*\(")
@@ -264,15 +267,33 @@ def bunches(line):
     return bool(line.strip()) and not line.startswith("#")
 
 
+def attached_local_line(line, indent):
+    if indent_of(line) != indent:
+        return False
+
+    stripped = line.strip()
+
+    return stripped.startswith("#") or bool(ANNOTATION.match(line))
+
+
 def find_spread_declaration_inserts(lines):
-    """Return indexes needing a blank line around a top-level declaration whose value runs over several lines."""
+    """Return indexes needing a blank line around a declaration whose value runs over several lines."""
     inserts = []
+    depths = []
+    depth = 0
+
+    for line in lines:
+        depths.append(depth)
+        depth += bracket_delta(line)
+
     index = 0
 
     while index < len(lines):
         line = lines[index]
+        indent = indent_of(line)
+        pattern = LOCAL_SPREAD_DECLARATION if indent > 0 else SPREAD_DECLARATION
 
-        if not line.strip() or indent_of(line) > 0 or not SPREAD_DECLARATION.match(line):
+        if not line.strip() or depths[index] > 0 or not pattern.match(line):
             index += 1
             continue
 
@@ -290,14 +311,35 @@ def find_spread_declaration_inserts(lines):
 
         start = index
 
-        while start > 0 and TOP_ANNOTATION.match(lines[start - 1]):
-            start -= 1
+        if indent > 0:
+            while start > 0 and attached_local_line(lines[start - 1], indent):
+                start -= 1
+        else:
+            while start > 0 and TOP_ANNOTATION.match(lines[start - 1]):
+                start -= 1
 
         if start > 0 and bunches(lines[start - 1]):
-            inserts.append(start)
+            previous = lines[start - 1]
 
-        if end + 1 < len(lines) and bunches(lines[end + 1]):
-            inserts.append(end + 1)
+            if indent == 0 or (
+                indent_of(previous) == indent and not opens_block(previous)
+            ):
+                inserts.append(start)
+
+        if end + 1 < len(lines):
+            following = lines[end + 1]
+
+            if indent == 0:
+                if bunches(following):
+                    inserts.append(end + 1)
+            elif (
+                indent_of(following) == indent
+                and bunches(following)
+                and not following.strip().startswith(")")
+                and not following.strip().startswith("]")
+                and not following.strip().startswith("}")
+            ):
+                inserts.append(end + 1)
 
         index = end + 1
 

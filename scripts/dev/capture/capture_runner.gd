@@ -201,6 +201,7 @@ func _write_outputs(scenario: String, venue: Node) -> void:
 		"skipped_crops": skipped_crops,
 		"layout": LayoutProbe.snapshot(venue),
 	}
+
 	var query_matches := {}
 
 	for selector in _selectors:

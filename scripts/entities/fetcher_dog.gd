@@ -99,6 +99,7 @@ func _look_for_ball() -> bool:
 
 	# Without feeder room the dog restacks next to Sam, so only balls already on the stack stay put.
 	var clearance: float = BallTracker.COURT_BALL_SPAWN_STACK_OFFSET if _feeder_room() == 0 else 0.0
+
 	var index: int = FetchPlanner.nearest_fetchable(
 		global_position.x, positions, BallTracker.get_ball_drop_point(), clearance
 	)

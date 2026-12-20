@@ -95,6 +95,7 @@ func _attract(delta: float) -> void:
 	var target_direction: Vector2 = Vector2(linear_velocity.x, to_paddle.y).normalized()
 
 	var max_turn_radians: float = deg_to_rad(attract_degrees_per_second) * delta
+
 	var turn_radians: float = clampf(
 		current_direction.angle_to(target_direction), -max_turn_radians, max_turn_radians
 	)

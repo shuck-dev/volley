@@ -123,6 +123,7 @@ static func _git_commit() -> String:
 
 	var output: Array = []
 	var project_path := ProjectSettings.globalize_path("res://")
+
 	var exit_code: int = OS.execute(
 		"git", ["-C", project_path, "describe", "--always", "--dirty"], output
 	)

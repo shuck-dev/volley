@@ -132,6 +132,7 @@ static func _travel_toward(
 
 	var away_distance: float = toward_speed * toward_speed / (2.0 * acceleration)
 	var remaining_seconds: float = seconds - reverse_seconds
+
 	var closing_distance: float = _distance_with_acceleration(
 		0.0, max_speed, acceleration, remaining_seconds
 	)
