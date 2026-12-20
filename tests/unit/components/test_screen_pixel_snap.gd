@@ -20,9 +20,11 @@ func test_snapped_size_rounds_up_to_whole_screen_pixel() -> void:
 
 func test_position_offset_snaps_screen_position_through_transform() -> void:
 	var fractional_to_screen := Transform2D(0.0, Vector2(10.4, 20.6))
+
 	var fractional_offset := ScreenPixelSnap.position_offset(
 		fractional_to_screen, Vector2(10.4, 20.6)
 	)
+
 	var whole_to_screen := Transform2D(0.0, Vector2(10.0, 20.0))
 	var whole_offset := ScreenPixelSnap.position_offset(whole_to_screen, Vector2(10.0, 20.0))
 	var singular_to_screen := Transform2D(0.0, Vector2.ZERO, 0.0, Vector2.ZERO)
@@ -51,14 +53,19 @@ func test_position_offset_lands_fractional_local_point_on_whole_pixel() -> void:
 func test_snapped_target_snaps_control_and_target_position() -> void:
 	var fractional_to_screen := Transform2D(0.0, Vector2(10.4, 20.6))
 	var control_position := Vector2(3.0, 4.0)
+
 	var snapped_control := ScreenPixelSnap.snapped_target(
 		fractional_to_screen, control_position, control_position
 	)
+
 	var offset_target := Vector2(40.0, 4.0)
+
 	var snapped_offset_target := ScreenPixelSnap.snapped_target(
 		fractional_to_screen, control_position, offset_target
 	)
+
 	var whole_to_screen := Transform2D(0.0, Vector2(10.0, 20.0))
+
 	var snapped_whole_target := ScreenPixelSnap.snapped_target(
 		whole_to_screen, Vector2(2.0, 3.0), Vector2(5.0, 3.0)
 	)
@@ -73,13 +80,16 @@ func test_snapped_target_snaps_control_and_target_position() -> void:
 func test_snapped_target_snaps_scaled_and_parent_transformed_target() -> void:
 	var half_scale_to_screen := Transform2D(0.0, Vector2(0.5, 0.5), 0.0, Vector2.ZERO)
 	var scaled_offset_target := Vector2(10.4, 20.6)
+
 	var snapped_scaled_target := ScreenPixelSnap.snapped_target(
 		half_scale_to_screen, Vector2.ZERO, scaled_offset_target
 	)
+
 	var parent_transform := Transform2D(0.0, Vector2(2.0, 2.0), 0.0, Vector2(5.0, 7.0))
 	var control_position := Vector2(10.0, 10.0)
 	var parent_to_screen := parent_transform * Transform2D(0.0, control_position)
 	var target_position := Vector2(13.3, 10.2)
+
 	var snapped_parent_target := ScreenPixelSnap.snapped_target(
 		parent_to_screen, control_position, target_position
 	)

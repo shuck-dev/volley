@@ -152,6 +152,7 @@ func launch(
 	var launch_direction := (end - start).normalized().rotated(launch_angle)
 	var bow_distance := start.distance_to(end) * launch_bow
 	var curve := SoulMoteCurve.new(start, start + launch_direction * bow_distance, end)
+
 	var flight := SoulMoteFlight.new(
 		_next_instance, soul_value, curve, _clock, curve.length_estimate() / speed
 	)
