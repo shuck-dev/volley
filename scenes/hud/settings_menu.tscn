@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" uid="uid://ddtg482s1a25" path="res://scripts/hud/settings_menu.gd" id="1_menu"]
 [ext_resource type="Theme" uid="uid://drdkx1tyfocn0" path="res://resources/themes/daylight_theme.tres" id="2_theme"]
-[ext_resource type="Texture2D" uid="uid://qjaqxeduc0dt" path="res://assets/ui/interface_bar/settings_cog.tmp.svg" id="3_cog"]
+[ext_resource type="Texture2D" uid="uid://88ju6bj4ai3u" path="res://assets/ui/settings/settings_cog.tmp.png" id="3_cog"]
 [ext_resource type="Script" uid="uid://ccw00wramdx0f" path="res://scripts/hud/volume_slider.gd" id="4_slider"]
-[ext_resource type="Texture2D" uid="uid://dkgpkg331kwoo" path="res://assets/ui/interface_bar/settings_cog_shadow.tmp.svg" id="5_shadow"]
+[ext_resource type="Texture2D" uid="uid://csit6uo4kp6mb" path="res://assets/ui/settings/settings_cog_shadow.tmp.png" id="5_shadow"]
 
 [node name="SettingsMenu" type="Control" unique_id=1904417301 node_paths=PackedStringArray("cog_button", "cog_shadow", "panel", "tail", "tail_border", "tail_fill")]
 layout_mode = 3
@@ -28,27 +28,31 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -55.0
-offset_top = 17.0
-offset_right = -15.0
-offset_bottom = 57.0
+offset_left = -52.0
+offset_top = 20.0
+offset_right = -18.0
+offset_bottom = 54.0
 grow_horizontal = 0
 mouse_filter = 2
 texture = ExtResource("5_shadow")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="CogButton" type="TextureButton" parent="." unique_id=1904417302]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -55.0
-offset_top = 15.0
-offset_right = -15.0
-offset_bottom = 55.0
+offset_left = -52.0
+offset_top = 18.0
+offset_right = -18.0
+offset_bottom = 52.0
 grow_horizontal = 0
 focus_mode = 0
 tooltip_text = "Settings"
 texture_normal = ExtResource("3_cog")
+ignore_texture_size = true
+stretch_mode = 5
 
 [node name="Panel" type="PanelContainer" parent="." unique_id=1904417303]
 layout_mode = 1

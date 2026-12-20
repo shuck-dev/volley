@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dkgpkg331kwoo"
-path="res://.godot/imported/settings_cog_shadow.tmp.svg-e036bf142064256896c70630d0bb5a2e.ctex"
+uid="uid://csit6uo4kp6mb"
+path="res://.godot/imported/settings_cog_shadow.tmp.png-4e3e5a416f92dd944eaed64db7aea723.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/interface_bar/settings_cog_shadow.tmp.svg"
-dest_files=["res://.godot/imported/settings_cog_shadow.tmp.svg-e036bf142064256896c70630d0bb5a2e.ctex"]
+source_file="res://assets/ui/settings/settings_cog_shadow.tmp.png"
+dest_files=["res://.godot/imported/settings_cog_shadow.tmp.png-4e3e5a416f92dd944eaed64db7aea723.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false
