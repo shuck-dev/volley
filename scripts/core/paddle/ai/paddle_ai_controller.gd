@@ -100,7 +100,6 @@ func _wait_for_ball() -> void:
 
 func _can_reach(ball: Ball, arrival: FlightPrediction.Arrival) -> bool:
 	var contact_margin: float = paddle.get_half_height() + ball.get_radius()
-	var settle_distance: float = config.snap_threshold
 	var reach := (
 		PaddleAIReach
 		. new(
@@ -108,7 +107,7 @@ func _can_reach(ball: Ball, arrival: FlightPrediction.Arrival) -> bool:
 			paddle.get_racket_offset_bounds_y(),
 			paddle.get_grounded_racket_offset_bounds_y(),
 			contact_margin,
-			settle_distance,
+			_settle_distance(arrival.position_y),
 			paddle.get_top_bound_y(),
 			paddle.get_bottom_bound_y(),
 		)
@@ -138,6 +137,13 @@ func _end_approach() -> void:
 	paddle.wants_low_stance = false
 
 
+func _settle_distance(arrival_y: float) -> float:
+	if arrival_y >= paddle.get_bottom_bound_y():
+		return 0.0
+
+	return config.snap_threshold
+
+
 # A ball that will not reach the paddle in time is shadowed at its current height.
 func _track(arrival: FlightPrediction.Arrival, delta: float) -> void:
 	var arrival_y: float = (
@@ -150,16 +156,22 @@ func _track(arrival: FlightPrediction.Arrival, delta: float) -> void:
 	# The ball can arrive past the paddle's travel bound, so low stance reads its raw height.
 	_update_low_stance(arrival_y)
 
+	# A grounded paddle already holds the floor target, so an overshoot cannot lift it back off.
+	if predicted_y >= paddle.get_bottom_bound_y() and paddle.is_grounded():
+		paddle.drive(0.0)
+
+		return
+
 	var difference: float = _approach.react_to(predicted_y) - paddle.position.y
-	var max_speed: float = _max_speed()
+
 	var tracking_velocity: float = (
 		PaddleAIMath
 		. approach_velocity(
 			paddle.velocity.y,
 			difference,
-			max_speed,
+			_max_speed(),
 			config.tracking_acceleration,
-			config.snap_threshold,
+			_settle_distance(predicted_y),
 			delta,
 		)
 	)
