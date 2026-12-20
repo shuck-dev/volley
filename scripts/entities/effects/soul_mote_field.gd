@@ -82,7 +82,7 @@ class SlotFlight:
 		flight_spawn_time: float,
 		flight_seconds: float,
 		is_following_catcher: bool,
-		drifting_share := 0.0
+		flight_drift_share := 0.0
 	) -> void:
 		slot = flight_slot
 		soul_value = carried_soul
@@ -90,7 +90,7 @@ class SlotFlight:
 		spawn_time = flight_spawn_time
 		seconds = flight_seconds
 		follows_catcher = is_following_catcher
-		drift_share = drifting_share
+		drift_share = flight_drift_share
 
 	func arrival_time() -> float:
 		return spawn_time + seconds
@@ -153,8 +153,9 @@ func release(soul_value: int, start: Vector2, heading: Vector2) -> void:
 	var drift_point := start + heading * drift_distance
 	var seconds := attract_delay + drift_point.distance_to(_catcher_current) / attract_speed
 
-	# A burst mote ends on the catcher, so its fixed end goes unread.
 	var drift_share := attract_delay / seconds
+
+	# A burst mote ends on the catcher, so its fixed end goes unread.
 	var curve := SoulMoteCurve.new(start, drift_point, start)
 
 	_launch_slot(soul_value, curve, seconds, true, drift_share)
@@ -229,18 +230,22 @@ func _is_drawing(flight: SlotFlight) -> bool:
 
 func _position_of(flight: SlotFlight) -> Vector2:
 	var curve := flight.curve
-
 	var progress := flight.progress_at(_clock)
 
 	if flight.follows_catcher:
-		var homing := SoulMoteCurve.homing_at(progress, flight.drift_share)
-		curve = curve.ending_at(curve.control.lerp(_catcher_position(), homing))
+		curve = curve.ending_at(_homed_end(flight, progress))
 
 	# A landed flight's spawn time may belong to a clock that has since restarted.
 	if has_landed(flight):
 		return curve.end
 
 	return curve.point_at(progress)
+
+
+func _homed_end(flight: SlotFlight, progress: float) -> Vector2:
+	var homing := SoulMoteCurve.homing_at(progress, flight.drift_share)
+
+	return flight.curve.control.lerp(_catcher_position(), homing)
 
 
 func _launch_slot(
