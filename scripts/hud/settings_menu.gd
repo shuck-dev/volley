@@ -5,11 +5,21 @@ extends Control
 
 @export var cog_button: TextureButton
 
+## The cog's drop shadow, which turns with the cog but stays below it.
+@export var cog_shadow: Control
+
 ## The panel the cog shows and hides.
 @export var panel: Control
 
-## The speech-bubble tail on the panel, placed at its top-right corner to point up at the cog.
+@export_group("Tail")
+## The speech-bubble tail, placed at the panel's top-right corner to point up at the cog.
 @export var tail: Node2D
+
+## The outline of the tail.
+@export var tail_border: Polygon2D
+
+## The inside of the tail, coloured like the panel.
+@export var tail_fill: Polygon2D
 
 @export_group("Cog")
 ## Degrees the cog turns each time it opens or closes the panel.
@@ -57,10 +67,11 @@ func _ready() -> void:
 	panel.mouse_entered.connect(_cancel_hover_close)
 	panel.mouse_exited.connect(_on_pointer_left)
 	cog_button.resized.connect(_pivot_cog_at_centre)
-	panel.resized.connect(_fit_panel_to_cog_corner)
+	panel.resized.connect(_anchor_bubble_to_cog_corner)
 
 	_pivot_cog_at_centre()
-	_fit_panel_to_cog_corner()
+	_anchor_bubble_to_cog_corner()
+	_colour_tail_like_panel()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -71,8 +82,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Opens the panel pinned when it is closed and closes it when it is open.
 func toggle() -> void:
-	_set_open(not _open)
-	_pinned = _open
+	var opening := not _open
+
+	_set_open(opening)
+	_pinned = opening
 
 
 func _on_cog_pressed() -> void:
@@ -111,12 +124,17 @@ func _schedule_hover_close() -> void:
 
 
 func _cancel_hover_close() -> void:
-	if _hover_close_tween != null:
-		_hover_close_tween.kill()
+	_kill(_hover_close_tween)
 
 
 func _close_if_pointer_away() -> void:
-	if _pinned or _is_pointer_over_menu():
+	if _pinned:
+		return
+
+	# A slider takes the pointer off the panel, so the close keeps waiting while it stays.
+	if _is_pointer_over_menu() or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		_schedule_hover_close()
+
 		return
 
 	_set_open(false)
@@ -125,10 +143,17 @@ func _close_if_pointer_away() -> void:
 func _is_pointer_over_menu() -> bool:
 	var pointer := get_global_mouse_position()
 
-	if cog_button.get_global_rect().has_point(pointer):
-		return true
+	if not panel.visible:
+		return cog_button.get_global_rect().has_point(pointer)
 
-	return panel.visible and panel.get_global_rect().has_point(pointer)
+	var panel_rect := panel.get_global_rect()
+
+	# The cog's column reaches down to the panel, so the gap and the tail count as the menu.
+	var cog_column := cog_button.get_global_rect().expand(
+		Vector2(cog_button.get_global_rect().get_center().x, panel_rect.position.y)
+	)
+
+	return cog_column.has_point(pointer) or panel_rect.has_point(pointer)
 
 
 func _set_open(open: bool) -> void:
@@ -194,25 +219,36 @@ func _hover_lean_degrees() -> float:
 
 
 func _turn_cog_to(degrees: float, seconds: float) -> void:
-	if _cog_tween != null:
-		_cog_tween.kill()
+	_kill(_cog_tween)
 
 	_cog_tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_cog_tween.tween_property(cog_button, "rotation_degrees", degrees, seconds)
+	_cog_tween.parallel().tween_property(cog_shadow, "rotation_degrees", degrees, seconds)
 
 
 func _restart_panel_tween() -> void:
-	if _panel_tween != null:
-		_panel_tween.kill()
+	_kill(_panel_tween)
 
 	_panel_tween = create_tween()
 
 
+func _kill(tween: Tween) -> void:
+	if tween != null:
+		tween.kill()
+
+
 func _pivot_cog_at_centre() -> void:
 	cog_button.pivot_offset = cog_button.size * 0.5
+	cog_shadow.pivot_offset = cog_shadow.size * 0.5
 
 
-# The bubble grows out of its top-right corner, where its tail meets the cog.
-func _fit_panel_to_cog_corner() -> void:
+func _anchor_bubble_to_cog_corner() -> void:
 	panel.pivot_offset = Vector2(panel.size.x, 0.0)
 	tail.position.x = panel.size.x
+
+
+func _colour_tail_like_panel() -> void:
+	var panel_style := panel.get_theme_stylebox(&"panel") as StyleBoxFlat
+
+	tail_border.color = panel_style.border_color
+	tail_fill.color = panel_style.bg_color
