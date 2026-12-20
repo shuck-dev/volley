@@ -1,6 +1,6 @@
 @tool
 
-## A row of pixel-art seven-segment digits, drawn in whole screen pixels so they stay crisp.
+## A row of pixel-art seven-segment digits at one layout size, scaling with the interface.
 
 class_name SegmentDisplay
 extends Control
@@ -25,12 +25,6 @@ const GLYPH_SIZE := Vector2i(13, 23)
 
 ## The most digits a display can hold.
 const MAX_DIGITS := 10
-
-## How far a screen scale may sit above a whole number and still count as it.
-const SCALE_TOLERANCE := 0.01
-
-## The smallest screen scale the display uses, keeping a collapsed transform above zero.
-const MIN_SCREEN_SCALE := 0.01
 
 ## How far the dark backing reaches past the digits.
 const BACKING_MARGIN := 2
@@ -78,31 +72,12 @@ const BACKING_MARGIN := 2
 var _segment_pixels: Array[Array] = _build_segment_pixels()
 
 
-func _enter_tree() -> void:
-	get_viewport().size_changed.connect(_on_screen_scale_changed)
-
-
-func _exit_tree() -> void:
-	get_viewport().size_changed.disconnect(_on_screen_scale_changed)
-
-
 func _get_minimum_size() -> Vector2:
-	var screen_scale := _screen_scale()
-
-	return Vector2(_glyph_row_size()) * pixels_per_glyph_pixel(screen_scale) / screen_scale
+	return Vector2(_glyph_row_size())
 
 
-# Pixel art reads only on whole pixels, so the drawing runs in screen pixels from a snapped corner.
 func _draw() -> void:
-	var to_screen := _to_screen()
-	var screen_scale := _screen_scale()
-	var glyph_pixel := pixels_per_glyph_pixel(screen_scale)
-	var spare := size * screen_scale - Vector2(_glyph_row_size() * glyph_pixel)
-	var corner := (to_screen.origin + spare * 0.5).round()
-
-	draw_set_transform_matrix(
-		to_screen.affine_inverse() * Transform2D(0.0, Vector2.ONE * glyph_pixel, 0.0, corner)
-	)
+	draw_set_transform(((size - Vector2(_glyph_row_size())) * 0.5).round())
 	draw_rect(Rect2(Vector2.ZERO, _glyph_row_size()).grow(BACKING_MARGIN), backing_colour)
 
 	var lit := segments_for(value, digit_count)
@@ -132,30 +107,8 @@ static func segments_for(number: int, digits: int) -> Array[int]:
 	return segments
 
 
-## Screen pixels one glyph pixel takes at [param screen_scale], rounded up to whole pixels.
-static func pixels_per_glyph_pixel(screen_scale: float) -> int:
-	# The tolerance keeps float noise on an exact scale from adding a whole extra pixel.
-	return maxi(1, ceili(screen_scale - SCALE_TOLERANCE))
-
-
 func _glyph_row_size() -> Vector2i:
 	return Vector2i(digit_count * GLYPH_SIZE.x + (digit_count - 1) * digit_gap, GLYPH_SIZE.y)
-
-
-func _to_screen() -> Transform2D:
-	if not is_inside_tree():
-		return Transform2D.IDENTITY
-
-	return get_viewport().get_final_transform() * get_global_transform_with_canvas()
-
-
-func _screen_scale() -> float:
-	return maxf(_to_screen().get_scale().x, MIN_SCREEN_SCALE)
-
-
-func _on_screen_scale_changed() -> void:
-	update_minimum_size()
-	queue_redraw()
 
 
 # Each segment is three glyph pixels thick with its outer lines a glyph pixel shorter at each end.

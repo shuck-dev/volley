@@ -61,7 +61,7 @@ The interface floats bare on the screen. The ball kit sits in the bottom-left co
 
 The shop is a drawer. The shop button raises the table from the bottom edge of the screen, standing just left of the buttons, and lowers it again.
 
-The volley count shows on a red pixel-art seven-segment board, drawn in whole real screen pixels at any window size. Each level of its digits upgrade adds one digit. When a rally passes the largest number the board holds, the board shows all nines. The board sits at the bottom centre for now; the volley count moves onto the court as a fixture later. The autoplay status shows as a tag that rises from the board.
+The volley count shows on a red pixel-art seven-segment board at one size, scaling with the interface like the soul balance sign. Each level of its digits upgrade adds one digit. When a rally passes the largest number the board holds, the board shows all nines. The board sits at the bottom centre for now; the volley count moves onto the court as a fixture later. The autoplay status shows as a tag that rises from the board.
 
 ---
 
