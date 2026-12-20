@@ -55,9 +55,11 @@ func has_stock() -> bool:
 	return not _available().is_empty()
 
 
-## The balls the shop may offer, minus starting balls and kinds owned past [param extra_copies].
+## Balls the shop offers, skipping starting ones and kinds owned past [param extra_owned_copies].
 static func sellable(
-	definitions: Array[BallDefinition], owned_counts: Dictionary[String, int], extra_copies: int
+	definitions: Array[BallDefinition],
+	owned_counts: Dictionary[String, int],
+	extra_owned_copies: int
 ) -> Array[BallDefinition]:
 	var available: Array[BallDefinition] = []
 
@@ -65,7 +67,7 @@ static func sellable(
 		if definition.is_starting_ball:
 			continue
 
-		var has_room_for_another: bool = owned_counts.get(definition.key, 0) <= extra_copies
+		var has_room_for_another: bool = owned_counts.get(definition.key, 0) <= extra_owned_copies
 
 		if has_room_for_another:
 			available.append(definition)
