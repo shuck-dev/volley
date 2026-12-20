@@ -1,4 +1,4 @@
 gdtoolkit==4.8.0
 codespell==2.4.3
 shellcheck-py==0.12.0.1
-ruff==0.17.6
+ruff==0.17.7
