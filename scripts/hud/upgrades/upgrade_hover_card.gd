@@ -45,9 +45,13 @@ func show_for(upgrade: UpgradeDefinition, node_rect: Rect2, window_size: Vector2
 
 
 func _refill() -> void:
-	if visible and _upgrade != null:
+	if _is_showing():
 		_fill(_upgrade)
 		_place_after_layout()
+
+
+func _is_showing() -> bool:
+	return visible and _upgrade != null
 
 
 func _fill(upgrade: UpgradeDefinition) -> void:
@@ -129,8 +133,9 @@ func _place() -> void:
 
 
 func _on_screen_scale_changed() -> void:
-	if visible and _upgrade != null:
-		_place()
+	if _is_showing():
+		_window_size = get_parent_area_size()
+		_place_after_layout()
 
 
 func _snap_size_to_screen_pixels() -> void:
