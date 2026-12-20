@@ -167,10 +167,7 @@ func refund() -> void:
 
 # The tag hangs outside the layout, so the row spaces for it only through this minimum width.
 func _reserve_price_width() -> void:
-	var slot_width: float = ball_slot.custom_minimum_size.x
-	var tag_width: float = price_label.get_combined_minimum_size().x
-
-	custom_minimum_size.x = maxf(slot_width, tag_width)
+	custom_minimum_size.x = price_label.get_combined_minimum_size().x
 
 
 func _is_settling() -> bool:
