@@ -1,12 +1,8 @@
 ## The curve a soul mote flies, for the CPU to find a mote the GPU is drawing.
-## It mirrors [code]flight_point[/code] and [code]flight_end[/code] in the flight shader include.
+## It mirrors [code]flight_point[/code] in the flight shader include.
 
 class_name SoulMoteCurve
 extends RefCounted
-
-## The shortest homing leg, keeping a flight with no drift leg from dividing by zero.
-## It matches [code]SHORTEST_HOMING_SPAN[/code] in the flight shader include.
-const SHORTEST_HOMING_SPAN := 0.0001
 
 var start := Vector2.ZERO
 
@@ -40,19 +36,3 @@ func length_estimate() -> float:
 	var polygon := start.distance_to(control) + control.distance_to(end)
 
 	return (chord + polygon) * 0.5
-
-
-## The same curve ending at [param new_end] instead, for a flight whose end moves.
-func ending_at(new_end: Vector2) -> SoulMoteCurve:
-	return SoulMoteCurve.new(start, control, new_end)
-
-
-## How far a flight has turned towards its catcher at [param progress], from 0 to 1.
-static func homing_at(progress: float, drift_share: float) -> float:
-	if progress >= 1.0:
-		return 1.0
-
-	var homing_span := maxf(1.0 - drift_share, SHORTEST_HOMING_SPAN)
-	var homing_progress := clampf((progress - drift_share) / homing_span, 0.0, 1.0)
-
-	return smoothstep(0.0, 1.0, homing_progress)
