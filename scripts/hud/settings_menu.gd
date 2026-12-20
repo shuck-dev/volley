@@ -131,7 +131,7 @@ func _close_if_pointer_away() -> void:
 	if _pinned:
 		return
 
-	# A slider takes the pointer off the panel, so the close keeps waiting while it stays.
+	# A slider takes the pointer off the panel and a drag can stray, so the close waits for both.
 	if _is_pointer_over_menu() or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_schedule_hover_close()
 
@@ -147,11 +147,10 @@ func _is_pointer_over_menu() -> bool:
 		return cog_button.get_global_rect().has_point(pointer)
 
 	var panel_rect := panel.get_global_rect()
+	var cog_rect := cog_button.get_global_rect()
 
 	# The cog's column reaches down to the panel, so the gap and the tail count as the menu.
-	var cog_column := cog_button.get_global_rect().expand(
-		Vector2(cog_button.get_global_rect().get_center().x, panel_rect.position.y)
-	)
+	var cog_column := cog_rect.expand(Vector2(cog_rect.get_center().x, panel_rect.position.y))
 
 	return cog_column.has_point(pointer) or panel_rect.has_point(pointer)
 
@@ -249,6 +248,8 @@ func _anchor_bubble_to_cog_corner() -> void:
 
 func _colour_tail_like_panel() -> void:
 	var panel_style := panel.get_theme_stylebox(&"panel") as StyleBoxFlat
+
+	assert(panel_style != null, "the settings tail copies a flat panel style")
 
 	tail_border.color = panel_style.border_color
 	tail_fill.color = panel_style.bg_color
