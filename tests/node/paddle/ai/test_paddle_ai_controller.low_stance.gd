@@ -10,6 +10,10 @@ const HIGH_ARRIVAL_Y := 100.0
 const TRACK_DELTA := 1.0 / 60.0
 const PADDLE_SPEED := 560.0
 const DESCENT_FRAMES := 90
+const FLOOR_BOUND_Y := 265.0
+const RESTING_OVERSHOOT_Y := 265.4
+const LOW_ARRIVAL_Y := 361.3
+const CONTACT_SECONDS := 0.02
 
 var arrival_cases: Array = (
 	ParameterFactory
@@ -77,6 +81,32 @@ class DescendingStubPaddle:
 		position.y += velocity_y * TRACK_DELTA
 
 
+class RadiusStubBall:
+	extends Ball
+
+	func get_radius() -> float:
+		return 35.0
+
+
+class FloorStubPaddle:
+	extends Paddle
+
+	func get_half_height() -> float:
+		return 40.0
+
+	func get_racket_offset_bounds_y() -> Vector2:
+		return Vector2(-39.0, -39.0)
+
+	func get_grounded_racket_offset_bounds_y() -> Vector2:
+		return Vector2(8.58, 59.29)
+
+	func get_top_bound_y() -> float:
+		return TOP_BOUND_Y
+
+	func get_bottom_bound_y() -> float:
+		return FLOOR_BOUND_Y
+
+
 func before_each() -> void:
 	BallTestHelpers.use_autoloads(self, [BallTestHelpers.make_ball_item("ball_alpha")])
 
@@ -131,3 +161,19 @@ func test_autoplay_descends_to_ground_and_crouches_for_below_bound_arrival() -> 
 		controller._track(FlightPrediction.Arrival.new(BELOW_BOUND_ARRIVAL_Y, 2.0), TRACK_DELTA)
 
 	assert_true(paddle.wants_low_stance, "autoplay grounds and crouches for a below-bound arrival")
+
+
+func test_autoplay_still_reaches_low_ball_when_resting_a_hair_below_the_floor_bound() -> void:
+	var paddle: FloorStubPaddle = autofree(FloorStubPaddle.new())
+	paddle.position = Vector2(0.0, RESTING_OVERSHOOT_Y)
+
+	var controller := AutoplayController.new()
+	controller.config = PaddleAIConfig.new()
+	controller.paddle = paddle
+	controller.set_physics_process(false)
+
+	add_child_autofree(controller)
+
+	var arrival := FlightPrediction.Arrival.new(LOW_ARRIVAL_Y, CONTACT_SECONDS)
+
+	assert_true(controller._can_reach(autofree(RadiusStubBall.new()), arrival))
