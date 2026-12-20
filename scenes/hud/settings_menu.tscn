@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://qjaqxeduc0dt" path="res://assets/ui/interface_bar/settings_cog.tmp.svg" id="3_cog"]
 [ext_resource type="Script" uid="uid://ccw00wramdx0f" path="res://scripts/hud/volume_slider.gd" id="4_slider"]
 
-[node name="SettingsMenu" type="Control" unique_id=1904417301 node_paths=PackedStringArray("cog_button", "panel")]
+[node name="SettingsMenu" type="Control" unique_id=1904417301 node_paths=PackedStringArray("cog_button", "panel", "tail")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -17,6 +17,7 @@ theme = ExtResource("2_theme")
 script = ExtResource("1_menu")
 cog_button = NodePath("CogButton")
 panel = NodePath("Panel")
+tail = NodePath("Panel/Tail")
 
 [node name="CogButton" type="TextureButton" parent="." unique_id=1904417302]
 layout_mode = 1
@@ -43,6 +44,16 @@ offset_right = -20.0
 offset_bottom = 66.0
 grow_horizontal = 0
 theme_type_variation = &"CardPanel"
+
+[node name="Tail" type="Node2D" parent="Panel" unique_id=1904417313]
+
+[node name="Border" type="Polygon2D" parent="Panel/Tail" unique_id=1904417314]
+color = Color(0.204, 0.357, 0.349, 1)
+polygon = PackedVector2Array(-29, 2, -15, -13, -8, 2)
+
+[node name="Fill" type="Polygon2D" parent="Panel/Tail" unique_id=1904417315]
+color = Color(0.2714, 0.46, 0.4506, 1)
+polygon = PackedVector2Array(-26, 3, -15, -9.5, -10.5, 3)
 
 [node name="Content" type="VBoxContainer" parent="Panel" unique_id=1904417304]
 layout_mode = 2

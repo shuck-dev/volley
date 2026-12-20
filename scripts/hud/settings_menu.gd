@@ -1,4 +1,4 @@
-## The cog in the top-right corner and the settings panel it pops open and closes.
+## The cog in the top-right corner and the settings bubble that pops out of it on hover or click.
 
 class_name SettingsMenu
 extends Control
@@ -7,6 +7,9 @@ extends Control
 
 ## The panel the cog shows and hides.
 @export var panel: Control
+
+## The speech-bubble tail on the panel, placed at its top-right corner to point up at the cog.
+@export var tail: Node2D
 
 @export_group("Cog")
 ## Degrees the cog turns each time it opens or closes the panel.
@@ -34,34 +37,110 @@ extends Control
 ## Seconds the panel takes to close.
 @export var close_seconds := 0.14
 
+## Seconds a hover-opened panel stays up after the mouse leaves the cog and the panel.
+@export var hover_close_delay := 0.35
+
 var _open := false
+var _pinned := false
 var _cog_rest_degrees := 0.0
 var _cog_tween: Tween
 var _panel_tween: Tween
+var _hover_close_tween: Tween
 
 
 func _ready() -> void:
 	panel.visible = false
 
-	cog_button.pressed.connect(toggle)
-	cog_button.mouse_entered.connect(_lean_cog.bind(cog_hover_degrees))
-	cog_button.mouse_exited.connect(_lean_cog.bind(0.0))
+	cog_button.pressed.connect(_on_cog_pressed)
+	cog_button.mouse_entered.connect(_on_cog_mouse_entered)
+	cog_button.mouse_exited.connect(_on_pointer_left)
+	panel.mouse_entered.connect(_cancel_hover_close)
+	panel.mouse_exited.connect(_on_pointer_left)
 	cog_button.resized.connect(_pivot_cog_at_centre)
-	panel.resized.connect(_pivot_panel_from_top_right)
+	panel.resized.connect(_fit_panel_to_cog_corner)
 
 	_pivot_cog_at_centre()
-	_pivot_panel_from_top_right()
+	_fit_panel_to_cog_corner()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _open and event.is_action_pressed(&"ui_cancel"):
-		toggle()
+		_set_open(false)
 		get_viewport().set_input_as_handled()
 
 
-## Opens the panel when it is closed and closes it when it is open, turning the cog either way.
+## Opens the panel pinned when it is closed and closes it when it is open.
 func toggle() -> void:
-	_open = not _open
+	_set_open(not _open)
+	_pinned = _open
+
+
+func _on_cog_pressed() -> void:
+	# A click on a hover-opened panel pins it, so it stays once the mouse leaves.
+	if _open and not _pinned:
+		_pinned = true
+
+		return
+
+	toggle()
+
+
+func _on_cog_mouse_entered() -> void:
+	_cancel_hover_close()
+
+	if not _open:
+		_set_open(true)
+	else:
+		_lean_cog(cog_hover_degrees)
+
+
+func _on_pointer_left() -> void:
+	if not cog_button.is_hovered():
+		_lean_cog(0.0)
+
+	if _open and not _pinned:
+		_schedule_hover_close()
+
+
+func _schedule_hover_close() -> void:
+	_cancel_hover_close()
+
+	_hover_close_tween = create_tween()
+	_hover_close_tween.tween_interval(hover_close_delay)
+	_hover_close_tween.tween_callback(_close_if_pointer_away)
+
+
+func _cancel_hover_close() -> void:
+	if _hover_close_tween != null:
+		_hover_close_tween.kill()
+
+
+func _close_if_pointer_away() -> void:
+	if _pinned or _is_pointer_over_menu():
+		return
+
+	_set_open(false)
+
+
+func _is_pointer_over_menu() -> bool:
+	var pointer := get_global_mouse_position()
+
+	if cog_button.get_global_rect().has_point(pointer):
+		return true
+
+	return panel.visible and panel.get_global_rect().has_point(pointer)
+
+
+func _set_open(open: bool) -> void:
+	if open == _open:
+		return
+
+	_open = open
+
+	if not _open:
+		_pinned = false
+
+	_cancel_hover_close()
 
 	var turn_degrees := cog_turn_degrees if _open else -cog_turn_degrees
 
@@ -133,5 +212,7 @@ func _pivot_cog_at_centre() -> void:
 	cog_button.pivot_offset = cog_button.size * 0.5
 
 
-func _pivot_panel_from_top_right() -> void:
+# The bubble grows out of its top-right corner, where its tail meets the cog.
+func _fit_panel_to_cog_corner() -> void:
 	panel.pivot_offset = Vector2(panel.size.x, 0.0)
+	tail.position.x = panel.size.x
