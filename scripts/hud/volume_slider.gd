@@ -17,6 +17,12 @@ func _ready() -> void:
 	drag_ended.connect(_on_drag_ended)
 
 
+func _notification(what: int) -> void:
+	# The slider drops its grab on these without a drag_ended, so a held drag is saved here.
+	if what == NOTIFICATION_VISIBILITY_CHANGED or what == NOTIFICATION_EXIT_TREE:
+		_save_held_drag()
+
+
 func _on_value_changed(new_value: float) -> void:
 	# A drag is heard live but saved once, when it ends.
 	if _dragging:
@@ -31,8 +37,16 @@ func _on_drag_started() -> void:
 	_dragging = true
 
 
-func _on_drag_ended(value_changed: bool) -> void:
+func _on_drag_ended(moved: bool) -> void:
 	_dragging = false
 
-	if value_changed:
+	if moved:
 		Settings.set_volume(volume_key, value)
+
+
+func _save_held_drag() -> void:
+	if not _dragging:
+		return
+
+	_dragging = false
+	Settings.set_volume(volume_key, value)
