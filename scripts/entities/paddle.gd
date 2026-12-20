@@ -213,6 +213,7 @@ func _on_racket_body_exited(body: Node) -> void:
 # A free ball takes a full hit but stays out of play, so the hit counts toward no volley.
 func _hit_free_ball(ball: Ball) -> void:
 	var direction := _free_hit_direction(ball)
+
 	var launch_velocity: Vector2 = (
 		PaddleBounceMath
 		. free_launch_velocity(
@@ -289,6 +290,7 @@ func _on_animation_state_changed(state: StringName) -> void:
 		PaddleAnimationController.is_grounded_swing(sprite.animation)
 		and PaddleAnimationController.is_grounded_swing(state)
 	)
+
 	var carried_frame: int = sprite.frame
 	var carried_progress: float = sprite.frame_progress
 
