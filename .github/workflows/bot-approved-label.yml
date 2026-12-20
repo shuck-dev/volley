@@ -6,7 +6,7 @@ name: Bot Approved Label
 on:
   pull_request_target:
     # labeled and unlabeled revert a hand edit of the label to the derived state.
-    # Draft/ready transitions can change whether an approval counts.
+    # Draft/ready transitions also re-sync the label to the derived state.
     types: [synchronize, reopened, labeled, unlabeled, converted_to_draft, ready_for_review]
   pull_request_review:
     # Dismissing the bot's approval (or any review) can leave a stale label.
