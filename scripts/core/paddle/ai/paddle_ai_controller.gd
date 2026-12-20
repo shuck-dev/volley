@@ -147,7 +147,8 @@ func _track(arrival: FlightPrediction.Arrival, delta: float) -> void:
 		arrival_y, paddle.get_top_bound_y(), paddle.get_bottom_bound_y()
 	)
 
-	_update_low_stance(predicted_y)
+	# The ball can arrive past the paddle's travel bound, so low stance reads its raw height.
+	_update_low_stance(arrival_y)
 
 	var difference: float = _approach.react_to(predicted_y) - paddle.position.y
 	var max_speed: float = _max_speed()
@@ -166,13 +167,13 @@ func _track(arrival: FlightPrediction.Arrival, delta: float) -> void:
 	paddle.drive(tracking_velocity)
 
 
-func _update_low_stance(predicted_y: float) -> void:
+func _update_low_stance(arrival_y: float) -> void:
 	if not paddle.is_grounded():
 		paddle.wants_low_stance = false
 
 		return
 
-	var arrives_low: bool = predicted_y >= paddle.position.y + paddle.low_stance_offset_y()
+	var arrives_low: bool = arrival_y >= paddle.position.y + paddle.low_stance_offset_y()
 
 	if arrives_low and _approach.claim_low_stance():
 		paddle.wants_low_stance = true
