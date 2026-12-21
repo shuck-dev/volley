@@ -25,6 +25,7 @@ const OPT_IN_SCENARIOS: Array[String] = [
 	"shop_long_price",
 	"refund_motes",
 	"burst_with_sam_moving",
+	"feeder_holding",
 ]
 
 const MOMENT_SCENARIOS: Array[String] = ["feeder_spark"]

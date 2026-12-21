@@ -226,6 +226,15 @@ func serve_next() -> bool:
 	return true
 
 
+## Whether a loaded ball is due to serve but waits for Sam to drop below levitation capacity.
+func is_holding_serve() -> bool:
+	return (
+		_is_serve_due
+		and not _loaded_balls().is_empty()
+		and LevitationCapacity.is_full(_held_count())
+	)
+
+
 ## The seconds between serves at the knob's current notch.
 func serve_interval() -> float:
 	return serve_intervals[knob.notch - 1]
