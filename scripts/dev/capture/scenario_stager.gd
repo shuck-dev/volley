@@ -23,153 +23,146 @@ const BURST_BALL_KEY := "standard_ball"
 const BURST_BALL_POSITION := Vector2(-250.0, -80.0)
 const BURST_PAYOUT := 24
 
+var scenarios: Array[CaptureScenario] = []
+
 var _temporary_ball: Ball = null
 
 
+func _init() -> void:
+	scenarios = [
+		CaptureScenario.new("fresh", Callable()),
+		CaptureScenario.new(
+			"full_bar",
+			_stage_kit_progress,
+			func(venue: Node) -> void:
+				_court(venue).volley_count_changed.emit(STAGED_VOLLEY_COUNT)
+
+				ProgressionManager.partner_recruit_available.emit(
+					ProgressionManager.partners_roster[0]
+				),
+		),
+		CaptureScenario.new(
+			"best_tag",
+			_stage_kit_progress,
+			func(venue: Node) -> void:
+				_court(venue).personal_volley_best_changed.emit(TAG_PERSONAL_BEST),
+		),
+		CaptureScenario.new(
+			"autoplay_tag",
+			_stage_kit_progress,
+			func(venue: Node) -> void: _court(venue).auto_play_changed.emit(true),
+		),
+		CaptureScenario.new("shop_open", _unlock_shop, _toggle_shop),
+		CaptureScenario.new(
+			"settings_open",
+			_stage_kit_progress,
+			func(venue: Node) -> void:
+				var settings_menu := venue.find_child("SettingsMenu", true, false) as SettingsMenu
+
+				settings_menu.toggle(),
+		),
+		CaptureScenario.new("feeder_dial", _stage_feeder_progress.bind(0, 0), _hover_feeder),
+		CaptureScenario.new(
+			"feeder_countdown",
+			_stage_feeder_progress.bind(0, 0),
+			func(venue: Node) -> void:
+				var feeder: Feeder = await _hover_feeder(venue)
+
+				# Below the break threshold of quick turns, onto a short interval the needles sweep.
+				feeder.knob.unlocked_notches = COUNTDOWN_NOTCH
+
+				for _turn in COUNTDOWN_NOTCH - 1:
+					feeder.knob.turn_up(),
+		),
+		CaptureScenario.moment(
+			"feeder_spark",
+			_stage_feeder_progress.bind(0, 0),
+			func(venue: Node) -> void:
+				var feeder: Feeder = await _hover_feeder(venue)
+
+				feeder.knob.unlocked_notches = 1
+				feeder.knob.turn_up()
+
+				await get_tree().create_timer(SPARK_CAPTURE_SECONDS).timeout,
+		),
+		CaptureScenario.new(
+			"feeder_reach",
+			_stage_feeder_progress.bind(0, 0),
+			func(venue: Node) -> void:
+				var feeder: Feeder = await _hover_feeder(venue)
+
+				_warp_mouse_to_world(feeder.dial_inset.global_position)
+
+				await _settle()
+
+				var hovered_control: Control = get_viewport().gui_get_hovered_control()
+
+				print("feeder_reach: control under the inset: %s" % hovered_control),
+		),
+		CaptureScenario.new("feeder_hopper", _stage_feeder_progress.bind(0, HOPPER_BALLS)),
+		(
+			CaptureScenario
+			. new(
+				"feeder_hopper_full",
+				_stage_feeder_progress.bind(
+					FULL_CAPACITY_LEVELS, HOPPER_BALLS * (1 + FULL_CAPACITY_LEVELS)
+				),
+			)
+		),
+		CaptureScenario.opt_in(
+			"upgrade_over_shop",
+			_stage_kit_progress,
+			func(venue: Node) -> void:
+				_toggle_shop(venue)
+
+				await _settle()
+
+				_open_upgrade_menu(venue),
+		),
+		CaptureScenario.opt_in(
+			"upgrade_hover_card",
+			_stage_kit_progress,
+			func(venue: Node) -> void:
+				_open_upgrade_menu(venue)
+
+				await _settle()
+
+				_hover_upgrade_node(venue),
+		),
+		CaptureScenario.opt_in("shop_long_price", _stage_long_price_shelf, _toggle_shop),
+		CaptureScenario.opt_in("refund_motes", _stage_refund_shelf, _stage_refund_purchase),
+		CaptureScenario.opt_in(
+			"burst_with_sam_moving",
+			_unlock_shop,
+			func(venue: Node) -> void: _stage_soul_burst_while_sam_moves(_court(venue)),
+		),
+		CaptureScenario.opt_in(
+			"feeder_holding",
+			# One ball is served to fill Sam, and the other stays loaded as the serve being held.
+			_stage_feeder_progress.bind(0, 2),
+			func(venue: Node) -> void:
+				var feeder := venue.find_child("Feeder", true, false) as Feeder
+
+				feeder.serve_next()
+
+				feeder.serve_timer.timeout.emit(),
+		),
+	]
+
+
 ## Stages the save progress a scenario opens on, before the venue is instantiated.
-func stage_progress(scenario: String) -> void:
-	if scenario != "fresh":
-		SaveManager.upgrades.levels[UpgradeManager.SHOP_KEY] = 1
-		SaveManager.unlocks.shop_unlocked = true
-
-	if scenario in ["fresh", "shop_open", "burst_with_sam_moving"]:
-		return
-
-	if scenario == "shop_long_price":
-		_stage_long_price_shelf()
-
-		return
-
-	if scenario == "refund_motes":
-		_stage_refund_shelf()
-
-		return
-
-	if scenario.begins_with("feeder_"):
-		SaveManager.upgrades.levels[UpgradeManager.FEEDER_KEY] = 1
-
-	if scenario == "feeder_hopper_full":
-		SaveManager.upgrades.levels[UpgradeManager.FEEDER_CAPACITY_KEY] = FULL_CAPACITY_LEVELS
-
-	# One ball is served to fill Sam, and the other stays loaded as the serve being held.
-	if scenario == "feeder_holding":
-		BallManager.load_into_feeder(BallManager.take(KIT_BALLS[0]))
-		BallManager.load_into_feeder(BallManager.take(KIT_BALLS[0]))
-
-	if scenario.begins_with("feeder_hopper"):
-		var extra_tiers: int = FULL_CAPACITY_LEVELS if scenario == "feeder_hopper_full" else 0
-		var loaded_count: int = HOPPER_BALLS * (1 + extra_tiers)
-
-		for _index in loaded_count:
-			BallManager.load_into_feeder(BallManager.take(KIT_BALLS[0]))
-
-	for upgrade_key in READOUT_UPGRADES:
-		SaveManager.upgrades.levels[upgrade_key] = 1
-
-	SaveManager.upgrades.levels[KIT_UPGRADE] = KIT_BALLS.size()
-	SaveManager.records.personal_volley_best = STAGED_PERSONAL_BEST
-
-	for slot_index in KIT_BALLS.size():
-		var instance_key := BallManager.take(KIT_BALLS[slot_index])
-
-		BallManager.add_to_kit(instance_key, slot_index)
+func stage_progress(scenario: CaptureScenario) -> void:
+	if scenario.stage_progress.is_valid():
+		scenario.stage_progress.call()
 
 
 ## Triggers the scenario on the live venue, through the game's own controls and signals.
-func stage_events(scenario: String, venue: Node, is_filming: bool) -> void:
-	var court := venue.find_child("Court", true, false) as Court
-
-	match scenario:
-		"full_bar":
-			court.volley_count_changed.emit(STAGED_VOLLEY_COUNT)
-
-			ProgressionManager.partner_recruit_available.emit(ProgressionManager.partners_roster[0])
-
-		"best_tag":
-			court.personal_volley_best_changed.emit(TAG_PERSONAL_BEST)
-
-		"autoplay_tag":
-			court.auto_play_changed.emit(true)
-
-		"feeder_dial":
-			await _hover_feeder(venue)
-
-		"feeder_countdown":
-			var feeder: Feeder = await _hover_feeder(venue)
-
-			# Below the break threshold of quick turns, onto a short interval the needles sweep.
-			feeder.knob.unlocked_notches = COUNTDOWN_NOTCH
-
-			for _turn in COUNTDOWN_NOTCH - 1:
-				feeder.knob.turn_up()
-
-		"feeder_reach":
-			var feeder: Feeder = await _hover_feeder(venue)
-
-			_warp_mouse_to_world(feeder.dial_inset.global_position)
-
-			await _settle()
-
-			var hovered_control: Control = get_viewport().gui_get_hovered_control()
-
-			print("feeder_reach: control under the inset: %s" % hovered_control)
-
-		"feeder_spark":
-			var feeder: Feeder = await _hover_feeder(venue)
-
-			feeder.knob.unlocked_notches = 1
-			feeder.knob.turn_up()
-
-			await get_tree().create_timer(SPARK_CAPTURE_SECONDS).timeout
-
-			return
-
-		"feeder_holding":
-			var feeder := venue.find_child("Feeder", true, false) as Feeder
-
-			feeder.serve_next()
-
-			feeder.serve_timer.timeout.emit()
-
-		"shop_open":
-			var shop := venue.find_child("Shop", true, false) as Shop
-
-			shop.toggle_table()
-
-		"settings_open":
-			var settings_menu := venue.find_child("SettingsMenu", true, false) as SettingsMenu
-
-			settings_menu.toggle()
-
-		"upgrade_over_shop":
-			var shop := venue.find_child("Shop", true, false) as Shop
-
-			shop.toggle_table()
-
-			await _settle()
-
-			_open_upgrade_menu(venue)
-
-		"upgrade_hover_card":
-			_open_upgrade_menu(venue)
-
-			await _settle()
-
-			_hover_upgrade_node(venue)
-
-		"shop_long_price":
-			var shop := venue.find_child("Shop", true, false) as Shop
-
-			shop.toggle_table()
-
-		"refund_motes":
-			await _stage_refund_purchase(venue)
-
-		"burst_with_sam_moving":
-			_stage_soul_burst_while_sam_moves(court)
+func stage_events(scenario: CaptureScenario, venue: Node, is_filming: bool) -> void:
+	if scenario.stage_events.is_valid():
+		await scenario.stage_events.call(venue)
 
 	# An animation is filmed from the trigger, so settling first would swallow it.
-	if not is_filming:
+	if not is_filming and not scenario.is_moment:
 		await _settle()
 
 
@@ -184,7 +177,56 @@ func cleanup() -> void:
 	_temporary_ball = null
 
 
+func _unlock_shop() -> void:
+	SaveManager.upgrades.levels[UpgradeManager.SHOP_KEY] = 1
+	SaveManager.unlocks.shop_unlocked = true
+
+
+func _stage_kit_progress() -> void:
+	_unlock_shop()
+	_stage_kit()
+
+
+func _stage_feeder_progress(capacity_levels: int, loaded_balls: int) -> void:
+	_unlock_shop()
+
+	SaveManager.upgrades.levels[UpgradeManager.FEEDER_KEY] = 1
+
+	if capacity_levels > 0:
+		SaveManager.upgrades.levels[UpgradeManager.FEEDER_CAPACITY_KEY] = capacity_levels
+
+	for _index in loaded_balls:
+		BallManager.load_into_feeder(BallManager.take(KIT_BALLS[0]))
+
+	_stage_kit()
+
+
+func _stage_kit() -> void:
+	for upgrade_key in READOUT_UPGRADES:
+		SaveManager.upgrades.levels[upgrade_key] = 1
+
+	SaveManager.upgrades.levels[KIT_UPGRADE] = KIT_BALLS.size()
+	SaveManager.records.personal_volley_best = STAGED_PERSONAL_BEST
+
+	for slot_index in KIT_BALLS.size():
+		var instance_key := BallManager.take(KIT_BALLS[slot_index])
+
+		BallManager.add_to_kit(instance_key, slot_index)
+
+
+func _court(venue: Node) -> Court:
+	return venue.find_child("Court", true, false) as Court
+
+
+func _toggle_shop(venue: Node) -> void:
+	var shop := venue.find_child("Shop", true, false) as Shop
+
+	shop.toggle_table()
+
+
 func _stage_long_price_shelf() -> void:
+	_unlock_shop()
+
 	var shop_copies_upgrade := UpgradeManager.definitions[UpgradeManager.SHOP_COPIES_KEY]
 
 	SaveManager.upgrades.levels[UpgradeManager.SHOP_COPIES_KEY] = (
@@ -207,6 +249,8 @@ func _stage_long_price_shelf() -> void:
 
 
 func _stage_refund_shelf() -> void:
+	_unlock_shop()
+
 	for definition: BallDefinition in BallManager.items:
 		if definition.is_starting_ball or definition.key == REFUND_BALL_KEY:
 			continue
@@ -229,12 +273,11 @@ func _hover_upgrade_node(venue: Node) -> void:
 
 
 func _stage_refund_purchase(venue: Node) -> void:
-	var shop := venue.find_child("Shop", true, false) as Shop
-
-	shop.toggle_table()
+	_toggle_shop(venue)
 
 	await _settle()
 
+	var shop := venue.find_child("Shop", true, false) as Shop
 	var item := _first_stocked_item(shop)
 	var item_position := item.ball_slot.get_global_rect().get_center()
 
