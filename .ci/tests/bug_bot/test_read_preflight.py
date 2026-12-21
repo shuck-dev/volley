@@ -61,6 +61,21 @@ class DescribeRunTests(unittest.TestCase):
 
         self.assertIn("[redacted]", printed)
 
+    def test_a_secret_straddling_the_stderr_cut_leaves_no_fragment(self) -> None:
+        token = "oauth-secret-value-123"
+        shape = "sk-ant-oat01-abcDEFghi_123-x"
+
+        for secret in (token, shape, CANARY):
+            for offset in range(1, len(secret)):
+                stderr = "x" * 100 + secret + "y" * (diagnosis.TEXT_LIMIT - offset)
+
+                with patch.dict(os.environ, {"CLAUDE_CODE_OAUTH_TOKEN": token}):
+                    printed = "\n".join(diagnosis.describe_run(1, "", stderr, CANARY))
+
+                for length in (4, 6):
+                    for start in range(len(secret) - length + 1):
+                        self.assertNotIn(secret[start:start + length], printed, (secret, offset))
+
     def test_text_is_one_line_so_it_cannot_start_a_workflow_command(self) -> None:
         lines = diagnosis.describe_run(0, stream(assistant_text("ok\n::add-mask::x\n::error::fake")), "", CANARY)
 

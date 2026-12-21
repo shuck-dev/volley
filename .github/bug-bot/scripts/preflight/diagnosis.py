@@ -48,10 +48,15 @@ def redact(text, canary):
     return TOKEN_SHAPE.sub("[redacted]", text)
 
 
-def one_line(text, canary):
+def one_line(text, canary, keep_end=False):
+    """Redact first and cut after, so a secret split by the cut cannot leave a fragment."""
+
     shown = " ".join(redact(text, canary).split())
 
-    return shown if len(shown) <= TEXT_LIMIT else shown[:TEXT_LIMIT] + " [cut]"
+    if len(shown) <= TEXT_LIMIT:
+        return shown
+
+    return "[cut] " + shown[-TEXT_LIMIT:] if keep_end else shown[:TEXT_LIMIT] + " [cut]"
 
 
 def describe_run(exit_code, stdout, stderr, canary, include_text=True):
@@ -66,6 +71,6 @@ def describe_run(exit_code, stdout, stderr, canary, include_text=True):
 
     if include_text:
         lines.append(f"agent last text: {one_line(last_agent_text(events), canary)}")
-        lines.append(f"stderr tail: {one_line(stderr[-TEXT_LIMIT:], canary)}")
+        lines.append(f"stderr tail: {one_line(stderr, canary, keep_end=True)}")
 
     return lines
