@@ -2,7 +2,6 @@ class_name DevPanelContainer
 extends PanelContainer
 
 const DISPLAY_NAMES := {
-	"DevItemUI": "Items",
 	"DevShopPanel": "Shop",
 	"DevBallStatePanel": "Ball State",
 	"DevBouncePanel": "Bounce",
