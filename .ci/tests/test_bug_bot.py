@@ -259,58 +259,78 @@ class PromptTests(unittest.TestCase):
 
 
 class PickTests(unittest.TestCase):
-    def run_pick(self, dry_run, claim_success=True):
-        """Run pick.main() against one candidate and return the exit code, the sent mutations and the pick file."""
+    def run_pick(self, dry_run, claim_success=True, issues=None, wanted=""):
+        """Run pick.main() over the given candidates and return its exit code.
 
-        mutations = []
-        issue = make_issue("SH-7", id="issue-7", title="Ball sticks", description=None)
+        The sent claims and whether pick.json was written stay on self.mutations and self.wrote_pick, also when main raises."""
+
+        self.mutations = []
+        candidates = issues if issues is not None else [make_issue("SH-7", id="issue-7", title="Ball sticks", description=None)]
 
         def fake_post_graphql(api_key, query, variables):
             if query == pick.CLAIM_MUTATION:
-                mutations.append(variables)
+                self.mutations.append(variables)
 
                 return {"issueUpdate": {"success": claim_success}}
 
-            return {"issues": {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": [issue]}}
+            return {"issues": {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": candidates}}
 
         with tempfile.TemporaryDirectory() as folder:
             pick_file = Path(folder) / "pick.json"
             environment = {
                 "DRY_RUN": "true" if dry_run else "false",
                 "LINEAR_API_KEY": "key",
-                "ISSUE": "",
+                "ISSUE": wanted,
                 "PICK_FILE": str(pick_file),
                 "GITHUB_OUTPUT": str(Path(folder) / "output"),
             }
 
-            with patch.dict(os.environ, environment), patch.object(pick, "post_graphql", fake_post_graphql):
-                try:
-                    code = pick.main()
-                except RuntimeError:
-                    code = None
-
-            return code, mutations, pick_file.exists()
+            try:
+                with patch.dict(os.environ, environment), patch.object(pick, "post_graphql", fake_post_graphql):
+                    return pick.main()
+            finally:
+                self.wrote_pick = pick_file.exists()
 
     def test_a_real_run_claims_the_picked_issue_as_dispatched(self) -> None:
-        code, mutations, wrote_pick = self.run_pick(dry_run=False)
+        code = self.run_pick(dry_run=False)
 
         self.assertEqual(code, 0)
-        self.assertEqual(mutations, [{"id": "issue-7", "stateId": selection.DISPATCHED_STATE_ID}])
-        self.assertTrue(wrote_pick)
+        self.assertEqual(self.mutations, [{"id": "issue-7", "stateId": selection.DISPATCHED_STATE_ID}])
+        self.assertTrue(self.wrote_pick)
+
+    def test_the_claim_goes_to_the_named_issue_not_the_top_candidate(self) -> None:
+        issues = [make_issue("SH-1", priority=1, id="issue-1"), make_issue("SH-2", priority=3, id="issue-2")]
+
+        for issue in issues:
+            issue.update(title="T", description="")
+
+        self.run_pick(dry_run=False, issues=issues, wanted="sh-2")
+
+        self.assertEqual(self.mutations, [{"id": "issue-2", "stateId": selection.DISPATCHED_STATE_ID}])
 
     def test_a_dry_run_sends_no_mutation(self) -> None:
-        code, mutations, wrote_pick = self.run_pick(dry_run=True)
+        code = self.run_pick(dry_run=True)
 
         self.assertEqual(code, 0)
-        self.assertEqual(mutations, [])
-        self.assertTrue(wrote_pick)
+        self.assertEqual(self.mutations, [])
+        self.assertTrue(self.wrote_pick)
+
+    def test_no_candidates_sends_no_mutation(self) -> None:
+        code = self.run_pick(dry_run=False, issues=[])
+
+        self.assertEqual(code, 0)
+        self.assertEqual(self.mutations, [])
+        self.assertFalse(self.wrote_pick)
 
     def test_an_unsuccessful_claim_raises_and_writes_no_pick(self) -> None:
-        code, mutations, wrote_pick = self.run_pick(dry_run=False, claim_success=False)
+        with self.assertRaises(RuntimeError):
+            self.run_pick(dry_run=False, claim_success=False)
 
-        self.assertIsNone(code)
-        self.assertEqual(len(mutations), 1)
-        self.assertFalse(wrote_pick)
+        self.assertEqual(len(self.mutations), 1)
+        self.assertFalse(self.wrote_pick)
+
+    def test_dispatched_is_not_an_eligible_state(self) -> None:
+        self.assertNotIn(selection.DISPATCHED_STATE_ID, selection.ELIGIBLE_STATE_IDS)
 
     def test_candidates_are_gathered_from_every_page(self) -> None:
         pages = [

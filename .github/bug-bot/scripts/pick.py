@@ -87,7 +87,7 @@ def claim(api_key, issue):
 
     data = post_graphql(api_key, CLAIM_MUTATION, {"id": issue["id"], "stateId": selection.DISPATCHED_STATE_ID})
 
-    if data["issueUpdate"]["success"] is not True:
+    if (data.get("issueUpdate") or {}).get("success") is not True:
         raise RuntimeError(f"Linear reported success false claiming {issue['identifier']}")
 
 
@@ -113,7 +113,8 @@ def main():
     pick["description"] = issue["description"] or ""
     Path(os.environ["PICK_FILE"]).write_text(json.dumps(pick))
     write_picked(True)
-    print(f"Picked {issue['identifier']} ({'dry run, not claimed' if dry_run else 'claimed: moved to Dispatched'}).")
+    outcome = "dry run, not claimed" if dry_run else "claimed: moved to Dispatched"
+    print(f"Picked {issue['identifier']} ({outcome}).")
 
     return 0
 
