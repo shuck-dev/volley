@@ -119,9 +119,9 @@ func _draw() -> void:
 	)
 
 
-## Turns the knob for a mouse press at a world position, returning whether the press was taken.
-func turn_from_press(button: MouseButton, mouse_position: Vector2) -> bool:
-	var clockwise: int = _clockwise_for_press(button, mouse_position)
+## Turns the knob for a press or scroll at a world position, returning whether the press was taken.
+func turn_from_press(button: MouseButton, press_position: Vector2) -> bool:
+	var clockwise: int = _clockwise_for_press(button, press_position)
 
 	if clockwise == 0:
 		return false
@@ -160,7 +160,7 @@ func spring_back() -> void:
 	_glow()
 
 
-func _clockwise_for_press(button: MouseButton, mouse_position: Vector2) -> int:
+func _clockwise_for_press(button: MouseButton, press_position: Vector2) -> int:
 	match button:
 		MOUSE_BUTTON_WHEEL_UP:
 			return 1
@@ -169,7 +169,7 @@ func _clockwise_for_press(button: MouseButton, mouse_position: Vector2) -> int:
 			return -1
 
 		MOUSE_BUTTON_LEFT:
-			var is_right_half: bool = to_local(mouse_position).x >= 0.0
+			var is_right_half: bool = to_local(press_position).x >= 0.0
 
 			return 1 if is_right_half else -1
 
