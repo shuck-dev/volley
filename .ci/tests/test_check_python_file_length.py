@@ -28,8 +28,17 @@ class ListedFiles(unittest.TestCase):
     def test_a_listed_file_at_its_ceiling_passes(self):
         self.assertEqual(violations({"ci/long.py": 621}, {"ci/long.py": 621}), [])
 
-    def test_a_listed_file_under_its_ceiling_passes(self):
-        self.assertEqual(violations({"ci/long.py": 500}, {"ci/long.py": 621}), [])
+    def test_a_listed_file_under_its_ceiling_fails_with_lower_its_ceiling(self):
+        messages = violations({"ci/long.py": 450}, {"ci/long.py": 621})
+
+        self.assertEqual(len(messages), 1)
+        self.assertIn("lower its ceiling to 450", messages[0])
+
+    def test_a_listed_file_one_under_its_ceiling_fails(self):
+        messages = violations({"ci/long.py": 620}, {"ci/long.py": 621})
+
+        self.assertEqual(len(messages), 1)
+        self.assertIn("lower its ceiling to 620", messages[0])
 
     def test_a_listed_file_one_over_its_ceiling_fails(self):
         messages = violations({"ci/long.py": 622}, {"ci/long.py": 621})

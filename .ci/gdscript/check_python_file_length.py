@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Reject a tracked Python file longer than the line cap gdlintrc sets for GDScript.
-A file in OVER_CAP may shrink but not grow, and stays listed only while it is over the cap."""
+A file in OVER_CAP carries its current length, so a change in length fails until the number is updated."""
 
 import re
 import subprocess
@@ -11,7 +11,7 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 EXCLUDED_PREFIX = "addons/"
 SECTION = "CODE_STYLE.md, Python"
 LIST_LOCATION = ".ci/gdscript/check_python_file_length.py"
-# Each ceiling is the file's length when it was listed, and the list can only empty.
+# Adding a file or raising a number is for the reviewer to refuse.
 OVER_CAP = {
     ".ci/check_comments.py": 621,
     ".ci/check_docs_prose.py": 494,
@@ -54,13 +54,16 @@ def violations(line_counts, cap, ceilings):
 
 
 def listed_file_messages(path, count, cap, ceiling):
-    """Return the messages for a file in OVER_CAP: grown past its ceiling, or no longer over the cap."""
+    """Return the messages for a file in OVER_CAP whose length is not its ceiling, or is not over the cap."""
 
     if count <= cap:
         return [f"{path}: {count} lines, at or under the {cap} line cap, remove it from the list in {LIST_LOCATION}"]
 
     if count > ceiling:
-        return [f"{path}: {count} lines, over its ceiling of {ceiling}, a listed file may shrink but not grow"]
+        return [f"{path}: {count} lines, over its ceiling of {ceiling}, a listed file may not grow"]
+
+    if count < ceiling:
+        return [f"{path}: {count} lines, under its ceiling of {ceiling}, lower its ceiling to {count}"]
 
     return []
 

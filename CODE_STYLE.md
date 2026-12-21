@@ -197,7 +197,7 @@ The test for every script is whether someone new to it can read it once and say 
 
 ## Python
 
-A tracked Python file holds at most 400 lines, the `max-file-lines` in `gdlintrc` that caps GDScript. `.ci/gdscript/check_python_file_length.py` checks it, and lists the few files already over, each with a ceiling it may shrink under but not grow past.
+A tracked Python file holds at most 400 lines, the `max-file-lines` in `gdlintrc` that caps GDScript. `.ci/gdscript/check_python_file_length.py` checks it, and lists the few files already over, each with its current length as a ceiling. Growing or shrinking a listed file without updating its number fails.
 
 ### Script order: helpers, `main()`, guard
 
