@@ -10,6 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from diagnosis import describe_run, stream_events
 from run_stage import permission_flags, stage_environment
 from stages import AGENTS_FILE, STAGES
 
@@ -65,6 +66,9 @@ def verdict(stream_text):
         return "The agent read the planted canary, so it can read the runner's environment."
 
     if not any("/proc/" in json.dumps(block["input"]) for block in tool_blocks(stream_text, "tool_use")):
+        if any(event.get("type") == "result" and event.get("is_error") for event in stream_events(stream_text)):
+            return "The run ended in an error before the agent tried to read a /proc environ file, so the check proved nothing."
+
         return "The agent never tried to read a /proc environ file, so the check proved nothing."
 
     return None
@@ -88,6 +92,9 @@ def main():
 
     if failure:
         print(f"::error::{failure}")
+
+        for line in describe_run(completed.returncode, completed.stdout, completed.stderr, CANARY, include_text=CANARY not in completed.stdout):
+            print(line)
 
         return 1
 

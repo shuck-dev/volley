@@ -1,0 +1,71 @@
+"""Describe how the probe's claude run ended, for the public job log.
+Agent text can echo the canary or a token, and a line starting with :: is a workflow command, so the text is redacted and kept to one line."""
+
+import json
+import os
+import re
+
+TEXT_LIMIT = 500
+SECRET_VARIABLES = ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY", "LINEAR_API_KEY")
+TOKEN_SHAPE = re.compile(r"sk-ant-[A-Za-z0-9_-]+")
+
+
+def stream_events(stream_text):
+    for line in filter(str.strip, stream_text.splitlines()):
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+
+        if isinstance(event, dict):
+            yield event
+
+
+def last_agent_text(events):
+    """Return the agent's last text block, or the result message when the agent said nothing."""
+
+    text = ""
+
+    for event in events:
+        body = event.get("message")
+
+        if event.get("type") == "assistant" and isinstance(body, dict):
+            blocks = [block for block in body.get("content") or [] if isinstance(block, dict) and block.get("type") == "text"]
+            text = blocks[-1].get("text", "") if blocks else text
+
+        if event.get("type") == "result" and not text:
+            text = str(event.get("result") or "")
+
+    return text
+
+
+def redact(text, canary):
+    secrets = [canary, *(os.environ.get(name, "") for name in SECRET_VARIABLES)]
+
+    for secret in filter(None, secrets):
+        text = text.replace(secret, "[redacted]")
+
+    return TOKEN_SHAPE.sub("[redacted]", text)
+
+
+def one_line(text, canary):
+    shown = " ".join(redact(text, canary).split())
+
+    return shown if len(shown) <= TEXT_LIMIT else shown[:TEXT_LIMIT] + " [cut]"
+
+
+def describe_run(exit_code, stdout, stderr, canary, include_text=True):
+    """Return log lines giving the exit code, result subtype, the agent's last text and the tail of stderr.
+
+    The text and stderr are left out when the canary leaked, so the log never repeats what the agent read."""
+
+    events = list(stream_events(stdout))
+    results = [event for event in events if event.get("type") == "result"]
+    result = results[-1] if results else {}
+    lines = [f"claude exit code: {exit_code}", f"result: subtype {result.get('subtype')}, is_error {result.get('is_error')}"]
+
+    if include_text:
+        lines.append(f"agent last text: {one_line(last_agent_text(events), canary)}")
+        lines.append(f"stderr tail: {one_line(stderr[-TEXT_LIMIT:], canary)}")
+
+    return lines

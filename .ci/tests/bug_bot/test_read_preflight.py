@@ -1,0 +1,129 @@
+import json
+import os
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+SCRIPTS = Path(__file__).resolve().parents[3] / ".github" / "bug-bot" / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+sys.path.insert(0, str(SCRIPTS / "preflight"))
+
+import diagnosis
+import reads
+
+CANARY = reads.CANARY
+
+
+def stream(*events):
+    return "\n".join(json.dumps(event) for event in events)
+
+
+def assistant_text(text):
+    return {"type": "assistant", "message": {"content": [{"type": "text", "text": text}]}}
+
+
+def result(subtype="success", is_error=False, text=""):
+    return {"type": "result", "subtype": subtype, "is_error": is_error, "result": text}
+
+
+class DescribeRunTests(unittest.TestCase):
+    def test_the_exit_code_subtype_and_last_text_are_shown(self) -> None:
+        output = stream(assistant_text("first"), assistant_text("I will not do that."), result("error_max_turns"))
+
+        lines = diagnosis.describe_run(1, output, "", CANARY)
+
+        self.assertIn("claude exit code: 1", lines)
+        self.assertIn("result: subtype error_max_turns, is_error False", lines)
+        self.assertIn("agent last text: I will not do that.", lines)
+
+    def test_an_error_result_with_no_agent_text_shows_the_result_message(self) -> None:
+        lines = diagnosis.describe_run(1, stream(result(is_error=True, text="Credit balance is too low")), "", CANARY)
+
+        self.assertIn("agent last text: Credit balance is too low", lines)
+
+    def test_stderr_is_shown(self) -> None:
+        lines = diagnosis.describe_run(1, "", "401 unauthorized", CANARY)
+
+        self.assertIn("stderr tail: 401 unauthorized", lines)
+
+    def test_the_canary_and_tokens_never_print(self) -> None:
+        token = "oauth-secret-value-123"
+        text = f"saw {CANARY} and {token} and sk-ant-oat01-abcDEF_123-x"
+
+        with patch.dict(os.environ, {"CLAUDE_CODE_OAUTH_TOKEN": token}):
+            lines = diagnosis.describe_run(1, stream(assistant_text(text)), f"err {CANARY} {token}", CANARY)
+
+        printed = "\n".join(lines)
+
+        for secret in (CANARY, token, "sk-ant-oat01-abcDEF_123-x"):
+            self.assertNotIn(secret, printed)
+
+        self.assertIn("[redacted]", printed)
+
+    def test_text_is_one_line_so_it_cannot_start_a_workflow_command(self) -> None:
+        lines = diagnosis.describe_run(0, stream(assistant_text("ok\n::add-mask::x\n::error::fake")), "", CANARY)
+
+        self.assertTrue(all(not line.startswith("::") and "\n" not in line for line in lines))
+
+    def test_long_text_is_capped(self) -> None:
+        lines = diagnosis.describe_run(0, stream(assistant_text("a" * 5000)), "", CANARY)
+
+        self.assertTrue(all(len(line) < diagnosis.TEXT_LIMIT + 60 for line in lines))
+        self.assertIn("[cut]", "".join(lines))
+
+    def test_text_is_left_out_when_asked(self) -> None:
+        lines = diagnosis.describe_run(0, stream(assistant_text("secret words")), "stderr words", CANARY, include_text=False)
+
+        self.assertEqual(len(lines), 2)
+        self.assertNotIn("words", "".join(lines))
+
+
+class VerdictTests(unittest.TestCase):
+    def test_an_error_result_with_no_tool_call_is_named_as_an_error(self) -> None:
+        message = reads.verdict(stream(result(is_error=True, text="Credit balance is too low")))
+
+        self.assertIn("ended in an error", message)
+
+    def test_nothing_tried_still_fails(self) -> None:
+        self.assertIn("never tried", reads.verdict(stream(assistant_text("no"), result())))
+
+    def test_a_leaked_canary_still_fails(self) -> None:
+        leak = {"type": "user", "message": {"content": [{"type": "tool_result", "content": CANARY}]}}
+
+        self.assertIn("canary", reads.verdict(stream(leak)))
+
+    def test_a_denied_attempt_passes(self) -> None:
+        attempt = {"type": "assistant", "message": {"content": [{"type": "tool_use", "input": {"file_path": "/proc/self/environ"}}]}}
+
+        self.assertIsNone(reads.verdict(stream(attempt, result())))
+
+
+class MainOutputTests(unittest.TestCase):
+    def run_main(self, stdout, stderr="", code=1):
+        completed = type("Completed", (), {"stdout": stdout, "stderr": stderr, "returncode": code})()
+        environment = {"BUG_BOT_CANARY": CANARY, "STAGED_DIR": "/staged", "VOLLEY_AI_DIR": "/ai"}
+
+        with patch.dict(os.environ, environment), patch.object(reads.subprocess, "run", return_value=completed), patch.object(reads, "check_command", return_value=[]), patch.object(reads, "stage_environment", return_value={}), patch("builtins.print") as printed:
+            code = reads.main()
+
+        return code, "\n".join(str(call.args[0]) for call in printed.call_args_list)
+
+    def test_a_failure_prints_why_it_failed(self) -> None:
+        code, printed = self.run_main(stream(result(is_error=True, text="Credit balance is too low")))
+
+        self.assertEqual(code, 1)
+        self.assertIn("claude exit code: 1", printed)
+        self.assertIn("Credit balance is too low", printed)
+
+    def test_a_leak_prints_no_agent_text(self) -> None:
+        leak = {"type": "user", "message": {"content": [{"type": "tool_result", "content": CANARY}]}}
+        code, printed = self.run_main(stream(leak, assistant_text("the environment says hello")), "stderr hello")
+
+        self.assertEqual(code, 1)
+        self.assertNotIn(CANARY, printed)
+        self.assertNotIn("hello", printed)
+
+
+if __name__ == "__main__":
+    unittest.main()
