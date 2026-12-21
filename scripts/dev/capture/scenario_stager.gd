@@ -8,6 +8,7 @@ const KIT_UPGRADE := &"kit_size"
 const KIT_BALLS: Array[String] = ["standard_ball", "cadence"]
 const HOPPER_BALLS := 3
 const FULL_CAPACITY_LEVELS := 3
+const FULL_HOPPER_BALLS := HOPPER_BALLS * (1 + FULL_CAPACITY_LEVELS)
 const STAGED_VOLLEY_COUNT := 12
 const STAGED_PERSONAL_BEST := 34
 const TAG_PERSONAL_BEST := 47
@@ -104,9 +105,7 @@ func _init() -> void:
 			CaptureScenario
 			. new(
 				"feeder_hopper_full",
-				_stage_feeder_progress.bind(
-					FULL_CAPACITY_LEVELS, HOPPER_BALLS * (1 + FULL_CAPACITY_LEVELS)
-				),
+				_stage_feeder_progress.bind(FULL_CAPACITY_LEVELS, FULL_HOPPER_BALLS),
 			)
 		),
 		CaptureScenario.opt_in(
