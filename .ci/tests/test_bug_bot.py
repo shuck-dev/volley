@@ -259,9 +259,58 @@ class PromptTests(unittest.TestCase):
 
 
 class PickTests(unittest.TestCase):
-    def test_a_real_run_stops_at_pick_until_claiming_exists(self) -> None:
-        with patch.dict(os.environ, {"DRY_RUN": "false"}):
-            self.assertEqual(pick.main(), 1)
+    def run_pick(self, dry_run, claim_success=True):
+        """Run pick.main() against one candidate and return the exit code, the sent mutations and the pick file."""
+
+        mutations = []
+        issue = make_issue("SH-7", id="issue-7", title="Ball sticks", description=None)
+
+        def fake_post_graphql(api_key, query, variables):
+            if query == pick.CLAIM_MUTATION:
+                mutations.append(variables)
+
+                return {"issueUpdate": {"success": claim_success}}
+
+            return {"issues": {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": [issue]}}
+
+        with tempfile.TemporaryDirectory() as folder:
+            pick_file = Path(folder) / "pick.json"
+            environment = {
+                "DRY_RUN": "true" if dry_run else "false",
+                "LINEAR_API_KEY": "key",
+                "ISSUE": "",
+                "PICK_FILE": str(pick_file),
+                "GITHUB_OUTPUT": str(Path(folder) / "output"),
+            }
+
+            with patch.dict(os.environ, environment), patch.object(pick, "post_graphql", fake_post_graphql):
+                try:
+                    code = pick.main()
+                except RuntimeError:
+                    code = None
+
+            return code, mutations, pick_file.exists()
+
+    def test_a_real_run_claims_the_picked_issue_as_dispatched(self) -> None:
+        code, mutations, wrote_pick = self.run_pick(dry_run=False)
+
+        self.assertEqual(code, 0)
+        self.assertEqual(mutations, [{"id": "issue-7", "stateId": selection.DISPATCHED_STATE_ID}])
+        self.assertTrue(wrote_pick)
+
+    def test_a_dry_run_sends_no_mutation(self) -> None:
+        code, mutations, wrote_pick = self.run_pick(dry_run=True)
+
+        self.assertEqual(code, 0)
+        self.assertEqual(mutations, [])
+        self.assertTrue(wrote_pick)
+
+    def test_an_unsuccessful_claim_raises_and_writes_no_pick(self) -> None:
+        code, mutations, wrote_pick = self.run_pick(dry_run=False, claim_success=False)
+
+        self.assertIsNone(code)
+        self.assertEqual(len(mutations), 1)
+        self.assertFalse(wrote_pick)
 
     def test_candidates_are_gathered_from_every_page(self) -> None:
         pages = [

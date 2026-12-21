@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Pick the next bug for the overnight bug bot and write pick.json for the later jobs.
-Only dry runs are allowed for now, so it reads Linear and changes nothing there."""
+A real run claims the bug by moving it to Dispatched; a dry run changes nothing in Linear."""
 
 import json
 import os
@@ -28,6 +28,12 @@ query($teamKey: String!, $stateIds: [ID!]!, $bugLabel: String!, $after: String) 
       attachments { nodes { url } }
     }
   }
+}
+"""
+
+CLAIM_MUTATION = """
+mutation($id: String!, $stateId: String!) {
+  issueUpdate(id: $id, input: { stateId: $stateId }) { success }
 }
 """
 
@@ -76,12 +82,17 @@ def decline_to_pick(reason):
     return 0
 
 
+def claim(api_key, issue):
+    """Move the issue to Dispatched, which takes it out of every later run's candidates."""
+
+    data = post_graphql(api_key, CLAIM_MUTATION, {"id": issue["id"], "stateId": selection.DISPATCHED_STATE_ID})
+
+    if data["issueUpdate"]["success"] is not True:
+        raise RuntimeError(f"Linear reported success false claiming {issue['identifier']}")
+
+
 def main():
-    if os.environ["DRY_RUN"] != "true":
-        print("::error::Real runs claim bugs and write back to Linear, which lands in a follow-up. Run with dry_run on.")
-
-        return 1
-
+    dry_run = os.environ["DRY_RUN"] == "true"
     candidates = find_candidates(os.environ["LINEAR_API_KEY"])
     wanted_identifier = os.environ.get("ISSUE", "").strip().upper()
 
@@ -94,11 +105,15 @@ def main():
         return decline_to_pick(f"no eligible bug{named}.")
 
     issue = candidates[0]
+
+    if not dry_run:
+        claim(os.environ["LINEAR_API_KEY"], issue)
+
     pick = {key: issue[key] for key in ("id", "identifier", "title")}
     pick["description"] = issue["description"] or ""
     Path(os.environ["PICK_FILE"]).write_text(json.dumps(pick))
     write_picked(True)
-    print(f"Picked {issue['identifier']} (dry run, not claimed).")
+    print(f"Picked {issue['identifier']} ({'dry run, not claimed' if dry_run else 'claimed: moved to Dispatched'}).")
 
     return 0
 

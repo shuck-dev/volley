@@ -9,11 +9,11 @@ A GitHub Action diagnoses a triaged bug, so a root-cause analysis is waiting for
 
 ## Running it
 
-Run the workflow by hand from the Actions tab with `dry_run` on, which is the default. Name a bug in `issue`, or leave it blank. It labels nothing, comments nothing and writes no Linear document. A run with `dry_run` off stops at the pick with an error, so the document write has no live path until the claim stage lands.
+Run the workflow by hand from the Actions tab with `dry_run` on, which is the default. Name a bug in `issue`, or leave it blank. It labels nothing, comments nothing and writes no Linear document. A run with `dry_run` off moves the picked bug to Dispatched before the analysis, so no later run takes it, then writes the diagnosis to the issue as a Linear document.
 
 Set the repository variable `BUG_BOT_VOLLEY_AI_REF` to a reviewed 40-character volley-ai commit sha first. The job fails without one, because the skills and agents it stages come from that checkout.
 
-The schedule, the claim label, the nightly count and token cap, the Linear comment, and the fix, replay, pull request and review stages come next.
+The schedule, the nightly count and token cap, the Linear comment, and the fix, replay, pull request and review stages come next.
 
 ## What the agent can reach
 
