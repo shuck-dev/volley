@@ -197,6 +197,8 @@ The test for every script is whether someone new to it can read it once and say 
 
 ## Python
 
+A tracked Python file holds at most 400 lines, the `max-file-lines` in `gdlintrc` that caps GDScript. `.ci/gdscript/check_python_file_length.py` checks it, and lists the few files already over, each with a ceiling it may shrink under but not grow past.
+
 ### Script order: helpers, `main()`, guard
 
 A Python script defines its helpers first, then `main()`, then ends with `if __name__ == "__main__":` calling `main()`. `main()` returns the exit code, which the guard passes to `sys.exit`. A reader meets the pieces before the function that composes them. Importing the module does not run `main()`.
