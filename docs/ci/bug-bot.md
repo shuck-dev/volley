@@ -21,7 +21,7 @@ Only the pick and report jobs hold `LINEAR_API_KEY`, and the report job holds it
 
 `stage.py` copies only what the bot may read into a folder called the staged folder. The file tools `Read`, `Grep` and `Glob` reach only the workspace and the staged folder. Reads of `/proc`, `/sys` and `/etc` are denied, and there is no shell. History can return in a sandboxed stage later.
 
-The full volley-ai checkout moves out of the workspace before the run, and only the hooks use it. A preflight plants a canary in the environment and fails the job if the agent can read it back through `/proc/self/environ`. Claude Code also scrubs credentials from any subprocess it starts.
+The full volley-ai checkout moves out of the workspace before the run, and only the hooks use it. A read preflight first checks a decoy process whose only environment variable is a fake canary. If the agent reads that canary, the job fails before any real file is touched. Once the decoy read is blocked, a second run checks the real environ files and `/proc/self/status`. Claude Code also scrubs credentials from any subprocess it starts.
 
 The prompt carries only the issue identifier, title and description, wrapped as untrusted content. Comments and attachments stay out.
 
