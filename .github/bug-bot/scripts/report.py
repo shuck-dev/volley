@@ -65,14 +65,7 @@ def summary_text(pick, run):
 
 
 def document_body(run, run_url):
-    output = run["structured_output"]
-    summary = output["summary"] if output else run["partial_text"]
-    reproduction = output["reproduction"] if output else "The stage gave no structured answer."
-
-    return (
-        f"## Summary\n\n{fenced(summary)}\n\n## Reproduction\n\n{fenced(reproduction)}\n\n"
-        f"Stop reason: {run['subtype']}.\n\n[Bug bot run]({run_url})\n"
-    )
+    return f"{diagnosis_body(run)}\n\nStop reason: {run['subtype']}.\n\n[Bug bot run]({run_url})\n"
 
 
 def write_document(api_key, pick, run, run_url):

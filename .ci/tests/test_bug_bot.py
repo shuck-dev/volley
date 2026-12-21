@@ -187,12 +187,17 @@ class ReportTests(unittest.TestCase):
 
 
 class DocumentTests(unittest.TestCase):
-    def test_the_document_holds_summary_reproduction_stop_reason_and_run_link(self) -> None:
-        output = {"summary": "Wrong flag.", "reproduction": "Throw twice."}
+    def test_the_document_holds_location_summary_reproduction_stop_reason_and_run_link(self) -> None:
+        output = {
+            "summary": "Wrong flag.", "reproduction": "Throw twice.",
+            "location": "scripts/ball.gd:42", "headless_reproducible": True,
+        }
         run = {"structured_output": output, "subtype": "success", "partial_text": ""}
 
         body = report.document_body(run, "https://example.test/run/1")
 
+        self.assertIn("scripts/ball.gd:42", body)
+        self.assertIn("A headless test can reproduce it.", body)
         self.assertIn("Wrong flag.", body)
         self.assertIn("Throw twice.", body)
         self.assertIn("Stop reason: success.", body)
