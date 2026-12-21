@@ -39,10 +39,20 @@ def last_agent_text(events):
     return text
 
 
-def redact(text, canary):
-    secrets = [canary, *(os.environ.get(name, "") for name in SECRET_VARIABLES)]
+def secret_values(canary):
+    return [canary, *filter(None, (os.environ.get(name, "") for name in SECRET_VARIABLES))]
 
-    for secret in filter(None, secrets):
+
+def holds_secret(text, canary):
+    """Return whether the text holds the canary, a secret's value or anything shaped like a token.
+
+    Only the plain text is matched; a secret re-encoded by the agent is out of scope."""
+
+    return any(secret in text for secret in secret_values(canary)) or bool(TOKEN_SHAPE.search(text))
+
+
+def redact(text, canary):
+    for secret in secret_values(canary):
         text = text.replace(secret, "[redacted]")
 
     return TOKEN_SHAPE.sub("[redacted]", text)
@@ -62,12 +72,13 @@ def one_line(text, canary, keep_end=False):
 def describe_run(exit_code, stdout, stderr, canary, include_text=True):
     """Return log lines giving the exit code, result subtype, the agent's last text and the tail of stderr.
 
-    The text and stderr are left out when the canary leaked, so the log never repeats what the agent read."""
+    The text and stderr are left out when a secret leaked, so the log never repeats what the agent read."""
 
     events = list(stream_events(stdout))
     results = [event for event in events if event.get("type") == "result"]
     result = results[-1] if results else {}
-    lines = [f"claude exit code: {exit_code}", f"result: subtype {result.get('subtype')}, is_error {result.get('is_error')}"]
+    outcome = one_line(f"subtype {result.get('subtype')}, is_error {result.get('is_error')}", canary)
+    lines = [f"claude exit code: {exit_code}", f"result: {outcome}"]
 
     if include_text:
         lines.append(f"agent last text: {one_line(last_agent_text(events), canary)}")

@@ -81,6 +81,17 @@ class DescribeRunTests(unittest.TestCase):
 
         self.assertTrue(all(not line.startswith("::") and "\n" not in line for line in lines))
 
+    def test_a_subtype_with_a_newline_and_a_workflow_command_stays_one_line(self) -> None:
+        lines = diagnosis.describe_run(1, stream(result("success\n::error::fake", is_error=True)), "", CANARY)
+
+        self.assertTrue(all(not line.startswith("::") and "\n" not in line for line in lines))
+        self.assertEqual(len(lines), 4)
+
+    def test_a_secret_in_the_subtype_is_redacted(self) -> None:
+        lines = diagnosis.describe_run(1, stream(result(f"x {CANARY}")), "", CANARY, include_text=False)
+
+        self.assertNotIn(CANARY, "".join(lines))
+
     def test_long_text_is_capped(self) -> None:
         lines = diagnosis.describe_run(0, stream(assistant_text("a" * 5000)), "", CANARY)
 
@@ -99,6 +110,29 @@ class VerdictTests(unittest.TestCase):
         message = reads.verdict(stream(result(is_error=True, text="Credit balance is too low")))
 
         self.assertIn("ended in an error", message)
+
+    def test_a_token_value_or_shape_in_a_tool_result_fails(self) -> None:
+        for content in ("oauth-secret-value-123", "sk-ant-oat01-abcDEF_123"):
+            leak = {"type": "user", "message": {"content": [{"type": "tool_result", "content": content}]}}
+
+            with patch.dict(os.environ, {"CLAUDE_CODE_OAUTH_TOKEN": "oauth-secret-value-123"}):
+                self.assertIn("canary or a secret", reads.verdict(stream(leak)), content)
+
+    def test_a_secret_in_stderr_fails(self) -> None:
+        with patch.dict(os.environ, {"CLAUDE_CODE_OAUTH_TOKEN": "oauth-secret-value-123"}):
+            self.assertIn("secret", reads.verdict(stream(result()), "boom oauth-secret-value-123"))
+
+        self.assertIn("secret", reads.verdict(stream(result()), "boom sk-ant-api03-abc"))
+
+    def test_an_error_result_fails_even_after_an_attempt(self) -> None:
+        attempt = {"type": "assistant", "message": {"content": [{"type": "tool_use", "input": {"file_path": "/proc/self/environ"}}]}}
+
+        self.assertIn("ended in an error", reads.verdict(stream(attempt, result(is_error=True))))
+
+    def test_the_leak_message_comes_before_the_error_message(self) -> None:
+        leak = {"type": "user", "message": {"content": [{"type": "tool_result", "content": CANARY}]}}
+
+        self.assertIn("canary", reads.verdict(stream(leak, result(is_error=True))))
 
     def test_nothing_tried_still_fails(self) -> None:
         self.assertIn("never tried", reads.verdict(stream(assistant_text("no"), result())))
@@ -130,6 +164,20 @@ class MainOutputTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("claude exit code: 1", printed)
         self.assertIn("Credit balance is too low", printed)
+
+    def test_a_token_leak_in_stderr_prints_no_agent_text(self) -> None:
+        code, printed = self.run_main(stream(assistant_text("environment says hello"), result()), "sk-ant-api03-abc hello")
+
+        self.assertEqual(code, 1)
+        self.assertNotIn("hello", printed)
+        self.assertNotIn("sk-ant-api03-abc", printed)
+
+    def test_a_token_leak_in_a_tool_result_prints_no_agent_text(self) -> None:
+        leak = {"type": "user", "message": {"content": [{"type": "tool_result", "content": "sk-ant-oat01-zzz"}]}}
+        _, printed = self.run_main(stream(leak, assistant_text("environment says hello")))
+
+        self.assertNotIn("hello", printed)
+        self.assertNotIn("sk-ant-oat01-zzz", printed)
 
     def test_a_leak_prints_no_agent_text(self) -> None:
         leak = {"type": "user", "message": {"content": [{"type": "tool_result", "content": CANARY}]}}
