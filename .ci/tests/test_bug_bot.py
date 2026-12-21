@@ -127,8 +127,12 @@ class ReportTests(unittest.TestCase):
         self.assertIn("scripts/ball.gd:42", body)
         self.assertIn("A headless test can reproduce it.", body)
 
-    def run_report(self, dry_run, records):
-        """Run report.main in a temporary folder, returning its exit code, summary text and document writes."""
+    def run_report(self, dry_run, records, write_error=None):
+        """Run report.main in a temporary folder, returning its exit code, summary text and document writes.
+
+        A raised error is kept on self.raised and the exit code is None."""
+
+        self.raised = None
 
         with tempfile.TemporaryDirectory() as folder:
             summary = Path(folder) / "summary.md"
@@ -154,8 +158,11 @@ class ReportTests(unittest.TestCase):
                 "RUN_URL": "https://example.test/run/1",
             }
 
-            with patch.dict(os.environ, environment), patch.object(report, "write_document") as write_document:
-                code = report.main()
+            with patch.dict(os.environ, environment), patch.object(report, "write_document", side_effect=write_error) as write_document:
+                try:
+                    code = report.main()
+                except RuntimeError as error:
+                    code, self.raised = None, error
 
             return code, summary.read_text(), write_document
 
@@ -177,6 +184,18 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("no Linear document was written", summary)
         write_document.assert_not_called()
+
+    def test_a_failed_document_write_is_reported_and_raised(self) -> None:
+        _, summary, _ = self.run_report(dry_run=False, records=True, write_error=RuntimeError("boom"))
+
+        self.assertIsNotNone(self.raised)
+        self.assertIn("Linear document write failed", summary)
+        self.assertNotIn("Linear document written", summary)
+
+    def test_a_written_document_is_reported_once_the_write_returns(self) -> None:
+        _, summary, _ = self.run_report(dry_run=False, records=True)
+
+        self.assertIn("Linear document written", summary)
 
     def test_a_real_run_writes_the_document_to_the_picked_issue(self) -> None:
         code, _, write_document = self.run_report(dry_run=False, records=True)

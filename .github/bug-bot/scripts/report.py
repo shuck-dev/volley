@@ -90,10 +90,19 @@ def main():
         pick = json.loads(pick_file.read_text())
         run = json.loads(run_file.read_text())
         summary.write(summary_text(pick, run))
-        summary.write("\nDry run: no Linear document was written.\n" if dry_run else "\nLinear document written.\n")
 
-    if not dry_run:
-        write_document(os.environ["LINEAR_API_KEY"], pick, run, os.environ["RUN_URL"])
+        if dry_run:
+            summary.write("\nDry run: no Linear document was written.\n")
+
+            return 0
+
+        try:
+            write_document(os.environ["LINEAR_API_KEY"], pick, run, os.environ["RUN_URL"])
+        except Exception:
+            summary.write("\nLinear document write failed.\n")
+            raise
+
+        summary.write("\nLinear document written.\n")
 
     return 0
 
