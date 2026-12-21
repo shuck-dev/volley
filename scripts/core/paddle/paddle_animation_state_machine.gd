@@ -15,6 +15,7 @@ var _rest_position: float = 0.0
 var _flying_direction: float = 0.0
 var _furthest_position: float = 0.0
 var _frames_without_progress: int = 0
+var _was_grounded: bool = false
 
 
 func _init(travel_distance: float, hold_seconds: float, ticks_per_second: int) -> void:
@@ -26,6 +27,7 @@ func _init(travel_distance: float, hold_seconds: float, ticks_per_second: int) -
 func update(grounded: bool, vertical_motion: float, crouching: bool = false) -> void:
 	_position += vertical_motion
 
+	_track_travel(grounded, vertical_motion)
 	_resolve(grounded, crouching)
 
 
@@ -82,28 +84,36 @@ func _swing_footing_changed(grounded: bool) -> bool:
 
 func _resolve_state(grounded: bool, swing_pending: bool, crouching: bool) -> StringName:
 	if swing_pending:
-		_rest_here()
-
 		return resolve_swing_state(grounded, crouching)
 
 	if grounded:
-		_rest_here()
-
 		return &"ready_grounded_low" if crouching else &"ready_grounded"
-
-	return _resolve_flying_state()
-
-
-func _resolve_flying_state() -> StringName:
-	if _flying_direction == 0.0:
-		_start_flying_when_travelled()
-	else:
-		_follow_flying()
 
 	if _flying_direction == 0.0:
 		return &"ready_flying"
 
 	return &"flying_up" if _flying_direction < 0.0 else &"flying_down"
+
+
+func _track_travel(grounded: bool, vertical_motion: float) -> void:
+	if grounded:
+		_rest_here()
+		_was_grounded = true
+
+		return
+
+	if _was_grounded:
+		_was_grounded = false
+
+		if not is_zero_approx(vertical_motion):
+			_fly(signf(vertical_motion))
+
+		return
+
+	if _flying_direction == 0.0:
+		_start_flying_when_travelled()
+	else:
+		_follow_flying()
 
 
 func _start_flying_when_travelled() -> void:

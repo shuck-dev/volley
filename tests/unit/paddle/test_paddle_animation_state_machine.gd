@@ -71,7 +71,7 @@ func test_ready_grounded_animation_fires_when_swing_ends_while_grounded() -> voi
 	assert_eq(_machine.get_state(), &"ready_grounded")
 
 
-func test_ready_flying_animation_fires_when_swing_ends_while_airborne() -> void:
+func test_flying_down_animation_fires_when_swing_ends_while_moving_down() -> void:
 	_machine.update(false, 100.0)
 	_machine.start_swing(false)
 
@@ -79,7 +79,9 @@ func test_ready_flying_animation_fires_when_swing_ends_while_airborne() -> void:
 
 	_machine.finish_swing(false)
 
-	assert_eq(_machine.get_state(), &"ready_flying", "travel starts over after the swing")
+	assert_eq(
+		_machine.get_state(), &"flying_down", "the live flying animation resumes after the swing"
+	)
 
 
 func test_swing_pending_is_true_when_swing_has_started() -> void:
