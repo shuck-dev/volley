@@ -36,7 +36,7 @@ func get_return_angle_floor_degrees() -> float:
 	return maxf(super() - UpgradeManager.get_bonus(&"return_angle"), 0.0)
 
 
-## Steering in [code]-1..1[/code] that closes [param offset_y] without overshoot per [param step].
+## Steering in [code]-1..1[/code] that closes at most [param offset_y] in one [param step].
 static func drag_direction(offset_y: float, step: float) -> float:
 	if step <= 0.0:
 		return 0.0
@@ -70,13 +70,7 @@ func _physics_move(delta: float) -> void:
 
 		return
 
-	if _is_dragged and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-		_is_dragged = false
-
-	var direction: float = Input.get_axis(&"paddle_up", &"paddle_down")
-
-	if _is_dragged:
-		direction = drag_direction(_drag_offset_y(), _paddle_speed * delta)
+	var direction: float = _steering_direction(delta)
 
 	if direction > 0.0 and is_grounded():
 		velocity = Vector2.ZERO
@@ -128,6 +122,16 @@ func _on_drag_area_pressed(press_position: Vector2) -> void:
 
 	_is_dragged = true
 	_drag_grip_y = press_position.y - global_position.y
+
+
+func _steering_direction(delta: float) -> float:
+	if _is_dragged and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		_is_dragged = false
+
+	if _is_dragged:
+		return drag_direction(_drag_offset_y(), _paddle_speed * delta)
+
+	return Input.get_axis(&"paddle_up", &"paddle_down")
 
 
 # The grip keeps the point first pressed under the finger, so Sam never jumps to centre on it.
