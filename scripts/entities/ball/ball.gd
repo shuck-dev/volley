@@ -229,12 +229,12 @@ func refresh_scaled_speed() -> void:
 
 ## Returns the ball's own stats, falling back to the game rules' defaults.
 func get_stats() -> BaseBallStats:
-	return stats if stats != null else GameRules.base
+	return stats if stats != null else GameRules.BASE
 
 
 ## Returns the ball's own speed tiers, falling back to the game rules' defaults.
 func get_speed_tiers() -> SpeedTierTable:
-	return speed_tiers if speed_tiers != null else GameRules.speed_tiers
+	return speed_tiers if speed_tiers != null else GameRules.SPEED_TIERS
 
 
 ## Returns the radius, in pixels, of the circle the ball collides with.

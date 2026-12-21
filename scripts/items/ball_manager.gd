@@ -36,7 +36,7 @@ func _ready() -> void:
 
 ## Default serve velocity for a ball that lacks a player-supplied gesture.
 func get_serve_velocity() -> Vector2:
-	var serve_speed: float = GameRules.base.serve_speed
+	var serve_speed: float = GameRules.BASE.serve_speed
 
 	return Vector2(serve_speed, serve_speed * 0.5).normalized() * serve_speed
 

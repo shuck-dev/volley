@@ -76,9 +76,9 @@ func contact_frame_for(swing_state: StringName) -> int:
 	return (
 		PaddleSwingMath
 		. resolve_contact_frame(
-			GameRules.paddle.swing_contact_frames,
+			GameRules.PADDLE.swing_contact_frames,
 			swing_state,
-			GameRules.paddle.swing_default_contact_frame,
+			GameRules.PADDLE.swing_default_contact_frame,
 			_sprite_frames.get_frame_count(swing_state),
 		)
 	)
