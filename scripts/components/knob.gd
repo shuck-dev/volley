@@ -98,12 +98,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if mouse_button == null or not mouse_button.pressed:
 		return
 
-	var pointer_position: Vector2 = PointerTracker.world_position(self)
+	var press_position: Vector2 = get_canvas_transform().affine_inverse() * mouse_button.position
 
-	if not hit_area.contains_point(pointer_position):
+	if not hit_area.contains_point(press_position):
 		return
 
-	if turn_from_press(mouse_button.button_index, pointer_position):
+	if turn_from_press(mouse_button.button_index, press_position):
 		get_viewport().set_input_as_handled()
 
 

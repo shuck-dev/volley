@@ -178,17 +178,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	if mouse_button == null or not mouse_button.pressed:
 		return
 
-	var pointer_position: Vector2 = PointerTracker.world_position(self)
+	var press_position: Vector2 = get_canvas_transform().affine_inverse() * mouse_button.position
 
-	var is_over_hopper: bool = _hopper.grab_rect().has_point(to_local(pointer_position))
+	var is_over_hopper: bool = _hopper.grab_rect().has_point(to_local(press_position))
 
 	# A press over the hopper lifts a ball out, so only a scroll turns the knob there.
 	var is_hopper_press: bool = is_over_hopper and mouse_button.button_index == MOUSE_BUTTON_LEFT
 
-	if is_hopper_press or not contains_point(pointer_position):
+	if is_hopper_press or not contains_point(press_position):
 		return
 
-	if knob.turn_from_press(mouse_button.button_index, pointer_position):
+	if knob.turn_from_press(mouse_button.button_index, press_position):
 		get_viewport().set_input_as_handled()
 
 
