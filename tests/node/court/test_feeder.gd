@@ -130,3 +130,59 @@ func test_hopper_grab_area_widens_by_tube_for_each_capacity_level() -> void:
 	UpgradeManager.upgrade_level_changed.emit(UpgradeManager.FEEDER_CAPACITY_KEY, 2)
 
 	assert_eq(grab_shape.size.x, one_tube_width * 3)
+
+
+func test_feeder_holds_serve_when_due_loaded_and_sam_is_full() -> void:
+	_serve_ball_into_play()
+	BallManager.load_into_feeder(BallManager.take("ball_alpha"))
+
+	_feeder.serve_timer.timeout.emit()
+
+	assert_true(_feeder.is_holding_serve())
+
+
+func test_feeder_does_not_hold_serve_when_sam_has_room() -> void:
+	BallManager.load_into_feeder(BallManager.take("ball_alpha"))
+
+	_feeder.serve_timer.timeout.emit()
+
+	assert_false(_feeder.is_holding_serve())
+
+
+func test_empty_feeder_does_not_hold_serve_when_sam_is_full() -> void:
+	_serve_ball_into_play()
+
+	_feeder.serve_timer.timeout.emit()
+
+	assert_false(_feeder.is_holding_serve())
+
+
+func test_feeder_does_not_hold_serve_before_it_is_due() -> void:
+	_serve_ball_into_play()
+	BallManager.load_into_feeder(BallManager.take("ball_alpha"))
+
+	assert_false(_feeder.is_holding_serve())
+
+
+func test_lamp_lights_while_feeder_holds_serve_and_goes_dark_after() -> void:
+	var lamp: FeederLamp = _feeder.find_child("Lamp", true, false)
+
+	_serve_ball_into_play()
+	BallManager.load_into_feeder(BallManager.take("ball_alpha"))
+
+	_feeder.serve_timer.timeout.emit()
+
+	await wait_frames(2)
+
+	assert_true(lamp.visible)
+
+	SaveManager.upgrades.levels[UpgradeManager.BALL_LEVITATION_KEY] = 1
+
+	await wait_frames(2)
+
+	assert_false(lamp.visible)
+
+
+func _serve_ball_into_play() -> void:
+	BallManager.load_into_feeder(BallManager.take("ball_alpha"))
+	_feeder.serve_next()

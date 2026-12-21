@@ -51,6 +51,11 @@ func stage_progress(scenario: String) -> void:
 	if scenario == "feeder_hopper_full":
 		SaveManager.upgrades.levels[UpgradeManager.FEEDER_CAPACITY_KEY] = FULL_CAPACITY_LEVELS
 
+	# One ball is served to fill Sam, and the other stays loaded as the serve being held.
+	if scenario == "feeder_holding":
+		BallManager.load_into_feeder(BallManager.take(KIT_BALLS[0]))
+		BallManager.load_into_feeder(BallManager.take(KIT_BALLS[0]))
+
 	if scenario.begins_with("feeder_hopper"):
 		var extra_tiers: int = FULL_CAPACITY_LEVELS if scenario == "feeder_hopper_full" else 0
 		var loaded_count: int = HOPPER_BALLS * (1 + extra_tiers)
@@ -118,6 +123,13 @@ func stage_events(scenario: String, venue: Node, is_filming: bool) -> void:
 			await get_tree().create_timer(SPARK_CAPTURE_SECONDS).timeout
 
 			return
+
+		"feeder_holding":
+			var feeder := venue.find_child("Feeder", true, false) as Feeder
+
+			feeder.serve_next()
+
+			feeder.serve_timer.timeout.emit()
 
 		"shop_open":
 			var shop := venue.find_child("Shop", true, false) as Shop
