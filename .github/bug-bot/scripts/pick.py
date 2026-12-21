@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Pick the next bug for the overnight bug bot and write pick.json for the later jobs.
-Only dry runs are allowed for now, so it reads Linear and changes nothing there."""
+A real run claims the bug by moving it to Dispatched; a dry run changes nothing in Linear."""
 
 import json
 import os
@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
 import selection
+from issue_state import move_issue
 from raise_carnivals import post_graphql
 
 CANDIDATES_QUERY = """
@@ -77,11 +78,7 @@ def decline_to_pick(reason):
 
 
 def main():
-    if os.environ["DRY_RUN"] != "true":
-        print("::error::Real runs claim bugs and write back to Linear, which lands in a follow-up. Run with dry_run on.")
-
-        return 1
-
+    dry_run = os.environ["DRY_RUN"] == "true"
     candidates = find_candidates(os.environ["LINEAR_API_KEY"])
     wanted_identifier = os.environ.get("ISSUE", "").strip().upper()
 
@@ -94,11 +91,17 @@ def main():
         return decline_to_pick(f"no eligible bug{named}.")
 
     issue = candidates[0]
+
+    if not dry_run:
+        move_issue(os.environ["LINEAR_API_KEY"], issue["id"], selection.DISPATCHED_STATE_ID)
+
     pick = {key: issue[key] for key in ("id", "identifier", "title")}
     pick["description"] = issue["description"] or ""
+    pick["prior_state_id"] = issue["state"]["id"]
     Path(os.environ["PICK_FILE"]).write_text(json.dumps(pick))
     write_picked(True)
-    print(f"Picked {issue['identifier']} (dry run, not claimed).")
+    outcome = "dry run, not claimed" if dry_run else "claimed: moved to Dispatched"
+    print(f"Picked {issue['identifier']} ({outcome}).")
 
     return 0
 

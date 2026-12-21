@@ -11,7 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-SETTINGS = Path(__file__).resolve().parents[1] / "settings.json"
+SETTINGS = Path(__file__).resolve().parents[2] / "settings.json"
 EM_DASH = chr(0x2014)
 
 
