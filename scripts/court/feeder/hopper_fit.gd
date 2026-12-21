@@ -20,6 +20,7 @@ func _init(
 	dial_inset: DialInset
 ) -> void:
 	assert(layout != null and hopper_grab != null and drop_collision != null)
+	assert(serve_point != null and dial_inset != null)
 
 	_layout = layout
 	_hopper_grab = hopper_grab
