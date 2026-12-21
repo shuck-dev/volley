@@ -324,19 +324,7 @@ func _nearest_ball_under(press_position: Vector2, fallback: Ball) -> Ball:
 		return fallback
 
 	# The query searches the default canvas only, so a held ball under a CanvasLayer is no candidate.
-	var query := PhysicsPointQueryParameters2D.new()
-	query.position = press_position
-	query.collide_with_areas = true
-	query.collide_with_bodies = false
-
-	var hit_areas: Array[GrabArea] = []
-
-	for hit: Dictionary in get_world_2d().direct_space_state.intersect_point(query):
-		var collider: Object = hit["collider"]
-		var grab_area := collider as GrabArea
-
-		if grab_area != null and grab_area.input_pickable:
-			hit_areas.append(grab_area)
+	var hit_areas: Array[GrabArea] = GrabArea.pickable_at(get_world_2d(), press_position)
 
 	var nearest: Ball = fallback
 	var nearest_distance: float = fallback.global_position.distance_squared_to(press_position)

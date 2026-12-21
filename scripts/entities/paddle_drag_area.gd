@@ -22,24 +22,8 @@ func _on_input_event(_viewport: Node, event: InputEvent, _shape_index: int) -> v
 
 	var press_position: Vector2 = get_canvas_transform().affine_inverse() * mouse_button.position
 
-	if _is_ball_under(press_position):
+	# Every pickable area under the press hears it, so a ball's grab would otherwise drag Sam too.
+	if not GrabArea.pickable_at(get_world_2d(), press_position).is_empty():
 		return
 
 	pressed.emit(press_position)
-
-
-# Every pickable area under the press hears it, so a ball's grab would otherwise drag Sam too.
-func _is_ball_under(press_position: Vector2) -> bool:
-	var query := PhysicsPointQueryParameters2D.new()
-	query.position = press_position
-	query.collide_with_areas = true
-	query.collide_with_bodies = false
-
-	for hit: Dictionary in get_world_2d().direct_space_state.intersect_point(query):
-		var collider: Object = hit["collider"]
-		var grab_area := collider as GrabArea
-
-		if grab_area != null and grab_area.input_pickable:
-			return true
-
-	return false

@@ -37,6 +37,25 @@ static func set_debug_visible(value: bool, tree: SceneTree) -> void:
 		tree.call_group(&"grab_areas", "queue_redraw")
 
 
+## Every pickable grab area in [param world] whose shape holds [param point].
+static func pickable_at(world: World2D, point: Vector2) -> Array[GrabArea]:
+	var query := PhysicsPointQueryParameters2D.new()
+	query.position = point
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+
+	var hit_areas: Array[GrabArea] = []
+
+	for hit: Dictionary in world.direct_space_state.intersect_point(query):
+		var collider: Object = hit["collider"]
+		var grab_area := collider as GrabArea
+
+		if grab_area != null and grab_area.input_pickable:
+			hit_areas.append(grab_area)
+
+	return hit_areas
+
+
 ## Sets the grab circle to the authored radius scaled by [member hitbox_inflation].
 func inflate_to(authored_radius: float) -> void:
 	var circle: CircleShape2D = collision_shape.shape as CircleShape2D
