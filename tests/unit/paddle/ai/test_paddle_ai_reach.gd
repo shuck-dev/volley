@@ -39,6 +39,7 @@ var target_cases: Array = (
 			[260.0, 350.0, true, 265.0],  # grounded low ball
 			[260.0, 100.0, true, NAN],  # grounded window misses bottom
 			[265.4, 361.3, true, 265.4],  # grounded a hair past the floor holds still
+			[266.1, 361.3, true, 265.0],  # grounded just past the overshoot tolerance clamps back
 		]
 	)
 )
