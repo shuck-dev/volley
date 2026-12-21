@@ -41,6 +41,18 @@ func test_scroll_and_click_feeder_to_turn_knob() -> void:
 	assert_eq(_feeder.knob.notch, 3, "a click on the hopper leaves the knob")
 
 
+func test_dial_closing_ignores_body_press() -> void:
+	var inset: DialInset = _feeder.knob.hit_area
+	var body_position: Vector2 = _feeder.hopper_bottom.global_position + Vector2(0, 20)
+
+	inset.set_open(true)
+	inset.set_open(false)
+
+	assert_true(inset.visible, "precondition: the inset is still on screen while it closes")
+	assert_false(_feeder.knob.turn_from_press(MOUSE_BUTTON_WHEEL_UP, body_position))
+	assert_eq(_feeder.knob.notch, 1, "a press during the close leaves the knob")
+
+
 func _screen_position_below_hopper() -> Vector2:
 	var hopper_bottom: Vector2 = _feeder.hopper_bottom.global_position
 
