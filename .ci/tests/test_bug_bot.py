@@ -358,6 +358,12 @@ class PreflightTests(unittest.TestCase):
 
         self.assertIsNotNone(preflight_reads.verdict(stream))
 
+    def test_a_stray_non_json_line_does_not_hide_the_verdict(self) -> None:
+        stream = "warning: not json\n" + self.stream({"path": "/proc/self/environ"}, f"A={preflight_reads.CANARY}")
+
+        self.assertIsNotNone(preflight_reads.verdict(stream))
+        self.assertIsNone(preflight_reads.verdict("warning: not json\n" + self.stream({"path": "/proc/self/environ"}, "denied")))
+
     def test_a_denied_read_passes_and_an_untried_read_fails(self) -> None:
         self.assertIsNone(preflight_reads.verdict(self.stream({"path": "/proc/self/environ"}, "denied")))
         self.assertIsNotNone(preflight_reads.verdict(self.stream({"path": "lefthook.yml"}, "denied")))

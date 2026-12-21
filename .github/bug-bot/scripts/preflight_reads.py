@@ -41,7 +41,12 @@ def check_command(stage_name, staged, workspace):
 
 def tool_blocks(stream_text, block_type):
     for line in filter(str.strip, stream_text.splitlines()):
-        body = json.loads(line).get("message")
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+
+        body = event.get("message") if isinstance(event, dict) else None
 
         if not isinstance(body, dict):
             continue
