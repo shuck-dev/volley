@@ -159,6 +159,25 @@ func _process(delta: float) -> void:
 		_restart_countdown()
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	var mouse_button := event as InputEventMouseButton
+
+	if mouse_button == null or not mouse_button.pressed:
+		return
+
+	var mouse_position: Vector2 = get_global_mouse_position()
+	var is_over_hopper: bool = _hopper.grab_rect().has_point(to_local(mouse_position))
+
+	# A press over the hopper lifts a ball out, so only a scroll turns the knob there.
+	var is_hopper_press: bool = is_over_hopper and mouse_button.button_index == MOUSE_BUTTON_LEFT
+
+	if is_hopper_press or not contains_point(mouse_position):
+		return
+
+	if knob.turn_from_press(mouse_button.button_index, mouse_position):
+		get_viewport().set_input_as_handled()
+
+
 func _draw() -> void:
 	var loaded: Array[String] = _loaded_balls()
 
