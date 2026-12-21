@@ -86,7 +86,7 @@ var _held_key: String = ""
 var _seconds_since_hovered: float = INF
 var _is_shut_until_left: bool = false
 var _is_serve_due: bool = false
-var _starting_drop_width: float = 0.0
+var _hit_fit: HopperFit
 var _wear: FeederWear
 
 
@@ -116,7 +116,7 @@ func _ready() -> void:
 	_painter.tube_rim_texture = tube_rim_texture
 	_painter.loaded_ball_colour = loaded_ball_colour
 
-	_take_own_hit_shapes()
+	_hit_fit = HopperFit.new(_hopper, hopper_grab, _get_collision_shape(), serve_point, dial_inset)
 	_fit_hopper()
 	_restart_countdown()
 
@@ -314,38 +314,13 @@ func _on_serve_timer_timeout() -> void:
 	_is_serve_due = true
 
 
-# The scene's shapes are shared resources, so the feeder resizes its own copies.
-func _take_own_hit_shapes() -> void:
-	hopper_grab.collision_shape.shape = hopper_grab.collision_shape.shape.duplicate()
-	_get_collision_shape().shape = _get_collision_shape().shape.duplicate()
-	_starting_drop_width = (_get_collision_shape().shape as RectangleShape2D).size.x
-
-
 func _fit_hopper() -> void:
 	_hopper.capacity = capacity()
 	_hopper.balls_per_tube = balls_per_tube
 	_hopper.tube_width = tube_width
 	_hopper.foot = hopper_bottom.position
 
-	_fit_hit_shapes()
-	_fit_body_ends()
-
-
-func _fit_hit_shapes() -> void:
-	var grab_rect: Rect2 = _hopper.grab_rect()
-	var grab_rectangle := hopper_grab.collision_shape.shape as RectangleShape2D
-	var drop_rectangle := _get_collision_shape().shape as RectangleShape2D
-
-	grab_rectangle.size = grab_rect.size
-	hopper_grab.position = grab_rect.get_center()
-	drop_rectangle.size.x = maxf(_starting_drop_width, _hopper.body_width())
-
-
-# The dial cap and the serve mouth are painted on the chassis ends, so they move as it grows.
-func _fit_body_ends() -> void:
-	serve_point.position = _hopper.serve_mouth()
-	dial_inset.dial_point.position = _hopper.dial_cap()
-	dial_inset.follow_marker()
+	_hit_fit.fit()
 
 
 func _has_broken() -> bool:
