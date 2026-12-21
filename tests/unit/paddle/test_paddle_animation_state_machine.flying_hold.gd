@@ -43,9 +43,12 @@ func test_flying_down_enters_once_when_touch_steps_3_pixels_every_8_frames() -> 
 	assert_signal_emit_count(_machine, "state_changed", 1)
 
 
-func test_flying_down_enters_within_4_frames_when_keyboard_moves_4_7_pixels_a_frame() -> void:
-	for _frame in 4:
-		_machine.update(false, KEYBOARD_STEP)
+func test_flying_down_enters_on_third_frame_when_keyboard_moves_4_7_pixels_a_frame() -> void:
+	_run(KEYBOARD_STEP, 2)
+
+	assert_eq(_machine.get_state(), &"ready_flying")
+
+	_run(KEYBOARD_STEP, 1)
 
 	assert_eq(_machine.get_state(), &"flying_down")
 
@@ -95,6 +98,23 @@ func test_states_emitted_keep_flying_through_swing_when_keyboard_runs_up() -> vo
 	_run(-KEYBOARD_STEP, 3)
 
 	assert_eq(_emitted, [&"flying_up", &"swing_flying", &"flying_up"] as Array[StringName])
+
+
+func test_flying_down_fires_when_swing_ends_after_motion_reverses_during_swing() -> void:
+	_run(-KEYBOARD_STEP, 5)
+	_machine.start_swing(false)
+	_run(KEYBOARD_STEP, 5)
+	_machine.finish_swing(false)
+
+	assert_eq(_machine.get_state(), &"flying_down")
+
+
+func test_ready_flying_fires_when_paddle_lands_then_leaves_ground_without_motion() -> void:
+	_run(KEYBOARD_STEP, 5)
+	_machine.update(true, 0.0)
+	_machine.update(false, 0.0)
+
+	assert_eq(_machine.get_state(), &"ready_flying")
 
 
 func _run(step: float, frames: int) -> void:
