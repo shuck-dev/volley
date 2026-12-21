@@ -1,7 +1,11 @@
+class_name DevShopPanel
 extends PanelContainer
 
 const COLUMN_COUNT := 5
 const HEADERS: PackedStringArray = ["key", "level", "cost", "balance", "status"]
+
+## The shop config ball prices follow, null while no shop is in the tree.
+var shop_config: ShopConfig
 
 var _content: VBoxContainer
 var _grid: GridContainer
@@ -99,8 +103,12 @@ func _refresh() -> void:
 
 func _row_values(item_def: BallDefinition) -> PackedStringArray:
 	var level: int = BallManager.get_level(item_def.key)
-	var cost: int = ShopPricing.price_for(item_def)
 	var balance: int = EconomyManager.get_soul_balance()
+
+	if shop_config == null:
+		return PackedStringArray([item_def.key, str(level), "-", str(balance), "no shop"])
+
+	var cost: int = ShopPricing.price_for(item_def, shop_config)
 
 	return PackedStringArray(
 		[

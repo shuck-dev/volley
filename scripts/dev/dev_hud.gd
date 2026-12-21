@@ -6,12 +6,15 @@ const PADDLE_DEV_OVERLAY_SCENE := "res://scenes/dev/paddle_dev_overlay.tscn"
 @export var dev_panel_container: PanelContainer
 @export var art_panel: VBoxContainer
 @export var player_sprite: PlayerSprite
+@export var item_panel: DevItemPanel
+@export var shop_panel: DevShopPanel
 
 @export_group("Overlay")
 @export var dev_bounce_overlay: DevBounceOverlay
 @export var soul_bound_overlay: SoulBoundOverlay
 
 var _court: Court
+var _shop: Shop
 var _perspective_guide: PerspectiveGuide
 var _reference_sketch: ReferenceSketch
 var _player_overlay: DevOverlay
@@ -29,6 +32,9 @@ func _ready() -> void:
 	# The main scene is already in the tree by now, so node_added never fired for its court.
 	for existing_court: Court in get_tree().root.find_children("*", "Court", true, false):
 		_track_court(existing_court)
+
+	for existing_shop: Shop in get_tree().root.find_children("*", "Shop", true, false):
+		_track_shop(existing_shop)
 
 	for existing_guide: PerspectiveGuide in get_tree().root.find_children(
 		"*", "PerspectiveGuide", true, false
@@ -52,6 +58,11 @@ func _on_node_added(node: Node) -> void:
 	if court != null:
 		_track_court(court)
 
+	var shop := node as Shop
+
+	if shop != null:
+		_track_shop(shop)
+
 	var guide := node as PerspectiveGuide
 
 	if guide != null:
@@ -61,6 +72,23 @@ func _on_node_added(node: Node) -> void:
 
 	if sketch != null:
 		_track_sketch(sketch)
+
+
+func _track_shop(shop: Shop) -> void:
+	_shop = shop
+	_push_shop_config(shop.config)
+	shop.tree_exiting.connect(_clear_shop.bind(shop), CONNECT_ONE_SHOT)
+
+
+func _clear_shop(shop: Shop) -> void:
+	if _shop == shop:
+		_shop = null
+		_push_shop_config(null)
+
+
+func _push_shop_config(config: ShopConfig) -> void:
+	item_panel.shop_config = config
+	shop_panel.shop_config = config
 
 
 func _track_guide(guide: PerspectiveGuide) -> void:

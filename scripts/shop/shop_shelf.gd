@@ -8,13 +8,18 @@ signal item_added(item: ShopItem)
 
 const ShopItemScene: PackedScene = preload("res://scenes/shop/shop_item.tscn")
 
-## How many balls the shelf offers and how restocks are priced.
-@export var config: ShopConfig
-
-## The controller handed to every item the shelf lays out.
-var drag_controller: ItemDragController
-
+var _config: ShopConfig
+var _drag_controller: ItemDragController
 var _items: Array[ShopItem] = []
+
+
+## Hands the shelf the config its offering and prices follow, and the controller every item carries.
+func setup(config: ShopConfig, drag_controller: ItemDragController) -> void:
+	assert(config != null, "ShopShelf.setup needs the shop's config")
+	assert(drag_controller != null, "ShopShelf.setup needs a drag controller")
+
+	_config = config
+	_drag_controller = drag_controller
 
 
 ## Clears the shelf and rolls a fresh offering onto it.
@@ -88,8 +93,8 @@ func _add_item(definition: BallDefinition) -> void:
 
 	_items.append(item)
 
-	item.configure(definition)
-	item.drag_controller = drag_controller
+	item.configure(definition, _config)
+	item.drag_controller = _drag_controller
 
 	item_added.emit(item)
 
@@ -98,7 +103,7 @@ func _roll_offering() -> Array[BallDefinition]:
 	var available: Array[BallDefinition] = _available()
 	available.shuffle()
 
-	return available.slice(0, config.display_slots)
+	return available.slice(0, _config.display_slots)
 
 
 func _available() -> Array[BallDefinition]:

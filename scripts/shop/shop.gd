@@ -3,11 +3,10 @@
 class_name Shop
 extends Control
 
-const DEFAULT_CONFIG: ShopConfig = preload("res://resources/shop_config.tres")
 const BESIDE_GAP: float = 16.0
 
 ## Restock pricing and how many balls the shelf offers.
-@export var config: ShopConfig = DEFAULT_CONFIG
+@export var config: ShopConfig
 
 ## The button that raises the table and lowers it again.
 @export var shop_button: Button
@@ -73,7 +72,7 @@ func _ready() -> void:
 	shop_button.focus_mode = Control.FOCUS_NONE
 	shop_button.pressed.connect(toggle_table)
 
-	shelf.drag_controller = drag_controller
+	shelf.setup(config, drag_controller)
 	shelf.restock()
 
 	restock_button.focus_mode = Control.FOCUS_NONE
