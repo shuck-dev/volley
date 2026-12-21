@@ -172,6 +172,15 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("no run record", summary)
 
+    def test_the_heading_follows_dry_run(self) -> None:
+        _, dry_summary, _ = self.run_report(dry_run=True, records=True)
+        _, real_summary, _ = self.run_report(dry_run=False, records=True)
+        _, real_missing_summary, _ = self.run_report(dry_run=False, records=False)
+
+        self.assertTrue(dry_summary.startswith("## Dry run"))
+        self.assertTrue(real_summary.startswith("## Run"))
+        self.assertTrue(real_missing_summary.startswith("## Run"))
+
     def test_a_real_run_with_no_run_record_fails(self) -> None:
         code, _, write_document = self.run_report(dry_run=False, records=False)
 
