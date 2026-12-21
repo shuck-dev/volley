@@ -127,7 +127,7 @@ class ReportTests(unittest.TestCase):
         self.assertIn("scripts/ball.gd:42", body)
         self.assertIn("A headless test can reproduce it.", body)
 
-    def run_report(self, dry_run, records, write_error=None):
+    def run_report(self, dry_run, records, write_error=None, drop=()):
         """Run report.main in a temporary folder, returning its exit code, summary text and document writes.
 
         A raised error is kept on self.raised and the exit code is None."""
@@ -148,6 +148,9 @@ class ReportTests(unittest.TestCase):
                     },
                     "subtype": "success", "billable_tokens": 1, "first_turn_usage": {}, "partial_text": "",
                 }))
+
+            for name in drop:
+                (Path(folder) / name).unlink()
 
             environment = {
                 "GITHUB_STEP_SUMMARY": str(summary),
@@ -180,6 +183,16 @@ class ReportTests(unittest.TestCase):
         self.assertTrue(dry_summary.startswith("## Dry run"))
         self.assertTrue(real_summary.startswith("## Run"))
         self.assertTrue(real_missing_summary.startswith("## Run"))
+
+    def test_a_missing_record_names_the_file(self) -> None:
+        _, summary, _ = self.run_report(dry_run=True, records=False)
+
+        self.assertIn("Missing: pick.json, run.json.", summary)
+
+    def test_a_missing_record_names_only_the_missing_file(self) -> None:
+        _, summary, _ = self.run_report(dry_run=True, records=True, drop=("run.json",))
+
+        self.assertIn("Missing: run.json.", summary)
 
     def test_a_real_run_with_no_run_record_fails(self) -> None:
         code, _, write_document = self.run_report(dry_run=False, records=False)

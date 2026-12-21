@@ -86,8 +86,10 @@ def main():
     pick_file = Path(os.environ["PICK_FILE"])
 
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
-        if not run_file.exists() or not pick_file.exists():
-            summary.write(f"{heading(dry_run)}\n\nThe stage produced no run record, so there is no diagnosis.\n")
+        missing = [file.name for file in (pick_file, run_file) if not file.exists()]
+
+        if missing:
+            summary.write(f"{heading(dry_run)}\n\nThe stage produced no run record, so there is no diagnosis. Missing: {', '.join(missing)}.\n")
 
             return 0 if dry_run else 1
 
