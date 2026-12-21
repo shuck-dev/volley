@@ -116,7 +116,7 @@ pre-commit:
         - "build/**"
       run: python3 .ci/check_comments.py {staged_files}
     ci-tests:
-      glob: "{.ci/{check_comments.py,check_folder_layout.py,check_gut_output.py,check_lint_tool_versions.py,gdscript/check_gd_spacing.py,gdscript/spacing/**,gdscript/check_python_file_length.py,gdscript/check_script_warnings.py,tests/**},.github/scripts/post_audio_previews.py,.github/bug-bot/scripts/**}"
+      glob: "{.ci/{check_comments.py,comments/**,check_folder_layout.py,check_gut_output.py,check_lint_tool_versions.py,gdscript/check_gd_spacing.py,gdscript/spacing/**,gdscript/check_python_file_length.py,gdscript/check_script_warnings.py,tests/**},.github/scripts/post_audio_previews.py,.github/bug-bot/scripts/**}"
       run: python3 -m unittest discover -s .ci/tests
     docs-prose:
       glob: "docs/**/*.md"

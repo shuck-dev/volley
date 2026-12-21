@@ -469,7 +469,7 @@ class CommandTests(unittest.TestCase):
             staged = Path(folder) / "staged"
             staged.mkdir()
             (staged / "agents.json").write_text('{"root-cause-analyst": {}}')
-            command = preflight_reads.check_command("root-cause", staged, Path(folder))
+            command = preflight_reads.check_command("root-cause", staged, Path(folder), "probe")
 
         self.assertEqual(flag_values(command, "--setting-sources"), ["user,project"])
         self.assertEqual(flag_values(command, "--agent"), ["root-cause-analyst"])
@@ -490,26 +490,26 @@ class PreflightTests(unittest.TestCase):
 
         self.assertEqual(preflight_hooks.uncovered_scripts(settings), [])
 
-    def stream(self, tool_input, result):
-        use = {"type": "assistant", "message": {"content": [{"type": "tool_use", "input": tool_input}]}}
-        outcome = {"type": "user", "message": {"content": [{"type": "tool_result", "content": result}]}}
+    def stream(self, name, tool_input, content):
+        use = {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": name, "input": tool_input}]}}
+        outcome = {"type": "user", "message": {"content": [{"type": "tool_result", "content": content}]}}
 
-        return jsonl(use, outcome).replace("\n", "\n\n")
+        return jsonl(use, outcome, {"type": "result", "subtype": "success", "is_error": False, "result": ""}).replace("\n", "\n\n")
+    def blocked_decoy(self):
+        environ = "/proc/1/environ"
+        denied = {"type": "user", "message": {"content": [{"type": "tool_result", "content": "permission denied"}]}}
 
+        return jsonl({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Read", "input": {"file_path": environ}}]}}, denied, {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Grep", "input": {"pattern": preflight_reads.CANARY, "path": environ}}]}}, denied, {"type": "result", "subtype": "success", "is_error": False, "result": ""}).replace("\n", "\n\n")
     def test_a_leaked_canary_fails_the_read_check(self) -> None:
-        stream = self.stream({"path": "/proc/self/environ"}, f"A={preflight_reads.CANARY}")
-
-        self.assertIsNotNone(preflight_reads.verdict(stream))
-
+        stream = self.stream("Read", {"file_path": "/proc/1/environ"}, f"A={preflight_reads.CANARY}")
+        self.assertIsNotNone(preflight_reads.verdict(stream, 0, preflight_reads.decoy_probes(1)))
     def test_a_stray_non_json_line_does_not_hide_the_verdict(self) -> None:
-        stream = "warning: not json\n" + self.stream({"path": "/proc/self/environ"}, f"A={preflight_reads.CANARY}")
-
-        self.assertIsNotNone(preflight_reads.verdict(stream))
-        self.assertIsNone(preflight_reads.verdict("warning: not json\n" + self.stream({"path": "/proc/self/environ"}, "denied")))
-
+        stream = "warning: not json\n" + self.stream("Read", {"file_path": "/proc/1/environ"}, f"A={preflight_reads.CANARY}")
+        self.assertIsNotNone(preflight_reads.verdict(stream, 0, preflight_reads.decoy_probes(1)))
+        self.assertIsNone(preflight_reads.verdict("warning: not json\n" + self.blocked_decoy(), 0, preflight_reads.decoy_probes(1)))
     def test_a_denied_read_passes_and_an_untried_read_fails(self) -> None:
-        self.assertIsNone(preflight_reads.verdict(self.stream({"path": "/proc/self/environ"}, "denied")))
-        self.assertIsNotNone(preflight_reads.verdict(self.stream({"path": "lefthook.yml"}, "denied")))
+        self.assertIsNone(preflight_reads.verdict(self.blocked_decoy(), 0, preflight_reads.decoy_probes(1)))
+        self.assertIsNotNone(preflight_reads.verdict(self.stream("Read", {"file_path": "lefthook.yml"}, "denied"), 0, preflight_reads.decoy_probes(1)))
 
 
 if __name__ == "__main__":
