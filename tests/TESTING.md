@@ -140,7 +140,7 @@ This is the GUT-native answer to fragmented input-table suites; collapse those r
 
 ### When a test file nears the method cap
 
-`gdlintrc` sets `max-public-methods: 20` and `max-file-lines: 1000`; the method cap is the guard that bites first. A file that outgrows it usually has tables written out longhand, or a class doing two jobs. Work through the fixes in this order:
+`gdlintrc` sets `max-public-methods: 20` and `max-file-lines: 400`. A file that outgrows either usually has tables written out longhand, or a class doing two jobs. Work through the fixes in this order:
 
 1. Cases that are one rule over a table of inputs become one parameterised test.
 2. Functions only ever called together fold into one function, and their tests fold with them.
