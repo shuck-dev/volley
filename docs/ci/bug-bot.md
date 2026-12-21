@@ -17,7 +17,7 @@ The schedule, the nightly count and token cap, the Linear comment, and the fix, 
 
 ## What the agent can reach
 
-Only the pick and report jobs hold `LINEAR_API_KEY`, and the report job holds it only on a real run. Only the Claude steps hold `CLAUDE_CODE_OAUTH_TOKEN`, and they sit in the root-cause job. The agent has no push credential and no Linear key. The workflow runs on `workflow_dispatch` only and never on `pull_request`, because a pull request trigger would expose the secrets. `carnival-urgent.yml` stays off pull request for the same reason.
+Only the pick and report jobs hold `LINEAR_API_KEY`, and the report job holds it only on a real run. Only the Claude steps hold `CLAUDE_CODE_OAUTH_TOKEN`, and they sit in the root-cause job. The agent has no push credential and no Linear key. The pick job's `LINEAR_API_KEY` now writes, because it moves the bug to Dispatched, and any account with write access to the repository can dispatch a branch that uses it. No environment gate guards it yet. The workflow runs on `workflow_dispatch` only and never on `pull_request`, because a pull request trigger would expose the secrets. `carnival-urgent.yml` stays off pull request for the same reason.
 
 `stage.py` copies only what the bot may read into a folder called the staged folder. The file tools `Read`, `Grep` and `Glob` reach only the workspace and the staged folder. Reads of `/proc`, `/sys` and `/etc` are denied, and there is no shell. History can return in a sandboxed stage later.
 
