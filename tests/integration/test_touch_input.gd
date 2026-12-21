@@ -4,6 +4,7 @@ const UI_TIMEOUT_SECONDS: float = 2.0
 const COURT_OFFSET: Vector2 = Vector2(50, -25)
 const LANDING_TOLERANCE: Vector2 = Vector2(5, 5)
 const SAM_DRAG_OFFSET: Vector2 = Vector2(0, -120)
+const SAM_POSITION_TOLERANCE: float = 1.0
 
 # Enough frames for Sam to walk the drag offset at base speed, with room to settle.
 const SAM_DRAG_FRAMES: int = 120
@@ -268,17 +269,22 @@ func test_finger_drag_sam_up_and_down() -> void:
 		InputTestHelpers.screen_position_of(self, sam.global_position + SAM_DRAG_OFFSET)
 	)
 
-	await _wait_physics_frames(SAM_DRAG_FRAMES)
+	await InputTestHelpers.wait_physics_frames(self, SAM_DRAG_FRAMES)
 
 	assert_almost_eq(
-		sam.global_position.y, start_y + SAM_DRAG_OFFSET.y, 1.0, "Sam follows the finger up"
+		sam.global_position.y,
+		start_y + SAM_DRAG_OFFSET.y,
+		SAM_POSITION_TOLERANCE,
+		"Sam follows the finger up"
 	)
 
 	InputTestHelpers.touch_move_to(InputTestHelpers.screen_position_of(self, Vector2(0, start_y)))
 
-	await _wait_physics_frames(SAM_DRAG_FRAMES)
+	await InputTestHelpers.wait_physics_frames(self, SAM_DRAG_FRAMES)
 
-	assert_almost_eq(sam.global_position.y, start_y, 1.0, "Sam follows the finger back down")
+	assert_almost_eq(
+		sam.global_position.y, start_y, SAM_POSITION_TOLERANCE, "Sam follows the finger back down"
+	)
 
 	await InputTestHelpers.touch_release_at(
 		self, InputTestHelpers.screen_position_of(self, Vector2(0, start_y))
@@ -308,7 +314,9 @@ func test_finger_drag_ball_off_sam() -> void:
 
 	assert_not_null(landed, "the finger carries the ball off Sam to the court")
 	assert_almost_eq(landed.global_position, drop_position, LANDING_TOLERANCE)
-	assert_almost_eq(sam.global_position.y, start_y, 1.0, "Sam stays put under the ball drag")
+	assert_almost_eq(
+		sam.global_position.y, start_y, SAM_POSITION_TOLERANCE, "Sam stays put under the ball drag"
+	)
 
 
 func _first_stocked_item(shop: Shop) -> ShopItem:
@@ -329,8 +337,3 @@ func _own_path_to(upgrade_key: StringName) -> void:
 
 		SaveManager.upgrades.levels[required_key] = definition.levels.size()
 		required_key = definition.required_upgrade
-
-
-func _wait_physics_frames(frames: int) -> void:
-	for frame in frames:
-		await get_tree().physics_frame
