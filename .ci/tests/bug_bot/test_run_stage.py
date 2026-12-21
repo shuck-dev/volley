@@ -3,6 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+TESTS = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(TESTS))
 SCRIPTS = Path(__file__).resolve().parents[3] / ".github" / "bug-bot" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(SCRIPTS / "preflight"))
@@ -102,3 +104,7 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(flag_values(command, "--setting-sources"), ["user,project"])
         self.assertEqual(flag_values(command, "--agent"), ["root-cause-analyst"])
         self.assertEqual(flag_values(command, "--agents"), ['{"root-cause-analyst": {}}'])
+
+
+if __name__ == "__main__":
+    unittest.main()

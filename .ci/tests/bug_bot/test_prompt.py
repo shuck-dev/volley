@@ -2,6 +2,8 @@ import sys
 import unittest
 from pathlib import Path
 
+TESTS = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(TESTS))
 SCRIPTS = Path(__file__).resolve().parents[3] / ".github" / "bug-bot" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(SCRIPTS / "preflight"))
@@ -20,3 +22,7 @@ class PromptTests(unittest.TestCase):
         tree = "\x1b[1mtrunk_volley\x1b[0m\n  - leaf\ntrunk_who_i_am\n  - secret\ntrunk_docs\n  - page"
 
         self.assertEqual(prompt.mounted_tree(tree), "trunk_volley\n  - leaf\ntrunk_docs\n  - page")
+
+
+if __name__ == "__main__":
+    unittest.main()

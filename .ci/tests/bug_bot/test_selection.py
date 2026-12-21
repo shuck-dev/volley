@@ -2,6 +2,8 @@ import sys
 import unittest
 from pathlib import Path
 
+TESTS = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(TESTS))
 SCRIPTS = Path(__file__).resolve().parents[3] / ".github" / "bug-bot" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(SCRIPTS / "preflight"))
@@ -32,3 +34,7 @@ class SelectionTests(unittest.TestCase):
         ordered = [issue["identifier"] for issue in selection.order_candidates(issues)]
 
         self.assertEqual(ordered, ["urgent", "low-old", "low-new", "none"])
+
+
+if __name__ == "__main__":
+    unittest.main()

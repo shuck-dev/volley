@@ -6,6 +6,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+TESTS = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(TESTS))
 SCRIPTS = Path(__file__).resolve().parents[3] / ".github" / "bug-bot" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(SCRIPTS / "preflight"))
@@ -212,3 +214,7 @@ class DocumentTests(unittest.TestCase):
         self.assertIn("Throw twice.", body)
         self.assertIn("Stop reason: success.", body)
         self.assertIn("[Bug bot run](https://example.test/run/1)", body)
+
+
+if __name__ == "__main__":
+    unittest.main()

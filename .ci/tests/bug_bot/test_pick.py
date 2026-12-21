@@ -6,6 +6,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+TESTS = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(TESTS))
 SCRIPTS = Path(__file__).resolve().parents[3] / ".github" / "bug-bot" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(SCRIPTS / "preflight"))
@@ -114,3 +116,7 @@ class PickTests(unittest.TestCase):
 
         self.assertEqual([issue["identifier"] for issue in ordered], ["SH-1", "SH-2"])
         self.assertEqual(cursors, [None, "next"])
+
+
+if __name__ == "__main__":
+    unittest.main()
