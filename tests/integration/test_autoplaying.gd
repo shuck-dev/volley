@@ -30,7 +30,7 @@ func test_press_autoplay_key() -> void:
 	assert_eq(tag.label.text, "Autoplay on")
 
 
-func test_serve_ball_with_autoplay_on() -> void:
+func test_serve_ball() -> void:
 	await _press_autoplay_key()
 
 	var ball: Ball = BallTestHelpers.put_ball_in_play("ball_alpha", SERVE_POSITION, SERVE_VELOCITY)
@@ -43,7 +43,7 @@ func test_serve_ball_with_autoplay_on() -> void:
 	assert_true(returned, "Sam sends the ball back without the player moving")
 
 
-func test_serve_low_ball_with_autoplay_on() -> void:
+func test_serve_low_ball() -> void:
 	await _press_autoplay_key()
 
 	var ball: Ball = BallTestHelpers.put_ball_in_play(
