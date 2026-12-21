@@ -3,6 +3,10 @@ extends GutTest
 const UI_TIMEOUT_SECONDS: float = 2.0
 const COURT_OFFSET: Vector2 = Vector2(50, -25)
 const LANDING_TOLERANCE: Vector2 = Vector2(5, 5)
+const SAM_DRAG_OFFSET: Vector2 = Vector2(0, -120)
+
+# Enough frames for Sam to walk the drag offset at base speed, with room to settle.
+const SAM_DRAG_FRAMES: int = 120
 
 
 func after_each() -> void:
@@ -248,6 +252,65 @@ func test_finger_drag_takes_feeder_ball_to_court() -> void:
 	assert_not_null(BallTracker.get_ball_for_key(ball_key))
 
 
+func test_finger_drag_sam_up_and_down() -> void:
+	VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
+
+	var venue: Venue = await VenueTestHelpers.open_venue(self)
+	var court: Court = VenueTestHelpers.find_in_venue(venue, "Court")
+	var sam: PlayerPaddle = court.player_paddle
+	var start_y: float = sam.global_position.y
+
+	await InputTestHelpers.touch_press_at(
+		self, InputTestHelpers.screen_position_of(self, sam.global_position)
+	)
+
+	InputTestHelpers.touch_move_to(
+		InputTestHelpers.screen_position_of(self, sam.global_position + SAM_DRAG_OFFSET)
+	)
+
+	await _wait_physics_frames(SAM_DRAG_FRAMES)
+
+	assert_almost_eq(
+		sam.global_position.y, start_y + SAM_DRAG_OFFSET.y, 1.0, "Sam follows the finger up"
+	)
+
+	InputTestHelpers.touch_move_to(InputTestHelpers.screen_position_of(self, Vector2(0, start_y)))
+
+	await _wait_physics_frames(SAM_DRAG_FRAMES)
+
+	assert_almost_eq(sam.global_position.y, start_y, 1.0, "Sam follows the finger back down")
+
+	await InputTestHelpers.touch_release_at(
+		self, InputTestHelpers.screen_position_of(self, Vector2(0, start_y))
+	)
+
+
+func test_finger_drag_ball_off_sam() -> void:
+	VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
+
+	var venue: Venue = await VenueTestHelpers.open_venue(self)
+	var court: Court = VenueTestHelpers.find_in_venue(venue, "Court")
+	var sam: PlayerPaddle = court.player_paddle
+	var start_y: float = sam.global_position.y
+
+	var ball_on_sam: Ball = BallTestHelpers.put_ball_in_play(
+		"ball_alpha", sam.global_position, Vector2.ZERO
+	)
+
+	var ball_key: String = ball_on_sam.ball_key
+	var drop_position: Vector2 = court.global_position + COURT_OFFSET
+
+	await InputTestHelpers.touch_drag_ball(
+		self, ball_on_sam, InputTestHelpers.screen_position_of(self, drop_position)
+	)
+
+	var landed: Ball = BallTracker.get_ball_for_key(ball_key)
+
+	assert_not_null(landed, "the finger carries the ball off Sam to the court")
+	assert_almost_eq(landed.global_position, drop_position, LANDING_TOLERANCE)
+	assert_almost_eq(sam.global_position.y, start_y, 1.0, "Sam stays put under the ball drag")
+
+
 func _first_stocked_item(shop: Shop) -> ShopItem:
 	for child: Node in shop.shelf.get_children():
 		var item := child as ShopItem
@@ -266,3 +329,8 @@ func _own_path_to(upgrade_key: StringName) -> void:
 
 		SaveManager.upgrades.levels[required_key] = definition.levels.size()
 		required_key = definition.required_upgrade
+
+
+func _wait_physics_frames(frames: int) -> void:
+	for frame in frames:
+		await get_tree().physics_frame
