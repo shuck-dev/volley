@@ -157,10 +157,15 @@ static func release_key(physical_keycode: Key) -> void:
 static func hold_key(test: GutTest, physical_keycode: Key, physics_frames: int) -> void:
 	press_key(physical_keycode)
 
-	for frame in physics_frames:
-		await test.get_tree().physics_frame
+	await wait_physics_frames(test, physics_frames)
 
 	release_key(physical_keycode)
+
+
+## Waits out a span of physics frames, the steps a held input moves Sam by.
+static func wait_physics_frames(test: GutTest, physics_frames: int) -> void:
+	for _frame in physics_frames:
+		await test.get_tree().physics_frame
 
 
 static func _send_key(physical_keycode: Key, pressed: bool) -> void:

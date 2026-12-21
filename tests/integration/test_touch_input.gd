@@ -3,6 +3,11 @@ extends GutTest
 const UI_TIMEOUT_SECONDS: float = 2.0
 const COURT_OFFSET: Vector2 = Vector2(50, -25)
 const LANDING_TOLERANCE: Vector2 = Vector2(5, 5)
+const SAM_DRAG_OFFSET: Vector2 = Vector2(0, -120)
+const SAM_POSITION_TOLERANCE: float = 1.0
+
+# Enough frames for Sam to walk the drag offset at base speed, with room to settle.
+const SAM_DRAG_FRAMES: int = 120
 
 
 func after_each() -> void:
@@ -246,6 +251,44 @@ func test_finger_drag_takes_feeder_ball_to_court() -> void:
 
 	assert_eq(BallManager.get_placement(ball_key), Placement.Location.ON_COURT)
 	assert_not_null(BallTracker.get_ball_for_key(ball_key))
+
+
+func test_finger_drag_sam_up_and_down() -> void:
+	VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
+
+	var venue: Venue = await VenueTestHelpers.open_venue(self)
+	var court: Court = VenueTestHelpers.find_in_venue(venue, "Court")
+	var sam: PlayerPaddle = court.player_paddle
+	var start_y: float = sam.global_position.y
+
+	await InputTestHelpers.touch_press_at(
+		self, InputTestHelpers.screen_position_of(self, sam.global_position)
+	)
+
+	InputTestHelpers.touch_move_to(
+		InputTestHelpers.screen_position_of(self, sam.global_position + SAM_DRAG_OFFSET)
+	)
+
+	await InputTestHelpers.wait_physics_frames(self, SAM_DRAG_FRAMES)
+
+	assert_almost_eq(
+		sam.global_position.y,
+		start_y + SAM_DRAG_OFFSET.y,
+		SAM_POSITION_TOLERANCE,
+		"Sam follows the finger up"
+	)
+
+	InputTestHelpers.touch_move_to(InputTestHelpers.screen_position_of(self, Vector2(0, start_y)))
+
+	await InputTestHelpers.wait_physics_frames(self, SAM_DRAG_FRAMES)
+
+	assert_almost_eq(
+		sam.global_position.y, start_y, SAM_POSITION_TOLERANCE, "Sam follows the finger back down"
+	)
+
+	await InputTestHelpers.touch_release_at(
+		self, InputTestHelpers.screen_position_of(self, Vector2(0, start_y))
+	)
 
 
 func _first_stocked_item(shop: Shop) -> ShopItem:

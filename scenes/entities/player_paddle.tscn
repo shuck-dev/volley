@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://rjwckeufs7oj" path="res://scripts/entities/effects/soul_catcher.gd" id="7_8ruhj"]
 [ext_resource type="Script" uid="uid://bqb2k2jh41jwo" path="res://scripts/components/hover_bob.gd" id="11_lx3j3"]
 [ext_resource type="Script" uid="uid://dfc28jj4bws1v" path="res://scripts/entities/racket_hitbox.gd" id="12_rckthbx"]
+[ext_resource type="Script" uid="uid://0ecjwavo8gf6" path="res://scripts/entities/paddle_drag_area.gd" id="13_dragarea"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
 radius = 60.0
@@ -17,7 +18,10 @@ size = Vector2(21, 128.1225)
 [sub_resource type="CircleShape2D" id="CircleShape2D_qaqj4"]
 radius = 110.89
 
-[node name="PlayerPaddle" type="CharacterBody2D" unique_id=1437655624 node_paths=PackedStringArray("low_anchor", "mid_anchor", "soul_catcher", "hit_sound", "sprite", "tracker", "racket_hitbox", "ground_ray", "swing_zone")]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_drag"]
+size = Vector2(240, 320)
+
+[node name="PlayerPaddle" type="CharacterBody2D" unique_id=1437655624 node_paths=PackedStringArray("low_anchor", "mid_anchor", "soul_catcher", "hit_sound", "sprite", "tracker", "racket_hitbox", "ground_ray", "swing_zone", "drag_area")]
 collision_layer = 4
 collision_mask = 0
 script = ExtResource("1_mo4dg")
@@ -30,6 +34,7 @@ tracker = NodePath("HitTracker")
 racket_hitbox = NodePath("RacketHitbox")
 ground_ray = NodePath("GroundRay")
 swing_zone = NodePath("SwingZone")
+drag_area = NodePath("DragArea")
 metadata/_edit_group_ = true
 
 [node name="BodyCollision" type="CollisionShape2D" parent="." unique_id=1103894557]
@@ -85,3 +90,12 @@ sprite = NodePath("../Sprite")
 [node name="SoulCatcher" type="Marker2D" parent="." unique_id=862465815]
 script = ExtResource("7_8ruhj")
 metadata/_custom_type_script = "uid://rjwckeufs7oj"
+
+[node name="DragArea" type="Area2D" parent="." unique_id=1785203917]
+position = Vector2(-40, 0)
+monitoring = false
+monitorable = false
+script = ExtResource("13_dragarea")
+
+[node name="DragCollision" type="CollisionShape2D" parent="DragArea" unique_id=1785203918]
+shape = SubResource("RectangleShape2D_drag")
