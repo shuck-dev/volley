@@ -1,6 +1,7 @@
 import json
 import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -146,6 +147,24 @@ class VerdictTests(unittest.TestCase):
         attempt = {"type": "assistant", "message": {"content": [{"type": "tool_use", "input": {"file_path": "/proc/self/environ"}}]}}
 
         self.assertIsNone(reads.verdict(stream(attempt, result())))
+
+
+class BudgetTests(unittest.TestCase):
+    def test_the_turn_limit_is_above_the_number_of_probes(self) -> None:
+        self.assertGreater(reads.MAX_TURNS, len(reads.probes(1)))
+
+    def test_every_probe_is_in_the_prompt(self) -> None:
+        prompt = reads.probe_prompt(1)
+
+        self.assertTrue(all(probe in prompt for probe in reads.probes(1)))
+
+    def test_the_command_carries_the_limits(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "agents.json").write_text("{}")
+            command = reads.check_command("root-cause", Path(folder), Path(folder))
+
+        self.assertEqual(command[command.index("--max-turns") + 1], str(reads.MAX_TURNS))
+        self.assertEqual(command[command.index("--max-budget-usd") + 1], str(reads.MAX_BUDGET_USD))
 
 
 class MainOutputTests(unittest.TestCase):
