@@ -121,9 +121,6 @@ func _draw() -> void:
 
 ## Turns the knob for a mouse press at a world position, returning whether the press was taken.
 func turn_from_press(button: MouseButton, mouse_position: Vector2) -> bool:
-	if not is_visible_in_tree() or not hit_area.is_open():
-		return false
-
 	var clockwise: int = _clockwise_for_press(button, mouse_position)
 
 	if clockwise == 0:

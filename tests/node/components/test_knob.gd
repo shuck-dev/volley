@@ -17,25 +17,10 @@ var turn_cases: Array = (
 )
 
 var _knob: Knob
-var _inset: StubInset
-
-
-class StubInset:
-	extends DialInset
-
-	var open := true
-
-	func _ready() -> void:
-		pass
-
-	func is_open() -> bool:
-		return open
 
 
 func before_each() -> void:
-	_inset = autofree(StubInset.new())
 	_knob = Knob.new()
-	_knob.hit_area = _inset
 	_knob.highest_notch = 5
 	_knob.unlocked_notches = 5
 
@@ -49,13 +34,3 @@ func test_knob_turns_for_press(row = use_parameters(turn_cases)) -> void:
 
 	assert_eq(taken, row.taken)
 	assert_eq(_knob.notch, row.end_notch)
-
-
-func test_knob_ignores_press_when_inset_is_closed() -> void:
-	_inset.open = false
-	_knob.notch = 2
-
-	var taken: bool = _knob.turn_from_press(MOUSE_BUTTON_WHEEL_UP, Vector2.ZERO)
-
-	assert_false(taken)
-	assert_eq(_knob.notch, 2)

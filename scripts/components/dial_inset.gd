@@ -96,11 +96,6 @@ func set_open(open: bool) -> void:
 	_open_tween.chain().tween_callback(hide)
 
 
-## Whether the inset is open or opening, false from the moment it starts to close.
-func is_open() -> bool:
-	return _is_open
-
-
 ## Whether a world point lies over the open inset circle.
 func contains_point(world_position: Vector2) -> bool:
 	return _is_open and to_local(world_position).length() <= radius
