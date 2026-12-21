@@ -8,6 +8,7 @@ const TOUCH_STEP: float = 3.0
 const FRAMES_BETWEEN_TOUCH_STEPS: int = 8
 
 var _machine: RefCounted
+var _emitted: Array[StringName] = []
 
 
 func before_each() -> void:
@@ -18,6 +19,9 @@ func before_each() -> void:
 	_machine.update(false, 0.0)
 
 	watch_signals(_machine)
+
+	_emitted.clear()
+	_machine.state_changed.connect(_emitted.append)
 
 
 func test_ready_flying_stays_when_touch_wobbles_3_pixels_either_way() -> void:
@@ -74,6 +78,23 @@ func test_flying_direction_holds_when_motion_reverses_less_than_travel_distance(
 	_run(-KEYBOARD_STEP, 2)
 
 	assert_eq(_machine.get_state(), &"flying_down")
+
+
+func test_flying_up_fires_at_once_when_paddle_leaves_ground() -> void:
+	_machine.update(true, 0.0)
+	_machine.update(false, -1.0)
+
+	assert_eq(_machine.get_state(), &"flying_up")
+
+
+func test_states_emitted_keep_flying_through_swing_when_keyboard_runs_up() -> void:
+	_run(-KEYBOARD_STEP, 5)
+	_machine.start_swing(false)
+	_run(-KEYBOARD_STEP, 3)
+	_machine.finish_swing(false)
+	_run(-KEYBOARD_STEP, 3)
+
+	assert_eq(_emitted, [&"flying_up", &"swing_flying", &"flying_up"] as Array[StringName])
 
 
 func _run(step: float, frames: int) -> void:
