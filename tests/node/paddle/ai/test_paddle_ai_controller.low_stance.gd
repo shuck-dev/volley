@@ -145,8 +145,7 @@ func test_autoplay_descends_to_ground_and_crouches_for_below_bound_arrival() -> 
 	assert_true(paddle.wants_low_stance, "autoplay grounds and crouches for a below-bound arrival")
 
 
-func test_autoplay_reaches_low_ball_when_paddle_rests_less_than_one_pixel_below_floor_bound(
-) -> void:
+func test_autoplay_reaches_low_ball_when_paddle_rests_0_4_pixels_below_floor_bound() -> void:
 	var paddle: FloorStubPaddle = autofree(FloorStubPaddle.new())
 	paddle.position = Vector2(0.0, RESTING_OVERSHOOT_Y)
 
