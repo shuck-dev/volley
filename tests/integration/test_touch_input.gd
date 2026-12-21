@@ -98,9 +98,9 @@ func test_tap_turns_feeder_knob() -> void:
 
 	assert_eq(feeder.knob.notch, notch_before + 1, "a tap on the feeder body turns the knob")
 
-	await InputTestHelpers.tap_at(
-		self, InputTestHelpers.screen_position_of(self, feeder.knob.global_position)
-	)
+	var knob_right_half: Vector2 = feeder.knob.to_global(Vector2(feeder.knob.radius / 2.0, 0.0))
+
+	await InputTestHelpers.tap_at(self, InputTestHelpers.screen_position_of(self, knob_right_half))
 
 	assert_eq(feeder.knob.notch, notch_before + 2, "a tap on the open knob turns it")
 
