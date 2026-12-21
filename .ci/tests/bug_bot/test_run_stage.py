@@ -99,7 +99,7 @@ class CommandTests(unittest.TestCase):
             staged = Path(folder) / "staged"
             staged.mkdir()
             (staged / "agents.json").write_text('{"root-cause-analyst": {}}')
-            command = preflight_reads.check_command("root-cause", staged, Path(folder))
+            command = preflight_reads.check_command("root-cause", staged, Path(folder), "probe")
 
         self.assertEqual(flag_values(command, "--setting-sources"), ["user,project"])
         self.assertEqual(flag_values(command, "--agent"), ["root-cause-analyst"])

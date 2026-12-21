@@ -13,10 +13,8 @@ SECTION = "CODE_STYLE.md, Python"
 LIST_LOCATION = ".ci/gdscript/check_python_file_length.py"
 # Adding a file or raising a number is for the reviewer to refuse.
 OVER_CAP = {
-    ".ci/check_comments.py": 621,
     ".ci/check_docs_prose.py": 494,
     ".ci/gdscript/check_gd_spacing.py": 599,
-    ".github/scripts/check_versions.py": 691,
 }
 
 
