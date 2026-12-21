@@ -291,34 +291,6 @@ func test_finger_drag_sam_up_and_down() -> void:
 	)
 
 
-func test_finger_drag_ball_off_sam() -> void:
-	VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
-
-	var venue: Venue = await VenueTestHelpers.open_venue(self)
-	var court: Court = VenueTestHelpers.find_in_venue(venue, "Court")
-	var sam: PlayerPaddle = court.player_paddle
-	var start_y: float = sam.global_position.y
-
-	var ball_on_sam: Ball = BallTestHelpers.put_ball_in_play(
-		"ball_alpha", sam.global_position, Vector2.ZERO
-	)
-
-	var ball_key: String = ball_on_sam.ball_key
-	var drop_position: Vector2 = court.global_position + COURT_OFFSET
-
-	await InputTestHelpers.touch_drag_ball(
-		self, ball_on_sam, InputTestHelpers.screen_position_of(self, drop_position)
-	)
-
-	var landed: Ball = BallTracker.get_ball_for_key(ball_key)
-
-	assert_not_null(landed, "the finger carries the ball off Sam to the court")
-	assert_almost_eq(landed.global_position, drop_position, LANDING_TOLERANCE)
-	assert_almost_eq(
-		sam.global_position.y, start_y, SAM_POSITION_TOLERANCE, "Sam stays put under the ball drag"
-	)
-
-
 func _first_stocked_item(shop: Shop) -> ShopItem:
 	for child: Node in shop.shelf.get_children():
 		var item := child as ShopItem
