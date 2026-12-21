@@ -160,6 +160,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# The knob is a child, so its own handler sees a press on the dial first and handles it.
 	var mouse_button := event as InputEventMouseButton
 
 	if mouse_button == null or not mouse_button.pressed:

@@ -1,5 +1,8 @@
 extends GutTest
 
+## How far below the hopper's bottom edge a press lands on the feeder body, in world pixels.
+const BELOW_HOPPER_OFFSET := Vector2(0, 20)
+
 var _feeder: Feeder
 
 
@@ -43,7 +46,7 @@ func test_scroll_and_click_feeder_to_turn_knob() -> void:
 
 func test_dial_closing_ignores_body_press() -> void:
 	var inset: DialInset = _feeder.knob.hit_area
-	var body_position: Vector2 = _feeder.hopper_bottom.global_position + Vector2(0, 20)
+	var body_position: Vector2 = _feeder.hopper_bottom.global_position + BELOW_HOPPER_OFFSET
 
 	inset.set_open(true)
 	inset.set_open(false)
@@ -56,7 +59,7 @@ func test_dial_closing_ignores_body_press() -> void:
 func _screen_position_below_hopper() -> Vector2:
 	var hopper_bottom: Vector2 = _feeder.hopper_bottom.global_position
 
-	return InputTestHelpers.screen_position_of(self, hopper_bottom + Vector2(0, 20))
+	return InputTestHelpers.screen_position_of(self, hopper_bottom + BELOW_HOPPER_OFFSET)
 
 
 func _hopper_screen_position() -> Vector2:

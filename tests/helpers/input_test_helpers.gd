@@ -76,6 +76,7 @@ static func click_at(test: GutTest, screen_position: Vector2) -> void:
 
 
 ## Turns the mouse wheel one step at a screen position, up or down by [param wheel_button].
+## Sends the press alone, as a wheel step has no release.
 static func scroll_at(test: GutTest, screen_position: Vector2, wheel_button: MouseButton) -> void:
 	await test.get_tree().physics_frame
 
