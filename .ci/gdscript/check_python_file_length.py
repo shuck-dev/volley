@@ -17,7 +17,6 @@ OVER_CAP = {
     ".ci/check_docs_prose.py": 494,
     ".ci/gdscript/check_gd_spacing.py": 599,
     ".ci/tests/test_bug_bot.py": 516,
-    ".github/scripts/check_versions.py": 691,
 }
 
 
