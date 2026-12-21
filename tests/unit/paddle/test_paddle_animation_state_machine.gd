@@ -1,10 +1,15 @@
 extends GutTest
 
+const MOTION_THRESHOLD: float = 1.0
+const HOLD_FRAMES: int = 6
+
 var _machine: RefCounted
 
 
 func before_each() -> void:
-	_machine = load("res://scripts/core/paddle/paddle_animation_state_machine.gd").new()
+	_machine = load("res://scripts/core/paddle/paddle_animation_state_machine.gd").new(
+		MOTION_THRESHOLD, HOLD_FRAMES
+	)
 
 
 func test_ready_grounded_animation_fires_when_grounded() -> void:

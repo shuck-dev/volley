@@ -24,6 +24,13 @@ extends Resource
 ## Frames played before contact for a swing animation with no entry in the table.
 @export var swing_default_contact_frame: int = 1
 
+@export_group("Animation")
+## Vertical movement per physics frame, in pixels, below which the flying animation sees no motion.
+@export var flying_motion_threshold := 1.0
+
+## Physics frames the flying animation holds its direction once movement drops below the threshold.
+@export var flying_hold_frames: int = 6
+
 @export_group("Free Hit")
 ## Speed a swing gives a ball out of play, in pixels per second, added to its own motion.
 @export var free_hit_swing_speed := 1200.0

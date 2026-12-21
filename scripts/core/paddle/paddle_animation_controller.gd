@@ -15,7 +15,9 @@ var _vertical_motion: float = 0.0
 func _init(initial_y: float, sprite_frames: SpriteFrames = null) -> void:
 	_last_y = initial_y
 	_sprite_frames = sprite_frames
-	_state_machine = PaddleAnimationStateMachine.new()
+	_state_machine = PaddleAnimationStateMachine.new(
+		GameRules.paddle.flying_motion_threshold, GameRules.paddle.flying_hold_frames
+	)
 	_state_machine.state_changed.connect(state_changed.emit)
 
 
