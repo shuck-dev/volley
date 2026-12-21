@@ -112,12 +112,11 @@ func _window_target_y(
 	if low > high:
 		return NAN
 
-	# A paddle already inside the hit window stays put, even a hair past the travel bound.
-	var within_bounds: bool = (
+	var within_overshoot_bounds: bool = (
 		current_y >= window_top and current_y <= window_bottom + BOUND_OVERSHOOT
 	)
 
-	if within_bounds and current_y >= hit_min and current_y <= hit_max:
+	if within_overshoot_bounds and current_y >= hit_min and current_y <= hit_max:
 		return current_y
 
 	return clampf(current_y, low, high)
