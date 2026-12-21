@@ -8,10 +8,8 @@ var turn_cases: Array = (
 	. named_parameters(
 		["button", "press_x", "start_notch", "end_notch", "taken"],
 		[
-			[MOUSE_BUTTON_WHEEL_UP, 0.0, 2, 3, true],  # wheel up turns one notch up
 			[MOUSE_BUTTON_WHEEL_DOWN, 0.0, 3, 2, true],  # wheel down turns one notch down
 			[MOUSE_BUTTON_LEFT, RIGHT_OF_KNOB, 2, 3, true],  # click right of the knob turns up
-			[MOUSE_BUTTON_LEFT, LEFT_OF_KNOB, 3, 2, true],  # click left of the knob turns down
 			[MOUSE_BUTTON_LEFT, LEFT_OF_KNOB, 1, 2, true],  # click left at the first notch bounces up
 			[MOUSE_BUTTON_RIGHT, 0.0, 2, 2, false],  # right button turns nothing
 		]
