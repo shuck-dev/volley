@@ -119,16 +119,6 @@ func release_into_rest(ball_key: String, position: Vector2, velocity: Vector2) -
 	return ball
 
 
-## Spawns a ball onto the venue floor.
-func spawn_at_rest(template_key: String, position: Vector2, velocity: Vector2) -> Ball:
-	var key := BallManager.generate_instance_key(template_key)
-	var ball := _create_ball(key, position, velocity)
-	ball.enter_out_rest()
-	ball.linear_velocity = velocity
-
-	return ball
-
-
 ## Puts a ball into active play on the court.
 func bring_into_play(ball_key: String, spawn_position: Vector2, initial_velocity: Vector2) -> Ball:
 	if not BallManager.is_on_court(ball_key):

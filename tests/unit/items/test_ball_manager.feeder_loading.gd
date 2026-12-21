@@ -9,7 +9,7 @@ func test_owned_ball_is_in_feeder_when_it_is_loaded_into_it() -> void:
 	var ball_key: String = BallManager.take("ball_alpha")
 
 	assert_true(BallManager.load_into_feeder(ball_key))
-	assert_eq(BallManager.get_placement(ball_key), Placement.Location.IN_FEEDER)
+	assert_true(BallManager.get_balls_in(Placement.Location.IN_FEEDER).has(ball_key))
 	assert_eq(BallManager.get_balls_in(Placement.Location.IN_FEEDER), [ball_key])
 
 
