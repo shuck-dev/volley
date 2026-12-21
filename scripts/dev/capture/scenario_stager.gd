@@ -51,6 +51,7 @@ func stage_progress(scenario: String) -> void:
 	if scenario == "feeder_hopper_full":
 		SaveManager.upgrades.levels[UpgradeManager.FEEDER_CAPACITY_KEY] = FULL_CAPACITY_LEVELS
 
+	# One ball is served to fill Sam, and the other stays loaded as the serve being held.
 	if scenario == "feeder_holding":
 		BallManager.load_into_feeder(BallManager.take(KIT_BALLS[0]))
 		BallManager.load_into_feeder(BallManager.take(KIT_BALLS[0]))
