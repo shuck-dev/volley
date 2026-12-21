@@ -2,6 +2,7 @@ extends GutTest
 
 const SERVE_POSITION: Vector2 = Vector2(-200, -300)
 const SERVE_VELOCITY: Vector2 = Vector2(-600, 0)
+const LOW_SERVE_POSITION: Vector2 = Vector2(-200, 360)
 const RETURN_TIMEOUT_SECONDS: float = 5.0
 
 var _venue: Venue
@@ -29,8 +30,8 @@ func test_press_autoplay_key() -> void:
 	assert_eq(tag.label.text, "Autoplay on")
 
 
-func test_press_autoplay_key_and_serve_ball() -> void:
-	await InputTestHelpers.hold_key(self, KEY_SPACE, 1)
+func test_serve_ball() -> void:
+	await _press_autoplay_key()
 
 	var ball: Ball = BallTestHelpers.put_ball_in_play("ball_alpha", SERVE_POSITION, SERVE_VELOCITY)
 
@@ -40,3 +41,22 @@ func test_press_autoplay_key_and_serve_ball() -> void:
 	)
 
 	assert_true(returned, "Sam sends the ball back without the player moving")
+
+
+func test_serve_low_ball() -> void:
+	await _press_autoplay_key()
+
+	var ball: Ball = BallTestHelpers.put_ball_in_play(
+		"ball_alpha", LOW_SERVE_POSITION, SERVE_VELOCITY
+	)
+
+	var returned: bool = await wait_until(
+		func() -> bool: return is_instance_valid(ball) and ball.linear_velocity.x > 0.0,
+		RETURN_TIMEOUT_SECONDS
+	)
+
+	assert_true(returned, "Sam crouches and sends the low ball back")
+
+
+func _press_autoplay_key() -> void:
+	await InputTestHelpers.hold_key(self, KEY_SPACE, 1)

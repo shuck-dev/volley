@@ -3,6 +3,9 @@
 class_name PaddleAIReach
 extends RefCounted
 
+## How far past a travel bound a paddle may rest and still count as in place, in pixels.
+const BOUND_OVERSHOOT := 1.0
+
 ## Predicted ball y where it crosses the paddle's lane, in world pixels.
 var arrival_y: float
 
@@ -108,6 +111,13 @@ func _window_target_y(
 
 	if low > high:
 		return NAN
+
+	var within_overshoot_bounds: bool = (
+		current_y >= window_top and current_y <= window_bottom + BOUND_OVERSHOOT
+	)
+
+	if within_overshoot_bounds and current_y >= hit_min and current_y <= hit_max:
+		return current_y
 
 	return clampf(current_y, low, high)
 
