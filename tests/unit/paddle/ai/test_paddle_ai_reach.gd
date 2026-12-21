@@ -38,7 +38,7 @@ var target_cases: Array = (
 			[300.0, 250.0, false, 265.0],  # clips at floor bound
 			[260.0, 350.0, true, 265.0],  # grounded low ball
 			[260.0, 100.0, true, NAN],  # grounded window misses bottom
-			[265.4, 361.3, true, 265.4],  # grounded a hair past the floor holds still
+			[265.4, 361.3, true, 265.4],  # grounded 0.4 px past the floor bound holds still
 			[266.1, 361.3, true, 265.0],  # grounded just past the overshoot tolerance clamps back
 		]
 	)
@@ -53,7 +53,7 @@ var can_meet_cases: Array = (
 			[300.0, 0.0, 0.0, 0.05, false],  # low ball too far in too little time
 			[350.0, 260.0, 0.0, 0.2, true],  # grounded low ball within reach
 			[-600.0, -400.0, 0.0, 0.1, false],  # ball above court bounds
-			[361.3, 265.4, 0.0, 0.02, true],  # grounded a hair past the floor at contact
+			[361.3, 265.4, 0.0, 0.02, true],  # grounded 0.4 px past the floor bound at contact
 		]
 	)
 )
