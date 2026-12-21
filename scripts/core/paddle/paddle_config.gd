@@ -25,11 +25,11 @@ extends Resource
 @export var swing_default_contact_frame: int = 1
 
 @export_group("Animation")
-## Vertical movement per physics frame, in pixels, below which the flying animation sees no motion.
-@export var flying_motion_threshold := 1.0
+## Distance in pixels Sam travels before the flying animation starts or turns around.
+@export var flying_travel_distance := 12.0
 
-## Physics frames the flying animation holds its direction once movement drops below the threshold.
-@export var flying_hold_frames: int = 6
+## Seconds without progress before the flying animation settles back to ready.
+@export var flying_hold_seconds := 0.25
 
 @export_group("Free Hit")
 ## Speed a swing gives a ball out of play, in pixels per second, added to its own motion.
