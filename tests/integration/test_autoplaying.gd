@@ -31,7 +31,7 @@ func test_press_autoplay_key() -> void:
 
 
 func test_press_autoplay_key_and_serve_ball() -> void:
-	await InputTestHelpers.hold_key(self, KEY_SPACE, 1)
+	await _press_autoplay_key()
 
 	var ball: Ball = BallTestHelpers.put_ball_in_play("ball_alpha", SERVE_POSITION, SERVE_VELOCITY)
 
@@ -44,7 +44,7 @@ func test_press_autoplay_key_and_serve_ball() -> void:
 
 
 func test_press_autoplay_key_and_return_low_ball() -> void:
-	await InputTestHelpers.hold_key(self, KEY_SPACE, 1)
+	await _press_autoplay_key()
 
 	var ball: Ball = BallTestHelpers.put_ball_in_play(
 		"ball_alpha", LOW_SERVE_POSITION, SERVE_VELOCITY
@@ -56,3 +56,7 @@ func test_press_autoplay_key_and_return_low_ball() -> void:
 	)
 
 	assert_true(returned, "Sam crouches and sends the low ball back")
+
+
+func _press_autoplay_key() -> void:
+	await InputTestHelpers.hold_key(self, KEY_SPACE, 1)
