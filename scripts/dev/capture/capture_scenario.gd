@@ -13,10 +13,10 @@ var is_opt_in := false
 ## True when the capture is taken straight from the trigger, with no settling after it.
 var is_moment := false
 
-## Takes no arguments and stages the progress the scenario opens on, or is null for none.
+## Takes no arguments and stages the progress the scenario opens on, or is an empty Callable.
 var stage_progress: Callable
 
-## Takes the venue and triggers the scenario on it, or is null when the venue needs no trigger.
+## Takes the venue and triggers the scenario on it, or is an empty Callable.
 var stage_events: Callable
 
 
