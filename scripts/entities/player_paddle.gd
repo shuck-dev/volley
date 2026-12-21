@@ -66,6 +66,8 @@ func low_stance_offset_y() -> float:
 
 func _physics_move(delta: float) -> void:
 	if input_blocked:
+		_is_dragged = false
+
 		return
 
 	if _is_dragged and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
@@ -121,6 +123,9 @@ func _is_crouching() -> bool:
 
 
 func _on_drag_area_pressed(press_position: Vector2) -> void:
+	if input_blocked:
+		return
+
 	_is_dragged = true
 	_drag_grip_y = press_position.y - global_position.y
 
