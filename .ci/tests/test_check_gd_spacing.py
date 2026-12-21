@@ -6,10 +6,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gdscript"))
 
 import check_gd_spacing as check
+from spacing import declarations
 
 
 def inserts(source):
-    return check.find_spread_declaration_inserts(source.split("\n"))
+    return declarations.find_spread_declaration_inserts(source.split("\n"))
 
 
 class SpacedLocalSpreadDeclarations(unittest.TestCase):
