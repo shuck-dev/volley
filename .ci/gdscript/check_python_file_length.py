@@ -12,9 +12,7 @@ EXCLUDED_PREFIX = "addons/"
 SECTION = "CODE_STYLE.md, Python"
 LIST_LOCATION = ".ci/gdscript/check_python_file_length.py"
 # Adding a file or raising a number is for the reviewer to refuse.
-OVER_CAP = {
-    ".ci/tests/test_bug_bot.py": 516,
-}
+OVER_CAP = {}
 
 
 def read_line_cap(gdlintrc_text):

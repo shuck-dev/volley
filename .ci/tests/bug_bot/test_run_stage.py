@@ -1,0 +1,104 @@
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPTS = Path(__file__).resolve().parents[3] / ".github" / "bug-bot" / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+sys.path.insert(0, str(SCRIPTS / "preflight"))
+
+import reads as preflight_reads
+import run_stage
+import stage
+
+from bug_bot.support import jsonl
+
+
+def flag_values(command, flag):
+    values = command[command.index(flag) + 1 :]
+
+    return values[: next((index for index, value in enumerate(values) if value.startswith("--")), len(values))]
+
+
+class RunStageTests(unittest.TestCase):
+    def test_a_finished_run_reports_usage_and_structured_output(self) -> None:
+        text = jsonl(
+            {"type": "assistant", "message": {"content": [], "usage": {"input_tokens": 7}}},
+            {"type": "result", "subtype": "success", "is_error": False, "num_turns": 3, "total_cost_usd": 0.5,
+             "usage": {"input_tokens": 100, "output_tokens": 50}, "structured_output": {"outcome": "diagnosis"}},
+        )
+
+        run = run_stage.summarise_run(text)
+
+        self.assertEqual(run["billable_tokens"], 150)
+        self.assertEqual(run["first_turn_usage"], {"input_tokens": 7})
+        self.assertEqual(run["structured_output"], {"outcome": "diagnosis"})
+
+    def test_a_capped_run_keeps_its_last_notes(self) -> None:
+        text = jsonl(
+            {"type": "assistant", "message": {"content": [{"type": "text", "text": "Likely in ball.gd"}], "usage": {}}},
+            {"type": "result", "subtype": "error_max_budget_usd", "is_error": False, "usage": {}},
+        )
+
+        run = run_stage.summarise_run(text)
+
+        self.assertIsNone(run["structured_output"])
+        self.assertEqual(run["partial_text"], "Likely in ball.gd")
+
+    def test_a_finished_run_without_structured_output_lacks_its_answer(self) -> None:
+        finished = {"failed": False, "subtype": "success", "structured_output": None}
+
+        self.assertTrue(run_stage.lacks_answer(finished))
+        self.assertFalse(run_stage.lacks_answer({**finished, "structured_output": {}}))
+        self.assertFalse(run_stage.lacks_answer({**finished, "subtype": "error_max_turns"}))
+
+
+class StageTests(unittest.TestCase):
+    def test_an_agent_definition_keeps_only_the_stage_tools(self) -> None:
+        text = "---\nname: x\ndescription: Finds causes.\ntools: Read, Bash, Grep\nmodel: sonnet\n---\n\nBody."
+
+        self.assertEqual(
+            stage.agent_definition(text, ["Read", "Grep"]),
+            {
+                "description": "Finds causes.",
+                "prompt": "Body.",
+                "tools": ["Read", "Grep", "StructuredOutput", "Skill"],
+                "model": "sonnet",
+            },
+        )
+
+    def test_stage_tools_leave_out_shell(self) -> None:
+        self.assertNotIn("Bash", stage.stage_tools())
+
+    def test_a_dispatcher_path_points_at_the_staged_folder(self) -> None:
+        text = stage.point_at_staged_copy("read /home/josh/gamedev/volley-ai/ai/godot-quirks.md", Path("/staged"))
+
+        self.assertEqual(text, "read /staged/ai/godot-quirks.md")
+
+
+class CommandTests(unittest.TestCase):
+    def test_the_built_command_gives_the_analysis_stage_no_shell_and_no_wide_read_rule(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            staged = Path(folder) / "staged"
+            staged.mkdir()
+            (staged / "agents.json").write_text("{}")
+            command = run_stage.build_command("root-cause", staged, Path(folder), "5", "1")
+
+        self.assertNotIn("Bash", flag_values(command, "--tools")[0])
+        self.assertEqual(flag_values(command, "--allowedTools"), ["Skill"])
+        self.assertIn("Read(//proc/**)", flag_values(command, "--disallowedTools"))
+        self.assertEqual(flag_values(command, "--permission-prompts"), ["none"])
+        self.assertEqual(flag_values(command, "--setting-sources"), ["user,project"])
+        self.assertEqual(flag_values(command, "--add-dir"), [str(Path(folder))])
+        self.assertEqual(flag_values(command, "--settings"), [str(run_stage.BOT_DIR / "settings.json")])
+
+    def test_the_read_check_command_carries_the_same_agent_and_sources(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            staged = Path(folder) / "staged"
+            staged.mkdir()
+            (staged / "agents.json").write_text('{"root-cause-analyst": {}}')
+            command = preflight_reads.check_command("root-cause", staged, Path(folder))
+
+        self.assertEqual(flag_values(command, "--setting-sources"), ["user,project"])
+        self.assertEqual(flag_values(command, "--agent"), ["root-cause-analyst"])
+        self.assertEqual(flag_values(command, "--agents"), ['{"root-cause-analyst": {}}'])
