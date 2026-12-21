@@ -9,6 +9,9 @@ signal served(ball_key: String)
 ## Emitted when wear breaks the feeder.
 signal broke
 
+## Emitted when the feeder starts or stops holding a due serve because Sam is full.
+signal holding_serve_changed(is_holding: bool)
+
 const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 
 ## What the venue hands the feeder when it places it.
@@ -86,6 +89,7 @@ var _held_key: String = ""
 var _seconds_since_hovered: float = INF
 var _is_shut_until_left: bool = false
 var _is_serve_due: bool = false
+var _was_holding_serve: bool = false
 var _hit_fit: HopperFit
 var _wear: FeederWear
 
@@ -155,8 +159,15 @@ func _process(delta: float) -> void:
 		_break()
 
 	# The needle rests at zero until a ball is loaded and Sam has capacity, so the dial reads as ready.
-	if _is_serve_due and not LevitationCapacity.is_full(_held_count()) and serve_next():
+	var is_holding: bool = is_holding_serve()
+
+	if _is_serve_due and not is_holding and serve_next():
 		_restart_countdown()
+
+	if is_holding != _was_holding_serve:
+		_was_holding_serve = is_holding
+
+		holding_serve_changed.emit(is_holding)
 
 
 func _unhandled_input(event: InputEvent) -> void:
