@@ -3,9 +3,6 @@
 class_name BallPace
 extends RefCounted
 
-## Speed change, in pixels per second, before a listener hears of it again.
-const REPORT_STEP := 10.0
-
 ## Speed in pixels per second before any per-ball scale.
 var speed := 0.0
 
@@ -39,10 +36,6 @@ var tier_ceiling: float:
 	get:
 		return _tier_fraction("ceiling_fraction") * world_max
 
-var _reported_speed := 0.0
-var _reported_floor := 0.0
-var _reported_ceiling := 0.0
-
 
 func _init(stats: BaseBallStats, speed_tiers: SpeedTierTable) -> void:
 	increment = stats.ball_speed_increment
@@ -71,22 +64,6 @@ func climb() -> bool:
 	speed = tier_floor
 
 	return true
-
-
-## Whether the speed or the tier band has moved since it was last reported.
-func has_unreported_change() -> bool:
-	return (
-		absf(speed - _reported_speed) >= REPORT_STEP
-		or not is_equal_approx(tier_floor, _reported_floor)
-		or not is_equal_approx(tier_ceiling, _reported_ceiling)
-	)
-
-
-## Records the speed and band a listener has just been told.
-func mark_reported() -> void:
-	_reported_speed = speed
-	_reported_floor = tier_floor
-	_reported_ceiling = tier_ceiling
 
 
 func _tier_fraction(field: String) -> float:

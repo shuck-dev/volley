@@ -3,9 +3,6 @@ extends RigidBody2D
 
 signal missed(ball: Ball)
 
-## Emitted when the speed or its tier band moves, carrying the band's floor and ceiling.
-signal speed_changed(speed: float, tier_floor: float, tier_ceiling: float)
-
 ## Emitted when the rally crosses a tier ceiling and steps up to the next tier.
 signal tier_advanced(ball: Ball, new_tier: int)
 
@@ -98,9 +95,6 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_update_play_state()
-
-	if pace.has_unreported_change():
-		_emit_speed_changed()
 
 	if play_state == PlayState.PLAY_ARC:
 		# Solved every frame, so entry overshoot, speed changes and self-steering balls stay capped.
@@ -196,7 +190,6 @@ func enter_out_rest() -> void:
 
 	pace.reset()
 	refresh_scaled_speed()
-	_emit_speed_changed()
 	set_play_state(PlayState.OUT_REST)
 
 
@@ -224,8 +217,6 @@ func increase_speed() -> void:
 
 	refresh_scaled_speed()
 	linear_velocity = linear_velocity.normalized() * pace.scaled_speed
-
-	_emit_speed_changed()
 
 	if stepped_up:
 		tier_advanced.emit(self, pace.current_tier)
@@ -271,12 +262,6 @@ func _enter_arc() -> void:
 
 func _enter_normal() -> void:
 	set_play_state(PlayState.PLAY_NORMAL)
-
-
-func _emit_speed_changed() -> void:
-	pace.mark_reported()
-
-	speed_changed.emit(pace.speed, pace.tier_floor, pace.tier_ceiling)
 
 
 func _on_miss_zone_body_entered(body: Node) -> void:
