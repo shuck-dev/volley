@@ -15,7 +15,6 @@ LIST_LOCATION = ".ci/gdscript/check_python_file_length.py"
 OVER_CAP = {
     ".ci/check_docs_prose.py": 494,
     ".ci/gdscript/check_gd_spacing.py": 599,
-    ".ci/tests/test_bug_bot.py": 516,
 }
 
 

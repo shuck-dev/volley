@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-SCRIPTS = Path(__file__).resolve().parents[3] / ".github" / "bug-bot" / "scripts"
+SCRIPTS = Path(__file__).resolve().parents[4] / ".github" / "bug-bot" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(SCRIPTS / "preflight"))
 
