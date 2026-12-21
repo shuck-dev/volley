@@ -132,7 +132,7 @@ class ReportTests(unittest.TestCase):
         self.assertIn("scripts/ball.gd:42", body)
         self.assertIn("A headless test can reproduce it.", body)
 
-    def run_report(self, dry_run, records, write_error=None, drop=(), stage_result="success", move_error=None):
+    def run_report(self, dry_run, records, write_error=None, drop=(), stage_result="success", move_error=None, current=None):
         """Run report.main in a temporary folder, returning its exit code, summary text and document writes.
 
         A raised error is kept on self.raised and the exit code is None."""
@@ -167,7 +167,7 @@ class ReportTests(unittest.TestCase):
                 "RUN_URL": "https://example.test/run/1",
             }
 
-            with patch.dict(os.environ, environment), patch.object(report, "write_document", side_effect=write_error) as write_document, patch.object(report, "move_issue", side_effect=move_error) as move_issue:
+            with patch.dict(os.environ, environment), patch.object(report, "write_document", side_effect=write_error) as write_document, patch.object(report, "move_issue", side_effect=move_error) as move_issue, patch.object(report, "read_issue", return_value=current or (selection.DISPATCHED_STATE_ID, None)):
                 self.move_issue = move_issue
 
                 try:
@@ -241,6 +241,25 @@ class ReportTests(unittest.TestCase):
         self.move_issue.assert_called_once_with("key", "uuid-1", "state-ready")
         write_document.assert_not_called()
         self.assertIn("went back to its prior state", summary)
+
+    def test_a_bug_a_person_moved_is_left_alone(self) -> None:
+        _, summary, _ = self.run_report(dry_run=False, records=True, stage_result="failure", current=(selection.READY_STATE_ID, None))
+
+        self.move_issue.assert_not_called()
+        self.assertIn("changed by a person", summary)
+
+    def test_a_bug_a_person_assigned_is_left_alone(self) -> None:
+        _, summary, _ = self.run_report(dry_run=False, records=True, stage_result="failure", current=(selection.DISPATCHED_STATE_ID, "user-1"))
+
+        self.move_issue.assert_not_called()
+        self.assertIn("changed by a person", summary)
+
+    def test_a_failed_document_write_releases_the_bug_and_still_raises(self) -> None:
+        _, summary, _ = self.run_report(dry_run=False, records=True, write_error=RuntimeError("boom"))
+
+        self.assertIsNotNone(self.raised)
+        self.move_issue.assert_called_once_with("key", "uuid-1", "state-ready")
+        self.assertIn("The document write failed.", summary)
 
     def test_a_dry_run_releases_nothing(self) -> None:
         for records, stage_result in ((False, "failure"), (True, "failure")):

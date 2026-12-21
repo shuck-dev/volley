@@ -9,7 +9,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
-from issue_state import move_issue
+import selection
+from issue_state import move_issue, read_issue
 from raise_carnivals import post_graphql
 from stages import CAP_SUBTYPES
 
@@ -81,16 +82,27 @@ def write_document(api_key, pick, run, run_url):
         raise RuntimeError("Linear reported success false for the document")
 
 
-def release_bug(pick, summary):
-    """Return a bug a real run claimed to the state it came from, so a later run can pick it again."""
+def release_bug(pick, summary, reason):
+    """Return a bug a real run claimed to the state it came from, so a later run can pick it again.
+
+    A person's change wins: the bug stays put unless it is still Dispatched and unassigned."""
+
+    api_key = os.environ["LINEAR_API_KEY"]
 
     try:
-        move_issue(os.environ["LINEAR_API_KEY"], pick["id"], pick["prior_state_id"])
+        state_id, assignee_id = read_issue(api_key, pick["id"])
+
+        if state_id != selection.DISPATCHED_STATE_ID or assignee_id is not None:
+            summary.write(f"\n{reason} {pick['identifier']} was changed by a person since the claim, so it was left as it is.\n")
+
+            return
+
+        move_issue(api_key, pick["id"], pick["prior_state_id"])
     except Exception:
         summary.write(f"\nCould not return {pick['identifier']} to its prior state. It stays in Dispatched.\n")
         raise
 
-    summary.write(f"\nThe run failed, so {pick['identifier']} went back to its prior state.\n")
+    summary.write(f"\n{reason} {pick['identifier']} went back to its prior state.\n")
 
 
 def main():
@@ -109,7 +121,7 @@ def main():
                 return 0
 
             if pick_file.exists():
-                release_bug(json.loads(pick_file.read_text()), summary)
+                release_bug(json.loads(pick_file.read_text()), summary, "The stage produced no run record.")
 
             return 1
 
@@ -123,7 +135,7 @@ def main():
             return 0
 
         if stage_failed:
-            release_bug(pick, summary)
+            release_bug(pick, summary, "The stage failed.")
 
             return 1
 
@@ -131,6 +143,7 @@ def main():
             write_document(os.environ["LINEAR_API_KEY"], pick, run, os.environ["RUN_URL"])
         except Exception:
             summary.write("\nLinear document write failed.\n")
+            release_bug(pick, summary, "The document write failed.")
             raise
 
         summary.write("\nLinear document written.\n")
