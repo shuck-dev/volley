@@ -124,7 +124,7 @@ pre-commit:
         - "docs/private/**"
       run: python3 .ci/check_docs_prose.py --staged {staged_files}
     docs-prose-self-test:
-      glob: ".ci/check_docs_prose.py"
+      glob: "{.ci/check_docs_prose.py,.ci/docs_prose/**}"
       run: python3 .ci/check_docs_prose.py --self-test
     gut:
       glob: "*.gd"
