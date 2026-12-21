@@ -75,17 +75,6 @@ static func click_at(test: GutTest, screen_position: Vector2) -> void:
 	await release_at(test, screen_position)
 
 
-## Turns the mouse wheel one step at a screen position, up or down by [param wheel_button].
-## Sends the press alone, as a wheel step has no release.
-static func scroll_at(test: GutTest, screen_position: Vector2, wheel_button: MouseButton) -> void:
-	await test.get_tree().physics_frame
-
-	move_to(screen_position)
-	_send(_mouse_button_event(screen_position, true, wheel_button))
-
-	await test.get_tree().process_frame
-
-
 ## A full gesture that presses at [param from_screen], carries to [param to_screen], then releases.
 static func drag(test: GutTest, from_screen: Vector2, to_screen: Vector2) -> void:
 	await press_at(test, from_screen)
@@ -149,11 +138,9 @@ static func _mouse_motion_event(screen_position: Vector2) -> InputEventMouseMoti
 	return motion
 
 
-static func _mouse_button_event(
-	screen_position: Vector2, pressed: bool, button: MouseButton = MOUSE_BUTTON_LEFT
-) -> InputEventMouseButton:
+static func _mouse_button_event(screen_position: Vector2, pressed: bool) -> InputEventMouseButton:
 	var event := InputEventMouseButton.new()
-	event.button_index = button
+	event.button_index = MOUSE_BUTTON_LEFT
 	event.pressed = pressed
 	event.position = screen_position
 	event.global_position = screen_position
