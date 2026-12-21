@@ -1,9 +1,6 @@
 class_name DevPanelContainer
 extends PanelContainer
 
-signal panel_popped_out(panel: Control)
-signal panel_docked(panel: Control)
-
 const DISPLAY_NAMES := {
 	"DevItemUI": "Items",
 	"DevShopPanel": "Shop",
@@ -197,8 +194,6 @@ func _on_pop_out_pressed() -> void:
 	_rebuild_tabs()
 	_detach_panel(panel, dev_hud)
 
-	panel_popped_out.emit(panel)
-
 
 func _detach_panel(panel: Control, dev_hud: Node) -> void:
 	content_area.remove_child(panel)
@@ -245,8 +240,6 @@ func _on_dock_pressed(panel: Control, wrapper: PopWrapper) -> void:
 
 	if _panels.has(panel):
 		_switch_tab(_panels.find(panel))
-
-	panel_docked.emit(panel)
 
 
 func _on_toggle_pressed() -> void:
