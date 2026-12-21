@@ -174,13 +174,13 @@ func test_lamp_lights_while_feeder_holds_serve_and_goes_dark_after() -> void:
 
 	await wait_frames(2)
 
-	assert_true(lamp.is_lit)
+	assert_true(lamp.visible)
 
 	SaveManager.upgrades.levels[UpgradeManager.BALL_LEVITATION_KEY] = 1
 
 	await wait_frames(2)
 
-	assert_false(lamp.is_lit)
+	assert_false(lamp.visible)
 
 
 func _serve_ball_into_play() -> void:

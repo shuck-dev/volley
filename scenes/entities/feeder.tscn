@@ -110,7 +110,7 @@ script = ExtResource("12_needle")
 gauge = NodePath("../../DialInset/Gauge")
 
 [node name="Lamp" type="Node2D" parent="DialPoint" unique_id=1470258391 node_paths=PackedStringArray("feeder")]
-position = Vector2(-9, -4)
+position = Vector2(-17, 4)
 script = ExtResource("13_lamp")
 feeder = NodePath("../..")
 
