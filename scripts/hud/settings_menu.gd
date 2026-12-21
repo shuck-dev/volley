@@ -128,7 +128,7 @@ func _close_if_pointer_away() -> void:
 
 
 func _is_pointer_over_menu() -> bool:
-	var pointer := get_local_mouse_position()
+	var pointer: Vector2 = PointerTracker.local_position(self)
 
 	# The cog turns about its centre, so its layout box, not its rotated rect, is where it sits.
 	var cog_box := Rect2(cog_button.position, cog_button.size)
