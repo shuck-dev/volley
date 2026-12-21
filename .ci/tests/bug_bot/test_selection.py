@@ -22,6 +22,7 @@ class SelectionTests(unittest.TestCase):
         self.assertFalse(selection.is_eligible(make_issue(assignee={"id": "someone"})))
         self.assertFalse(selection.is_eligible(make_issue(attachments=pull_request)))
         self.assertFalse(selection.is_eligible(make_issue(labels=art_bug)))
+        self.assertFalse(selection.is_eligible(make_issue(state={"id": selection.DISPATCHED_STATE_ID})))
 
     def test_urgent_first_oldest_first_and_no_priority_last(self) -> None:
         issues = [

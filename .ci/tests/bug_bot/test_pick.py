@@ -96,9 +96,6 @@ class PickTests(unittest.TestCase):
         self.assertEqual(len(self.mutations), 1)
         self.assertFalse(self.wrote_pick)
 
-    def test_dispatched_is_not_an_eligible_state(self) -> None:
-        self.assertNotIn(selection.DISPATCHED_STATE_ID, selection.ELIGIBLE_STATE_IDS)
-
     def test_candidates_are_gathered_from_every_page(self) -> None:
         pages = [
             {"pageInfo": {"hasNextPage": True, "endCursor": "next"}, "nodes": [make_issue("SH-2")]},

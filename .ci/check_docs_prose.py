@@ -3,7 +3,6 @@
 Blocking rules exit non-zero, WARN rules print and exit zero. Modes: files (whole), --staged, --base REF, --self-test.
 """
 
-
 import sys
 
 from docs_prose.changed_lines import git_output, parse_changed_lines
@@ -34,7 +33,6 @@ def run(paths, changed_by_path):
     return 1 if blocked else 0
 
 
-
 def main(arguments):
     if arguments[:1] == ["--self-test"]:
         return self_test(main)
@@ -52,7 +50,6 @@ def main(arguments):
         return run([name for name in names.split("\0") if name], parse_changed_lines(diff))
 
     return run(arguments, None)
-
 
 
 if __name__ == "__main__":

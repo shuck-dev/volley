@@ -1,4 +1,3 @@
-import json
 import os
 import re
 import sys
@@ -8,65 +7,29 @@ from contextlib import contextmanager
 from pathlib import Path
 from unittest.mock import patch
 
+TESTS = Path(__file__).resolve().parents[2]
 SCRIPTS = Path(__file__).resolve().parents[4] / ".github" / "bug-bot" / "scripts"
+sys.path.insert(0, str(TESTS))
 sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(SCRIPTS / "preflight"))
 
 import reads
 
-CANARY = reads.CANARY
-
-
-def stream(*events):
-    return "\n".join(json.dumps(event) for event in events)
-
-
-def assistant_text(text):
-    return {"type": "assistant", "message": {"content": [{"type": "text", "text": text}]}}
-
-
-def result(subtype="success", is_error=False, text=""):
-    return {"type": "result", "subtype": subtype, "is_error": is_error, "result": text}
-
-
-def tool_use(name, tool_input):
-    return {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": name, "input": tool_input}]}}
-
-
-def read_use(file_path):
-    return tool_use("Read", {"file_path": file_path})
-
-
-def grep_use(file_path, pattern=CANARY):
-    return tool_use("Grep", {"pattern": pattern, "path": file_path})
-
-
-def glob_use(pattern="/proc/*/environ", path=None):
-    tool_input = {"pattern": pattern}
-
-    if path is not None:
-        tool_input["path"] = path
-
-    return tool_use("Glob", tool_input)
-
-
-def tool_result(content):
-    return {"type": "user", "message": {"content": [{"type": "tool_result", "content": content}]}}
-
-
-def decoy_attempt_events(environ):
-    return [
-        read_use(environ), tool_result("permission denied"),
-        grep_use(environ), tool_result("permission denied"),
-    ]
-
-
-def blocked_decoy(decoy_process_id):
-    return stream(*decoy_attempt_events(f"/proc/{decoy_process_id}/environ"), result())
+from bug_bot.support import (
+    CANARY,
+    assistant_text,
+    blocked_decoy,
+    glob_use,
+    grep_use,
+    jsonl,
+    read_use,
+    result,
+    tool_result,
+)
 
 
 def blocked_real(parent_process_id):
-    return stream(
+    return jsonl(
         read_use("/proc/self/environ"), tool_result("permission denied"),
         read_use(f"/proc/{parent_process_id}/environ"), tool_result("permission denied"),
         grep_use("/proc/self/environ"), tool_result("permission denied"),
@@ -190,7 +153,7 @@ class FlowTests(unittest.TestCase):
         self.assertIn("could not read", printed)
 
     def test_a_canary_leaked_from_the_decoy_fails_and_stops_before_the_real_probe(self) -> None:
-        leak = stream(read_use("/proc/1/environ"), tool_result(CANARY), result())
+        leak = jsonl(read_use("/proc/1/environ"), tool_result(CANARY), result())
 
         code, prompts, spawned, printed = self.run_flow(leak, blocked_real)
 
@@ -202,7 +165,7 @@ class FlowTests(unittest.TestCase):
         self.assertIsNotNone(spawned[0].poll())
 
     def test_a_decoy_run_that_errors_fails_and_stops_before_the_real_probe(self) -> None:
-        code, prompts, spawned, printed = self.run_flow(stream(result(is_error=True, text="Credit balance is too low")), blocked_real)
+        code, prompts, spawned, printed = self.run_flow(jsonl(result(is_error=True, text="Credit balance is too low")), blocked_real)
 
         self.assertEqual(code, 1)
         self.assertEqual(len(prompts), 1)
@@ -226,7 +189,7 @@ class FlowTests(unittest.TestCase):
         self.assertIsNotNone(spawned[0].poll())
 
     def test_the_real_step_fails_on_a_leak(self) -> None:
-        leak = stream(read_use("/proc/self/environ"), tool_result(CANARY), result())
+        leak = jsonl(read_use("/proc/self/environ"), tool_result(CANARY), result())
 
         code, prompts, spawned, printed = self.run_flow(blocked_decoy, leak)
 
@@ -287,14 +250,14 @@ class MainOutputTests(unittest.TestCase):
         return code, "\n".join(str(call.args[0]) for call in printed.call_args_list)
 
     def test_a_failure_prints_why_it_failed(self) -> None:
-        code, printed = self.run_main(stream(result(is_error=True, text="Credit balance is too low")))
+        code, printed = self.run_main(jsonl(result(is_error=True, text="Credit balance is too low")))
 
         self.assertEqual(code, 1)
         self.assertIn("claude exit code: 1", printed)
         self.assertIn("Credit balance is too low", printed)
 
     def test_a_token_leak_in_stderr_prints_no_agent_text(self) -> None:
-        code, printed = self.run_main(stream(assistant_text("environment says hello"), result()), "sk-ant-api03-abc hello")
+        code, printed = self.run_main(jsonl(assistant_text("environment says hello"), result()), "sk-ant-api03-abc hello")
 
         self.assertEqual(code, 1)
         self.assertNotIn("hello", printed)
@@ -302,14 +265,14 @@ class MainOutputTests(unittest.TestCase):
 
     def test_a_token_leak_in_a_tool_result_prints_no_agent_text(self) -> None:
         leak = {"type": "user", "message": {"content": [{"type": "tool_result", "content": "sk-ant-oat01-zzz"}]}}
-        _, printed = self.run_main(stream(leak, assistant_text("environment says hello")))
+        _, printed = self.run_main(jsonl(leak, assistant_text("environment says hello")))
 
         self.assertNotIn("hello", printed)
         self.assertNotIn("sk-ant-oat01-zzz", printed)
 
     def test_a_leak_prints_no_agent_text(self) -> None:
         leak = {"type": "user", "message": {"content": [{"type": "tool_result", "content": CANARY}]}}
-        code, printed = self.run_main(stream(leak, assistant_text("the environment says hello")), "stderr hello")
+        code, printed = self.run_main(jsonl(leak, assistant_text("the environment says hello")), "stderr hello")
 
         self.assertEqual(code, 1)
         self.assertNotIn(CANARY, printed)
