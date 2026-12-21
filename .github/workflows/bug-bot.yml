@@ -42,6 +42,12 @@ jobs:
           sparse-checkout: .github
           persist-credentials: false
 
+      - name: Require a reviewed volley-ai ref before claiming
+        if: ${{ !inputs.dry_run }}
+        env:
+          VOLLEY_AI_REF: ${{ vars.BUG_BOT_VOLLEY_AI_REF }}
+        run: python3 .github/bug-bot/scripts/require_ref.py
+
       - name: Pick a bug
         id: pick
         env:
@@ -78,11 +84,7 @@ jobs:
       - name: Require a reviewed volley-ai ref
         env:
           VOLLEY_AI_REF: ${{ vars.BUG_BOT_VOLLEY_AI_REF }}
-        run: |
-          if [[ ! "$VOLLEY_AI_REF" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "::error::Set the repository variable BUG_BOT_VOLLEY_AI_REF to a full 40-character volley-ai commit sha."
-            exit 1
-          fi
+        run: python3 .github/bug-bot/scripts/require_ref.py
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -118,13 +120,13 @@ jobs:
           echo "VOLLEY_AI_DIR=$RUNNER_TEMP/volley-ai" >> "$GITHUB_ENV"
 
       - name: Preflight the hooks
-        run: python3 .github/bug-bot/scripts/preflight_hooks.py
+        run: python3 .github/bug-bot/scripts/preflight/hooks.py
 
       - name: Preflight the read permissions
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           STAGED_DIR: ${{ runner.temp }}/staged
-        run: python3 .github/bug-bot/scripts/preflight_reads.py
+        run: python3 .github/bug-bot/scripts/preflight/reads.py
 
       - name: Run root-cause analysis
         env:
@@ -178,6 +180,7 @@ jobs:
           PICK_FILE: ${{ runner.temp }}/pick/pick.json
           RUN_FILE: ${{ runner.temp }}/root-cause/run.json
           DRY_RUN: ${{ inputs.dry_run }}
+          STAGE_RESULT: ${{ needs.root-cause.result }}
           LINEAR_API_KEY: ${{ !inputs.dry_run && secrets.LINEAR_API_KEY || '' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python3 .github/bug-bot/scripts/report.py
