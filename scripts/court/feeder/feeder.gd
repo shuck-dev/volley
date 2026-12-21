@@ -124,9 +124,11 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	var mouse_position: Vector2 = get_global_mouse_position()
 	var is_over_interface: bool = get_viewport().gui_get_hovered_control() != null
+
 	var is_holding_ball: bool = (
 		placement_link.drag_controller != null and placement_link.drag_controller.is_holding()
 	)
+
 	var is_hovered: bool = (
 		contains_point(mouse_position) or dial_inset.contains_point(mouse_position)
 	)
@@ -266,6 +268,7 @@ func _notch_weights() -> Array[float]:
 # A ball the player carries is still Sam's, so it holds one of his levitation slots.
 func _held_count() -> int:
 	var drag_controller: ItemDragController = placement_link.drag_controller
+
 	var is_holding_own_ball: bool = (
 		drag_controller != null and drag_controller.is_holding_own_ball()
 	)

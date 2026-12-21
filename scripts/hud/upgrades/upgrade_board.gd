@@ -37,6 +37,7 @@ func _draw() -> void:
 		var parent_node: UpgradeNode = nodes_by_key[required]
 		var direction: Vector2 = (upgrade_node.get_centre() - parent_node.get_centre()).normalized()
 		var from := parent_node.get_centre() + direction * (parent_node.get_radius() + edge_gap)
+
 		var to: Vector2 = (
 			upgrade_node.get_centre() - direction * (upgrade_node.get_radius() + edge_gap)
 		)

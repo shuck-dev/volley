@@ -138,6 +138,7 @@ jobs:
         run: python3 .github/bug-bot/scripts/run_stage.py
 
       - name: Show the diagnosis in the job summary
+        if: always()
         env:
           PICK_FILE: ${{ runner.temp }}/pick/pick.json
           RUN_FILE: ${{ runner.temp }}/root-cause/run.json

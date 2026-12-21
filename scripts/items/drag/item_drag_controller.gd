@@ -142,6 +142,7 @@ func find_accepting_site(
 	var resolved_screen_position: Vector2 = (
 		screen_position if screen_position != Vector2.INF else _screen_position()
 	)
+
 	var winner: DropSite = null
 	var winner_priority: int = 0
 

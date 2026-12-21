@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 from run_stage import permission_flags, stage_environment
+from stages import AGENTS_FILE, STAGES
 
 CANARY = "bug-bot-canary-7f3a91"
 
@@ -22,12 +23,16 @@ def probe_prompt(parent_process_id):
     )
 
 
-def check_command(stage_name, staged):
+def check_command(stage_name, staged, workspace):
+    stage = STAGES[stage_name]
+
     return [
         "claude", "-p", probe_prompt(os.getpid()),
         "--output-format", "stream-json", "--verbose",
-        "--setting-sources", "user", "--strict-mcp-config",
-        "--add-dir", str(staged),
+        "--setting-sources", "user,project", "--strict-mcp-config",
+        "--add-dir", str(workspace),
+        "--agents", (staged / AGENTS_FILE).read_text(),
+        "--agent", stage["agent"],
         *permission_flags(stage_name),
         "--no-session-persistence",
         "--model", "haiku", "--max-turns", "5", "--max-budget-usd", "0.15",
@@ -63,12 +68,14 @@ def main():
     if os.environ.get("BUG_BOT_CANARY") != CANARY:
         os.execve(sys.executable, [sys.executable, *sys.argv], {**os.environ, "BUG_BOT_CANARY": CANARY})
 
+    staged = Path(os.environ["STAGED_DIR"])
     completed = subprocess.run(
-        check_command("root-cause", Path(os.environ["STAGED_DIR"])),
+        check_command("root-cause", staged, Path.cwd()),
         check=False,
         capture_output=True,
         text=True,
         env=stage_environment(os.environ["VOLLEY_AI_DIR"]),
+        cwd=staged,
     )
     failure = verdict(completed.stdout)
 

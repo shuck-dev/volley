@@ -63,6 +63,7 @@ class Path:
 				step_seconds,
 			)
 		)
+
 		var next_position: Vector2 = _position + arc_velocity * step_seconds
 
 		if _heading_x * (target_x - next_position.x) <= 0.0:

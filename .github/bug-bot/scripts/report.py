@@ -84,11 +84,18 @@ def write_document(api_key, pick, run, run_url):
 
 
 def main():
-    pick = json.loads(Path(os.environ["PICK_FILE"]).read_text())
-    run = json.loads(Path(os.environ["RUN_FILE"]).read_text())
     dry_run = os.environ["DRY_RUN"] == "true"
+    run_file = Path(os.environ["RUN_FILE"])
+    pick_file = Path(os.environ["PICK_FILE"])
 
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+        if not run_file.exists() or not pick_file.exists():
+            summary.write("## Dry run\n\nThe stage produced no run record, so there is no diagnosis.\n")
+
+            return 0 if dry_run else 1
+
+        pick = json.loads(pick_file.read_text())
+        run = json.loads(run_file.read_text())
         summary.write(summary_text(pick, run))
         summary.write("\nDry run: no Linear document was written.\n" if dry_run else "\nLinear document written.\n")
 

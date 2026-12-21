@@ -49,6 +49,25 @@ func get_value(section: String, key: String, default: Variant = null) -> Variant
 	return _config.get_value(section, key, default)
 
 
+## Returns the linear volume stored under [param key], or its default when none is stored.
+func get_volume(key: String) -> float:
+	assert(_AUDIO_BUSES.has(key), "%s is not a volume setting" % key)
+
+	return _config.get_value(_SECTION_AUDIO, key, _audio_default(key))
+
+
+## Stores, applies and saves the linear volume under [param key].
+func set_volume(key: String, linear: float) -> void:
+	set_value(_SECTION_AUDIO, key, linear)
+
+
+## Plays the linear volume under [param key] without storing it, for a slider still being dragged.
+func preview_volume(key: String, linear: float) -> void:
+	assert(_AUDIO_BUSES.has(key), "%s is not a volume setting" % key)
+
+	_apply_audio_key(key, linear)
+
+
 ## Lists the configured resolutions that fit within the screen.
 func get_available_resolutions() -> Array[Vector2i]:
 	var screen: Vector2i = DisplayServer.screen_get_size()
@@ -68,7 +87,7 @@ func _apply_all() -> void:
 
 func _apply_audio() -> void:
 	for key: String in _AUDIO_BUSES:
-		_apply_audio_key(key, _config.get_value(_SECTION_AUDIO, key, _audio_default(key)))
+		_apply_audio_key(key, get_volume(key))
 
 
 func _apply_display() -> void:

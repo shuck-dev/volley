@@ -119,6 +119,7 @@ class TestKit:
 		var kitted_key: String = await _drag_ball_into_slot("ball_alpha")
 		var live_ball: Ball = _put_ball_in_play_on_screen("ball_beta")
 		var ball_key: String = live_ball.ball_key
+
 		var drag_controller: ItemDragController = VenueTestHelpers.find_in_venue(
 			_venue, "ItemDragController"
 		)

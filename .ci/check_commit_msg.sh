@@ -22,7 +22,7 @@ esac
 errors=()
 
 # Signed-off-by trailer required (DCO). Catch a missing -s here, before CI rejects it.
-if ! printf '%s\n' "$message_body" | grep -qiE '^Signed-off-by: .+ <.+@.+>'; then
+if ! grep -qiE '^Signed-off-by: .+ <.+@.+>' <<<"$message_body"; then
   errors+=("missing Signed-off-by trailer; commit with -s (DCO requires it on every commit)")
 fi
 

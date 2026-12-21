@@ -17,9 +17,15 @@ The schedule, the claim label, the nightly count and token cap, the Linear comme
 
 ## What the agent can reach
 
-Only the pick holds `LINEAR_API_KEY`, and only the Claude steps hold `CLAUDE_CODE_OAUTH_TOKEN`. The agent has no push credential and no Linear key. The workflow runs on `workflow_dispatch` only, never on `pull_request`, as `carnival-urgent.yml` does.
+Only the pick holds `LINEAR_API_KEY`, and only the Claude steps hold `CLAUDE_CODE_OAUTH_TOKEN`. The agent has no push credential and no Linear key. The workflow runs on `workflow_dispatch` only and never on `pull_request`, because a pull request trigger would expose the secrets. `carnival-urgent.yml` stays off pull request for the same reason.
 
-Its file tools reach only the workspace and the staged folder, with `/proc`, `/sys` and `/etc` denied, and it has no shell. It reads source with Read, Grep and Glob, and history can return in a sandboxed stage later. The full volley-ai checkout moves out of the workspace before the agent runs. A preflight plants a canary and fails the job if the agent can read it back through `/proc/self/environ`. Claude Code also scrubs credentials from any subprocess it starts. The prompt carries only the issue title and description, wrapped as untrusted content. Comments and attachments stay out. The stage does not run `./.ci/run_gut.sh`. It cannot write a test, so the suite could not confirm a reproduction, and running project code would widen what injected text can steer. The replay stage runs the suite once the fix stage lands.
+`stage.py` copies only what the bot may read into a folder called the staged folder. It holds seven skills and `ai/godot-quirks.md`, and three agents go in as `--agents` JSON. The file tools `Read`, `Grep` and `Glob` reach only the workspace and the staged folder. Reads of `/proc`, `/sys` and `/etc` are denied, and there is no shell. History can return in a sandboxed stage later.
+
+The full volley-ai checkout moves out of the workspace before the run, and Claude Code scrubs credentials from any subprocess it starts. The read-permission preflight that proves the agent cannot read environment files is deferred to the next change, tracked on #1710. Do not dispatch this workflow until that change lands.
+
+The prompt carries only the issue identifier, title and description, wrapped as untrusted content. Comments and attachments stay out.
+
+The stage does not run `./.ci/run_gut.sh`. It cannot write a test, so the suite could not confirm a reproduction. Running project code would widen what injected text can steer. The replay stage runs the suite once the fix stage lands.
 
 ## Memory, skills and hooks
 

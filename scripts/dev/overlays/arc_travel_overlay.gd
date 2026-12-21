@@ -82,6 +82,7 @@ func _draw() -> void:
 				if arc_idx < ARC_ALPHAS.size()
 				else ARC_ALPHAS[ARC_ALPHAS.size() - 1]
 			)
+
 			var colour := Color(0.4, 0.9, 0.4, alpha)
 
 			for sample_index in range(arc.size() - 1):

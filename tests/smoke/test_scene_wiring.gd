@@ -71,6 +71,7 @@ func _mark_cold_errors_handled() -> void:
 
 func _is_cold_load_failure(error: GutTrackedError) -> bool:
 	var text := _error_text(error)
+
 	var failed_load := (
 		text.contains("failed loading resource")
 		or text.contains("referenced non-existent resource")

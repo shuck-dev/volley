@@ -12,7 +12,7 @@ from stages import AGENTS_FILE, BOT_DIR, CAP_SUBTYPES, DENIED, STAGES
 
 
 def permission_flags(stage_name):
-    """Return the tool and permission flags, shared with the read check so both run the same rules."""
+    """Return the tool and permission flags for a stage."""
 
     stage = STAGES[stage_name]
 
@@ -24,17 +24,17 @@ def permission_flags(stage_name):
     ]
 
 
-def build_command(stage_name, staged, max_turns, max_budget):
+def build_command(stage_name, staged, workspace, max_turns, max_budget):
     stage = STAGES[stage_name]
 
     return [
         "claude", "-p",
         "--output-format", "stream-json", "--verbose",
-        # The user source is empty on a runner, and project settings are left out so only the bot's own hooks run.
-        "--setting-sources", "user",
+        # The staged folder is the working folder, so its project skills load and the checkout's settings stay out.
+        "--setting-sources", "user,project",
         "--settings", str(BOT_DIR / "settings.json"),
         "--strict-mcp-config",
-        "--add-dir", str(staged),
+        "--add-dir", str(workspace),
         "--agents", (staged / AGENTS_FILE).read_text(),
         "--agent", stage["agent"],
         "--append-system-prompt-file", str(BOT_DIR / "rules.md"),
@@ -87,7 +87,7 @@ def summarise_run(stream_text):
         return None
 
     result = results[-1]
-    usage = result.get("usage", {})
+    usage = result.get("usage") or {}
     first_turn = next((message for message in messages if message.get("type") == "assistant"), None)
 
     return {
@@ -96,7 +96,7 @@ def summarise_run(stream_text):
         "num_turns": result.get("num_turns", 0),
         "cost_usd": result.get("total_cost_usd", 0),
         "billable_tokens": billable_tokens(usage),
-        "first_turn_usage": first_turn["message"]["usage"] if first_turn else {},
+        "first_turn_usage": (first_turn["message"].get("usage") or {}) if first_turn else {},
         "structured_output": result.get("structured_output"),
         "partial_text": last_assistant_text(messages),
     }
@@ -111,8 +111,9 @@ def lacks_answer(run):
 def main():
     out_dir = Path(os.environ["OUT_DIR"])
     out_dir.mkdir(parents=True, exist_ok=True)
+    staged = Path(os.environ["STAGED_DIR"])
     command = build_command(
-        os.environ["STAGE"], Path(os.environ["STAGED_DIR"]), os.environ["MAX_TURNS"], os.environ["MAX_BUDGET_USD"]
+        os.environ["STAGE"], staged, Path.cwd(), os.environ["MAX_TURNS"], os.environ["MAX_BUDGET_USD"]
     )
     completed = subprocess.run(
         command,
@@ -121,6 +122,7 @@ def main():
         capture_output=True,
         text=True,
         env=stage_environment(os.environ["VOLLEY_AI_DIR"]),
+        cwd=staged,
     )
     (out_dir / "stream.jsonl").write_text(completed.stdout)
     sys.stderr.write(completed.stderr)

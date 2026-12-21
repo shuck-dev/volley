@@ -25,6 +25,7 @@ var _window_size: Vector2
 
 
 func _ready() -> void:
+	get_viewport().size_changed.connect(_on_screen_scale_changed)
 	UpgradeManager.upgrade_level_changed.connect(_refill.unbind(2))
 	EconomyManager.soul_balance_changed.connect(_refill.unbind(1))
 	hide()
@@ -41,9 +42,13 @@ func show_for(upgrade: UpgradeDefinition, node_rect: Rect2, window_size: Vector2
 
 
 func _refill() -> void:
-	if visible and _upgrade != null:
+	if _is_showing():
 		_fill(_upgrade)
 		_place_after_layout()
+
+
+func _is_showing() -> bool:
+	return visible and _upgrade != null
 
 
 func _fill(upgrade: UpgradeDefinition) -> void:
@@ -113,6 +118,7 @@ func _settle() -> void:
 
 func _place() -> void:
 	reset_size()
+	ScreenPixelSnap.snap_size(self)
 
 	var right_x := _node_rect.end.x + card_gap
 	var left_x := _node_rect.position.x - card_gap - size.x
@@ -120,3 +126,10 @@ func _place() -> void:
 
 	position.x = right_x if right_x + size.x <= _window_size.x else left_x
 	position.y = clampf(top, 0.0, maxf(_window_size.y - size.y, 0.0))
+	ScreenPixelSnap.snap_position(self)
+
+
+func _on_screen_scale_changed() -> void:
+	if _is_showing():
+		_window_size = get_parent_area_size()
+		_place_after_layout()
