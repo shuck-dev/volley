@@ -1,26 +1,24 @@
-class_name SettingsDefaults
-extends Resource
+## The values a setting takes before the player changes it, and the choices it offers.
 
-@export_group("Window")
+class_name SettingsDefaults
+
 ## Default window mode as a [enum DisplayServer.WindowMode], [code]0[/code] for windowed.
-@export var default_window_mode: int = 0
+const WINDOW_MODE: int = 0
 
 ## Default VSync enabled, as the compatibility renderer only supports on/off.
-@export var default_vsync: bool = true
+const VSYNC: bool = true
 
-@export_group("Frame rate")
 ## Default frame rate cap in frames per second, 0 for uncapped.
-@export var default_fps_cap: int = 0
+const FPS_CAP: int = 0
 
 ## Ordered list of available FPS cap choices (0 = uncapped).
-@export var fps_cap_options: Array[int] = [0, 30, 60, 120, 144, 165, 240]
+const FPS_CAP_OPTIONS: Array[int] = [0, 30, 60, 120, 144, 165, 240]
 
-@export_group("Resolution")
 ## Default windowed resolution when no saved value is present.
-@export var default_resolution: Vector2i = Vector2i(1920, 1080)
+const RESOLUTION := Vector2i(1920, 1080)
 
 ## Hardcoded 16:9 resolutions filtered at runtime against screen size.
-@export var resolution_list: Array[Vector2i] = [
+const RESOLUTION_LIST: Array[Vector2i] = [
 	Vector2i(1280, 720),
 	Vector2i(1600, 900),
 	Vector2i(1920, 1080),
@@ -28,12 +26,11 @@ extends Resource
 	Vector2i(3840, 2160),
 ]
 
-@export_group("Volume")
 ## Default linear volume for Master bus (0.0 to 1.0).
-@export_range(0.0, 1.0) var default_master_volume: float = 1.0
+const MASTER_VOLUME: float = 1.0
 
 ## Default linear volume for Music bus (0.0 to 1.0).
-@export_range(0.0, 1.0) var default_music_volume: float = 1.0
+const MUSIC_VOLUME: float = 1.0
 
 ## Default linear volume for SFX bus (0.0 to 1.0).
-@export_range(0.0, 1.0) var default_sfx_volume: float = 1.0
+const SFX_VOLUME: float = 1.0
