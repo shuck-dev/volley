@@ -9,6 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
+from issue_state import move_issue
 from raise_carnivals import post_graphql
 from stages import CAP_SUBTYPES
 
@@ -80,10 +81,23 @@ def write_document(api_key, pick, run, run_url):
         raise RuntimeError("Linear reported success false for the document")
 
 
+def release_bug(pick, summary):
+    """Return a bug a real run claimed to the state it came from, so a later run can pick it again."""
+
+    try:
+        move_issue(os.environ["LINEAR_API_KEY"], pick["id"], pick["prior_state_id"])
+    except Exception:
+        summary.write(f"\nCould not return {pick['identifier']} to its prior state. It stays in Dispatched.\n")
+        raise
+
+    summary.write(f"\nThe run failed, so {pick['identifier']} went back to its prior state.\n")
+
+
 def main():
     dry_run = os.environ["DRY_RUN"] == "true"
     run_file = Path(os.environ["RUN_FILE"])
     pick_file = Path(os.environ["PICK_FILE"])
+    stage_failed = os.environ["STAGE_RESULT"] != "success"
 
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
         missing = [file.name for file in (pick_file, run_file) if not file.exists()]
@@ -91,7 +105,13 @@ def main():
         if missing:
             summary.write(f"{heading(dry_run)}\n\nThe stage produced no run record, so there is no diagnosis. Missing: {', '.join(missing)}.\n")
 
-            return 0 if dry_run else 1
+            if dry_run:
+                return 0
+
+            if pick_file.exists():
+                release_bug(json.loads(pick_file.read_text()), summary)
+
+            return 1
 
         pick = json.loads(pick_file.read_text())
         run = json.loads(run_file.read_text())
@@ -101,6 +121,11 @@ def main():
             summary.write("\nDry run: no Linear document was written.\n")
 
             return 0
+
+        if stage_failed:
+            release_bug(pick, summary)
+
+            return 1
 
         try:
             write_document(os.environ["LINEAR_API_KEY"], pick, run, os.environ["RUN_URL"])

@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
 import selection
+from issue_state import move_issue
 from raise_carnivals import post_graphql
 
 CANDIDATES_QUERY = """
@@ -28,12 +29,6 @@ query($teamKey: String!, $stateIds: [ID!]!, $bugLabel: String!, $after: String) 
       attachments { nodes { url } }
     }
   }
-}
-"""
-
-CLAIM_MUTATION = """
-mutation($id: String!, $stateId: String!) {
-  issueUpdate(id: $id, input: { stateId: $stateId }) { success }
 }
 """
 
@@ -82,15 +77,6 @@ def decline_to_pick(reason):
     return 0
 
 
-def claim(api_key, issue):
-    """Move the issue to Dispatched, which takes it out of every later run's candidates."""
-
-    data = post_graphql(api_key, CLAIM_MUTATION, {"id": issue["id"], "stateId": selection.DISPATCHED_STATE_ID})
-
-    if (data.get("issueUpdate") or {}).get("success") is not True:
-        raise RuntimeError(f"Linear reported success false claiming {issue['identifier']}")
-
-
 def main():
     dry_run = os.environ["DRY_RUN"] == "true"
     candidates = find_candidates(os.environ["LINEAR_API_KEY"])
@@ -107,10 +93,11 @@ def main():
     issue = candidates[0]
 
     if not dry_run:
-        claim(os.environ["LINEAR_API_KEY"], issue)
+        move_issue(os.environ["LINEAR_API_KEY"], issue["id"], selection.DISPATCHED_STATE_ID)
 
     pick = {key: issue[key] for key in ("id", "identifier", "title")}
     pick["description"] = issue["description"] or ""
+    pick["prior_state_id"] = issue["state"]["id"]
     Path(os.environ["PICK_FILE"]).write_text(json.dumps(pick))
     write_picked(True)
     outcome = "dry run, not claimed" if dry_run else "claimed: moved to Dispatched"

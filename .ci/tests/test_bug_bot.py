@@ -8,14 +8,19 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / ".github" / "bug-bot" / "scripts"))
 
+import issue_state
 import pick
-import preflight_hooks
-import preflight_reads
 import prompt
 import report
+import require_ref
 import run_stage
 import selection
 import stage
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / ".github" / "bug-bot" / "scripts" / "preflight"))
+
+import hooks as preflight_hooks
+import reads as preflight_reads
 
 
 def jsonl(*messages):
@@ -127,7 +132,7 @@ class ReportTests(unittest.TestCase):
         self.assertIn("scripts/ball.gd:42", body)
         self.assertIn("A headless test can reproduce it.", body)
 
-    def run_report(self, dry_run, records, write_error=None, drop=()):
+    def run_report(self, dry_run, records, write_error=None, drop=(), stage_result="success", move_error=None):
         """Run report.main in a temporary folder, returning its exit code, summary text and document writes.
 
         A raised error is kept on self.raised and the exit code is None."""
@@ -140,7 +145,7 @@ class ReportTests(unittest.TestCase):
             run_file = Path(folder) / "run.json"
 
             if records:
-                pick_file.write_text(json.dumps({"id": "uuid-1", "identifier": "SH-1", "title": "Ball sticks"}))
+                pick_file.write_text(json.dumps({"id": "uuid-1", "identifier": "SH-1", "title": "Ball sticks", "prior_state_id": "state-ready"}))
                 run_file.write_text(json.dumps({
                     "structured_output": {
                         "summary": "Wrong flag.", "reproduction": "Throw twice.",
@@ -157,11 +162,14 @@ class ReportTests(unittest.TestCase):
                 "PICK_FILE": str(pick_file),
                 "RUN_FILE": str(run_file),
                 "DRY_RUN": "true" if dry_run else "false",
+                "STAGE_RESULT": stage_result,
                 "LINEAR_API_KEY": "key",
                 "RUN_URL": "https://example.test/run/1",
             }
 
-            with patch.dict(os.environ, environment), patch.object(report, "write_document", side_effect=write_error) as write_document:
+            with patch.dict(os.environ, environment), patch.object(report, "write_document", side_effect=write_error) as write_document, patch.object(report, "move_issue", side_effect=move_error) as move_issue:
+                self.move_issue = move_issue
+
                 try:
                     code = report.main()
                 except RuntimeError as error:
@@ -219,12 +227,53 @@ class ReportTests(unittest.TestCase):
 
         self.assertIn("Linear document written", summary)
 
+    def test_a_real_run_with_no_run_record_returns_the_bug_to_its_prior_state(self) -> None:
+        code, summary, _ = self.run_report(dry_run=False, records=True, drop=("run.json",))
+
+        self.assertEqual(code, 1)
+        self.move_issue.assert_called_once_with("key", "uuid-1", "state-ready")
+        self.assertIn("went back to its prior state", summary)
+
+    def test_a_real_run_with_a_failed_stage_returns_the_bug_and_writes_no_document(self) -> None:
+        code, summary, write_document = self.run_report(dry_run=False, records=True, stage_result="failure")
+
+        self.assertEqual(code, 1)
+        self.move_issue.assert_called_once_with("key", "uuid-1", "state-ready")
+        write_document.assert_not_called()
+        self.assertIn("went back to its prior state", summary)
+
+    def test_a_dry_run_releases_nothing(self) -> None:
+        for records, stage_result in ((False, "failure"), (True, "failure")):
+            self.run_report(dry_run=True, records=records, stage_result=stage_result)
+
+            self.move_issue.assert_not_called()
+
+    def test_a_finished_real_run_keeps_the_bug_in_dispatched(self) -> None:
+        self.run_report(dry_run=False, records=True)
+
+        self.move_issue.assert_not_called()
+
+    def test_a_failed_release_says_the_bug_stays_in_dispatched_and_raises(self) -> None:
+        _, summary, _ = self.run_report(dry_run=False, records=True, drop=("run.json",), move_error=RuntimeError("boom"))
+
+        self.assertIsNotNone(self.raised)
+        self.assertIn("It stays in Dispatched", summary)
+
     def test_a_real_run_writes_the_document_to_the_picked_issue(self) -> None:
         code, _, write_document = self.run_report(dry_run=False, records=True)
 
         self.assertEqual(code, 0)
         self.assertEqual(write_document.call_args.args[0], "key")
         self.assertEqual(write_document.call_args.args[1]["id"], "uuid-1")
+
+
+class RequireReferenceTests(unittest.TestCase):
+    def test_only_a_full_lowercase_sha_passes(self) -> None:
+        cases = {"a" * 40: 0, "": 1, "main": 1, "a" * 39: 1, "a" * 41: 1, "A" * 40: 1, "g" * 40: 1}
+
+        for reference, expected in cases.items():
+            with patch.dict(os.environ, {"VOLLEY_AI_REF": reference}):
+                self.assertEqual(require_ref.main(), expected, reference)
 
 
 class DocumentTests(unittest.TestCase):
@@ -268,7 +317,7 @@ class PickTests(unittest.TestCase):
         candidates = issues if issues is not None else [make_issue("SH-7", id="issue-7", title="Ball sticks", description=None)]
 
         def fake_post_graphql(api_key, query, variables):
-            if query == pick.CLAIM_MUTATION:
+            if query == issue_state.MOVE_MUTATION:
                 self.mutations.append(variables)
 
                 return {"issueUpdate": {"success": claim_success}}
@@ -286,10 +335,11 @@ class PickTests(unittest.TestCase):
             }
 
             try:
-                with patch.dict(os.environ, environment), patch.object(pick, "post_graphql", fake_post_graphql):
+                with patch.dict(os.environ, environment), patch.object(pick, "post_graphql", fake_post_graphql), patch.object(issue_state, "post_graphql", fake_post_graphql):
                     return pick.main()
             finally:
                 self.wrote_pick = pick_file.exists()
+                self.pick_record = json.loads(pick_file.read_text()) if self.wrote_pick else None
 
     def test_a_real_run_claims_the_picked_issue_as_dispatched(self) -> None:
         code = self.run_pick(dry_run=False)
@@ -297,6 +347,11 @@ class PickTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(self.mutations, [{"id": "issue-7", "stateId": selection.DISPATCHED_STATE_ID}])
         self.assertTrue(self.wrote_pick)
+
+    def test_the_pick_records_the_state_to_return_the_bug_to(self) -> None:
+        self.run_pick(dry_run=False)
+
+        self.assertEqual(self.pick_record["prior_state_id"], selection.READY_STATE_ID)
 
     def test_the_claim_goes_to_the_named_issue_not_the_top_candidate(self) -> None:
         issues = [make_issue("SH-1", priority=1, id="issue-1"), make_issue("SH-2", priority=3, id="issue-2")]
