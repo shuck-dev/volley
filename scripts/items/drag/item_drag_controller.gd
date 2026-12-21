@@ -256,7 +256,7 @@ func _cursor_position() -> Vector2:
 	if viewport == null:
 		return global_position
 
-	return PointerTracker.world_position(get_canvas_transform(), get_global_mouse_position())
+	return PointerTracker.world_position(self)
 
 
 func _event_world_position(event: InputEventMouseButton) -> Vector2:

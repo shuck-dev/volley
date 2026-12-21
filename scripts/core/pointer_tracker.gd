@@ -25,9 +25,13 @@ func viewport_position(fallback: Vector2) -> Vector2:
 	return _position
 
 
-## World position for the last finger event through [param canvas_transform], or [param fallback].
-func world_position(canvas_transform: Transform2D, fallback: Vector2) -> Vector2:
-	if not _from_touch:
-		return fallback
+## Pointer position in [param item]'s world, as [method CanvasItem.get_global_mouse_position] gives.
+func world_position(item: CanvasItem) -> Vector2:
+	var viewport_point: Vector2 = viewport_position(item.get_viewport().get_mouse_position())
 
-	return canvas_transform.affine_inverse() * _position
+	return item.get_canvas_transform().affine_inverse() * viewport_point
+
+
+## Pointer position in [param item]'s space, as [method CanvasItem.get_local_mouse_position] gives.
+func local_position(item: CanvasItem) -> Vector2:
+	return item.get_global_transform().affine_inverse() * world_position(item)

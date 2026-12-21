@@ -98,9 +98,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if mouse_button == null or not mouse_button.pressed:
 		return
 
-	var pointer_position: Vector2 = PointerTracker.world_position(
-		get_canvas_transform(), get_global_mouse_position()
-	)
+	var pointer_position: Vector2 = PointerTracker.world_position(self)
 
 	if not hit_area.contains_point(pointer_position):
 		return
