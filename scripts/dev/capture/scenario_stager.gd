@@ -63,6 +63,9 @@ func stage_progress(scenario: String) -> void:
 		for _index in loaded_count:
 			BallManager.load_into_feeder(BallManager.take(KIT_BALLS[0]))
 
+	if scenario in ["full_bar", "autoplay_tag"]:
+		SaveManager.upgrades.levels[UpgradeManager.AUTOPLAY_KEY] = 1
+
 	for upgrade_key in READOUT_UPGRADES:
 		SaveManager.upgrades.levels[upgrade_key] = 1
 

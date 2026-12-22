@@ -66,10 +66,13 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if (
-		event.is_action_pressed(&"toggle_autoplay")
-		and UpgradeManager.is_owned(UpgradeManager.AUTOPLAY_KEY)
-	):
+	if event.is_action_pressed(&"toggle_autoplay"):
+		toggle_autoplay()
+
+
+## Turns autoplay on or off, once the Autoplay upgrade is owned.
+func toggle_autoplay() -> void:
+	if UpgradeManager.is_owned(UpgradeManager.AUTOPLAY_KEY):
 		autoplay_controller.toggle()
 
 
