@@ -7,13 +7,12 @@ extends Button
 
 
 func _ready() -> void:
-	visible = UpgradeManager.is_owned(UpgradeManager.AUTOPLAY_KEY)
+	_refresh_visibility()
 
 	pressed.connect(court.toggle_autoplay)
 	court.auto_play_changed.connect(set_pressed_no_signal)
-	UpgradeManager.upgrade_level_changed.connect(_on_upgrade_level_changed)
+	UpgradeManager.upgrade_level_changed.connect(_refresh_visibility.unbind(2))
 
 
-func _on_upgrade_level_changed(upgrade_key: StringName, level: int) -> void:
-	if upgrade_key == UpgradeManager.AUTOPLAY_KEY:
-		visible = level > 0
+func _refresh_visibility() -> void:
+	visible = UpgradeManager.is_owned(UpgradeManager.AUTOPLAY_KEY)
