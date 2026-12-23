@@ -175,7 +175,7 @@ A documented member starts its own block: leave a blank line above its `##` doc 
 const FEEDER_KEY: StringName = &"feeder"
 
 const _DEFINITION_PATHS: Array[String] = [
-	"res://resources/upgrades/feeder.tres",
+	"res://resources/upgrades/automation/feeder.tres",
 ]
 ```
 
