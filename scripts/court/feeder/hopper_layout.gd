@@ -55,13 +55,13 @@ func ball_centre(tube: int, slot: int) -> Vector2:
 	return Vector2(tube_centre_x(tube), foot.y - slot * 2.0 * BALL_RADIUS)
 
 
-## The loading order of the ball in a tube's slot, as tubes fill from the left and bottom to top.
+## The stack index of a tube's slot, counting up each tube in turn from the left, from zero.
 func ball_index(tube: int, slot: int) -> int:
 	return tube * balls_per_tube + slot
 
 
-## The ball in the slot at [param point], else the last one loaded, or -1 when none is.
-func pressed_ball(point: Vector2, ball_count: int) -> int:
+## The [method ball_index] at [param point], capped at the top ball's, or -1 with no balls.
+func pressed_ball_index(point: Vector2, ball_count: int) -> int:
 	var row_left: float = foot.x - row_width() * 0.5
 	var stack_foot: float = foot.y + BALL_RADIUS
 

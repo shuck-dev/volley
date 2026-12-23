@@ -275,7 +275,8 @@ func _serve_velocity() -> Vector2:
 
 func _on_hopper_grabbed(press_position: Vector2) -> void:
 	var loaded: Array[String] = _loaded_balls()
-	var pressed_index: int = _hopper.pressed_ball(to_local(press_position), _visible_count(loaded))
+	var visible_count: int = _visible_count(loaded)
+	var pressed_index: int = _hopper.pressed_ball_index(to_local(press_position), visible_count)
 
 	if pressed_index < 0:
 		return
