@@ -46,6 +46,8 @@ const _DEFINITION_PATHS: Array[String] = [
 	"res://resources/upgrades/automation/autoplay_speed.tres",
 	"res://resources/upgrades/kit/shop_copies.tres",
 	"res://resources/upgrades/sam/ball_levitation.tres",
+	"res://resources/upgrades/sam/ball_levitation_2.tres",
+	"res://resources/upgrades/sam/ball_levitation_3.tres",
 	"res://resources/upgrades/automation/feed_rate.tres",
 ]
 

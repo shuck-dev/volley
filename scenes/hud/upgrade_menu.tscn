@@ -32,6 +32,8 @@
 [ext_resource type="Resource" uid="uid://dyr8qyuae8q2" path="res://resources/upgrades/scoreboard/scoreboard_digits.tres" id="scoreboard_digits"]
 [ext_resource type="Resource" uid="uid://du6ir6u37ovk" path="res://resources/upgrades/scoreboard/scoreboard_digits_2.tres" id="scoreboard_digits_2"]
 [ext_resource type="Resource" uid="uid://bvxdk8xfawvxl" path="res://resources/upgrades/scoreboard/scoreboard_digits_3.tres" id="scoreboard_digits_3"]
+[ext_resource type="Resource" uid="uid://bcnrd61veow8e" path="res://resources/upgrades/sam/ball_levitation_2.tres" id="ball_levitation_2"]
+[ext_resource type="Resource" uid="uid://bwg7uikhrfbp3" path="res://resources/upgrades/sam/ball_levitation_3.tres" id="ball_levitation_3"]
 
 [sub_resource type="Gradient" id="Gradient_ground"]
 colors = PackedColorArray(0.973, 0.949, 0.89, 1, 0.91, 0.867, 0.769, 1)
@@ -200,6 +202,14 @@ upgrade = ExtResource("u12_shop_copies")
 [node name="BallLevitationNode" parent="Screen/Graph/Board" unique_id=1530774218 instance=ExtResource("6_node")]
 layout_mode = 0
 upgrade = ExtResource("u13_ball_levitation")
+
+[node name="BallLevitation2Node" parent="Screen/Graph/Board" unique_id=428020999 instance=ExtResource("6_node")]
+layout_mode = 0
+upgrade = ExtResource("ball_levitation_2")
+
+[node name="BallLevitation3Node" parent="Screen/Graph/Board" unique_id=1002916763 instance=ExtResource("6_node")]
+layout_mode = 0
+upgrade = ExtResource("ball_levitation_3")
 
 [node name="FeedRateNode" parent="Screen/Graph/Board" unique_id=1873904417 instance=ExtResource("6_node")]
 layout_mode = 0
