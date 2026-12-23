@@ -19,6 +19,14 @@
 animations = [{
 "frames": [{
 "duration": 1.0,
+"texture": ExtResource("4_pick_up2")
+}],
+"loop": false,
+"name": &"catch",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": ExtResource("1_idle1")
 }, {
 "duration": 1.0,

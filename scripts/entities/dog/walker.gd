@@ -74,9 +74,14 @@ func run_to_ball(ball_x: float, delta: float) -> bool:
 	return _step_to(foot_point, _speed() * run_speed_scale * delta, _load_animation())
 
 
+## Whether the dog is within reach of its rest point.
+func is_home() -> bool:
+	return _is_within_reach(_home)
+
+
 ## Steps towards the rest point, and returns true once within reach of it.
 func walk_home(delta: float) -> bool:
-	if _is_within_reach(_home):
+	if is_home():
 		return true
 
 	_face(_home.x - body.global_position.x)

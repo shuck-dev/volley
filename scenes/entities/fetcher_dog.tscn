@@ -7,19 +7,21 @@
 [ext_resource type="Script" uid="uid://beob06kb8q714" path="res://scripts/entities/dog/carried_balls.gd" id="6_carried"]
 [ext_resource type="Script" uid="uid://bfd8clou8uhka" path="res://scripts/entities/dog/walker.gd" id="8_walker"]
 [ext_resource type="Script" uid="uid://ch68xtdfvdnqa" path="res://scripts/entities/dog/courier.gd" id="10_courier"]
+[ext_resource type="Script" uid="uid://dgrdc0r0rp5e2" path="res://scripts/entities/dog/catcher.gd" id="11_catcher"]
 [ext_resource type="Texture2D" uid="uid://f0tg81vxerbu" path="res://assets/sprites/dog/snout.tmp.png" id="7_snout"]
 [ext_resource type="Texture2D" uid="uid://bd7wwtwqp5lcu" path="res://assets/balls/standard_ball.png" id="9_preview_ball"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_mouth_grab"]
 radius = 14.0
 
-[node name="FetcherDog" type="Node2D" unique_id=1399808632 node_paths=PackedStringArray("placement_link", "sprite", "carried", "walker", "courier")]
+[node name="FetcherDog" type="Node2D" unique_id=1399808632 node_paths=PackedStringArray("placement_link", "sprite", "carried", "walker", "courier", "catcher")]
 script = ExtResource("1_dog")
 placement_link = NodePath("PlacementLink")
 sprite = NodePath("Sprite")
 carried = NodePath("CarriedBalls")
 walker = NodePath("Walker")
 courier = NodePath("Courier")
+catcher = NodePath("Catcher")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=841831866]
 position = Vector2(0, -32)
@@ -66,3 +68,7 @@ rest_scale = 0.9
 [node name="Courier" type="Node" parent="." unique_id=1174620386 node_paths=PackedStringArray("placement_link")]
 script = ExtResource("10_courier")
 placement_link = NodePath("../PlacementLink")
+
+[node name="Catcher" type="Node" parent="." unique_id=1174620387 node_paths=PackedStringArray("carried")]
+script = ExtResource("11_catcher")
+carried = NodePath("../CarriedBalls")
