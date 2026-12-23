@@ -24,6 +24,13 @@ extends Resource
 ## Frames played before contact for a swing animation with no entry in the table.
 @export var swing_default_contact_frame: int = 1
 
+@export_group("Animation")
+## Distance in pixels Sam travels before the flying animation starts or turns around.
+@export var flying_travel_distance := 12.0
+
+## Seconds without progress before the flying animation settles back to ready.
+@export var flying_hold_seconds := 0.25
+
 @export_group("Free Hit")
 ## Speed a swing gives a ball out of play, in pixels per second, added to its own motion.
 @export var free_hit_swing_speed := 1200.0

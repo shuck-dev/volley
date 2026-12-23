@@ -21,6 +21,7 @@
 [ext_resource type="Script" uid="uid://ccemedygvxk2m" path="res://scripts/ambience/soundscape.gd" id="26_soundscape"]
 [ext_resource type="Resource" uid="uid://te7rokkr4er1" path="res://resources/garden_soundscape.tres" id="27_ambience"]
 [ext_resource type="PackedScene" uid="uid://boi2oyti7eten" path="res://scenes/hud/settings_menu.tscn" id="28_settings"]
+[ext_resource type="Script" uid="uid://gm7fse6d47m5" path="res://scripts/hud/autoplay_button.gd" id="29_autoplay_button"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_j16ra"]
 size = Vector2(40, 4000)
@@ -157,6 +158,17 @@ grow_vertical = 0
 mouse_filter = 2
 theme = ExtResource("14_theme")
 theme_override_constants/separation = 16
+
+[node name="AutoplayButton" type="Button" parent="InterfaceLayer/ActionZone" unique_id=1729046611 node_paths=PackedStringArray("court")]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"BarButton"
+toggle_mode = true
+text = "Autoplay"
+script = ExtResource("29_autoplay_button")
+court = NodePath("../../../Court")
 
 [node name="RecruitPanel" parent="InterfaceLayer/ActionZone" unique_id=1288823691 instance=ExtResource("18_recruit")]
 layout_mode = 2

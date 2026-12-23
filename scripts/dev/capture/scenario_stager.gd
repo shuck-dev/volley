@@ -34,7 +34,7 @@ func _init() -> void:
 		CaptureScenario.new("fresh", Callable()),
 		CaptureScenario.new(
 			"full_bar",
-			_stage_kit_progress,
+			_stage_autoplay_progress,
 			func(venue: Node) -> void:
 				_court(venue).volley_count_changed.emit(STAGED_VOLLEY_COUNT)
 
@@ -50,7 +50,7 @@ func _init() -> void:
 		),
 		CaptureScenario.new(
 			"autoplay_tag",
-			_stage_kit_progress,
+			_stage_autoplay_progress,
 			func(venue: Node) -> void: _court(venue).auto_play_changed.emit(true),
 		),
 		CaptureScenario.new("shop_open", _unlock_shop, _toggle_shop),
@@ -184,6 +184,12 @@ func _unlock_shop() -> void:
 func _stage_kit_progress() -> void:
 	_unlock_shop()
 	_stage_kit()
+
+
+func _stage_autoplay_progress() -> void:
+	_stage_kit_progress()
+
+	SaveManager.upgrades.levels[UpgradeManager.AUTOPLAY_KEY] = 1
 
 
 func _stage_feeder_progress(capacity_levels: int, loaded_balls: int) -> void:
