@@ -211,11 +211,11 @@ func test_finger_drag_takes_kit_ball_to_court() -> void:
 
 	await InputTestHelpers.touch_drag_ball(self, live_ball, slot_screen)
 
-	assert_eq(BallManager.get_placement(ball_key), Placement.Location.IN_KIT)
+	assert_true(BallManager.get_balls_in(Placement.Location.IN_KIT).has(ball_key))
 
 	await InputTestHelpers.touch_drag(self, slot_screen, drop_screen)
 
-	assert_eq(BallManager.get_placement(ball_key), Placement.Location.ON_COURT)
+	assert_true(BallManager.is_on_court(ball_key))
 	assert_not_null(BallTracker.get_ball_for_key(ball_key))
 
 
@@ -245,11 +245,11 @@ func test_finger_drag_takes_feeder_ball_to_court() -> void:
 
 	await InputTestHelpers.touch_drag_ball(self, live_ball, hopper_screen)
 
-	assert_eq(BallManager.get_placement(ball_key), Placement.Location.IN_FEEDER)
+	assert_true(BallManager.get_balls_in(Placement.Location.IN_FEEDER).has(ball_key))
 
 	await InputTestHelpers.touch_drag(self, hopper_screen, drop_screen)
 
-	assert_eq(BallManager.get_placement(ball_key), Placement.Location.ON_COURT)
+	assert_true(BallManager.is_on_court(ball_key))
 	assert_not_null(BallTracker.get_ball_for_key(ball_key))
 
 

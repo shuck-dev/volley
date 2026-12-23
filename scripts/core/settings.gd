@@ -11,7 +11,6 @@ const _AUDIO_BUSES: Dictionary[String, String] = {
 }
 
 var _config: ConfigFile
-var _defaults: SettingsDefaults
 
 var _config_path: String = _CONFIG_PATH
 
@@ -19,7 +18,6 @@ var _config_path: String = _CONFIG_PATH
 func _init(config_path: String = _CONFIG_PATH) -> void:
 	_config_path = config_path
 	_config = ConfigFile.new()
-	_defaults = SettingsDefaults.new()
 
 
 func _enter_tree() -> void:
@@ -73,7 +71,7 @@ func get_available_resolutions() -> Array[Vector2i]:
 	var screen: Vector2i = DisplayServer.screen_get_size()
 	var result: Array[Vector2i] = []
 
-	for res: Vector2i in _defaults.resolution_list:
+	for res: Vector2i in SettingsDefaults.RESOLUTION_LIST:
 		if res.x <= screen.x and res.y <= screen.y:
 			result.append(res)
 
@@ -98,13 +96,13 @@ func _apply_display() -> void:
 func _audio_default(key: String) -> Variant:
 	match key:
 		"master_volume":
-			return _defaults.default_master_volume
+			return SettingsDefaults.MASTER_VOLUME
 
 		"music_volume":
-			return _defaults.default_music_volume
+			return SettingsDefaults.MUSIC_VOLUME
 
 		"sfx_volume":
-			return _defaults.default_sfx_volume
+			return SettingsDefaults.SFX_VOLUME
 
 	return null
 
@@ -112,16 +110,16 @@ func _audio_default(key: String) -> Variant:
 func _display_default(key: String) -> Variant:
 	match key:
 		"window_mode":
-			return _defaults.default_window_mode
+			return SettingsDefaults.WINDOW_MODE
 
 		"vsync":
-			return _defaults.default_vsync
+			return SettingsDefaults.VSYNC
 
 		"fps_cap":
-			return _defaults.default_fps_cap
+			return SettingsDefaults.FPS_CAP
 
 		"resolution":
-			return _defaults.default_resolution
+			return SettingsDefaults.RESOLUTION
 
 	return null
 

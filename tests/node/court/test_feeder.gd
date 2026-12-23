@@ -24,7 +24,7 @@ func test_feeder_serves_loaded_ball_into_play() -> void:
 	var served: Ball = BallTracker.get_ball_for_key(ball_key)
 
 	assert_not_null(served)
-	assert_eq(BallManager.get_placement(ball_key), Placement.Location.ON_COURT)
+	assert_true(BallManager.is_on_court(ball_key))
 	assert_eq(BallTracker.count_balls_in_play(), 1)
 
 
@@ -45,7 +45,7 @@ func test_feeder_serves_first_loaded_ball_first() -> void:
 	_feeder.serve_next()
 
 	assert_not_null(BallTracker.get_ball_for_key(first_key))
-	assert_eq(BallManager.get_placement(second_key), Placement.Location.IN_FEEDER)
+	assert_true(BallManager.get_balls_in(Placement.Location.IN_FEEDER).has(second_key))
 
 
 func test_feeder_serves_towards_aim_point() -> void:
