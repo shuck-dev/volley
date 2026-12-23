@@ -67,7 +67,7 @@ The function name is the whole title GUT shows, so it carries the meaning. A uni
 - **The player is implied.** The name states no player.
 - **No expectation, no `when`.** The name says what the player does, not what the test expects: `test_let_go_before_paying_and_get_soul_back`.
 - **Several checks along one flow.** A flow test asserts at each step of the flow.
-- **One test per flow.** Before adding a test, read the names in its file. When the player's actions match one, change that test's setup and checks.
+- **One test per flow.** Before adding a test, read the names in its file. When the player's actions match one, add to that test's setup and checks.
 
 ### Comment a test only for a why the code cannot state
 
