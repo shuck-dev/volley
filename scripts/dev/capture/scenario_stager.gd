@@ -139,7 +139,7 @@ func _init() -> void:
 			_unlock_shop,
 			func(venue: Node) -> void: _stage_soul_burst_while_sam_moves(_court(venue)),
 		),
-		CaptureScenario.opt_in("dog_catch", _stage_dog_progress, _drop_ball_for_dog),
+		CaptureScenario.opt_in("dog_catch", _stage_dog_progress, _lob_ball_ahead_of_dog),
 		CaptureScenario.opt_in(
 			"feeder_holding",
 			# One ball is served to fill Sam, and the other stays loaded as the serve being held.
@@ -336,7 +336,7 @@ func _stage_dog_progress() -> void:
 	SaveManager.upgrades.levels[UpgradeManager.FETCHER_DOG_KEY] = 1
 
 
-func _drop_ball_for_dog(venue: Node) -> void:
+func _lob_ball_ahead_of_dog(venue: Node) -> void:
 	var dog := venue.find_child("FetcherDog", true, false) as FetcherDog
 
 	assert(dog != null, "the dog scenario buys the dog")
