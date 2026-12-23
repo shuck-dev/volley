@@ -4,31 +4,6 @@
 class_name CaptureRunner
 extends Node
 
-const SCENARIOS: Array[String] = [
-	"fresh",
-	"full_bar",
-	"best_tag",
-	"autoplay_tag",
-	"shop_open",
-	"settings_open",
-	"feeder_dial",
-	"feeder_countdown",
-	"feeder_spark",
-	"feeder_reach",
-	"feeder_hopper",
-	"feeder_hopper_full",
-]
-
-const OPT_IN_SCENARIOS: Array[String] = [
-	"upgrade_over_shop",
-	"upgrade_hover_card",
-	"shop_long_price",
-	"refund_motes",
-	"burst_with_sam_moving",
-	"feeder_holding",
-]
-
-const MOMENT_SCENARIOS: Array[String] = ["feeder_spark"]
 const CROPPED_NODES: Array[String] = ["InterfaceBar", "KitZone", "Scoreboard", "ActionZone", "Shop"]
 const CROP_MARGIN := 12.0
 const STALE_FILES: Array[String] = ["animation.gif", "contact_sheet.png"]
@@ -41,7 +16,7 @@ const VALUE_FLAGS: Array[String] = [
 const ScenarioStagerScript: GDScript = preload("res://scripts/dev/capture/scenario_stager.gd")
 
 var _out_directory := ""
-var _scenario_names: Array[String] = SCENARIOS.duplicate()
+var _scenario_names: Array[String] = []
 var _is_overlay_enabled := false
 var _selectors: Array[String] = []
 var _frame_count := 1
@@ -50,17 +25,21 @@ var _scenario_stager: CaptureScenarioStager = null
 
 
 func _ready() -> void:
+	_scenario_stager = ScenarioStagerScript.new()
+
+	add_child(_scenario_stager)
+
+	for scenario in _scenario_stager.scenarios:
+		if not scenario.is_opt_in:
+			_scenario_names.append(scenario.scenario_name)
+
 	if not _parse_arguments():
 		get_tree().quit(2)
 
 		return
 
-	_scenario_stager = ScenarioStagerScript.new()
-
-	add_child(_scenario_stager)
-
-	for scenario in _scenario_names:
-		await _capture_scenario(scenario)
+	for scenario_name in _scenario_names:
+		await _capture_scenario(_scenario_named(scenario_name))
 
 	get_tree().quit()
 
@@ -111,12 +90,12 @@ func _parse_arguments() -> bool:
 
 		return false
 
-	for scenario in _scenario_names:
-		if scenario not in SCENARIOS and scenario not in OPT_IN_SCENARIOS:
+	for scenario_name in _scenario_names:
+		if _scenario_named(scenario_name) == null:
 			push_error(
 				(
-					"capture: unknown scenario %s, expected one of %s or %s"
-					% [scenario, SCENARIOS, OPT_IN_SCENARIOS]
+					"capture: unknown scenario %s, expected one of %s"
+					% [scenario_name, _scenario_stager.scenarios.map(_name_of)]
 				)
 			)
 
@@ -125,7 +104,19 @@ func _parse_arguments() -> bool:
 	return true
 
 
-func _capture_scenario(scenario: String) -> void:
+func _scenario_named(scenario_name: String) -> CaptureScenario:
+	for scenario in _scenario_stager.scenarios:
+		if scenario.scenario_name == scenario_name:
+			return scenario
+
+	return null
+
+
+func _name_of(scenario: CaptureScenario) -> String:
+	return scenario.scenario_name
+
+
+func _capture_scenario(scenario: CaptureScenario) -> void:
 	_reset_progress()
 	_scenario_stager.stage_progress(scenario)
 
@@ -144,10 +135,10 @@ func _capture_scenario(scenario: String) -> void:
 	if _is_overlay_enabled:
 		overlay = LayoutOverlay.attach(get_window())
 
-	if scenario not in MOMENT_SCENARIOS and not _is_filming():
+	if not scenario.is_moment and not _is_filming():
 		await _settle()
 
-	await _write_outputs(scenario, venue)
+	await _write_outputs(scenario.scenario_name, venue)
 
 	_scenario_stager.cleanup()
 

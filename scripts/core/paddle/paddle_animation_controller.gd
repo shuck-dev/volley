@@ -15,8 +15,8 @@ func _init(initial_y: float, sprite_frames: SpriteFrames = null) -> void:
 	_last_y = initial_y
 	_sprite_frames = sprite_frames
 	_state_machine = PaddleAnimationStateMachine.new(
-		GameRules.paddle.flying_travel_distance,
-		GameRules.paddle.flying_hold_seconds,
+		GameRules.PADDLE.flying_travel_distance,
+		GameRules.PADDLE.flying_hold_seconds,
 		Engine.physics_ticks_per_second
 	)
 	_state_machine.state_changed.connect(state_changed.emit)
