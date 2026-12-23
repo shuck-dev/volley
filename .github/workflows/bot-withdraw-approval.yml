@@ -10,7 +10,7 @@ on:
 permissions:
   contents: read
 
-# A withdrawal shares bot-review.yml's group, so a kept approval cancels no pending run there.
+# Only a withdrawal shares bot-review.yml's group, so a kept approval cancels no pending run there.
 concurrency:
   group: ${{ (github.event.action == 'converted_to_draft' || github.event.reason == 'CI_FAILURE') && 'bot-review' || 'bot-withdraw-kept' }}-${{ github.event.pull_request.number }}
   cancel-in-progress: false
