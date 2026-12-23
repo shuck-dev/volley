@@ -17,7 +17,7 @@ func test_ball_resting_high_above_drop_point_is_on_stack() -> void:
 	assert_true(BallTracker.is_on_stack(ball))
 
 
-func test_ball_resting_clear_of_stack_is_not_on_stack() -> void:
+func test_ball_resting_at_edge_of_stack_is_not_on_stack() -> void:
 	var stack_edge := Vector2(BallTracker.COURT_BALL_SPAWN_STACK_OFFSET, 0.0)
 	var ball: Ball = _rest_ball_from_drop_point(stack_edge)
 

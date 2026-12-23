@@ -80,7 +80,7 @@ func _paint_tube(
 	_centred(canvas, tube_texture, centre_x, top_y)
 
 	for slot in layout.balls_per_tube:
-		var index: int = tube * layout.balls_per_tube + slot
+		var index: int = layout.ball_index(tube, slot)
 
 		if index < visible_count:
 			_paint_ball(canvas, loaded[index], layout.ball_centre(tube, slot))

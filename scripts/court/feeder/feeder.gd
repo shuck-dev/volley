@@ -44,7 +44,7 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 ## Where the first loaded ball shows, with the rest stacked above it.
 @export var hopper_bottom: Marker2D
 
-## The press area over the hopper that lifts its top ball out.
+## The press area the player lifts a loaded ball out from.
 @export var hopper_grab: GrabArea
 
 ## The colour a loaded ball shows in when its kind has no art.
@@ -273,20 +273,21 @@ func _serve_velocity() -> Vector2:
 	return serve_point.global_position.direction_to(placement_link.aim_point) * speed
 
 
-func _on_hopper_grabbed(_area: GrabArea) -> void:
+func _on_hopper_grabbed(press_position: Vector2) -> void:
 	var loaded: Array[String] = _loaded_balls()
+	var visible_count: int = _visible_count(loaded)
+	var pressed_index: int = _hopper.pressed_ball_index(to_local(press_position), visible_count)
 
-	if loaded.is_empty():
+	if pressed_index < 0:
 		return
 
-	var top_key: String = loaded[_visible_count(loaded) - 1]
-
+	var pressed_key: String = loaded[pressed_index]
 	var drag_controller: ItemDragController = placement_link.drag_controller
 
-	if not drag_controller.grab(top_key):
+	if not drag_controller.grab(pressed_key):
 		return
 
-	_held_key = top_key
+	_held_key = pressed_key
 	drag_controller.drop_completed.connect(_on_drop_completed, CONNECT_ONE_SHOT)
 
 	queue_redraw()
