@@ -107,10 +107,12 @@ func _is_unaffordable() -> bool:
 
 
 func _load_icon() -> Texture2D:
-	if upgrade.icon_uid.is_empty():
+	var icon_uid := upgrade.get_icon_uid_at(UpgradeManager.get_level(upgrade.key))
+
+	if icon_uid.is_empty():
 		return null
 
-	return load(upgrade.icon_uid)
+	return load(icon_uid)
 
 
 func _face_for(look: Look) -> Texture2D:

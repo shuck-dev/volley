@@ -84,6 +84,18 @@ func test_owned_level_is_last_level_when_owned_past_last() -> void:
 	assert_eq(definition.get_owned_level_at(5), definition.levels[1])
 
 
+func test_icon_is_card_icon_when_none_is_owned() -> void:
+	assert_eq(_with_icons("card", ["first", "second"]).get_icon_uid_at(0), "card")
+
+
+func test_icon_is_owned_level_icon() -> void:
+	assert_eq(_with_icons("card", ["first", "second"]).get_icon_uid_at(2), "second")
+
+
+func test_icon_is_card_icon_when_owned_level_has_none() -> void:
+	assert_eq(_with_icons("card", ["first", ""]).get_icon_uid_at(2), "card")
+
+
 func test_buying_needs_whole_next_cost() -> void:
 	var definition := _priced([20, 60], &"")
 
@@ -103,6 +115,18 @@ func _priced(costs: Array[int], required: StringName) -> UpgradeDefinition:
 	for cost in costs:
 		var level := UpgradeLevel.new()
 		level.cost = cost
+		definition.levels.append(level)
+
+	return definition
+
+
+func _with_icons(card_icon: String, level_icons: Array[String]) -> UpgradeDefinition:
+	var definition := UpgradeDefinition.new()
+	definition.icon_uid = card_icon
+
+	for level_icon in level_icons:
+		var level := UpgradeLevel.new()
+		level.icon_uid = level_icon
 		definition.levels.append(level)
 
 	return definition

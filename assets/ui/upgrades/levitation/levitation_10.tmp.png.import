@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://csfitvm7l18e1"
-path="res://.godot/imported/ball_levitation_2.tmp.png-621b05dddf2bfdb670de611ff35734c1.ctex"
+uid="uid://dobxeg243fo5i"
+path="res://.godot/imported/levitation_10.tmp.png-8145d7d7b62f37fa387156c3ab484f25.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/upgrades/sam/ball_levitation_2.tmp.png"
-dest_files=["res://.godot/imported/ball_levitation_2.tmp.png-621b05dddf2bfdb670de611ff35734c1.ctex"]
+source_file="res://assets/ui/upgrades/levitation/levitation_10.tmp.png"
+dest_files=["res://.godot/imported/levitation_10.tmp.png-8145d7d7b62f37fa387156c3ab484f25.ctex"]
 
 [params]
 

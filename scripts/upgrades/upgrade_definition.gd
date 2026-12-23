@@ -10,7 +10,7 @@ const MAX_LEVELS := 3
 ## Text with [code]{per_level}[/code] and [code]{top}[/code] filled from [member stat_base_value].
 @export_multiline var description: String
 
-## The icon texture's uid, loaded on demand so a missing file cannot break the definition.
+## The unbought card's icon uid, loaded on demand so a missing file cannot break the definition.
 @export_file("*.png") var icon_uid: String
 
 @export_group("Levels")
@@ -77,6 +77,16 @@ func get_owned_level_at(owned_level: int) -> UpgradeLevel:
 		return null
 
 	return levels[capped_level - 1]
+
+
+## The icon's uid at [param owned_level], which is the card's own unless that level sets one.
+func get_icon_uid_at(owned_level: int) -> String:
+	var level := get_owned_level_at(owned_level)
+
+	if level == null or level.icon_uid.is_empty():
+		return icon_uid
+
+	return level.icon_uid
 
 
 ## The card text with its percentages filled in, assuming the levels scale linearly.
