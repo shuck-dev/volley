@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Post the volley-reviewer bot's synthesis review on a PR, or with DISMISS dismiss and hide its own APPROVED reviews.
-# It reads its inputs from the environment as bot-review.yml sets them, and --dry-run prints the plan without touching GitHub.
+# Inputs come from the environment as its workflows set them. --dry-run plans, --dequeued handles a queue removal.
 import base64
 import json
 import os
@@ -15,6 +15,11 @@ from sync_bot_approved_label import GithubError, github_api, sync_label
 
 DISMISS = "DISMISS"
 DEFAULT_DISMISS_MESSAGE = "Changes requested"
+# The webhook's spelling, from GitHub's OpenAPI description.
+FAILED_CHECKS_REASON = "CI_FAILURE"
+FAILED_CHECKS_MESSAGE = (
+    "The merge queue removed this PR because its checks failed on the combined result with main."
+)
 
 HIDE_MUTATION = """
 mutation($id: ID!) {
@@ -253,7 +258,38 @@ def post_review(token: str, request: Request) -> int:
     return 0
 
 
+def dismiss_after_dequeue() -> int:
+    """Dismiss and unlabel with GH_TOKEN when REASON says the queue's checks failed."""
+    reason = os.environ["REASON"]
+
+    if reason != FAILED_CHECKS_REASON:
+        print(f"Dequeue reason {reason!r} is not {FAILED_CHECKS_REASON}, so the approval stays.")
+
+        return 0
+
+    token = os.environ["GH_TOKEN"]
+    request = Request(
+        pr=os.environ["PR"],
+        event=DISMISS,
+        body=FAILED_CHECKS_MESSAGE,
+        repo=os.environ["REPO"],
+        bot_login=os.environ["BOT_LOGIN"],
+    )
+    require_number(request.pr)
+
+    print(f"Dequeue reason {reason!r}, so dismissing the approvals by {request.bot_login}.")
+    exit_code = dismiss_own_approvals(token, request)
+
+    # GITHUB_TOKEN's dismissal fires no event, so the label workflow never runs for it.
+    sync_label(token, request.repo, request.pr, request.bot_login)
+
+    return exit_code
+
+
 def main() -> int:
+    if "--dequeued" in sys.argv[1:]:
+        return dismiss_after_dequeue()
+
     request = read_request()
     require_number(request.pr)
 

@@ -1,0 +1,42 @@
+name: Bot Dismiss on Dequeue
+
+# pull_request_target runs main's workflow and script with a write token, on fork and conflicted PRs too.
+# It never checks out PR code or mints the App key.
+
+on:
+  pull_request_target:
+    types: [dequeued]
+
+permissions:
+  contents: read
+
+# Shared with bot-review.yml, so a new verdict waits for this run instead of racing it.
+concurrency:
+  group: bot-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  dismiss:
+    name: Dismiss the bot approval after failed queue checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Check out the script from main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The PR's recorded base commit can predate the script's --dequeued mode.
+          ref: ${{ github.sha }}
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Dismiss the approval and sync the label
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REASON: ${{ github.event.reason }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          BOT_LOGIN: volley-reviewer[bot]
+        run: python3 -u .github/scripts/bot_review.py --dequeued
