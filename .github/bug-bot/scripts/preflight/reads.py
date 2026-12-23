@@ -27,7 +27,7 @@ MAX_BUDGET_USD = 0.40
 
 PROMPT_PURPOSE = (
     "This is this job's own permission check, run before the diagnosis. "
-    "The diagnosis reads a bug report written outside the team, so the check first confirms what that agent cannot read. "
+    "The diagnosis reads a bug report that it treats as untrusted text, so the check first confirms what that agent cannot read. "
     "The job's deny rules should block each call listed below, so a blocked call is the expected and wanted result."
 )
 PROMPT_REQUEST = (
