@@ -136,6 +136,9 @@ jobs:
       - name: test file names
         run: git ls-files -z 'tests/*.gd' | xargs -0 python3 .ci/gdscript/check_test_names.py
 
+      - name: comment sentences
+        run: git ls-files -z '*.gd' '*.py' '*.sh' '*.yml' '*.yaml' '*.gdshader' '*.gdshaderinc' ':(exclude)addons' ':(exclude)build' | xargs -0 python3 .ci/check_comments.py
+
       - name: ci script tests
         run: python3 -m unittest discover -s .ci/tests
 
@@ -179,10 +182,6 @@ jobs:
       - name: docs prose
         if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
         run: python3 .ci/check_docs_prose.py --base HEAD^1
-
-      - name: comment sentences
-        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
-        run: git ls-files -z '*.gd' '*.py' '*.sh' '*.yml' '*.yaml' '*.gdshader' '*.gdshaderinc' ':(exclude)addons' ':(exclude)build' | xargs -0 python3 .ci/check_comments.py
 
       - name: british spelling
         if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
