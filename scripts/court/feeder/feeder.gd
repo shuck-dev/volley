@@ -44,7 +44,7 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 ## Where the first loaded ball shows, with the rest stacked above it.
 @export var hopper_bottom: Marker2D
 
-## The press area over the hopper that lifts its top ball out.
+## The press area the player lifts a loaded ball out from.
 @export var hopper_grab: GrabArea
 
 ## The colour a loaded ball shows in when its kind has no art.
@@ -85,6 +85,7 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 
 var _hopper := HopperLayout.new()
 var _painter := HopperPainter.new()
+var _hopper_press: Vector2
 var _held_key: String = ""
 var _seconds_since_hovered: float = INF
 var _is_shut_until_left: bool = false
@@ -183,9 +184,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	var is_over_hopper: bool = _hopper.grab_rect().has_point(to_local(press_position))
 
 	# A press over the hopper lifts a ball out, so only a scroll turns the knob there.
-	var is_hopper_press: bool = is_over_hopper and mouse_button.button_index == MOUSE_BUTTON_LEFT
+	if is_over_hopper and mouse_button.button_index == MOUSE_BUTTON_LEFT:
+		_hopper_press = to_local(press_position)
 
-	if is_hopper_press or not contains_point(press_position):
+		return
+
+	if not contains_point(press_position):
 		return
 
 	if knob.turn_from_press(mouse_button.button_index, press_position):
@@ -275,18 +279,18 @@ func _serve_velocity() -> Vector2:
 
 func _on_hopper_grabbed(_area: GrabArea) -> void:
 	var loaded: Array[String] = _loaded_balls()
+	var pressed_index: int = _hopper.nearest_ball(_hopper_press, _visible_count(loaded))
 
-	if loaded.is_empty():
+	if pressed_index < 0:
 		return
 
-	var top_key: String = loaded[_visible_count(loaded) - 1]
-
+	var pressed_key: String = loaded[pressed_index]
 	var drag_controller: ItemDragController = placement_link.drag_controller
 
-	if not drag_controller.grab(top_key):
+	if not drag_controller.grab(pressed_key):
 		return
 
-	_held_key = top_key
+	_held_key = pressed_key
 	drag_controller.drop_completed.connect(_on_drop_completed, CONNECT_ONE_SHOT)
 
 	queue_redraw()

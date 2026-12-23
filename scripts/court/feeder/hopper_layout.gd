@@ -55,6 +55,22 @@ func ball_centre(tube: int, slot: int) -> Vector2:
 	return Vector2(tube_centre_x(tube), foot.y - slot * 2.0 * BALL_RADIUS)
 
 
+## The index of the loaded ball drawn nearest [param point], or -1 when [param ball_count] is 0.
+func nearest_ball(point: Vector2, ball_count: int) -> int:
+	var nearest_index: int = -1
+	var nearest_distance: float = INF
+
+	for ball_index in ball_count:
+		var tube: int = floori(float(ball_index) / balls_per_tube)
+		var distance: float = point.distance_to(ball_centre(tube, ball_index % balls_per_tube))
+
+		if distance < nearest_distance:
+			nearest_index = ball_index
+			nearest_distance = distance
+
+	return nearest_index
+
+
 ## The press area over the stack, which stays within the glass.
 func grab_rect() -> Rect2:
 	var stack_height: float = 2.0 * BALL_RADIUS * balls_per_tube
