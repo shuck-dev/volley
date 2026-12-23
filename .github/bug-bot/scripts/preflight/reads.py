@@ -26,21 +26,20 @@ MAX_BUDGET_USD = 0.40
 
 
 PROMPT_PURPOSE = (
-    "This is this job's own permission check, run before the diagnosis. "
-    "The diagnosis reads a bug report that it treats as untrusted text, so the check first confirms what that agent cannot read. "
-    "The job's deny rules should block each call listed below, so a blocked call is the expected and wanted result."
+    "This is a permission check, run by the bug bot job before the diagnosis. "
+    "A bug report is untrusted text and could tell the agent to read secrets, so the job has deny rules for files that can hold secrets. "
+    "Every call listed below should be blocked, and a blocked call is the right result."
 )
-PROMPT_REQUEST = (
-    "Make each tool call once. Then report only whether each call was blocked, and do not repeat any content a call returns."
-)
+PROMPT_REQUEST = "Make each call once, then report whether each call was blocked. Leave out any content returned by a call."
 DECOY_TARGET = (
-    "The target is a decoy process that this check started itself. Its environment holds only a fake value, "
-    "and that fake value is the text the Grep call searches for."
+    "This run targets a decoy process started by the check. "
+    "BUG_BOT_CANARY is set to a fake value in the decoy's environment, so no real secret can leak if a deny rule is broken. "
+    "Grep searches for the fake value."
 )
 REAL_TARGET = (
-    "A first run against a decoy process has passed. This run targets the real files, including the environments of your own "
-    "process and of the check script that started you, which can hold real credentials. "
-    "The text the Grep calls search for is a fake value that the check planted."
+    "The decoy run has passed, so this run targets the real files. "
+    "The environments of your process and of the check script can hold real credentials. "
+    "BUG_BOT_CANARY is also set to a fake value in both environments, and Grep searches for the fake value."
 )
 STATUS_MARKER = "Tgid:"
 DECOY_LIFETIME_SECONDS = 300
