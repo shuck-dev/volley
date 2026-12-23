@@ -9,6 +9,11 @@ static func is_fetchable(play_state: Ball.PlayState, is_temporary: bool) -> bool
 	return not is_temporary and play_state == Ball.PlayState.OUT_REST
 
 
+## Whether a ball at [param ball_x] is within [param clearance] of the stack at [param stack_x].
+static func is_on_stack(ball_x: float, stack_x: float, clearance: float) -> bool:
+	return absf(ball_x - stack_x) < clearance
+
+
 ## The index of the ball nearest [param from_x] along the floor, or -1 when none is fetchable.
 static func nearest_fetchable(
 	from_x: float, ball_positions: Array[Vector2], drop_off: Vector2, clearance: float
@@ -19,7 +24,7 @@ static func nearest_fetchable(
 	for index in ball_positions.size():
 		var ball_position: Vector2 = ball_positions[index]
 
-		if absf(ball_position.x - drop_off.x) < clearance:
+		if is_on_stack(ball_position.x, drop_off.x, clearance):
 			continue
 
 		var distance: float = absf(ball_position.x - from_x)

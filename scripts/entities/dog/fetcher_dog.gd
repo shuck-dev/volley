@@ -106,7 +106,7 @@ func _can_catch() -> bool:
 
 
 func _catch_ball() -> bool:
-	var ball: Ball = catcher.ball_at_mouth()
+	var ball: Ball = catcher.ball_at_mouth(_stack_clearance())
 
 	if ball == null:
 		return false
@@ -136,13 +136,8 @@ func _look_for_ball() -> bool:
 	for ball: Ball in fetchable:
 		positions.append(ball.global_position)
 
-	# Without feeder room the dog restacks next to Sam, so only balls already on the stack stay put.
-	var clearance: float = (
-		BallTracker.COURT_BALL_SPAWN_STACK_OFFSET if courier.feeder_room() == 0 else 0.0
-	)
-
 	var index: int = FetchPlanner.nearest_fetchable(
-		global_position.x, positions, BallTracker.get_ball_drop_point(), clearance
+		global_position.x, positions, BallTracker.get_ball_drop_point(), _stack_clearance()
 	)
 
 	if index < 0:
@@ -152,6 +147,11 @@ func _look_for_ball() -> bool:
 	_set_errand(Errand.TO_BALL)
 
 	return true
+
+
+# Without feeder room the dog restacks next to Sam, so only balls already on the stack stay put.
+func _stack_clearance() -> float:
+	return BallTracker.COURT_BALL_SPAWN_STACK_OFFSET if courier.feeder_room() == 0 else 0.0
 
 
 func _go_to_ball(delta: float) -> void:
