@@ -4,9 +4,10 @@ class_name FetchPlanner
 extends RefCounted
 
 
-## Whether [param ball] is out of the rally and kept, true from the miss while it still bounces.
-static func is_fetchable(ball: Ball) -> bool:
-	return not ball.is_temporary and ball.play_state == Ball.PlayState.OUT_REST
+## Whether the dog may fetch a ball in this state, true from the miss while it still bounces.
+static func is_fetchable(play_state: Ball.PlayState, is_temporary: bool) -> bool:
+	# Sleep is no guide here, as freeing a picked-up ball wakes those near it, godot#64890.
+	return not is_temporary and play_state == Ball.PlayState.OUT_REST
 
 
 ## The index of the ball nearest [param from_x] along the floor, or -1 when none is fetchable.

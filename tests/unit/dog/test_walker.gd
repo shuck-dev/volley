@@ -4,7 +4,7 @@ const FLOOR_Y: float = 390.0
 const REST_Y: float = 306.0
 
 
-func test_depth_follows_height_between_floor_and_rest_point(
+func test_depth_runs_from_zero_on_floor_to_one_at_rest_point(
 	row = use_parameters(_depth_rows())
 ) -> void:
 	assert_almost_eq(Walker.depth_at(row.height, FLOOR_Y, REST_Y), row.depth, 0.001)

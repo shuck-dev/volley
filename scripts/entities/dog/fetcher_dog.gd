@@ -86,7 +86,7 @@ func _look_for_ball() -> bool:
 	var fetchable: Array[Ball] = []
 	var positions: Array[Vector2] = []
 
-	fetchable.assign(BallTracker.get_balls().filter(FetchPlanner.is_fetchable))
+	fetchable.assign(BallTracker.get_balls().filter(_is_fetchable))
 
 	for ball: Ball in fetchable:
 		positions.append(ball.global_position)
@@ -134,13 +134,16 @@ func _go_to_ball(delta: float) -> void:
 		sprite.play(&"idle")
 
 
-# Freeing a picked-up ball wakes those near it, so the chase also holds through that, godot#64890.
 func _can_fetch_target() -> bool:
 	return (
 		is_instance_valid(_target)
 		and BallTracker.get_balls().has(_target)
-		and FetchPlanner.is_fetchable(_target)
+		and _is_fetchable(_target)
 	)
+
+
+func _is_fetchable(ball: Ball) -> bool:
+	return FetchPlanner.is_fetchable(ball.play_state, ball.is_temporary)
 
 
 func _continue_trip() -> void:

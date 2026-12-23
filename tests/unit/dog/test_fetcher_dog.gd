@@ -68,11 +68,7 @@ func test_dog_takes_all_balls_it_can_carry_when_feeder_has_no_room() -> void:
 
 
 func test_dog_fetches_only_kept_ball_out_of_rally(row = use_parameters(_fetchable_rows())) -> void:
-	var ball: Ball = autofree(Ball.new())
-	ball.play_state = row.play_state
-	ball.is_temporary = row.is_temporary
-
-	assert_eq(FetchPlanner.is_fetchable(ball), row.is_fetchable)
+	assert_eq(FetchPlanner.is_fetchable(row.play_state, row.is_temporary), row.is_fetchable)
 
 
 func _fetchable_rows() -> Array:
