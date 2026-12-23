@@ -138,6 +138,9 @@ class WithdrawTests(unittest.TestCase):
         self.assertEqual(self.withdraw_from(reviews, labels), [1])
         self.assertEqual(labels, [{"name": sync.LABEL_NAME}])
 
+    def test_approval_stamped_at_the_event_time_is_dismissed(self) -> None:
+        self.assertEqual(self.withdraw_from([approval(1, EVENT_TIME)], []), [1])
+
     def test_nothing_left_after_a_manual_dismissal_succeeds(self) -> None:
         reviews = [{**approval(1, BEFORE), "state": "DISMISSED"}]
 
@@ -204,6 +207,22 @@ class WithdrawTests(unittest.TestCase):
 
 
 class FailureMessageTests(unittest.TestCase):
+    def test_second_approval_is_attempted_after_the_first_fails(self) -> None:
+        request = bot_review.Request("7", bot_review.DISMISS, "", "owner/repo", BOT)
+        reviews = [approval(1, BEFORE), approval(2, BEFORE)]
+        refusal = sync.GithubError("HTTP 403: not accessible")
+
+        with (
+            patch.object(bot_review, "list_reviews", return_value=reviews),
+            patch.object(bot_review, "dismiss_review", side_effect=[refusal, None]) as dismiss,
+            patch.object(bot_review, "hide_review"),
+            patch("sys.stdout", new_callable=io.StringIO),
+            patch("sys.stderr", new_callable=io.StringIO),
+        ):
+            self.assertEqual(bot_review.dismiss_own_approvals("token", request), 1)
+
+        self.assertEqual([call.args[2] for call in dismiss.call_args_list], [1, 2])
+
     def run_dismiss(self, *responses) -> str:
         request = bot_review.Request("7", bot_review.DISMISS, "", "owner/repo", BOT)
         review = {"id": 1, "node_id": "n"}
