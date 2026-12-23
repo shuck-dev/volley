@@ -4,6 +4,11 @@ class_name FetchPlanner
 extends RefCounted
 
 
+## Whether [param ball] is out of the rally and kept, true from the miss while it still bounces.
+static func is_fetchable(ball: Ball) -> bool:
+	return not ball.is_temporary and ball.play_state == Ball.PlayState.OUT_REST
+
+
 ## The index of the ball nearest [param from_x] along the floor, or -1 when none is fetchable.
 static func nearest_fetchable(
 	from_x: float, ball_positions: Array[Vector2], drop_off: Vector2, clearance: float

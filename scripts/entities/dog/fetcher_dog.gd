@@ -1,0 +1,210 @@
+## A dog that fetches balls resting on the floor into the feeder, or next to Sam without one.
+
+class_name FetcherDog
+extends Node2D
+
+signal errand_changed(errand: Errand)
+
+enum Errand { IDLE, TO_BALL, PICKING_UP, CARRYING }
+
+## What the venue hands the dog when it places it.
+@export var placement_link: PlacementLink
+
+## The dog's walk, run, rest, carry and pick-up animations.
+@export var sprite: AnimatedSprite2D
+
+## The balls the dog carries, the newest held in its mouth.
+@export var carried: CarriedBalls
+
+## Moves the dog to a ball, a drop-off or its rest point.
+@export var walker: Walker
+
+## Delivers the balls the dog carries.
+@export var courier: Courier
+
+@export_group("Waiting")
+## How far past its reach a ball the dog waits under may drift before the dog moves again.
+@export var wait_slack: float = 24.0
+
+var _errand: Errand = Errand.IDLE
+var _target: Ball
+var _lifting_ball: Ball
+var _is_waiting: bool = false
+
+
+func _ready() -> void:
+	sprite.animation_finished.connect(_on_animation_finished)
+	sprite.frame_changed.connect(_on_frame_changed)
+	carried.pressed.connect(_on_carried_pressed)
+
+	sprite.play(&"rest")
+
+
+func _physics_process(delta: float) -> void:
+	match _errand:
+		Errand.IDLE:
+			if not _look_for_ball() and walker.walk_home(delta):
+				sprite.play(&"rest")
+
+		Errand.TO_BALL:
+			_go_to_ball(delta)
+
+		Errand.CARRYING:
+			if walker.walk_to(courier.destination().x, delta):
+				courier.deliver(carried)
+				_set_errand(Errand.IDLE)
+
+
+func _set_errand(errand: Errand) -> void:
+	var has_changed: bool = errand != _errand
+
+	_errand = errand
+
+	match errand:
+		Errand.IDLE:
+			_target = null
+
+		Errand.TO_BALL:
+			_is_waiting = false
+
+		Errand.PICKING_UP:
+			carried.hide()
+
+			if _target.sprite != null:
+				_lifting_ball = _target
+
+			sprite.play(&"pick_up")
+
+		Errand.CARRYING:
+			_target = null
+
+	if has_changed:
+		errand_changed.emit(errand)
+
+
+func _look_for_ball() -> bool:
+	var fetchable: Array[Ball] = []
+	var positions: Array[Vector2] = []
+
+	fetchable.assign(BallTracker.get_balls().filter(FetchPlanner.is_fetchable))
+
+	for ball: Ball in fetchable:
+		positions.append(ball.global_position)
+
+	# Without feeder room the dog restacks next to Sam, so only balls already on the stack stay put.
+	var clearance: float = (
+		BallTracker.COURT_BALL_SPAWN_STACK_OFFSET if courier.feeder_room() == 0 else 0.0
+	)
+
+	var index: int = FetchPlanner.nearest_fetchable(
+		global_position.x, positions, BallTracker.get_ball_drop_point(), clearance
+	)
+
+	if index < 0:
+		return false
+
+	_target = fetchable[index]
+	_set_errand(Errand.TO_BALL)
+
+	return true
+
+
+func _go_to_ball(delta: float) -> void:
+	if not _can_fetch_target():
+		_continue_trip()
+
+		return
+
+	var ball_x: float = _target.global_position.x
+	var is_loose: bool = BallTracker.is_loose(_target)
+
+	var holds_still: bool = FetchPlanner.holds_still(
+		_is_waiting, is_loose, walker.stray_from(ball_x), walker.reach + wait_slack
+	)
+
+	_is_waiting = holds_still or walker.reach_for(ball_x, delta)
+
+	if not _is_waiting:
+		return
+
+	if is_loose:
+		_set_errand(Errand.PICKING_UP)
+	else:
+		sprite.play(&"idle")
+
+
+# Freeing a picked-up ball wakes those near it, so the chase also holds through that, godot#64890.
+func _can_fetch_target() -> bool:
+	return (
+		is_instance_valid(_target)
+		and BallTracker.get_balls().has(_target)
+		and FetchPlanner.is_fetchable(_target)
+	)
+
+
+func _continue_trip() -> void:
+	if carried.is_empty():
+		_set_errand(Errand.IDLE)
+
+		return
+
+	if courier.has_room_in_trip(carried) and _look_for_ball():
+		return
+
+	_set_errand(Errand.CARRYING)
+
+
+func _release_lifting_ball() -> void:
+	if is_instance_valid(_lifting_ball):
+		_lifting_ball.sprite.position = Vector2.ZERO
+
+	_lifting_ball = null
+
+
+# The head is down on the pick-up's first frame and lifts after it, so the ball rises with it.
+func _on_frame_changed() -> void:
+	if _errand != Errand.PICKING_UP or sprite.frame == 0:
+		return
+
+	carried.show()
+
+	if is_instance_valid(_lifting_ball):
+		_lifting_ball.sprite.global_position = carried.mouth_global_position()
+
+
+func _on_animation_finished() -> void:
+	if _errand != Errand.PICKING_UP:
+		return
+
+	if not _can_fetch_target():
+		_release_lifting_ball()
+		_continue_trip()
+
+		return
+
+	var picked_key: String = _target.ball_key
+
+	_target.hide_art()
+	carried.hold(_target)
+
+	# A carried ball stays loose where it lay, so a save mid-carry keeps it.
+	BallTracker.release_ball(picked_key)
+
+	_lifting_ball = null
+	_continue_trip()
+
+
+func _on_carried_pressed() -> void:
+	if _errand == Errand.PICKING_UP or carried.is_empty():
+		return
+
+	var drag_controller: ItemDragController = placement_link.drag_controller
+
+	if drag_controller == null or not drag_controller.grab(carried.mouth_ball_key()):
+		return
+
+	carried.release_mouth_ball()
+
+	# A take frees room in the trip, so a carrying dog looks for another ball before it delivers.
+	if _errand == Errand.CARRYING:
+		_continue_trip()
