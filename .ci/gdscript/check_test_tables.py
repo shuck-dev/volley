@@ -100,6 +100,30 @@ def array_in(value):
     return value[0] if value[0].text == "[" else None
 
 
+def returned_arrays(tokens):
+    """The array literals each function returns, by function name."""
+    returned = {}
+    name = ""
+
+    for index, token in enumerate(tokens[:-1]):
+        following = tokens[index + 1]
+
+        if token.text == "func" and following.text != "(":
+            name = following.text
+        elif token.text == "return":
+            array = array_in([following])
+            joined = index + 2 < len(tokens) and tokens[index + 2].text == "+"
+
+            if array is not None and not joined:
+                returned.setdefault(name, []).append(array)
+
+    return returned
+
+
+def is_call_of(value, functions):
+    return len(value) == 2 and value[0].text in functions and value[1].text == "("
+
+
 def table_argument(function, arguments):
     """The argument that holds the rows of a table call, or None."""
     position = {"named_parameters": 1, "use_parameters": 0}.get(function)
@@ -110,7 +134,7 @@ def table_argument(function, arguments):
     return arguments[position]
 
 
-def tables_in(tokens, arrays, owner=""):
+def tables_in(tokens, arrays, returned, owner=""):
     """Every table given to GUT, as (name, line, array token)."""
 
     for index, token in enumerate(tokens):
@@ -126,8 +150,11 @@ def tables_in(tokens, arrays, owner=""):
                 yield rows[0].text, token.line, arrays[rows[0].text]
             elif rows is not None and array_in(rows) is not None:
                 yield owner, token.line, array_in(rows)
+            elif rows is not None and is_call_of(rows, returned):
+                for array in returned[rows[0].text]:
+                    yield rows[0].text, token.line, array
 
-        yield from tables_in(token.inside, arrays, owner)
+        yield from tables_in(token.inside, arrays, returned, owner)
 
 
 def expects_both_answers(table):
@@ -147,7 +174,8 @@ def mixed_tables(source):
     """The (name, line) of each table whose expected answer is true in some rows and false in others."""
     tokens = parse(source)
     arrays = declared_arrays(tokens)
-    found = [(name, line) for name, line, table in tables_in(tokens, arrays) if expects_both_answers(table)]
+    tables = tables_in(tokens, arrays, returned_arrays(tokens))
+    found = [(name, line) for name, line, table in tables if expects_both_answers(table)]
 
     return list(dict.fromkeys(found))
 

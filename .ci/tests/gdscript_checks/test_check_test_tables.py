@@ -74,6 +74,17 @@ class Fails(unittest.TestCase):
 
         self.assertEqual(names(source), ["CASES"])
 
+    def test_a_plain_array_returned_by_a_helper_fails(self):
+        source = """func test_x(row = use_parameters(_rows())):
+	pass
+
+
+func _rows() -> Array:
+	return [[1, true], [2, false]]
+"""
+
+        self.assertEqual(names(source), ["_rows"])
+
     def test_nested_arrays_comments_and_strings_with_brackets_parse(self):
         source = """var cases = ParameterFactory.named_parameters(
 	["arrivals", "key", "expected"],
