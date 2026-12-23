@@ -26,7 +26,14 @@ func _enter_tree() -> void:
 
 
 func _exit_tree() -> void:
-	_config.save(_config_path)
+	_save()
+
+
+## Test seam that goes back to the defaults and stops writing the settings file.
+func keep_in_memory() -> void:
+	_config = ConfigFile.new()
+	_config_path = ""
+	_apply_all()
 
 
 ## Stores a setting, applies it and saves the file, doing nothing when the value is unchanged.
@@ -39,7 +46,7 @@ func set_value(section: String, key: String, value: Variant) -> void:
 
 	_config.set_value(section, key, value)
 	_apply(section, key, value)
-	_config.save(_config_path)
+	_save()
 
 
 ## Returns the stored setting, or [param default] when that section and key are unset.
@@ -76,6 +83,13 @@ func get_available_resolutions() -> Array[Vector2i]:
 			result.append(res)
 
 	return result
+
+
+func _save() -> void:
+	if _config_path.is_empty():
+		return
+
+	_config.save(_config_path)
 
 
 func _apply_all() -> void:
