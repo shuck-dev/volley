@@ -87,15 +87,17 @@ func test_load_ball_and_wait_for_serve() -> void:
 
 
 func test_take_ball_from_hopper_and_drop_it_on_court() -> void:
-	var ball_key: String = await _drag_ball_into_hopper()
+	var bottom_key: String = await _drag_ball_into_hopper()
+	var middle_key: String = await _drag_ball_into_hopper()
+	var top_key: String = await _drag_ball_into_hopper()
 
 	await InputTestHelpers.press_at(self, _hopper_screen_position())
 
 	await InputTestHelpers.release_at(self, _court_screen_position())
 
-	assert_true(BallManager.is_on_court(ball_key))
-	assert_not_null(BallTracker.get_ball_for_key(ball_key))
-	assert_eq(BallManager.get_balls_in(Placement.Location.IN_FEEDER).size(), 0)
+	assert_true(BallManager.is_on_court(middle_key))
+	assert_not_null(BallTracker.get_ball_for_key(middle_key))
+	assert_eq(BallManager.get_balls_in(Placement.Location.IN_FEEDER), [bottom_key, top_key])
 
 
 func test_take_ball_from_hopper_and_drop_it_back_on_feeder() -> void:

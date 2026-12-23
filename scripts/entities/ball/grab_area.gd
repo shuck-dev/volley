@@ -1,7 +1,8 @@
 class_name GrabArea
 extends Area2D
 
-signal grabbed(area: GrabArea)
+## Emitted a physics tick after a left press on the area, with where the press was in the world.
+signal grabbed(press_position: Vector2)
 
 static var debug_visible: bool = false
 
@@ -81,4 +82,4 @@ func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> voi
 	if not mouse_button.pressed:
 		return
 
-	grabbed.emit(self)
+	grabbed.emit(get_canvas_transform().affine_inverse() * mouse_button.position)

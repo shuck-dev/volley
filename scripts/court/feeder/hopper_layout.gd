@@ -55,6 +55,25 @@ func ball_centre(tube: int, slot: int) -> Vector2:
 	return Vector2(tube_centre_x(tube), foot.y - slot * 2.0 * BALL_RADIUS)
 
 
+## The stack index of a tube's slot, counting up each tube in turn from the left, from zero.
+func ball_index(tube: int, slot: int) -> int:
+	return tube * balls_per_tube + slot
+
+
+## The [method ball_index] at [param point], capped at the top ball's, or -1 with no balls.
+func pressed_ball_index(point: Vector2, ball_count: int) -> int:
+	var row_left: float = foot.x - row_width() * 0.5
+	var stack_foot: float = foot.y + BALL_RADIUS
+
+	var tube: int = floori((point.x - row_left) / tube_width)
+	var slot: int = floori((stack_foot - point.y) / (2.0 * BALL_RADIUS))
+
+	return mini(
+		ball_index(clampi(tube, 0, tube_count() - 1), clampi(slot, 0, balls_per_tube - 1)),
+		ball_count - 1
+	)
+
+
 ## The press area over the stack, which stays within the glass.
 func grab_rect() -> Rect2:
 	var stack_height: float = 2.0 * BALL_RADIUS * balls_per_tube
