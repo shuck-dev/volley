@@ -44,7 +44,10 @@ func _ball_approaches(target: Ball) -> bool:
 
 	return (
 		direction * target.linear_velocity.x > 0.0
-		and direction * target.position.x < direction * paddle.position.x
+		and (
+			direction * target.global_position.x
+			< direction * paddle.racket_hitbox.global_position.x
+		)
 	)
 
 
@@ -215,5 +218,8 @@ func _predict_arrival(approaching_ball: Ball) -> FlightPrediction.Arrival:
 	var step_seconds: float = 1.0 / Engine.physics_ticks_per_second
 
 	return FlightPrediction.predict_arrival(
-		approaching_ball, paddle.global_position.x, step_seconds, config.prediction_seconds
+		approaching_ball,
+		paddle.racket_hitbox.global_position.x,
+		step_seconds,
+		config.prediction_seconds
 	)

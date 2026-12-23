@@ -2,7 +2,8 @@ extends GutTest
 
 const SERVE_POSITION: Vector2 = Vector2(-200, -300)
 const SERVE_VELOCITY: Vector2 = Vector2(-600, 0)
-const LOW_SERVE_POSITION: Vector2 = Vector2(-200, 360)
+const LOW_SERVE_POSITION: Vector2 = Vector2(-200, 200)
+const LOW_SERVE_VELOCITY: Vector2 = Vector2(-564, 205)
 const RETURN_TIMEOUT_SECONDS: float = 5.0
 
 var _venue: Venue
@@ -47,7 +48,7 @@ func test_serve_low_ball() -> void:
 	await _press_autoplay_key()
 
 	var ball: Ball = BallTestHelpers.put_ball_in_play(
-		"ball_alpha", LOW_SERVE_POSITION, SERVE_VELOCITY
+		"ball_alpha", LOW_SERVE_POSITION, LOW_SERVE_VELOCITY
 	)
 
 	var returned: bool = await wait_until(
