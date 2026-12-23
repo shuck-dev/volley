@@ -100,6 +100,23 @@ class SyncOnceTests(unittest.TestCase):
         self.assertEqual(self.run_sync(False, [review("DISMISSED")]), sync.KEEP)
 
 
+class RemoveLabelTests(unittest.TestCase):
+    def remove(self, labels: list[dict]) -> None:
+        refusal = sync.GithubError("HTTP 404: Label does not exist")
+
+        with patch.object(sync, "github_api", side_effect=refusal), patch.object(
+            sync, "fetch_pull_request", return_value={"labels": labels}
+        ):
+            sync.remove_label("token", "owner/repo", "7")
+
+    def test_label_already_removed_by_another_run_is_success(self) -> None:
+        self.remove([])
+
+    def test_failure_with_the_label_still_on_is_raised(self) -> None:
+        with self.assertRaises(sync.GithubError):
+            self.remove([{"name": sync.LABEL_NAME}])
+
+
 class SyncLabelTests(unittest.TestCase):
     def test_stops_once_a_pass_finds_nothing_to_change(self) -> None:
         with patch.object(sync, "sync_once", side_effect=[sync.ADD, sync.KEEP]) as once:
