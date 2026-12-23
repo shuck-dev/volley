@@ -4,7 +4,7 @@ extends PanelContainer
 const COLUMN_COUNT := 5
 const HEADERS: PackedStringArray = ["key", "level", "cost", "balance", "status"]
 
-## The shop ball prices follow, null while none is in the tree.
+## The shop whose multiplier prices the balls, null while none is loaded.
 var shop: Shop
 
 var _content: VBoxContainer
