@@ -1,23 +1,23 @@
-name: Bot Dismiss on Dequeue
+name: Bot Withdraw Approval
 
 # pull_request_target runs main's workflow and script with a write token, on fork and conflicted PRs too.
 # It never checks out PR code or mints the App key.
 
 on:
   pull_request_target:
-    types: [dequeued]
+    types: [dequeued, converted_to_draft]
 
 permissions:
   contents: read
 
-# Only a failed check shares bot-review.yml's group, so a kept approval cancels no pending run.
+# A withdrawal shares bot-review.yml's group, so a kept approval cancels no pending run there.
 concurrency:
-  group: ${{ github.event.reason == 'CI_FAILURE' && 'bot-review' || 'bot-dequeue-kept' }}-${{ github.event.pull_request.number }}
+  group: ${{ (github.event.action == 'converted_to_draft' || github.event.reason == 'CI_FAILURE') && 'bot-review' || 'bot-withdraw-kept' }}-${{ github.event.pull_request.number }}
   cancel-in-progress: false
 
 jobs:
-  dismiss:
-    name: Dismiss the bot approval after failed queue checks
+  withdraw:
+    name: Withdraw the bot approval
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -27,7 +27,7 @@ jobs:
       - name: Check out the script from main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The PR's recorded base commit can predate the script's --dequeued mode.
+          # The PR's recorded base commit can predate the script's --withdraw mode.
           ref: ${{ github.sha }}
           sparse-checkout: .github/scripts
           persist-credentials: false
@@ -35,8 +35,10 @@ jobs:
       - name: Dismiss the approval and sync the label
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTION: ${{ github.event.action }}
           REASON: ${{ github.event.reason }}
+          EVENT_TIME: ${{ github.event.pull_request.updated_at }}
           PR: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
           BOT_LOGIN: volley-reviewer[bot]
-        run: python3 -u .github/scripts/bot_review.py --dequeued
+        run: python3 -u .github/scripts/bot_review.py --withdraw

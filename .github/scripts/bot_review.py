@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Post the volley-reviewer bot's synthesis review on a PR, or with DISMISS dismiss and hide its own APPROVED reviews.
-# Inputs come from the environment as its workflows set them. --dry-run plans, --dequeued handles a queue removal.
+# Inputs come from the environment as its workflows set them. --dry-run plans, --withdraw takes approval back.
 import base64
 import json
 import os
@@ -20,6 +20,7 @@ FAILED_CHECKS_REASON = "CI_FAILURE"
 FAILED_CHECKS_MESSAGE = (
     "The merge queue removed this PR because its checks failed on the combined result with main."
 )
+BACK_TO_DRAFT_MESSAGE = "This PR went back to draft, so the earlier approval no longer stands."
 
 HIDE_MUTATION = """
 mutation($id: ID!) {
@@ -149,10 +150,16 @@ def is_approval_by(review: dict, bot_login: str) -> bool:
     return author_login == bot_login and review["state"] == "APPROVED"
 
 
-def own_approvals(token: str, request: Request) -> list[dict]:
-    reviews = list_reviews(token, request)
+def own_approvals(token: str, request: Request, submitted_by: str | None) -> list[dict]:
+    approvals = [
+        review for review in list_reviews(token, request) if is_approval_by(review, request.bot_login)
+    ]
 
-    return [review for review in reviews if is_approval_by(review, request.bot_login)]
+    if submitted_by is None:
+        return approvals
+
+    # GitHub writes every timestamp in one UTC format, so they order as text.
+    return [review for review in approvals if review["submitted_at"] <= submitted_by]
 
 
 def dismiss_review(token: str, request: Request, review_id: int, message: str) -> None:
@@ -209,9 +216,9 @@ def dismiss_and_hide(token: str, request: Request, review: dict, message: str) -
     return True
 
 
-def dismiss_own_approvals(token: str, request: Request) -> int:
+def dismiss_own_approvals(token: str, request: Request, submitted_by: str | None = None) -> int:
     message = request.body or DEFAULT_DISMISS_MESSAGE
-    approvals = own_approvals(token, request)
+    approvals = own_approvals(token, request, submitted_by)
 
     if not approvals:
         print(f"No APPROVED reviews by {request.bot_login} on PR #{request.pr}; nothing to dismiss.")
@@ -256,20 +263,35 @@ def post_review(token: str, request: Request) -> int:
     return 0
 
 
-def dismiss_after_dequeue() -> int:
-    """Dismiss and unlabel with GH_TOKEN when REASON says the queue's checks failed."""
-    reason = os.environ["REASON"]
+def withdrawal_message(action: str, reason: str) -> str | None:
+    """The dismissal message for a pull request event, or None when the approval stays."""
 
-    if reason != FAILED_CHECKS_REASON:
-        print(f"Dequeue reason {reason!r} is not {FAILED_CHECKS_REASON}, so the approval stays.")
+    if action == "converted_to_draft":
+        return BACK_TO_DRAFT_MESSAGE
+
+    if action == "dequeued" and reason == FAILED_CHECKS_REASON:
+        return FAILED_CHECKS_MESSAGE
+
+    return None
+
+
+def withdraw_approval() -> int:
+    """Dismiss and unlabel with GH_TOKEN, sparing any approval submitted after EVENT_TIME."""
+    action = os.environ["ACTION"]
+    reason = os.environ.get("REASON", "")
+    message = withdrawal_message(action, reason)
+
+    if message is None:
+        print(f"Action {action!r} with reason {reason!r} keeps the approval.")
 
         return 0
 
     token = os.environ["GH_TOKEN"]
+    event_time = os.environ["EVENT_TIME"]
     request = Request(
         pr=os.environ["PR"],
         event=DISMISS,
-        body=FAILED_CHECKS_MESSAGE,
+        body=message,
         repo=os.environ["REPO"],
         bot_login=os.environ["BOT_LOGIN"],
     )
@@ -278,13 +300,13 @@ def dismiss_after_dequeue() -> int:
     if is_dry_run():
         print(
             f"Dry run: would dismiss the approvals by {request.bot_login} on PR #{request.pr} "
-            f"in {request.repo} and sync the label."
+            f"in {request.repo} submitted by {event_time} and sync the label."
         )
 
         return 0
 
-    print(f"Dequeue reason {reason!r}, so dismissing the approvals by {request.bot_login}.")
-    exit_code = dismiss_own_approvals(token, request)
+    print(f"Action {action!r}, so dismissing approvals submitted by {event_time}.")
+    exit_code = dismiss_own_approvals(token, request, event_time)
 
     # GITHUB_TOKEN's dismissal fires no event, so the label workflow never runs for it.
     sync_label(token, request.repo, request.pr, request.bot_login)
@@ -293,8 +315,8 @@ def dismiss_after_dequeue() -> int:
 
 
 def main() -> int:
-    if "--dequeued" in sys.argv[1:]:
-        return dismiss_after_dequeue()
+    if "--withdraw" in sys.argv[1:]:
+        return withdraw_approval()
 
     request = read_request()
     require_number(request.pr)
