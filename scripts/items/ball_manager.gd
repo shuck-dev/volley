@@ -231,18 +231,19 @@ func _get_placement(ball_key: String) -> Placement.Location:
 
 
 func _register_existing_items() -> void:
+	var has_placed_ball := false
+
 	for key in _state.ball_levels:
 		if _state.ball_levels[key] <= 0:
 			continue
 
-		var item := _get_item(key)
-
-		if item == null:
+		if _get_item(key) == null or _state.ball_placement.has(key):
 			continue
 
-		if not _state.ball_placement.has(key):
-			mark_loose_in_venue(key)
+		mark_loose_in_venue(key)
+		has_placed_ball = true
 
+	if has_placed_ball:
 		SaveManager.save()
 
 
