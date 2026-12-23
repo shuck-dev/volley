@@ -279,7 +279,7 @@ func _open_upgrade_menu(venue: Node) -> void:
 func _hover_upgrade_node(venue: Node) -> void:
 	var upgrade_node := venue.find_child("ConsolidationAmountNode", true, false) as UpgradeNode
 
-	get_viewport().warp_mouse(upgrade_node.face.get_global_rect().get_center())
+	CaptureMouse.warp_to_canvas(get_window(), upgrade_node.face.get_global_rect().get_center())
 
 
 func _stage_refund_purchase(venue: Node) -> void:

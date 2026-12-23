@@ -7,7 +7,12 @@ extends RefCounted
 
 ## Warps the system pointer to where the window's camera currently draws [param world_position].
 static func warp_to_world(window: Window, world_position: Vector2) -> void:
-	window.warp_mouse(window.get_canvas_transform() * world_position)
+	warp_to_canvas(window, window.get_canvas_transform() * world_position)
+
+
+## Warps the system pointer to [param canvas_position], scaled to the window's size.
+static func warp_to_canvas(window: Window, canvas_position: Vector2) -> void:
+	window.warp_mouse(canvas_position)
 
 
 ## Sends a pointer move to a canvas position, dragging if the left button is down.
