@@ -1,4 +1,4 @@
-## Keeps the save in memory, so a capture leaves the player's save file untouched.
+## Keeps the save in memory, leaving the player's save file untouched.
 
 class_name InMemorySaveStorage
 extends SaveStorage
