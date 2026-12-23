@@ -379,7 +379,7 @@ func _serve() -> void:
 	linear_velocity = SERVE_HEADING.normalized() * pace.speed
 
 
-func _on_grab_area_grabbed(_area: GrabArea) -> void:
+func _on_grab_area_grabbed(_press_position: Vector2) -> void:
 	if freeze:
 		return
 

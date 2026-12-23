@@ -85,7 +85,6 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 
 var _hopper := HopperLayout.new()
 var _painter := HopperPainter.new()
-var _hopper_press: Vector2
 var _held_key: String = ""
 var _seconds_since_hovered: float = INF
 var _is_shut_until_left: bool = false
@@ -184,12 +183,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	var is_over_hopper: bool = _hopper.grab_rect().has_point(to_local(press_position))
 
 	# A press over the hopper lifts a ball out, so only a scroll turns the knob there.
-	if is_over_hopper and mouse_button.button_index == MOUSE_BUTTON_LEFT:
-		_hopper_press = to_local(press_position)
+	var is_hopper_press: bool = is_over_hopper and mouse_button.button_index == MOUSE_BUTTON_LEFT
 
-		return
-
-	if not contains_point(press_position):
+	if is_hopper_press or not contains_point(press_position):
 		return
 
 	if knob.turn_from_press(mouse_button.button_index, press_position):
@@ -277,9 +273,9 @@ func _serve_velocity() -> Vector2:
 	return serve_point.global_position.direction_to(placement_link.aim_point) * speed
 
 
-func _on_hopper_grabbed(_area: GrabArea) -> void:
+func _on_hopper_grabbed(press_position: Vector2) -> void:
 	var loaded: Array[String] = _loaded_balls()
-	var pressed_index: int = _hopper.nearest_ball(_hopper_press, _visible_count(loaded))
+	var pressed_index: int = _hopper.nearest_ball(to_local(press_position), _visible_count(loaded))
 
 	if pressed_index < 0:
 		return
