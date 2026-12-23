@@ -55,6 +55,15 @@ func test_key_with_underscore_inside_suffix_is_not_instance() -> void:
 	assert_false(is_instance)
 
 
+func test_key_with_letter_after_digits_is_not_instance() -> void:
+	var item_type := "ball"
+	var key := "ball_1x"
+
+	var is_instance: bool = BallKey.is_instance(item_type, key)
+
+	assert_false(is_instance)
+
+
 func test_key_not_starting_with_item_type_is_not_instance() -> void:
 	var item_type := "ball"
 	var key := "xball_1"
