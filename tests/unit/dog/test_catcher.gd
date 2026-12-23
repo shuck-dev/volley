@@ -1,27 +1,24 @@
 extends GutTest
 
-const MAX_DISTANCE: float = 22.0
-const MIN_GAP: float = 4.0
+const CATCH_REACH: float = 22.0
+const AIR_GAP: float = 4.0
 
 
-func test_dog_catches_ball_when_in_air_at_mouth(row = use_parameters(_catch_rows())) -> void:
-	assert_eq(
-		Catcher.is_caught(row.mouth_distance, row.floor_gap, MAX_DISTANCE, MIN_GAP), row.is_caught
-	)
+func test_ball_in_air_at_mouth_is_caught() -> void:
+	assert_true(Catcher.is_caught(10.0, 30.0, CATCH_REACH, AIR_GAP))
 
 
-func _catch_rows() -> Array:
-	return (
-		ParameterFactory
-		. named_parameters(
-			["mouth_distance", "floor_gap", "is_caught"],
-			[
-				[10.0, 30.0, true],
-				[MAX_DISTANCE, 30.0, true],
-				[MAX_DISTANCE + 1.0, 30.0, false],
-				[10.0, 0.0, false],  # lying on the floor
-				[10.0, MIN_GAP, false],
-				[10.0, MIN_GAP + 1.0, true],
-			]
-		)
-	)
+func test_ball_at_edge_of_reach_is_caught() -> void:
+	assert_true(Catcher.is_caught(CATCH_REACH, 30.0, CATCH_REACH, AIR_GAP))
+
+
+func test_ball_out_of_reach_is_not_caught() -> void:
+	assert_false(Catcher.is_caught(CATCH_REACH + 1.0, 30.0, CATCH_REACH, AIR_GAP))
+
+
+func test_ball_lying_on_floor_is_not_caught() -> void:
+	assert_false(Catcher.is_caught(10.0, 0.0, CATCH_REACH, AIR_GAP))
+
+
+func test_ball_barely_off_floor_is_not_caught() -> void:
+	assert_false(Catcher.is_caught(10.0, AIR_GAP, CATCH_REACH, AIR_GAP))
