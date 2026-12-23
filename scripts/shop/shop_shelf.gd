@@ -11,17 +11,10 @@ const ShopItemScene: PackedScene = preload("res://scenes/shop/shop_item.tscn")
 ## How many balls are laid out at once.
 @export var display_slots: int = 4
 
-var _copy_price_multiplier: float
-var _drag_controller: ItemDragController
+## The controller handed to every item the shelf lays out.
+var drag_controller: ItemDragController
+
 var _items: Array[ShopItem] = []
-
-
-## Sets how prices rise per copy owned, and the controller that carries every bought ball.
-func setup(copy_price_multiplier: float, drag_controller: ItemDragController) -> void:
-	assert(drag_controller != null, "ShopShelf.setup needs a drag controller")
-
-	_copy_price_multiplier = copy_price_multiplier
-	_drag_controller = drag_controller
 
 
 ## Clears the shelf and rolls a fresh offering onto it.
@@ -95,8 +88,8 @@ func _add_item(definition: BallDefinition) -> void:
 
 	_items.append(item)
 
-	item.configure(definition, _copy_price_multiplier)
-	item.drag_controller = _drag_controller
+	item.configure(definition)
+	item.drag_controller = drag_controller
 
 	item_added.emit(item)
 

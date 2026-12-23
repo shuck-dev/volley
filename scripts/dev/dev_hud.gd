@@ -6,7 +6,6 @@ const PADDLE_DEV_OVERLAY_SCENE := "res://scenes/dev/paddle_dev_overlay.tscn"
 @export var dev_panel_container: PanelContainer
 @export var art_panel: VBoxContainer
 @export var player_sprite: PlayerSprite
-@export var shop_panel: DevShopPanel
 
 @export_group("Overlay")
 @export var dev_bounce_overlay: DevBounceOverlay
@@ -31,9 +30,6 @@ func _ready() -> void:
 	for existing_court: Court in get_tree().root.find_children("*", "Court", true, false):
 		_track_court(existing_court)
 
-	for existing_shop: Shop in get_tree().root.find_children("*", "Shop", true, false):
-		_track_shop(existing_shop)
-
 	for existing_guide: PerspectiveGuide in get_tree().root.find_children(
 		"*", "PerspectiveGuide", true, false
 	):
@@ -56,11 +52,6 @@ func _on_node_added(node: Node) -> void:
 	if court != null:
 		_track_court(court)
 
-	var shop := node as Shop
-
-	if shop != null:
-		_track_shop(shop)
-
 	var guide := node as PerspectiveGuide
 
 	if guide != null:
@@ -70,16 +61,6 @@ func _on_node_added(node: Node) -> void:
 
 	if sketch != null:
 		_track_sketch(sketch)
-
-
-func _track_shop(shop: Shop) -> void:
-	shop_panel.shop = shop
-	shop.tree_exiting.connect(_clear_shop.bind(shop), CONNECT_ONE_SHOT)
-
-
-func _clear_shop(shop: Shop) -> void:
-	if shop_panel.shop == shop:
-		shop_panel.shop = null
 
 
 func _track_guide(guide: PerspectiveGuide) -> void:

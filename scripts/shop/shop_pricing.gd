@@ -3,10 +3,10 @@ extends RefCounted
 
 
 ## Prices the next copy of a ball, which rises with the copies already owned.
-static func price_for(definition: BallDefinition, copy_price_multiplier: float) -> int:
+static func price_for(definition: BallDefinition) -> int:
 	var owned_count: int = BallManager.get_owned_count(definition.key)
 
-	return price_of_next_copy(definition.base_cost, owned_count, copy_price_multiplier)
+	return price_of_next_copy(definition.base_cost, owned_count, definition.copy_price_multiplier)
 
 
 ## Scales the base cost by the multiplier once per copy owned, truncated to a whole number.

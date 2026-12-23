@@ -18,9 +18,6 @@ const BESIDE_GAP: float = 16.0
 ## Fraction of the shelf's total base cost charged for each restock after the free first one.
 @export var restock_cost_multiplier: float = 0.2
 
-## How much a ball's price multiplies by for each copy already owned.
-@export var copy_price_multiplier: float = 2.0
-
 @export_group("Table")
 ## The table the shelf, poster and restock button sit on.
 @export var table: Control
@@ -76,7 +73,7 @@ func _ready() -> void:
 	shop_button.focus_mode = Control.FOCUS_NONE
 	shop_button.pressed.connect(toggle_table)
 
-	shelf.setup(copy_price_multiplier, drag_controller)
+	shelf.drag_controller = drag_controller
 	shelf.restock()
 
 	restock_button.focus_mode = Control.FOCUS_NONE

@@ -1,11 +1,7 @@
-class_name DevShopPanel
 extends PanelContainer
 
 const COLUMN_COUNT := 5
 const HEADERS: PackedStringArray = ["key", "level", "cost", "balance", "status"]
-
-## The shop whose multiplier prices the balls, null while none is loaded.
-var shop: Shop
 
 var _content: VBoxContainer
 var _grid: GridContainer
@@ -135,17 +131,18 @@ func _refresh() -> void:
 
 func _row_values(item_def: BallDefinition) -> PackedStringArray:
 	var level: int = BallManager.get_level(item_def.key)
+	var cost: int = ShopPricing.price_for(item_def)
 	var balance: int = EconomyManager.get_soul_balance()
 
-	var cost_text := "-"
-	var status := "no shop"
-
-	if shop != null:
-		var cost: int = ShopPricing.price_for(item_def, shop.copy_price_multiplier)
-		cost_text = str(cost)
-		status = _status_for(cost, balance)
-
-	return PackedStringArray([item_def.key, str(level), cost_text, str(balance), status])
+	return PackedStringArray(
+		[
+			item_def.key,
+			str(level),
+			str(cost),
+			str(balance),
+			_status_for(cost, balance),
+		]
+	)
 
 
 func _set_row(row_cells: Array, values: PackedStringArray) -> void:
