@@ -69,7 +69,6 @@ LEGACY_GDSCRIPT_NAMES = {
     "_dispatch_save_dict",
     "_shape_idx",
     "_to_typed_int_dict",
-    "_to_typed_string_name_dict",
     "apply_save_dict",
     "ARC_COLOR",
     "arc_idx",
