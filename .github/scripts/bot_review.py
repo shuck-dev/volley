@@ -155,52 +155,50 @@ def own_approvals(token: str, request: Request) -> list[dict]:
     return [review for review in reviews if is_approval_by(review, request.bot_login)]
 
 
-def dismiss_review(token: str, request: Request, review_id: int, message: str) -> bool:
-    try:
-        github_api(
-            token,
-            "--method",
-            "PUT",
-            f"repos/{request.repo}/pulls/{request.pr}/reviews/{review_id}/dismissals",
-            "-f",
-            f"message={message}",
-            "-f",
-            f"event={DISMISS}",
-        )
-    except GithubError:
-        return False
-
-    return True
+def dismiss_review(token: str, request: Request, review_id: int, message: str) -> None:
+    github_api(
+        token,
+        "--method",
+        "PUT",
+        f"repos/{request.repo}/pulls/{request.pr}/reviews/{review_id}/dismissals",
+        "-f",
+        f"message={message}",
+        "-f",
+        f"event={DISMISS}",
+    )
 
 
-def hide_review(token: str, node_id: str) -> bool:
-    try:
-        response = github_api(
-            token, "graphql", "-f", f"query={HIDE_MUTATION}", "-f", f"id={node_id}"
-        )
-    except GithubError:
-        return False
+def hide_review(token: str, node_id: str) -> None:
+    response = github_api(token, "graphql", "-f", f"query={HIDE_MUTATION}", "-f", f"id={node_id}")
 
     if not response or "errors" in response:
-        return False
+        raise GithubError(f"GraphQL refused: {json.dumps(response)}")
 
-    return response["data"]["minimizeComment"]["minimizedComment"]["isMinimized"] is True
+    if response["data"]["minimizeComment"]["minimizedComment"]["isMinimized"] is not True:
+        raise GithubError("GitHub did not mark the review as minimised")
 
 
 def dismiss_and_hide(token: str, request: Request, review: dict, message: str) -> bool:
     """Dismiss one review, then hide it. True only when both worked."""
     review_id = review["id"]
 
-    if not dismiss_review(token, request, review_id, message):
-        print(f"Failed to dismiss review {review_id} on PR #{request.pr}.", file=sys.stderr)
+    try:
+        dismiss_review(token, request, review_id, message)
+    except GithubError as error:
+        print(
+            f"Failed to dismiss review {review_id} on PR #{request.pr}: {error}",
+            file=sys.stderr,
+        )
 
         return False
 
     print(f"Dismissed review {review_id} on PR #{request.pr}.")
 
-    if not hide_review(token, review["node_id"]):
+    try:
+        hide_review(token, review["node_id"])
+    except GithubError as error:
         print(
-            f"Dismissed review {review_id} but failed to hide it on PR #{request.pr}.",
+            f"Dismissed review {review_id} but failed to hide it on PR #{request.pr}: {error}",
             file=sys.stderr,
         )
 

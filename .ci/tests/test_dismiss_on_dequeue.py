@@ -1,3 +1,4 @@
+import io
 import sys
 import unittest
 from pathlib import Path
@@ -100,16 +101,14 @@ class DequeueTests(unittest.TestCase):
         ]
         labels = [{"name": sync.LABEL_NAME}]
 
-        def dismiss(*_arguments) -> bool:
+        def dismiss(*_arguments) -> None:
             reviews[0]["state"] = "DISMISSED"
-
-            return True
 
         with (
             patch.dict("os.environ", {**ENVIRONMENT, "REASON": "CI_FAILURE"}),
             patch.object(bot_review, "list_reviews", return_value=reviews),
             patch.object(bot_review, "dismiss_review", side_effect=dismiss),
-            patch.object(bot_review, "hide_review", return_value=True),
+            patch.object(bot_review, "hide_review"),
             patch.object(sync, "fetch_reviews", return_value=reviews),
             patch.object(
                 sync,
@@ -122,6 +121,36 @@ class DequeueTests(unittest.TestCase):
             self.assertEqual(bot_review.dismiss_after_dequeue(), 0)
 
         self.assertEqual(labels, [])
+
+
+class FailureMessageTests(unittest.TestCase):
+    def run_dismiss(self, *responses) -> str:
+        request = bot_review.Request("7", bot_review.DISMISS, "", "owner/repo", BOT)
+        review = {"id": 1, "node_id": "n"}
+
+        with (
+            patch.object(bot_review, "github_api", side_effect=responses),
+            patch("sys.stdout", new_callable=io.StringIO),
+            patch("sys.stderr", new_callable=io.StringIO) as errors,
+        ):
+            self.assertFalse(bot_review.dismiss_and_hide("token", request, review, "message"))
+
+        return errors.getvalue()
+
+    def test_refused_dismissal_reports_the_error(self) -> None:
+        errors = self.run_dismiss(sync.GithubError("HTTP 403: not accessible"))
+
+        self.assertIn("Failed to dismiss review 1 on PR #7: HTTP 403: not accessible", errors)
+
+    def test_refused_hide_reports_the_error(self) -> None:
+        errors = self.run_dismiss(None, sync.GithubError("HTTP 502: bad gateway"))
+
+        self.assertIn("failed to hide it on PR #7: HTTP 502: bad gateway", errors)
+
+    def test_graphql_refusal_reports_its_errors(self) -> None:
+        errors = self.run_dismiss(None, {"errors": [{"message": "viewer cannot minimize"}]})
+
+        self.assertIn("viewer cannot minimize", errors)
 
 
 class WorkflowTests(unittest.TestCase):
