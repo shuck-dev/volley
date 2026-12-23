@@ -8,8 +8,8 @@ signal item_added(item: ShopItem)
 
 const ShopItemScene: PackedScene = preload("res://scenes/shop/shop_item.tscn")
 
-## How many balls the shelf offers and how restocks are priced.
-@export var config: ShopConfig
+## How many balls are laid out at once.
+@export var display_slots: int = 4
 
 ## The controller handed to every item the shelf lays out.
 var drag_controller: ItemDragController
@@ -98,7 +98,7 @@ func _roll_offering() -> Array[BallDefinition]:
 	var available: Array[BallDefinition] = _available()
 	available.shuffle()
 
-	return available.slice(0, config.display_slots)
+	return available.slice(0, display_slots)
 
 
 func _available() -> Array[BallDefinition]:
