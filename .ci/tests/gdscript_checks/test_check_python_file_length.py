@@ -2,7 +2,7 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gdscript"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gdscript"))
 
 import check_python_file_length as check
 
