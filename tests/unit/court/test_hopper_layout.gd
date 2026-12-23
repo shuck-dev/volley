@@ -7,10 +7,11 @@ const BOTTOM: int = 0
 const MIDDLE: int = 1
 const TOP: int = 2
 
-# Three balls fill the first tube, so the fourth is the bottom of the second.
 const NO_BALL: int = -1
 const SECOND_BALL: int = 1
 const THIRD_BALL: int = 2
+
+# Three balls fill the first tube, so the fourth is the bottom of the second.
 const FOURTH_BALL: int = 3
 
 var _hopper: HopperLayout
@@ -43,14 +44,14 @@ func test_press_near_bottom_edge_of_middle_ball_picks_it() -> void:
 	assert_eq(picked, SECOND_BALL)
 
 
-func test_press_near_right_edge_of_first_tube_picks_its_ball() -> void:
+func test_press_near_right_edge_of_top_ball_in_first_tube_picks_it() -> void:
 	var loaded_count: int = 5
 	var near_right_edge := Vector2(_hopper.tube_width * 0.5 - 1.0, 0.0)
-	var press: Vector2 = _hopper.ball_centre(FIRST_TUBE, MIDDLE) + near_right_edge
+	var press: Vector2 = _hopper.ball_centre(FIRST_TUBE, TOP) + near_right_edge
 
 	var picked: int = _hopper.pressed_ball_index(press, loaded_count)
 
-	assert_eq(picked, SECOND_BALL)
+	assert_eq(picked, THIRD_BALL)
 
 
 func test_press_on_bottom_ball_of_second_tube_picks_it() -> void:
