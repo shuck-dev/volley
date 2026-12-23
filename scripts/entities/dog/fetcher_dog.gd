@@ -106,9 +106,9 @@ func _can_catch() -> bool:
 
 
 func _catch_ball() -> bool:
-	var ball: Ball = catcher.ball_at_mouth(_stack_clearance())
+	var ball: Ball = catcher.ball_at_mouth()
 
-	if ball == null:
+	if ball == null or _stays_on_stack(ball):
 		return false
 
 	_take_in_mouth(ball)
@@ -130,14 +130,12 @@ func _look_for_ball() -> bool:
 	var fetchable: Array[Ball] = []
 	var positions: Array[Vector2] = []
 
-	fetchable.assign(BallTracker.get_balls().filter(_is_fetchable))
+	fetchable.assign(BallTracker.get_balls().filter(_is_wanted))
 
 	for ball: Ball in fetchable:
 		positions.append(ball.global_position)
 
-	var index: int = FetchPlanner.nearest_fetchable(
-		global_position.x, positions, BallTracker.get_ball_drop_point(), _stack_clearance()
-	)
+	var index: int = FetchPlanner.nearest_ball(global_position.x, positions)
 
 	if index < 0:
 		return false
@@ -148,9 +146,13 @@ func _look_for_ball() -> bool:
 	return true
 
 
+func _is_wanted(ball: Ball) -> bool:
+	return _is_fetchable(ball) and not _stays_on_stack(ball)
+
+
 # Without feeder room the dog restacks next to Sam, so only balls already on the stack stay put.
-func _stack_clearance() -> float:
-	return BallTracker.COURT_BALL_SPAWN_STACK_OFFSET if courier.feeder_room() == 0 else 0.0
+func _stays_on_stack(ball: Ball) -> bool:
+	return courier.feeder_room() == 0 and BallTracker.is_on_stack(ball)
 
 
 func _go_to_ball(delta: float) -> void:
