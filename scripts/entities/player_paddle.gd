@@ -134,7 +134,7 @@ func _steering_direction(delta: float) -> float:
 	return Input.get_axis(&"paddle_up", &"paddle_down")
 
 
-# The grip keeps the point first pressed under the finger, so Sam never jumps to centre on it.
+# The grip keeps the first-pressed point under the touch, so Sam never jumps to centre on it.
 func _drag_offset_y() -> float:
 	var target_y: float = PointerTracker.world_position(self).y - _drag_grip_y
 

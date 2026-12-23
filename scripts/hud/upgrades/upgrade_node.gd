@@ -44,6 +44,7 @@ const _SHAKE_SWINGS: Array[float] = [-1.0, 1.0, -0.5, 0.0]
 @export var shake_duration := 0.24
 
 var _shake_tween: Tween
+var _is_tapped: bool = false
 
 
 func _ready() -> void:
@@ -57,7 +58,7 @@ func _ready() -> void:
 
 	face.pressed.connect(_on_face_pressed)
 	face.mouse_entered.connect(hovered.emit.bind(self))
-	face.mouse_exited.connect(unhovered.emit.bind(self))
+	face.mouse_exited.connect(_on_face_exited)
 
 	_refresh()
 
@@ -133,7 +134,25 @@ func _ink_for(look: Look) -> Color:
 	return light_ink
 
 
+func _on_face_exited() -> void:
+	_is_tapped = false
+
+	unhovered.emit(self)
+
+
 func _on_face_pressed() -> void:
+	# A second touch presses without hovering, so no exit would ever clear its first tap.
+	if PointerTracker.is_touch() and not face.is_hovered():
+		return
+
+	# Touch cannot hover before it presses, so the first tap only shows the card.
+	if PointerTracker.is_touch() and not _is_tapped:
+		_is_tapped = true
+
+		hovered.emit(self)
+
+		return
+
 	if not UpgradeManager.buy(upgrade.key):
 		_shake()
 

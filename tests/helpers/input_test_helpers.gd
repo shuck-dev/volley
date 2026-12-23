@@ -1,7 +1,7 @@
 class_name InputTestHelpers
 extends RefCounted
 
-## Drives real mouse, finger and key input through Input, once and in a player's order.
+## Drives real mouse, touch and key input through Input, once and in a player's order.
 ## Positions are in viewport space while events carry window space, as an OS mouse's do.
 
 ## In-window, and clear of every fixture, so a restored mouse leaves picking live.
@@ -13,7 +13,7 @@ static var _touch_position: Vector2 = Vector2.ZERO
 
 
 ## Turns on physics picking and hides GUT's output panel, which otherwise takes the press.
-## Restores input state on test end, so a failure leaves no button, key or finger held.
+## Restores input state on test end, so a failure leaves no button, key or touch held.
 static func use_real_input(test: GutTest) -> void:
 	var viewport: Viewport = test.get_viewport()
 	var previous_picking: bool = viewport.physics_object_picking
@@ -80,7 +80,7 @@ static func click_at(test: GutTest, screen_position: Vector2) -> void:
 	await release_at(test, screen_position)
 
 
-## Touches a screen position with one finger and lifts it, as a touch screen reports it.
+## Taps a screen position, as a touch screen reports it.
 static func tap_at(test: GutTest, screen_position: Vector2) -> void:
 	await touch_press_at(test, screen_position)
 
@@ -89,7 +89,7 @@ static func tap_at(test: GutTest, screen_position: Vector2) -> void:
 	await test.get_tree().process_frame
 
 
-## Presses at a screen position with one finger and holds it there.
+## Starts a touch at a screen position and holds it there.
 static func touch_press_at(test: GutTest, screen_position: Vector2) -> void:
 	await test.get_tree().physics_frame
 
@@ -98,12 +98,12 @@ static func touch_press_at(test: GutTest, screen_position: Vector2) -> void:
 	await test.get_tree().process_frame
 
 
-## Carries the held finger to a screen position.
+## Carries the held touch to a screen position.
 static func touch_move_to(screen_position: Vector2) -> void:
 	_send_touch_drag(screen_position)
 
 
-## Lifts the held finger at a screen position, where the drag controller drops what it carries.
+## Lifts the held touch at a screen position, where the drag controller drops what it carries.
 static func touch_release_at(test: GutTest, screen_position: Vector2) -> void:
 	touch_move_to(screen_position)
 	_send_touch(screen_position, false)
@@ -118,7 +118,7 @@ static func drag(test: GutTest, from_screen: Vector2, to_screen: Vector2) -> voi
 	await release_at(test, to_screen)
 
 
-## A full finger gesture that touches [param from_screen], carries to [param to_screen], then lifts.
+## A full touch that starts at [param from_screen], carries to [param to_screen], then lifts.
 static func touch_drag(test: GutTest, from_screen: Vector2, to_screen: Vector2) -> void:
 	await touch_press_at(test, from_screen)
 
@@ -136,7 +136,7 @@ static func drag_ball(test: GutTest, ball: Ball, to_screen: Vector2) -> void:
 	await drag(test, screen_position_of(test, ball.global_position), to_screen)
 
 
-## Grabs a live ball with one finger where it sits and lifts it at a screen position.
+## Grabs a live ball by touch where it sits and lifts it at a screen position.
 static func touch_drag_ball(test: GutTest, ball: Ball, to_screen: Vector2) -> void:
 	await touch_drag(test, screen_position_of(test, ball.global_position), to_screen)
 
