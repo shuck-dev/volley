@@ -74,7 +74,7 @@ func test_contact_frame_for_reads_paddle_stats() -> void:
 
 	assert_eq(
 		controller.contact_frame_for(&"swing_grounded"),
-		GameRules.paddle.swing_contact_frames[&"swing_grounded"]
+		GameRules.PADDLE.swing_contact_frames[&"swing_grounded"]
 	)
 
 

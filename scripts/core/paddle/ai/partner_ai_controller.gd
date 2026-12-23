@@ -20,4 +20,4 @@ func _court_side_sign() -> float:
 
 
 func _get_paddle_speed() -> float:
-	return GameRules.paddle.paddle_speed
+	return GameRules.PADDLE.paddle_speed

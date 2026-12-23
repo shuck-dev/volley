@@ -112,7 +112,7 @@ class TestKit:
 
 		await InputTestHelpers.drag_ball(self, live_ball, _slot_screen_position())
 
-		assert_eq(BallManager.get_placement(ball_key), Placement.Location.IN_KIT)
+		assert_true(BallManager.get_balls_in(Placement.Location.IN_KIT).has(ball_key))
 		assert_null(BallTracker.get_ball_for_key(ball_key), "the ball leaves the court")
 
 	func test_drag_different_ball_onto_full_kit_slot_and_drop_it_on_court() -> void:
@@ -129,12 +129,12 @@ class TestKit:
 		assert_true(
 			drag_controller.is_holding(), "the full slot refuses the ball, which stays in hand"
 		)
-		assert_eq(BallManager.get_placement(kitted_key), Placement.Location.IN_KIT)
+		assert_true(BallManager.get_balls_in(Placement.Location.IN_KIT).has(kitted_key))
 
 		await InputTestHelpers.release_at(self, _court_screen_position())
 
 		assert_not_null(BallTracker.get_ball_for_key(ball_key), "the ball lands on the court")
-		assert_eq(BallManager.get_placement(ball_key), Placement.Location.ON_COURT)
+		assert_true(BallManager.is_on_court(ball_key))
 
 	func test_take_ball_from_kit_and_drop_it_on_court() -> void:
 		var ball_key: String = await _drag_ball_into_slot("ball_alpha")
@@ -142,7 +142,7 @@ class TestKit:
 		await InputTestHelpers.drag(self, _slot_screen_position(), _court_screen_position())
 
 		assert_not_null(BallTracker.get_ball_for_key(ball_key), "the ball is on the court")
-		assert_eq(BallManager.get_placement(ball_key), Placement.Location.ON_COURT)
+		assert_true(BallManager.is_on_court(ball_key))
 
 	func _drag_ball_into_slot(item_key: String) -> String:
 		var live_ball: Ball = _put_ball_in_play_on_screen(item_key)

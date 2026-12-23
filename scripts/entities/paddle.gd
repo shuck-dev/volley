@@ -152,12 +152,12 @@ func get_half_height() -> float:
 
 ## The steepest angle off horizontal a return can take, in degrees.
 func get_return_angle_max_degrees() -> float:
-	return GameRules.paddle.paddle_return_angle_max_degrees
+	return GameRules.PADDLE.paddle_return_angle_max_degrees
 
 
 ## The smallest angle off horizontal a return can take, which centre hits come back at.
 func get_return_angle_floor_degrees() -> float:
-	return GameRules.paddle.paddle_bounce_min_angle_degrees
+	return GameRules.PADDLE.paddle_bounce_min_angle_degrees
 
 
 ## Re-resolves the animation state from the paddle's footing and height.
@@ -175,7 +175,7 @@ func _physics_move(_delta: float) -> void:
 
 
 func _resolved_paddle_speed() -> float:
-	return GameRules.paddle.paddle_speed
+	return GameRules.PADDLE.paddle_speed
 
 
 func _bind_stat_updates() -> void:
@@ -219,7 +219,7 @@ func _hit_free_ball(ball: Ball) -> void:
 		. free_launch_velocity(
 			ball.linear_velocity,
 			direction,
-			GameRules.paddle.free_hit_swing_speed,
+			GameRules.PADDLE.free_hit_swing_speed,
 			ball.get_stats().free_ball_speed_max,
 		)
 	)
