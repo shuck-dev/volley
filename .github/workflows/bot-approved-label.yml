@@ -1,6 +1,6 @@
 name: Bot Approved Label
 
-# pull_request_target gives a write token on fork PRs, so this job runs only the base commit's script.
+# pull_request_target gives a write token on fork PRs, so this job runs only the default branch's script.
 # It never checks out PR code or mints the App key, and GITHUB_TOKEN edits fire no events, so it cannot loop.
 
 on:
@@ -34,10 +34,11 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - name: Check out the script from the base commit
+      - name: Check out the script from the default branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          # On pull_request_review, github.sha is the PR's merge commit.
+          ref: ${{ github.event.repository.default_branch }}
           sparse-checkout: .github/scripts
           persist-credentials: false
 
