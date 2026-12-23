@@ -111,8 +111,6 @@ func _catch_ball() -> bool:
 	if ball == null:
 		return false
 
-	BallManager.mark_loose_in_venue(ball.ball_key, ball.global_position)
-
 	_take_in_mouth(ball)
 	_set_errand(Errand.CATCHING)
 
@@ -123,7 +121,8 @@ func _take_in_mouth(ball: Ball) -> void:
 	ball.hide_art()
 	carried.hold(ball)
 
-	# The ball stays marked as loose in the venue, so a save during the trip keeps it.
+	# A ball saved as loose in the venue comes back after a reload during the trip.
+	BallManager.mark_loose_in_venue(ball.ball_key, ball.global_position)
 	BallTracker.release_ball(ball.ball_key)
 
 
