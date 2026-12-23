@@ -142,10 +142,8 @@ jobs:
       - name: ci script tests
         run: python3 -m unittest discover -s .ci/tests
 
-      - name: docs prose
-        run: |
-          python3 .ci/check_docs_prose.py --self-test
-          python3 .ci/check_docs_prose.py --base HEAD^1
+      - name: docs prose self-test
+        run: python3 .ci/check_docs_prose.py --self-test
 
       - name: temporary assets
         run: python3 .ci/assets/check_tmp_assets.py
@@ -153,14 +151,45 @@ jobs:
       - name: british dictionary
         run: python3 .ci/spelling/build_en_gb_dictionary.py --check
 
+      - name: gitleaks
+        run: gitleaks detect --redact --verbose --no-banner
+
+  # Writing is not on the critical path, so the Lint job does not wait for this one and a failure blocks no merge.
+  writing-checks:
+    name: writing-checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: requirements-lint.txt
+
+      - name: Install Python tools
+        id: tools
+        run: |
+          pip install --user -r requirements-lint.txt
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      # Each check runs even if an earlier one failed, so one run lists everything.
+      - name: docs prose
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        run: python3 .ci/check_docs_prose.py --base HEAD^1
+
       - name: british spelling
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
         run: git ls-files -z '*.md' ':(exclude)addons' | xargs -0 python3 .ci/spelling/check_british_spelling.py
 
       - name: codespell
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
         run: codespell
-
-      - name: gitleaks
-        run: gitleaks detect --redact --verbose --no-banner
 
   actionlint:
     name: actionlint
