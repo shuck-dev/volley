@@ -1,4 +1,4 @@
-## A dog that fetches balls resting on the floor into the feeder, or next to Sam without one.
+## A dog that fetches or catches balls out of play, and takes them to the feeder or next to Sam.
 
 class_name FetcherDog
 extends Node2D
@@ -10,7 +10,7 @@ enum Errand { IDLE, TO_BALL, PICKING_UP, CATCHING, CARRYING }
 ## What the venue hands the dog when it places it.
 @export var placement_link: PlacementLink
 
-## The dog's walk, run, rest, carry, pick-up and catch animations.
+## The sprite that plays the dog's animations.
 @export var sprite: AnimatedSprite2D
 
 ## The balls the dog carries, the newest held in its mouth.

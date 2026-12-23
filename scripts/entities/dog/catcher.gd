@@ -1,4 +1,4 @@
-## Finds a ball out of play that is in the air at the dog's mouth.
+## Finds a ball in [constant Ball.OUT_REST] that is off the floor at the dog's mouth.
 
 class_name Catcher
 extends Node
@@ -34,7 +34,7 @@ func ball_at_mouth(stack_clearance: float) -> Ball:
 	return null
 
 
-# A thrown ball is out of play until it reaches the court, and catching it would take the throw.
+# A thrown ball may still join the rally, so catching it would take the player's throw.
 func _is_catchable(ball: Ball) -> bool:
 	return (
 		FetchPlanner.is_fetchable(ball.play_state, ball.is_temporary)
