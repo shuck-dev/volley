@@ -1,11 +1,11 @@
-## Drives the mouse a capture scenario needs, through the engine's own input path.
-## Positions are in the venue's canvas, so a scenario reads the same at every window size.
+## Synthetic mouse input on a window, for the pointer moves and clicks a capture stages.
+## Sent events take canvas positions, so they land in the same place at every window size.
 
 class_name CaptureMouse
 extends RefCounted
 
 
-## Moves the pointer over a point in world coordinates.
+## Warps the system pointer to where the window's camera currently draws [param world_position].
 static func warp_to_world(window: Window, world_position: Vector2) -> void:
 	window.warp_mouse(window.get_canvas_transform() * world_position)
 
