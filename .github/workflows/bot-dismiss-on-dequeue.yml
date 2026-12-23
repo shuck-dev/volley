@@ -10,9 +10,9 @@ on:
 permissions:
   contents: read
 
-# Shared with bot-review.yml, so a new verdict waits for this run instead of racing it.
+# Only a failed check shares bot-review.yml's group, so a kept approval cancels no pending run.
 concurrency:
-  group: bot-review-${{ github.event.pull_request.number }}
+  group: ${{ github.event.reason == 'CI_FAILURE' && 'bot-review' || 'bot-dequeue-kept' }}-${{ github.event.pull_request.number }}
   cancel-in-progress: false
 
 jobs:

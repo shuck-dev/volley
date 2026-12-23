@@ -3,7 +3,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / ".github" / "scripts"))
+REPOSITORY = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPOSITORY / ".github" / "scripts"))
 
 import bot_review
 import sync_bot_approved_label as sync
@@ -107,6 +108,17 @@ class DequeueTests(unittest.TestCase):
             self.assertEqual(bot_review.dismiss_after_dequeue(), 0)
 
         self.assertEqual(labels, [])
+
+
+class WorkflowTests(unittest.TestCase):
+    def test_only_the_failing_reason_shares_the_review_group(self) -> None:
+        workflow = REPOSITORY / ".github" / "workflows" / "bot-dismiss-on-dequeue.yml"
+        expected = (
+            f"github.event.reason == '{bot_review.FAILED_CHECKS_REASON}' "
+            "&& 'bot-review' || 'bot-dequeue-kept'"
+        )
+
+        self.assertIn(expected, workflow.read_text())
 
 
 if __name__ == "__main__":
