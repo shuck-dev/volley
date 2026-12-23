@@ -116,7 +116,7 @@ Prefer the signal asserts for behaviour that other systems hear; prefer public-s
 
 A table is for one calculation over several values, where the test's name is true of every row. Use `use_parameters` for it instead of N near-identical functions. One function runs once per row.
 
-A yes or no rule gets one plain test per case, each named for its case and its answer, such as `test_ball_out_of_reach_is_not_caught`. One name cannot state the answer for rows that expect `true` and rows that expect `false`. `.ci/gdscript/check_test_tables.py` enforces this in `tests/unit`.
+A yes or no rule gets one plain test per case, each named for its case and its answer, such as `test_ball_out_of_reach_is_not_caught`. One name cannot state the answer for rows that expect `true` and rows that expect `false`. `.ci/gdscript/check_test_tables.py` enforces this in `tests/unit`. It reads the last column as the expected answer.
 
 Build the table with `ParameterFactory.named_parameters` so each row reads by column name (`row.time_to_contact`) instead of index (`row[0]`). Declare it at script level. A row may carry a short trailing comment naming the case it proves, such as `# one wind-up away: start at normal speed`. A row that needs more than that is a row to split into a test with a name:
 
