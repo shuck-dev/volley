@@ -9,7 +9,7 @@ static func is_fetchable(play_state: Ball.PlayState, is_temporary: bool) -> bool
 	return not is_temporary and play_state == Ball.PlayState.OUT_REST
 
 
-## Whether a ball at [param ball_x] is within [param clearance] of the stack at [param stack_x].
+## Whether [param ball_x] is less than [param clearance] pixels from [param stack_x].
 static func is_on_stack(ball_x: float, stack_x: float, clearance: float) -> bool:
 	return absf(ball_x - stack_x) < clearance
 

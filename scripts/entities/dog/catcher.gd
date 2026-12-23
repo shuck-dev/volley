@@ -20,7 +20,7 @@ static func is_caught(
 	return mouth_distance <= max_distance and floor_gap > min_gap
 
 
-## The first ball off Sam's stack that the dog can catch now, or null when there is none.
+## The first catchable ball at least [param stack_clearance] pixels from Sam's stack, or null.
 func ball_at_mouth(stack_clearance: float) -> Ball:
 	var stack_x: float = BallTracker.get_ball_drop_point().x
 
