@@ -106,15 +106,16 @@ func _can_catch() -> bool:
 
 
 func _catch_ball() -> bool:
-	var ball: Ball = catcher.ball_at_mouth()
+	for ball: Ball in catcher.balls_at_mouth():
+		if _stays_on_stack(ball):
+			continue
 
-	if ball == null or _stays_on_stack(ball):
-		return false
+		_take_in_mouth(ball)
+		_set_errand(Errand.CATCHING)
 
-	_take_in_mouth(ball)
-	_set_errand(Errand.CATCHING)
+		return true
 
-	return true
+	return false
 
 
 func _take_in_mouth(ball: Ball) -> void:
@@ -127,12 +128,12 @@ func _take_in_mouth(ball: Ball) -> void:
 
 
 func _look_for_ball() -> bool:
-	var fetchable: Array[Ball] = []
+	var wanted: Array[Ball] = []
 	var positions: Array[Vector2] = []
 
-	fetchable.assign(BallTracker.get_balls().filter(_is_wanted))
+	wanted.assign(BallTracker.get_balls().filter(_is_wanted))
 
-	for ball: Ball in fetchable:
+	for ball: Ball in wanted:
 		positions.append(ball.global_position)
 
 	var index: int = FetchPlanner.nearest_ball(global_position.x, positions)
@@ -140,7 +141,7 @@ func _look_for_ball() -> bool:
 	if index < 0:
 		return false
 
-	_target = fetchable[index]
+	_target = wanted[index]
 	_set_errand(Errand.TO_BALL)
 
 	return true

@@ -20,13 +20,15 @@ static func is_caught(
 	return mouth_distance <= max_distance and floor_gap > min_gap
 
 
-## The first tracked ball the dog can catch now, or null when there is none.
-func ball_at_mouth() -> Ball:
+## Every catchable ball at the mouth.
+func balls_at_mouth() -> Array[Ball]:
+	var balls: Array[Ball] = []
+
 	for ball: Ball in BallTracker.get_balls():
 		if _is_catchable(ball) and _is_at_mouth(ball):
-			return ball
+			balls.append(ball)
 
-	return null
+	return balls
 
 
 # A thrown ball may still join the rally, so catching it would take the player's throw.
