@@ -4,6 +4,11 @@ class_name FetchPlanner
 extends RefCounted
 
 
+## True for a ball in [constant Ball.OUT_REST] that is not temporary.
+static func is_fetchable(play_state: Ball.PlayState, is_temporary: bool) -> bool:
+	return not is_temporary and play_state == Ball.PlayState.OUT_REST
+
+
 ## The index of the ball nearest [param from_x] along the floor, or -1 when none is fetchable.
 static func nearest_fetchable(
 	from_x: float, ball_positions: Array[Vector2], drop_off: Vector2, clearance: float

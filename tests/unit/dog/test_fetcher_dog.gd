@@ -65,3 +65,24 @@ func test_dog_takes_only_what_fits_when_it_can_carry_more_than_feeder_holds() ->
 
 func test_dog_takes_all_balls_it_can_carry_when_feeder_has_no_room() -> void:
 	assert_eq(FetchPlanner.trip_size(4, 0), 4)
+
+
+func test_dog_fetches_ball_when_out_rest_and_not_temporary(
+	row = use_parameters(_fetchable_rows())
+) -> void:
+	assert_eq(FetchPlanner.is_fetchable(row.play_state, row.is_temporary), row.is_fetchable)
+
+
+func _fetchable_rows() -> Array:
+	return (
+		ParameterFactory
+		. named_parameters(
+			["play_state", "is_temporary", "is_fetchable"],
+			[
+				[Ball.PlayState.OUT_REST, false, true],
+				[Ball.PlayState.OUT_REST, true, false],
+				[Ball.PlayState.PLAY_ARC, false, false],
+				[Ball.PlayState.OUT_HELD, false, false],
+			]
+		)
+	)
