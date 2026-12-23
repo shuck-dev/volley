@@ -46,6 +46,8 @@ The function name is the whole title GUT shows, so it carries the meaning. A uni
 
 #### Every test
 
+- **Plain sentence.** The name reads as a plain sentence to someone who has not opened the code.
+- **States in plain words.** `test_ball_resting_at_edge_of_stack_is_not_on_stack` says `resting`, not the name of the constant, `OUT_REST`.
 - **No articles or possessives.** A name drops "the", "a", "an" and "its", which add no meaning.
 - **Plain word roles.** Each word keeps its plain role, so a verb stays a verb: `test_dog_takes_all_balls_it_can_carry`, not `test_dog_takes_full_carry`.
 
@@ -111,7 +113,9 @@ Prefer the signal asserts for behaviour that other systems hear; prefer public-s
 
 ### Parameterised tests
 
-For a behaviour that is one rule over a table of inputs, use `use_parameters` instead of N near-identical functions. One function runs once per row.
+A table is for one calculation over several values, where the test's name is true of every row. Use `use_parameters` for it instead of N near-identical functions. One function runs once per row.
+
+A yes or no rule gets one plain test per case, each named for its case and its answer, such as `test_ball_out_of_reach_is_not_caught`. One name over rows that expect `true` and `false` is false for some of them.
 
 Build the table with `ParameterFactory.named_parameters` so each row reads by column name (`row.time_to_contact`) instead of index (`row[0]`). Declare it at script level. A row may carry a short trailing comment naming the case it proves, such as `# one wind-up away: start at normal speed`. A row that needs more than that is a row to split into a test with a name:
 
@@ -136,13 +140,13 @@ func test_anticipated_speed_scale(row = use_parameters(speed_scale_cases)) -> vo
 	)
 ```
 
-This is the GUT-native answer to fragmented input-table suites; collapse those rather than copy a function per input. This example is abridged; the full table lives in `tests/unit/paddle/test_paddle_swing_math.gd`.
+One calculation copied into a function per value collapses into a table like this one. This example is abridged; the full table lives in `tests/unit/paddle/test_paddle_swing_math.gd`.
 
 ### When a test file nears the method cap
 
 `gdlintrc` sets `max-public-methods: 20` and `max-file-lines: 400`. A file that outgrows either usually has tables written out longhand, or a class doing two jobs. Work through the fixes in this order:
 
-1. Cases that are one rule over a table of inputs become one parameterised test.
+1. Cases that are one calculation over several values become one parameterised test. The cases of a yes or no rule stay one test each (see Parameterised tests).
 2. Functions only ever called together fold into one function, and their tests fold with them.
 3. Only if the class holds two concerns, split the class. Its tests follow, one file per class (`test_<class>.gd`).
 
