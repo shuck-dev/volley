@@ -22,6 +22,8 @@ FAILED_CHECKS_MESSAGE = (
 )
 BACK_TO_DRAFT_MESSAGE = "This PR went back to draft, so the earlier approval no longer stands."
 
+TIMESTAMP_PATTERN = r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z"
+
 HIDE_MUTATION = """
 mutation($id: ID!) {
   minimizeComment(input: {subjectId: $id, classifier: OUTDATED}) {
@@ -53,6 +55,11 @@ def read_request() -> Request:
 def require_number(pr: str) -> None:
     if not re.fullmatch(r"[0-9]+", pr):
         sys.exit(f"PR must be a number, got: {pr}")
+
+
+def require_timestamp(event_time: str) -> None:
+    if not re.fullmatch(TIMESTAMP_PATTERN, event_time):
+        sys.exit(f"EVENT_TIME must be YYYY-MM-DDTHH:MM:SSZ, got: {event_time!r}")
 
 
 def is_dry_run() -> bool:
@@ -158,6 +165,14 @@ def own_approvals(token: str, request: Request, submitted_by: str | None) -> lis
     if submitted_by is None:
         return approvals
 
+    for review in approvals:
+
+        if review["submitted_at"] > submitted_by:
+            print(
+                f"Spared review {review['id']} on PR #{request.pr}, "
+                f"submitted {review['submitted_at']}, after {submitted_by}."
+            )
+
     # GitHub writes every timestamp in one UTC format, so they order as text.
     return [review for review in approvals if review["submitted_at"] <= submitted_by]
 
@@ -221,7 +236,7 @@ def dismiss_own_approvals(token: str, request: Request, submitted_by: str | None
     approvals = own_approvals(token, request, submitted_by)
 
     if not approvals:
-        print(f"No APPROVED reviews by {request.bot_login} on PR #{request.pr}; nothing to dismiss.")
+        print(f"Nothing to dismiss by {request.bot_login} on PR #{request.pr}.")
 
         return 0
 
@@ -296,6 +311,7 @@ def withdraw_approval() -> int:
         bot_login=os.environ["BOT_LOGIN"],
     )
     require_number(request.pr)
+    require_timestamp(event_time)
 
     if is_dry_run():
         print(

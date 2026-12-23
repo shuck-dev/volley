@@ -143,6 +143,34 @@ class WithdrawTests(unittest.TestCase):
 
         self.assertEqual(self.withdraw_from(reviews, []), [])
 
+    def test_event_time_that_is_not_a_timestamp_fails_the_run(self) -> None:
+        for event_time in ("", "2026-12-23", "2026-12-23T12:00:00+00:00", "2026-12-23T12:00:00Z "):
+            environment = {**ENVIRONMENT, "REASON": "CI_FAILURE", "EVENT_TIME": event_time}
+
+            with (
+                self.subTest(event_time=event_time),
+                patch.dict("os.environ", environment),
+                patch.object(bot_review, "github_api") as api,
+                self.assertRaises(SystemExit) as failure,
+            ):
+                bot_review.withdraw_approval()
+
+            self.assertIn(repr(event_time), str(failure.exception))
+            api.assert_not_called()
+
+    def test_each_spared_approval_is_logged(self) -> None:
+        request = bot_review.Request("7", bot_review.DISMISS, "", "owner/repo", BOT)
+        reviews = [approval(1, AFTER), approval(2, AFTER)]
+
+        with (
+            patch.object(bot_review, "list_reviews", return_value=reviews),
+            patch("sys.stdout", new_callable=io.StringIO) as output,
+        ):
+            self.assertEqual(bot_review.own_approvals("token", request, EVENT_TIME), [])
+
+        self.assertIn("Spared review 1 on PR #7", output.getvalue())
+        self.assertIn("Spared review 2 on PR #7", output.getvalue())
+
     def test_withdraw_flag_needs_no_app_key_or_event(self) -> None:
         with (
             patch.object(sys, "argv", ["bot_review.py", "--withdraw"]),
