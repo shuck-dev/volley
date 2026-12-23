@@ -141,7 +141,7 @@ func _on_face_exited() -> void:
 
 
 func _on_face_pressed() -> void:
-	# A second finger presses without hovering, so no exit would ever clear its first tap.
+	# A second touch presses without hovering, so no exit would ever clear its first tap.
 	if PointerTracker.is_touch() and not face.is_hovered():
 		return
 

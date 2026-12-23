@@ -127,7 +127,7 @@ func test_tap_turns_feeder_knob() -> void:
 	assert_eq(feeder.knob.notch, notch_before + 2, "a tap on the open knob turns it")
 
 
-func test_finger_drag_carries_ball_to_court() -> void:
+func test_touch_drag_carries_ball_to_court() -> void:
 	VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
 
 	var venue: Venue = await VenueTestHelpers.open_venue(self)
@@ -146,11 +146,11 @@ func test_finger_drag_carries_ball_to_court() -> void:
 
 	var landed: Ball = BallTracker.get_ball_for_key(ball_key)
 
-	assert_not_null(landed, "the finger drops the ball on the court")
+	assert_not_null(landed, "the touch drops the ball on the court")
 	assert_almost_eq(landed.global_position, drop_position, LANDING_TOLERANCE)
 
 
-func test_finger_drag_buys_shop_ball_and_drops_it_on_court() -> void:
+func test_touch_drag_buys_shop_ball_and_drops_it_on_court() -> void:
 	var second_ball: BallDefinition = BallTestHelpers.make_ball_item("ball_beta")
 	second_ball.description = "A second ball for sale."
 
@@ -209,7 +209,7 @@ func test_finger_drag_buys_shop_ball_and_drops_it_on_court() -> void:
 	assert_eq(EconomyManager.get_soul_balance(), starting_balance - price)
 
 
-func test_finger_drag_takes_kit_ball_to_court() -> void:
+func test_touch_drag_takes_kit_ball_to_court() -> void:
 	VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
 	VenueTestHelpers.own_upgrades([BallKit.KIT_SIZE_UPGRADE] as Array[StringName])
 
@@ -236,7 +236,7 @@ func test_finger_drag_takes_kit_ball_to_court() -> void:
 	assert_not_null(BallTracker.get_ball_for_key(ball_key))
 
 
-func test_finger_drag_takes_feeder_ball_to_court() -> void:
+func test_touch_drag_takes_feeder_ball_to_court() -> void:
 	VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
 	VenueTestHelpers.own_upgrades([UpgradeManager.FEEDER_KEY] as Array[StringName])
 
@@ -270,7 +270,7 @@ func test_finger_drag_takes_feeder_ball_to_court() -> void:
 	assert_not_null(BallTracker.get_ball_for_key(ball_key))
 
 
-func test_finger_drag_sam_up_and_down() -> void:
+func test_touch_drag_sam_up_and_down() -> void:
 	VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
 
 	var venue: Venue = await VenueTestHelpers.open_venue(self)
@@ -292,7 +292,7 @@ func test_finger_drag_sam_up_and_down() -> void:
 		sam.global_position.y,
 		start_y + SAM_DRAG_OFFSET.y,
 		SAM_POSITION_TOLERANCE,
-		"Sam follows the finger up"
+		"Sam follows the touch up"
 	)
 
 	InputTestHelpers.touch_move_to(InputTestHelpers.screen_position_of(self, Vector2(0, start_y)))
@@ -300,7 +300,7 @@ func test_finger_drag_sam_up_and_down() -> void:
 	await InputTestHelpers.wait_physics_frames(self, SAM_DRAG_FRAMES)
 
 	assert_almost_eq(
-		sam.global_position.y, start_y, SAM_POSITION_TOLERANCE, "Sam follows the finger back down"
+		sam.global_position.y, start_y, SAM_POSITION_TOLERANCE, "Sam follows the touch back down"
 	)
 
 	await InputTestHelpers.touch_release_at(
