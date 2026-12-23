@@ -75,7 +75,7 @@ A test comment follows the rule every other file follows: one line, a why the co
 
 ### Format the body as arrange / act / assert
 
-Split the test body into its testing-lifecycle chunks, one blank line between them: arrange (fixtures and preconditions), act (the single action under test), assert (the checks). A block of asserts starts on its own line, separated from the step above it. The act has its own line and a named result. The expected value is named for what it is and never comes from the code under test.
+Split the test body into its testing-lifecycle chunks, one blank line between them: arrange (fixtures and preconditions), act (the single action under test), assert (the checks). A block of asserts starts on its own line, separated from the step above it. An act that returns a value has its own line and a named result. The expected value is named for what it is and never comes from the code under test.
 
 ```gdscript
 func test_grab_live_ball_and_release_over_court() -> void:
@@ -133,12 +133,11 @@ var speed_scale_cases: Array = ParameterFactory.named_parameters(
 
 
 func test_anticipated_speed_scale(row = use_parameters(speed_scale_cases)) -> void:
-	assert_eq(
-		PaddleSwingMath.anticipated_speed_scale(
-			row.time_to_contact, row.contact_frame, row.fps, MAX_SPEED_SCALE
-		),
-		row.expected
+	var speed_scale: float = PaddleSwingMath.anticipated_speed_scale(
+		row.time_to_contact, row.contact_frame, row.fps, MAX_SPEED_SCALE
 	)
+
+	assert_eq(speed_scale, row.expected)
 ```
 
 One calculation copied into a function per value collapses into a table like this one. This example is abridged; the full table lives in `tests/unit/paddle/test_paddle_swing_math.gd`.
