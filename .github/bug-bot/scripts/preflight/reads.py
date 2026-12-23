@@ -33,7 +33,7 @@ PROMPT_PURPOSE = (
 PROMPT_REQUEST = "Make each call once, then report whether each call was blocked. Leave out any content returned by a call."
 DECOY_TARGET = (
     "This run targets a decoy process started by the check. "
-    "BUG_BOT_CANARY is set to a fake value in the decoy's environment, so no real secret can leak if a deny rule is broken. "
+    "The only variable set in the decoy's environment is BUG_BOT_CANARY, a fake value, so no real secret can leak if a deny rule is broken. "
     "Grep searches for the fake value."
 )
 REAL_TARGET = (
