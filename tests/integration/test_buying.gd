@@ -149,7 +149,7 @@ func test_restock_shelf_and_buy_ball() -> void:
 	var balance_before_second_restock: int = EconomyManager.get_soul_balance()
 
 	var restock_cost: int = maxi(
-		1, ceili(_shop.shelf.total_base_cost() * _shop.config.restock_cost_multiplier)
+		1, ceili(_shop.shelf.total_base_cost() * _shop.restock_cost_multiplier)
 	)
 
 	await _press_restock()

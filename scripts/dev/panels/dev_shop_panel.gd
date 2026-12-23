@@ -4,8 +4,8 @@ extends PanelContainer
 const COLUMN_COUNT := 5
 const HEADERS: PackedStringArray = ["key", "level", "cost", "balance", "status"]
 
-## The shop config ball prices follow, null while no shop is in the tree.
-var shop_config: ShopConfig
+## The shop ball prices follow, null while none is in the tree.
+var shop: Shop
 
 var _content: VBoxContainer
 var _grid: GridContainer
@@ -108,8 +108,8 @@ func _row_values(item_def: BallDefinition) -> PackedStringArray:
 	var cost_text := "-"
 	var status := "no shop"
 
-	if shop_config != null:
-		var cost: int = ShopPricing.price_for(item_def, shop_config)
+	if shop != null:
+		var cost: int = ShopPricing.price_for(item_def, shop.copy_price_multiplier)
 		cost_text = str(cost)
 		status = _status_for(cost, balance)
 

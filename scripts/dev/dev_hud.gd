@@ -76,19 +76,19 @@ func _on_node_added(node: Node) -> void:
 
 func _track_shop(shop: Shop) -> void:
 	_shop = shop
-	_push_shop_config(shop.config)
+	_push_shop(shop)
 	shop.tree_exiting.connect(_clear_shop.bind(shop), CONNECT_ONE_SHOT)
 
 
 func _clear_shop(shop: Shop) -> void:
 	if _shop == shop:
 		_shop = null
-		_push_shop_config(null)
+		_push_shop(null)
 
 
-func _push_shop_config(config: ShopConfig) -> void:
-	item_panel.shop_config = config
-	shop_panel.shop_config = config
+func _push_shop(shop: Shop) -> void:
+	item_panel.shop = shop
+	shop_panel.shop = shop
 
 
 func _track_guide(guide: PerspectiveGuide) -> void:

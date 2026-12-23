@@ -1,10 +1,10 @@
 class_name DevItemPanel
 extends VBoxContainer
 
-## The shop config ball prices follow, null while no shop is in the tree.
-var shop_config: ShopConfig:
+## The shop ball prices follow, null while none is in the tree.
+var shop: Shop:
 	set(value):
-		shop_config = value
+		shop = value
 
 		if is_node_ready():
 			_refresh_buttons()
@@ -64,8 +64,8 @@ func _refresh_buttons() -> void:
 		var level := BallManager.get_level(item.key)
 		var cost_text := "-"
 
-		if shop_config != null:
-			cost_text = str(ShopPricing.price_for(item, shop_config))
+		if shop != null:
+			cost_text = str(ShopPricing.price_for(item, shop.copy_price_multiplier))
 
 		button.text = "%s Lv%d [%s Soul]" % [item.display_name, level, cost_text]
 

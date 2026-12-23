@@ -33,7 +33,7 @@ var drag_controller: ItemDragController
 ## The bought ball's key while the drag controller carries it, empty otherwise.
 var carried_key: String = ""
 
-var _shop_config: ShopConfig
+var _copy_price_multiplier: float
 var _held: bool = false
 
 # Set once the price has streamed in, until the ball lands or comes back.
@@ -77,12 +77,10 @@ func _input(event: InputEvent) -> void:
 		dropped.emit(self)
 
 
-## Shows [param definition]'s ball and prices it by [param shop_config].
-func configure(definition: BallDefinition, shop_config: ShopConfig) -> void:
-	assert(shop_config != null, "ShopItem.configure needs the shop's config")
-
+## Shows [param definition]'s ball, priced up by [param copy_price_multiplier] per copy owned.
+func configure(definition: BallDefinition, copy_price_multiplier: float) -> void:
 	ball_definition = definition
-	_shop_config = shop_config
+	_copy_price_multiplier = copy_price_multiplier
 	ball_slot.set_displayed_key(definition.key)
 	price_label.text = str(purchase_price())
 	_fit_width_to_price_tag()
@@ -99,7 +97,7 @@ func can_be_owned() -> bool:
 
 ## What this ball costs the player right now.
 func purchase_price() -> int:
-	return ShopPricing.price_for(ball_definition, _shop_config)
+	return ShopPricing.price_for(ball_definition, _copy_price_multiplier)
 
 
 ## Where purchase motes land, the middle of the ball.

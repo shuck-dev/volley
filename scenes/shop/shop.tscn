@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://dectdw7uu2fm0" path="res://scripts/shop/shop.gd" id="1_shop"]
 [ext_resource type="Script" uid="uid://c2a0087qtv261" path="res://scripts/shop/soul_purchase_handler.gd" id="2_xfvoa"]
 [ext_resource type="Script" uid="uid://cmae2lmbcea60" path="res://scripts/shop/shop_shelf.gd" id="3_shelf"]
-[ext_resource type="Resource" uid="uid://chvlknec42lek" path="res://resources/shop_config.tres" id="4_config"]
 [ext_resource type="Theme" uid="uid://drdkx1tyfocn0" path="res://resources/themes/daylight_theme.tres" id="5_theme"]
 [ext_resource type="PackedScene" uid="uid://c8kt21m32iwr" path="res://scenes/effects/soul_mote_field.tscn" id="6_mote_field"]
 [ext_resource type="PackedScene" uid="uid://b2xhlvep7015i" path="res://scenes/effects/soul_mote_sound.tscn" id="31_mote_sound"]
@@ -23,7 +22,6 @@ grow_vertical = 0
 mouse_filter = 2
 theme = ExtResource("5_theme")
 script = ExtResource("1_shop")
-config = ExtResource("4_config")
 table = NodePath("Table")
 poster = NodePath("Table/TableFront/Poster")
 poster_image = NodePath("Table/TableFront/Poster/CloseUp")
