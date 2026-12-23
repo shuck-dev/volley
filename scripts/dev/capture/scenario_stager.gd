@@ -23,6 +23,10 @@ const REFUND_PARTIAL_SECONDS := 0.4
 const BURST_BALL_KEY := "standard_ball"
 const BURST_BALL_POSITION := Vector2(-250.0, -80.0)
 const BURST_PAYOUT := 24
+const DOG_BALL_KEY := "standard_ball"
+const DOG_BALL_DISTANCE := 260.0
+const DOG_BALL_HEIGHT := 330.0
+const DOG_BALL_VELOCITY := Vector2(0.0, -350.0)
 
 var scenarios: Array[CaptureScenario] = []
 
@@ -92,7 +96,7 @@ func _init() -> void:
 			func(venue: Node) -> void:
 				var feeder: Feeder = await _hover_feeder(venue)
 
-				_warp_mouse_to_world(feeder.dial_inset.global_position)
+				CaptureMouse.warp_to_world(get_window(), feeder.dial_inset.global_position)
 
 				await _settle()
 
@@ -135,6 +139,7 @@ func _init() -> void:
 			_unlock_shop,
 			func(venue: Node) -> void: _stage_soul_burst_while_sam_moves(_court(venue)),
 		),
+		CaptureScenario.opt_in("dog_catch", _stage_dog_progress, _lob_ball_ahead_of_dog),
 		CaptureScenario.opt_in(
 			"feeder_holding",
 			# One ball is served to fill Sam, and the other stays loaded as the serve being held.
@@ -274,7 +279,7 @@ func _open_upgrade_menu(venue: Node) -> void:
 func _hover_upgrade_node(venue: Node) -> void:
 	var upgrade_node := venue.find_child("ConsolidationAmountNode", true, false) as UpgradeNode
 
-	get_viewport().warp_mouse(upgrade_node.face.get_global_rect().get_center())
+	CaptureMouse.warp_to_canvas(get_window(), upgrade_node.face.get_global_rect().get_center())
 
 
 func _stage_refund_purchase(venue: Node) -> void:
@@ -286,15 +291,15 @@ func _stage_refund_purchase(venue: Node) -> void:
 	var item := _first_stocked_item(shop)
 	var item_position := item.ball_slot.get_global_rect().get_center()
 
-	_send_mouse_motion(item_position)
-	_send_mouse_button(item_position, true)
+	CaptureMouse.send_motion(get_window(), item_position)
+	CaptureMouse.send_button(get_window(), item_position, true)
 
 	await get_tree().process_frame
 
 	await get_tree().create_timer(REFUND_PARTIAL_SECONDS).timeout
 
-	_send_mouse_motion(item_position)
-	_send_mouse_button(item_position, false)
+	CaptureMouse.send_motion(get_window(), item_position)
+	CaptureMouse.send_button(get_window(), item_position, false)
 
 	await get_tree().process_frame
 
@@ -325,37 +330,22 @@ func _stage_soul_burst_while_sam_moves(court: Court) -> void:
 	court.soul_burst_handler.release_burst(_temporary_ball, BURST_PAYOUT)
 
 
-func _send_mouse_motion(screen_position: Vector2) -> void:
-	var motion := InputEventMouseMotion.new()
+func _stage_dog_progress() -> void:
+	_stage_feeder_progress(0, 0)
 
-	motion.position = screen_position
-	motion.global_position = screen_position
-
-	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
-
-	_send_mouse_event(motion)
+	SaveManager.upgrades.levels[UpgradeManager.FETCHER_DOG_KEY] = 1
 
 
-func _send_mouse_button(screen_position: Vector2, is_pressed: bool) -> void:
-	var event := InputEventMouseButton.new()
+func _lob_ball_ahead_of_dog(venue: Node) -> void:
+	var dog := venue.find_child("FetcherDog", true, false) as FetcherDog
 
-	event.button_index = MOUSE_BUTTON_LEFT
-	event.pressed = is_pressed
-	event.position = screen_position
-	event.global_position = screen_position
+	assert(dog != null, "the dog scenario buys the dog")
 
-	_send_mouse_event(event)
+	var ball_position := Vector2(
+		dog.global_position.x + DOG_BALL_DISTANCE, BallTracker.get_floor_top() - DOG_BALL_HEIGHT
+	)
 
-
-func _send_mouse_event(event: InputEventMouse) -> void:
-	var window_transform: Transform2D = get_window().get_final_transform()
-
-	event.position = window_transform * event.position
-	event.global_position = event.position
-
-	Input.parse_input_event(event)
-	Input.flush_buffered_events()
+	BallTracker.release_into_rest(BallManager.take(DOG_BALL_KEY), ball_position, DOG_BALL_VELOCITY)
 
 
 func _hover_feeder(venue: Node) -> Feeder:
@@ -363,15 +353,11 @@ func _hover_feeder(venue: Node) -> Feeder:
 
 	assert(feeder != null, "the feeder scenarios buy the feeder")
 
-	_warp_mouse_to_world(feeder.global_position + FEEDER_BODY_OFFSET)
+	CaptureMouse.warp_to_world(get_window(), feeder.global_position + FEEDER_BODY_OFFSET)
 
 	await _settle()
 
 	return feeder
-
-
-func _warp_mouse_to_world(world_position: Vector2) -> void:
-	get_viewport().warp_mouse(get_viewport().get_canvas_transform() * world_position)
 
 
 func _settle() -> void:
