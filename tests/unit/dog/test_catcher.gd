@@ -20,6 +20,8 @@ func _catch_rows() -> Array:
 				[MAX_DISTANCE, 30.0, true],
 				[MAX_DISTANCE + 1.0, 30.0, false],
 				[10.0, 0.0, false],  # lying on the floor
+				[10.0, MIN_GAP, false],
+				[10.0, MIN_GAP + 1.0, true],
 			]
 		)
 	)
