@@ -54,20 +54,17 @@ func test_press_hopper_and_pick_up_top_ball() -> void:
 	await _put_held_ball_back()
 
 
-func test_press_bottom_hopper_ball_and_drop_it_on_court() -> void:
+func test_press_middle_hopper_ball_and_drop_it_on_court() -> void:
 	var bottom_key: String = await _drag_ball_into_hopper()
+	var middle_key: String = await _drag_ball_into_hopper()
 	var top_key: String = await _drag_ball_into_hopper()
 
-	var bottom_ball: Vector2 = InputTestHelpers.screen_position_of(
-		self, _feeder.hopper_bottom.global_position
-	)
-
-	await InputTestHelpers.press_at(self, bottom_ball)
+	await InputTestHelpers.press_at(self, _hopper_screen_position())
 
 	await InputTestHelpers.release_at(self, _court_screen_position())
 
-	assert_true(BallManager.is_on_court(bottom_key))
-	assert_eq(BallManager.get_balls_in(Placement.Location.IN_FEEDER), [top_key])
+	assert_true(BallManager.is_on_court(middle_key))
+	assert_eq(BallManager.get_balls_in(Placement.Location.IN_FEEDER), [bottom_key, top_key])
 
 
 func test_hold_hopper_ball_through_countdown_and_drop_it_on_court() -> void:

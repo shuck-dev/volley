@@ -55,20 +55,23 @@ func ball_centre(tube: int, slot: int) -> Vector2:
 	return Vector2(tube_centre_x(tube), foot.y - slot * 2.0 * BALL_RADIUS)
 
 
-## The index of the loaded ball drawn nearest [param point], or -1 when [param ball_count] is 0.
-func nearest_ball(point: Vector2, ball_count: int) -> int:
-	var nearest_index: int = -1
-	var nearest_distance: float = INF
+## The loading order of the ball in a tube's slot, as tubes fill from the left and bottom to top.
+func ball_index(tube: int, slot: int) -> int:
+	return tube * balls_per_tube + slot
 
-	for ball_index in ball_count:
-		var tube: int = floori(float(ball_index) / balls_per_tube)
-		var distance: float = point.distance_to(ball_centre(tube, ball_index % balls_per_tube))
 
-		if distance < nearest_distance:
-			nearest_index = ball_index
-			nearest_distance = distance
+## The ball in the slot at [param point], else the last one loaded, or -1 when none is.
+func pressed_ball(point: Vector2, ball_count: int) -> int:
+	var row_left: float = foot.x - row_width() * 0.5
+	var stack_foot: float = foot.y + BALL_RADIUS
 
-	return nearest_index
+	var tube: int = floori((point.x - row_left) / tube_width)
+	var slot: int = floori((stack_foot - point.y) / (2.0 * BALL_RADIUS))
+
+	return mini(
+		ball_index(clampi(tube, 0, tube_count() - 1), clampi(slot, 0, balls_per_tube - 1)),
+		ball_count - 1
+	)
 
 
 ## The press area over the stack, which stays within the glass.
