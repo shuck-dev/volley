@@ -10,7 +10,7 @@ const MAX_LEVELS := 3
 ## Text with [code]{per_level}[/code] and [code]{top}[/code] filled from [member stat_base_value].
 @export_multiline var description: String
 
-## The unbought card's icon uid, loaded on demand so a missing file cannot break the definition.
+## Icon uid unless the owned level sets one, loaded on demand so a missing file cannot break it.
 @export_file("*.png") var icon_uid: String
 
 @export_group("Levels")

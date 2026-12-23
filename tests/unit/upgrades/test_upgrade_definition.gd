@@ -89,7 +89,7 @@ func test_icon_is_card_icon_when_none_is_owned() -> void:
 
 
 func test_icon_is_owned_level_icon() -> void:
-	assert_eq(_with_icons("card", ["first", "second"]).get_icon_uid_at(2), "second")
+	assert_eq(_with_icons("card", ["first", "second"]).get_icon_uid_at(1), "first")
 
 
 func test_icon_is_card_icon_when_owned_level_has_none() -> void:
