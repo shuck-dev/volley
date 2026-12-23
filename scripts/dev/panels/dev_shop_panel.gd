@@ -105,20 +105,15 @@ func _row_values(item_def: BallDefinition) -> PackedStringArray:
 	var level: int = BallManager.get_level(item_def.key)
 	var balance: int = EconomyManager.get_soul_balance()
 
-	if shop_config == null:
-		return PackedStringArray([item_def.key, str(level), "-", str(balance), "no shop"])
+	var cost_text := "-"
+	var status := "no shop"
 
-	var cost: int = ShopPricing.price_for(item_def, shop_config)
+	if shop_config != null:
+		var cost: int = ShopPricing.price_for(item_def, shop_config)
+		cost_text = str(cost)
+		status = _status_for(cost, balance)
 
-	return PackedStringArray(
-		[
-			item_def.key,
-			str(level),
-			str(cost),
-			str(balance),
-			_status_for(cost, balance),
-		]
-	)
+	return PackedStringArray([item_def.key, str(level), cost_text, str(balance), status])
 
 
 func _set_row(row_cells: Array, values: PackedStringArray) -> void:
