@@ -22,3 +22,7 @@ func test_ball_lying_on_floor_is_not_caught() -> void:
 
 func test_ball_barely_off_floor_is_not_caught() -> void:
 	assert_false(Catcher.is_caught(10.0, AIR_GAP, CATCH_REACH, AIR_GAP))
+
+
+func test_ball_just_high_enough_off_floor_is_caught() -> void:
+	assert_true(Catcher.is_caught(10.0, AIR_GAP + 1.0, CATCH_REACH, AIR_GAP))
