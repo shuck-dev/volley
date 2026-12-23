@@ -7,26 +7,26 @@
 script = ExtResource("2_upglvl")
 cost = 40000
 total_bonus = 1.0
-icon_uid = "uid://bt3x17ptn1kof"
+icon_uid = "uid://dd85akrpaib4t"
 
 [sub_resource type="Resource" id="UpgradeLevel_2"]
 script = ExtResource("2_upglvl")
 cost = 50000
 total_bonus = 2.0
-icon_uid = "uid://c1c7jmy4wldaf"
+icon_uid = "uid://bc2krcyyw6kto"
 
 [sub_resource type="Resource" id="UpgradeLevel_3"]
 script = ExtResource("2_upglvl")
 cost = 65000
 total_bonus = 3.0
-icon_uid = "uid://dobxeg243fo5i"
+icon_uid = "uid://b78r5buuhiniw"
 
 [resource]
 script = ExtResource("1_upgdef")
 key = &"ball_levitation_3"
 display_name = "Ball Levitation"
 description = "+1 levitating ball"
-icon_uid = "uid://noaksyvog3vl"
+icon_uid = "uid://bjc0khniuar3x"
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_1"), SubResource("UpgradeLevel_2"), SubResource("UpgradeLevel_3")])
 required_upgrade = &"ball_levitation_2"
 continues_upgrade = &"ball_levitation"
