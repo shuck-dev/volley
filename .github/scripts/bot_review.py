@@ -301,7 +301,6 @@ def withdraw_approval() -> int:
 
         return 0
 
-    token = os.environ["GH_TOKEN"]
     event_time = os.environ["EVENT_TIME"]
     request = Request(
         pr=os.environ["PR"],
@@ -321,6 +320,7 @@ def withdraw_approval() -> int:
 
         return 0
 
+    token = os.environ["GH_TOKEN"]
     print(f"Action {action!r}, so dismissing approvals submitted by {event_time}.")
     exit_code = dismiss_own_approvals(token, request, event_time)
 
