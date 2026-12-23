@@ -68,9 +68,18 @@ func test_tap_buys_upgrade_and_closes_board() -> void:
 	assert_eq(UpgradeManager.get_level(UpgradeManager.FEEDER_KEY), 0, "the first tap buys nothing")
 	assert_eq(EconomyManager.get_soul_balance(), balance_before)
 
+	var autoplay_node: UpgradeNode = VenueTestHelpers.find_in_venue(venue, "AutoplayNode")
+
+	await InputTestHelpers.tap_at(self, autoplay_node.face.get_global_rect().get_center())
+
 	await InputTestHelpers.tap_at(self, feeder_node.face.get_global_rect().get_center())
 
-	assert_eq(UpgradeManager.get_level(UpgradeManager.FEEDER_KEY), 1, "the second tap buys")
+	assert_true(hover_card.visible, "a tap back from another upgrade shows the card again")
+	assert_eq(UpgradeManager.get_level(UpgradeManager.FEEDER_KEY), 0, "the tap back buys nothing")
+
+	await InputTestHelpers.tap_at(self, feeder_node.face.get_global_rect().get_center())
+
+	assert_eq(UpgradeManager.get_level(UpgradeManager.FEEDER_KEY), 1, "the next tap buys")
 	assert_eq(EconomyManager.get_soul_balance(), balance_before - price)
 
 	await InputTestHelpers.tap_at(self, menu.close_button.get_global_rect().get_center())

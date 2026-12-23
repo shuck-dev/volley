@@ -44,8 +44,6 @@ const _SHAKE_SWINGS: Array[float] = [-1.0, 1.0, -0.5, 0.0]
 @export var shake_duration := 0.24
 
 var _shake_tween: Tween
-
-# Set by a first tap, which only shows the card, until the pointer leaves the face.
 var _is_tapped: bool = false
 
 
@@ -143,6 +141,11 @@ func _on_face_exited() -> void:
 
 
 func _on_face_pressed() -> void:
+	# A second finger presses the face without hovering it, so its card never shows.
+	if PointerTracker.is_touch() and not face.is_hovered():
+		return
+
+	# Touch cannot hover before it presses, so the first tap only shows the card.
 	if PointerTracker.is_touch() and not _is_tapped:
 		_is_tapped = true
 
