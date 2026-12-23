@@ -277,6 +277,14 @@ def dismiss_after_dequeue() -> int:
     )
     require_number(request.pr)
 
+    if is_dry_run():
+        print(
+            f"Dry run: would dismiss the approvals by {request.bot_login} on PR #{request.pr} "
+            f"in {request.repo} and sync the label."
+        )
+
+        return 0
+
     print(f"Dequeue reason {reason!r}, so dismissing the approvals by {request.bot_login}.")
     exit_code = dismiss_own_approvals(token, request)
 

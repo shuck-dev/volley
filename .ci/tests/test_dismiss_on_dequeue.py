@@ -80,6 +80,20 @@ class DequeueTests(unittest.TestCase):
 
         mint.assert_not_called()
 
+    def test_dry_run_prints_the_plan_and_touches_nothing(self) -> None:
+        with (
+            patch.object(sys, "argv", ["bot_review.py", "--dequeued", "--dry-run"]),
+            patch.dict("os.environ", {**ENVIRONMENT, "REASON": "CI_FAILURE"}),
+            patch.object(bot_review, "github_api") as api,
+            patch.object(bot_review, "sync_label") as label_sync,
+            patch("builtins.print") as printed,
+        ):
+            self.assertEqual(bot_review.main(), 0)
+
+        api.assert_not_called()
+        label_sync.assert_not_called()
+        self.assertIn("Dry run: would dismiss", printed.call_args.args[0])
+
     def test_label_comes_off_in_the_same_run(self) -> None:
         reviews = [
             {"id": 1, "node_id": "n", "user": {"login": BOT}, "state": "APPROVED", "commit_id": HEAD}
