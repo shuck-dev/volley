@@ -60,9 +60,17 @@ func test_tap_buys_upgrade_and_closes_board() -> void:
 	var balance_before: int = EconomyManager.get_soul_balance()
 	var price: int = feeder_node.upgrade.get_next_cost_at(0)
 
+	var hover_card: UpgradeHoverCard = VenueTestHelpers.find_in_venue(venue, "HoverCard")
+
 	await InputTestHelpers.tap_at(self, feeder_node.face.get_global_rect().get_center())
 
-	assert_eq(UpgradeManager.get_level(UpgradeManager.FEEDER_KEY), 1, "a tap buys the upgrade")
+	assert_true(hover_card.visible, "the first tap shows the upgrade's card")
+	assert_eq(UpgradeManager.get_level(UpgradeManager.FEEDER_KEY), 0, "the first tap buys nothing")
+	assert_eq(EconomyManager.get_soul_balance(), balance_before)
+
+	await InputTestHelpers.tap_at(self, feeder_node.face.get_global_rect().get_center())
+
+	assert_eq(UpgradeManager.get_level(UpgradeManager.FEEDER_KEY), 1, "the second tap buys")
 	assert_eq(EconomyManager.get_soul_balance(), balance_before - price)
 
 	await InputTestHelpers.tap_at(self, menu.close_button.get_global_rect().get_center())

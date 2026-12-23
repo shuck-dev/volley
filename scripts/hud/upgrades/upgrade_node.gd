@@ -45,6 +45,9 @@ const _SHAKE_SWINGS: Array[float] = [-1.0, 1.0, -0.5, 0.0]
 
 var _shake_tween: Tween
 
+# Set by a first tap, which only shows the card, until the pointer leaves the face.
+var _is_tapped: bool = false
+
 
 func _ready() -> void:
 	# Visual-only offsets leave the face's click area where it rests.
@@ -57,7 +60,7 @@ func _ready() -> void:
 
 	face.pressed.connect(_on_face_pressed)
 	face.mouse_entered.connect(hovered.emit.bind(self))
-	face.mouse_exited.connect(unhovered.emit.bind(self))
+	face.mouse_exited.connect(_on_face_exited)
 
 	_refresh()
 
@@ -133,7 +136,20 @@ func _ink_for(look: Look) -> Color:
 	return light_ink
 
 
+func _on_face_exited() -> void:
+	_is_tapped = false
+
+	unhovered.emit(self)
+
+
 func _on_face_pressed() -> void:
+	if PointerTracker.is_touch() and not _is_tapped:
+		_is_tapped = true
+
+		hovered.emit(self)
+
+		return
+
 	if not UpgradeManager.buy(upgrade.key):
 		_shake()
 

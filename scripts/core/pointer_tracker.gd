@@ -17,6 +17,11 @@ func _input(event: InputEvent) -> void:
 	_from_touch = pointer.device == InputEvent.DEVICE_ID_EMULATION
 
 
+## True while the latest pointer input came from a finger, which cannot hover before it presses.
+func is_touch() -> bool:
+	return _from_touch
+
+
 ## Last finger point in the viewport, held after it lifts, or [param fallback] after mouse input.
 func viewport_position(fallback: Vector2) -> Vector2:
 	if not _from_touch:
