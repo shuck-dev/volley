@@ -44,9 +44,8 @@ func test_tap_opens_and_closes_shop() -> void:
 	assert_true(closed, "the shop table closes on tap")
 
 
-func test_tap_buys_upgrade_and_closes_board() -> void:
+func test_tap_opens_and_closes_upgrade_board() -> void:
 	VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
-	_own_path_to(UpgradeManager.FEEDER_KEY)
 
 	var venue: Venue = await VenueTestHelpers.open_venue(self)
 	var menu: UpgradeMenu = VenueTestHelpers.find_in_venue(venue, "UpgradeMenu")
@@ -55,6 +54,20 @@ func test_tap_buys_upgrade_and_closes_board() -> void:
 	await InputTestHelpers.tap_at(self, open_button.get_global_rect().get_center())
 
 	assert_true(menu.screen.visible, "the upgrade board opens on tap")
+
+	await InputTestHelpers.tap_at(self, menu.close_button.get_global_rect().get_center())
+
+	assert_false(menu.screen.visible, "the upgrade board closes on tap")
+
+
+func test_tap_buys_upgrade() -> void:
+	VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
+	_own_path_to(UpgradeManager.FEEDER_KEY)
+
+	var venue: Venue = await VenueTestHelpers.open_venue(self)
+	var open_button: Button = VenueTestHelpers.find_in_venue(venue, "UpgradesButton")
+
+	await InputTestHelpers.tap_at(self, open_button.get_global_rect().get_center())
 
 	var feeder_node: UpgradeNode = VenueTestHelpers.find_in_venue(venue, "FeederNode")
 	var balance_before: int = EconomyManager.get_soul_balance()
@@ -81,10 +94,6 @@ func test_tap_buys_upgrade_and_closes_board() -> void:
 
 	assert_eq(UpgradeManager.get_level(UpgradeManager.FEEDER_KEY), 1, "the next tap buys")
 	assert_eq(EconomyManager.get_soul_balance(), balance_before - price)
-
-	await InputTestHelpers.tap_at(self, menu.close_button.get_global_rect().get_center())
-
-	assert_false(menu.screen.visible, "the upgrade board closes on tap")
 
 
 func test_tap_opens_and_closes_settings() -> void:
