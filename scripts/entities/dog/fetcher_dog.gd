@@ -209,6 +209,5 @@ func _on_carried_pressed() -> void:
 
 	carried.release_mouth_ball()
 
-	# A take frees room in the trip, so a carrying dog looks for another ball before it delivers.
 	if _errand == Errand.CARRYING:
 		_continue_trip()

@@ -66,7 +66,7 @@ func walk_to(target_x: float, delta: float) -> bool:
 
 ## Steps at a run to bring the mouth over [param ball_x], and returns true once within reach of it.
 func run_to_ball(ball_x: float, delta: float) -> bool:
-	# Facing the ball, never the standoff it implies, or the two chase each other frame to frame.
+	# Turning moves the spot the dog walks to, so facing that spot could flip the dog every frame.
 	_face(ball_x - body.global_position.x)
 
 	var foot_point: Vector2 = _floor_point(_foot_x_for_mouth_over(ball_x))

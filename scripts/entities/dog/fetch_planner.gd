@@ -6,7 +6,6 @@ extends RefCounted
 
 ## Whether the dog may fetch a ball in this state, true from the miss while it still bounces.
 static func is_fetchable(play_state: Ball.PlayState, is_temporary: bool) -> bool:
-	# Sleep is no guide here, as freeing a picked-up ball wakes those near it, godot#64890.
 	return not is_temporary and play_state == Ball.PlayState.OUT_REST
 
 
