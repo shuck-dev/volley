@@ -46,12 +46,7 @@ func _ready() -> void:
 	_standing_scale = body.scale
 	_standing_z_index = body.z_index
 
-
-func _physics_process(_delta: float) -> void:
-	var depth: float = depth_at(body.global_position.y, BallTracker.get_floor_top(), _home.y)
-
-	body.scale = _standing_scale * lerpf(1.0, rest_scale, depth)
-	body.z_index = rest_z_index if depth >= behind_depth else _standing_z_index
+	_match_depth()
 
 
 ## How far back [param height] lies, from 0 at [param front] to 1 at [param back], all world y.
@@ -66,30 +61,27 @@ static func depth_at(height: float, front: float, back: float) -> float:
 func walk_to(target_x: float, delta: float) -> bool:
 	_face(target_x - body.global_position.x)
 
-	return _step_to(target_x, _speed() * delta)
+	return _step_to(_floor_point(target_x), _speed() * delta, _load_animation())
 
 
-## Runs until the mouth is over [param ball_x], and returns true once it is within reach.
-func reach_for(ball_x: float, delta: float) -> bool:
+## Steps at a run to bring the mouth over [param ball_x], and returns true once within reach of it.
+func run_to_ball(ball_x: float, delta: float) -> bool:
 	# Facing the ball, never the standoff it implies, or the two chase each other frame to frame.
 	_face(ball_x - body.global_position.x)
 
-	return _step_to(_foot_x_for_mouth_over(ball_x), _speed() * run_speed_scale * delta)
+	var foot_point: Vector2 = _floor_point(_foot_x_for_mouth_over(ball_x))
+
+	return _step_to(foot_point, _speed() * run_speed_scale * delta, _load_animation())
 
 
 ## Steps towards the rest point, and returns true once within reach of it.
 func walk_home(delta: float) -> bool:
-	var to_home: Vector2 = _home - body.global_position
-
-	if to_home.length() <= reach:
+	if _is_within_reach(_home):
 		return true
 
-	_face(to_home.x)
-	sprite.play(&"walk")
+	_face(_home.x - body.global_position.x)
 
-	body.global_position = body.global_position.move_toward(_home, walk_speed * delta)
-
-	return false
+	return _step_to(_home, walk_speed * delta, &"walk")
 
 
 ## How far the dog stands from where its mouth would be over [param ball_x], in pixels.
@@ -97,17 +89,35 @@ func stray_from(ball_x: float) -> float:
 	return absf(_foot_x_for_mouth_over(ball_x) - body.global_position.x)
 
 
-func _step_to(target_x: float, distance: float) -> bool:
-	var target := Vector2(target_x, BallTracker.get_floor_top())
-
-	if body.global_position.distance_to(target) <= reach:
+func _step_to(target: Vector2, distance: float, animation: StringName) -> bool:
+	if _is_within_reach(target):
 		return true
 
-	sprite.play(&"run" if carried.is_empty() else &"carry_walk")
+	sprite.play(animation)
 
 	body.global_position = body.global_position.move_toward(target, distance)
+	_match_depth()
 
 	return false
+
+
+func _is_within_reach(target: Vector2) -> bool:
+	return body.global_position.distance_to(target) <= reach
+
+
+func _match_depth() -> void:
+	var depth: float = depth_at(body.global_position.y, BallTracker.get_floor_top(), _home.y)
+
+	body.scale = _standing_scale * lerpf(1.0, rest_scale, depth)
+	body.z_index = rest_z_index if depth >= behind_depth else _standing_z_index
+
+
+func _floor_point(floor_x: float) -> Vector2:
+	return Vector2(floor_x, BallTracker.get_floor_top())
+
+
+func _load_animation() -> StringName:
+	return &"run" if carried.is_empty() else &"carry_walk"
 
 
 func _foot_x_for_mouth_over(ball_x: float) -> float:

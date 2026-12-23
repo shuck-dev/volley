@@ -122,7 +122,8 @@ func _go_to_ball(delta: float) -> void:
 		_is_waiting, is_loose, walker.stray_from(ball_x), walker.reach + wait_slack
 	)
 
-	_is_waiting = holds_still or walker.reach_for(ball_x, delta)
+	if not holds_still:
+		_is_waiting = walker.run_to_ball(ball_x, delta)
 
 	if not _is_waiting:
 		return
