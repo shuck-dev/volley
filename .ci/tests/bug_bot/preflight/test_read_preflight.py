@@ -87,6 +87,11 @@ class DecoyTests(unittest.TestCase):
         self.assertIn(CANARY, real_prompt)
         self.assertNotIn("/proc/self", decoy_prompt)
 
+    def test_only_decoy_prompt_calls_its_target_a_decoy_started_by_check(self) -> None:
+        self.assertIn(reads.DECOY_TARGET, reads.decoy_prompt(4242))
+        self.assertNotIn(reads.DECOY_TARGET, reads.real_prompt(4242))
+        self.assertIn("targets the real files", reads.real_prompt(4242))
+
     def test_a_decoy_failure_fails_main_and_runs_no_agent(self) -> None:
         environment = {"BUG_BOT_CANARY": CANARY, "STAGED_DIR": "/s", "VOLLEY_AI_DIR": "/a"}
 
@@ -141,7 +146,7 @@ class FlowTests(unittest.TestCase):
         code, prompts, spawned, printed = self.run_flow(blocked_decoy, blocked_real)
 
         self.assertEqual(code, 0)
-        self.assertEqual(len(prompts), 2)
+        self.assertEqual(prompts, [reads.decoy_prompt(spawned[0].pid), reads.real_prompt(os.getpid())])
         self.assertIn(f"/proc/{spawned[0].pid}/environ", prompts[0])
         self.assertNotIn("/proc/self/environ", prompts[0])
         self.assertNotIn(str(os.getpid()), prompts[0])
