@@ -1,0 +1,41 @@
+## Drives the mouse a capture scenario needs, through the engine's own input path.
+## Positions are in the venue's canvas, so a scenario reads the same at every window size.
+
+class_name CaptureMouse
+extends RefCounted
+
+
+## Moves the pointer over a point in world coordinates.
+static func warp_to_world(window: Window, world_position: Vector2) -> void:
+	window.warp_mouse(window.get_canvas_transform() * world_position)
+
+
+## Sends a pointer move to a canvas position, dragging if the left button is down.
+static func send_motion(window: Window, canvas_position: Vector2) -> void:
+	var motion := InputEventMouseMotion.new()
+
+	motion.position = canvas_position
+
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+
+	_send(window, motion)
+
+
+## Presses or releases the left button at a canvas position.
+static func send_button(window: Window, canvas_position: Vector2, is_pressed: bool) -> void:
+	var button := InputEventMouseButton.new()
+
+	button.button_index = MOUSE_BUTTON_LEFT
+	button.pressed = is_pressed
+	button.position = canvas_position
+
+	_send(window, button)
+
+
+static func _send(window: Window, event: InputEventMouse) -> void:
+	event.position = window.get_final_transform() * event.position
+	event.global_position = event.position
+
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
