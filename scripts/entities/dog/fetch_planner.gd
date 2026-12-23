@@ -4,7 +4,7 @@ class_name FetchPlanner
 extends RefCounted
 
 
-## True for a ball that is out of play and not in the hand, unless it is temporary.
+## True for a ball left out in the venue, unless it is temporary.
 static func is_fetchable(play_state: Ball.PlayState, is_temporary: bool) -> bool:
 	return not is_temporary and play_state == Ball.PlayState.OUT_REST
 
