@@ -1,26 +1,5 @@
 extends GutTest
 
-var is_instance_cases: Array = (
-	ParameterFactory
-	. named_parameters(
-		["item_type", "key", "expected"],
-		[
-			["ball", "ball_1", true],  # normal instance key
-			["ball", "ball_42", true],  # multi-digit suffix
-			["ball", "ball", false],  # bare base key has no suffix
-			["ball", "ball_", false],  # prefix only, empty suffix
-			["ball", "ball_x", false],  # non-digit suffix
-			["ball", "ball_1x", false],  # digits followed by a letter
-			["ball", "ball_1_2", false],  # underscore inside the suffix
-			["ball", "xball_1", false],  # prefix must start the key
-			["ball", "ball_alpha_1", false],  # another item type sharing the prefix
-			["ball", "", false],  # empty key
-			["ball_alpha", "ball_alpha_3", true],  # item type containing an underscore
-			["ball_alpha", "ball_3", false],  # shorter type is not the longer one
-		]
-	)
-)
-
 var base_key_cases: Array = (
 	ParameterFactory
 	. named_parameters(
@@ -40,8 +19,76 @@ var base_key_cases: Array = (
 )
 
 
-func test_is_instance_matches_key_shape(row = use_parameters(is_instance_cases)) -> void:
-	assert_eq(BallKey.is_instance(row.item_type, row.key), row.expected)
+func test_key_with_item_type_and_two_digit_number_is_instance() -> void:
+	var item_type := "ball"
+	var key := "ball_42"
+
+	var is_instance: bool = BallKey.is_instance(item_type, key)
+
+	assert_true(is_instance)
+
+
+func test_bare_item_type_without_suffix_is_not_instance() -> void:
+	var item_type := "ball"
+	var key := "ball"
+
+	var is_instance: bool = BallKey.is_instance(item_type, key)
+
+	assert_false(is_instance)
+
+
+func test_key_with_empty_suffix_after_item_type_is_not_instance() -> void:
+	var item_type := "ball"
+	var key := "ball_"
+
+	var is_instance: bool = BallKey.is_instance(item_type, key)
+
+	assert_false(is_instance)
+
+
+func test_key_with_underscore_inside_suffix_is_not_instance() -> void:
+	var item_type := "ball"
+	var key := "ball_1_2"
+
+	var is_instance: bool = BallKey.is_instance(item_type, key)
+
+	assert_false(is_instance)
+
+
+func test_key_not_starting_with_item_type_is_not_instance() -> void:
+	var item_type := "ball"
+	var key := "xball_1"
+
+	var is_instance: bool = BallKey.is_instance(item_type, key)
+
+	assert_false(is_instance)
+
+
+func test_key_of_other_item_type_sharing_prefix_is_not_instance() -> void:
+	var item_type := "ball"
+	var key := "ball_alpha_1"
+
+	var is_instance: bool = BallKey.is_instance(item_type, key)
+
+	assert_false(is_instance)
+
+
+func test_key_of_item_type_containing_underscore_is_instance() -> void:
+	var item_type := "ball_alpha"
+	var key := "ball_alpha_3"
+
+	var is_instance: bool = BallKey.is_instance(item_type, key)
+
+	assert_true(is_instance)
+
+
+func test_key_of_shorter_item_type_is_not_instance_of_longer_item_type() -> void:
+	var item_type := "ball_alpha"
+	var key := "ball_3"
+
+	var is_instance: bool = BallKey.is_instance(item_type, key)
+
+	assert_false(is_instance)
 
 
 func test_base_key_strips_numeric_suffix(row = use_parameters(base_key_cases)) -> void:

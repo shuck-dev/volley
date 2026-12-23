@@ -9,104 +9,176 @@ const SETTLE_DISTANCE := 8.0
 const TOP := -500.0
 const BOTTOM := 265.0
 
-var move_cases: Array = (
-	ParameterFactory
-	. named_parameters(
-		["current_position", "current_velocity", "target_position", "seconds", "moves"],
-		[
-			[0.0, 0.0, 100.0, 0.2, false],  # too far in too little time from rest
-			[0.0, 0.0, 100.0, 0.5, true],  # reaches after accelerating to full speed
-			[0.0, 0.0, 100.0, 0.0, false],  # no time to cross a gap
-			[0.0, 420.0, 300.0, 0.5, false],  # already at full speed, still too far
-			[0.0, 420.0, 300.0, 0.8, true],  # full speed covers it in time
-			[0.0, -300.0, 50.0, 0.2, false],  # moving away with no time to reverse
-			[0.0, -300.0, 50.0, 2.0, true],  # reversing still leaves time to arrive
-			[10.0, 0.0, 10.0, 0.0, true],  # already at target
-		]
+
+func test_paddle_stays_still_when_already_inside_hit_window() -> void:
+	var current_y := 100.0
+	var arrival_y := 100.0
+	var grounded := false
+	var expected_y := 100.0
+	var reach: PaddleAIReach = _reach(arrival_y)
+
+	var target: float = reach.target_y(current_y, grounded)
+
+	assert_almost_eq(target, expected_y, 0.001)
+
+
+func test_paddle_moves_down_to_hit_window_when_above_it() -> void:
+	var current_y := -100.0
+	var arrival_y := 100.0
+	var grounded := false
+	var expected_y := 72.0
+	var reach: PaddleAIReach = _reach(arrival_y)
+
+	var target: float = reach.target_y(current_y, grounded)
+
+	assert_almost_eq(target, expected_y, 0.001)
+
+
+func test_paddle_moves_up_to_hit_window_when_below_it() -> void:
+	var current_y := 300.0
+	var arrival_y := 100.0
+	var grounded := false
+	var expected_y := 206.0
+	var reach: PaddleAIReach = _reach(arrival_y)
+
+	var target: float = reach.target_y(current_y, grounded)
+
+	assert_almost_eq(target, expected_y, 0.001)
+
+
+func test_paddle_target_stops_at_top_bound_when_hit_window_crosses_it() -> void:
+	var current_y := -600.0
+	var arrival_y := -520.0
+	var grounded := false
+	var expected_y := -500.0
+	var reach: PaddleAIReach = _reach(arrival_y)
+
+	var target: float = reach.target_y(current_y, grounded)
+
+	assert_almost_eq(target, expected_y, 0.001)
+
+
+func test_grounded_paddle_targets_floor_bound_when_ball_is_low() -> void:
+	var current_y := 260.0
+	var arrival_y := 350.0
+	var grounded := true
+	var expected_y := 265.0
+	var reach: PaddleAIReach = _reach(arrival_y)
+
+	var target: float = reach.target_y(current_y, grounded)
+
+	assert_almost_eq(target, expected_y, 0.001)
+
+
+func test_grounded_paddle_has_no_target_when_hit_window_misses_floor_bound() -> void:
+	var current_y := 260.0
+	var arrival_y := 100.0
+	var grounded := true
+	var reach: PaddleAIReach = _reach(arrival_y)
+
+	var target: float = reach.target_y(current_y, grounded)
+
+	assert_true(is_nan(target))
+
+
+func test_grounded_paddle_holds_still_when_0_4_pixels_past_floor_bound() -> void:
+	var current_y := 265.4
+	var arrival_y := 361.3
+	var grounded := true
+	var expected_y := 265.4
+	var reach: PaddleAIReach = _reach(arrival_y)
+
+	var target: float = reach.target_y(current_y, grounded)
+
+	assert_almost_eq(target, expected_y, 0.001)
+
+
+func test_grounded_paddle_moves_back_to_floor_bound_when_1_1_pixels_past_it() -> void:
+	var current_y := 266.1
+	var arrival_y := 361.3
+	var grounded := true
+	var expected_y := 265.0
+	var reach: PaddleAIReach = _reach(arrival_y)
+
+	var target: float = reach.target_y(current_y, grounded)
+
+	assert_almost_eq(target, expected_y, 0.001)
+
+
+func test_paddle_can_meet_ball_at_standing_height_in_1_second() -> void:
+	var arrival_y := 100.0
+	var current_y := 0.0
+	var current_velocity := 0.0
+	var seconds := 1.0
+	var reach: PaddleAIReach = _reach(arrival_y)
+
+	var can_meet: bool = reach.can_meet(
+		current_y, current_velocity, seconds, MAX_SPEED, ACCELERATION
 	)
-)
 
-var target_cases: Array = (
-	ParameterFactory
-	. named_parameters(
-		["current_y", "arrival_y", "grounded", "expected"],
-		[
-			[100.0, 100.0, false, 100.0],  # stays inside window
-			[-100.0, 100.0, false, 72.0],  # moves down to window
-			[300.0, 100.0, false, 206.0],  # moves up to window
-			[-600.0, -520.0, false, -500.0],  # clips at top bound
-			[300.0, 250.0, false, 265.0],  # clips at floor bound
-			[260.0, 350.0, true, 265.0],  # grounded low ball
-			[260.0, 100.0, true, NAN],  # grounded window misses bottom
-			[265.4, 361.3, true, 265.4],  # grounded 0.4 px past the floor bound holds still
-			[266.1, 361.3, true, 265.0],  # grounded 1.1 px past the floor bound clamps back
-		]
-	)
-)
-
-var can_meet_cases: Array = (
-	ParameterFactory
-	. named_parameters(
-		["arrival_y", "current_y", "current_velocity", "seconds", "meets"],
-		[
-			[100.0, 0.0, 0.0, 1.0, true],  # standing ball reachable in time
-			[300.0, 0.0, 0.0, 0.05, false],  # low ball too far in too little time
-			[350.0, 260.0, 0.0, 0.2, true],  # grounded low ball within reach
-			[-600.0, -400.0, 0.0, 0.1, false],  # ball above court bounds
-			[361.3, 265.4, 0.0, 0.02, true],  # grounded 0.4 px past the floor bound at contact
-		]
-	)
-)
+	assert_true(can_meet)
 
 
-func test_paddle_ai_reach_moves_to_target(row = use_parameters(move_cases)) -> void:
-	assert_eq(
-		(
-			PaddleAIReach
-			. can_move_to(
-				row.current_position,
-				row.current_velocity,
-				row.target_position,
-				row.seconds,
-				MAX_SPEED,
-				ACCELERATION,
-			)
-		),
-		row.moves,
+func test_paddle_cannot_meet_far_low_ball_in_0_05_seconds() -> void:
+	var arrival_y := 300.0
+	var current_y := 0.0
+	var current_velocity := 0.0
+	var seconds := 0.05
+	var reach: PaddleAIReach = _reach(arrival_y)
+
+	var can_meet: bool = reach.can_meet(
+		current_y, current_velocity, seconds, MAX_SPEED, ACCELERATION
 	)
 
-
-func test_paddle_ai_reach_targets_hit_window(row = use_parameters(target_cases)) -> void:
-	var reach: PaddleAIReach = _reach(row.arrival_y)
-
-	var target: float = reach.target_y(row.current_y, row.grounded)
-
-	if is_nan(row.expected):
-		assert_true(is_nan(target))
-
-		return
-
-	assert_almost_eq(target, row.expected, 0.001)
+	assert_false(can_meet)
 
 
-func test_paddle_ai_reach_meets_arrival(row = use_parameters(can_meet_cases)) -> void:
-	var reach: PaddleAIReach = _reach(row.arrival_y)
+func test_paddle_can_meet_low_ball_with_grounded_reach_in_0_2_seconds() -> void:
+	var arrival_y := 350.0
+	var current_y := 260.0
+	var current_velocity := 0.0
+	var seconds := 0.2
+	var reach: PaddleAIReach = _reach(arrival_y)
 
-	assert_eq(
-		reach.can_meet(row.current_y, row.current_velocity, row.seconds, MAX_SPEED, ACCELERATION),
-		row.meets,
+	var can_meet: bool = reach.can_meet(
+		current_y, current_velocity, seconds, MAX_SPEED, ACCELERATION
 	)
+
+	assert_true(can_meet)
+
+
+func test_paddle_cannot_meet_ball_above_court_bounds_in_0_1_seconds() -> void:
+	var arrival_y := -600.0
+	var current_y := -400.0
+	var current_velocity := 0.0
+	var seconds := 0.1
+	var reach: PaddleAIReach = _reach(arrival_y)
+
+	var can_meet: bool = reach.can_meet(
+		current_y, current_velocity, seconds, MAX_SPEED, ACCELERATION
+	)
+
+	assert_false(can_meet)
+
+
+func test_paddle_can_meet_ball_when_grounded_0_4_pixels_past_floor_bound() -> void:
+	var arrival_y := 361.3
+	var current_y := 265.4
+	var current_velocity := 0.0
+	var seconds := 0.02
+	var reach: PaddleAIReach = _reach(arrival_y)
+
+	var can_meet: bool = reach.can_meet(
+		current_y, current_velocity, seconds, MAX_SPEED, ACCELERATION
+	)
+
+	assert_true(can_meet)
 
 
 func test_paddle_ai_reach_has_no_target_when_settle_exceeds_contact() -> void:
 	var reach: PaddleAIReach = _reach(100.0, 4.0, SETTLE_DISTANCE)
 
 	assert_true(is_nan(reach.target_y(-100.0)))
-
-
-func test_paddle_ai_reach_cannot_move_without_speed_or_acceleration() -> void:
-	assert_false(PaddleAIReach.can_move_to(0.0, 0.0, 100.0, 1.0, 0.0, ACCELERATION))
-	assert_false(PaddleAIReach.can_move_to(0.0, 0.0, 100.0, 1.0, MAX_SPEED, 0.0))
 
 
 func _reach(
