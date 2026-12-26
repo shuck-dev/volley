@@ -277,7 +277,7 @@ class CapsCommentBlocks(unittest.TestCase):
         self.assertEqual(self.blocks("# 1. a\n# 2. b\n# 3. c\non: push\n", "a.yml"), [(0, 3)])
         self.assertEqual(self.blocks("# One.\n# - a\non: push\n", "a.yml"), [])
 
-    def test_comment_lines_with_no_space_after_hash_count(self):
+    def test_comment_line_counts_when_no_space_follows_hash(self):
         self.assertEqual(self.blocks("#a\n#b\n#c\non: push\n", "a.yml"), [(0, 3)])
 
     def test_divider_and_bare_hash_lines_do_not_count(self):

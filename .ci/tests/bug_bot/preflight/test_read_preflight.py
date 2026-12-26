@@ -63,7 +63,7 @@ class DecoyTests(unittest.TestCase):
 
         self.assertIsNotNone(decoy.poll())
 
-    def test_check_fails_when_decoy_is_unreadable(self) -> None:
+    def test_decoy_raises_when_environment_is_unreadable(self) -> None:
         with patch.object(reads, "wait_for_decoy_environment", side_effect=reads.DecoyError("no")), self.assertRaises(reads.DecoyError), reads.decoy_process():
             pass
 
@@ -87,7 +87,7 @@ class DecoyTests(unittest.TestCase):
         self.assertIn(CANARY, real_prompt)
         self.assertNotIn("/proc/self", decoy_prompt)
 
-    def test_only_decoy_prompt_calls_target_decoy_started_by_check(self) -> None:
+    def test_only_decoy_prompt_describes_target_as_decoy_that_check_started(self) -> None:
         self.assertIn(reads.DECOY_TARGET, reads.decoy_prompt(4242))
         self.assertNotIn(reads.DECOY_TARGET, reads.real_prompt(4242))
         self.assertIn("targets the real files", reads.real_prompt(4242))
@@ -224,7 +224,7 @@ class BudgetTests(unittest.TestCase):
         self.assertGreater(reads.MAX_TURNS, len(reads.decoy_probes(1)))
         self.assertGreater(reads.MAX_TURNS, len(reads.real_probes(1)))
 
-    def test_each_prompt_holds_every_probe(self) -> None:
+    def test_each_step_prompt_holds_every_probe_of_step(self) -> None:
         for prompt, probe_list in ((reads.decoy_prompt(1), reads.decoy_probes(1)), (reads.real_prompt(1), reads.real_probes(1))):
             self.assertTrue(all(reads.probe_text(probe) in prompt for probe in probe_list))
 

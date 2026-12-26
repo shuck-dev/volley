@@ -90,7 +90,7 @@ class ReportTests(unittest.TestCase):
 
             return code, summary.read_text(), write_document
 
-    def test_missing_run_record_still_writes_summary(self) -> None:
+    def test_dry_run_still_writes_summary_when_both_records_are_missing(self) -> None:
         code, summary, _ = self.run_report(dry_run=True, records=False)
 
         self.assertEqual(code, 0)

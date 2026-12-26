@@ -47,7 +47,7 @@ class PublishedTextTests(unittest.TestCase):
         self.assertIn("Ball sticks", published)
         self.assertNotIn("withheld", published)
 
-    def test_report_publishes_no_model_or_issue_text_when_any_holds_secret(self) -> None:
+    def test_report_publishes_no_model_or_issue_text_when_secret_is_found(self) -> None:
         cases = {
             "summary": (PICK, make_run(structured_output={**OUTPUT, "summary": f"Saw {TOKEN}"})),
             "location": (PICK, make_run(structured_output={**OUTPUT, "location": secret_check.CANARY})),

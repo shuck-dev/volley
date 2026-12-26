@@ -144,7 +144,7 @@ class PickTests(unittest.TestCase):
         self.assertNotIn("::", self.summary)
         self.assertEqual(self.mutations, [])
 
-    def test_blank_pick_that_finds_nothing_passes(self) -> None:
+    def test_pick_with_no_named_issue_passes_when_no_bug_is_eligible(self) -> None:
         code = self.run_pick(dry_run=False, issues=[])
 
         self.assertEqual(code, 0)

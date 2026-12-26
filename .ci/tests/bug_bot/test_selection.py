@@ -14,7 +14,7 @@ from bug_bot.support import make_issue
 
 
 class SelectionTests(unittest.TestCase):
-    def test_only_unassigned_unlinked_tech_bug_is_eligible(self) -> None:
+    def test_only_unassigned_unlinked_undispatched_tech_bug_is_eligible(self) -> None:
         pull_request = {"nodes": [{"url": "https://github.com/shuck-dev/volley/pull/9"}]}
         art_bug = {"nodes": [{"name": "bug", "parent": {"name": "art"}}]}
 

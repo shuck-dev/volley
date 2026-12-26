@@ -80,7 +80,7 @@ class WithdrawTests(unittest.TestCase):
                 self.label_sync.assert_not_called()
                 self.assertIn(repr(reason), self.log)
 
-    def test_withdrawal_dismisses_with_message_and_syncs_label_when_checks_fail(self) -> None:
+    def test_withdrawal_dismisses_with_failed_checks_message_and_syncs_label_when_checks_fail(self) -> None:
         self.assertEqual(self.run_main("CI_FAILURE"), 0)
 
         request = self.dismiss.call_args.args[1]
@@ -146,7 +146,7 @@ class WithdrawTests(unittest.TestCase):
 
         self.assertEqual(self.withdraw_from(reviews, []), [])
 
-    def test_withdrawal_fails_run_when_event_time_is_not_timestamp(self) -> None:
+    def test_withdrawal_fails_run_when_event_time_is_not_utc_timestamp_ending_in_z(self) -> None:
         for event_time in ("", "2026-12-23", "2026-12-23T12:00:00+00:00", "2026-12-23T12:00:00Z "):
             environment = {**ENVIRONMENT, "REASON": "CI_FAILURE", "EVENT_TIME": event_time}
 
