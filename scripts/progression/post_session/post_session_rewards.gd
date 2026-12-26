@@ -10,7 +10,7 @@ const _CONFIG: PostSessionConfig = preload("res://resources/post_session_config.
 static func pay() -> void:
 	var session: SessionState = SaveManager.session
 
-	if not session.autoplay_on or session.rallies.is_empty() or session.flight_distance <= 0.0:
+	if not session.autoplay_enabled or session.rallies.is_empty() or session.flight_distance <= 0.0:
 		return
 
 	var soul: int = _play_out(session)

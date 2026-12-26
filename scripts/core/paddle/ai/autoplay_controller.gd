@@ -15,8 +15,8 @@ func toggle() -> void:
 	autoplay_toggled.emit(_enabled)
 
 
-## Whether autoplay is switched on, even with no ball in play.
-func is_on() -> bool:
+## Whether autoplay is enabled, even with no ball in play.
+func is_enabled() -> bool:
 	return _enabled
 
 

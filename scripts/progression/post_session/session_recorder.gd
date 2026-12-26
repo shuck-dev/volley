@@ -15,7 +15,7 @@ func _record_session() -> void:
 	var session: SessionState = SaveManager.session
 
 	session.saved_at = Time.get_unix_time_from_system()
-	session.autoplay_on = court.autoplay_controller.is_on()
+	session.autoplay_enabled = court.autoplay_controller.is_enabled()
 	session.volley_count = court.volley_count()
 	session.rallies = BallTracker.rallies_in_play()
 	session.has_partner = court.partner_paddle != null

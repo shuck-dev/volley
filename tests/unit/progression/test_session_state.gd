@@ -10,7 +10,7 @@ func test_session_restores_rally_from_save_text() -> void:
 	rally.hit(0.0)
 
 	var session := SessionState.new()
-	session.autoplay_on = true
+	session.autoplay_enabled = true
 	session.has_partner = true
 	session.volley_count = 2
 	session.saved_at = 1700000000.0
@@ -24,7 +24,7 @@ func test_session_restores_rally_from_save_text() -> void:
 	var restored_rally := BallRally.new(stats, GameRules.SPEED_TIERS)
 	restored_rally.apply_save_dict(restored.rallies["old_ball"])
 
-	assert_true(restored.autoplay_on)
+	assert_true(restored.autoplay_enabled)
 	assert_true(restored.has_partner)
 	assert_eq(restored.volley_count, 2)
 	assert_eq(restored.saved_at, 1700000000.0)
@@ -40,5 +40,5 @@ func test_session_is_empty_when_save_has_no_session() -> void:
 
 	session.apply_save_dict({})
 
-	assert_false(session.autoplay_on)
+	assert_false(session.autoplay_enabled)
 	assert_eq(session.rallies.size(), 0)
