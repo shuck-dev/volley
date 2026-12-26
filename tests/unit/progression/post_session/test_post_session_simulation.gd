@@ -27,20 +27,22 @@ func test_rally_pays_what_same_hits_pay_live() -> void:
 	assert_eq(soul, live_soul)
 
 
-func test_rally_pays_nothing_when_sam_misses_first_ball() -> void:
-	_config.miss_rates = [1.0]
+func test_rally_ends_when_sam_misses() -> void:
+	# A rally that outlived its first miss would have time to reach a payout.
+	_config.miss_rates = [0.5]
 
-	var soul := _make_simulation(true).play_out([_make_rally()], ONE_DAY_SECONDS, HITS_LEFT)
+	var soul := _make_simulation(false).play_out([_make_rally()], ONE_DAY_SECONDS, HITS_LEFT)
 
 	assert_eq(soul, 0)
 
 
-func test_sam_hits_once_in_two_flights_when_playing_against_wall() -> void:
+func test_sam_hits_twice_in_four_flights_when_playing_against_wall() -> void:
 	var rally := _make_rally()
+	var four_flights_seconds := 2.0 * _two_flights_seconds(rally)
 
-	_make_simulation(false).play_out([rally], _two_flights_seconds(rally), HITS_LEFT)
+	_make_simulation(false).play_out([rally], four_flights_seconds, HITS_LEFT)
 
-	assert_eq(rally.accumulated_soul, 1.0)
+	assert_eq(rally.accumulated_soul, 2.0)
 
 
 func test_partner_hits_ball_sam_returns() -> void:

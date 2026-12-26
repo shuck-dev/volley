@@ -56,13 +56,13 @@ func play_out(rallies: Array[BallRally], seconds: float, hits_left: int) -> int:
 		if flight.arrival_seconds > seconds:
 			break
 
-		var is_returned: bool = _is_returned(flight)
-
-		if is_returned:
+		if _is_returned(flight):
 			soul += _hit(flight.rally)
 			hits_left -= 1
 		elif flight.is_heading_to_sam:
 			flights.erase(flight)
+
+			continue
 
 		# A ball that gets past the partner comes back off the wall, so its rally goes on unhit.
 		flight.is_heading_to_sam = not flight.is_heading_to_sam

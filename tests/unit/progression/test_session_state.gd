@@ -11,6 +11,7 @@ func test_session_restores_rally_from_save_text() -> void:
 
 	var session := SessionState.new()
 	session.autoplay_on = true
+	session.has_partner = true
 	session.volley_count = 2
 	session.saved_at = 1700000000.0
 	session.flight_distance = 1300.0
@@ -24,6 +25,7 @@ func test_session_restores_rally_from_save_text() -> void:
 	restored_rally.apply_save_dict(restored.rallies["old_ball"])
 
 	assert_true(restored.autoplay_on)
+	assert_true(restored.has_partner)
 	assert_eq(restored.volley_count, 2)
 	assert_eq(restored.saved_at, 1700000000.0)
 	assert_eq(restored.flight_distance, 1300.0)

@@ -139,10 +139,10 @@ func _record_session() -> void:
 	session.autoplay_on = autoplay_controller.is_on()
 	session.volley_count = _volley_streak_tracker.count
 	session.rallies = BallTracker.rallies_in_play()
+	session.has_partner = partner_paddle != null
 	session.flight_distance = _far_side_x() - player_spawn.global_position.x
 
 
-# The far side is whatever returns Sam's ball, the partner or the wall.
 func _far_side_x() -> float:
 	return wall.face_x() if partner_paddle == null else partner_spawn.global_position.x
 

@@ -7,13 +7,13 @@ const _CONFIG: PostSessionConfig = preload("res://resources/post_session_config.
 
 
 ## Plays out the rallies under way at the last save and adds their soul to the balance.
-static func pay(has_partner: bool) -> void:
+static func pay() -> void:
 	var session: SessionState = SaveManager.session
 
 	if not session.autoplay_on or session.rallies.is_empty() or session.flight_distance <= 0.0:
 		return
 
-	var soul: int = _play_out(session, has_partner)
+	var soul: int = _play_out(session)
 
 	# Adding soul can save the game, so clearing first keeps the same rallies from paying twice.
 	session.clear()
@@ -29,13 +29,13 @@ static func hits_left(personal_best: int, volley_count: int) -> int:
 	return personal_best - volley_count
 
 
-static func _play_out(session: SessionState, has_partner: bool) -> int:
+static func _play_out(session: SessionState) -> int:
 	var simulation := (
 		PostSessionSimulation
 		. new(
 			_CONFIG,
 			RandomNumberGenerator.new(),
-			has_partner,
+			session.has_partner,
 			session.flight_distance,
 			UpgradeManager.get_bonus(UpgradeManager.MULTIPLIER_CAP_KEY),
 			UpgradeManager.get_bonus(UpgradeManager.CONSOLIDATION_AMOUNT_KEY),

@@ -8,6 +8,8 @@ var saved_at := 0.0
 
 var autoplay_on := false
 
+var has_partner := false
+
 ## Hits made so far in the volley under way.
 var volley_count := 0
 
@@ -22,6 +24,7 @@ var rallies: Dictionary[String, Dictionary] = {}
 func clear() -> void:
 	saved_at = 0.0
 	autoplay_on = false
+	has_partner = false
 	volley_count = 0
 	flight_distance = 0.0
 	rallies = {}
@@ -32,6 +35,7 @@ func to_save_dict() -> Dictionary:
 	return {
 		"saved_at": saved_at,
 		"autoplay_on": autoplay_on,
+		"has_partner": has_partner,
 		"volley_count": volley_count,
 		"flight_distance": flight_distance,
 		"rallies": rallies,
@@ -42,6 +46,7 @@ func to_save_dict() -> Dictionary:
 func apply_save_dict(data: Dictionary) -> void:
 	saved_at = read_float(data, "saved_at")
 	autoplay_on = read_bool(data, "autoplay_on")
+	has_partner = read_bool(data, "has_partner")
 	volley_count = read_int(data, "volley_count")
 	flight_distance = read_float(data, "flight_distance")
 	rallies = {}

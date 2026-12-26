@@ -23,7 +23,7 @@ func _ready() -> void:
 	if SaveManager.is_new_save:
 		grant_starting_balls()
 
-	PostSessionRewards.pay(has_active_partner())
+	PostSessionRewards.pay()
 
 	for partner in partners_roster:
 		if partner.key in SaveManager.partners.unlocked_partners:
