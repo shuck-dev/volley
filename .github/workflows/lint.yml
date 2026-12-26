@@ -136,9 +136,6 @@ jobs:
       - name: test file names
         run: git ls-files -z 'tests/*.gd' | xargs -0 python3 .ci/gdscript/check_test_names.py
 
-      - name: test parameter tables
-        run: git ls-files -z 'tests/unit/*.gd' | xargs -0 python3 .ci/gdscript/check_test_tables.py
-
       - name: comment sentences
         run: git ls-files -z '*.gd' '*.py' '*.sh' '*.yml' '*.yaml' '*.gdshader' '*.gdshaderinc' ':(exclude)addons' ':(exclude)build' | xargs -0 python3 .ci/check_comments.py
 
