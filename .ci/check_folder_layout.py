@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Reject a folder that holds more than ten direct files of any type.
-Sidecars, files in the repository root, addons and .github/workflows do not count, subfolder files count toward their own folder, and only folders a change touches are checked."""
+Sidecars, files in the repository root, addons, .github/workflows and docs/spikes do not count, subfolder files count toward their own folder, and only folders a change touches are checked."""
 
 import collections
 import os
@@ -10,8 +10,8 @@ import sys
 LIMIT = 10
 SIDECAR_SUFFIXES = (".import", ".uid")
 EXCLUDED_PREFIX = "addons/"
-# GitHub only reads workflows from this flat folder, so it cannot be split.
-EXEMPT_FOLDERS = {".github/workflows"}
+# GitHub reads workflows from one flat folder, and the spikes are a dated archive with an index.
+EXEMPT_FOLDERS = {".github/workflows", "docs/spikes"}
 SECTION = "CODE_STYLE.md, Folder layout"
 
 

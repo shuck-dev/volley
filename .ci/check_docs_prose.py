@@ -9,6 +9,9 @@ from docs_prose.changed_lines import git_output, parse_changed_lines
 from docs_prose.file_checks import check_file, in_scope
 from docs_prose.self_test import self_test
 
+# Copy detection finds a moved file even when a new page has taken its old path.
+DOCS_DIFF = ["diff", "-U0", "--no-color", "--no-ext-diff", "--find-copies"]
+
 
 def run(paths, changed_by_path):
     blocked = False
@@ -39,13 +42,12 @@ def main(arguments):
 
     if arguments[:1] == ["--staged"]:
         paths = arguments[1:]
-        diff = git_output(["diff", "--cached", "-U0", "--no-color", "--no-ext-diff", "--", *paths]) if paths else ""
 
-        return run(paths, parse_changed_lines(diff))
+        return run(paths, parse_changed_lines(git_output([*DOCS_DIFF, "--cached", "--", "docs"])))
 
     if arguments[:1] == ["--base"] and len(arguments) == 2:
         names = git_output(["diff", "-z", "--name-only", "--diff-filter=ACMR", f"{arguments[1]}..HEAD", "--", "docs"])
-        diff = git_output(["diff", "-U0", "--no-color", "--no-ext-diff", f"{arguments[1]}..HEAD", "--", "docs"])
+        diff = git_output([*DOCS_DIFF, f"{arguments[1]}..HEAD", "--", "docs"])
 
         return run([name for name in names.split("\0") if name], parse_changed_lines(diff))
 
