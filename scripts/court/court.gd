@@ -129,6 +129,15 @@ func _restore_partner() -> void:
 func _connect_progression_signals() -> void:
 	ProgressionManager.partner_recruited.connect(_on_partner_recruited)
 	autoplay_controller.autoplay_toggled.connect(_on_auto_play_changed)
+	SaveManager.saving.connect(_record_session)
+
+
+func _record_session() -> void:
+	var session: SessionState = SaveManager.session
+
+	session.autoplay_on = autoplay_controller.is_on()
+	session.volley_count = _volley_streak_tracker.count
+	session.rallies = BallTracker.rallies_in_play()
 
 
 func _on_paddle_hit(_hitting_ball: Ball) -> void:

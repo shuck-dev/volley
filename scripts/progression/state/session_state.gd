@@ -1,0 +1,49 @@
+## What was in play at the last save, so play between sessions can carry on from there.
+
+class_name SessionState
+extends SaveSlice
+
+## Unix time of the last save, in seconds.
+var saved_at := 0.0
+
+var autoplay_on := false
+
+## Hits made so far in the volley under way.
+var volley_count := 0
+
+## Each ball in play mapped to its rally, as [method BallRally.to_save_dict] writes it.
+var rallies: Dictionary[String, Dictionary] = {}
+
+
+## Forgets the last session, leaving nothing to play out.
+func clear() -> void:
+	saved_at = 0.0
+	autoplay_on = false
+	volley_count = 0
+	rallies = {}
+
+
+## Writes the session as plain data.
+func to_save_dict() -> Dictionary:
+	return {
+		"saved_at": saved_at,
+		"autoplay_on": autoplay_on,
+		"volley_count": volley_count,
+		"rallies": rallies,
+	}
+
+
+## Restores the session, skipping malformed rallies and reading an absent key as nothing in play.
+func apply_save_dict(data: Dictionary) -> void:
+	saved_at = read_float(data, "saved_at")
+	autoplay_on = read_bool(data, "autoplay_on")
+	volley_count = read_int(data, "volley_count")
+	rallies = {}
+
+	var saved_rallies: Dictionary = read_dict(data, "rallies")
+
+	for ball_key: String in saved_rallies:
+		var saved_rally: Variant = saved_rallies[ball_key]
+
+		if saved_rally is Dictionary:
+			rallies[ball_key] = saved_rally

@@ -8,6 +8,8 @@ const _PARTNER_PATHS: Array[String] = [
 	"res://resources/partners/martha.tres",
 ]
 
+const _POST_SESSION_CONFIG: PostSessionConfig = preload("res://resources/post_session_config.tres")
+
 ## Loaded in _ready, not preloaded, because a preload is a parse-time cycle the web export rejects.
 var partners_roster: Array[PartnerDefinition] = []
 
@@ -22,6 +24,8 @@ func _ready() -> void:
 
 	if SaveManager.is_new_save:
 		grant_starting_balls()
+
+	_earn_between_sessions()
 
 	for partner in partners_roster:
 		if partner.key in SaveManager.partners.unlocked_partners:
@@ -101,6 +105,59 @@ func recruit_partner(partner_key: StringName) -> bool:
 	partner_recruited.emit(partner_key)
 
 	return true
+
+
+func _earn_between_sessions() -> void:
+	var session: SessionState = SaveManager.session
+
+	if not session.autoplay_on or session.rallies.is_empty():
+		return
+
+	var seconds_closed: float = Time.get_unix_time_from_system() - session.saved_at
+	var hits_left: int = SaveManager.records.personal_volley_best - session.volley_count
+	var simulation: PostSessionSimulation = _make_post_session_simulation()
+	var soul := 0
+
+	for ball_key: String in session.rallies:
+		if BallManager.get_level(ball_key) > 0:
+			soul += simulation.play_out(_restore_rally(ball_key), seconds_closed, hits_left)
+
+	EconomyManager.add_soul(soul)
+
+	# Saving with nothing in play keeps the next launch from paying the same rallies again.
+	session.clear()
+	SaveManager.save()
+
+
+func _make_post_session_simulation() -> PostSessionSimulation:
+	return (
+		PostSessionSimulation
+		. new(
+			_POST_SESSION_CONFIG,
+			RandomNumberGenerator.new(),
+			has_active_partner(),
+			UpgradeManager.get_bonus(UpgradeManager.MULTIPLIER_CAP_KEY),
+			UpgradeManager.get_bonus(UpgradeManager.CONSOLIDATION_AMOUNT_KEY),
+		)
+	)
+
+
+func _restore_rally(ball_key: String) -> BallRally:
+	var definition: BallDefinition = BallManager.get_item(ball_key)
+	var stats: BaseBallStats = definition.stats
+	var speed_tiers: SpeedTierTable = definition.speed_tiers
+
+	var rally := (
+		BallRally
+		. new(
+			stats if stats != null else GameRules.BASE,
+			speed_tiers if speed_tiers != null else GameRules.SPEED_TIERS,
+		)
+	)
+
+	rally.apply_save_dict(SaveManager.session.rallies[ball_key])
+
+	return rally
 
 
 func _on_upgrade_level_changed(upgrade_key: StringName, level: int) -> void:

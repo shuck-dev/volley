@@ -47,3 +47,21 @@ func miss() -> void:
 	soul_multiplier = BASE_SOUL_MULTIPLIER
 	accumulated_soul = 0.0
 	pace.reset()
+
+
+## Writes how far the rally has got as plain data.
+func to_save_dict() -> Dictionary:
+	return {
+		"speed": pace.speed,
+		"tier": pace.current_tier,
+		"soul_multiplier": soul_multiplier,
+		"accumulated_soul": accumulated_soul,
+	}
+
+
+## Restores a rally's progress, holding its tier and speed to this ball's own ladder.
+func apply_save_dict(data: Dictionary) -> void:
+	pace.current_tier = clampi(SaveSlice.read_int(data, "tier"), 0, pace.tiers.tier_count() - 1)
+	pace.speed = clampf(SaveSlice.read_float(data, "speed"), pace.tier_floor, pace.tier_ceiling)
+	soul_multiplier = SaveSlice.read_float(data, "soul_multiplier", BASE_SOUL_MULTIPLIER)
+	accumulated_soul = SaveSlice.read_float(data, "accumulated_soul")
