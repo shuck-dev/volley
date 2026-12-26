@@ -68,6 +68,20 @@ def git_glue_failures(main):
 
                 if f"{spike}:1: spike-name" not in text or f"{spike}:2: meta-commentary" not in text:
                     failures.append(f"{mode} mode non-ASCII path")
+
+            moved = "docs/spikes/2026-12-01-moved.md"
+            git("mv", "docs/a.md", moved)
+
+            with open("docs/a.md", "w", encoding="utf-8") as handle:
+                handle.write("A new page.\n")
+
+            git("add", "docs/a.md")
+            staged_result = captured(["--staged", "docs/a.md", moved])
+            git("commit", "-q", "-m", "move")
+
+            for mode, result in (("staged", staged_result), ("base", captured(["--base", "HEAD^1"]))):
+                if result != (0, ""):
+                    failures.append(f"{mode} mode passes moved text when a new page takes the old path")
     finally:
         os.chdir(saved_directory)
         os.environ.clear()
