@@ -84,3 +84,9 @@ class RejectsOverLimitFolders(unittest.TestCase):
         counts = check.folder_counts([f"scripts/many/file_{number}.gd" for number in range(11)])
 
         self.assertEqual(list(check.violations(set(), counts)), [])
+
+    def test_spikes_folder_passes_when_over_limit(self):
+        paths = [f"docs/spikes/2026-01-{day}-idea.md" for day in range(10, 21)]
+        folders = check.changed_folders(paths)
+
+        self.assertEqual(list(check.violations(folders, check.folder_counts(paths))), [])
