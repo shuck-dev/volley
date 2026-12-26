@@ -1,4 +1,4 @@
-## The rules a ball's rally follows as hits speed it up, bank soul and pay it out.
+## One ball's speed and soul through a rally, and the rules that change them.
 
 class_name BallRally
 extends RefCounted
@@ -25,7 +25,7 @@ func _init(stats: BaseBallStats, speed_tiers: SpeedTierTable) -> void:
 	pace = BallPace.new(stats, speed_tiers)
 
 
-## Banks this hit's capped soul, then climbs, returning true when a payout is due.
+## Banks this hit's capped soul, then climbs, returning true when the hit crosses a tier ceiling.
 func hit(cap_bonus: float) -> bool:
 	accumulated_soul += minf(soul_multiplier, _stats.soul_per_hit_cap + cap_bonus)
 
