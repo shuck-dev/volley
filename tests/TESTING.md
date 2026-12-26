@@ -50,6 +50,7 @@ The function name is the whole title GUT shows, so it carries the meaning. A uni
 - **States in plain words.** A state is named in plain words: `test_ball_resting_at_edge_of_stack_is_not_on_stack` says `resting` where the code says `OUT_REST`.
 - **No articles or possessives.** A name drops "the", "a", "an" and "its", which add no meaning.
 - **Plain word roles.** Each word keeps its plain role, so a verb stays a verb: `test_dog_takes_all_balls_it_can_carry`, not `test_dog_takes_full_carry`.
+- **Numbers only when they are the behaviour.** A number goes in a name only when that number is the behaviour. Otherwise the name says the behaviour in words.
 
 #### Unit tests
 
@@ -96,7 +97,7 @@ The `blank-lines` commit hook (`.ci/gdscript/check_gd_spacing.py`) inserts the a
 
 ### Pure logic gets tests with the change
 
-A change that adds or alters pure logic ships with its unit tests. Each piece of logic usually gets a normal case, an edge case, and an exceptional case. Layout maths gets the basic cases only, with none for pixel edges, near misses, clamps or the empty case.
+A change that adds or alters pure logic ships with its unit tests. Each piece of logic usually gets up to three cases (normal, edge and exceptional), each proving a different behaviour. Layout maths gets the basic cases only, with none for pixel edges, near misses, clamps or the empty case.
 
 Everything else is covered only when the user asks for tests, or when they're the explicit deliverable of the task.
 
@@ -116,7 +117,9 @@ Prefer the signal asserts for behaviour that other systems hear; prefer public-s
 
 A table is for one calculation over several values, where the test's name is true of every row. Use `use_parameters` for it instead of N near-identical functions. One function runs once per row.
 
-A yes or no rule gets one plain test per case, each named for its case and its answer, such as `test_ball_out_of_reach_is_not_caught`. One name cannot state the answer for rows that expect `true` and rows that expect `false`. `.ci/gdscript/check_test_tables.py` enforces this in `tests/unit`. It reads the last column as the expected answer.
+A table saves repeating the same test body for each set of numbers. It also puts the inputs side by side, so a missing or repeated row shows. The cost is that GUT reports a failing row by its index and values, where a plain test's name says what broke. So use a table only when its rows save real repetition, and write one or two rows as plain tests. In `tests/unit/paddle/ai/test_paddle_ai_reach.gd`, `test_paddle_targets_nearest_position_that_hits_ball` is a table because every row expects a position and the name holds for each.
+
+A function that returns `true` or `false` gets one plain test per behaviour, each named for its behaviour and its answer. `PaddleAIReach.can_move_to` has `test_paddle_reaches_target_when_given_enough_time` and `test_paddle_cannot_reach_target_when_given_too_little_time`. Several numbers that prove one behaviour need only one test. In a table, one name would have to cover rows that expect `true` and rows that expect `false`, so it would be wrong for some of them.
 
 Build the table with `ParameterFactory.named_parameters` so each row reads by column name (`row.time_to_contact`) instead of index (`row[0]`). Declare it at script level. A row may carry a short trailing comment naming the case it proves, such as `# one wind-up away: start at normal speed`. A row that needs more than that is a row to split into a test with a name:
 
@@ -146,7 +149,7 @@ One calculation copied into a function per value collapses into a table like thi
 
 `gdlintrc` sets `max-public-methods: 20` and `max-file-lines: 400`. A file that outgrows either usually has tables written out longhand, or a class doing two jobs. Work through the fixes in this order:
 
-1. Cases that are one calculation over several values become one parameterised test. If yes or no cases still take the file past 20, one rule's cases move to a concern file, `test_<class>.<concern>.gd`.
+1. Cases that are one calculation over several values become one parameterised test. If the plain tests still take the file past 20, one function's tests move to a concern file, `test_<class>.<concern>.gd`.
 2. Functions only ever called together fold into one function, and their tests fold with them.
 3. Only if the class holds two concerns, split the class. Its tests follow each new class into files named for it (`test_<class>.gd`).
 
