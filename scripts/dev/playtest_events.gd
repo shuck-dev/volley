@@ -255,7 +255,7 @@ func _on_auto_play_changed(is_active: bool) -> void:
 func _on_payout_computed(ball: Ball, banked_soul: float, payout: int) -> void:
 	var detail := (
 		"ball=%s banked_soul=%.1f payout=%d new_multiplier=%.1f"
-		% [_ball_name(ball), banked_soul, payout, ball.soul_multiplier]
+		% [_ball_name(ball), banked_soul, payout, ball.rally.soul_multiplier]
 	)
 
 	record("payout", detail)
@@ -351,8 +351,8 @@ func _describe_ball(ball: Ball) -> String:
 			_ball_name(ball),
 			ball.pace.speed,
 			_describe_motion(ball),
-			ball.soul_multiplier,
-			ball.accumulated_soul
+			ball.rally.soul_multiplier,
+			ball.rally.accumulated_soul
 		]
 	)
 
