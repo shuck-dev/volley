@@ -24,7 +24,12 @@ var target_cases: Array = (
 			[200.0, 0.0, false, 90.0],  # moves to near edge of hit window
 			[330.0, 250.0, false, 300.0],  # stops at court bound
 			[200.0, 350.0, true, 300.0],  # crouches for low ball
-			[300.5, 350.0, true, 300.5],  # holds still 0.5 px past floor bound
+			[
+				BOTTOM + PaddleAIReach.BOUND_OVERSHOOT * 0.5,
+				350.0,
+				true,
+				BOTTOM + PaddleAIReach.BOUND_OVERSHOOT * 0.5
+			],  # holds still just inside floor overshoot allowance
 		]
 	)
 )
@@ -62,7 +67,7 @@ func test_paddle_cannot_reach_target_behind_without_time_to_reverse() -> void:
 	assert_false(can_move)
 
 
-func test_paddle_meets_ball_standing() -> void:
+func test_paddle_meets_ball_while_airborne() -> void:
 	var reach: PaddleAIReach = _reach(0.0)
 
 	var can_meet: bool = reach.can_meet(CURRENT_Y, AT_REST, AMPLE_SECONDS, MAX_SPEED, ACCELERATION)
