@@ -6,6 +6,7 @@ A spike stands on its own and is read on its own terms. Pages in the main wiki s
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Date&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Spike | The question |
 |:---:|---|---|
+| 2026-12-26 | [Measured Play Rate](2026-12-26-measured-play-rate.md) | How the player would earn between sessions with no second copy of the game's rules. |
 | 2026-12-07 | [Post-Session Earning](2026-12-07-post-session-earning.md) | How autoplay would earn between sessions, and what capped it. |
 | 2026-12-06 | [Automation Loop](2026-12-06-automation-loop.md) | How the player would hand the serve and the fetch over to the court. |
 | 2026-11-29 | [Player Upgrades](2026-11-29-player-upgrades.md) | How the player would spend soul to get better at the rally. |

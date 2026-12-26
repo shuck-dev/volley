@@ -1,4 +1,4 @@
-## Records what is in play at each save, so play between sessions can carry on from there.
+## Records what is in play at each save, so the time until the next launch can be paid for.
 
 class_name SessionRecorder
 extends Node
@@ -16,7 +16,4 @@ func _record_session() -> void:
 
 	session.saved_at = Time.get_unix_time_from_system()
 	session.autoplay_enabled = court.autoplay_controller.is_enabled()
-	session.volley_count = court.volley_count()
-	session.rallies = BallTracker.rallies_in_play()
-	session.has_partner = court.partner_paddle != null
-	session.flight_distance = court.flight_distance()
+	session.balls_in_play = BallTracker.count_owned_balls_in_play()

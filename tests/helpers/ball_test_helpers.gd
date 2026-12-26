@@ -38,6 +38,7 @@ static func use_autoloads(test: GutTest, items: Array[BallDefinition]) -> void:
 	var previous_unlocks: UnlocksState = SaveManager.unlocks
 	var previous_records: RecordsState = SaveManager.records
 	var previous_partners: PartnersState = SaveManager.partners
+	var previous_play_rate: PlayRateState = SaveManager.play_rate
 	var previous_items: Array[BallDefinition] = BallManager.items.duplicate()
 
 	BallManager._state = BallState.new()
@@ -47,6 +48,7 @@ static func use_autoloads(test: GutTest, items: Array[BallDefinition]) -> void:
 	SaveManager.unlocks = UnlocksState.new()
 	SaveManager.records = RecordsState.new()
 	SaveManager.partners = PartnersState.new()
+	SaveManager.play_rate = PlayRateState.new()
 
 	# Every manager saves on a change, and a save here would write the swapped state over the file.
 	SaveManager.lock_save()
@@ -66,6 +68,7 @@ static func use_autoloads(test: GutTest, items: Array[BallDefinition]) -> void:
 		SaveManager.unlocks = previous_unlocks
 		SaveManager.records = previous_records
 		SaveManager.partners = previous_partners
+		SaveManager.play_rate = previous_play_rate
 		SaveManager.unlock_save()
 		BallManager.items.assign(previous_items)
 

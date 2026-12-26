@@ -1,73 +1,27 @@
-## Pays the player for the rallies that play out while the game is closed.
+## Pays the player for the time the game was closed, at the rate live autoplay earned.
 
 class_name PostSessionRewards
 extends RefCounted
 
-const _CONFIG: PostSessionConfig = preload("res://resources/post_session_config.tres")
 
-
-## Plays out the rallies under way at the last save and adds their soul to the balance.
+## Adds the soul earned since the last save to the balance.
 static func pay() -> void:
 	var session: SessionState = SaveManager.session
 
-	if not session.autoplay_enabled or session.rallies.is_empty() or session.flight_distance <= 0.0:
+	if not session.autoplay_enabled or session.balls_in_play <= 0:
 		return
 
-	var soul: int = _play_out(session)
+	var seconds_closed: float = Time.get_unix_time_from_system() - session.saved_at
+	var soul: int = soul_earned(SaveManager.play_rate, session.balls_in_play, seconds_closed)
 
-	# Adding soul can save the game, so clearing first keeps the same rallies from paying twice.
+	# Adding soul can save the game, so clearing first keeps the same balls from paying twice.
 	session.clear()
 	EconomyManager.add_soul(soul)
 	SaveManager.save()
 
 
-## Hits the volley may still make, a whole new one once it is already at the personal best.
-static func hits_left(personal_best: int, volley_count: int) -> int:
-	if volley_count >= personal_best:
-		return personal_best
+## Soul from [param balls] that each play for one ball life, or until [param seconds_closed] pass.
+static func soul_earned(play_rate: PlayRateState, balls: int, seconds_closed: float) -> int:
+	var seconds_played: float = clampf(seconds_closed, 0.0, play_rate.ball_life_seconds())
 
-	return personal_best - volley_count
-
-
-static func _play_out(session: SessionState) -> int:
-	var simulation := (
-		PostSessionSimulation
-		. new(
-			_CONFIG,
-			RandomNumberGenerator.new(),
-			session.has_partner,
-			session.flight_distance,
-			UpgradeManager.get_bonus(UpgradeManager.MULTIPLIER_CAP_KEY),
-			UpgradeManager.get_bonus(UpgradeManager.CONSOLIDATION_AMOUNT_KEY),
-		)
-	)
-
-	var personal_best: int = SaveManager.records.personal_volley_best
-	var seconds_closed: float = Time.get_unix_time_from_system() - session.saved_at
-
-	return (
-		simulation
-		. play_out(
-			_make_rallies(session, session.volley_count >= personal_best),
-			seconds_closed,
-			hits_left(personal_best, session.volley_count),
-		)
-	)
-
-
-static func _make_rallies(session: SessionState, starts_fresh: bool) -> Array[BallRally]:
-	var rallies: Array[BallRally] = []
-
-	for ball_key: String in session.rallies:
-		if not BallManager.is_owned_and_known(ball_key):
-			continue
-
-		var definition: BallDefinition = BallManager.get_item(ball_key)
-		var rally := BallRally.new(definition.stats, definition.speed_tiers)
-
-		if not starts_fresh:
-			rally.apply_save_dict(session.rallies[ball_key])
-
-		rallies.append(rally)
-
-	return rallies
+	return roundi(balls * seconds_played * play_rate.soul_per_ball_second())
