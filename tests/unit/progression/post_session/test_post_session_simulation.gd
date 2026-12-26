@@ -72,7 +72,7 @@ func test_balls_share_hits_left_in_turn() -> void:
 	assert_eq(second_rally.accumulated_soul, 3.0)
 
 
-func test_feeder_serves_next_ball_when_volley_reaches_personal_best() -> void:
+func test_volley_runs_to_personal_best_when_serve_finds_no_ball_in_play() -> void:
 	var first_rally := _make_rally()
 	var second_rally := _make_rally()
 	var feeder := _make_feeder([first_rally, second_rally])
@@ -100,6 +100,18 @@ func test_feeder_holds_serve_when_sam_is_at_capacity() -> void:
 	_make_simulation(true).play_out([_make_rally()], feeder, 2.0 * SERVE_INTERVAL, 1000)
 
 	assert_eq(feeder.served_count, 0)
+
+
+func test_feeder_restarts_countdown_when_miss_releases_held_serve() -> void:
+	_config.miss_rates = [1.0]
+
+	var rally := _make_rally()
+	var miss_seconds := 0.5 * _two_flights_seconds(rally)
+	var feeder := _make_feeder([_make_rally(), _make_rally()])
+
+	_make_simulation(true).play_out([rally], feeder, SERVE_INTERVAL + 0.5 * miss_seconds, HITS_LEFT)
+
+	assert_eq(feeder.served_count, 1)
 
 
 func _make_simulation(has_partner: bool) -> PostSessionSimulation:

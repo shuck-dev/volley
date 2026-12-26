@@ -44,7 +44,7 @@ func _init(
 	_personal_best = personal_best
 
 
-## Soul paid until no ball is in play or left to serve, or [param seconds] pass.
+## Soul paid over [param seconds], ending the volley under way after [param hits_left] more hits.
 func play_out(
 	rallies: Array[BallRally], feeder: PostSessionFeeder, seconds: float, hits_left: int
 ) -> int:

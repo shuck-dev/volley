@@ -36,8 +36,8 @@ static func hits_left(personal_best: int, volley_count: int) -> int:
 	return personal_best - volley_count
 
 
-# A save with no feeder, or from before the interval was recorded, leaves it at zero.
 static func _loaded_keys(session: SessionState) -> Array[String]:
+	# A save from before the feeder served between sessions has no interval, though it may hold balls.
 	if session.serve_interval <= 0.0:
 		return []
 

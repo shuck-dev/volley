@@ -6,7 +6,7 @@ extends Node
 ## The court whose play is recorded.
 @export var court: Court
 
-## Holds the feeder once the player owns it.
+## Stands the items the player owns in the venue.
 @export var item_placer: VenueItemPlacer
 
 
