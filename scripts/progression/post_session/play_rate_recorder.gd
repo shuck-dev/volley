@@ -25,8 +25,13 @@ func _is_recording() -> bool:
 
 
 func _on_soul_earned(points: int) -> void:
-	if _is_recording():
+	if _is_recording() and not _is_only_temporary_play():
 		SaveManager.play_rate.record_soul(points)
+
+
+# Such play records no time, so its soul would push the rate up.
+func _is_only_temporary_play() -> bool:
+	return BallTracker.has_ball_in_play() and BallTracker.count_owned_balls_in_play() == 0
 
 
 func _on_ball_missed(ball: Ball) -> void:

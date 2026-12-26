@@ -20,9 +20,10 @@ func test_soul_rate_favours_recent_play_when_earnings_rise() -> void:
 	_play_rate.record_play(1, PlayRateState.SOUL_HALF_LIFE_SECONDS)
 	_play_rate.record_soul(1800)
 
-	var plain_average := 2.0
+	# The older 600 soul and 600 seconds each count half.
+	var weighted_average := (300.0 + 1800.0) / (300.0 + 600.0)
 
-	assert_gt(_play_rate.soul_per_ball_second(), plain_average)
+	assert_almost_eq(_play_rate.soul_per_ball_second(), weighted_average, 0.001)
 
 
 func test_soul_rate_is_zero_when_nothing_was_played() -> void:
@@ -35,6 +36,17 @@ func test_ball_life_is_average_time_between_misses() -> void:
 		_play_rate.record_miss()
 
 	assert_almost_eq(_play_rate.ball_life_seconds(), 50.0, 0.01)
+
+
+func test_ball_life_favours_latest_ball_when_it_lasted_longer() -> void:
+	_play_rate.record_play(1, 10.0)
+	_play_rate.record_miss()
+	_play_rate.record_play(1, 100.0)
+	_play_rate.record_miss()
+
+	var plain_average := 55.0
+
+	assert_gt(_play_rate.ball_life_seconds(), plain_average + 1.0)
 
 
 func test_ball_life_is_all_time_played_when_no_ball_was_missed() -> void:

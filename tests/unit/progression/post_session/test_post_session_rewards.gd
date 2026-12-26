@@ -16,18 +16,18 @@ func before_each() -> void:
 func test_each_ball_earns_for_one_ball_life_when_game_is_closed_longer() -> void:
 	var balls := 2
 
-	var soul := PostSessionRewards.soul_earned(_play_rate, balls, ONE_DAY_SECONDS)
+	var soul := PostSessionRewards.calculate_soul(_play_rate, balls, ONE_DAY_SECONDS)
 
 	assert_eq(soul, balls * SOUL_PER_BALL_LIFE)
 
 
 func test_ball_earns_only_for_time_closed_when_game_reopens_within_ball_life() -> void:
-	var soul := PostSessionRewards.soul_earned(_play_rate, 1, 0.5 * BALL_LIFE_SECONDS)
+	var soul := PostSessionRewards.calculate_soul(_play_rate, 1, 0.5 * BALL_LIFE_SECONDS)
 
 	assert_eq(soul, 30)
 
 
 func test_ball_earns_nothing_when_clock_was_moved_back() -> void:
-	var soul := PostSessionRewards.soul_earned(_play_rate, 1, -ONE_DAY_SECONDS)
+	var soul := PostSessionRewards.calculate_soul(_play_rate, 1, -ONE_DAY_SECONDS)
 
 	assert_eq(soul, 0)

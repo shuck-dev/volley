@@ -12,7 +12,7 @@ static func pay() -> void:
 		return
 
 	var seconds_closed: float = Time.get_unix_time_from_system() - session.saved_at
-	var soul: int = soul_earned(SaveManager.play_rate, session.balls_in_play, seconds_closed)
+	var soul: int = calculate_soul(SaveManager.play_rate, session.balls_in_play, seconds_closed)
 
 	# Adding soul can save the game, so clearing first keeps the same balls from paying twice.
 	session.clear()
@@ -21,7 +21,7 @@ static func pay() -> void:
 
 
 ## Soul from [param balls] that each play for one ball life, or until [param seconds_closed] pass.
-static func soul_earned(play_rate: PlayRateState, balls: int, seconds_closed: float) -> int:
+static func calculate_soul(play_rate: PlayRateState, balls: int, seconds_closed: float) -> int:
 	var seconds_played: float = clampf(seconds_closed, 0.0, play_rate.ball_life_seconds())
 
 	return roundi(balls * seconds_played * play_rate.soul_per_ball_second())

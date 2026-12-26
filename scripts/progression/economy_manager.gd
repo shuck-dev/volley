@@ -2,7 +2,7 @@ extends Node
 
 signal soul_balance_changed(balance: int)
 
-## Emitted when soul is newly earned, leaving out refunds.
+## Emitted when soul is newly earned.
 signal soul_earned(points: int)
 
 
