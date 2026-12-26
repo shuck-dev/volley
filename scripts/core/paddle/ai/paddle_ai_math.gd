@@ -1,4 +1,4 @@
-## Pure maths for which ball the paddle AI plays, how it closes on it and how far off its aim lands.
+## Pure maths for which ball the paddle AI plays and how it closes on it.
 
 class_name PaddleAIMath
 extends RefCounted
@@ -17,14 +17,6 @@ static func approach_velocity(
 	var target_speed: float = minf(max_speed, sqrt(2.0 * acceleration * braking_room))
 
 	return move_toward(current_velocity, signf(difference) * target_speed, acceleration * delta)
-
-
-## Returns a normally distributed offset in pixels, clamped to twice [param noise_range].
-static func random_offset(noise_range: float) -> float:
-	if noise_range <= 0.0:
-		return 0.0
-
-	return clampf(randfn(0.0, noise_range), -noise_range * 2.0, noise_range * 2.0)
 
 
 ## The soonest arrival's index, or [param held_index] unless beaten by [param switch_lead] seconds.
@@ -47,7 +39,6 @@ static func choose_approach_index(
 	arrival_seconds: Array[float],
 	reachable: Array[bool],
 	held_index: int,
-	chases_unreachable: bool,
 	switch_lead: float,
 ) -> int:
 	var candidate_indices: Array[int] = []
@@ -56,7 +47,7 @@ static func choose_approach_index(
 	for index in arrival_seconds.size():
 		var seconds: float = arrival_seconds[index]
 
-		if is_finite(seconds) and not reachable[index] and not chases_unreachable:
+		if is_finite(seconds) and not reachable[index]:
 			continue
 
 		candidate_indices.append(index)

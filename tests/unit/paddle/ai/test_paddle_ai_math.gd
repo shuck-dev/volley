@@ -46,16 +46,14 @@ var approach_choice_cases: Array = (
 			"arrival_seconds",
 			"reachable",
 			"held_index",
-			"chases_unreachable",
 			"chosen_index",
 		],
 		[
-			[[2.0, 1.0, 3.0], [true, true, true], -1, false, 1],  # soonest ball played
-			[[1.0, 2.0], [false, true], -1, false, 1],  # unreachable ball skipped
-			[[1.0, 2.0], [false, true], 0, false, 1],  # held ball became unreachable
-			[[1.0, 2.0], [false, false], -1, false, -1],  # every ball out of reach
-			[[1.0, 2.0], [false, true], -1, true, 0],  # chasing unreachable ball
-			[[INF], [false], -1, false, 0],  # unknown arrival kept
+			[[2.0, 1.0, 3.0], [true, true, true], -1, 1],  # soonest ball played
+			[[1.0, 2.0], [false, true], -1, 1],  # unreachable ball skipped
+			[[1.0, 2.0], [false, true], 0, 1],  # held ball became unreachable
+			[[1.0, 2.0], [false, false], -1, -1],  # every ball out of reach
+			[[INF], [false], -1, 0],  # unknown arrival kept
 		]
 	)
 )
@@ -86,20 +84,6 @@ func test_approach_velocity_settles_without_turning_back() -> void:
 	assert_eq(velocity, 0.0)
 
 
-func test_noise_zero_returns_zero() -> void:
-	assert_eq(PaddleAIMath.random_offset(0.0), 0.0)
-
-
-func test_noise_produces_nonzero_values() -> void:
-	var nonzero_count := 0
-
-	for _sample_index in range(100):
-		if absf(PaddleAIMath.random_offset(20.0)) > 0.1:
-			nonzero_count += 1
-
-	assert_gt(nonzero_count, 50, "most noise samples should be nonzero")
-
-
 func test_paddle_ai_chooses_ball_to_play(row = use_parameters(first_arrival_cases)) -> void:
 	var arrival_seconds: Array[float] = []
 	arrival_seconds.assign(row.arrival_seconds)
@@ -124,7 +108,6 @@ func test_paddle_ai_chooses_approach_ball(row = use_parameters(approach_choice_c
 				arrival_seconds,
 				reachable,
 				row.held_index,
-				row.chases_unreachable,
 				SWITCH_LEAD,
 			)
 		),
