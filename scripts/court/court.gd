@@ -93,6 +93,20 @@ func ball_drop_point() -> Vector2:
 	return Vector2(court_ball_spawn.global_position.x, floor_top() - ball_drop_height)
 
 
+## Returns the hits made so far in the volley under way.
+func volley_count() -> int:
+	return _volley_streak_tracker.count
+
+
+## Returns the pixels a ball flies between Sam and the partner, or the wall with no partner.
+func flight_distance() -> float:
+	var far_side_x: float = (
+		wall.face_x() if partner_paddle == null else partner_spawn.global_position.x
+	)
+
+	return far_side_x - player_spawn.global_position.x
+
+
 func _start_volley_tracking() -> void:
 	_volley_streak_tracker = VolleyStreakTracker.new()
 	_volley_streak_tracker.volley_count_changed.connect(volley_count_changed.emit)
@@ -129,22 +143,6 @@ func _restore_partner() -> void:
 func _connect_progression_signals() -> void:
 	ProgressionManager.partner_recruited.connect(_on_partner_recruited)
 	autoplay_controller.autoplay_toggled.connect(_on_auto_play_changed)
-	SaveManager.saving.connect(_record_session)
-
-
-func _record_session() -> void:
-	var session: SessionState = SaveManager.session
-
-	session.saved_at = Time.get_unix_time_from_system()
-	session.autoplay_on = autoplay_controller.is_on()
-	session.volley_count = _volley_streak_tracker.count
-	session.rallies = BallTracker.rallies_in_play()
-	session.has_partner = partner_paddle != null
-	session.flight_distance = _far_side_x() - player_spawn.global_position.x
-
-
-func _far_side_x() -> float:
-	return wall.face_x() if partner_paddle == null else partner_spawn.global_position.x
 
 
 func _on_paddle_hit(_hitting_ball: Ball) -> void:
