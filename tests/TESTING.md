@@ -67,6 +67,7 @@ The function name is the whole title GUT shows, so it carries the meaning. A uni
 - **The player is implied.** The name states no player.
 - **No expectation, no `when`.** The name says what the player does, not what the test expects: `test_let_go_before_paying_and_get_soul_back`.
 - **Several checks along one flow.** A flow test asserts at each step of the flow.
+- **One test per flow.** Before adding a test, read the names in its file. When the player's actions match one, add to that test's setup and checks.
 
 ### Comment a test only for a why the code cannot state
 
@@ -74,7 +75,7 @@ A test comment follows the rule every other file follows: one line, a why the co
 
 ### Format the body as arrange / act / assert
 
-Split the test body into its testing-lifecycle chunks, one blank line between them: arrange (fixtures and preconditions), act (the single action under test), assert (the checks). A block of asserts starts on its own line, separated from the step above it.
+Split the test body into its testing-lifecycle chunks, one blank line between them: arrange (fixtures and preconditions), act (the single action under test), assert (the checks). A block of asserts starts on its own line, separated from the step above it. An act that returns a value has its own line and a named result. The expected value is named for what it is and never comes from the code under test.
 
 ```gdscript
 func test_grab_live_ball_and_release_over_court() -> void:
@@ -95,7 +96,7 @@ The `blank-lines` commit hook (`.ci/gdscript/check_gd_spacing.py`) inserts the a
 
 ### Pure logic gets tests with the change
 
-A change that adds or alters pure logic ships with its unit tests. Each piece of logic usually gets a normal case, an edge case, and an exceptional case.
+A change that adds or alters pure logic ships with its unit tests. Each piece of logic usually gets a normal case, an edge case, and an exceptional case. Layout maths gets the basic cases only, with none for pixel edges, near misses, clamps or the empty case.
 
 Everything else is covered only when the user asks for tests, or when they're the explicit deliverable of the task.
 
@@ -115,7 +116,7 @@ Prefer the signal asserts for behaviour that other systems hear; prefer public-s
 
 A table is for one calculation over several values, where the test's name is true of every row. Use `use_parameters` for it instead of N near-identical functions. One function runs once per row.
 
-A yes or no rule gets one plain test per case, each named for its case and its answer, such as `test_ball_out_of_reach_is_not_caught`. One name cannot state the answer for rows that expect `true` and rows that expect `false`.
+A yes or no rule gets one plain test per case, each named for its case and its answer, such as `test_ball_out_of_reach_is_not_caught`. One name cannot state the answer for rows that expect `true` and rows that expect `false`. `.ci/gdscript/check_test_tables.py` enforces this in `tests/unit`. It reads the last column as the expected answer.
 
 Build the table with `ParameterFactory.named_parameters` so each row reads by column name (`row.time_to_contact`) instead of index (`row[0]`). Declare it at script level. A row may carry a short trailing comment naming the case it proves, such as `# one wind-up away: start at normal speed`. A row that needs more than that is a row to split into a test with a name:
 
@@ -132,12 +133,11 @@ var speed_scale_cases: Array = ParameterFactory.named_parameters(
 
 
 func test_anticipated_speed_scale(row = use_parameters(speed_scale_cases)) -> void:
-	assert_eq(
-		PaddleSwingMath.anticipated_speed_scale(
-			row.time_to_contact, row.contact_frame, row.fps, MAX_SPEED_SCALE
-		),
-		row.expected
+	var speed_scale: float = PaddleSwingMath.anticipated_speed_scale(
+		row.time_to_contact, row.contact_frame, row.fps, MAX_SPEED_SCALE
 	)
+
+	assert_eq(speed_scale, row.expected)
 ```
 
 One calculation copied into a function per value collapses into a table like this one. This example is abridged; the full table lives in `tests/unit/paddle/test_paddle_swing_math.gd`.
