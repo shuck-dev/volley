@@ -32,16 +32,22 @@ def has_bot_document(issue):
     return bool(issue["documents"]["nodes"])
 
 
-def is_eligible(issue):
-    """Return whether the bot may take the issue: a triaged, unassigned bug with no PR and no bot document."""
+def refusal_reasons(issue):
+    """Return why the bot may not take the issue, one phrase for each rule it fails."""
 
-    return (
-        issue["state"]["id"] in ELIGIBLE_STATE_IDS
-        and issue["assignee"] is None
-        and has_bug_label(issue)
-        and not has_linked_pull_request(issue)
-        and not has_bot_document(issue)
+    rules = (
+        (issue["state"]["id"] not in ELIGIBLE_STATE_IDS, "is not in Ready or the Vault"),
+        (issue["assignee"] is not None, "has an assignee"),
+        (not has_bug_label(issue), f"has no `{BUG_LABEL}` label in the `{BUG_LABEL_GROUP}` group"),
+        (has_linked_pull_request(issue), "has a linked pull request"),
+        (has_bot_document(issue), "holds a bug bot document (delete the document to allow a retry)"),
     )
+
+    return [reason for failed, reason in rules if failed]
+
+
+def is_eligible(issue):
+    return not refusal_reasons(issue)
 
 
 def priority_rank(issue):
