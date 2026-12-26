@@ -102,8 +102,9 @@ func test_predicts_no_racket_return_when_ball_has_no_time_to_come_back() -> void
 func test_soonest_arrival_is_one_with_fewest_seconds_left() -> void:
 	var late := FlightPrediction.Arrival.new(0.0, 3.0)
 	var early := FlightPrediction.Arrival.new(0.0, 1.0)
+	var later := FlightPrediction.Arrival.new(0.0, 2.0)
 
-	assert_eq(FlightPrediction.soonest([late, early]), early)
+	assert_eq(FlightPrediction.soonest([late, early, later]), early)
 
 
 func _predict_between_returns(start_y: float, max_seconds: float) -> FlightPrediction.Arrival:
