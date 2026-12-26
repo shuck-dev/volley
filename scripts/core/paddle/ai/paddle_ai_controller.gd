@@ -1,9 +1,6 @@
 @abstract class_name PaddleAIController
 extends Node
 
-## Seconds between fresh looks at where the next ball comes back.
-const RETURN_LOOK_SECONDS := 0.25
-
 ## Coarser than a physics step, as the waiting spot needs no exact arrival.
 const RETURN_STEP_SECONDS := 1.0 / 30.0
 
@@ -12,7 +9,7 @@ const RETURN_STEP_SECONDS := 1.0 / 30.0
 ## The paddle this controller drives.
 var paddle: Paddle
 
-## The paddle across the court, or null when only the wall returns the ball.
+## The paddle whose returns this one waits for, if it has been given one.
 var opponent: Paddle
 
 var _enabled := false
@@ -31,10 +28,8 @@ func _physics_process(delta: float) -> void:
 
 	var approaching: Array[Ball] = _approaching_balls()
 
-	_look_for_next_return(delta)
-
 	if approaching.is_empty():
-		_wait_for_ball()
+		_wait_for_ball(delta)
 
 		return
 
@@ -99,7 +94,7 @@ func _approach_first_arrival(approaching: Array[Ball], delta: float) -> void:
 	)
 
 	if chosen_index < 0:
-		_wait_for_ball()
+		_wait_for_ball(delta)
 
 		return
 
@@ -109,11 +104,14 @@ func _approach_first_arrival(approaching: Array[Ball], delta: float) -> void:
 	_track(arrivals[chosen_index], delta)
 
 
-func _wait_for_ball() -> void:
+func _wait_for_ball(delta: float) -> void:
 	_end_approach()
 
-	if not BallTracker.get_balls().is_empty():
-		_drift_to(_waiting_y)
+	if BallTracker.get_balls().is_empty():
+		return
+
+	_look_for_next_return(delta)
+	_drift_to(_waiting_y)
 
 
 func _look_for_next_return(delta: float) -> void:
@@ -122,7 +120,7 @@ func _look_for_next_return(delta: float) -> void:
 	if _seconds_to_look > 0.0:
 		return
 
-	_seconds_to_look = RETURN_LOOK_SECONDS
+	_seconds_to_look = config.return_look_seconds
 
 	var next_return: FlightPrediction.Arrival = _next_return()
 
@@ -135,18 +133,18 @@ func _look_for_next_return(delta: float) -> void:
 
 
 func _next_return() -> FlightPrediction.Arrival:
-	var soonest: FlightPrediction.Arrival = null
+	var returns: Array[FlightPrediction.Arrival] = []
 
 	for ball in BallTracker.get_balls():
-		if not ball.is_in_play() or _court_side_sign() * ball.linear_velocity.x > 0.0:
+		if not ball.is_in_play() or _ball_approaches(ball):
 			continue
 
-		var candidate: FlightPrediction.Arrival = _predict_return(ball)
+		var ball_return: FlightPrediction.Arrival = _predict_return(ball)
 
-		if candidate != null and (soonest == null or candidate.seconds < soonest.seconds):
-			soonest = candidate
+		if ball_return != null:
+			returns.append(ball_return)
 
-	return soonest
+	return FlightPrediction.soonest(returns)
 
 
 func _can_reach(ball: Ball, arrival: FlightPrediction.Arrival) -> bool:
@@ -182,6 +180,9 @@ func _begin_approach(approaching_ball: Ball) -> void:
 	_approach = PaddleApproach.new(
 		approaching_ball, config.reaction_delay_frames, PaddleAIMath.random_offset(config.noise)
 	)
+
+	# The next wait then opens with a fresh look, not the spot from before this approach.
+	_seconds_to_look = 0.0
 
 
 func _end_approach() -> void:
@@ -251,27 +252,38 @@ func _max_speed() -> float:
 func _drift_to(target_y: float) -> void:
 	var difference: float = target_y - paddle.position.y
 
-	var drift_speed: float = _max_speed() * config.centre_drift_scale
+	var drift_speed: float = _max_speed() * config.waiting_drift_scale
 	var drift_velocity: float = clampf(difference, -drift_speed, drift_speed)
 
 	var smoothed_velocity: float = lerpf(
-		paddle.velocity.y, drift_velocity, config.centre_drift_smoothing
+		paddle.velocity.y, drift_velocity, config.waiting_drift_smoothing
 	)
 
 	paddle.drive(smoothed_velocity)
 
 
 func _predict_return(outgoing_ball: Ball) -> FlightPrediction.Arrival:
+	var racket_return: FlightPrediction.Arrival = _predict_opponent_return(outgoing_ball)
+
+	if racket_return != null:
+		return racket_return
+
+	# A ball already past the opponent comes back off the wall behind them.
+	return FlightPrediction.predict_wall_return(
+		outgoing_ball, _racket_x(), RETURN_STEP_SECONDS, config.return_prediction_seconds
+	)
+
+
+func _predict_opponent_return(outgoing_ball: Ball) -> FlightPrediction.Arrival:
 	if opponent == null:
-		return FlightPrediction.predict_wall_return(
-			outgoing_ball, _racket_x(), RETURN_STEP_SECONDS, config.return_prediction_seconds
-		)
+		return null
 
 	return (
 		FlightPrediction
-		. predict_opponent_return(
+		. predict_racket_return(
 			outgoing_ball,
-			opponent,
+			opponent.racket_hitbox.global_position.x,
+			opponent.get_return_angle_floor_degrees(),
 			_racket_x(),
 			RETURN_STEP_SECONDS,
 			config.return_prediction_seconds,
