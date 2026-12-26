@@ -195,7 +195,7 @@ func _settle_distance(arrival_y: float) -> float:
 	return config.snap_threshold
 
 
-# A ball that will not reach the paddle in time is shadowed at its current height.
+# A ball with no predicted arrival is shadowed at its current height.
 func _track(arrival: FlightPrediction.Arrival, delta: float) -> void:
 	var arrival_y: float = (
 		arrival.position_y if arrival != null else _approach.ball.global_position.y
