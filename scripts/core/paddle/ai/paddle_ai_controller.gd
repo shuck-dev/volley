@@ -51,9 +51,13 @@ func _ball_approaches(target: Ball) -> bool:
 	var direction: float = _court_side_sign()
 
 	return (
-		direction * target.linear_velocity.x > 0.0
+		_heads_to_this_side(target)
 		and direction * target.global_position.x < direction * _racket_x()
 	)
+
+
+func _heads_to_this_side(target: Ball) -> bool:
+	return _court_side_sign() * target.linear_velocity.x > 0.0
 
 
 func _racket_x() -> float:
@@ -136,7 +140,7 @@ func _next_return() -> FlightPrediction.Arrival:
 	var returns: Array[FlightPrediction.Arrival] = []
 
 	for ball in BallTracker.get_balls():
-		if not ball.is_in_play() or _ball_approaches(ball):
+		if not ball.is_in_play() or _heads_to_this_side(ball):
 			continue
 
 		var ball_return: FlightPrediction.Arrival = _predict_return(ball)
