@@ -20,7 +20,7 @@ var target_cases: Array = (
 	. named_parameters(
 		["current_y", "arrival_y", "grounded", "expected"],
 		[
-			[40.0, 0.0, false, 40.0],  # holds still inside hit window
+			[60.0, 0.0, false, 60.0],  # holds still inside hit window
 			[200.0, 0.0, false, 90.0],  # moves to near edge of hit window
 			[330.0, 250.0, false, 300.0],  # stops at court bound
 			[200.0, 350.0, true, 300.0],  # crouches for low ball
