@@ -4,12 +4,26 @@ A GitHub Action diagnoses a triaged bug, so a root-cause analysis is waiting for
 
 ## What a run does
 
-1. **Pick** (no model). The script takes the next eligible bug: in Ready or the Vault, with the `bug` label in the `tech` group, no assignee and no linked pull request. Highest Linear priority goes first, then oldest, with no priority last.
+1. **Pick** (no model). The script takes the next eligible bug: in Ready or the Vault, with the `bug` label in the `tech` group, no assignee, no linked pull request and no bug bot document. Highest Linear priority goes first, then oldest, with no priority last.
 2. **Root-cause analysis** (read-only). The `root-cause-analyst` agent traces the bug to a file and line and says whether a headless test could reproduce it. The job summary shows the diagnosis, and a real run also writes it to the issue as a Linear document.
 
 ## Running it
 
-Run the workflow by hand from the Actions tab with `dry_run` on, which is the default. Name a bug in `issue`, or leave it blank. It labels nothing, comments nothing and writes no Linear document. A run with `dry_run` off moves the picked bug to Dispatched before the analysis, so no later run takes it, then writes the diagnosis to the issue as a Linear document. A failed real run returns the bug to the state it came from, and a cancelled run leaves it in Dispatched. A failed hand-off of the pick between jobs leaves it in Dispatched too. The release only happens while the bug is still Dispatched and unassigned, so a person's change stands, and a released bug is eligible again at once.
+Run the workflow by hand from the Actions tab with `dry_run` on, which is the default. Name a bug in `issue`, or leave it blank. A dry run changes nothing in Linear.
+
+A run with `dry_run` off moves the picked bug to Dispatched before the analysis. When the run ends, the bot returns the bug to the state it came from. If a person has moved or assigned the bug since the pick, then the bot leaves it as it is. If the run is cancelled or a job fails to receive the pick, then the bug stays in Dispatched.
+
+### The bug bot document
+
+A real run that tries a bug leaves a Linear document on the issue, with a title ending in `(bug bot)`. The document holds the diagnosis, or what the bot has when there is none. The picker skips every bug holding such a document, including a bug named in `issue`. To have the bot try a bug again, delete the document.
+
+A run that stops at its turn or budget cap has tried the bug. If an outage or the subscription usage limit ends the analysis, then the bot writes no document and a later run can pick the bug again. The same applies when the analysis produces no run record or the document write fails.
+
+### Secrets in the text
+
+Before publishing, the bot checks the model's text and the issue title for the preflight's fake canary, a token or key held by the job, and anything shaped like an Anthropic token. The check matches plain text only. If it finds one, then the job summary and the Linear document say the text was withheld, and the run fails. The analysis job runs the same check before it uploads the run record. The issue title and description are already public on GitHub through the issue sync.
+
+## Setup
 
 Set the repository variable `BUG_BOT_VOLLEY_AI_REF` to a reviewed 40-character volley-ai commit sha first. The job fails without one, because the skills and agents it stages come from that checkout.
 
