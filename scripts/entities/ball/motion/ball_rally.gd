@@ -59,9 +59,8 @@ func to_save_dict() -> Dictionary:
 	}
 
 
-## Restores a rally's progress, holding its tier and speed to this ball's own ladder.
+## Restores a rally's progress, reading an absent key as the start of a rally.
 func apply_save_dict(data: Dictionary) -> void:
-	pace.current_tier = clampi(SaveSlice.read_int(data, "tier"), 0, pace.tiers.tier_count() - 1)
-	pace.speed = clampf(SaveSlice.read_float(data, "speed"), pace.tier_floor, pace.tier_ceiling)
+	pace.restore(SaveSlice.read_int(data, "tier"), SaveSlice.read_float(data, "speed"))
 	soul_multiplier = SaveSlice.read_float(data, "soul_multiplier", BASE_SOUL_MULTIPLIER)
 	accumulated_soul = SaveSlice.read_float(data, "accumulated_soul")

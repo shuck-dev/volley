@@ -92,7 +92,7 @@ func count_balls_in_play() -> int:
 	return count
 
 
-## The progress of each owned ball's rally, keyed by ball, leaving out balls at rest.
+## The rally progress of each ball in play, keyed by ball and leaving out temporary ones.
 func rallies_in_play() -> Dictionary[String, Dictionary]:
 	var rallies: Dictionary[String, Dictionary] = {}
 

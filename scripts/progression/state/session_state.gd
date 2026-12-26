@@ -11,6 +11,9 @@ var autoplay_on := false
 ## Hits made so far in the volley under way.
 var volley_count := 0
 
+## How far a ball flies between Sam and whatever returns it, in pixels.
+var flight_distance := 0.0
+
 ## Each ball in play mapped to its rally, as [method BallRally.to_save_dict] writes it.
 var rallies: Dictionary[String, Dictionary] = {}
 
@@ -20,6 +23,7 @@ func clear() -> void:
 	saved_at = 0.0
 	autoplay_on = false
 	volley_count = 0
+	flight_distance = 0.0
 	rallies = {}
 
 
@@ -29,6 +33,7 @@ func to_save_dict() -> Dictionary:
 		"saved_at": saved_at,
 		"autoplay_on": autoplay_on,
 		"volley_count": volley_count,
+		"flight_distance": flight_distance,
 		"rallies": rallies,
 	}
 
@@ -38,6 +43,7 @@ func apply_save_dict(data: Dictionary) -> void:
 	saved_at = read_float(data, "saved_at")
 	autoplay_on = read_bool(data, "autoplay_on")
 	volley_count = read_int(data, "volley_count")
+	flight_distance = read_float(data, "flight_distance")
 	rallies = {}
 
 	var saved_rallies: Dictionary = read_dict(data, "rallies")

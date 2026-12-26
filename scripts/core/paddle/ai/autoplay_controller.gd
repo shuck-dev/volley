@@ -15,7 +15,7 @@ func toggle() -> void:
 	autoplay_toggled.emit(_enabled)
 
 
-## Whether autoplay is moving the paddle.
+## Whether autoplay is switched on, even with no ball in play.
 func is_on() -> bool:
 	return _enabled
 

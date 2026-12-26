@@ -76,8 +76,6 @@ func save() -> void:
 	if _save_locks > 0:
 		return
 
-	session.saved_at = Time.get_unix_time_from_system()
-
 	saving.emit()
 
 	_write_to_disk()
