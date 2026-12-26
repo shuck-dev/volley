@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Check that no parameter table under tests/unit expects true in some rows and false in others.
-The last column is the expected answer, so a yes or no rule gets one plain test per case."""
+The last column is the expected answer, so a yes or no rule gets one plain test per behaviour."""
 
 import re
 import sys
@@ -194,7 +194,7 @@ def main(paths):
         for name, line in mixed_tables(Path(path).read_text(encoding="utf-8")):
             failed = True
             print(f"{path}:{line}: `{name}` expects true in some rows and false in others, "
-                  f"give each case its own test, see {SECTION}")
+                  f"give each behaviour its own test, see {SECTION}")
 
     return 1 if failed else 0
 

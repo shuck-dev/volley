@@ -62,6 +62,7 @@ class Fails(unittest.TestCase):
 
         self.assertEqual(status, 1)
         self.assertIn("tests/unit/test_reach.gd:4: `reach_cases`", output)
+        self.assertIn("give each behaviour its own test", output)
         self.assertIn("tests/TESTING.md, Parameterised tests", output)
 
     def test_a_table_written_in_the_test_signature_is_named_for_the_test(self):
