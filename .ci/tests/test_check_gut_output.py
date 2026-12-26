@@ -37,7 +37,7 @@ def run(lines, github=False):
 
 
 class PassesCleanOutput(unittest.TestCase):
-    def test_a_clean_run_passes_and_prints_the_summary(self):
+    def test_gate_passes_clean_run_and_prints_summary(self):
         status, printed = run(["noise"] + SUMMARY)
 
         self.assertEqual(status, 0)
@@ -46,16 +46,16 @@ class PassesCleanOutput(unittest.TestCase):
 
 
 class FiltersColdCacheUids(unittest.TestCase):
-    def test_cold_uid_warning_and_its_paired_error_pass_without_a_warning(self):
+    def test_gate_drops_cold_uid_warning_and_paired_load_error(self):
         lines = [COLD_UID.replace("assets/ui/panel.png", "ui/theme.tres"), FAILED_LOADING]
 
         self.assertEqual(errors_of(*lines), [])
         self.assertEqual(warnings_of(*lines), [])
 
-    def test_a_failed_load_the_uid_warning_did_not_name_still_fails(self):
+    def test_gate_fails_load_error_when_uid_warning_does_not_name_resource(self):
         self.assertEqual(errors_of(COLD_UID, FAILED_LOADING), [FAILED_LOADING])
 
-    def test_a_failed_load_before_its_uid_warning_still_fails(self):
+    def test_gate_fails_load_error_when_uid_warning_follows(self):
         self.assertEqual(errors_of(FAILED_LOADING, COLD_UID.replace("assets/ui/panel.png", "ui/theme.tres")), [FAILED_LOADING])
 
 
@@ -65,10 +65,10 @@ class FiltersMissingArt(unittest.TestCase):
         "res://assets/ui/panel.png"
     )
 
-    def test_a_scene_referencing_missing_art_and_its_failed_load_pass(self):
+    def test_gate_passes_missing_art_reference_and_load_error(self):
         self.assertEqual(errors_of(self.PARSE_ERROR, FAILED_LOADING), [])
 
-    def test_a_scene_referencing_a_theme_that_failed_on_missing_art_passes(self):
+    def test_gate_passes_reference_to_theme_when_theme_failed_on_missing_art(self):
         scene = (
             "ERROR: res://scenes/shop.tscn:21 - Parse Error: [ext_resource] referenced non-existent resource at: "
             "res://ui/theme.tres."
@@ -76,7 +76,7 @@ class FiltersMissingArt(unittest.TestCase):
 
         self.assertEqual(errors_of(self.PARSE_ERROR, FAILED_LOADING, scene), [])
 
-    def test_a_reference_to_a_resource_with_no_art_failure_before_it_fails(self):
+    def test_gate_fails_resource_reference_when_no_art_failure_precedes(self):
         scene = (
             "ERROR: res://scenes/shop.tscn:21 - Parse Error: [ext_resource] referenced non-existent resource at: "
             "res://ui/theme.tres."
@@ -84,15 +84,15 @@ class FiltersMissingArt(unittest.TestCase):
 
         self.assertEqual(errors_of(scene, self.PARSE_ERROR), [scene])
 
-    def test_a_standalone_failed_load_of_a_resource_fails(self):
+    def test_gate_fails_lone_resource_load_error(self):
         self.assertEqual(errors_of(FAILED_LOADING), [FAILED_LOADING])
 
-    def test_a_failed_load_of_media_passes(self):
+    def test_gate_passes_media_load_error(self):
         for extension in ("png", "wav", "svg"):
             with self.subTest(extension=extension):
                 self.assertEqual(errors_of(f"ERROR: Failed loading resource: res://assets/a.{extension}."), [])
 
-    def test_a_missing_scene_reference_fails(self):
+    def test_gate_fails_missing_scene_reference(self):
         line = (
             "ERROR: res://levels/a.tscn:4 - Parse Error: [ext_resource] referenced non-existent resource at: "
             "res://levels/b.tscn"
@@ -100,26 +100,26 @@ class FiltersMissingArt(unittest.TestCase):
 
         self.assertEqual(errors_of(line), [line])
 
-    def test_a_missing_media_reference_outside_assets_fails(self):
+    def test_gate_fails_missing_media_reference_outside_assets(self):
         line = self.PARSE_ERROR.replace("res://assets/ui", "res://tests/ui")
 
         self.assertEqual(errors_of(line), [line])
 
 
 class FiltersMissingImportedAudio(unittest.TestCase):
-    def test_both_reports_of_an_audio_pointer_without_an_import_pass(self):
+    def test_gate_passes_both_audio_errors_when_audio_file_has_no_import(self):
         path = "res://.godot/imported/hit.wav-0123abcdef.sample"
 
         self.assertEqual(errors_of(f"ERROR: Cannot open file '{path}'.", f"ERROR: Failed loading resource: {path}."), [])
 
-    def test_an_imported_file_of_another_kind_still_fails(self):
+    def test_gate_fails_load_error_for_imported_non_audio_file(self):
         line = "ERROR: Failed loading resource: res://.godot/imported/ball.tscn-0123abcdef.scn."
 
         self.assertEqual(errors_of(line), [line])
 
 
 class ReportsOtherLines(unittest.TestCase):
-    def test_warnings_are_reported_not_blocking(self):
+    def test_gate_reports_warnings_and_passes(self):
         status, printed = run(["WARNING: odd thing", "USER WARNING: other thing"] + SUMMARY)
 
         self.assertEqual(status, 0)
@@ -131,12 +131,12 @@ class ReportsOtherLines(unittest.TestCase):
             with self.subTest(kind=kind):
                 self.assertEqual(len(errors_of(f"{kind}: broke")), 1)
 
-    def test_an_indented_or_embedded_error_word_does_not_fail(self):
+    def test_indented_or_embedded_error_word_does_not_fail(self):
         self.assertEqual(errors_of("  ERROR: indented", "an ERROR: embedded"), [])
 
 
 class FailsOnOrphans(unittest.TestCase):
-    def test_a_per_test_orphan_count_fails_and_hides_the_summary(self):
+    def test_gate_fails_and_hides_summary_when_test_leaves_orphans(self):
         status, printed = run(SUMMARY + [ORPHANS])
 
         self.assertEqual(status, 1)
@@ -155,12 +155,12 @@ class FailsOnOrphans(unittest.TestCase):
 
 
 class ShapesTheReport(unittest.TestCase):
-    def test_plain_report_ends_each_group_with_a_gate_line(self):
+    def test_plain_report_ends_each_group_with_gate_line(self):
         _, printed = run(["ERROR: broke"])
 
         self.assertEqual(printed, "1:ERROR: broke\nci gate: Errors in test output\n")
 
-    def test_github_report_leads_each_group_with_an_annotation(self):
+    def test_github_report_leads_each_group_with_annotation(self):
         _, printed = run(["WARNING: odd", "ERROR: broke", ORPHANS], github=True)
 
         self.assertEqual(
@@ -175,7 +175,7 @@ class ShapesTheReport(unittest.TestCase):
             ],
         )
 
-    def test_a_long_group_is_capped_with_a_count_of_the_rest(self):
+    def test_report_caps_long_group_and_counts_rest(self):
         _, printed = run(["ERROR: broke"] * (gate.MAX_LINES_SHOWN + 5))
 
         self.assertTrue("... and 5 more" in printed)
@@ -183,14 +183,14 @@ class ShapesTheReport(unittest.TestCase):
 
 
 class ReadsOutput(unittest.TestCase):
-    def test_colour_codes_are_stripped_before_matching(self):
+    def test_gate_strips_colour_codes_when_reading_file(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "out.txt"
             path.write_text("\x1b[31mERROR: broke\x1b[0m\n\x1b[1mTests     3\x1b[0m\n", encoding="utf-8")
 
             self.assertEqual(gate.read_lines(path), ["ERROR: broke", "Tests     3"])
 
-    def test_non_utf8_stdin_is_read_with_replacement_characters(self):
+    def test_gate_replaces_invalid_bytes_when_reading_stdin(self):
         stdin = io.TextIOWrapper(io.BytesIO(b"Tests 1\n\xff\xfe bad\n"))
 
         with mock.patch.object(gate.sys, "stdin", stdin):
@@ -198,7 +198,7 @@ class ReadsOutput(unittest.TestCase):
 
         self.assertEqual(lines, ["Tests 1", "\ufffd\ufffd bad"])
 
-    def test_a_missing_file_is_reported_and_fails(self):
+    def test_gate_fails_and_reports_missing_file(self):
         with contextlib.redirect_stderr(io.StringIO()) as problem:
             status = gate.main(["/nonexistent/zz_gut_output.txt"])
 
@@ -214,16 +214,16 @@ class WritesStepSummary(unittest.TestCase):
 
             return destination.read_text(encoding="utf-8")
 
-    def test_summary_lines_go_in_a_fenced_block(self):
+    def test_step_summary_puts_summary_lines_in_fenced_block(self):
         self.assertEqual(
             self.write(["noise", "Tests     3"]),
             "## Run Tests Summary\n```\nTests     3\n```\n",
         )
 
-    def test_no_summary_lines_says_so(self):
+    def test_step_summary_says_when_there_are_no_summary_lines(self):
         self.assertTrue(gate.NO_SUMMARY_TEXT in self.write(["noise"]))
 
-    def test_a_missing_summary_destination_fails_loudly(self):
+    def test_step_summary_fails_and_reports_when_destination_is_unset(self):
         with (
             mock.patch.dict(gate.os.environ, clear=True),
             contextlib.redirect_stderr(io.StringIO()) as problem,

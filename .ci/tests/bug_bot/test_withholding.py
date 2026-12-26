@@ -47,7 +47,7 @@ class PublishedTextTests(unittest.TestCase):
         self.assertIn("Ball sticks", published)
         self.assertNotIn("withheld", published)
 
-    def test_a_secret_in_any_model_or_issue_text_publishes_none_of_it(self) -> None:
+    def test_report_publishes_no_model_or_issue_text_when_secret_is_found(self) -> None:
         cases = {
             "summary": (PICK, make_run(structured_output={**OUTPUT, "summary": f"Saw {TOKEN}"})),
             "location": (PICK, make_run(structured_output={**OUTPUT, "location": secret_check.CANARY})),
@@ -65,7 +65,7 @@ class PublishedTextTests(unittest.TestCase):
                 for text in (TOKEN, secret_check.CANARY, "scripts/ball.gd", "Wrong flag.", "Throw twice.", "Ball sticks"):
                     self.assertNotIn(text, published)
 
-    def test_the_linear_key_is_caught_by_its_value(self) -> None:
+    def test_linear_key_is_caught_by_value(self) -> None:
         with patch.dict(os.environ, {"LINEAR_API_KEY": "invented-linear-value"}):
             published = self.published(PICK, make_run(partial_text="invented-linear-value", structured_output=None))
 
@@ -73,7 +73,7 @@ class PublishedTextTests(unittest.TestCase):
 
 
 class DocumentTitleTests(unittest.TestCase):
-    def test_every_document_title_ends_with_the_suffix_the_picker_skips(self) -> None:
+    def test_every_document_title_ends_with_suffix_skipped_by_picker(self) -> None:
         runs = {"root cause": make_run(), "no diagnosis": make_run(structured_output=None), "withheld": make_run(withheld=True)}
 
         for name, run in runs.items():
@@ -109,14 +109,14 @@ class StageRecordTests(unittest.TestCase):
 
             return code, json.loads((Path(folder) / "run.json").read_text())
 
-    def test_a_clean_run_keeps_its_text(self) -> None:
+    def test_clean_run_keeps_text(self) -> None:
         code, run = self.run_stage_main("Likely in ball.gd")
 
         self.assertEqual(code, 0)
         self.assertFalse(run["withheld"])
         self.assertEqual(run["partial_text"], "Likely in ball.gd")
 
-    def test_stderr_reaches_the_log_redacted(self) -> None:
+    def test_stderr_reaches_log_redacted(self) -> None:
         stderr = f"401 for invented-claude-value\nalso {TOKEN} and {secret_check.CANARY}\n"
 
         self.run_stage_main("Notes", {"CLAUDE_CODE_OAUTH_TOKEN": "invented-claude-value"}, stderr)
@@ -126,7 +126,7 @@ class StageRecordTests(unittest.TestCase):
         for secret in ("invented-claude-value", TOKEN, secret_check.CANARY):
             self.assertNotIn(secret, self.log)
 
-    def test_no_stderr_line_reads_as_a_workflow_command(self) -> None:
+    def test_no_stderr_line_reads_as_workflow_command(self) -> None:
         self.run_stage_main("Notes", stderr="::add-mask::x\n  ::error::fake\rok\r::stop-commands::y")
 
         lines = self.log.splitlines()
@@ -139,7 +139,7 @@ class StageRecordTests(unittest.TestCase):
 
         self.assertEqual(self.log, "")
 
-    def test_the_run_record_drops_text_holding_the_claude_token(self) -> None:
+    def test_run_record_drops_text_holding_claude_token(self) -> None:
         code, run = self.run_stage_main("saw invented-claude-value", {"CLAUDE_CODE_OAUTH_TOKEN": "invented-claude-value"})
 
         self.assertEqual(code, 1)

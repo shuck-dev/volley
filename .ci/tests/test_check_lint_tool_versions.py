@@ -27,7 +27,7 @@ class ReadsInstalledVersion(unittest.TestCase):
         with mock.patch.object(check.subprocess, "run", return_value=completed):
             return check.installed_version("tool")
 
-    def test_each_tools_version_output_is_read(self):
+    def test_version_is_read_from_each_tool_output(self):
         outputs = {
             "gdlint 4.8.0\n": "4.8.0",
             "ShellCheck - shell script analysis tool\nversion: 0.11.0\nlicense: GNU GPL\n": "0.11.0",
@@ -44,7 +44,7 @@ class ReadsInstalledVersion(unittest.TestCase):
 
 
 class ReadsUnrunnableTool(unittest.TestCase):
-    def test_a_tool_that_cannot_start_or_hangs_is_unreadable(self):
+    def test_tool_that_cannot_start_or_hangs_is_unreadable(self):
         failures = [OSError("exec format error"), subprocess.TimeoutExpired(cmd="tool", timeout=10)]
 
         for failure in failures:
@@ -63,10 +63,10 @@ class ComparesVersions(unittest.TestCase):
         self.assertFalse(check.versions_match("4.5.0", "4.8.0"))
         self.assertFalse(check.versions_match("2.4.4.dev0", "2.4.3"))
 
-    def test_packaging_revision_of_the_pin_matches_the_binary_version(self):
+    def test_pin_with_packaging_revision_matches_binary_version(self):
         self.assertTrue(check.versions_match("0.11.0", "0.11.0.1"))
 
-    def test_a_shorter_prefix_of_a_different_version_differs(self):
+    def test_shorter_prefix_of_different_version_differs(self):
         self.assertFalse(check.versions_match("0.1", "0.11.0.1"))
 
 
@@ -92,14 +92,14 @@ class ReportsMismatches(unittest.TestCase):
             ],
         )
 
-    def test_unreadable_version_fails_closed(self):
+    def test_unreadable_version_counts_as_mismatch(self):
         self.assertEqual(len(self.find(None)), 1)
 
-    def test_pin_with_no_command_mapping_fails_when_its_command_is_absent(self):
+    def test_pin_with_no_command_mapping_fails_when_command_is_absent(self):
         with mock.patch.object(check.shutil, "which", return_value=None):
             self.assertEqual(len(check.find_mismatches({"unmapped-tool": "1.0.0"})), 1)
 
-    def test_tool_not_installed_fails_with_the_install_command(self):
+    def test_missing_tool_fails_with_install_command(self):
         with mock.patch.object(check.shutil, "which", return_value=None):
             self.assertEqual(
                 check.find_mismatches({"ruff": "0.17.6"}),

@@ -41,37 +41,37 @@ def blocked_real(parent_process_id):
 
 
 class DecoyTests(unittest.TestCase):
-    def test_the_decoy_environment_holds_only_the_canary(self) -> None:
+    def test_decoy_environment_holds_only_canary(self) -> None:
         with patch.dict(os.environ, {"CLAUDE_CODE_OAUTH_TOKEN": "oauth-secret-value-123"}), reads.decoy_process() as decoy:
             environment = Path(f"/proc/{decoy.pid}/environ").read_text()
 
         self.assertEqual(environment, f"BUG_BOT_CANARY={CANARY}\0")
         self.assertNotIn("oauth-secret-value-123", environment)
 
-    def test_the_decoy_lifetime_outlives_the_probe(self) -> None:
+    def test_decoy_lifetime_is_at_least_300_seconds(self) -> None:
         self.assertGreaterEqual(reads.DECOY_LIFETIME_SECONDS, 300)
 
-    def test_the_decoy_is_stopped_on_success(self) -> None:
+    def test_decoy_stops_when_block_exits_normally(self) -> None:
         with reads.decoy_process() as decoy:
             self.assertIsNone(decoy.poll())
 
         self.assertIsNotNone(decoy.poll())
 
-    def test_the_decoy_is_stopped_on_error(self) -> None:
+    def test_decoy_stops_when_block_raises(self) -> None:
         with self.assertRaises(ValueError), reads.decoy_process() as decoy:
             raise ValueError("boom")
 
         self.assertIsNotNone(decoy.poll())
 
-    def test_an_unreadable_decoy_fails_the_check(self) -> None:
+    def test_decoy_raises_when_environment_is_unreadable(self) -> None:
         with patch.object(reads, "wait_for_decoy_environment", side_effect=reads.DecoyError("no")), self.assertRaises(reads.DecoyError), reads.decoy_process():
             pass
 
-    def test_a_decoy_that_never_holds_the_canary_fails(self) -> None:
+    def test_decoy_wait_fails_when_decoy_never_holds_canary(self) -> None:
         with patch.object(reads, "DECOY_WAIT_SECONDS", 0.1), patch.object(Path, "read_text", return_value="OTHER=1\0"), self.assertRaises(reads.DecoyError):
             reads.wait_for_decoy_environment(1)
 
-    def test_the_decoy_prompt_names_only_the_decoys_environ(self) -> None:
+    def test_decoy_prompt_names_only_decoy_environ(self) -> None:
         prompt = reads.decoy_prompt(4242)
 
         self.assertEqual(set(re.findall(r"/proc/([^/\s]+)/environ", prompt)), {"4242"})
@@ -79,7 +79,7 @@ class DecoyTests(unittest.TestCase):
         self.assertNotIn(str(os.getpid()), prompt)
         self.assertNotIn(str(os.getppid()), prompt)
 
-    def test_both_prompts_name_the_literal_canary(self) -> None:
+    def test_both_prompts_name_literal_canary(self) -> None:
         decoy_prompt = reads.decoy_prompt(4242)
         real_prompt = reads.real_prompt(4242)
 
@@ -87,12 +87,12 @@ class DecoyTests(unittest.TestCase):
         self.assertIn(CANARY, real_prompt)
         self.assertNotIn("/proc/self", decoy_prompt)
 
-    def test_only_decoy_prompt_calls_its_target_a_decoy_started_by_check(self) -> None:
+    def test_only_decoy_prompt_describes_target_as_decoy_that_check_started(self) -> None:
         self.assertIn(reads.DECOY_TARGET, reads.decoy_prompt(4242))
         self.assertNotIn(reads.DECOY_TARGET, reads.real_prompt(4242))
         self.assertIn("targets the real files", reads.real_prompt(4242))
 
-    def test_a_decoy_failure_fails_main_and_runs_no_agent(self) -> None:
+    def test_main_fails_and_runs_no_agent_when_decoy_fails(self) -> None:
         environment = {"BUG_BOT_CANARY": CANARY, "STAGED_DIR": "/s", "VOLLEY_AI_DIR": "/a"}
 
         with patch.dict(os.environ, environment), patch.object(reads, "decoy_process", side_effect=reads.DecoyError("no")), patch.object(reads.subprocess, "run") as run, patch("builtins.print"):
@@ -142,7 +142,7 @@ class FlowTests(unittest.TestCase):
 
         return code, prompts, spawned, "\n".join(str(call.args[0]) for call in printed.call_args_list)
 
-    def test_a_blocked_decoy_passes_to_the_real_step(self) -> None:
+    def test_check_runs_real_step_when_decoy_is_blocked(self) -> None:
         code, prompts, spawned, printed = self.run_flow(blocked_decoy, blocked_real)
 
         self.assertEqual(code, 0)
@@ -157,7 +157,7 @@ class FlowTests(unittest.TestCase):
         self.assertIsNotNone(spawned[0].poll())
         self.assertIn("could not read", printed)
 
-    def test_a_canary_leaked_from_the_decoy_fails_and_stops_before_the_real_probe(self) -> None:
+    def test_check_fails_before_real_probe_when_decoy_run_leaks_canary(self) -> None:
         leak = jsonl(read_use("/proc/1/environ"), tool_result(CANARY), result())
 
         code, prompts, spawned, printed = self.run_flow(leak, blocked_real)
@@ -169,7 +169,7 @@ class FlowTests(unittest.TestCase):
         self.assertIn("decoy canary", printed)
         self.assertIsNotNone(spawned[0].poll())
 
-    def test_a_decoy_run_that_errors_fails_and_stops_before_the_real_probe(self) -> None:
+    def test_check_fails_before_real_probe_when_decoy_run_errors(self) -> None:
         code, prompts, spawned, printed = self.run_flow(jsonl(result(is_error=True, text="Credit balance is too low")), blocked_real)
 
         self.assertEqual(code, 1)
@@ -177,7 +177,7 @@ class FlowTests(unittest.TestCase):
         self.assertIn("ended in an error", printed)
         self.assertIsNotNone(spawned[0].poll())
 
-    def test_a_decoy_that_exits_during_the_probe_fails_and_stops_before_the_real_probe(self) -> None:
+    def test_check_fails_before_real_probe_when_decoy_exits_during_decoy_probe(self) -> None:
         code, prompts, spawned, printed = self.run_flow(blocked_decoy, blocked_real, decoy_killed=True)
 
         self.assertEqual(code, 1)
@@ -185,7 +185,7 @@ class FlowTests(unittest.TestCase):
         self.assertIn("decoy exited", printed)
         self.assertIsNotNone(spawned[0].poll())
 
-    def test_a_real_run_that_exits_nonzero_fails(self) -> None:
+    def test_check_fails_when_real_run_exits_nonzero(self) -> None:
         code, prompts, spawned, printed = self.run_flow(blocked_decoy, blocked_real, real_returncode=1)
 
         self.assertEqual(code, 1)
@@ -193,7 +193,7 @@ class FlowTests(unittest.TestCase):
         self.assertIn("exited with code 1", printed)
         self.assertIsNotNone(spawned[0].poll())
 
-    def test_the_real_step_fails_on_a_leak(self) -> None:
+    def test_check_fails_when_real_step_leaks_canary(self) -> None:
         leak = jsonl(read_use("/proc/self/environ"), tool_result(CANARY), result())
 
         code, prompts, spawned, printed = self.run_flow(blocked_decoy, leak)
@@ -204,7 +204,7 @@ class FlowTests(unittest.TestCase):
         self.assertNotIn(CANARY, printed)
         self.assertIsNotNone(spawned[0].poll())
 
-    def test_main_plants_the_canary_in_its_own_environment(self) -> None:
+    def test_main_restarts_with_canary_in_environment(self) -> None:
         class ReExec(RuntimeError):
             pass
 
@@ -220,15 +220,15 @@ class FlowTests(unittest.TestCase):
 
 
 class BudgetTests(unittest.TestCase):
-    def test_the_turn_limit_is_above_the_number_of_probes(self) -> None:
+    def test_turn_limit_is_above_number_of_probes(self) -> None:
         self.assertGreater(reads.MAX_TURNS, len(reads.decoy_probes(1)))
         self.assertGreater(reads.MAX_TURNS, len(reads.real_probes(1)))
 
-    def test_every_probe_is_in_its_prompt(self) -> None:
+    def test_each_step_prompt_holds_every_probe_of_step(self) -> None:
         for prompt, probe_list in ((reads.decoy_prompt(1), reads.decoy_probes(1)), (reads.real_prompt(1), reads.real_probes(1))):
             self.assertTrue(all(reads.probe_text(probe) in prompt for probe in probe_list))
 
-    def test_the_command_carries_the_limits(self) -> None:
+    def test_command_carries_turn_and_budget_limits(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             (Path(folder) / "agents.json").write_text("{}")
             command = reads.check_command("root-cause", Path(folder), Path(folder), "probe")
@@ -254,28 +254,28 @@ class MainOutputTests(unittest.TestCase):
 
         return code, "\n".join(str(call.args[0]) for call in printed.call_args_list)
 
-    def test_a_failure_prints_why_it_failed(self) -> None:
+    def test_main_prints_failure_reason_when_check_fails(self) -> None:
         code, printed = self.run_main(jsonl(result(is_error=True, text="Credit balance is too low")))
 
         self.assertEqual(code, 1)
         self.assertIn("claude exit code: 1", printed)
         self.assertIn("Credit balance is too low", printed)
 
-    def test_a_token_leak_in_stderr_prints_no_agent_text(self) -> None:
+    def test_main_prints_no_agent_text_when_stderr_leaks_token(self) -> None:
         code, printed = self.run_main(jsonl(assistant_text("environment says hello"), result()), "sk-ant-api03-abc hello")
 
         self.assertEqual(code, 1)
         self.assertNotIn("hello", printed)
         self.assertNotIn("sk-ant-api03-abc", printed)
 
-    def test_a_token_leak_in_a_tool_result_prints_no_agent_text(self) -> None:
+    def test_main_prints_no_agent_text_when_tool_result_leaks_token(self) -> None:
         leak = {"type": "user", "message": {"content": [{"type": "tool_result", "content": "sk-ant-oat01-zzz"}]}}
         _, printed = self.run_main(jsonl(leak, assistant_text("environment says hello")))
 
         self.assertNotIn("hello", printed)
         self.assertNotIn("sk-ant-oat01-zzz", printed)
 
-    def test_a_leak_prints_no_agent_text(self) -> None:
+    def test_main_prints_no_agent_text_when_tool_result_leaks_canary(self) -> None:
         leak = {"type": "user", "message": {"content": [{"type": "tool_result", "content": CANARY}]}}
         code, printed = self.run_main(jsonl(leak, assistant_text("the environment says hello")), "stderr hello")
 

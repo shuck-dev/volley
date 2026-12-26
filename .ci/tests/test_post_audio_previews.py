@@ -24,7 +24,7 @@ def make_preview(path: str) -> AudioPreview:
 
 
 class PlayerPageTests(unittest.TestCase):
-    def test_page_holds_a_heading_per_folder_and_a_player_per_sound(self) -> None:
+    def test_page_holds_heading_per_folder_and_player_per_sound(self) -> None:
         page = previews_module.build_player_page(
             [make_preview("assets/sfx/b/two.wav"), make_preview("assets/sfx/a/one.wav"), make_preview("assets/sfx/a/zed.wav")]
         )
@@ -35,20 +35,20 @@ class PlayerPageTests(unittest.TestCase):
         self.assertTrue('preload="none" src="https://proxy.test/assets/sfx/a/one.wav"' in page)
         self.assertTrue("1.50 s, peak -3.0 dB" in page)
 
-    def test_failed_previews_get_no_player(self) -> None:
+    def test_page_holds_no_player_for_failed_preview(self) -> None:
         page = previews_module.build_player_page([make_preview("a/one.wav"), FailedPreview("a/bad.wav", "boom")])
 
         self.assertEqual(page.count("<audio"), 1)
         self.assertNotIn("bad.wav", page)
 
-    def test_hostile_names_are_escaped(self) -> None:
+    def test_page_escapes_html_in_file_names(self) -> None:
         page = previews_module.build_player_page([make_preview('a/"><script>x</script>.wav')])
 
         self.assertNotIn("<script>", page)
         self.assertTrue("&lt;script&gt;" in page)
         self.assertEqual(page.count("<audio"), 1)
 
-    def test_comment_links_point_at_the_page_anchor(self) -> None:
+    def test_comment_links_point_at_page_anchor(self) -> None:
         preview = make_preview("assets/sfx/miss/miss_1.wav")
         comment = previews_module.build_comment([preview], "https://proxy.test/player.html")
         anchor = previews_module.anchor_of(preview.path)
@@ -56,7 +56,7 @@ class PlayerPageTests(unittest.TestCase):
         self.assertEqual(comment.count(f"(https://proxy.test/player.html#{anchor})"), 2)
         self.assertTrue(f'<section id="{anchor}">' in previews_module.build_player_page([preview]))
 
-    def test_colliding_paths_get_distinct_anchors_that_page_and_comment_share(self) -> None:
+    def test_page_and_comment_share_distinct_anchor_per_path_when_paths_collide(self) -> None:
         previews = [make_preview("a/b.wav"), make_preview("a-b.wav"), make_preview("a/\u00e9.wav"), make_preview("a/\u00e8.wav")]
         anchors = [previews_module.anchor_of(preview.path) for preview in previews]
         page = previews_module.build_player_page(previews)
@@ -68,14 +68,14 @@ class PlayerPageTests(unittest.TestCase):
             self.assertTrue(f'<section id="{anchor}">' in page)
             self.assertEqual(comment.count(f"player.html#{anchor})"), 2)
 
-    def test_comment_falls_back_to_the_raw_audio_without_a_page(self) -> None:
+    def test_comment_links_raw_audio_when_there_is_no_page(self) -> None:
         comment = previews_module.build_comment([make_preview("a/one.wav")], None)
 
         self.assertEqual(comment.count("(https://proxy.test/a/one.wav)"), 2)
 
 
 class UploadTests(unittest.TestCase):
-    def test_page_uploads_as_html_to_the_run_folder(self) -> None:
+    def test_upload_puts_page_in_run_folder_as_html(self) -> None:
         uploaded = {}
 
         def fake_upload(file_path: str, key: str, upload_key: str, content_type: str) -> None:
@@ -89,7 +89,7 @@ class UploadTests(unittest.TestCase):
         self.assertTrue("<audio" in uploaded["body"])
         self.assertTrue(url.endswith("/pr-previews/7/01234567/audio.html"))
 
-    def test_main_falls_back_and_fails_when_the_page_upload_fails(self) -> None:
+    def test_script_links_raw_audio_and_fails_when_page_upload_fails(self) -> None:
         posted = []
         error = urllib.error.HTTPError("u", 500, "boom", {}, None)
 
@@ -105,7 +105,7 @@ class UploadTests(unittest.TestCase):
 
         self.assertTrue("(https://proxy.test/a/one.wav)" in posted[0])
 
-    def test_main_reports_a_comment_listing_that_is_not_json(self) -> None:
+    def test_script_reports_failed_comment_when_comment_listing_is_not_json(self) -> None:
         with (
             mock.patch.object(previews_module.Environment, "from_os", return_value=ENVIRONMENT),
             mock.patch.object(previews_module, "preview_one", return_value=make_preview("a/one.wav")),

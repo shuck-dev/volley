@@ -61,19 +61,19 @@ class PickTests(unittest.TestCase):
                 self.pick_record = json.loads(pick_file.read_text()) if self.wrote_pick else None
                 self.summary = summary.read_text() if summary.exists() else ""
 
-    def test_a_real_run_claims_the_picked_issue_as_dispatched(self) -> None:
+    def test_real_run_claims_picked_issue_as_dispatched(self) -> None:
         code = self.run_pick(dry_run=False)
 
         self.assertEqual(code, 0)
         self.assertEqual(self.mutations, [{"id": "issue-7", "stateId": selection.DISPATCHED_STATE_ID}])
         self.assertTrue(self.wrote_pick)
 
-    def test_the_pick_records_the_state_to_return_the_bug_to(self) -> None:
+    def test_pick_records_prior_state_of_bug(self) -> None:
         self.run_pick(dry_run=False)
 
         self.assertEqual(self.pick_record["prior_state_id"], selection.READY_STATE_ID)
 
-    def test_the_claim_goes_to_the_named_issue_not_the_top_candidate(self) -> None:
+    def test_claim_goes_to_named_issue_rather_than_top_candidate(self) -> None:
         issues = [make_issue("SH-1", priority=1, id="issue-1"), make_issue("SH-2", priority=3, id="issue-2")]
 
         for issue in issues:
@@ -83,28 +83,28 @@ class PickTests(unittest.TestCase):
 
         self.assertEqual(self.mutations, [{"id": "issue-2", "stateId": selection.DISPATCHED_STATE_ID}])
 
-    def test_a_dry_run_sends_no_mutation(self) -> None:
+    def test_dry_run_sends_no_mutation(self) -> None:
         code = self.run_pick(dry_run=True)
 
         self.assertEqual(code, 0)
         self.assertEqual(self.mutations, [])
         self.assertTrue(self.wrote_pick)
 
-    def test_no_candidates_sends_no_mutation(self) -> None:
+    def test_pick_sends_no_mutation_when_there_are_no_candidates(self) -> None:
         code = self.run_pick(dry_run=False, issues=[])
 
         self.assertEqual(code, 0)
         self.assertEqual(self.mutations, [])
         self.assertFalse(self.wrote_pick)
 
-    def test_an_unsuccessful_claim_raises_and_writes_no_pick(self) -> None:
+    def test_unsuccessful_claim_raises_and_writes_no_pick(self) -> None:
         with self.assertRaises(RuntimeError):
             self.run_pick(dry_run=False, claim_success=False)
 
         self.assertEqual(len(self.mutations), 1)
         self.assertFalse(self.wrote_pick)
 
-    def test_a_refused_named_bug_fails_and_says_which_rule_it_broke(self) -> None:
+    def test_refused_named_bug_fails_and_reports_broken_rule(self) -> None:
         cases = {
             "delete the document to allow a retry": {"documents": {"nodes": [{"id": "document-1"}]}},
             "is not in Ready or the Vault": {"state": {"id": selection.DISPATCHED_STATE_ID}},
@@ -123,7 +123,7 @@ class PickTests(unittest.TestCase):
                 self.assertIn("No bug taken: SH-7", self.summary)
                 self.assertIn(reason, self.summary)
 
-    def test_a_named_bug_breaking_two_rules_reports_both(self) -> None:
+    def test_named_bug_breaking_two_rules_reports_both(self) -> None:
         issue = make_issue("SH-7", assignee={"id": "someone"}, documents={"nodes": [{"id": "document-1"}]})
 
         self.run_pick(dry_run=True, issues=[issue], wanted="SH-7")
@@ -131,26 +131,26 @@ class PickTests(unittest.TestCase):
         self.assertIn("has an assignee", self.summary)
         self.assertIn("holds a bug bot document", self.summary)
 
-    def test_a_named_issue_that_does_not_exist_fails(self) -> None:
+    def test_named_issue_that_does_not_exist_fails(self) -> None:
         code = self.run_pick(dry_run=False, issues=[], wanted="SH-99")
 
         self.assertEqual(code, 1)
         self.assertIn("SH-99 matches no SH issue.", self.summary)
 
-    def test_a_malformed_issue_input_fails_without_being_echoed(self) -> None:
+    def test_malformed_issue_input_fails_and_is_not_echoed(self) -> None:
         code = self.run_pick(dry_run=False, wanted="::error::x")
 
         self.assertEqual(code, 1)
         self.assertNotIn("::", self.summary)
         self.assertEqual(self.mutations, [])
 
-    def test_a_blank_pick_that_finds_nothing_passes(self) -> None:
+    def test_pick_with_no_named_issue_passes_when_no_bug_is_eligible(self) -> None:
         code = self.run_pick(dry_run=False, issues=[])
 
         self.assertEqual(code, 0)
         self.assertIn("No bug taken: no eligible bug.", self.summary)
 
-    def test_the_query_asks_only_for_the_bot_s_documents(self) -> None:
+    def test_query_asks_only_for_bot_documents(self) -> None:
         sent = []
 
         def fake_post_graphql(api_key, query, variables):

@@ -14,7 +14,7 @@ from bug_bot.support import make_issue
 
 
 class SelectionTests(unittest.TestCase):
-    def test_only_an_unassigned_unlinked_tech_bug_is_eligible(self) -> None:
+    def test_only_unassigned_unlinked_undispatched_tech_bug_is_eligible(self) -> None:
         pull_request = {"nodes": [{"url": "https://github.com/shuck-dev/volley/pull/9"}]}
         art_bug = {"nodes": [{"name": "bug", "parent": {"name": "art"}}]}
 
@@ -24,14 +24,14 @@ class SelectionTests(unittest.TestCase):
         self.assertFalse(selection.is_eligible(make_issue(labels=art_bug)))
         self.assertFalse(selection.is_eligible(make_issue(state={"id": selection.DISPATCHED_STATE_ID})))
 
-    def test_a_bug_holding_a_bot_document_is_skipped(self) -> None:
+    def test_bug_holding_bot_document_is_skipped(self) -> None:
         tried = make_issue("tried", priority=1, documents={"nodes": [{"id": "document-1"}]})
 
         ordered = selection.order_candidates([tried, make_issue("fresh")])
 
         self.assertEqual([issue["identifier"] for issue in ordered], ["fresh"])
 
-    def test_urgent_first_oldest_first_and_no_priority_last(self) -> None:
+    def test_selection_orders_by_priority_then_age_with_no_priority_last(self) -> None:
         issues = [
             make_issue("none", priority=0, created_at="2025-01-01T00:00:00Z"),
             make_issue("low-new", priority=4, created_at="2026-02-01T00:00:00Z"),

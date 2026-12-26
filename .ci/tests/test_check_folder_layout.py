@@ -8,7 +8,7 @@ import check_folder_layout as check
 
 
 class CountsFolderFiles(unittest.TestCase):
-    def test_files_of_any_type_count_and_sidecars_do_not(self):
+    def test_folder_count_takes_files_of_any_type_and_skips_sidecars(self):
         counts = check.folder_counts(
             [
                 "scripts/effects/mote.gd",
@@ -23,7 +23,7 @@ class CountsFolderFiles(unittest.TestCase):
 
         self.assertEqual(counts, {"scripts/effects": 5})
 
-    def test_subfolder_files_count_toward_their_own_folder(self):
+    def test_subfolder_files_count_toward_subfolder(self):
         counts = check.folder_counts(["scripts/effects/mote.gd", "scripts/effects/motes/field.gd"])
 
         self.assertEqual(counts, {"scripts/effects": 1, "scripts/effects/motes": 1})
@@ -50,7 +50,7 @@ class CountsFolderFiles(unittest.TestCase):
 
 
 class SelectsChangedFolders(unittest.TestCase):
-    def test_only_counted_changed_files_name_their_folder(self):
+    def test_changed_folders_come_only_from_counted_files(self):
         folders = check.changed_folders(
             ["scripts/effects/mote.gd", "scripts/effects/mote.gd.uid", "docs/guide.md", "README.md"]
         )
@@ -59,12 +59,12 @@ class SelectsChangedFolders(unittest.TestCase):
 
 
 class RejectsOverLimitFolders(unittest.TestCase):
-    def test_ten_direct_files_pass(self):
+    def test_folder_with_ten_direct_files_passes(self):
         counts = check.folder_counts([f"scripts/many/file_{number}.gd" for number in range(10)])
 
         self.assertEqual(list(check.violations({"scripts/many"}, counts)), [])
 
-    def test_eleven_direct_files_fail(self):
+    def test_folder_with_eleven_direct_files_fails(self):
         counts = check.folder_counts([f"scripts/many/file_{number}.gd" for number in range(11)])
 
         self.assertEqual(list(check.violations({"scripts/many"}, counts)), [("scripts/many", 11)])

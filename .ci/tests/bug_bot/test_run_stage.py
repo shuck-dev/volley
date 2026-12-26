@@ -23,7 +23,7 @@ def flag_values(command, flag):
 
 
 class RunStageTests(unittest.TestCase):
-    def test_a_finished_run_reports_usage_and_structured_output(self) -> None:
+    def test_finished_run_reports_usage_and_structured_output(self) -> None:
         text = jsonl(
             {"type": "assistant", "message": {"content": [], "usage": {"input_tokens": 7}}},
             {"type": "result", "subtype": "success", "is_error": False, "num_turns": 3, "total_cost_usd": 0.5,
@@ -36,7 +36,7 @@ class RunStageTests(unittest.TestCase):
         self.assertEqual(run["first_turn_usage"], {"input_tokens": 7})
         self.assertEqual(run["structured_output"], {"outcome": "diagnosis"})
 
-    def test_a_capped_run_keeps_its_last_notes(self) -> None:
+    def test_capped_run_keeps_last_notes(self) -> None:
         text = jsonl(
             {"type": "assistant", "message": {"content": [{"type": "text", "text": "Likely in ball.gd"}], "usage": {}}},
             {"type": "result", "subtype": "error_max_budget_usd", "is_error": False, "usage": {}},
@@ -47,7 +47,7 @@ class RunStageTests(unittest.TestCase):
         self.assertIsNone(run["structured_output"])
         self.assertEqual(run["partial_text"], "Likely in ball.gd")
 
-    def test_a_finished_run_without_structured_output_lacks_its_answer(self) -> None:
+    def test_finished_run_lacks_answer_when_structured_output_is_missing(self) -> None:
         finished = {"failed": False, "subtype": "success", "structured_output": None}
 
         self.assertTrue(run_stage.lacks_answer(finished))
@@ -56,7 +56,7 @@ class RunStageTests(unittest.TestCase):
 
 
 class StageTests(unittest.TestCase):
-    def test_an_agent_definition_keeps_only_the_stage_tools(self) -> None:
+    def test_agent_definition_keeps_only_stage_tools(self) -> None:
         text = "---\nname: x\ndescription: Finds causes.\ntools: Read, Bash, Grep\nmodel: sonnet\n---\n\nBody."
 
         self.assertEqual(
@@ -72,14 +72,14 @@ class StageTests(unittest.TestCase):
     def test_stage_tools_leave_out_shell(self) -> None:
         self.assertNotIn("Bash", stage.stage_tools())
 
-    def test_a_dispatcher_path_points_at_the_staged_folder(self) -> None:
+    def test_dispatcher_path_points_at_staged_folder(self) -> None:
         text = stage.point_at_staged_copy("read /home/josh/gamedev/volley-ai/ai/godot-quirks.md", Path("/staged"))
 
         self.assertEqual(text, "read /staged/ai/godot-quirks.md")
 
 
 class CommandTests(unittest.TestCase):
-    def test_the_built_command_gives_the_analysis_stage_no_shell_and_no_wide_read_rule(self) -> None:
+    def test_built_command_gives_analysis_stage_no_shell_and_no_wide_read_rule(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             staged = Path(folder) / "staged"
             staged.mkdir()
@@ -94,7 +94,7 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(flag_values(command, "--add-dir"), [str(Path(folder))])
         self.assertEqual(flag_values(command, "--settings"), [str(run_stage.BOT_DIR / "settings.json")])
 
-    def test_the_read_check_command_carries_the_same_agent_and_sources(self) -> None:
+    def test_read_check_command_carries_same_agent_and_sources(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             staged = Path(folder) / "staged"
             staged.mkdir()
