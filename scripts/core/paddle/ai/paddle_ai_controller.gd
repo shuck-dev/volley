@@ -1,9 +1,6 @@
 @abstract class_name PaddleAIController
 extends Node
 
-## Coarser than a physics step, as the waiting spot needs no exact arrival.
-const RETURN_STEP_SECONDS := 1.0 / 30.0
-
 @export var config: PaddleAIConfig
 
 ## The paddle this controller drives.
@@ -148,7 +145,7 @@ func _next_return() -> FlightPrediction.Arrival:
 			continue
 
 		var ball_return: FlightPrediction.Arrival = FlightPrediction.predict_wall_return(
-			ball, _racket_x(), RETURN_STEP_SECONDS, config.return_prediction_seconds
+			ball, _racket_x(), _step_seconds(), config.return_prediction_seconds
 		)
 
 		if ball_return != null:
@@ -273,8 +270,10 @@ func _drift_to(target_y: float) -> void:
 
 
 func _predict_arrival(approaching_ball: Ball) -> FlightPrediction.Arrival:
-	var step_seconds: float = 1.0 / Engine.physics_ticks_per_second
-
 	return FlightPrediction.predict_arrival(
-		approaching_ball, _racket_x(), step_seconds, config.prediction_seconds
+		approaching_ball, _racket_x(), _step_seconds(), config.prediction_seconds
 	)
+
+
+func _step_seconds() -> float:
+	return 1.0 / Engine.physics_ticks_per_second
