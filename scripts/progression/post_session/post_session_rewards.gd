@@ -1,28 +1,57 @@
-## Pays the player for the time the game was closed, at the rate live autoplay earned.
+## Pays the player for the time the game was closed, at the rate they earned while it was open.
 
 class_name PostSessionRewards
 extends RefCounted
 
+## Seconds autoplay is paid for with no ball loaded in the feeder.
+const AUTOPLAY_SECONDS := 600.0
 
-## Adds the soul earned since the last save to the balance.
+## Seconds each ball loaded in the feeder adds.
+const LOADED_BALL_SECONDS := 600.0
+
+
+## Adds the soul earned since the last save and empties the feeder of the balls it served.
 static func pay() -> void:
-	var session: SessionState = SaveManager.session
+	var play_rate: PlayRateState = SaveManager.play_rate
 
-	# Autoplay takes over when the game closes, so owning it is enough.
-	if not UpgradeManager.is_owned(UpgradeManager.AUTOPLAY_KEY) or session.balls_in_play <= 0:
+	if not UpgradeManager.is_owned(UpgradeManager.AUTOPLAY_KEY) or play_rate.saved_at <= 0.0:
 		return
 
-	var seconds_closed: float = Time.get_unix_time_from_system() - session.saved_at
-	var soul: int = calculate_soul(SaveManager.play_rate, session.balls_in_play, seconds_closed)
+	var now: float = Time.get_unix_time_from_system()
 
-	# Adding soul can save the game, so clearing first keeps the same balls from paying twice.
-	session.clear()
-	EconomyManager.add_soul(soul)
+	# A clock moved back reads as no time at all.
+	var seconds_closed: float = maxf(now - play_rate.saved_at, 0.0)
+	var seconds_paid: float = seconds_closed
+
+	if not _has_whole_loop():
+		var loaded: Array[String] = BallManager.get_balls_in(Placement.Location.IN_FEEDER)
+
+		seconds_paid = minf(seconds_closed, longest_paid_seconds(loaded.size()))
+
+		for ball_key: String in loaded.slice(0, count_served(seconds_closed, loaded.size())):
+			BallManager.activate(ball_key)
+
+	# Adding soul can save the game, so moving the time first keeps an absence from paying twice.
+	play_rate.saved_at = now
+	EconomyManager.add_soul(roundi(play_rate.soul_per_second() * seconds_paid))
 	SaveManager.save()
 
 
-## Soul from [param balls] that each play for one ball life, or until [param seconds_closed] pass.
-static func calculate_soul(play_rate: PlayRateState, balls: int, seconds_closed: float) -> int:
-	var seconds_played: float = clampf(seconds_closed, 0.0, play_rate.ball_life_seconds())
+## The most seconds paid for with [param loaded] balls in the feeder and no dog to refill it.
+static func longest_paid_seconds(loaded: int) -> float:
+	return AUTOPLAY_SECONDS + loaded * LOADED_BALL_SECONDS
 
-	return roundi(balls * seconds_played * play_rate.soul_per_ball_second())
+
+## How many of the [param loaded] balls the feeder served, the first once autoplay's time ran out.
+static func count_served(seconds_closed: float, loaded: int) -> int:
+	var seconds_on_feeder: float = maxf(seconds_closed - AUTOPLAY_SECONDS, 0.0)
+
+	return mini(ceili(seconds_on_feeder / LOADED_BALL_SECONDS), loaded)
+
+
+# The dog refills the feeder, so play never stops and no ball is used up.
+static func _has_whole_loop() -> bool:
+	return (
+		UpgradeManager.is_owned(UpgradeManager.FEEDER_KEY)
+		and UpgradeManager.is_owned(UpgradeManager.FETCHER_DOG_KEY)
+	)

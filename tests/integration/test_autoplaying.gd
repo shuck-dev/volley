@@ -20,10 +20,15 @@ func after_each() -> void:
 	await get_tree().process_frame
 
 
-func test_press_autoplay_key() -> void:
+func test_open_game() -> void:
 	var tag: BarTag = VenueTestHelpers.find_in_venue(_venue, "AutoplayTag")
 
-	assert_eq(tag.label.text, "Autoplay on", "autoplay is on when the game opens")
+	assert_true(tag.visible)
+	assert_eq(tag.label.text, "Autoplay on")
+
+
+func test_press_autoplay_key() -> void:
+	var tag: BarTag = VenueTestHelpers.find_in_venue(_venue, "AutoplayTag")
 
 	await InputTestHelpers.hold_key(self, KEY_SPACE, 1)
 

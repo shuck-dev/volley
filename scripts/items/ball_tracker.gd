@@ -92,17 +92,6 @@ func count_balls_in_play() -> int:
 	return count
 
 
-## How many of the player's balls are in play, leaving out an effect's temporary ones.
-func count_owned_balls_in_play() -> int:
-	var count := 0
-
-	for ball in _balls:
-		if ball.is_in_play() and not ball.is_temporary:
-			count += 1
-
-	return count
-
-
 ## Returns the tracked Ball for the exact [param ball_key].
 func get_ball_for_key(ball_key: String) -> Ball:
 	for ball in _balls:

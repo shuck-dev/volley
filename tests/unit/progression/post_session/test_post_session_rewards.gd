@@ -1,33 +1,21 @@
 extends GutTest
 
-const BALL_LIFE_SECONDS := 120.0
-const SOUL_PER_BALL_LIFE := 60
-const ONE_DAY_SECONDS := 86400.0
-
-var _play_rate: PlayRateState
+const MINUTE := 60.0
+const LOADED_BALLS := 3
 
 
-func before_each() -> void:
-	_play_rate = PlayRateState.new()
-	_play_rate.record_play(1, BALL_LIFE_SECONDS)
-	_play_rate.record_soul(SOUL_PER_BALL_LIFE)
+func test_paid_time_grows_with_each_loaded_ball() -> void:
+	assert_eq(PostSessionRewards.longest_paid_seconds(0), 10.0 * MINUTE)
+	assert_eq(PostSessionRewards.longest_paid_seconds(LOADED_BALLS), 40.0 * MINUTE)
 
 
-func test_each_ball_earns_for_one_ball_life_when_game_is_closed_longer() -> void:
-	var balls := 2
-
-	var soul := PostSessionRewards.calculate_soul(_play_rate, balls, ONE_DAY_SECONDS)
-
-	assert_eq(soul, balls * SOUL_PER_BALL_LIFE)
+func test_feeder_serves_no_ball_when_autoplay_covers_time_closed() -> void:
+	assert_eq(PostSessionRewards.count_served(10.0 * MINUTE, LOADED_BALLS), 0)
 
 
-func test_ball_earns_only_for_time_closed_when_game_reopens_within_ball_life() -> void:
-	var soul := PostSessionRewards.calculate_soul(_play_rate, 1, 0.5 * BALL_LIFE_SECONDS)
-
-	assert_eq(soul, 30)
+func test_feeder_serves_ball_for_each_ten_minutes_started_after_autoplay() -> void:
+	assert_eq(PostSessionRewards.count_served(25.0 * MINUTE, LOADED_BALLS), 2)
 
 
-func test_ball_earns_nothing_when_clock_was_moved_back() -> void:
-	var soul := PostSessionRewards.calculate_soul(_play_rate, 1, -ONE_DAY_SECONDS)
-
-	assert_eq(soul, 0)
+func test_feeder_serves_only_loaded_balls_when_closed_for_day() -> void:
+	assert_eq(PostSessionRewards.count_served(24.0 * 60.0 * MINUTE, LOADED_BALLS), LOADED_BALLS)

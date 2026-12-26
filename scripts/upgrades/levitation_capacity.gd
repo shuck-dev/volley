@@ -11,7 +11,13 @@ static func is_full_at(levitating: int, extra_balls: float) -> bool:
 
 ## Whether Sam is at levitation capacity now, counting [param held_count] balls the player carries.
 static func is_full(held_count: int) -> bool:
-	var levitating: int = held_count + BallTracker.count_owned_balls_in_play()
+	var levitating: int = held_count
+
+	for ball: Ball in BallTracker.get_balls():
+		# An effect's temporary ball is not Sam's, so it takes none of his capacity.
+		if ball.is_in_play() and not ball.is_temporary:
+			levitating += 1
+
 	var extra_balls: float = UpgradeManager.get_bonus(UpgradeManager.BALL_LEVITATION_KEY)
 
 	return is_full_at(levitating, extra_balls)
