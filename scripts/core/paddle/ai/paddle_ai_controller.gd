@@ -9,8 +9,8 @@ const RETURN_STEP_SECONDS := 1.0 / 30.0
 ## The paddle this controller drives.
 var paddle: Paddle
 
-## The paddle whose returns this one waits for, if it has been given one.
-var opponent: Paddle
+## Whether a paddle across the court hits the ball back, rather than the wall.
+var has_opponent := false
 
 var _enabled := false
 var _approach: PaddleApproach
@@ -137,13 +137,19 @@ func _look_for_next_return(delta: float) -> void:
 
 
 func _next_return() -> FlightPrediction.Arrival:
+	# A hit can go either way, so there is nothing to wait for until the ball is struck.
+	if has_opponent:
+		return null
+
 	var returns: Array[FlightPrediction.Arrival] = []
 
 	for ball in BallTracker.get_balls():
 		if not ball.is_in_play() or _heads_to_this_side(ball):
 			continue
 
-		var ball_return: FlightPrediction.Arrival = _predict_return(ball)
+		var ball_return: FlightPrediction.Arrival = FlightPrediction.predict_wall_return(
+			ball, _racket_x(), RETURN_STEP_SECONDS, config.return_prediction_seconds
+		)
 
 		if ball_return != null:
 			returns.append(ball_return)
@@ -264,35 +270,6 @@ func _drift_to(target_y: float) -> void:
 	)
 
 	paddle.drive(smoothed_velocity)
-
-
-func _predict_return(outgoing_ball: Ball) -> FlightPrediction.Arrival:
-	var racket_return: FlightPrediction.Arrival = _predict_opponent_return(outgoing_ball)
-
-	if racket_return != null:
-		return racket_return
-
-	# A ball already past the opponent comes back off the wall behind them.
-	return FlightPrediction.predict_wall_return(
-		outgoing_ball, _racket_x(), RETURN_STEP_SECONDS, config.return_prediction_seconds
-	)
-
-
-func _predict_opponent_return(outgoing_ball: Ball) -> FlightPrediction.Arrival:
-	if opponent == null:
-		return null
-
-	return (
-		FlightPrediction
-		. predict_racket_return(
-			outgoing_ball,
-			opponent.racket_hitbox.global_position.x,
-			opponent.get_return_angle_floor_degrees(),
-			_racket_x(),
-			RETURN_STEP_SECONDS,
-			config.return_prediction_seconds,
-		)
-	)
 
 
 func _predict_arrival(approaching_ball: Ball) -> FlightPrediction.Arrival:
