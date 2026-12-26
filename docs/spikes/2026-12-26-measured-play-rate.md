@@ -31,7 +31,7 @@ When a session starts, the game multiplies the soul rate by the ball-minutes pla
 | Autoplay and [feeder](2026-12-06-automation-loop.md) | The same, plus one ball life for each ball served. |
 | Autoplay, feeder and [dog](2026-12-06-automation-loop.md) | The average number of balls in play, for each minute between sessions. |
 
-If autoplay is off when the game closes, then the player earns nothing. If the game was closed for less than one ball life, then each ball plays for the time the game was closed.
+When the game closes, autoplay takes over the balls in play, even if the player had switched it off. When the game opens, autoplay is on. If the game was closed for less than one ball life, then each ball plays for the time the game was closed.
 
 ### Balls on return
 
@@ -52,6 +52,8 @@ Fading older play lets a bought upgrade show in the measures within minutes. Tim
 Rate times time gives one answer for any absence at once, however long the absence was.
 
 Without a soul cap, the player who owns the whole loop earns for the whole absence. Closing the game then costs no progress.
+
+Before this change, autoplay was off at each launch. A player who closed the game again without switching it on earned nothing. Autoplay taking over when the game closes and starting when it opens removes that trap.
 
 ### Balls on return
 

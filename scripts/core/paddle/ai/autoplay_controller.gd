@@ -7,6 +7,14 @@ signal autoplay_toggled(autoplay: bool)
 const MAX_SPEED_SCALE := 1.0
 
 
+func _ready() -> void:
+	super._ready()
+
+	# Deferred until the court has handed over the paddle and the interface is listening.
+	if UpgradeManager.is_owned(UpgradeManager.AUTOPLAY_KEY):
+		toggle.call_deferred()
+
+
 ## Flips autoplay, blocking the player's input to the paddle while it is on.
 func toggle() -> void:
 	set_enabled(not _enabled)

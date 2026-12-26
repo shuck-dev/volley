@@ -8,7 +8,8 @@ extends RefCounted
 static func pay() -> void:
 	var session: SessionState = SaveManager.session
 
-	if not session.autoplay_enabled or session.balls_in_play <= 0:
+	# Autoplay takes over when the game closes, so owning it is enough.
+	if not UpgradeManager.is_owned(UpgradeManager.AUTOPLAY_KEY) or session.balls_in_play <= 0:
 		return
 
 	var seconds_closed: float = Time.get_unix_time_from_system() - session.saved_at

@@ -39,9 +39,8 @@ shop = NodePath("InterfaceLayer/Shop")
 
 [node name="Court" parent="." unique_id=1153872822 instance=ExtResource("2_01afa")]
 
-[node name="SessionRecorder" type="Node" parent="." unique_id=1759694925 node_paths=PackedStringArray("court")]
+[node name="SessionRecorder" type="Node" parent="." unique_id=1759694925]
 script = ExtResource("30_session_recorder")
-court = NodePath("../Court")
 
 [node name="PlayRateRecorder" type="Node" parent="." unique_id=118485415 node_paths=PackedStringArray("court", "drag_controller")]
 script = ExtResource("31_play_rate_recorder")
