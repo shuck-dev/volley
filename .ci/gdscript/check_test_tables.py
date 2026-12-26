@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Check that no parameter table under tests/unit expects true in some rows and false in others.
-The last column is the expected answer, so a yes or no rule gets one plain test per behaviour."""
+"""Check that no tests/unit parameter table mixes true and false in its last, expected, column.
+So a function that returns true or false gets one plain test per behaviour."""
 
 import re
 import sys

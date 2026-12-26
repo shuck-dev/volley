@@ -117,7 +117,7 @@ Prefer the signal asserts for behaviour that other systems hear; prefer public-s
 
 A table is for one calculation over several values, where the test's name is true of every row. Use `use_parameters` for it instead of N near-identical functions. One function runs once per row.
 
-A yes or no rule gets one plain test per behaviour, each named for its behaviour and its answer, such as `test_ball_out_of_reach_is_not_caught`. Several numbers that prove one behaviour need only one test. One name cannot state the answer for rows that expect `true` and rows that expect `false`. `.ci/gdscript/check_test_tables.py` enforces this in `tests/unit`. It reads the last column as the expected answer.
+A function that returns `true` or `false` gets one plain test per behaviour, each named for its behaviour and its answer, such as `test_ball_out_of_reach_is_not_caught`. In a table, one name would have to cover rows that expect `true` and rows that expect `false`, so it would be wrong for some of them. Several numbers that prove one behaviour need only one test. `.ci/gdscript/check_test_tables.py` enforces this in `tests/unit`. It reads the last column as the expected answer.
 
 Build the table with `ParameterFactory.named_parameters` so each row reads by column name (`row.time_to_contact`) instead of index (`row[0]`). Declare it at script level. A row may carry a short trailing comment naming the case it proves, such as `# one wind-up away: start at normal speed`. A row that needs more than that is a row to split into a test with a name:
 
@@ -147,7 +147,7 @@ One calculation copied into a function per value collapses into a table like thi
 
 `gdlintrc` sets `max-public-methods: 20` and `max-file-lines: 400`. A file that outgrows either usually has tables written out longhand, or a class doing two jobs. Work through the fixes in this order:
 
-1. Cases that are one calculation over several values become one parameterised test. If yes or no cases still take the file past 20, one rule's cases move to a concern file, `test_<class>.<concern>.gd`.
+1. Cases that are one calculation over several values become one parameterised test. If the plain tests still take the file past 20, one function's tests move to a concern file, `test_<class>.<concern>.gd`.
 2. Functions only ever called together fold into one function, and their tests fold with them.
 3. Only if the class holds two concerns, split the class. Its tests follow each new class into files named for it (`test_<class>.gd`).
 
