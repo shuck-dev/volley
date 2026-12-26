@@ -46,7 +46,7 @@ class FindsDiagnostics(unittest.TestCase):
 
         self.assertEqual(check.diagnostics_in(lines), [])
 
-    def test_an_indented_or_embedded_kind_is_not_reported(self):
+    def test_indented_or_embedded_kind_is_not_reported(self):
         self.assertEqual(check.diagnostics_in(["  ERROR: indented", "an ERROR: embedded"]), [])
 
     def test_colour_codes_are_stripped(self):
@@ -54,7 +54,7 @@ class FindsDiagnostics(unittest.TestCase):
 
 
 class PassesCleanRun(unittest.TestCase):
-    def test_server_banner_and_godot_exit_zero_pass(self):
+    def test_check_passes_engine_banner_when_godot_exits_zero(self):
         result = completed("Godot Engine v4.7.2.stable - https://godotengine.org\n")
 
         self.assertEqual(run_check(result=result), [])
@@ -69,7 +69,7 @@ class PassesCleanRun(unittest.TestCase):
 
 
 class FailsOnProblem(unittest.TestCase):
-    def test_script_error_line_fails_even_with_exit_zero(self):
+    def test_script_error_line_fails_when_godot_exits_zero(self):
         result = completed("SCRIPT ERROR: Parse Error: shadowed\n")
         output = run_check(result=result)
 
@@ -103,7 +103,7 @@ class FailsOnProblem(unittest.TestCase):
 
         self.assertEqual(output, ["godot is not installed"])
 
-    def test_timeout_fails(self):
+    def test_check_fails_when_godot_times_out(self):
         failure = subprocess.TimeoutExpired(cmd="godot", timeout=check.GODOT_TIMEOUT_SECONDS)
         output = run_check(failure=failure)
 
@@ -117,14 +117,14 @@ class FailsOnProblem(unittest.TestCase):
 
 
 class LoaderCoversScripts(unittest.TestCase):
-    def test_loader_reads_the_committed_gdscript_file(self):
+    def test_loader_path_points_at_committed_gdscript_file(self):
         self.assertEqual(
             check.LOADER_PATH,
             Path(check.__file__).resolve().parent / "project_script_loader.gd",
         )
         self.assertTrue(check.LOADER_PATH.is_file())
 
-    def test_loader_scans_the_scripts_tree_and_quits_nonzero_on_failure(self):
+    def test_loader_scans_scripts_tree_and_quits_nonzero_on_failure(self):
         loader_script = check.LOADER_PATH.read_text(encoding="utf-8")
 
         self.assertIn('_find_scripts("res://scripts")', loader_script)
@@ -134,7 +134,7 @@ class LoaderCoversScripts(unittest.TestCase):
 
 
 class CopiesLoaderToScratch(unittest.TestCase):
-    def test_check_writes_the_loader_into_a_scratch_directory_outside_the_project(self):
+    def test_check_writes_loader_into_scratch_directory_outside_project(self):
         seen = {}
 
         def capture(godot, loader_path, environment):
@@ -155,7 +155,7 @@ class CopiesLoaderToScratch(unittest.TestCase):
 
 
 class IsolatesUserData(unittest.TestCase):
-    def test_environment_points_home_and_xdg_dirs_at_the_scratch_directory(self):
+    def test_environment_points_home_and_xdg_directories_at_scratch_directory(self):
         with tempfile.TemporaryDirectory() as directory:
             environment = check.isolated_environment(directory)
 
@@ -165,7 +165,7 @@ class IsolatesUserData(unittest.TestCase):
             self.assertTrue(Path(environment["XDG_DATA_HOME"]).is_dir())
             self.assertTrue(Path(environment["XDG_CONFIG_HOME"]).is_dir())
 
-    def test_run_godot_passes_the_isolated_environment_to_the_subprocess(self):
+    def test_godot_runs_in_isolated_environment(self):
         with tempfile.TemporaryDirectory() as directory:
             environment = check.isolated_environment(directory)
             with mock.patch.object(check.subprocess, "run", return_value=completed()) as run:

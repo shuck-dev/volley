@@ -46,6 +46,8 @@ The function name is the whole title GUT shows, so it carries the meaning. A uni
 
 #### Every test
 
+The rules here cover every test in every language. A test run outside GUT takes the unit test shape.
+
 - **Plain sentence.** The name reads as a plain sentence to someone who has not opened the code.
 - **States in plain words.** A state is named in plain words: `test_ball_resting_at_edge_of_stack_is_not_on_stack` says `resting` where the code says `OUT_REST`.
 - **No articles or possessives.** A name drops "the", "a", "an" and "its", which add no meaning.

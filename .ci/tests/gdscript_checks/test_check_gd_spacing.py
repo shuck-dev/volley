@@ -14,7 +14,7 @@ def inserts(source):
 
 
 class SpacedLocalSpreadDeclarations(unittest.TestCase):
-    def test_local_multiline_declaration_is_spaced_from_its_use(self):
+    def test_spacing_check_separates_local_multiline_declaration_from_use(self):
         source = (
             "func _ready() -> void:\n"
             "\tvar at_delay_edge := _make_flight(\n"
@@ -30,7 +30,7 @@ class SpacedLocalSpreadDeclarations(unittest.TestCase):
 
         self.assertEqual(inserts(source), [4, 9])
 
-    def test_local_multiline_declaration_after_a_short_var_gets_a_blank_above(self):
+    def test_spacing_check_adds_blank_above_multiline_declaration_when_short_var_precedes(self):
         source = (
             "func _ready() -> void:\n"
             "\tvar short := 1\n"
@@ -42,7 +42,7 @@ class SpacedLocalSpreadDeclarations(unittest.TestCase):
 
         self.assertEqual(inserts(source), [2, 5])
 
-    def test_comment_and_annotation_travel_with_the_declaration(self):
+    def test_blank_goes_above_comment_or_annotation_of_declaration(self):
         cases = [
             "\t# explained\n\tvar spread := [\n\t\t1,\n\t]",
             '\t@warning_ignore("unused_variable")\n\tvar spread := [\n\t\t1,\n\t]',
@@ -65,7 +65,7 @@ class SpacedLocalSpreadDeclarations(unittest.TestCase):
 
         self.assertEqual(inserts(source), [4])
 
-    def test_no_blank_is_added_above_a_comment_first_in_block(self):
+    def test_no_blank_is_added_above_comment_when_comment_opens_block(self):
         source = (
             "func _ready() -> void:\n"
             "\t# explained\n"
@@ -77,7 +77,7 @@ class SpacedLocalSpreadDeclarations(unittest.TestCase):
 
         self.assertEqual(inserts(source), [5])
 
-    def test_no_blank_is_added_before_a_dedent(self):
+    def test_no_blank_is_added_before_dedent(self):
         source = (
             "func _ready() -> void:\n"
             "\tif ready:\n"
@@ -89,7 +89,7 @@ class SpacedLocalSpreadDeclarations(unittest.TestCase):
 
         self.assertEqual(inserts(source), [])
 
-    def test_consecutive_short_vars_stay_flush(self):
+    def test_no_blank_is_added_between_consecutive_short_vars(self):
         source = (
             "func _ready() -> void:\n"
             "\tvar first := 1\n"
@@ -100,7 +100,7 @@ class SpacedLocalSpreadDeclarations(unittest.TestCase):
 
 
 class FixesLocalSpreadDeclarations(unittest.TestCase):
-    def test_fix_is_idempotent(self):
+    def test_fix_inserts_blank_line_once_when_run_twice(self):
         source = (
             "func _ready() -> void:\n"
             "\tvar spread := _make(\n"

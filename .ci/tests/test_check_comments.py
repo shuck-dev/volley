@@ -33,7 +33,7 @@ class RecognisesIssueReferences(unittest.TestCase):
 
         self.assertEqual(token.group(0), "godot-proposals#12224")
 
-    def test_bare_proposals_name_is_not_a_reference(self):
+    def test_bare_proposals_name_is_not_reference(self):
         self.assertIsNone(references.ISSUE_REFERENCE_TOKEN.search("See godot-proposals for the idea."))
         self.assertIsNone(references.ISSUE_REFERENCE_TOKEN.search("See godot-proposals# for the idea."))
 
@@ -56,10 +56,10 @@ class FlagsColonsInComments(unittest.TestCase):
             with self.subTest(path=path, line=line):
                 self.assertEqual(sentences.find_colons([line], path), [0])
 
-    def test_colon_outside_a_code_span_is_flagged_beside_one_inside(self):
+    def test_colon_outside_code_span_is_flagged_when_another_is_inside(self):
         self.assertEqual(sentences.find_colons(["# Reads `a: b` here: always."], "a.gd"), [0])
 
-    def test_allowed_forms_pass(self):
+    def test_colon_check_passes_allowed_colon_forms(self):
         cases = [
             ("a.gd", "# todo: #123 wire the signal."),
             ("a.gd", "# TODO: #123 wire the signal."),
@@ -90,7 +90,7 @@ class FlagsColonsInComments(unittest.TestCase):
             with self.subTest(path=path, line=line):
                 self.assertEqual(sentences.find_colons([line], path), [])
 
-    def test_bbcode_span_hides_a_colon_only_in_a_docstring(self):
+    def test_bbcode_span_hides_colon_only_in_docstring(self):
         self.assertEqual(sentences.find_colons(["# Reads [code]a: b[/code] here."], "a.gd"), [0])
         self.assertEqual(sentences.find_colons(["## Reads [code]a: b[/code] here: always."], "a.gd"), [0])
 
@@ -102,10 +102,10 @@ class FlagsColonsInComments(unittest.TestCase):
     def test_colon_beside_digits_is_flagged_when_prose_follows(self):
         self.assertEqual(sentences.find_colons(["# A 16:9 ratio: widescreen."], "a.gd"), [0])
 
-    def test_colon_after_the_todo_marker_does_not_excuse_a_later_one(self):
+    def test_colon_after_todo_marker_does_not_excuse_later_one(self):
         self.assertEqual(sentences.find_colons(["# todo: #1 fix this: later."], "a.gd"), [0])
 
-    def test_main_reports_the_colon(self):
+    def test_comment_check_fails_and_reports_colon(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "a.gd"
             path.write_text("# Waits here: the signal is late.\n")
@@ -121,17 +121,17 @@ class FlagsUnmarkedDocstringNames(unittest.TestCase):
     def flagged(self, line, path="a.gd"):
         return [index for index, _ in docstrings.find_unmarked_docstring_names([line], path)]
 
-    def test_backtick_is_flagged(self):
+    def test_backtick_in_docstring_is_flagged(self):
         self.assertEqual(self.flagged("## Reads `value` here."), [0])
 
-    def test_bare_snake_case_name_is_flagged(self):
+    def test_bare_code_name_in_docstring_is_flagged(self):
         self.assertEqual(self.flagged("## It mirrors flight_point in the shader."), [0])
         self.assertEqual(self.flagged("## Counts soul_value per hit."), [0])
         self.assertEqual(self.flagged("## Caps at MAX_LEVELS."), [0])
         self.assertEqual(self.flagged("## Falls back to CharacterBody2D.is_on_floor when null."), [0])
         self.assertEqual(self.flagged("## Reads Ball.soul_value per hit."), [0])
 
-    def test_bare_file_name_is_flagged(self):
+    def test_bare_file_name_in_docstring_is_flagged(self):
         for name in ["ball.tscn", "soul_mote_flight.gdshaderinc", "icon.png", "capture.gd", "a.json"]:
             with self.subTest(name=name):
                 self.assertEqual(self.flagged(f"## Defined in {name} beside it."), [0])
@@ -156,13 +156,13 @@ class FlagsUnmarkedDocstringNames(unittest.TestCase):
         self.assertEqual(self.flagged("## @deprecated Use foo_bar instead."), [0])
         self.assertEqual(self.flagged("## @deprecated: Use [method foo_bar] instead."), [])
 
-    def test_plain_comment_keeps_its_backticks_and_names(self):
+    def test_plain_comment_may_hold_backticks_and_bare_names(self):
         self.assertEqual(self.flagged("# Reads `flight_point` in ball.tscn here."), [])
 
-    def test_other_file_kinds_are_not_checked(self):
+    def test_docstring_name_check_skips_other_file_kinds(self):
         self.assertEqual(self.flagged("## Reads `flight_point` here.", "a.py"), [])
 
-    def test_main_reports_the_name_with_its_line(self):
+    def test_comment_check_fails_and_reports_bare_name_with_line_number(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "a.gd"
             path.write_text("extends Node\n\n## It mirrors flight_point here.\nvar x := 1\n")
@@ -185,40 +185,40 @@ class ChecksShaderComments(unittest.TestCase):
 
         return output.getvalue()
 
-    def test_three_line_block_is_flagged(self):
+    def test_three_line_shader_block_is_flagged(self):
         source = "// One.\n// Two.\n// Three.\nshader_type canvas_item;\n"
 
         self.assertTrue("comment block runs to 3 lines" in self.problems(source))
 
-    def test_two_line_block_passes(self):
+    def test_two_line_shader_block_passes(self):
         self.assertEqual(self.problems("// One.\n// Two.\nshader_type canvas_item;\n"), "")
 
-    def test_each_block_is_counted_on_its_own(self):
+    def test_shader_blocks_are_counted_separately(self):
         source = "// One.\n// Two.\nuniform float a;\n// Three.\n// Four.\nuniform float b;\n"
 
         self.assertEqual(self.problems(source), "")
 
-    def test_semicolon_in_comment_is_flagged(self):
+    def test_semicolon_in_shader_comment_is_flagged(self):
         self.assertTrue("semicolon" in self.problems("// One; two.\nuniform float a;\n"))
 
-    def test_hash_line_is_not_a_comment(self):
+    def test_hash_line_in_shader_is_not_comment(self):
         self.assertEqual(self.problems('# one; two\n#include "res://a.gdshaderinc"\n'), "")
 
-    def test_trailing_comment_is_left_alone(self):
+    def test_trailing_shader_comment_passes(self):
         self.assertEqual(self.problems("float a = 1.0; // one; two\n"), "")
 
-    def test_doc_comment_block_is_left_alone(self):
+    def test_shader_doc_comment_block_passes(self):
         self.assertEqual(self.problems("/**\n * One; two.\n * Three\n * Four\n */\nuniform float a;\n"), "")
 
-    def test_shift_operator_is_not_a_heredoc(self):
+    def test_shift_operator_is_not_heredoc(self):
         source = "int a = 1 << count;\n// One; two.\ncount\n"
 
         self.assertTrue("semicolon" in self.problems(source))
 
-    def test_include_file_is_checked_too(self):
+    def test_shader_include_file_is_checked(self):
         self.assertTrue("semicolon" in self.problems("// One; two.\n", "a.gdshaderinc"))
 
-    def test_split_sentence_is_flagged(self):
+    def test_sentence_split_across_shader_lines_is_flagged(self):
         self.assertTrue("mid-sentence" in self.problems("// One sentence that\n// carries on.\n"))
 
 
@@ -248,19 +248,19 @@ class CapsCommentBlocks(unittest.TestCase):
             with self.subTest(source=source):
                 self.assertEqual(self.blocks(source, "a.py"), [])
 
-    def test_blank_line_splits_a_block(self):
+    def test_blank_line_splits_block(self):
         self.assertEqual(self.blocks("# One.\n# Two.\n\n# Three.\n# Four.\nx = 1\n", "a.sh"), [])
 
     def test_indented_block_is_counted(self):
         self.assertEqual(self.blocks("jobs:\n  # One.\n  # Two.\n  # Three.\n  build: {}\n", "a.yml"), [(1, 3)])
 
-    def test_indent_change_splits_a_block(self):
+    def test_indent_change_splits_block(self):
         self.assertEqual(self.blocks("# One.\n# Two.\n  # Three.\nx: 1\n", "a.yml"), [])
 
     def test_doc_and_plain_comments_are_separate_blocks(self):
         self.assertEqual(self.blocks("## One.\n## Two.\n# Three.\n# Four.\nvar x := 1\n", "a.gd"), [])
 
-    def test_exempt_lines_sit_in_the_run_without_counting(self):
+    def test_exempt_lines_do_not_count_toward_block_length(self):
         cases = [
             ("a.sh", "#!/usr/bin/env bash\n# One.\n# Two.\necho hi\n"),
             ("a.sh", "# One.\n# shellcheck disable=SC2086\n# Two.\necho hi\n"),
@@ -272,18 +272,18 @@ class CapsCommentBlocks(unittest.TestCase):
             with self.subTest(source=source):
                 self.assertEqual(self.blocks(source, path), [])
 
-    def test_bullet_and_numbered_lines_count(self):
+    def test_bullet_and_numbered_lines_count_toward_block_length(self):
         self.assertEqual(self.blocks("# One.\n# - a\n# - b\non: push\n", "a.yml"), [(0, 3)])
         self.assertEqual(self.blocks("# 1. a\n# 2. b\n# 3. c\non: push\n", "a.yml"), [(0, 3)])
         self.assertEqual(self.blocks("# One.\n# - a\non: push\n", "a.yml"), [])
 
-    def test_no_space_lines_count(self):
+    def test_comment_lines_with_no_space_after_hash_count(self):
         self.assertEqual(self.blocks("#a\n#b\n#c\non: push\n", "a.yml"), [(0, 3)])
 
     def test_divider_and_bare_hash_lines_do_not_count(self):
         self.assertEqual(self.blocks("# One.\n#\n# Two.\n# ----\non: push\n", "a.yml"), [])
 
-    def test_single_quote_docstring_body_is_not_a_comment_block(self):
+    def test_single_quote_docstring_body_is_not_comment_block(self):
         source = "'''Doc.\n# One.\n# Two.\n# Three.\n'''\n"
 
         self.assertEqual(self.blocks(source, "a.py"), [])
@@ -292,23 +292,23 @@ class CapsCommentBlocks(unittest.TestCase):
         self.assertEqual(self.blocks("#region Setup\n# One.\n# Two.\n#endregion\nvar x := 1\n", "a.gd"), [])
         self.assertEqual(self.blocks("#region Setup\n# One.\n# Two.\n# Three.\n#endregion\n", "a.gd"), [(0, 3)])
 
-    def test_directive_does_not_hide_a_third_prose_line(self):
+    def test_directive_does_not_hide_third_prose_line(self):
         self.assertEqual(self.blocks("# One.\n# shellcheck disable=SC2086\n# Two.\n# Three.\necho hi\n", "a.sh"), [(0, 3)])
 
-    def test_heredoc_body_is_not_a_comment_block(self):
+    def test_heredoc_body_is_not_comment_block(self):
         source = "cat <<EOF\n# One.\n# Two.\n# Three.\nEOF\n"
 
         self.assertEqual(self.blocks(source, "a.sh"), [])
 
-    def test_python_docstring_body_is_not_a_comment_block(self):
+    def test_python_docstring_body_is_not_comment_block(self):
         source = '"""Doc.\n# One.\n# Two.\n# Three.\n"""\n'
 
         self.assertEqual(self.blocks(source, "a.py"), [])
 
-    def test_trailing_comments_do_not_join_a_block(self):
+    def test_trailing_comments_do_not_join_block(self):
         self.assertEqual(self.blocks("a = 1  # One.\nb = 2  # Two.\nc = 3  # Three.\n", "a.py"), [])
 
-    def test_main_reports_the_block(self):
+    def test_comment_check_fails_and_reports_long_block(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "a.yml"
             path.write_text("# One.\n# Two.\n# Three.\non: push\n")
@@ -319,7 +319,7 @@ class CapsCommentBlocks(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertTrue(f"{path}:1: comment block runs to 3 lines, keep it to two" in output.getvalue())
 
-    def test_a_long_gdscript_header_is_reported_once(self):
+    def test_long_gdscript_header_is_reported_once(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "a.gd"
             path.write_text("## One.\n## Two.\n## Three.\n\nextends Node\n")

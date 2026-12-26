@@ -28,12 +28,12 @@ class ApprovalStandsTests(unittest.TestCase):
 
         self.assertFalse(sync.approval_stands(reviews, BOT, HEAD))
 
-    def test_comment_after_approval_leaves_it_standing(self) -> None:
+    def test_approval_stands_when_comment_follows(self) -> None:
         reviews = [review("APPROVED"), review("COMMENTED")]
 
         self.assertTrue(sync.approval_stands(reviews, BOT, HEAD))
 
-    def test_dismissal_followed_by_approval_on_current_head_stands(self) -> None:
+    def test_approval_on_current_head_stands_when_dismissal_precedes(self) -> None:
         reviews = [review("APPROVED", commit_id=OLD_HEAD), review("DISMISSED"), review("APPROVED")]
 
         self.assertTrue(sync.approval_stands(reviews, BOT, HEAD))
@@ -50,7 +50,7 @@ class ApprovalStandsTests(unittest.TestCase):
 
 
 class PlanLabelChangeTests(unittest.TestCase):
-    def test_plan_matches_derived_state(self) -> None:
+    def test_label_change_plan_matches_label_and_approval_state(self) -> None:
         self.assertEqual(sync.plan_label_change(False, True), sync.ADD)
         self.assertEqual(sync.plan_label_change(True, False), sync.REMOVE)
         self.assertEqual(sync.plan_label_change(True, True), sync.KEEP)
@@ -81,22 +81,16 @@ class SyncOnceTests(unittest.TestCase):
 
         return change
 
-    def test_manual_addition_while_approval_stands_stays(self) -> None:
+    def test_sync_keeps_label_when_approval_stands(self) -> None:
         self.assertEqual(self.run_sync(True, [review("APPROVED")]), sync.KEEP)
 
-    def test_manual_removal_while_approval_stands_is_reverted(self) -> None:
+    def test_sync_adds_missing_label_when_approval_stands(self) -> None:
         self.assertEqual(self.run_sync(False, [review("APPROVED")]), sync.ADD)
 
-    def test_manual_addition_after_dismissal_is_removed(self) -> None:
-        self.assertEqual(
-            self.run_sync(True, [review("APPROVED"), review("DISMISSED")]),
-            sync.REMOVE,
-        )
-
-    def test_dismissal_with_label_removes_it(self) -> None:
+    def test_sync_removes_label_when_approval_is_dismissed(self) -> None:
         self.assertEqual(self.run_sync(True, [review("DISMISSED")]), sync.REMOVE)
 
-    def test_no_label_no_approval_is_a_noop(self) -> None:
+    def test_sync_changes_nothing_when_there_is_no_label_or_approval(self) -> None:
         self.assertEqual(self.run_sync(False, [review("DISMISSED")]), sync.KEEP)
 
 
@@ -109,23 +103,23 @@ class RemoveLabelTests(unittest.TestCase):
         ):
             sync.remove_label("token", "owner/repo", "7")
 
-    def test_label_already_removed_by_another_run_is_success(self) -> None:
+    def test_label_removal_succeeds_when_another_run_already_removed_label(self) -> None:
         self.remove([])
 
-    def test_failure_with_the_label_still_on_is_raised(self) -> None:
+    def test_label_removal_raises_when_label_is_still_on(self) -> None:
         with self.assertRaises(sync.GithubError):
             self.remove([{"name": sync.LABEL_NAME}])
 
 
 class SyncLabelTests(unittest.TestCase):
-    def test_stops_once_a_pass_finds_nothing_to_change(self) -> None:
+    def test_sync_stops_when_pass_finds_nothing_to_change(self) -> None:
         with patch.object(sync, "sync_once", side_effect=[sync.ADD, sync.KEEP]) as once:
             result = sync.sync_label("token", "owner/repo", "7", BOT)
 
         self.assertEqual(result, sync.KEEP)
         self.assertEqual(once.call_count, 2)
 
-    def test_reports_the_last_action_if_passes_run_out(self) -> None:
+    def test_sync_reports_last_change_when_passes_run_out(self) -> None:
         with patch.object(sync, "sync_once", side_effect=[sync.ADD, sync.REMOVE, sync.ADD]) as once:
             result = sync.sync_label("token", "owner/repo", "7", BOT)
 

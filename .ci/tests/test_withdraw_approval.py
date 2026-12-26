@@ -72,7 +72,7 @@ class WithdrawTests(unittest.TestCase):
 
         return exit_code
 
-    def test_every_other_reason_leaves_the_approval_and_is_logged(self) -> None:
+    def test_withdrawal_keeps_approval_and_logs_reason_when_reason_is_not_failed_checks(self) -> None:
         for reason in KEPT_REASONS:
             with self.subTest(reason=reason):
                 self.assertEqual(self.run_main(reason), 0)
@@ -80,7 +80,7 @@ class WithdrawTests(unittest.TestCase):
                 self.label_sync.assert_not_called()
                 self.assertIn(repr(reason), self.log)
 
-    def test_failed_checks_dismisses_with_the_message_then_syncs_the_label(self) -> None:
+    def test_withdrawal_dismisses_with_message_and_syncs_label_when_checks_fail(self) -> None:
         self.assertEqual(self.run_main("CI_FAILURE"), 0)
 
         request = self.dismiss.call_args.args[1]
@@ -88,11 +88,11 @@ class WithdrawTests(unittest.TestCase):
         self.assertEqual(request.pr, "7")
         self.label_sync.assert_called_once_with("token", "owner/repo", "7", BOT)
 
-    def test_failed_dismissal_still_syncs_the_label_and_fails_the_job(self) -> None:
+    def test_withdrawal_syncs_label_and_fails_job_when_dismissal_fails(self) -> None:
         self.assertEqual(self.run_main("CI_FAILURE", dismissal_exit=1), 1)
         self.label_sync.assert_called_once()
 
-    def test_back_to_draft_always_dismisses_with_its_own_message(self) -> None:
+    def test_withdrawal_dismisses_with_draft_message_when_pull_request_returns_to_draft(self) -> None:
         self.assertEqual(self.run_main("", action="converted_to_draft"), 0)
 
         request = self.dismiss.call_args.args[1]
@@ -100,7 +100,7 @@ class WithdrawTests(unittest.TestCase):
         self.assertEqual(self.dismiss.call_args.args[2], EVENT_TIME)
         self.label_sync.assert_called_once()
 
-    def test_any_other_action_keeps_the_approval(self) -> None:
+    def test_withdrawal_keeps_approval_when_action_is_neither_dequeued_nor_draft(self) -> None:
         for action in ("ready_for_review", "synchronize", ""):
             with self.subTest(action=action):
                 self.assertEqual(self.run_main("CI_FAILURE", action=action), 0)
@@ -131,22 +131,22 @@ class WithdrawTests(unittest.TestCase):
 
         return dismissed
 
-    def test_approval_posted_while_in_draft_survives_with_its_label(self) -> None:
+    def test_withdrawal_keeps_label_and_newer_approval_when_approval_is_posted_in_draft(self) -> None:
         reviews = [approval(1, BEFORE), approval(2, AFTER)]
         labels = [{"name": sync.LABEL_NAME}]
 
         self.assertEqual(self.withdraw_from(reviews, labels), [1])
         self.assertEqual(labels, [{"name": sync.LABEL_NAME}])
 
-    def test_approval_stamped_at_the_event_time_is_dismissed(self) -> None:
+    def test_withdrawal_dismisses_approval_when_approval_is_stamped_at_event_time(self) -> None:
         self.assertEqual(self.withdraw_from([approval(1, EVENT_TIME)], []), [1])
 
-    def test_nothing_left_after_a_manual_dismissal_succeeds(self) -> None:
+    def test_withdrawal_succeeds_when_approval_is_already_dismissed(self) -> None:
         reviews = [{**approval(1, BEFORE), "state": "DISMISSED"}]
 
         self.assertEqual(self.withdraw_from(reviews, []), [])
 
-    def test_event_time_that_is_not_a_timestamp_fails_the_run(self) -> None:
+    def test_withdrawal_fails_run_when_event_time_is_not_timestamp(self) -> None:
         for event_time in ("", "2026-12-23", "2026-12-23T12:00:00+00:00", "2026-12-23T12:00:00Z "):
             environment = {**ENVIRONMENT, "REASON": "CI_FAILURE", "EVENT_TIME": event_time}
 
@@ -161,7 +161,7 @@ class WithdrawTests(unittest.TestCase):
             self.assertIn(repr(event_time), str(failure.exception))
             api.assert_not_called()
 
-    def test_each_spared_approval_is_logged(self) -> None:
+    def test_withdrawal_logs_each_spared_approval(self) -> None:
         request = bot_review.Request("7", bot_review.DISMISS, "", "owner/repo", BOT)
         reviews = [approval(1, AFTER), approval(2, AFTER)]
 
@@ -185,7 +185,7 @@ class WithdrawTests(unittest.TestCase):
 
         mint.assert_not_called()
 
-    def test_dry_run_prints_the_plan_and_touches_nothing(self) -> None:
+    def test_dry_run_prints_plan_and_touches_nothing(self) -> None:
         with (
             patch.object(sys, "argv", ["bot_review.py", "--withdraw", "--dry-run"]),
             patch.dict("os.environ", {**ENVIRONMENT, "REASON": "CI_FAILURE"}),
@@ -199,7 +199,7 @@ class WithdrawTests(unittest.TestCase):
         label_sync.assert_not_called()
         self.assertIn("Dry run: would dismiss", printed.call_args.args[0])
 
-    def test_label_comes_off_in_the_same_run(self) -> None:
+    def test_withdrawal_removes_label_in_same_run(self) -> None:
         labels = [{"name": sync.LABEL_NAME}]
 
         self.assertEqual(self.withdraw_from([approval(1, BEFORE)], labels), [1])
@@ -207,7 +207,7 @@ class WithdrawTests(unittest.TestCase):
 
 
 class FailureMessageTests(unittest.TestCase):
-    def test_second_approval_is_attempted_after_the_first_fails(self) -> None:
+    def test_dismissal_tries_second_approval_when_first_fails(self) -> None:
         request = bot_review.Request("7", bot_review.DISMISS, "", "owner/repo", BOT)
         reviews = [approval(1, BEFORE), approval(2, BEFORE)]
         refusal = sync.GithubError("HTTP 403: not accessible")
@@ -236,24 +236,24 @@ class FailureMessageTests(unittest.TestCase):
 
         return errors.getvalue()
 
-    def test_refused_dismissal_reports_the_error(self) -> None:
+    def test_refused_dismissal_reports_error(self) -> None:
         errors = self.run_dismiss(sync.GithubError("HTTP 403: not accessible"))
 
         self.assertIn("Failed to dismiss review 1 on PR #7: HTTP 403: not accessible", errors)
 
-    def test_refused_hide_reports_the_error(self) -> None:
+    def test_refused_hide_reports_error(self) -> None:
         errors = self.run_dismiss(None, sync.GithubError("HTTP 502: bad gateway"))
 
         self.assertIn("failed to hide it on PR #7: HTTP 502: bad gateway", errors)
 
-    def test_graphql_refusal_reports_its_errors(self) -> None:
+    def test_graphql_refusal_reports_errors(self) -> None:
         errors = self.run_dismiss(None, {"errors": [{"message": "viewer cannot minimize"}]})
 
         self.assertIn("viewer cannot minimize", errors)
 
 
 class WorkflowTests(unittest.TestCase):
-    def test_only_a_withdrawal_shares_the_review_group(self) -> None:
+    def test_workflow_puts_only_withdrawal_in_review_group(self) -> None:
         workflow = REPOSITORY / ".github" / "workflows" / "bot-withdraw-approval.yml"
         expected = (
             "(github.event.action == 'converted_to_draft' "

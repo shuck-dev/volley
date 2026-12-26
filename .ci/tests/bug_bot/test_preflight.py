@@ -15,7 +15,7 @@ import require_ref
 
 
 class RequireReferenceTests(unittest.TestCase):
-    def test_only_a_full_lowercase_sha_passes(self) -> None:
+    def test_reference_check_passes_only_full_lowercase_sha(self) -> None:
         cases = {"a" * 40: 0, "": 1, "main": 1, "a" * 39: 1, "a" * 41: 1, "A" * 40: 1, "g" * 40: 1}
 
         for reference, expected in cases.items():
@@ -24,7 +24,7 @@ class RequireReferenceTests(unittest.TestCase):
 
 
 class PreflightTests(unittest.TestCase):
-    def test_settings_with_no_hooks_fail_the_preflight(self) -> None:
+    def test_hook_preflight_fails_when_settings_have_no_hooks(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             empty = Path(folder) / "settings.json"
             empty.write_text('{"hooks": {}}')
@@ -32,7 +32,7 @@ class PreflightTests(unittest.TestCase):
             with patch.object(preflight_hooks, "SETTINGS", empty):
                 self.assertEqual(preflight_hooks.main(), 1)
 
-    def test_every_hook_in_the_settings_has_a_known_bad_case(self) -> None:
+    def test_every_hook_in_settings_has_known_bad_case(self) -> None:
         settings = json.loads(preflight_hooks.SETTINGS.read_text())
 
         self.assertEqual(preflight_hooks.uncovered_scripts(settings), [])
