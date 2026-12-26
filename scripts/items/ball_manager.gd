@@ -36,7 +36,7 @@ func _ready() -> void:
 
 ## Default serve velocity for a ball that lacks a player-supplied gesture.
 func get_serve_velocity() -> Vector2:
-	var serve_speed: float = GameRules.base.serve_speed
+	var serve_speed: float = GameRules.BASE.serve_speed
 
 	return Vector2(serve_speed, serve_speed * 0.5).normalized() * serve_speed
 
@@ -63,11 +63,6 @@ func get_level(ball_key: String) -> int:
 			max_level = maxi(max_level, _state.ball_levels[key])
 
 	return maxi(max_level, get_owned_count(ball_key))
-
-
-## Returns where the ball is placed, and asserts [param ball_key] has a recorded placement.
-func get_placement(ball_key: String) -> Placement.Location:
-	return _get_placement(ball_key)
 
 
 ## True when the item's placement is [constant Placement.LOOSE_IN_VENUE].
@@ -165,16 +160,6 @@ func add_to_kit(ball_key: String, slot_index: int) -> bool:
 	return true
 
 
-## Moves an owned item from the Ball Kit back to STORED, false if unowned.
-func remove_from_kit(ball_key: String) -> bool:
-	if get_level(ball_key) <= 0:
-		return false
-
-	_set_item_placement(ball_key, Placement.Location.STORED)
-
-	return true
-
-
 ## Grants a copy of the ball and returns its new instance key, or empty if the kind is unknown.
 func take(ball_key: String) -> String:
 	var item := _get_item(ball_key)
@@ -246,18 +231,19 @@ func _get_placement(ball_key: String) -> Placement.Location:
 
 
 func _register_existing_items() -> void:
+	var has_placed_ball := false
+
 	for key in _state.ball_levels:
 		if _state.ball_levels[key] <= 0:
 			continue
 
-		var item := _get_item(key)
-
-		if item == null:
+		if _get_item(key) == null or _state.ball_placement.has(key):
 			continue
 
-		if not _state.ball_placement.has(key):
-			mark_loose_in_venue(key)
+		mark_loose_in_venue(key)
+		has_placed_ball = true
 
+	if has_placed_ball:
 		SaveManager.save()
 
 

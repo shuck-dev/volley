@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Show a dry run's diagnosis in the job summary, since a dry run posts nothing to Linear or GitHub."""
+"""Show the diagnosis in the job summary and, on a real run, write it to Linear as a document on the issue."""
 
 import json
 import os
@@ -7,9 +7,17 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+
+import selection
+from issue_state import move_issue, read_issue
+from raise_carnivals import post_graphql
 from stages import CAP_SUBTYPES
 
 TEXT_LIMIT = 2000
+DOCUMENT_MUTATION = """
+mutation($input: DocumentCreateInput!) { documentCreate(input: $input) { success } }
+"""
 
 
 def fenced(text):
@@ -52,23 +60,93 @@ def usage_line(usage):
     )
 
 
-def summary_text(pick, run):
+def heading(dry_run):
+    return "## Dry run" if dry_run else "## Run"
+
+
+def summary_text(pick, run, dry_run):
     usage = f"Billable tokens: {run['billable_tokens']}. First turn: {usage_line(run['first_turn_usage'])}."
 
-    return f"## Dry run\n\nIssue title:\n\n{fenced(pick['title'])}\n\n{diagnosis_body(run)}\n\n{usage}\n"
+    return f"{heading(dry_run)}\n\nIssue title:\n\n{fenced(pick['title'])}\n\n{diagnosis_body(run)}\n\n{usage}\n"
+
+
+def document_body(run, run_url):
+    return f"{diagnosis_body(run)}\n\nStop reason: {run['subtype']}.\n\n[Bug bot run]({run_url})\n"
+
+
+def write_document(api_key, pick, run, run_url):
+    fields = {"issueId": pick["id"], "title": f"{pick['title']}: root cause (bug bot)", "content": document_body(run, run_url)}
+    data = post_graphql(api_key, DOCUMENT_MUTATION, {"input": fields})
+
+    if data["documentCreate"]["success"] is not True:
+        raise RuntimeError("Linear reported success false for the document")
+
+
+def release_bug(pick, summary, reason):
+    """Return a bug a real run claimed to the state it came from, so a later run can pick it again.
+
+    A person's change wins: the bug stays put unless it is still Dispatched and unassigned."""
+
+    api_key = os.environ["LINEAR_API_KEY"]
+
+    try:
+        state_id, assignee_id = read_issue(api_key, pick["id"])
+
+        if state_id != selection.DISPATCHED_STATE_ID or assignee_id is not None:
+            summary.write(f"\n{reason} {pick['identifier']} was changed by a person since the claim, so it was left as it is.\n")
+
+            return
+
+        move_issue(api_key, pick["id"], pick["prior_state_id"])
+    except Exception:
+        summary.write(f"\nCould not return {pick['identifier']} to its prior state. It stays in Dispatched.\n")
+        raise
+
+    summary.write(f"\n{reason} {pick['identifier']} went back to its prior state.\n")
 
 
 def main():
-    with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
-        run_file = Path(os.environ["RUN_FILE"])
-        pick_file = Path(os.environ["PICK_FILE"])
+    dry_run = os.environ["DRY_RUN"] == "true"
+    run_file = Path(os.environ["RUN_FILE"])
+    pick_file = Path(os.environ["PICK_FILE"])
+    stage_failed = os.environ["STAGE_RESULT"] != "success"
 
-        if not run_file.exists() or not pick_file.exists():
-            summary.write("## Dry run\n\nThe stage produced no run record, so there is no diagnosis.\n")
+    with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+        missing = [file.name for file in (pick_file, run_file) if not file.exists()]
+
+        if missing:
+            summary.write(f"{heading(dry_run)}\n\nThe stage produced no run record, so there is no diagnosis. Missing: {', '.join(missing)}.\n")
+
+            if dry_run:
+                return 0
+
+            if pick_file.exists():
+                release_bug(json.loads(pick_file.read_text()), summary, "The stage produced no run record.")
+
+            return 1
+
+        pick = json.loads(pick_file.read_text())
+        run = json.loads(run_file.read_text())
+        summary.write(summary_text(pick, run, dry_run))
+
+        if dry_run:
+            summary.write("\nDry run: no Linear document was written.\n")
 
             return 0
 
-        summary.write(summary_text(json.loads(pick_file.read_text()), json.loads(run_file.read_text())))
+        if stage_failed:
+            release_bug(pick, summary, "The stage failed.")
+
+            return 1
+
+        try:
+            write_document(os.environ["LINEAR_API_KEY"], pick, run, os.environ["RUN_URL"])
+        except Exception:
+            summary.write("\nLinear document write failed.\n")
+            release_bug(pick, summary, "The document write failed.")
+            raise
+
+        summary.write("\nLinear document written.\n")
 
     return 0
 

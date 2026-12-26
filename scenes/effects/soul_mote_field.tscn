@@ -8,12 +8,15 @@
 [ext_resource type="Shader" uid="uid://bkq8kclj72gk1" path="res://assets/shaders/soul_mote_trail.gdshader" id="6_trail_shader"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mote_body"]
+resource_local_to_scene = true
 shader = ExtResource("4_body_shader")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mote_glow"]
+resource_local_to_scene = true
 shader = ExtResource("5_glow_shader")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mote_trail"]
+resource_local_to_scene = true
 shader = ExtResource("6_trail_shader")
 
 [node name="SoulMoteField" type="Node2D" unique_id=1174665063 node_paths=PackedStringArray("bodies", "glows", "trails")]

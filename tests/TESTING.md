@@ -46,6 +46,8 @@ The function name is the whole title GUT shows, so it carries the meaning. A uni
 
 #### Every test
 
+- **Plain sentence.** The name reads as a plain sentence to someone who has not opened the code.
+- **States in plain words.** A state is named in plain words: `test_ball_resting_at_edge_of_stack_is_not_on_stack` says `resting` where the code says `OUT_REST`.
 - **No articles or possessives.** A name drops "the", "a", "an" and "its", which add no meaning.
 - **Plain word roles.** Each word keeps its plain role, so a verb stays a verb: `test_dog_takes_all_balls_it_can_carry`, not `test_dog_takes_full_carry`.
 
@@ -65,6 +67,7 @@ The function name is the whole title GUT shows, so it carries the meaning. A uni
 - **The player is implied.** The name states no player.
 - **No expectation, no `when`.** The name says what the player does, not what the test expects: `test_let_go_before_paying_and_get_soul_back`.
 - **Several checks along one flow.** A flow test asserts at each step of the flow.
+- **One test per flow.** Before adding a test, read the names in its file. When the player's actions match one, add to that test's setup and checks.
 
 ### Comment a test only for a why the code cannot state
 
@@ -72,7 +75,7 @@ A test comment follows the rule every other file follows: one line, a why the co
 
 ### Format the body as arrange / act / assert
 
-Split the test body into its testing-lifecycle chunks, one blank line between them: arrange (fixtures and preconditions), act (the single action under test), assert (the checks). A block of asserts starts on its own line, separated from the step above it.
+Split the test body into its testing-lifecycle chunks, one blank line between them: arrange (fixtures and preconditions), act (the single action under test), assert (the checks). A block of asserts starts on its own line, separated from the step above it. An act that returns a value has its own line and a named result. The expected value is named for what it is and never comes from the code under test.
 
 ```gdscript
 func test_grab_live_ball_and_release_over_court() -> void:
@@ -93,7 +96,7 @@ The `blank-lines` commit hook (`.ci/gdscript/check_gd_spacing.py`) inserts the a
 
 ### Pure logic gets tests with the change
 
-A change that adds or alters pure logic ships with its unit tests. Each piece of logic usually gets a normal case, an edge case, and an exceptional case.
+A change that adds or alters pure logic ships with its unit tests. Each piece of logic usually gets a normal case, an edge case, and an exceptional case. Layout maths gets the basic cases only, with none for pixel edges, near misses, clamps or the empty case.
 
 Everything else is covered only when the user asks for tests, or when they're the explicit deliverable of the task.
 
@@ -111,7 +114,9 @@ Prefer the signal asserts for behaviour that other systems hear; prefer public-s
 
 ### Parameterised tests
 
-For a behaviour that is one rule over a table of inputs, use `use_parameters` instead of N near-identical functions. One function runs once per row.
+A table is for one calculation over several values, where the test's name is true of every row. Use `use_parameters` for it instead of N near-identical functions. One function runs once per row.
+
+A yes or no rule gets one plain test per case, each named for its case and its answer, such as `test_ball_out_of_reach_is_not_caught`. One name cannot state the answer for rows that expect `true` and rows that expect `false`. `.ci/gdscript/check_test_tables.py` enforces this in `tests/unit`. It reads the last column as the expected answer.
 
 Build the table with `ParameterFactory.named_parameters` so each row reads by column name (`row.time_to_contact`) instead of index (`row[0]`). Declare it at script level. A row may carry a short trailing comment naming the case it proves, such as `# one wind-up away: start at normal speed`. A row that needs more than that is a row to split into a test with a name:
 
@@ -128,23 +133,22 @@ var speed_scale_cases: Array = ParameterFactory.named_parameters(
 
 
 func test_anticipated_speed_scale(row = use_parameters(speed_scale_cases)) -> void:
-	assert_eq(
-		PaddleSwingMath.anticipated_speed_scale(
-			row.time_to_contact, row.contact_frame, row.fps, MAX_SPEED_SCALE
-		),
-		row.expected
+	var speed_scale: float = PaddleSwingMath.anticipated_speed_scale(
+		row.time_to_contact, row.contact_frame, row.fps, MAX_SPEED_SCALE
 	)
+
+	assert_eq(speed_scale, row.expected)
 ```
 
-This is the GUT-native answer to fragmented input-table suites; collapse those rather than copy a function per input. This example is abridged; the full table lives in `tests/unit/paddle/test_paddle_swing_math.gd`.
+One calculation copied into a function per value collapses into a table like this one. This example is abridged; the full table lives in `tests/unit/paddle/test_paddle_swing_math.gd`.
 
 ### When a test file nears the method cap
 
-`gdlintrc` sets `max-public-methods: 20` and `max-file-lines: 1000`; the method cap is the guard that bites first. A file that outgrows it usually has tables written out longhand, or a class doing two jobs. Work through the fixes in this order:
+`gdlintrc` sets `max-public-methods: 20` and `max-file-lines: 400`. A file that outgrows either usually has tables written out longhand, or a class doing two jobs. Work through the fixes in this order:
 
-1. Cases that are one rule over a table of inputs become one parameterised test.
+1. Cases that are one calculation over several values become one parameterised test. If yes or no cases still take the file past 20, one rule's cases move to a concern file, `test_<class>.<concern>.gd`.
 2. Functions only ever called together fold into one function, and their tests fold with them.
-3. Only if the class holds two concerns, split the class. Its tests follow, one file per class (`test_<class>.gd`).
+3. Only if the class holds two concerns, split the class. Its tests follow each new class into files named for it (`test_<class>.gd`).
 
 `PaddleSwingMath` went from 20 test functions to 5 this way: three timing helpers only used in sequence (`speed_scale_for_contact_time`, `wind_up_fits` and `can_wait_for_wind_up`) folded into `anticipated_speed_scale`, while `time_to_contact` and `resolve_contact_frame` stayed, and the cases became a table.
 

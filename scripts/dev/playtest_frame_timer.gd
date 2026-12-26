@@ -215,6 +215,7 @@ func _finish_sample() -> void:
 			_spikes
 		]
 	)
+
 	var load_counts := (
 		"motes=%d nodes=%d draw_calls=%d memory_mb=%.1f video_memory_mb=%.1f"
 		% [

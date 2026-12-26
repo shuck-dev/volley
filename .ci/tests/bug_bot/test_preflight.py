@@ -1,0 +1,42 @@
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+SCRIPTS = Path(__file__).resolve().parents[3] / ".github" / "bug-bot" / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+sys.path.insert(0, str(SCRIPTS / "preflight"))
+
+import hooks as preflight_hooks
+import require_ref
+
+
+class RequireReferenceTests(unittest.TestCase):
+    def test_only_a_full_lowercase_sha_passes(self) -> None:
+        cases = {"a" * 40: 0, "": 1, "main": 1, "a" * 39: 1, "a" * 41: 1, "A" * 40: 1, "g" * 40: 1}
+
+        for reference, expected in cases.items():
+            with patch.dict(os.environ, {"VOLLEY_AI_REF": reference}):
+                self.assertEqual(require_ref.main(), expected, reference)
+
+
+class PreflightTests(unittest.TestCase):
+    def test_settings_with_no_hooks_fail_the_preflight(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            empty = Path(folder) / "settings.json"
+            empty.write_text('{"hooks": {}}')
+
+            with patch.object(preflight_hooks, "SETTINGS", empty):
+                self.assertEqual(preflight_hooks.main(), 1)
+
+    def test_every_hook_in_the_settings_has_a_known_bad_case(self) -> None:
+        settings = json.loads(preflight_hooks.SETTINGS.read_text())
+
+        self.assertEqual(preflight_hooks.uncovered_scripts(settings), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

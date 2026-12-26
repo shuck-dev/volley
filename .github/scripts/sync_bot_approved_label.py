@@ -12,6 +12,7 @@ LABEL_COLOUR = "0e8a16"
 LABEL_DESCRIPTION = "volley-reviewer's approval stands on the current head; informational, not required"
 
 # A COMMENTED review leaves an earlier approval standing, as GitHub treats it.
+# A dismissed review is a verdict with state DISMISSED, so it replaces any earlier approval.
 NON_VERDICT_STATES = ("COMMENTED", "PENDING")
 
 # A run that read the PR before a verdict landed may write stale state, so each write is re-checked.
@@ -133,8 +134,19 @@ def add_label(token: str, repo: str, pr: str) -> None:
     github_api(token, "--method", "POST", f"repos/{repo}/issues/{pr}/labels", "-f", f"labels[]={LABEL_NAME}")
 
 
+def has_label_now(token: str, repo: str, pr: str) -> bool:
+    pull_request = fetch_pull_request(token, repo, pr)
+
+    return any(label["name"] == LABEL_NAME for label in pull_request["labels"])
+
+
 def remove_label(token: str, repo: str, pr: str) -> None:
-    github_api(token, "--method", "DELETE", f"repos/{repo}/issues/{pr}/labels/{LABEL_NAME}")
+    try:
+        github_api(token, "--method", "DELETE", f"repos/{repo}/issues/{pr}/labels/{LABEL_NAME}")
+    except GithubError:
+        # Another workflow's run may have removed it first.
+        if has_label_now(token, repo, pr):
+            raise
 
 
 def sync_once(token: str, repo: str, pr: str, bot_login: str) -> str:

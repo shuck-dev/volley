@@ -14,7 +14,7 @@ from pathlib import Path
 # The shared scanner lives in the gdscript checks folder.
 sys.path.insert(0, str(Path(__file__).resolve().parent / "gdscript"))
 
-from check_gd_spacing import scan_script
+from spacing.shell_and_python import scan_script
 
 FULL_WORDS = {
     "arr": "array",
@@ -69,7 +69,6 @@ LEGACY_GDSCRIPT_NAMES = {
     "_dispatch_save_dict",
     "_shape_idx",
     "_to_typed_int_dict",
-    "_to_typed_string_name_dict",
     "apply_save_dict",
     "ARC_COLOR",
     "arc_idx",

@@ -9,6 +9,9 @@ signal served(ball_key: String)
 ## Emitted when wear breaks the feeder.
 signal broke
 
+## Emitted when the feeder starts or stops holding a due serve because Sam is full.
+signal holding_serve_changed(is_holding: bool)
+
 const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 
 ## What the venue hands the feeder when it places it.
@@ -41,7 +44,7 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 ## Where the first loaded ball shows, with the rest stacked above it.
 @export var hopper_bottom: Marker2D
 
-## The press area over the hopper that lifts its top ball out.
+## The press area the player lifts a loaded ball out from.
 @export var hopper_grab: GrabArea
 
 ## The colour a loaded ball shows in when its kind has no art.
@@ -86,7 +89,8 @@ var _held_key: String = ""
 var _seconds_since_hovered: float = INF
 var _is_shut_until_left: bool = false
 var _is_serve_due: bool = false
-var _starting_drop_width: float = 0.0
+var _was_holding_serve: bool = false
+var _hit_fit: HopperFit
 var _wear: FeederWear
 
 
@@ -116,19 +120,22 @@ func _ready() -> void:
 	_painter.tube_rim_texture = tube_rim_texture
 	_painter.loaded_ball_colour = loaded_ball_colour
 
-	_take_own_hit_shapes()
+	_hit_fit = HopperFit.new(_hopper, hopper_grab, _get_collision_shape(), serve_point, dial_inset)
 	_fit_hopper()
 	_restart_countdown()
 
 
 func _process(delta: float) -> void:
-	var mouse_position: Vector2 = get_global_mouse_position()
+	var pointer_position: Vector2 = PointerTracker.world_position(self)
+
 	var is_over_interface: bool = get_viewport().gui_get_hovered_control() != null
+
 	var is_holding_ball: bool = (
 		placement_link.drag_controller != null and placement_link.drag_controller.is_holding()
 	)
+
 	var is_hovered: bool = (
-		contains_point(mouse_position) or dial_inset.contains_point(mouse_position)
+		contains_point(pointer_position) or dial_inset.contains_point(pointer_position)
 	)
 
 	# A drop on the feeder ends the hold under the cursor, so the inset waits for it to leave.
@@ -153,8 +160,36 @@ func _process(delta: float) -> void:
 		_break()
 
 	# The needle rests at zero until a ball is loaded and Sam has capacity, so the dial reads as ready.
-	if _is_serve_due and not LevitationCapacity.is_full(_held_count()) and serve_next():
+	var is_holding: bool = is_holding_serve()
+
+	if _is_serve_due and not is_holding and serve_next():
 		_restart_countdown()
+
+	if is_holding != _was_holding_serve:
+		_was_holding_serve = is_holding
+
+		holding_serve_changed.emit(is_holding)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	# The knob is a child, so its own handler sees a press on the dial first and handles it.
+	var mouse_button := event as InputEventMouseButton
+
+	if mouse_button == null or not mouse_button.pressed:
+		return
+
+	var press_position: Vector2 = get_canvas_transform().affine_inverse() * mouse_button.position
+
+	var is_over_hopper: bool = _hopper.grab_rect().has_point(to_local(press_position))
+
+	# A press over the hopper lifts a ball out, so only a scroll turns the knob there.
+	var is_hopper_press: bool = is_over_hopper and mouse_button.button_index == MOUSE_BUTTON_LEFT
+
+	if is_hopper_press or not contains_point(press_position):
+		return
+
+	if knob.turn_from_press(mouse_button.button_index, press_position):
+		get_viewport().set_input_as_handled()
 
 
 func _draw() -> void:
@@ -204,6 +239,15 @@ func serve_next() -> bool:
 	return true
 
 
+## Whether a loaded ball is due to serve but waits for Sam to drop below levitation capacity.
+func is_holding_serve() -> bool:
+	return (
+		_is_serve_due
+		and not _loaded_balls().is_empty()
+		and LevitationCapacity.is_full(_held_count())
+	)
+
+
 ## The seconds between serves at the knob's current notch.
 func serve_interval() -> float:
 	return serve_intervals[knob.notch - 1]
@@ -229,20 +273,21 @@ func _serve_velocity() -> Vector2:
 	return serve_point.global_position.direction_to(placement_link.aim_point) * speed
 
 
-func _on_hopper_grabbed(_area: GrabArea) -> void:
+func _on_hopper_grabbed(press_position: Vector2) -> void:
 	var loaded: Array[String] = _loaded_balls()
+	var visible_count: int = _visible_count(loaded)
+	var pressed_index: int = _hopper.pressed_ball_index(to_local(press_position), visible_count)
 
-	if loaded.is_empty():
+	if pressed_index < 0:
 		return
 
-	var top_key: String = loaded[_visible_count(loaded) - 1]
-
+	var pressed_key: String = loaded[pressed_index]
 	var drag_controller: ItemDragController = placement_link.drag_controller
 
-	if not drag_controller.grab(top_key):
+	if not drag_controller.grab(pressed_key):
 		return
 
-	_held_key = top_key
+	_held_key = pressed_key
 	drag_controller.drop_completed.connect(_on_drop_completed, CONNECT_ONE_SHOT)
 
 	queue_redraw()
@@ -266,6 +311,7 @@ func _notch_weights() -> Array[float]:
 # A ball the player carries is still Sam's, so it holds one of his levitation slots.
 func _held_count() -> int:
 	var drag_controller: ItemDragController = placement_link.drag_controller
+
 	var is_holding_own_ball: bool = (
 		drag_controller != null and drag_controller.is_holding_own_ball()
 	)
@@ -291,38 +337,13 @@ func _on_serve_timer_timeout() -> void:
 	_is_serve_due = true
 
 
-# The scene's shapes are shared resources, so the feeder resizes its own copies.
-func _take_own_hit_shapes() -> void:
-	hopper_grab.collision_shape.shape = hopper_grab.collision_shape.shape.duplicate()
-	_get_collision_shape().shape = _get_collision_shape().shape.duplicate()
-	_starting_drop_width = (_get_collision_shape().shape as RectangleShape2D).size.x
-
-
 func _fit_hopper() -> void:
 	_hopper.capacity = capacity()
 	_hopper.balls_per_tube = balls_per_tube
 	_hopper.tube_width = tube_width
 	_hopper.foot = hopper_bottom.position
 
-	_fit_hit_shapes()
-	_fit_body_ends()
-
-
-func _fit_hit_shapes() -> void:
-	var grab_rect: Rect2 = _hopper.grab_rect()
-	var grab_rectangle := hopper_grab.collision_shape.shape as RectangleShape2D
-	var drop_rectangle := _get_collision_shape().shape as RectangleShape2D
-
-	grab_rectangle.size = grab_rect.size
-	hopper_grab.position = grab_rect.get_center()
-	drop_rectangle.size.x = maxf(_starting_drop_width, _hopper.body_width())
-
-
-# The dial cap and the serve mouth are painted on the chassis ends, so they move as it grows.
-func _fit_body_ends() -> void:
-	serve_point.position = _hopper.serve_mouth()
-	dial_inset.dial_point.position = _hopper.dial_cap()
-	dial_inset.follow_marker()
+	_hit_fit.fit()
 
 
 func _has_broken() -> bool:

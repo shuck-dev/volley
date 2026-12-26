@@ -8,8 +8,8 @@ signal item_added(item: ShopItem)
 
 const ShopItemScene: PackedScene = preload("res://scenes/shop/shop_item.tscn")
 
-## How many balls the shelf offers and how restocks are priced.
-@export var config: ShopConfig
+## How many balls are laid out at once.
+@export var display_slots: int = 4
 
 ## The controller handed to every item the shelf lays out.
 var drag_controller: ItemDragController
@@ -55,9 +55,11 @@ func has_stock() -> bool:
 	return not _available().is_empty()
 
 
-## The balls the shop may offer, minus starting balls and kinds owned past [param extra_copies].
+## Balls the shop offers, skipping starting ones and kinds owned past [param extra_owned_copies].
 static func sellable(
-	definitions: Array[BallDefinition], owned_counts: Dictionary[String, int], extra_copies: int
+	definitions: Array[BallDefinition],
+	owned_counts: Dictionary[String, int],
+	extra_owned_copies: int
 ) -> Array[BallDefinition]:
 	var available: Array[BallDefinition] = []
 
@@ -65,12 +67,17 @@ static func sellable(
 		if definition.is_starting_ball:
 			continue
 
-		var has_room_for_another: bool = owned_counts.get(definition.key, 0) <= extra_copies
+		var has_room_for_another: bool = owned_counts.get(definition.key, 0) <= extra_owned_copies
 
 		if has_room_for_another:
 			available.append(definition)
 
 	return available
+
+
+## Copies of each ball kind past its first that the shop may still offer.
+static func extra_copies() -> int:
+	return roundi(UpgradeManager.get_bonus(UpgradeManager.SHOP_COPIES_KEY))
 
 
 func _add_item(definition: BallDefinition) -> void:
@@ -91,11 +98,11 @@ func _roll_offering() -> Array[BallDefinition]:
 	var available: Array[BallDefinition] = _available()
 	available.shuffle()
 
-	return available.slice(0, config.display_slots)
+	return available.slice(0, display_slots)
 
 
 func _available() -> Array[BallDefinition]:
-	return sellable(BallManager.items, _owned_counts(), _extra_copies())
+	return sellable(BallManager.items, _owned_counts(), extra_copies())
 
 
 func _owned_counts() -> Dictionary[String, int]:
@@ -105,7 +112,3 @@ func _owned_counts() -> Dictionary[String, int]:
 		owned_counts[definition.key] = BallManager.get_owned_count(definition.key)
 
 	return owned_counts
-
-
-func _extra_copies() -> int:
-	return roundi(UpgradeManager.get_bonus(UpgradeManager.SHOP_COPIES_KEY))

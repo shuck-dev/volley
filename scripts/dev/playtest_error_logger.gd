@@ -22,6 +22,7 @@ func _log_error(
 	script_backtraces: Array[ScriptBacktrace]
 ) -> void:
 	var message := rationale if rationale != "" else code
+
 	var detail := (
 		"type=%s message=%s at=%s:%d function=%s%s"
 		% [

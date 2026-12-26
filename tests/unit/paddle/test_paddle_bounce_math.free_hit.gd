@@ -19,6 +19,7 @@ func test_return_direction_points_left_when_horizontal_sign_negative() -> void:
 
 func test_return_direction_matches_bounce_direction_angle_when_given_its_sign() -> void:
 	var ball_position := Vector2(0, -PADDLE_HALF_HEIGHT / 2.0)
+
 	var bounced: Vector2 = PaddleBounceMath.bounce_direction(
 		Vector2(100, 60), ball_position, Vector2.ZERO, PADDLE_HALF_HEIGHT, MAX_DEGREES, MIN_DEGREES
 	)

@@ -4,27 +4,8 @@
 class_name CaptureRunner
 extends Node
 
-const SCENARIOS: Array[String] = [
-	"fresh",
-	"full_bar",
-	"best_tag",
-	"autoplay_tag",
-	"shop_open",
-	"settings_open",
-	"feeder_dial",
-	"feeder_countdown",
-	"feeder_spark",
-	"feeder_reach",
-	"feeder_hopper",
-	"feeder_hopper_full",
-]
-
-const MOMENT_SCENARIOS: Array[String] = ["feeder_spark"]
-const SPARK_CAPTURE_SECONDS := 0.1
-const COUNTDOWN_NOTCH := 4
 const CROPPED_NODES: Array[String] = ["InterfaceBar", "KitZone", "Scoreboard", "ActionZone", "Shop"]
 const CROP_MARGIN := 12.0
-const FEEDER_BODY_OFFSET := Vector2(0.0, -55.0)
 const STALE_FILES: Array[String] = ["animation.gif", "contact_sheet.png"]
 const SETTLE_SECONDS := 0.6
 
@@ -32,31 +13,33 @@ const VALUE_FLAGS: Array[String] = [
 	"--out", "--scenarios", "--query", "--frames", "--frame-seconds"
 ]
 
-const READOUT_UPGRADES: Array[StringName] = [&"volley_count_readout", &"personal_best_readout"]
-const KIT_UPGRADE := &"kit_size"
-const KIT_BALLS: Array[String] = ["standard_ball", "cadence_ball"]
-const HOPPER_BALLS := 3
-const FULL_CAPACITY_LEVELS := 3
-const STAGED_VOLLEY_COUNT := 12
-const STAGED_PERSONAL_BEST := 34
-const TAG_PERSONAL_BEST := 47
+const ScenarioStagerScript: GDScript = preload("res://scripts/dev/capture/scenario_stager.gd")
 
 var _out_directory := ""
-var _scenario_names: Array[String] = SCENARIOS.duplicate()
+var _scenario_names: Array[String] = []
 var _is_overlay_enabled := false
 var _selectors: Array[String] = []
 var _frame_count := 1
 var _frame_seconds := 0.04
+var _scenario_stager: CaptureScenarioStager = null
 
 
 func _ready() -> void:
+	_scenario_stager = ScenarioStagerScript.new()
+
+	add_child(_scenario_stager)
+
+	for scenario in _scenario_stager.scenarios:
+		if not scenario.is_opt_in:
+			_scenario_names.append(scenario.scenario_name)
+
 	if not _parse_arguments():
 		get_tree().quit(2)
 
 		return
 
-	for scenario in _scenario_names:
-		await _capture_scenario(scenario)
+	for scenario_name in _scenario_names:
+		await _capture_scenario(_scenario_named(scenario_name))
 
 	get_tree().quit()
 
@@ -107,18 +90,35 @@ func _parse_arguments() -> bool:
 
 		return false
 
-	for scenario in _scenario_names:
-		if scenario not in SCENARIOS:
-			push_error("capture: unknown scenario %s, expected one of %s" % [scenario, SCENARIOS])
+	for scenario_name in _scenario_names:
+		if _scenario_named(scenario_name) == null:
+			push_error(
+				(
+					"capture: unknown scenario %s, expected one of %s"
+					% [scenario_name, _scenario_stager.scenarios.map(_name_of)]
+				)
+			)
 
 			return false
 
 	return true
 
 
-func _capture_scenario(scenario: String) -> void:
+func _scenario_named(scenario_name: String) -> CaptureScenario:
+	for scenario in _scenario_stager.scenarios:
+		if scenario.scenario_name == scenario_name:
+			return scenario
+
+	return null
+
+
+func _name_of(scenario: CaptureScenario) -> String:
+	return scenario.scenario_name
+
+
+func _capture_scenario(scenario: CaptureScenario) -> void:
 	_reset_progress()
-	_stage_progress(scenario)
+	_scenario_stager.stage_progress(scenario)
 
 	var main_scene_path: String = ProjectSettings.get_setting("application/run/main_scene")
 	var main_scene: PackedScene = load(main_scene_path)
@@ -128,17 +128,19 @@ func _capture_scenario(scenario: String) -> void:
 
 	await _settle()
 
-	await _stage_events(scenario, venue)
+	await _scenario_stager.stage_events(scenario, venue, _is_filming())
 
 	var overlay: LayoutOverlay = null
 
 	if _is_overlay_enabled:
 		overlay = LayoutOverlay.attach(get_window())
 
-	if scenario not in MOMENT_SCENARIOS and not _is_filming():
+	if not scenario.is_moment and not _is_filming():
 		await _settle()
 
-	await _write_outputs(scenario, venue)
+	await _write_outputs(scenario.scenario_name, venue)
+
+	_scenario_stager.cleanup()
 
 	if overlay != null:
 		overlay.detach()
@@ -151,102 +153,6 @@ func _reset_progress() -> void:
 	SaveManager.set_storage(InMemorySaveStorage.new())
 	SaveManager.clear_save()
 	SaveManager.unblock_writes()
-
-
-func _stage_progress(scenario: String) -> void:
-	if scenario != "fresh":
-		SaveManager.upgrades.levels[UpgradeManager.SHOP_KEY] = 1
-		SaveManager.unlocks.shop_unlocked = true
-
-	if scenario == "fresh" or scenario == "shop_open":
-		return
-
-	if scenario.begins_with("feeder_"):
-		SaveManager.upgrades.levels[UpgradeManager.FEEDER_KEY] = 1
-
-	if scenario == "feeder_hopper_full":
-		SaveManager.upgrades.levels[UpgradeManager.FEEDER_CAPACITY_KEY] = FULL_CAPACITY_LEVELS
-
-	if scenario.begins_with("feeder_hopper"):
-		var extra_tiers: int = FULL_CAPACITY_LEVELS if scenario == "feeder_hopper_full" else 0
-		var loaded_count: int = HOPPER_BALLS * (1 + extra_tiers)
-
-		for _index in loaded_count:
-			BallManager.load_into_feeder(BallManager.take(KIT_BALLS[0]))
-
-	for upgrade_key in READOUT_UPGRADES:
-		SaveManager.upgrades.levels[upgrade_key] = 1
-
-	SaveManager.upgrades.levels[KIT_UPGRADE] = KIT_BALLS.size()
-	SaveManager.records.personal_volley_best = STAGED_PERSONAL_BEST
-
-	for slot_index in KIT_BALLS.size():
-		var instance_key := BallManager.take(KIT_BALLS[slot_index])
-
-		BallManager.add_to_kit(instance_key, slot_index)
-
-
-func _stage_events(scenario: String, venue: Node) -> void:
-	var court := venue.find_child("Court", true, false) as Court
-
-	match scenario:
-		"full_bar":
-			court.volley_count_changed.emit(STAGED_VOLLEY_COUNT)
-
-			ProgressionManager.partner_recruit_available.emit(ProgressionManager.partners_roster[0])
-
-		"best_tag":
-			court.personal_volley_best_changed.emit(TAG_PERSONAL_BEST)
-
-		"autoplay_tag":
-			court.auto_play_changed.emit(true)
-
-		"feeder_dial":
-			await _hover_feeder(venue)
-
-		"feeder_countdown":
-			var feeder: Feeder = await _hover_feeder(venue)
-
-			# Below the break threshold of quick turns, onto a short interval the needles sweep.
-			feeder.knob.unlocked_notches = COUNTDOWN_NOTCH
-
-			for _turn in COUNTDOWN_NOTCH - 1:
-				feeder.knob.turn_up()
-
-		"feeder_reach":
-			var feeder: Feeder = await _hover_feeder(venue)
-
-			_warp_mouse_to_world(feeder.dial_inset.global_position)
-
-			await _settle()
-
-			var hovered_control: Control = get_viewport().gui_get_hovered_control()
-
-			print("feeder_reach: control under the inset: %s" % hovered_control)
-
-		"feeder_spark":
-			var feeder: Feeder = await _hover_feeder(venue)
-
-			feeder.knob.unlocked_notches = 1
-			feeder.knob.turn_up()
-
-			await get_tree().create_timer(SPARK_CAPTURE_SECONDS).timeout
-
-			return
-
-		"shop_open":
-			var shop := venue.find_child("Shop", true, false) as Shop
-
-			shop.toggle_table()
-
-		"settings_open":
-			var settings_menu := venue.find_child("SettingsMenu", true, false) as SettingsMenu
-
-			settings_menu.toggle()
-
-	# An animation is filmed from the trigger, so settling first would swallow it.
-	if not _is_filming():
-		await _settle()
 
 
 func _is_filming() -> bool:
@@ -287,6 +193,7 @@ func _write_outputs(scenario: String, venue: Node) -> void:
 		"skipped_crops": skipped_crops,
 		"layout": LayoutProbe.snapshot(venue),
 	}
+
 	var query_matches := {}
 
 	for selector in _selectors:
@@ -372,22 +279,6 @@ func _screen_crop_rect(control: Control, image_size: Vector2i) -> Rect2i:
 	var grown := screen_rect.grow(margin)
 
 	return Rect2i(grown).intersection(Rect2i(Vector2i.ZERO, image_size))
-
-
-func _hover_feeder(venue: Node) -> Feeder:
-	var feeder := venue.find_child("Feeder", true, false) as Feeder
-
-	assert(feeder != null, "the feeder scenarios buy the feeder")
-
-	_warp_mouse_to_world(feeder.global_position + FEEDER_BODY_OFFSET)
-
-	await _settle()
-
-	return feeder
-
-
-func _warp_mouse_to_world(world_position: Vector2) -> void:
-	get_viewport().warp_mouse(get_viewport().get_canvas_transform() * world_position)
 
 
 func _settle() -> void:

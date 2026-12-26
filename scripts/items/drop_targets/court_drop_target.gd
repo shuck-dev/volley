@@ -70,7 +70,7 @@ func _launch_velocity(velocity: Vector2) -> Vector2:
 		return BallManager.get_serve_velocity()
 
 	return PaddleBounceMath.limit_steepness(
-		velocity, GameRules.paddle.paddle_return_angle_max_degrees
+		velocity, GameRules.PADDLE.paddle_return_angle_max_degrees
 	)
 
 

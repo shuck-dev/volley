@@ -95,30 +95,16 @@ var _glow_tween: Tween
 func _unhandled_input(event: InputEvent) -> void:
 	var mouse_button := event as InputEventMouseButton
 
-	if mouse_button == null or not mouse_button.pressed or not is_visible_in_tree():
+	if mouse_button == null or not mouse_button.pressed:
 		return
 
-	var mouse_position: Vector2 = get_global_mouse_position()
+	var press_position: Vector2 = get_canvas_transform().affine_inverse() * mouse_button.position
 
-	if not hit_area.contains_point(mouse_position):
+	if not hit_area.contains_point(press_position):
 		return
 
-	var clockwise: int = _clockwise_for_press(mouse_button.button_index, mouse_position)
-
-	if clockwise == 0:
-		return
-
-	get_viewport().set_input_as_handled()
-
-	var notch_direction: int = clockwise * _clockwise_per_notch()
-
-	if mouse_button.button_index == MOUSE_BUTTON_LEFT:
-		notch_direction = _click_direction_with_bounce(clockwise)
-
-	if notch_direction > 0:
-		turn_up()
-	else:
-		turn_down()
+	if turn_from_press(mouse_button.button_index, press_position):
+		get_viewport().set_input_as_handled()
 
 
 func _draw() -> void:
@@ -131,6 +117,26 @@ func _draw() -> void:
 	draw_line(
 		pointer * pointer_inner_ratio, pointer * pointer_outer_ratio, pointer_colour, 2.0, true
 	)
+
+
+## Turns the knob for a press or scroll at a world position, returning whether the press was taken.
+func turn_from_press(button: MouseButton, press_position: Vector2) -> bool:
+	var clockwise: int = _clockwise_for_press(button, press_position)
+
+	if clockwise == 0:
+		return false
+
+	var notch_direction: int = clockwise * _clockwise_per_notch()
+
+	if button == MOUSE_BUTTON_LEFT:
+		notch_direction = _click_direction_with_bounce(clockwise)
+
+	if notch_direction > 0:
+		turn_up()
+	else:
+		turn_down()
+
+	return true
 
 
 ## Turns the knob one notch up, refusing with a jolt when that notch is locked.
@@ -154,7 +160,7 @@ func spring_back() -> void:
 	_glow()
 
 
-func _clockwise_for_press(button: MouseButton, mouse_position: Vector2) -> int:
+func _clockwise_for_press(button: MouseButton, press_position: Vector2) -> int:
 	match button:
 		MOUSE_BUTTON_WHEEL_UP:
 			return 1
@@ -163,7 +169,7 @@ func _clockwise_for_press(button: MouseButton, mouse_position: Vector2) -> int:
 			return -1
 
 		MOUSE_BUTTON_LEFT:
-			var is_right_half: bool = to_local(mouse_position).x >= 0.0
+			var is_right_half: bool = to_local(press_position).x >= 0.0
 
 			return 1 if is_right_half else -1
 

@@ -28,7 +28,7 @@ Switch via `project.godot` → `rendering/renderer/rendering_method` (and `rende
 
 ### Authoring
 
-Sprites are **PNG, sRGB, 32-bit with alpha**. No interlacing, no colour profiles embedded (Godot strips them; exported profile mismatches cause subtle hue drift). SVG is acceptable for a handful of graphic props and UI marks that need to scale cleanly across resolutions (see the existing `assets/art/martha_bow.svg` and `assets/ui/friend_pick_note.svg`), but the default is PNG because the bible calls for line with life in it, and SVG renders the line mechanically.
+Sprites are **PNG, sRGB, 32-bit with alpha**. No interlacing, no colour profiles embedded (Godot strips them; exported profile mismatches cause subtle hue drift). SVG is acceptable for a handful of graphic props and UI marks that need to scale cleanly across resolutions (see the existing `assets/ui/friend_pick_note.svg`), but the default is PNG because the bible calls for line with life in it, and SVG renders the line mechanically.
 
 Deliverables target their intended on-screen role, with headroom for upscaling. The base resolution is 1080p, but 4K and ultrawide are first-class display targets: assets authored at exactly 1x will soften when the viewport scales up. The working rule:
 
@@ -232,7 +232,7 @@ Both faces defer to the bible; the theme slots them in once they lock.
 
 ### HUD
 
-Player interface sits in the interface `CanvasLayer` and uses Control nodes. Every element goes through the theme and aims for an in-fiction look. The ball kit floats in the bottom-left corner, and the recruit panel, upgrades button and shop button float in the bottom-right. The shop table rises from the bottom edge beside them. The volley count reads from a pixel-art seven-segment board drawn in whole screen pixels. The developer HUD sits in its own `CanvasLayer`.
+Player interface sits in the interface `CanvasLayer` and uses Control nodes. Every element goes through the theme and aims for an in-fiction look. The ball kit floats in the bottom-left corner, and the recruit panel, upgrades button and shop button float in the bottom-right. The shop table rises from the edge beside them. The volley count reads from a pixel-art seven-segment board at one logical size, scaling with the interface like the soul balance board. The developer HUD sits in its own `CanvasLayer`.
 
 ### Input handling
 

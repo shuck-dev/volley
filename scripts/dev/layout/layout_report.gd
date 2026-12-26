@@ -58,6 +58,7 @@ static func format_matches(matches: Array[Dictionary]) -> String:
 
 		for child: Dictionary in found["children"]:
 			var gap: Dictionary = child["gaps"]
+
 			var line := (
 				"  %s  top %.1f  bottom %.1f  left %.1f  right %.1f  centre_offset_y %.1f"
 				% [

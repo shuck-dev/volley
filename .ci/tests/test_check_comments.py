@@ -8,14 +8,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import check_comments
+from comments import blocks, docstrings, references, sentences
 
 
 def misplaced(comment):
-    return check_comments.misplaced_issue_reference(comment)
+    return references.misplaced_issue_reference(comment)
 
 
 def is_trailing_reference(comment):
-    return check_comments.TRAILING_REFERENCES.search(comment) is not None
+    return references.TRAILING_REFERENCES.search(comment) is not None
 
 
 class RecognisesIssueReferences(unittest.TestCase):
@@ -28,13 +29,13 @@ class RecognisesIssueReferences(unittest.TestCase):
                 self.assertTrue(is_trailing_reference(comment))
 
     def test_proposal_reference_is_one_token(self):
-        token = check_comments.ISSUE_REFERENCE_TOKEN.search("See godot-proposals#12224 here.")
+        token = references.ISSUE_REFERENCE_TOKEN.search("See godot-proposals#12224 here.")
 
         self.assertEqual(token.group(0), "godot-proposals#12224")
 
     def test_bare_proposals_name_is_not_a_reference(self):
-        self.assertIsNone(check_comments.ISSUE_REFERENCE_TOKEN.search("See godot-proposals for the idea."))
-        self.assertIsNone(check_comments.ISSUE_REFERENCE_TOKEN.search("See godot-proposals# for the idea."))
+        self.assertIsNone(references.ISSUE_REFERENCE_TOKEN.search("See godot-proposals for the idea."))
+        self.assertIsNone(references.ISSUE_REFERENCE_TOKEN.search("See godot-proposals# for the idea."))
 
     def test_reference_mid_sentence_is_misplaced(self):
         self.assertTrue(misplaced("The engine drops godot-proposals#12224 on reload."))
@@ -53,10 +54,10 @@ class FlagsColonsInComments(unittest.TestCase):
 
         for path, line in cases:
             with self.subTest(path=path, line=line):
-                self.assertEqual(check_comments.find_colons([line], path), [0])
+                self.assertEqual(sentences.find_colons([line], path), [0])
 
     def test_colon_outside_a_code_span_is_flagged_beside_one_inside(self):
-        self.assertEqual(check_comments.find_colons(["# Reads `a: b` here: always."], "a.gd"), [0])
+        self.assertEqual(sentences.find_colons(["# Reads `a: b` here: always."], "a.gd"), [0])
 
     def test_allowed_forms_pass(self):
         cases = [
@@ -87,22 +88,22 @@ class FlagsColonsInComments(unittest.TestCase):
 
         for path, line in cases:
             with self.subTest(path=path, line=line):
-                self.assertEqual(check_comments.find_colons([line], path), [])
+                self.assertEqual(sentences.find_colons([line], path), [])
 
     def test_bbcode_span_hides_a_colon_only_in_a_docstring(self):
-        self.assertEqual(check_comments.find_colons(["# Reads [code]a: b[/code] here."], "a.gd"), [0])
-        self.assertEqual(check_comments.find_colons(["## Reads [code]a: b[/code] here: always."], "a.gd"), [0])
+        self.assertEqual(sentences.find_colons(["# Reads [code]a: b[/code] here."], "a.gd"), [0])
+        self.assertEqual(sentences.find_colons(["## Reads [code]a: b[/code] here: always."], "a.gd"), [0])
 
     def test_trailing_comment_colon_is_flagged_in_gd_and_py(self):
         for path in ["a.gd", "a.py"]:
             with self.subTest(path=path):
-                self.assertEqual(check_comments.find_colons(["x = 1  # a: b"], path), [0])
+                self.assertEqual(sentences.find_colons(["x = 1  # a: b"], path), [0])
 
     def test_colon_beside_digits_is_flagged_when_prose_follows(self):
-        self.assertEqual(check_comments.find_colons(["# A 16:9 ratio: widescreen."], "a.gd"), [0])
+        self.assertEqual(sentences.find_colons(["# A 16:9 ratio: widescreen."], "a.gd"), [0])
 
     def test_colon_after_the_todo_marker_does_not_excuse_a_later_one(self):
-        self.assertEqual(check_comments.find_colons(["# todo: #1 fix this: later."], "a.gd"), [0])
+        self.assertEqual(sentences.find_colons(["# todo: #1 fix this: later."], "a.gd"), [0])
 
     def test_main_reports_the_colon(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -118,7 +119,7 @@ class FlagsColonsInComments(unittest.TestCase):
 
 class FlagsUnmarkedDocstringNames(unittest.TestCase):
     def flagged(self, line, path="a.gd"):
-        return [index for index, _ in check_comments.find_unmarked_docstring_names([line], path)]
+        return [index for index, _ in docstrings.find_unmarked_docstring_names([line], path)]
 
     def test_backtick_is_flagged(self):
         self.assertEqual(self.flagged("## Reads `value` here."), [0])
@@ -223,7 +224,7 @@ class ChecksShaderComments(unittest.TestCase):
 
 class CapsCommentBlocks(unittest.TestCase):
     def blocks(self, source, path):
-        return check_comments.find_long_comment_blocks(source.split("\n"), path)
+        return blocks.find_long_comment_blocks(source.split("\n"), path)
 
     def test_three_line_block_is_flagged_in_each_language(self):
         cases = {

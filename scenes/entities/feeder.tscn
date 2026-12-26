@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://c6vp4qb1fnnsi" path="res://assets/sprites/feeder_tube.tmp.png" id="10_tube"]
 [ext_resource type="Texture2D" uid="uid://xcvju0syhd1m" path="res://assets/sprites/feeder_tube_rim.tmp.png" id="11_rim"]
 [ext_resource type="Script" uid="uid://dd2bb5d8ulnvl" path="res://scripts/components/dial_needle.gd" id="12_needle"]
+[ext_resource type="Script" uid="uid://cnajrd5tmgyef" path="res://scripts/court/feeder/feeder_lamp.gd" id="13_lamp"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feeder_drop"]
 size = Vector2(80, 110)
@@ -107,6 +108,11 @@ color_ramp = SubResource("Gradient_spark_cooling")
 [node name="Needle" type="Node2D" parent="DialPoint" unique_id=553346700 node_paths=PackedStringArray("gauge")]
 script = ExtResource("12_needle")
 gauge = NodePath("../../DialInset/Gauge")
+
+[node name="Lamp" type="Node2D" parent="DialPoint" unique_id=1470258391 node_paths=PackedStringArray("feeder")]
+position = Vector2(-17, 4)
+script = ExtResource("13_lamp")
+feeder = NodePath("../..")
 
 [node name="DialInset" type="Node2D" parent="." unique_id=944745292 node_paths=PackedStringArray("dial_point")]
 z_index = 10

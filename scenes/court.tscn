@@ -93,7 +93,7 @@ soul_burst_handler = NodePath("../SoulBurstHandler")
 consolidation_sound = NodePath("../ConsolidationSound")
 
 [node name="PartnerSpawn" type="Marker2D" parent="." unique_id=618859562]
-position = Vector2(700, 0)
+position = Vector2(600, 0)
 
 [node name="PlayerSpawn" type="Marker2D" parent="." unique_id=1995993314]
 position = Vector2(-700, 0)

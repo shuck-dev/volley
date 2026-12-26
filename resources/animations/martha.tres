@@ -1,48 +1,55 @@
 [gd_resource type="SpriteFrames" format=3 uid="uid://bmartha01anim"]
 
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_idle"]
-size = Vector2(24, 60)
-
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_ready"]
-size = Vector2(24, 60)
-
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_swing"]
-size = Vector2(24, 60)
-
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_walk"]
-size = Vector2(24, 60)
+[ext_resource type="Texture2D" uid="uid://x3a68pn13tv5" path="res://assets/sprites/martha/ready_grounded/martha_ready_grounded_01.png" id="1_grounded"]
+[ext_resource type="Texture2D" uid="uid://c718hemt08q6x" path="res://assets/sprites/martha/ready_flying/martha_ready_flying_01.png" id="2_flying"]
 
 [resource]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("PlaceholderTexture2D_idle")
+"texture": ExtResource("2_flying")
 }],
-"loop": false,
-"name": &"idle",
+"loop": true,
+"name": &"flying_down",
 "speed": 5.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("PlaceholderTexture2D_ready")
+"texture": ExtResource("2_flying")
 }],
-"loop": false,
-"name": &"ready",
+"loop": true,
+"name": &"flying_up",
 "speed": 5.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("PlaceholderTexture2D_swing")
+"texture": ExtResource("2_flying")
 }],
-"loop": false,
-"name": &"swing",
+"loop": true,
+"name": &"ready_flying",
 "speed": 5.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("PlaceholderTexture2D_walk")
+"texture": ExtResource("1_grounded")
+}],
+"loop": true,
+"name": &"ready_grounded",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_flying")
 }],
 "loop": false,
-"name": &"walk",
+"name": &"swing_flying",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_grounded")
+}],
+"loop": false,
+"name": &"swing_grounded",
 "speed": 5.0
 }]

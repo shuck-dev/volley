@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://dumhl1skwhd7q"]
 
 [ext_resource type="Script" uid="uid://cjue0o73mhyck" path="res://scripts/dev/dev_hud.gd" id="1_ahhtf"]
-[ext_resource type="Script" uid="uid://bpo6xjafeebkl" path="res://scripts/dev/panels/dev_item_panel.gd" id="2_oo0fn"]
 [ext_resource type="Script" uid="uid://cobj86hrkbj2r" path="res://scripts/dev/panels/dev_shop_panel.gd" id="3_shoppnl"]
 [ext_resource type="Script" uid="uid://cgvfq6q1n825h" path="res://scripts/dev/panels/dev_ball_state_panel.gd" id="4_ballstate"]
 [ext_resource type="Script" uid="uid://dowc6rb43ngh5" path="res://scripts/dev/panels/dev_panel_container.gd" id="4_kihct"]
@@ -54,14 +53,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 alignment = 1
-
-[node name="DevItemUI" type="VBoxContainer" parent="DevPanelContainer/ContentBody/ContentArea" unique_id=1055282224]
-visible = false
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-theme = ExtResource("7_debug")
-script = ExtResource("2_oo0fn")
 
 [node name="DevShopPanel" type="PanelContainer" parent="DevPanelContainer/ContentBody/ContentArea" unique_id=25044506]
 visible = false

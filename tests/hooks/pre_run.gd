@@ -1,11 +1,23 @@
 extends GutHookScript
 
-## Swaps in the tracker so tests do not fail on art that CI checks out without.
+## Keeps the player's save and settings files out of the run, and lets CI's missing art pass.
 
 const MissingArtTracker := preload("res://tests/hooks/missing_art_tracker.gd")
 
 
 func run() -> void:
+	_keep_progress_in_memory()
+	Settings.keep_in_memory()
+	_allow_missing_art()
+
+
+func _keep_progress_in_memory() -> void:
+	SaveManager.set_storage(InMemorySaveStorage.new())
+	SaveManager.clear_save()
+	SaveManager.unblock_writes()
+
+
+func _allow_missing_art() -> void:
 	var original: GutErrorTracker = gut.error_tracker
 	var tracker: GutErrorTracker = MissingArtTracker.new()
 

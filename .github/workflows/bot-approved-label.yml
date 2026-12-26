@@ -1,12 +1,16 @@
 name: Bot Approved Label
 
-# pull_request_target gives a write token on fork PRs, so this job runs only the base branch's script.
+# pull_request_target gives a write token on fork PRs, so this job runs only the default branch's script.
 # It never checks out PR code or mints the App key, and GITHUB_TOKEN edits fire no events, so it cannot loop.
 
 on:
   pull_request_target:
     # labeled and unlabeled revert a hand edit of the label to the derived state.
-    types: [synchronize, reopened, labeled, unlabeled]
+    # Draft/ready transitions also re-sync the label to the derived state.
+    types: [synchronize, reopened, labeled, unlabeled, converted_to_draft, ready_for_review]
+  pull_request_review:
+    # Dismissing the bot's approval (or any review) can leave a stale label.
+    types: [dismissed]
 
 permissions:
   contents: read
@@ -18,9 +22,11 @@ concurrency:
 jobs:
   sync:
     name: Sync the zaphod-approved label
-    # A push or reopen always syncs. A label event syncs only when it touched this label.
+    # A push, reopen, review dismissal, or draft transition always syncs.
+    # A label event syncs only when it touched this label.
     if: >-
-      !contains(fromJSON('["labeled", "unlabeled"]'), github.event.action)
+      github.event_name == 'pull_request_review'
+      || !contains(fromJSON('["labeled", "unlabeled"]'), github.event.action)
       || github.event.label.name == 'zaphod-approved'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -28,9 +34,11 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - name: Check out the script from the base branch
+      - name: Check out the script from the default branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # On pull_request_review, github.sha is the PR's merge commit.
+          ref: ${{ github.event.repository.default_branch }}
           sparse-checkout: .github/scripts
           persist-credentials: false
 

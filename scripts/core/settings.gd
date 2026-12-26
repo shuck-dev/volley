@@ -11,7 +11,6 @@ const _AUDIO_BUSES: Dictionary[String, String] = {
 }
 
 var _config: ConfigFile
-var _defaults: SettingsDefaults
 
 var _config_path: String = _CONFIG_PATH
 
@@ -19,7 +18,6 @@ var _config_path: String = _CONFIG_PATH
 func _init(config_path: String = _CONFIG_PATH) -> void:
 	_config_path = config_path
 	_config = ConfigFile.new()
-	_defaults = SettingsDefaults.new()
 
 
 func _enter_tree() -> void:
@@ -28,7 +26,14 @@ func _enter_tree() -> void:
 
 
 func _exit_tree() -> void:
-	_config.save(_config_path)
+	_save()
+
+
+## Test seam that goes back to the defaults and stops writing the settings file.
+func keep_in_memory() -> void:
+	_config = ConfigFile.new()
+	_config_path = ""
+	_apply_all()
 
 
 ## Stores a setting, applies it and saves the file, doing nothing when the value is unchanged.
@@ -41,7 +46,7 @@ func set_value(section: String, key: String, value: Variant) -> void:
 
 	_config.set_value(section, key, value)
 	_apply(section, key, value)
-	_config.save(_config_path)
+	_save()
 
 
 ## Returns the stored setting, or [param default] when that section and key are unset.
@@ -73,11 +78,18 @@ func get_available_resolutions() -> Array[Vector2i]:
 	var screen: Vector2i = DisplayServer.screen_get_size()
 	var result: Array[Vector2i] = []
 
-	for res: Vector2i in _defaults.resolution_list:
+	for res: Vector2i in SettingsDefaults.RESOLUTION_LIST:
 		if res.x <= screen.x and res.y <= screen.y:
 			result.append(res)
 
 	return result
+
+
+func _save() -> void:
+	if _config_path.is_empty():
+		return
+
+	_config.save(_config_path)
 
 
 func _apply_all() -> void:
@@ -98,13 +110,13 @@ func _apply_display() -> void:
 func _audio_default(key: String) -> Variant:
 	match key:
 		"master_volume":
-			return _defaults.default_master_volume
+			return SettingsDefaults.MASTER_VOLUME
 
 		"music_volume":
-			return _defaults.default_music_volume
+			return SettingsDefaults.MUSIC_VOLUME
 
 		"sfx_volume":
-			return _defaults.default_sfx_volume
+			return SettingsDefaults.SFX_VOLUME
 
 	return null
 
@@ -112,16 +124,16 @@ func _audio_default(key: String) -> Variant:
 func _display_default(key: String) -> Variant:
 	match key:
 		"window_mode":
-			return _defaults.default_window_mode
+			return SettingsDefaults.WINDOW_MODE
 
 		"vsync":
-			return _defaults.default_vsync
+			return SettingsDefaults.VSYNC
 
 		"fps_cap":
-			return _defaults.default_fps_cap
+			return SettingsDefaults.FPS_CAP
 
 		"resolution":
-			return _defaults.default_resolution
+			return SettingsDefaults.RESOLUTION
 
 	return null
 

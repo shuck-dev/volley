@@ -9,27 +9,30 @@ const MAX_SWING_SPEED_SCALE: float = 3.0
 var _sprite_frames: SpriteFrames
 var _state_machine: PaddleAnimationStateMachine
 var _last_y: float = 0.0
-var _vertical_motion: float = 0.0
 
 
 func _init(initial_y: float, sprite_frames: SpriteFrames = null) -> void:
 	_last_y = initial_y
 	_sprite_frames = sprite_frames
-	_state_machine = PaddleAnimationStateMachine.new()
+	_state_machine = PaddleAnimationStateMachine.new(
+		GameRules.PADDLE.flying_travel_distance,
+		GameRules.PADDLE.flying_hold_seconds,
+		Engine.physics_ticks_per_second
+	)
 	_state_machine.state_changed.connect(state_changed.emit)
 
 
 ## Samples vertical motion since the last tick and resolves the new animation state.
 func tick(current_y: float, grounded: bool, crouching: bool) -> void:
-	_vertical_motion = current_y - _last_y
+	var vertical_motion: float = current_y - _last_y
 	_last_y = current_y
 
-	_state_machine.update(grounded, _vertical_motion, crouching)
+	_state_machine.update(grounded, vertical_motion, crouching)
 
 
 ## Resolves the swing-start state, on contact or ahead of it, after the caller sets any speed-up.
 func start_swing(grounded: bool, crouching: bool = false) -> void:
-	_state_machine.start_swing(grounded, _vertical_motion, crouching)
+	_state_machine.start_swing(grounded, crouching)
 
 
 ## Swing playback speed to meet the ball starting now, or -1.0 to wait or fast-react on contact.
@@ -76,9 +79,9 @@ func contact_frame_for(swing_state: StringName) -> int:
 	return (
 		PaddleSwingMath
 		. resolve_contact_frame(
-			GameRules.paddle.swing_contact_frames,
+			GameRules.PADDLE.swing_contact_frames,
 			swing_state,
-			GameRules.paddle.swing_default_contact_frame,
+			GameRules.PADDLE.swing_default_contact_frame,
 			_sprite_frames.get_frame_count(swing_state),
 		)
 	)
@@ -91,7 +94,7 @@ static func is_grounded_swing(state: StringName) -> bool:
 
 ## Resolves the post-swing state once the swing animation completes.
 func finish_swing(grounded: bool, crouching: bool) -> void:
-	_state_machine.finish_swing(grounded, _vertical_motion, crouching)
+	_state_machine.finish_swing(grounded, crouching)
 
 
 ## Returns the last resolved animation state, empty before the first update.

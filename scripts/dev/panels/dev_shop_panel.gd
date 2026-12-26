@@ -52,6 +52,38 @@ func _build_shell() -> void:
 	for header_text in HEADERS:
 		_grid.add_child(_make_cell(header_text, Color(0.7, 0.85, 1.0)))
 
+	_add_soul_controls()
+
+
+func _add_soul_controls() -> void:
+	var row := HBoxContainer.new()
+
+	_content.add_child(row)
+
+	var soul_input := SpinBox.new()
+	soul_input.value = 100
+	soul_input.min_value = 1
+	soul_input.max_value = 10000
+	soul_input.step = 10
+	soul_input.focus_mode = Control.FOCUS_NONE
+	soul_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	row.add_child(soul_input)
+
+	var add_soul_button := Button.new()
+	add_soul_button.text = "Add Soul"
+	add_soul_button.focus_mode = Control.FOCUS_NONE
+	add_soul_button.pressed.connect(_on_add_soul_pressed.bind(soul_input))
+
+	row.add_child(add_soul_button)
+
+	var remove_soul_button := Button.new()
+	remove_soul_button.text = "Remove Soul"
+	remove_soul_button.focus_mode = Control.FOCUS_NONE
+	remove_soul_button.pressed.connect(_on_remove_soul_pressed.bind(soul_input))
+
+	row.add_child(remove_soul_button)
+
 
 func _rebuild() -> void:
 	var stale_keys: Array[String] = []
@@ -135,3 +167,11 @@ func _status_for(cost: int, balance: int) -> String:
 		return "unaffordable"
 
 	return "available"
+
+
+func _on_add_soul_pressed(input: SpinBox) -> void:
+	EconomyManager.add_soul(int(input.value))
+
+
+func _on_remove_soul_pressed(input: SpinBox) -> void:
+	EconomyManager.subtract_soul(int(input.value))

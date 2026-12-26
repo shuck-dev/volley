@@ -63,19 +63,17 @@ func get_ball_drop_point() -> Vector2:
 
 ## Rests a ball on top of the stack next to Sam.
 func rest_next_to_sam(ball_key: String) -> void:
-	var stacked: int = 0
-	var drop_x: float = get_ball_drop_point().x
-
-	for ball in _balls:
-		var offset: float = absf(ball.global_position.x - drop_x)
-
-		if ball.play_state == Ball.PlayState.OUT_REST and offset < COURT_BALL_SPAWN_STACK_OFFSET:
-			stacked += 1
-
-	var position: Vector2 = _stack_position(stacked)
+	var position: Vector2 = _stack_position(_balls.filter(is_on_stack).size())
 
 	release_into_rest(ball_key, position, Vector2.ZERO)
 	BallManager.mark_loose_in_venue(ball_key, position)
+
+
+## Whether [param ball] is in [constant Ball.OUT_REST] in the column where balls stack next to Sam.
+func is_on_stack(ball: Ball) -> bool:
+	var offset: float = absf(ball.global_position.x - get_ball_drop_point().x)
+
+	return ball.play_state == Ball.PlayState.OUT_REST and offset < COURT_BALL_SPAWN_STACK_OFFSET
 
 
 ## True when any tracked ball is in play, driving the rally-in-progress gate.
@@ -113,16 +111,6 @@ func release_into_rest(ball_key: String, position: Vector2, velocity: Vector2) -
 		ball.global_position = position
 		ball.reset_physics_interpolation()
 
-	ball.enter_out_rest()
-	ball.linear_velocity = velocity
-
-	return ball
-
-
-## Spawns a ball onto the venue floor.
-func spawn_at_rest(template_key: String, position: Vector2, velocity: Vector2) -> Ball:
-	var key := BallManager.generate_instance_key(template_key)
-	var ball := _create_ball(key, position, velocity)
 	ball.enter_out_rest()
 	ball.linear_velocity = velocity
 

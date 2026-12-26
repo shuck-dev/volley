@@ -17,6 +17,9 @@ extends Resource
 ## Soul the first copy costs, before duplicates raise the price.
 @export var base_cost: int
 
+## How much the price multiplies by for each copy already owned.
+@export var copy_price_multiplier: float = 2.0
+
 ## Given to every new save on the court, and left out of the shop.
 @export var is_starting_ball: bool = false
 

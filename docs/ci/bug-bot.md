@@ -5,32 +5,41 @@ A GitHub Action diagnoses a triaged bug, so a root-cause analysis is waiting for
 ## What a run does
 
 1. **Pick** (no model). The script takes the next eligible bug: in Ready or the Vault, with the `bug` label in the `tech` group, no assignee and no linked pull request. Highest Linear priority goes first, then oldest, with no priority last.
-2. **Root-cause analysis** (read-only). The `root-cause-analyst` agent traces the bug to a file and line and says whether a headless test could reproduce it. The job summary shows the diagnosis.
+2. **Root-cause analysis** (read-only). The `root-cause-analyst` agent traces the bug to a file and line and says whether a headless test could reproduce it. The job summary shows the diagnosis, and a real run also writes it to the issue as a Linear document.
 
 ## Running it
 
-Run the workflow by hand from the Actions tab with `dry_run` on, which is the default. Name a bug in `issue`, or leave it blank. It labels nothing and comments nothing, and a run with `dry_run` off stops at the pick with an error.
+Run the workflow by hand from the Actions tab with `dry_run` on, which is the default. Name a bug in `issue`, or leave it blank. It labels nothing, comments nothing and writes no Linear document. A run with `dry_run` off moves the picked bug to Dispatched before the analysis, so no later run takes it, then writes the diagnosis to the issue as a Linear document. A failed real run returns the bug to the state it came from, and a cancelled run leaves it in Dispatched. A failed hand-off of the pick between jobs leaves it in Dispatched too. The release only happens while the bug is still Dispatched and unassigned, so a person's change stands, and a released bug is eligible again at once.
 
 Set the repository variable `BUG_BOT_VOLLEY_AI_REF` to a reviewed 40-character volley-ai commit sha first. The job fails without one, because the skills and agents it stages come from that checkout.
 
-The schedule, the claim label, the nightly count and token cap, the Linear comment, and the fix, replay, pull request and review stages come next.
+The schedule, the nightly count and token cap, the Linear comment, and the fix, replay, pull request and review stages come next.
 
 ## What the agent can reach
 
-Only the pick holds `LINEAR_API_KEY`, and only the Claude steps hold `CLAUDE_CODE_OAUTH_TOKEN`. The agent has no push credential and no Linear key. The workflow runs on `workflow_dispatch` only and never on `pull_request`, because a pull request trigger would expose the secrets. `carnival-urgent.yml` stays off pull request for the same reason.
+Only the pick and report jobs hold `LINEAR_API_KEY`, and the report job holds it only on a real run. Only the Claude steps hold `CLAUDE_CODE_OAUTH_TOKEN`, and they sit in the root-cause job. The agent has no push credential and no Linear key. The pick job's `LINEAR_API_KEY` now writes, because it moves the bug to Dispatched, and any account with write access to the repository can dispatch a branch that uses it. No environment gate guards it yet. The workflow runs on `workflow_dispatch` only and never on `pull_request`, because a pull request trigger would expose the secrets. `carnival-urgent.yml` stays off pull request for the same reason.
 
-`stage.py` copies only what the bot may read into a folder called the staged folder. It holds seven skills and `ai/godot-quirks.md`, and three agents go in as `--agents` JSON. The file tools `Read`, `Grep` and `Glob` reach only the workspace and the staged folder. Reads of `/proc`, `/sys` and `/etc` are denied, and there is no shell. History can return in a sandboxed stage later.
+`stage.py` copies only what the bot may read into a folder called the staged folder. The file tools `Read`, `Grep` and `Glob` reach only the workspace and the staged folder. Reads of `/proc`, `/sys` and `/etc` are denied, and there is no shell. History can return in a sandboxed stage later.
 
-The full volley-ai checkout moves out of the workspace before the run, and Claude Code scrubs credentials from any subprocess it starts. The read-permission preflight that proves the agent cannot read environment files is deferred to the next change, tracked on #1710. Do not dispatch this workflow until that change lands.
+The full volley-ai checkout moves out of the workspace before the run, and only the hooks use it. A read preflight first checks a decoy process whose only environment variable is a fake canary. If the agent reads that canary, the job fails before any real file is touched. Once the decoy read is blocked, a second run checks the real environ files and `/proc/self/status`. Claude Code also scrubs credentials from any subprocess it starts.
 
 The prompt carries only the issue identifier, title and description, wrapped as untrusted content. Comments and attachments stay out.
 
 The stage does not run `./.ci/run_gut.sh`. It cannot write a test, so the suite could not confirm a reproduction. Running project code would widen what injected text can steer. The replay stage runs the suite once the fix stage lands.
 
-## Memory and skills
+## Memory, skills and hooks
 
-The bot runs `claude -p` from the staged folder, without `--bare`, because bare mode ignores `CLAUDE_CODE_OAUTH_TOKEN`. The short start comes from `--setting-sources user,project`, `--strict-mcp-config`, and the `CLAUDE_CODE_DISABLE_CLAUDE_MDS` and `CLAUDE_CODE_DISABLE_AUTO_MEMORY` switches. The staged folder is the working folder, so its skills load as project skills and the checkout's settings stay out of the run.
+The bot runs `claude -p` from the staged folder, without `--bare`, because bare mode ignores `CLAUDE_CODE_OAUTH_TOKEN` and does not run hooks passed with `--settings`. The short start comes from `--setting-sources user,project`, `--strict-mcp-config`, and the `CLAUDE_CODE_DISABLE_CLAUDE_MDS` and `CLAUDE_CODE_DISABLE_AUTO_MEMORY` switches. The staged folder is the working folder, so its skills load as project skills and the checkout's settings stay out of the run. The hooks come from `.github/bug-bot/settings.json`, passed with `--settings`.
 
-The memory forest comes next, with an index in the prompt that opens a node only when the work touches it. The job summary shows the runner's token figures. The guard hooks and their preflight come next, ahead of any stage that writes. This stage has no shell, so a Bash hook has nothing to block here.
+The staged folder holds seven skills, the trunks `trunk_volley`, `trunk_dev_cycle` and `trunk_docs`, and `ai/godot-quirks.md`. Three agents go in as `--agents` JSON. The prompt holds an index of the mounted tree, about 2,000 tokens, and tells the bot to open a node only when the work touches it. A local first turn cost about 14,000 tokens, and the job summary shows the runner's figure.
+
+| Hook | Decision | Why |
+| - | - | - |
+| `git-guards.py`, `em-dash.py`, `runner-pipe-guard.py`, `injection-guard.py` | Keep | The guards on pushes, deletes, prose, piped runners and injected web text. |
+| `caps.py`, `cycle-capacity.py`, `issue-rule-gate.sh`, `linear-issue.py` | Drop | They guard Linear bodies, and the bot has no Linear tools. |
+| `battle-check.py`, `battle-reminder.py`, `approve-cleanup.sh`, `sleep-guard.py`, `limit-cause-reminder.sh`, `review-verdict-guard.sh`, `memory-scan-gate.sh` | Drop | Built for an interactive dispatcher. `battle-check.py` would loop a headless run. |
+| `pr-skill-gate.sh`, `code-style-skill-gate.sh` | Replace | The skills load from the staged folder. |
+
+A broken hook fails open inside Claude Code, so a preflight runs each kept hook on a known-bad input and fails the job unless it blocks. It also fails if `settings.json` holds no hooks. The hook set is wired for the later writing stages. The root-cause stage has no Bash or web tools, so none of these hooks can fire in it. The hook scripts run from the volley-ai checkout at the reviewed sha. Whether `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` also scrubs hook subprocesses is unconfirmed, so hook code at the pinned `BUG_BOT_VOLLEY_AI_REF` is trusted with the run's environment.
 
 The workflow pins Claude Code to `2.1.353`, past v2.1.217, where `--max-budget-usd` is enforced. The dollar figure is a client-side estimate and whether an OAuth login honours it is unconfirmed, so `--max-turns` backs it up.

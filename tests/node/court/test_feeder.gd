@@ -24,7 +24,7 @@ func test_feeder_serves_loaded_ball_into_play() -> void:
 	var served: Ball = BallTracker.get_ball_for_key(ball_key)
 
 	assert_not_null(served)
-	assert_eq(BallManager.get_placement(ball_key), Placement.Location.ON_COURT)
+	assert_true(BallManager.is_on_court(ball_key))
 	assert_eq(BallTracker.count_balls_in_play(), 1)
 
 
@@ -45,7 +45,7 @@ func test_feeder_serves_first_loaded_ball_first() -> void:
 	_feeder.serve_next()
 
 	assert_not_null(BallTracker.get_ball_for_key(first_key))
-	assert_eq(BallManager.get_placement(second_key), Placement.Location.IN_FEEDER)
+	assert_true(BallManager.get_balls_in(Placement.Location.IN_FEEDER).has(second_key))
 
 
 func test_feeder_serves_towards_aim_point() -> void:
@@ -130,3 +130,59 @@ func test_hopper_grab_area_widens_by_tube_for_each_capacity_level() -> void:
 	UpgradeManager.upgrade_level_changed.emit(UpgradeManager.FEEDER_CAPACITY_KEY, 2)
 
 	assert_eq(grab_shape.size.x, one_tube_width * 3)
+
+
+func test_feeder_holds_serve_when_due_loaded_and_sam_is_full() -> void:
+	_serve_ball_into_play()
+	BallManager.load_into_feeder(BallManager.take("ball_alpha"))
+
+	_feeder.serve_timer.timeout.emit()
+
+	assert_true(_feeder.is_holding_serve())
+
+
+func test_feeder_does_not_hold_serve_when_sam_has_room() -> void:
+	BallManager.load_into_feeder(BallManager.take("ball_alpha"))
+
+	_feeder.serve_timer.timeout.emit()
+
+	assert_false(_feeder.is_holding_serve())
+
+
+func test_empty_feeder_does_not_hold_serve_when_sam_is_full() -> void:
+	_serve_ball_into_play()
+
+	_feeder.serve_timer.timeout.emit()
+
+	assert_false(_feeder.is_holding_serve())
+
+
+func test_feeder_does_not_hold_serve_before_it_is_due() -> void:
+	_serve_ball_into_play()
+	BallManager.load_into_feeder(BallManager.take("ball_alpha"))
+
+	assert_false(_feeder.is_holding_serve())
+
+
+func test_lamp_lights_while_feeder_holds_serve_and_goes_dark_after() -> void:
+	var lamp: FeederLamp = _feeder.find_child("Lamp", true, false)
+
+	_serve_ball_into_play()
+	BallManager.load_into_feeder(BallManager.take("ball_alpha"))
+
+	_feeder.serve_timer.timeout.emit()
+
+	await wait_frames(2)
+
+	assert_true(lamp.visible)
+
+	SaveManager.upgrades.levels[UpgradeManager.BALL_LEVITATION_KEY] = 1
+
+	await wait_frames(2)
+
+	assert_false(lamp.visible)
+
+
+func _serve_ball_into_play() -> void:
+	BallManager.load_into_feeder(BallManager.take("ball_alpha"))
+	_feeder.serve_next()

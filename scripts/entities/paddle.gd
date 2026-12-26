@@ -152,12 +152,12 @@ func get_half_height() -> float:
 
 ## The steepest angle off horizontal a return can take, in degrees.
 func get_return_angle_max_degrees() -> float:
-	return GameRules.paddle.paddle_return_angle_max_degrees
+	return GameRules.PADDLE.paddle_return_angle_max_degrees
 
 
 ## The smallest angle off horizontal a return can take, which centre hits come back at.
 func get_return_angle_floor_degrees() -> float:
-	return GameRules.paddle.paddle_bounce_min_angle_degrees
+	return GameRules.PADDLE.paddle_bounce_min_angle_degrees
 
 
 ## Re-resolves the animation state from the paddle's footing and height.
@@ -175,7 +175,7 @@ func _physics_move(_delta: float) -> void:
 
 
 func _resolved_paddle_speed() -> float:
-	return GameRules.paddle.paddle_speed
+	return GameRules.PADDLE.paddle_speed
 
 
 func _bind_stat_updates() -> void:
@@ -213,12 +213,13 @@ func _on_racket_body_exited(body: Node) -> void:
 # A free ball takes a full hit but stays out of play, so the hit counts toward no volley.
 func _hit_free_ball(ball: Ball) -> void:
 	var direction := _free_hit_direction(ball)
+
 	var launch_velocity: Vector2 = (
 		PaddleBounceMath
 		. free_launch_velocity(
 			ball.linear_velocity,
 			direction,
-			GameRules.paddle.free_hit_swing_speed,
+			GameRules.PADDLE.free_hit_swing_speed,
 			ball.get_stats().free_ball_speed_max,
 		)
 	)
@@ -289,6 +290,7 @@ func _on_animation_state_changed(state: StringName) -> void:
 		PaddleAnimationController.is_grounded_swing(sprite.animation)
 		and PaddleAnimationController.is_grounded_swing(state)
 	)
+
 	var carried_frame: int = sprite.frame
 	var carried_progress: float = sprite.frame_progress
 

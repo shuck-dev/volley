@@ -14,7 +14,7 @@ scripts/dev/capture/capture.sh --out build/layout-capture/<branch> --scenarios s
 
 Captures for a PR go to `build/layout-capture/<branch>`.
 
-Scenarios: `fresh`, `full_bar`, `best_tag`, `autoplay_tag`, `shop_open`, `feeder_dial`, `feeder_countdown`, `feeder_spark`, `feeder_reach`. Each size and scenario writes `<out>/<WxH>/<scenario>/` with `full.png`, crops of `InterfaceBar`, `KitZone`, `Scoreboard`, `ActionZone` and `Shop` (a missing or hidden node goes under `skipped_crops`), and `layout.json`. `--compare` writes `<out>/before`, `<out>/after` and `<out>/compare`.
+Scenarios: `fresh`, `full_bar`, `best_tag`, `autoplay_tag`, `shop_open`, `settings_open`, `feeder_dial`, `feeder_countdown`, `feeder_spark`, `feeder_reach`, `feeder_hopper`, `feeder_hopper_full`. Opt-in scenarios, named with `--scenarios`: `upgrade_over_shop`, `upgrade_hover_card` (meant for small window sizes such as 960x540 and 1280x720), `shop_long_price`, `refund_motes`, `burst_with_sam_moving` and `dog_catch` (the fetcher dog going after a missed ball), all three meant for `--frames`, and `feeder_holding` (the feeder's lamp lit while Sam is full). Each size and scenario writes `<out>/<WxH>/<scenario>/` with `full.png`, crops of `InterfaceBar`, `KitZone`, `Scoreboard`, `ActionZone` and `Shop` (a missing or hidden node goes under `skipped_crops`), and `layout.json`. `--compare` writes `<out>/before`, `<out>/after` and `<out>/compare`.
 
 A selector matches a node name, a path relative to the venue, or a glob over either, and a path also matches by its tail. Each match reports its rect, content rect, and per direct child the gaps to the content rect, vertical centre offset, and a Label's glyph top and baseline. Measurements are in the 1920x1080 canvas whatever the window size.
 

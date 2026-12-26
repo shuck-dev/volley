@@ -169,13 +169,13 @@ A documented member starts its own block: leave a blank line above its `##` doc 
 @export var glow_pulse := 0.15
 ```
 
-**A declaration whose value runs past one line starts its own block.** A top-level declaration whose value spans several lines through brackets, such as a long array or dictionary literal, gets a blank line above it (above its annotations, when it has them) and one below its last line, so it does not bunch with the short declarations around it.
+**A declaration whose value runs past one line starts its own block.** A top-level or local declaration whose value spans several lines through brackets, such as a long array or dictionary literal or a wrapped call, gets a blank line above it (above its annotations or comment, when it has them) and one below its last line, so it does not bunch with the short declarations and statements around it. The blank line above is omitted on the first line of a block, and the blank line below is omitted before a dedent or closing line.
 
 ```gdscript
 const FEEDER_KEY: StringName = &"feeder"
 
 const _DEFINITION_PATHS: Array[String] = [
-	"res://resources/upgrades/feeder.tres",
+	"res://resources/upgrades/automation/feeder.tres",
 ]
 ```
 
@@ -196,6 +196,8 @@ Where shell gets dense, write the script in Python with small named functions, l
 The test for every script is whether someone new to it can read it once and say what it does.
 
 ## Python
+
+A tracked Python file holds at most 400 lines, the `max-file-lines` in `gdlintrc` that caps GDScript. `.ci/gdscript/check_python_file_length.py` checks it, and lists the few files already over, each with its current length as a ceiling. Growing or shrinking a listed file without updating its number fails.
 
 ### Script order: helpers, `main()`, guard
 
