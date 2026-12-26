@@ -3,6 +3,9 @@ extends Node
 ## Emitted after the save has been reset and the cleared state written to disk.
 signal save_cleared
 
+## Emitted just before the game saves, so live state can be recorded into its section.
+signal saving
+
 const _SLICE_SCRIPTS := {
 	"economy": preload("res://scripts/progression/state/economy_state.gd"),
 	"items": preload("res://scripts/progression/state/ball_state.gd"),
@@ -10,6 +13,7 @@ const _SLICE_SCRIPTS := {
 	"unlocks": preload("res://scripts/progression/state/unlocks_state.gd"),
 	"partners": preload("res://scripts/progression/state/partners_state.gd"),
 	"upgrades": preload("res://scripts/progression/state/upgrades_state.gd"),
+	"session": preload("res://scripts/progression/state/session_state.gd"),
 }
 
 var economy: EconomyState
@@ -18,6 +22,7 @@ var records: RecordsState
 var unlocks: UnlocksState
 var partners: PartnersState
 var upgrades: UpgradesState
+var session: SessionState
 
 ## True for the whole session once it began with no save to load, or its save was cleared.
 var is_new_save: bool = false
@@ -70,6 +75,8 @@ func save() -> void:
 
 	if _save_locks > 0:
 		return
+
+	saving.emit()
 
 	_write_to_disk()
 
@@ -178,6 +185,9 @@ func _ensure_slices() -> void:
 	if upgrades == null:
 		upgrades = _SLICE_SCRIPTS["upgrades"].new()
 
+	if session == null:
+		session = _SLICE_SCRIPTS["session"].new()
+
 	_slices = {
 		"economy": economy,
 		"items": items,
@@ -185,4 +195,5 @@ func _ensure_slices() -> void:
 		"unlocks": unlocks,
 		"partners": partners,
 		"upgrades": upgrades,
+		"session": session,
 	}

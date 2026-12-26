@@ -47,3 +47,20 @@ func miss() -> void:
 	soul_multiplier = BASE_SOUL_MULTIPLIER
 	accumulated_soul = 0.0
 	pace.reset()
+
+
+## Writes how far the rally has got as plain data.
+func to_save_dict() -> Dictionary:
+	return {
+		"speed": pace.speed,
+		"tier": pace.current_tier,
+		"soul_multiplier": soul_multiplier,
+		"accumulated_soul": accumulated_soul,
+	}
+
+
+## Restores a rally's progress, reading an absent key as the start of a rally.
+func apply_save_dict(data: Dictionary) -> void:
+	pace.restore(SaveSlice.read_int(data, "tier"), SaveSlice.read_float(data, "speed"))
+	soul_multiplier = SaveSlice.read_float(data, "soul_multiplier", BASE_SOUL_MULTIPLIER)
+	accumulated_soul = SaveSlice.read_float(data, "accumulated_soul")

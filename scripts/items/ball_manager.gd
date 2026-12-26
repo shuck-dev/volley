@@ -65,6 +65,11 @@ func get_level(ball_key: String) -> int:
 	return maxi(max_level, get_owned_count(ball_key))
 
 
+## Whether the player owns [param ball_key] and its kind is still in the game.
+func is_owned_and_known(ball_key: String) -> bool:
+	return get_level(ball_key) > 0 and _get_item(ball_key) != null
+
+
 ## True when the item's placement is [constant Placement.LOOSE_IN_VENUE].
 func is_loose_in_venue(ball_key: String) -> bool:
 	return _state.ball_placement.get(ball_key, -1) == Placement.Location.LOOSE_IN_VENUE

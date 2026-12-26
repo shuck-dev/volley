@@ -93,6 +93,20 @@ func ball_drop_point() -> Vector2:
 	return Vector2(court_ball_spawn.global_position.x, floor_top() - ball_drop_height)
 
 
+## Returns the hits made so far in the volley under way.
+func volley_count() -> int:
+	return _volley_streak_tracker.count
+
+
+## Returns the horizontal pixels from Sam's spawn to the partner's, or to the wall with no partner.
+func flight_distance() -> float:
+	var far_side_x: float = (
+		wall.face_x() if partner_paddle == null else partner_spawn.global_position.x
+	)
+
+	return far_side_x - player_spawn.global_position.x
+
+
 func _start_volley_tracking() -> void:
 	_volley_streak_tracker = VolleyStreakTracker.new()
 	_volley_streak_tracker.volley_count_changed.connect(volley_count_changed.emit)

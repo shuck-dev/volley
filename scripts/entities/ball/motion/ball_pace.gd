@@ -50,6 +50,12 @@ func reset() -> void:
 	speed = tier_floor
 
 
+## Resumes a climb at [param tier] and [param at_speed], each held to this ball's ladder.
+func restore(tier: int, at_speed: float) -> void:
+	current_tier = clampi(tier, 0, tiers.tier_count() - 1)
+	speed = clampf(at_speed, tier_floor, tier_ceiling)
+
+
 ## Adds one hit's speed, returning true when it crosses the tier ceiling and steps up.
 func climb() -> bool:
 	if speed + increment < tier_ceiling:

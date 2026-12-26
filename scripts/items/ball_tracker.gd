@@ -92,6 +92,17 @@ func count_balls_in_play() -> int:
 	return count
 
 
+## The rally progress of each ball in play, keyed by ball and leaving out temporary ones.
+func rallies_in_play() -> Dictionary[String, Dictionary]:
+	var rallies: Dictionary[String, Dictionary] = {}
+
+	for ball in _balls:
+		if ball.is_in_play() and not ball.is_temporary:
+			rallies[ball.ball_key] = ball.rally.to_save_dict()
+
+	return rallies
+
+
 ## Returns the tracked Ball for the exact [param ball_key].
 func get_ball_for_key(ball_key: String) -> Ball:
 	for ball in _balls:
