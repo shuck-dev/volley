@@ -7,13 +7,13 @@ A GitHub Action diagnoses a triaged bug, so a root-cause analysis is waiting for
 1. **Pick** (no model). The script takes the next eligible bug: in Ready or the Vault, with the `bug` label in the `tech` group, no assignee, no linked pull request and no bug bot document. Highest Linear priority goes first, then oldest, with no priority last.
 2. **Root-cause analysis** (read-only). The `root-cause-analyst` agent traces the bug to a file and line and says whether a headless test could reproduce it. The job summary shows the diagnosis, and a real run also writes it to the issue as a Linear document.
 
-The schedule, the nightly count and token cap, the Linear comment, and the fix, replay, pull request and review stages come next.
+The schedule, the nightly count and token cap, the Linear comment, and the fix, replay, pull request and review stages come next. The schedule needs a retry limit, because a refusal, an over-long prompt or a repeated job timeout leaves no document and the same bug would come first every night.
 
 ## Running it
 
-Run the workflow by hand from the Actions tab with `dry_run` on, which is the default. Name a bug in `issue`, or leave it blank. A dry run changes nothing in Linear.
+Run the workflow by hand from the Actions tab with `dry_run` on, which is the default. Name a bug in `issue`, or leave it blank. If a named bug fails a picking rule, then the run fails and the job summary says why. If a blank pick finds no eligible bug, then the run passes. A dry run changes nothing in Linear.
 
-A run with `dry_run` off moves the picked bug to Dispatched before the analysis. When the run ends, the bot returns the bug to the state it came from. If a person has moved or assigned the bug since the pick, then the bot leaves it as it is. If the run is cancelled or a job fails to receive the pick, then the bug stays in Dispatched.
+A run with `dry_run` off moves the picked bug to Dispatched before the analysis. When the run ends, the bot returns the bug to the state it came from. If a person has moved or assigned the bug since the pick, then the bot leaves it as it is. The bug stays in Dispatched if the run is cancelled, a job fails to receive the pick, the report job fails or the return fails. If the return fails after the document is written, then a person moves the bug back and deletes the document to retry it.
 
 ### The bug bot document
 
