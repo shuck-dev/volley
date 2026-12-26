@@ -21,7 +21,7 @@ func test_tier_reward_handler_announces_banked_soul_before_resetting_it() -> voi
 	var ball := BallTestHelpers.put_ball_in_play("ball_alpha", Vector2.ZERO)
 	var banked_soul := 12.6
 
-	ball.accumulated_soul = banked_soul
+	ball.rally.accumulated_soul = banked_soul
 
 	await _handler.on_tier_advanced(ball, 1)
 
@@ -30,7 +30,7 @@ func test_tier_reward_handler_announces_banked_soul_before_resetting_it() -> voi
 	assert_signal_emitted_with_parameters(
 		_handler, "payout_computed", [ball, banked_soul, expected_payout]
 	)
-	assert_eq(ball.accumulated_soul, 0.0)
+	assert_eq(ball.rally.accumulated_soul, 0.0)
 
 
 func test_tier_reward_handler_announces_nothing_when_ball_is_missing() -> void:

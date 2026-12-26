@@ -40,20 +40,19 @@ const SERVE_HEADING := Vector2(1.0, 0.5)
 ## The court bounds the ball flies by, shared from BallTracker at attach time.
 var court_bounds := CourtBounds.new()
 
-## Speed and its climb up the tier ladder, built on ready from the ball's stats and tiers.
-var pace: BallPace
+## The ball's soul and speed through a rally, built on ready from its stats and tiers.
+var rally: BallRally
+
+## Speed and its climb up the tier ladder.
+var pace: BallPace:
+	get:
+		return rally.pace
 
 ## A temporary ball is untracked by BallManager and the save file.
 var is_temporary := false
 
 ## The ball's throw from the hand and its ease into the rally.
 var throw: BallThrow = BallThrow.new(self)
-
-## Accumulated soul multiplier for this ball, raised by each consolidation and reset on miss.
-var soul_multiplier: float = 1.0
-
-## Soul counter for this ball, released on consolidation, reset on miss.
-var accumulated_soul: float = 0.0
 
 var play_state: PlayState = PlayState.PLAY_NORMAL
 
@@ -72,7 +71,7 @@ var _velocity_before_step := Vector2.ZERO
 
 
 func _ready() -> void:
-	pace = BallPace.new(get_stats(), get_speed_tiers())
+	rally = BallRally.new(get_stats(), get_speed_tiers())
 	refresh_scaled_speed()
 
 	_configure_physics_body()
@@ -117,11 +116,16 @@ func is_in_play() -> bool:
 	return play_state == PlayState.PLAY_NORMAL or play_state == PlayState.PLAY_ARC
 
 
-## Adds this hit's capped soul, then raises the ball's speed.
+## Steps the rally on by one hit, announcing a tier when the hit reaches one.
 func hit() -> void:
 	var cap_bonus := UpgradeManager.get_bonus(UpgradeManager.MULTIPLIER_CAP_KEY)
-	accumulated_soul += minf(soul_multiplier, get_stats().soul_per_hit_cap + cap_bonus)
-	increase_speed()
+	var stepped_up: bool = rally.hit(cap_bonus)
+
+	refresh_scaled_speed()
+	linear_velocity = linear_velocity.normalized() * pace.scaled_speed
+
+	if stepped_up:
+		tier_advanced.emit(self, pace.current_tier)
 
 
 ## Sends a ball out of play at [param launch_velocity], under gravity with the free-hit material.
@@ -135,21 +139,6 @@ func take_free_hit(launch_velocity: Vector2) -> void:
 func register_miss_zone(zone: MissZone) -> void:
 	if not zone.body_entered.is_connected(_on_miss_zone_body_entered):
 		zone.body_entered.connect(_on_miss_zone_body_entered)
-
-
-## Resets this ball's soul multiplier to the base value.
-func reset_soul_multiplier() -> void:
-	soul_multiplier = 1.0
-
-
-## Adds amount to this ball's soul multiplier.
-func increment_soul_multiplier(amount: float) -> void:
-	soul_multiplier += amount
-
-
-## Resets accumulated soul count to zero.
-func reset_accumulated_soul() -> void:
-	accumulated_soul = 0.0
 
 
 ## Switches the play state and announces it, doing nothing when it is already that state.
@@ -209,17 +198,6 @@ func hide_art() -> void:
 
 	sprite.hide()
 	_apply_grab_area_pickable()
-
-
-## Steps the pace up and rescales the velocity to it, announcing a tier when one is reached.
-func increase_speed() -> void:
-	var stepped_up: bool = pace.climb()
-
-	refresh_scaled_speed()
-	linear_velocity = linear_velocity.normalized() * pace.scaled_speed
-
-	if stepped_up:
-		tier_advanced.emit(self, pace.current_tier)
 
 
 ## Sets the scaled speed from the base speed, overridden by a ball with its own speed rule.
@@ -282,8 +260,7 @@ func _on_surface_reached(body: Node) -> void:
 
 
 func _on_missed(_ball: Ball) -> void:
-	reset_soul_multiplier()
-	reset_accumulated_soul()
+	rally.miss()
 	enter_out_rest()
 	_ease_out_of_miss()
 
