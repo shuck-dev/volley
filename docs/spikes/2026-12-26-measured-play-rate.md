@@ -16,7 +16,7 @@ The simulation was a second copy of the game's rules. Each thing added to the co
 
 A ball-minute is one ball in play for one minute. Two balls in play for one minute make two ball-minutes.
 
-While [autoplay](2026-12-06-automation-loop.md) is on and the player holds no ball, the game records the [soul](../soul/INDEX.md) earned, the ball-minutes played and the balls missed. The soul rate is the soul earned per ball-minute. The ball life is the ball-minutes played per miss. If no ball has been missed yet, then the ball life is all the time recorded. A special ball's temporary balls add soul, but no ball-minutes or misses.
+While [autoplay](2026-12-06-automation-loop.md) is on and the player holds no ball, the game records the [soul](../soul/INDEX.md) earned, the ball-minutes played and the balls missed. The soul rate is the soul earned per ball-minute. The ball life is the ball-minutes played per miss. If no ball has been missed yet, then the ball life is all the time recorded. A special ball's temporary balls add no ball-minutes or misses. Their soul counts only while one of the player's balls is also in play.
 
 Recent play counts for more. In the soul rate, play counts half after ten more minutes of recorded play. In the ball life, each miss lowers the weight of every earlier ball by a tenth. Both values are starting points for tuning.
 

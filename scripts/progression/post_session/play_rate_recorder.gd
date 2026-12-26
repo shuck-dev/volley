@@ -30,6 +30,7 @@ func _on_soul_earned(points: int) -> void:
 
 
 # Such play records no time, so its soul would push the rate up.
+# With no ball in play soul still counts, as an owned ball's motes can land after its miss.
 func _is_only_temporary_play() -> bool:
 	return BallTracker.has_ball_in_play() and BallTracker.count_owned_balls_in_play() == 0
 
