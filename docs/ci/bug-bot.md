@@ -7,6 +7,8 @@ A GitHub Action diagnoses a triaged bug, so a root-cause analysis is waiting for
 1. **Pick** (no model). The script takes the next eligible bug: in Ready or the Vault, with the `bug` label in the `tech` group, no assignee, no linked pull request and no bug bot document. Highest Linear priority goes first, then oldest, with no priority last.
 2. **Root-cause analysis** (read-only). The `root-cause-analyst` agent traces the bug to a file and line and says whether a headless test could reproduce it. The job summary shows the diagnosis, and a real run also writes it to the issue as a Linear document.
 
+The schedule, the nightly count and token cap, the Linear comment, and the fix, replay, pull request and review stages come next.
+
 ## Running it
 
 Run the workflow by hand from the Actions tab with `dry_run` on, which is the default. Name a bug in `issue`, or leave it blank. A dry run changes nothing in Linear.
@@ -26,8 +28,6 @@ Before publishing, the bot checks the model's text and the issue title for the p
 ## Setup
 
 Set the repository variable `BUG_BOT_VOLLEY_AI_REF` to a reviewed 40-character volley-ai commit sha first. The job fails without one, because the skills and agents it stages come from that checkout.
-
-The schedule, the nightly count and token cap, the Linear comment, and the fix, replay, pull request and review stages come next.
 
 ## What the agent can reach
 
