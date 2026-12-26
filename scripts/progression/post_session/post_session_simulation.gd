@@ -23,6 +23,7 @@ var _has_partner: bool
 var _flight_distance: float
 var _cap_bonus: float
 var _consolidation_bonus: float
+var _personal_best: int
 
 
 func _init(
@@ -32,6 +33,7 @@ func _init(
 	flight_distance: float,
 	cap_bonus: float,
 	consolidation_bonus: float,
+	personal_best: int,
 ) -> void:
 	_config = config
 	_random = random
@@ -39,28 +41,51 @@ func _init(
 	_flight_distance = flight_distance
 	_cap_bonus = cap_bonus
 	_consolidation_bonus = consolidation_bonus
+	_personal_best = personal_best
 
 
-## Soul paid until Sam misses every ball, [param seconds] pass or [param hits_left] run out.
-func play_out(rallies: Array[BallRally], seconds: float, hits_left: int) -> int:
+## Soul paid until no ball is in play or left to serve, or [param seconds] pass.
+func play_out(
+	rallies: Array[BallRally], feeder: PostSessionFeeder, seconds: float, hits_left: int
+) -> int:
 	var flights: Array[Flight] = []
 
 	for rally in rallies:
 		flights.append(Flight.new(rally, _flight_seconds(rally)))
 
 	var soul := 0
+	var now := 0.0
 
-	while hits_left > 0 and not flights.is_empty():
+	while not flights.is_empty() or not feeder.is_empty():
 		var flight: Flight = _next_to_arrive(flights)
+		var arrival_seconds: float = INF if flight == null else flight.arrival_seconds
+		var serve_seconds: float = feeder.next_serve_seconds(now, flights.size())
 
-		if flight.arrival_seconds > seconds:
+		now = minf(arrival_seconds, serve_seconds)
+
+		if now > seconds:
 			break
+
+		if serve_seconds < arrival_seconds:
+			# A serve with no ball in play starts a new volley.
+			if flights.is_empty():
+				hits_left = _personal_best
+
+			var served: BallRally = feeder.serve(now)
+			flights.append(Flight.new(served, now + _flight_seconds(served)))
+
+			continue
 
 		if _is_returned(flight):
 			soul += _hit(flight.rally)
 			hits_left -= 1
 		elif flight.is_heading_to_sam:
 			flights.erase(flight)
+
+			continue
+
+		if hits_left <= 0:
+			flights.clear()
 
 			continue
 
@@ -72,10 +97,10 @@ func play_out(rallies: Array[BallRally], seconds: float, hits_left: int) -> int:
 
 
 func _next_to_arrive(flights: Array[Flight]) -> Flight:
-	var next: Flight = flights[0]
+	var next: Flight = null
 
 	for flight in flights:
-		if flight.arrival_seconds < next.arrival_seconds:
+		if next == null or flight.arrival_seconds < next.arrival_seconds:
 			next = flight
 
 	return next

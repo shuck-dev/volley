@@ -6,6 +6,9 @@ extends Node
 ## The court whose play is recorded.
 @export var court: Court
 
+## Holds the feeder once the player owns it.
+@export var item_placer: VenueItemPlacer
+
 
 func _ready() -> void:
 	SaveManager.saving.connect(_record_session)
@@ -20,3 +23,8 @@ func _record_session() -> void:
 	session.rallies = BallTracker.rallies_in_play()
 	session.has_partner = court.partner_paddle != null
 	session.flight_distance = court.flight_distance()
+
+	var feeder := item_placer.find_placed(UpgradeManager.FEEDER_KEY) as Feeder
+
+	session.serve_interval = 0.0 if feeder == null else feeder.serve_interval()
+	session.seconds_to_serve = 0.0 if feeder == null else feeder.serve_timer.time_left

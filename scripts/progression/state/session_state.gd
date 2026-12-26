@@ -16,6 +16,12 @@ var volley_count := 0
 ## How far a ball flies between Sam and whatever returns it, in pixels.
 var flight_distance := 0.0
 
+## Seconds between the feeder's serves, or zero with no feeder.
+var serve_interval := 0.0
+
+## Seconds left before the feeder's next serve, zero once it is due.
+var seconds_to_serve := 0.0
+
 ## Each ball in play mapped to its rally, as [method BallRally.to_save_dict] writes it.
 var rallies: Dictionary[String, Dictionary] = {}
 
@@ -27,6 +33,8 @@ func clear() -> void:
 	has_partner = false
 	volley_count = 0
 	flight_distance = 0.0
+	serve_interval = 0.0
+	seconds_to_serve = 0.0
 	rallies = {}
 
 
@@ -38,6 +46,8 @@ func to_save_dict() -> Dictionary:
 		"has_partner": has_partner,
 		"volley_count": volley_count,
 		"flight_distance": flight_distance,
+		"serve_interval": serve_interval,
+		"seconds_to_serve": seconds_to_serve,
 		"rallies": rallies,
 	}
 
@@ -49,6 +59,8 @@ func apply_save_dict(data: Dictionary) -> void:
 	has_partner = read_bool(data, "has_partner")
 	volley_count = read_int(data, "volley_count")
 	flight_distance = read_float(data, "flight_distance")
+	serve_interval = read_float(data, "serve_interval")
+	seconds_to_serve = read_float(data, "seconds_to_serve")
 	rallies = {}
 
 	var saved_rallies: Dictionary = read_dict(data, "rallies")
