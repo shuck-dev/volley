@@ -14,7 +14,7 @@ from issue_state import move_issue
 from raise_carnivals import post_graphql
 
 CANDIDATES_QUERY = """
-query($teamKey: String!, $stateIds: [ID!]!, $bugLabel: String!, $after: String) {
+query($teamKey: String!, $stateIds: [ID!]!, $bugLabel: String!, $botDocumentSuffix: String!, $after: String) {
   issues(first: 100, after: $after, filter: {
     team: { key: { eq: $teamKey } },
     state: { id: { in: $stateIds } },
@@ -27,6 +27,7 @@ query($teamKey: String!, $stateIds: [ID!]!, $bugLabel: String!, $after: String) 
       assignee { id }
       labels { nodes { name parent { name } } }
       attachments { nodes { url } }
+      documents(first: 1, filter: { title: { endsWith: $botDocumentSuffix } }) { nodes { id } }
     }
   }
 }
@@ -43,6 +44,7 @@ def candidate_page(api_key, after):
             "teamKey": selection.TEAM_KEY,
             "stateIds": list(selection.ELIGIBLE_STATE_IDS),
             "bugLabel": selection.BUG_LABEL,
+            "botDocumentSuffix": selection.BOT_DOCUMENT_SUFFIX,
             "after": after,
         },
     )

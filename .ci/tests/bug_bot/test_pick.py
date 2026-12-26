@@ -96,6 +96,30 @@ class PickTests(unittest.TestCase):
         self.assertEqual(len(self.mutations), 1)
         self.assertFalse(self.wrote_pick)
 
+    def test_a_named_bug_holding_a_bot_document_is_not_taken(self) -> None:
+        tried = make_issue("SH-7", documents={"nodes": [{"id": "document-1"}]})
+
+        code = self.run_pick(dry_run=False, issues=[tried], wanted="SH-7")
+
+        self.assertEqual(code, 0)
+        self.assertEqual(self.mutations, [])
+        self.assertFalse(self.wrote_pick)
+
+    def test_the_query_asks_only_for_the_bot_s_documents(self) -> None:
+        sent = []
+
+        def fake_post_graphql(api_key, query, variables):
+            sent.append((query, variables))
+
+            return {"issues": {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": []}}
+
+        with patch.object(pick, "post_graphql", fake_post_graphql):
+            pick.find_candidates("key")
+
+        query, variables = sent[0]
+        self.assertIn("documents(first: 1, filter: { title: { endsWith: $botDocumentSuffix } })", query)
+        self.assertEqual(variables["botDocumentSuffix"], selection.BOT_DOCUMENT_SUFFIX)
+
     def test_candidates_are_gathered_from_every_page(self) -> None:
         pages = [
             {"pageInfo": {"hasNextPage": True, "endCursor": "next"}, "nodes": [make_issue("SH-2")]},

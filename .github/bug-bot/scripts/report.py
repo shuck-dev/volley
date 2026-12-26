@@ -13,7 +13,7 @@ import selection
 from issue_state import move_issue, read_issue
 from raise_carnivals import post_graphql
 from secret_check import CANARY, holds_secret
-from stages import CAP_SUBTYPES
+from stages import CAP_SUBTYPES, GAVE_UP_SUBTYPES
 
 TEXT_LIMIT = 2000
 WITHHELD_NOTE = "The model or issue text held something that looks like a secret, so it was withheld."
@@ -83,17 +83,27 @@ def summary_text(pick, run, dry_run):
     return f"{heading(dry_run)}\n\nIssue title:\n\n{fenced(pick['title'])}\n\n{diagnosis_body(run)}\n\n{usage}\n"
 
 
+def bot_tried(run):
+    """Return whether the run got as far as working the bug, so an outage or usage limit is false."""
+
+    return run["withheld"] or not run["failed"] or run["subtype"] in GAVE_UP_SUBTYPES
+
+
 def document_title(pick, run):
     if is_withheld(pick, run):
-        return f"{pick['identifier']}: withheld (bug bot)"
+        subject, outcome = pick["identifier"], "no diagnosis"
+    else:
+        subject = pick["title"]
+        outcome = "root cause" if run["structured_output"] else "no diagnosis"
 
-    return f"{pick['title']}: root cause (bug bot)"
+    return f"{subject}: {outcome} {selection.BOT_DOCUMENT_SUFFIX}"
 
 
 def document_body(pick, run, run_url):
     shown = WITHHELD_NOTE if is_withheld(pick, run) else diagnosis_body(run)
+    retry = "Delete this document to have the bot try the bug again."
 
-    return f"{shown}\n\nStop reason: {run['subtype']}.\n\n[Bug bot run]({run_url})\n"
+    return f"{shown}\n\nStop reason: {run['subtype']}.\n\n[Bug bot run]({run_url})\n\n{retry}\n"
 
 
 def write_document(api_key, pick, run, run_url):
@@ -105,7 +115,7 @@ def write_document(api_key, pick, run, run_url):
 
 
 def release_bug(pick, summary, reason):
-    """Return a bug a real run claimed to the state it came from, so a later run can pick it again.
+    """Return a bug a real run claimed to the state it came from.
 
     A person's change wins: the bug stays put unless it is still Dispatched and unassigned."""
 
@@ -158,8 +168,8 @@ def main():
 
             return 1 if withheld else 0
 
-        if stage_failed or withheld:
-            release_bug(pick, summary, "The stage failed.")
+        if not bot_tried(run):
+            release_bug(pick, summary, "The run ended before the bug could be tried, so no document was written.")
 
             return 1
 
@@ -171,8 +181,9 @@ def main():
             raise
 
         summary.write("\nLinear document written.\n")
+        release_bug(pick, summary, "The run is over.")
 
-    return 0
+    return 1 if stage_failed or withheld else 0
 
 
 if __name__ == "__main__":

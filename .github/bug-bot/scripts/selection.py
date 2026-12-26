@@ -11,6 +11,9 @@ BUG_LABEL_GROUP = "tech"
 
 NO_PRIORITY = 0
 
+# Ends the title of the document the bot leaves on a bug, and the picker skips a bug holding one.
+BOT_DOCUMENT_SUFFIX = "(bug bot)"
+
 
 def has_bug_label(issue):
     return any(
@@ -23,14 +26,21 @@ def has_linked_pull_request(issue):
     return any("/pull/" in attachment["url"] for attachment in issue["attachments"]["nodes"])
 
 
+def has_bot_document(issue):
+    """Return whether the bot left a document on the issue, as the query fetches only those."""
+
+    return bool(issue["documents"]["nodes"])
+
+
 def is_eligible(issue):
-    """Return whether the bot may take the issue: a triaged, unassigned bug with no PR."""
+    """Return whether the bot may take the issue: a triaged, unassigned bug with no PR and no bot document."""
 
     return (
         issue["state"]["id"] in ELIGIBLE_STATE_IDS
         and issue["assignee"] is None
         and has_bug_label(issue)
         and not has_linked_pull_request(issue)
+        and not has_bot_document(issue)
     )
 
 

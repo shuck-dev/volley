@@ -15,6 +15,7 @@ sys.path.insert(0, str(SCRIPTS / "preflight"))
 import report
 import run_stage
 import secret_check
+import selection
 
 from bug_bot.support import jsonl
 
@@ -68,6 +69,18 @@ class PublishedTextTests(unittest.TestCase):
             published = self.published(PICK, make_run(partial_text="invented-linear-value", structured_output=None))
 
         self.assertNotIn("invented-linear-value", published)
+
+
+class DocumentTitleTests(unittest.TestCase):
+    def test_every_document_title_ends_with_the_suffix_the_picker_skips(self) -> None:
+        runs = {"root cause": make_run(), "no diagnosis": make_run(structured_output=None), "withheld": make_run(withheld=True)}
+
+        for name, run in runs.items():
+            with self.subTest(name):
+                title = report.document_title(PICK, run)
+
+                self.assertTrue(title.endswith(selection.BOT_DOCUMENT_SUFFIX))
+                self.assertIn("root cause" if name == "root cause" else "no diagnosis", title)
 
 
 class StageRecordTests(unittest.TestCase):
