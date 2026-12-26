@@ -27,7 +27,7 @@ When a session starts, the soul earned is the rate times the paid time. That sou
 | Autoplay and [feeder](2026-12-06-automation-loop.md) | Up to 10 minutes, plus 10 minutes for each loaded ball. |
 | Autoplay, feeder and [dog](2026-12-06-automation-loop.md) | All the time the game was closed. |
 
-Both ten-minute values are starting points for tuning. Autoplay is on when the game opens. When the game closes, the player is paid whether autoplay was on or off.
+Both ten-minute values are starting points for tuning. Autoplay is on when the game opens. The player is paid whether autoplay was on or off when the game closed.
 
 ### Balls on return
 

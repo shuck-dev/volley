@@ -248,7 +248,7 @@ func _load_resting_balls() -> void:
 
 
 func _load_fetched_balls(keys: Array[String]) -> void:
-	if not UpgradeManager.is_owned(UpgradeManager.FEEDER_KEY):
+	if not UpgradeManager.does_dog_refill_feeder():
 		_load_court_balls(keys)
 
 		return

@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="PostSessionConfig" format=3 uid="uid://7xo8lodihkds"]
+
+[ext_resource type="Script" uid="uid://bpdxbkh7lopvf" path="res://scripts/progression/post_session/post_session_config.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")

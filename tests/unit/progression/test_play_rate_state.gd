@@ -1,5 +1,7 @@
 extends GutTest
 
+const HALF_LIFE := 600.0
+
 var _play_rate: PlayRateState
 
 
@@ -8,9 +10,9 @@ func before_each() -> void:
 
 
 func test_rate_favours_recent_play_when_earnings_rise() -> void:
-	_play_rate.record_time(PlayRateState.HALF_LIFE_SECONDS)
+	_play_rate.record_time(HALF_LIFE, HALF_LIFE)
 	_play_rate.record_soul(600)
-	_play_rate.record_time(PlayRateState.HALF_LIFE_SECONDS)
+	_play_rate.record_time(HALF_LIFE, HALF_LIFE)
 	_play_rate.record_soul(1800)
 
 	# The older 600 soul and 600 seconds each count half.
@@ -24,7 +26,7 @@ func test_rate_is_zero_when_nothing_was_played() -> void:
 
 
 func test_measurements_survive_save_text() -> void:
-	_play_rate.record_time(50.0)
+	_play_rate.record_time(50.0, HALF_LIFE)
 	_play_rate.record_soul(100)
 	_play_rate.saved_at = 1700000000.0
 
