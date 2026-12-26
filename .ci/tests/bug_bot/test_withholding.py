@@ -1,3 +1,4 @@
+import io
 import json
 import os
 import sys
@@ -84,14 +85,14 @@ class DocumentTitleTests(unittest.TestCase):
 
 
 class StageRecordTests(unittest.TestCase):
-    def run_stage_main(self, text, environment=None):
+    def run_stage_main(self, text, environment=None, stderr=""):
         """Run run_stage.main over a stubbed claude run whose notes are text, returning its exit code and run record."""
 
         stream = jsonl(
             {"type": "assistant", "message": {"content": [{"type": "text", "text": text}]}},
             {"type": "result", "subtype": "success", "is_error": False, "structured_output": {"summary": "Fine."}},
         )
-        completed = run_stage.subprocess.CompletedProcess([], 0, stdout=stream, stderr="")
+        completed = run_stage.subprocess.CompletedProcess([], 0, stdout=stream, stderr=stderr)
 
         with tempfile.TemporaryDirectory() as folder:
             prompt = Path(folder) / "prompt.md"
@@ -101,8 +102,10 @@ class StageRecordTests(unittest.TestCase):
                 "MAX_BUDGET_USD": "1", "PROMPT_FILE": str(prompt), "VOLLEY_AI_DIR": folder, **(environment or {}),
             }
 
-            with patch.dict(os.environ, values), patch.object(run_stage, "build_command", return_value=[]), patch.object(run_stage.subprocess, "run", return_value=completed):
+            with patch.dict(os.environ, values), patch.object(run_stage, "build_command", return_value=[]), patch.object(run_stage.subprocess, "run", return_value=completed), patch.object(run_stage.sys, "stderr", new_callable=io.StringIO) as log:
                 code = run_stage.main()
+
+            self.log = log.getvalue()
 
             return code, json.loads((Path(folder) / "run.json").read_text())
 
@@ -112,6 +115,29 @@ class StageRecordTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertFalse(run["withheld"])
         self.assertEqual(run["partial_text"], "Likely in ball.gd")
+
+    def test_stderr_reaches_the_log_redacted(self) -> None:
+        stderr = f"401 for invented-claude-value\nalso {TOKEN} and {secret_check.CANARY}\n"
+
+        self.run_stage_main("Notes", {"CLAUDE_CODE_OAUTH_TOKEN": "invented-claude-value"}, stderr)
+
+        self.assertIn("claude stderr: 401 for [redacted]", self.log)
+
+        for secret in ("invented-claude-value", TOKEN, secret_check.CANARY):
+            self.assertNotIn(secret, self.log)
+
+    def test_no_stderr_line_reads_as_a_workflow_command(self) -> None:
+        self.run_stage_main("Notes", stderr="::add-mask::x\n  ::error::fake\rok\r::stop-commands::y")
+
+        lines = self.log.splitlines()
+
+        self.assertEqual(len(lines), 4)
+        self.assertTrue(all(line.startswith("claude stderr: ") for line in lines))
+
+    def test_empty_stderr_logs_nothing(self) -> None:
+        self.run_stage_main("Notes")
+
+        self.assertEqual(self.log, "")
 
     def test_the_run_record_drops_text_holding_the_claude_token(self) -> None:
         code, run = self.run_stage_main("saw invented-claude-value", {"CLAUDE_CODE_OAUTH_TOKEN": "invented-claude-value"})
