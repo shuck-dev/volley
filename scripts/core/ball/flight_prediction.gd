@@ -54,7 +54,7 @@ class Path:
 
 		return arrival
 
-	## Returns the height midway between returns angled up and down, at the sooner one's time.
+	## Returns the height midway between up and down returns, at the sooner time, or null if late.
 	func arrival_between_returns(
 		turn_x: float,
 		angle_degrees: float,
@@ -176,7 +176,7 @@ static func predict_wall_return(
 	return _path_of(ball).arrival_at(mirrored_x(target_x, turn_x), step_seconds, max_seconds)
 
 
-## Predicts the ball back off a racket at [param turn_x], or null if it is past it or too late.
+## Predicts the ball back off a racket, or null if it cannot reach [param turn_x] and return.
 static func predict_racket_return(
 	ball: Ball,
 	turn_x: float,
