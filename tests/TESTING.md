@@ -58,7 +58,7 @@ The function name is the whole title GUT shows, so it carries the meaning. A uni
 - **Subject and verb.** The subject is the object under test, named as the game names it (the shop, the dog). Its verb names what that object does: `test_shop_excludes_owned_ball_when_no_extra_copies_allowed`, not `test_sellable_excludes_owned_ball`. Autoplay drives Sam; Sam returns the ball.
 - **Exact setup words.** A condition names one state: `no_ball_in_play` names the court when autoplay switches on, where `empty_court` could mean no items.
 - **Claim what the test arranges.** A test that serves one ball has no "next" ball in its name.
-- **Input and result.** A test of a value or mechanism names the input and the literal result: `test_arc_bends_by_least_bend_when_under_cap`.
+- **Input and result.** A test of a value or mechanism names the input and the literal result: `test_arc_bends_by_least_bend_when_under_cap`. A number goes in a test name only when that number is the behaviour.
 - **Literal words.** Name the value the test sets and the result it checks, not how the result feels: `test_apex_is_below_half_cap_when_low_drive_is_launched`, not `test_steep_entry_bends_harder`. Figures of speech and filler go: `excludes`, not `left_out`; `ball`, not `real_ball`.
 
 #### Integration tests
@@ -116,7 +116,7 @@ Prefer the signal asserts for behaviour that other systems hear; prefer public-s
 
 A table is for one calculation over several values, where the test's name is true of every row. Use `use_parameters` for it instead of N near-identical functions. One function runs once per row.
 
-A yes or no rule gets one plain test per case, each named for its case and its answer, such as `test_ball_out_of_reach_is_not_caught`. One name cannot state the answer for rows that expect `true` and rows that expect `false`. `.ci/gdscript/check_test_tables.py` enforces this in `tests/unit`. It reads the last column as the expected answer.
+A yes or no rule gets one plain test per behaviour, each named for its behaviour and its answer, such as `test_ball_out_of_reach_is_not_caught`. One name cannot state the answer for rows that expect `true` and rows that expect `false`. `.ci/gdscript/check_test_tables.py` enforces this in `tests/unit`. It reads the last column as the expected answer. Rows that prove the same behaviour at different numbers become one test.
 
 Build the table with `ParameterFactory.named_parameters` so each row reads by column name (`row.time_to_contact`) instead of index (`row[0]`). Declare it at script level. A row may carry a short trailing comment naming the case it proves, such as `# one wind-up away: start at normal speed`. A row that needs more than that is a row to split into a test with a name:
 
