@@ -98,7 +98,7 @@ func volley_count() -> int:
 	return _volley_streak_tracker.count
 
 
-## Returns the pixels a ball flies between Sam and the partner, or the wall with no partner.
+## Returns the horizontal pixels from Sam's spawn to the partner's, or to the wall with no partner.
 func flight_distance() -> float:
 	var far_side_x: float = (
 		wall.face_x() if partner_paddle == null else partner_spawn.global_position.x
