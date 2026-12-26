@@ -6,9 +6,6 @@ extends Node
 ## The paddle this controller drives.
 var paddle: Paddle
 
-## Whether a paddle across the court hits the ball back, rather than the wall.
-var has_opponent := false
-
 var _enabled := false
 var _approach: PaddleApproach
 var _waiting_y := 0.0
@@ -64,6 +61,8 @@ func _racket_x() -> float:
 @abstract func _court_side_sign() -> float
 
 @abstract func _get_paddle_speed() -> float
+
+@abstract func _has_opponent() -> bool
 
 
 func _speed_scale() -> float:
@@ -135,7 +134,7 @@ func _look_for_next_return(delta: float) -> void:
 
 func _next_return() -> FlightPrediction.Arrival:
 	# A hit can go either way, so there is nothing to wait for until the ball is struck.
-	if has_opponent:
+	if _has_opponent():
 		return null
 
 	var returns: Array[FlightPrediction.Arrival] = []

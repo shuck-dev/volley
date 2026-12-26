@@ -68,6 +68,11 @@ func is_partner_unlocked(partner_key: StringName) -> bool:
 	return partner_key in SaveManager.partners.unlocked_partners
 
 
+## True while a recruited partner plays on the court.
+func has_active_partner() -> bool:
+	return is_partner_unlocked(SaveManager.partners.active_partner)
+
+
 ## True when the partner is unrecruited, the player has earned its threshold and holds its cost.
 func can_recruit_partner(partner_key: StringName) -> bool:
 	var partner: PartnerDefinition = get_partner(partner_key)

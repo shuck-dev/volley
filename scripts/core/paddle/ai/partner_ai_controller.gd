@@ -21,3 +21,7 @@ func _court_side_sign() -> float:
 
 func _get_paddle_speed() -> float:
 	return GameRules.PADDLE.paddle_speed
+
+
+func _has_opponent() -> bool:
+	return true

@@ -122,7 +122,7 @@ func _set_up_ball_tracker() -> void:
 
 
 func _restore_partner() -> void:
-	if ProgressionManager.is_partner_unlocked(SaveManager.partners.active_partner):
+	if ProgressionManager.has_active_partner():
 		_activate_partner()
 
 
@@ -169,7 +169,6 @@ func _activate_partner() -> void:
 
 	add_child(partner_paddle)
 
-	autoplay_controller.has_opponent = true
 	partner_paddle.paddle_hit.connect(_on_paddle_hit)
 
 	partner_changed.emit()
@@ -183,6 +182,5 @@ func _deactivate_partner() -> void:
 
 	partner_paddle.queue_free()
 	partner_paddle = null
-	autoplay_controller.has_opponent = false
 
 	partner_changed.emit()
