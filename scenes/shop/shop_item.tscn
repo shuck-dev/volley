@@ -17,9 +17,6 @@ custom_minimum_size = Vector2(31, 31)
 layout_mode = 2
 size_flags_horizontal = 4
 
-[node name="Background" parent="BallSlot" index="0"]
-visible = false
-
 [node name="CaseOverlay" type="TextureRect" parent="BallSlot" unique_id=1159643173]
 visible = false
 z_index = 201
