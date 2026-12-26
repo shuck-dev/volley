@@ -29,7 +29,7 @@ size = Vector2(3800, 1440)
 
 [sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_consolidation"]
 
-[node name="Court" type="Node2D" unique_id=75800363 node_paths=PackedStringArray("autoplay_controller", "tier_reward_handler", "soul_burst_handler", "soul_mote_field", "soul_bound", "floor_shape", "player_spawn", "partner_spawn", "court_ball_spawn", "miss_sound")]
+[node name="Court" type="Node2D" unique_id=75800363 node_paths=PackedStringArray("autoplay_controller", "tier_reward_handler", "soul_burst_handler", "soul_mote_field", "soul_bound", "floor_shape", "wall", "player_spawn", "partner_spawn", "court_ball_spawn", "miss_sound")]
 script = ExtResource("1_tbgi4")
 arc_height_max = 120.0
 autoplay_controller = NodePath("AutoplayController")
@@ -38,6 +38,7 @@ soul_burst_handler = NodePath("SoulBurstHandler")
 soul_mote_field = NodePath("SoulMoteField")
 soul_bound = NodePath("Bounds/SoulBound")
 floor_shape = NodePath("Bounds/CourtFloor/CollisionShape2D")
+wall = NodePath("Bounds/RightWall")
 player_spawn = NodePath("PlayerSpawn")
 partner_spawn = NodePath("PartnerSpawn")
 court_ball_spawn = NodePath("CourtBallSpawn")

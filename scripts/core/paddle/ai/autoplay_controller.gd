@@ -31,6 +31,10 @@ func _get_paddle_speed() -> float:
 	return paddle.get_speed()
 
 
+func _has_opponent() -> bool:
+	return ProgressionManager.has_active_partner()
+
+
 func _speed_scale() -> float:
 	var upgraded_scale: float = (
 		config.speed_scale + UpgradeManager.get_bonus(UpgradeManager.AUTOPLAY_SPEED_KEY)

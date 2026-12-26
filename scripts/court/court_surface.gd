@@ -23,6 +23,14 @@ func play_bounce(ball_velocity: Vector2) -> void:
 	impact_sound.play_impact(speed)
 
 
+## Returns the world x of the side the surface turns to the court.
+func face_x() -> float:
+	var rectangle := shape_owner_get_shape(0, 0) as RectangleShape2D
+	var shape_centre: Vector2 = global_transform * shape_owner_get_transform(0).origin
+
+	return shape_centre.x + facing.x * rectangle.size.x / 2.0
+
+
 ## How fast a ball at [param ball_velocity] moves into a surface facing [param surface_facing].
 static func speed_into(ball_velocity: Vector2, surface_facing: Vector2) -> float:
 	return maxf(-ball_velocity.dot(surface_facing.normalized()), 0.0)

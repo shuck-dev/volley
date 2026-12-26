@@ -8,6 +8,8 @@ var paddle: Paddle
 
 var _enabled := false
 var _approach: PaddleApproach
+var _waiting_y := 0.0
+var _seconds_to_look := 0.0
 
 
 func _ready() -> void:
@@ -21,7 +23,7 @@ func _physics_process(delta: float) -> void:
 	var approaching: Array[Ball] = _approaching_balls()
 
 	if approaching.is_empty():
-		_wait_for_ball()
+		_wait_for_ball(delta)
 
 		return
 
@@ -43,9 +45,13 @@ func _ball_approaches(target: Ball) -> bool:
 	var direction: float = _court_side_sign()
 
 	return (
-		direction * target.linear_velocity.x > 0.0
+		_heads_to_this_side(target)
 		and direction * target.global_position.x < direction * _racket_x()
 	)
+
+
+func _heads_to_this_side(target: Ball) -> bool:
+	return _court_side_sign() * target.linear_velocity.x > 0.0
 
 
 func _racket_x() -> float:
@@ -55,6 +61,8 @@ func _racket_x() -> float:
 @abstract func _court_side_sign() -> float
 
 @abstract func _get_paddle_speed() -> float
+
+@abstract func _has_opponent() -> bool
 
 
 func _speed_scale() -> float:
@@ -86,7 +94,7 @@ func _approach_first_arrival(approaching: Array[Ball], delta: float) -> void:
 	)
 
 	if chosen_index < 0:
-		_wait_for_ball()
+		_wait_for_ball(delta)
 
 		return
 
@@ -96,11 +104,53 @@ func _approach_first_arrival(approaching: Array[Ball], delta: float) -> void:
 	_track(arrivals[chosen_index], delta)
 
 
-func _wait_for_ball() -> void:
+func _wait_for_ball(delta: float) -> void:
 	_end_approach()
 
-	if not BallTracker.get_balls().is_empty():
-		_drift_to_centre()
+	if BallTracker.get_balls().is_empty():
+		return
+
+	_look_for_next_return(delta)
+	_drift_to(_waiting_y)
+
+
+func _look_for_next_return(delta: float) -> void:
+	_seconds_to_look -= delta
+
+	if _seconds_to_look > 0.0:
+		return
+
+	_seconds_to_look = config.return_look_seconds
+
+	var next_return: FlightPrediction.Arrival = _next_return()
+
+	if next_return == null:
+		_waiting_y = 0.0
+	else:
+		_waiting_y = clampf(
+			next_return.position_y, paddle.get_top_bound_y(), paddle.get_bottom_bound_y()
+		)
+
+
+func _next_return() -> FlightPrediction.Arrival:
+	# A hit can go either way, so there is nothing to wait for until the ball is struck.
+	if _has_opponent():
+		return null
+
+	var returns: Array[FlightPrediction.Arrival] = []
+
+	for ball in BallTracker.get_balls():
+		if not ball.is_in_play() or _heads_to_this_side(ball):
+			continue
+
+		var ball_return: FlightPrediction.Arrival = FlightPrediction.predict_wall_return(
+			ball, _racket_x(), _step_seconds(), config.return_prediction_seconds
+		)
+
+		if ball_return != null:
+			returns.append(ball_return)
+
+	return FlightPrediction.soonest(returns)
 
 
 func _can_reach(ball: Ball, arrival: FlightPrediction.Arrival) -> bool:
@@ -136,6 +186,9 @@ func _begin_approach(approaching_ball: Ball) -> void:
 	_approach = PaddleApproach.new(
 		approaching_ball, config.reaction_delay_frames, PaddleAIMath.random_offset(config.noise)
 	)
+
+	# The next wait then opens with a fresh look, not the spot from before this approach.
+	_seconds_to_look = 0.0
 
 
 func _end_approach() -> void:
@@ -202,22 +255,24 @@ func _max_speed() -> float:
 	return _get_paddle_speed() * _speed_scale()
 
 
-func _drift_to_centre() -> void:
-	var centre_difference: float = -paddle.position.y
+func _drift_to(target_y: float) -> void:
+	var difference: float = target_y - paddle.position.y
 
-	var drift_speed: float = _max_speed() * config.centre_drift_scale
-	var drift_velocity: float = clampf(centre_difference, -drift_speed, drift_speed)
+	var drift_speed: float = _max_speed() * config.waiting_drift_scale
+	var drift_velocity: float = clampf(difference, -drift_speed, drift_speed)
 
 	var smoothed_velocity: float = lerpf(
-		paddle.velocity.y, drift_velocity, config.centre_drift_smoothing
+		paddle.velocity.y, drift_velocity, config.waiting_drift_smoothing
 	)
 
 	paddle.drive(smoothed_velocity)
 
 
 func _predict_arrival(approaching_ball: Ball) -> FlightPrediction.Arrival:
-	var step_seconds: float = 1.0 / Engine.physics_ticks_per_second
-
 	return FlightPrediction.predict_arrival(
-		approaching_ball, _racket_x(), step_seconds, config.prediction_seconds
+		approaching_ball, _racket_x(), _step_seconds(), config.prediction_seconds
 	)
+
+
+func _step_seconds() -> float:
+	return 1.0 / Engine.physics_ticks_per_second

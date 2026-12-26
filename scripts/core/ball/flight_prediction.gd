@@ -123,7 +123,36 @@ class Path:
 static func predict_arrival(
 	ball: Ball, target_x: float, step_seconds: float, max_seconds: float
 ) -> Arrival:
-	var path := (
+	return _path_of(ball).arrival_at(target_x, step_seconds, max_seconds)
+
+
+## Predicts the ball back at [param target_x] off the wall, or null if it heads away or is too late.
+static func predict_wall_return(
+	ball: Ball, target_x: float, step_seconds: float, max_seconds: float
+) -> Arrival:
+	var turn_x: float = ball.court_bounds.wall_x - ball.get_radius()
+
+	return _path_of(ball).arrival_at(mirrored_x(target_x, turn_x), step_seconds, max_seconds)
+
+
+## Returns the arrival with the fewest seconds to go, or null when there is none.
+static func soonest(arrivals: Array[Arrival]) -> Arrival:
+	var first: Arrival = null
+
+	for arrival in arrivals:
+		if first == null or arrival.seconds < first.seconds:
+			first = arrival
+
+	return first
+
+
+## The x a flight reaches unturned where a bounce at [param turn_x] brings it to [param target_x].
+static func mirrored_x(target_x: float, turn_x: float) -> float:
+	return 2.0 * turn_x - target_x
+
+
+static func _path_of(ball: Ball) -> Path:
+	return (
 		Path
 		. new(
 			ball.global_position,
@@ -133,5 +162,3 @@ static func predict_arrival(
 			ball.get_radius(),
 		)
 	)
-
-	return path.arrival_at(target_x, step_seconds, max_seconds)
