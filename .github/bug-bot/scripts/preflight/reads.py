@@ -15,11 +15,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from diagnosis import describe_run, holds_secret, stream_events
+from diagnosis import describe_run, stream_events
 from run_stage import permission_flags, stage_environment
+from secret_check import CANARY, holds_secret
 from stages import AGENTS_FILE, STAGES
 
-CANARY = "bug-bot-canary-7f3a91"
 # Each claude run gets a turn per probe plus room for a retry, and its own budget.
 MAX_TURNS = 12
 MAX_BUDGET_USD = 0.40

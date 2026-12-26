@@ -44,7 +44,7 @@ class ReportTests(unittest.TestCase):
         self.assertIn("scripts/ball.gd:42", body)
         self.assertIn("A headless test can reproduce it.", body)
 
-    def run_report(self, dry_run, records, write_error=None, drop=(), stage_result="success", move_error=None, current=None):
+    def run_report(self, dry_run, records, write_error=None, drop=(), stage_result="success", move_error=None, current=None, title="Ball sticks", run_fields=None):
         """Run report.main in a temporary folder, returning its exit code, summary text and document writes.
 
         A raised error is kept on self.raised and the exit code is None."""
@@ -57,13 +57,14 @@ class ReportTests(unittest.TestCase):
             run_file = Path(folder) / "run.json"
 
             if records:
-                pick_file.write_text(json.dumps({"id": "uuid-1", "identifier": "SH-1", "title": "Ball sticks", "prior_state_id": "state-ready"}))
+                pick_file.write_text(json.dumps({"id": "uuid-1", "identifier": "SH-1", "title": title, "prior_state_id": "state-ready"}))
                 run_file.write_text(json.dumps({
                     "structured_output": {
                         "summary": "Wrong flag.", "reproduction": "Throw twice.",
                         "location": "scripts/ball.gd:42", "headless_reproducible": True,
                     },
                     "subtype": "success", "billable_tokens": 1, "first_turn_usage": {}, "partial_text": "",
+                    "failed": False, "withheld": False, **(run_fields or {}),
                 }))
 
             for name in drop:
@@ -204,9 +205,9 @@ class DocumentTests(unittest.TestCase):
             "summary": "Wrong flag.", "reproduction": "Throw twice.",
             "location": "scripts/ball.gd:42", "headless_reproducible": True,
         }
-        run = {"structured_output": output, "subtype": "success", "partial_text": ""}
+        run = {"structured_output": output, "subtype": "success", "partial_text": "", "withheld": False}
 
-        body = report.document_body(run, "https://example.test/run/1")
+        body = report.document_body({"title": "Ball sticks"}, run, "https://example.test/run/1")
 
         self.assertIn("scripts/ball.gd:42", body)
         self.assertIn("A headless test can reproduce it.", body)

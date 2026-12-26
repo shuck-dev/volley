@@ -12,9 +12,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import selection
 from issue_state import move_issue, read_issue
 from raise_carnivals import post_graphql
+from secret_check import CANARY, holds_secret
 from stages import CAP_SUBTYPES
 
 TEXT_LIMIT = 2000
+WITHHELD_NOTE = "The model or issue text held something that looks like a secret, so it was withheld."
 DOCUMENT_MUTATION = """
 mutation($input: DocumentCreateInput!) { documentCreate(input: $input) { success } }
 """
@@ -64,18 +66,38 @@ def heading(dry_run):
     return "## Dry run" if dry_run else "## Run"
 
 
+def is_withheld(pick, run):
+    """Return whether the title or the model's text holds a secret, here or already in the stage."""
+
+    published = json.dumps([pick["title"], run["structured_output"], run["partial_text"]])
+
+    return run["withheld"] or holds_secret(published, CANARY)
+
+
 def summary_text(pick, run, dry_run):
     usage = f"Billable tokens: {run['billable_tokens']}. First turn: {usage_line(run['first_turn_usage'])}."
+
+    if is_withheld(pick, run):
+        return f"{heading(dry_run)}\n\n{WITHHELD_NOTE}\n\n{usage}\n"
 
     return f"{heading(dry_run)}\n\nIssue title:\n\n{fenced(pick['title'])}\n\n{diagnosis_body(run)}\n\n{usage}\n"
 
 
-def document_body(run, run_url):
-    return f"{diagnosis_body(run)}\n\nStop reason: {run['subtype']}.\n\n[Bug bot run]({run_url})\n"
+def document_title(pick, run):
+    if is_withheld(pick, run):
+        return f"{pick['identifier']}: withheld (bug bot)"
+
+    return f"{pick['title']}: root cause (bug bot)"
+
+
+def document_body(pick, run, run_url):
+    shown = WITHHELD_NOTE if is_withheld(pick, run) else diagnosis_body(run)
+
+    return f"{shown}\n\nStop reason: {run['subtype']}.\n\n[Bug bot run]({run_url})\n"
 
 
 def write_document(api_key, pick, run, run_url):
-    fields = {"issueId": pick["id"], "title": f"{pick['title']}: root cause (bug bot)", "content": document_body(run, run_url)}
+    fields = {"issueId": pick["id"], "title": document_title(pick, run), "content": document_body(pick, run, run_url)}
     data = post_graphql(api_key, DOCUMENT_MUTATION, {"input": fields})
 
     if data["documentCreate"]["success"] is not True:
@@ -129,12 +151,14 @@ def main():
         run = json.loads(run_file.read_text())
         summary.write(summary_text(pick, run, dry_run))
 
+        withheld = is_withheld(pick, run)
+
         if dry_run:
             summary.write("\nDry run: no Linear document was written.\n")
 
-            return 0
+            return 1 if withheld else 0
 
-        if stage_failed:
+        if stage_failed or withheld:
             release_bug(pick, summary, "The stage failed.")
 
             return 1
