@@ -52,6 +52,46 @@ class Path:
 
 		return arrival
 
+	## Returns the flight sent back from [param contact], down for a positive angle and up for less.
+	func returned_from(contact: Vector2, angle_degrees: float) -> Path:
+		var direction: Vector2 = PaddleBounceMath.launch_direction(
+			deg_to_rad(angle_degrees), -signf(_velocity.x)
+		)
+
+		return Path.new(contact, direction * _speed, _speed, _bounds, _bounds.floor_y - _lowest_y)
+
+	## Returns the arrival midway between returns from [param turn_x] angled up and down, or null.
+	func arrival_between_returns(
+		turn_x: float,
+		angle_degrees: float,
+		target_x: float,
+		step_seconds: float,
+		max_seconds: float
+	) -> Arrival:
+		var contact: Arrival = arrival_at(turn_x, step_seconds, max_seconds)
+
+		if contact == null:
+			return null
+
+		var contact_position := Vector2(turn_x, contact.position_y)
+		var seconds_left: float = max_seconds - contact.seconds
+
+		var upward: Arrival = returned_from(contact_position, -angle_degrees).arrival_at(
+			target_x, step_seconds, seconds_left
+		)
+
+		var downward: Arrival = returned_from(contact_position, angle_degrees).arrival_at(
+			target_x, step_seconds, seconds_left
+		)
+
+		if upward == null or downward == null:
+			return null
+
+		return Arrival.new(
+			(upward.position_y + downward.position_y) / 2.0,
+			contact.seconds + minf(upward.seconds, downward.seconds)
+		)
+
 	func _step_arc(target_x: float, step_seconds: float) -> Arrival:
 		var arc_velocity: Vector2 = (
 			ArcMath
@@ -123,7 +163,41 @@ class Path:
 static func predict_arrival(
 	ball: Ball, target_x: float, step_seconds: float, max_seconds: float
 ) -> Arrival:
-	var path := (
+	return _path_of(ball).arrival_at(target_x, step_seconds, max_seconds)
+
+
+## Predicts where the ball gets back to [param target_x] off the wall, or null if it is too late.
+static func predict_wall_return(
+	ball: Ball, target_x: float, step_seconds: float, max_seconds: float
+) -> Arrival:
+	var turn_x: float = ball.court_bounds.wall_x - ball.get_radius()
+
+	return _path_of(ball).arrival_at(mirrored_x(target_x, turn_x), step_seconds, max_seconds)
+
+
+## Predicts the ball back at [param target_x], midway between the opponent's flattest returns.
+static func predict_opponent_return(
+	ball: Ball, opponent: Paddle, target_x: float, step_seconds: float, max_seconds: float
+) -> Arrival:
+	return (
+		_path_of(ball)
+		. arrival_between_returns(
+			opponent.racket_hitbox.global_position.x,
+			opponent.get_return_angle_floor_degrees(),
+			target_x,
+			step_seconds,
+			max_seconds,
+		)
+	)
+
+
+## The x a flight reaches unturned where a bounce at [param turn_x] brings it to [param target_x].
+static func mirrored_x(target_x: float, turn_x: float) -> float:
+	return 2.0 * turn_x - target_x
+
+
+static func _path_of(ball: Ball) -> Path:
+	return (
 		Path
 		. new(
 			ball.global_position,
@@ -133,5 +207,3 @@ static func predict_arrival(
 			ball.get_radius(),
 		)
 	)
-
-	return path.arrival_at(target_x, step_seconds, max_seconds)

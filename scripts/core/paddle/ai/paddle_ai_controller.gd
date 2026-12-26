@@ -1,13 +1,24 @@
 @abstract class_name PaddleAIController
 extends Node
 
+## Seconds between fresh looks at where the next ball comes back.
+const RETURN_LOOK_SECONDS := 0.25
+
+## Coarser than a physics step, as the waiting spot needs no exact arrival.
+const RETURN_STEP_SECONDS := 1.0 / 30.0
+
 @export var config: PaddleAIConfig
 
 ## The paddle this controller drives.
 var paddle: Paddle
 
+## The paddle across the court, or null when only the wall returns the ball.
+var opponent: Paddle
+
 var _enabled := false
 var _approach: PaddleApproach
+var _waiting_y := 0.0
+var _seconds_to_look := 0.0
 
 
 func _ready() -> void:
@@ -19,6 +30,8 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var approaching: Array[Ball] = _approaching_balls()
+
+	_look_for_next_return(delta)
 
 	if approaching.is_empty():
 		_wait_for_ball()
@@ -100,7 +113,40 @@ func _wait_for_ball() -> void:
 	_end_approach()
 
 	if not BallTracker.get_balls().is_empty():
-		_drift_to_centre()
+		_drift_to(_waiting_y)
+
+
+func _look_for_next_return(delta: float) -> void:
+	_seconds_to_look -= delta
+
+	if _seconds_to_look > 0.0:
+		return
+
+	_seconds_to_look = RETURN_LOOK_SECONDS
+
+	var next_return: FlightPrediction.Arrival = _next_return()
+
+	if next_return == null:
+		_waiting_y = 0.0
+	else:
+		_waiting_y = clampf(
+			next_return.position_y, paddle.get_top_bound_y(), paddle.get_bottom_bound_y()
+		)
+
+
+func _next_return() -> FlightPrediction.Arrival:
+	var soonest: FlightPrediction.Arrival = null
+
+	for ball in BallTracker.get_balls():
+		if not ball.is_in_play() or _court_side_sign() * ball.linear_velocity.x > 0.0:
+			continue
+
+		var candidate: FlightPrediction.Arrival = _predict_return(ball)
+
+		if candidate != null and (soonest == null or candidate.seconds < soonest.seconds):
+			soonest = candidate
+
+	return soonest
 
 
 func _can_reach(ball: Ball, arrival: FlightPrediction.Arrival) -> bool:
@@ -202,17 +248,35 @@ func _max_speed() -> float:
 	return _get_paddle_speed() * _speed_scale()
 
 
-func _drift_to_centre() -> void:
-	var centre_difference: float = -paddle.position.y
+func _drift_to(target_y: float) -> void:
+	var difference: float = target_y - paddle.position.y
 
 	var drift_speed: float = _max_speed() * config.centre_drift_scale
-	var drift_velocity: float = clampf(centre_difference, -drift_speed, drift_speed)
+	var drift_velocity: float = clampf(difference, -drift_speed, drift_speed)
 
 	var smoothed_velocity: float = lerpf(
 		paddle.velocity.y, drift_velocity, config.centre_drift_smoothing
 	)
 
 	paddle.drive(smoothed_velocity)
+
+
+func _predict_return(outgoing_ball: Ball) -> FlightPrediction.Arrival:
+	if opponent == null:
+		return FlightPrediction.predict_wall_return(
+			outgoing_ball, _racket_x(), RETURN_STEP_SECONDS, config.return_prediction_seconds
+		)
+
+	return (
+		FlightPrediction
+		. predict_opponent_return(
+			outgoing_ball,
+			opponent,
+			_racket_x(),
+			RETURN_STEP_SECONDS,
+			config.return_prediction_seconds,
+		)
+	)
 
 
 func _predict_arrival(approaching_ball: Ball) -> FlightPrediction.Arrival:

@@ -15,6 +15,9 @@ extends Resource
 ## Seconds of a ball's flight followed ahead before it counts as too far off to plan for.
 @export var prediction_seconds := 4.0
 
+## Seconds of a ball's flight across the court and back followed to choose where to wait for it.
+@export var return_prediction_seconds := 15.0
+
 ## Seconds sooner another ball must arrive before the paddle leaves the one it is playing.
 @export var switch_lead_seconds := 0.1
 

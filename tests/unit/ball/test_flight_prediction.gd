@@ -56,6 +56,29 @@ func test_predicts_no_arrival(row = use_parameters(no_arrival_cases)) -> void:
 	assert_null(path.arrival_at(0.0, STEP_SECONDS, row.max_seconds))
 
 
+func test_predicts_arrival_at_same_height_when_wall_sends_level_ball_back() -> void:
+	var wall_x := 600.0
+	var path := FlightPrediction.Path.new(Vector2.ZERO, Vector2(300.0, 0.0), 300.0, _bounds(), 0.0)
+
+	var arrival: FlightPrediction.Arrival = path.arrival_at(
+		FlightPrediction.mirrored_x(0.0, wall_x), STEP_SECONDS, 10.0
+	)
+
+	assert_almost_eq(arrival.position_y, 0.0, 0.01)
+	assert_almost_eq(arrival.seconds, 4.0, 0.001)
+
+
+func test_predicts_arrival_midway_between_returns_angled_up_and_down() -> void:
+	var opponent_x := 300.0
+	var path := FlightPrediction.Path.new(Vector2.ZERO, Vector2(300.0, 0.0), 300.0, _bounds(), 0.0)
+
+	var arrival: FlightPrediction.Arrival = path.arrival_between_returns(
+		opponent_x, 20.0, 0.0, STEP_SECONDS, 10.0
+	)
+
+	assert_almost_eq(arrival.position_y, 0.0, 0.01)
+
+
 func _predict(position: Vector2, velocity: Vector2) -> FlightPrediction.Arrival:
 	var path := FlightPrediction.Path.new(position, velocity, velocity.length(), _bounds(), 0.0)
 
