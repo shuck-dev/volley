@@ -23,6 +23,9 @@ signal partner_changed
 ## The court floor's collider, whose top edge balls bounce off.
 @export var floor_shape: CollisionShape2D
 
+## The wall opposite the player.
+@export var wall: CourtSurface
+
 @export_group("Spawns")
 @export var player_spawn: Marker2D
 @export var partner_spawn: Marker2D
@@ -54,7 +57,9 @@ var _load_order_anchor: ItemDragController
 
 
 func _ready() -> void:
-	bounds = CourtBounds.new(soul_bound.global_position.y, arc_height_max, floor_top())
+	bounds = CourtBounds.new(
+		soul_bound.global_position.y, arc_height_max, floor_top(), wall.face_x()
+	)
 	_start_volley_tracking()
 	_spawn_player_paddle()
 	_wire_paddle()
@@ -164,6 +169,7 @@ func _activate_partner() -> void:
 
 	add_child(partner_paddle)
 
+	autoplay_controller.opponent = partner_paddle
 	partner_paddle.paddle_hit.connect(_on_paddle_hit)
 
 	partner_changed.emit()
@@ -177,5 +183,6 @@ func _deactivate_partner() -> void:
 
 	partner_paddle.queue_free()
 	partner_paddle = null
+	autoplay_controller.opponent = null
 
 	partner_changed.emit()
