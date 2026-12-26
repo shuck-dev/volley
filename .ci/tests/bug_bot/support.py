@@ -69,6 +69,7 @@ def make_issue(identifier="SH-1", priority=3, created_at="2026-01-01T00:00:00Z",
         "assignee": None,
         "labels": {"nodes": [{"name": "bug", "parent": {"name": "tech"}}]},
         "attachments": {"nodes": [{"url": "https://github.com/shuck-dev/volley/issues/5"}]},
+        "documents": {"nodes": []},
     }
     issue.update(overrides)
 

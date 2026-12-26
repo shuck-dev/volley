@@ -24,6 +24,13 @@ class SelectionTests(unittest.TestCase):
         self.assertFalse(selection.is_eligible(make_issue(labels=art_bug)))
         self.assertFalse(selection.is_eligible(make_issue(state={"id": selection.DISPATCHED_STATE_ID})))
 
+    def test_a_bug_holding_a_bot_document_is_skipped(self) -> None:
+        tried = make_issue("tried", priority=1, documents={"nodes": [{"id": "document-1"}]})
+
+        ordered = selection.order_candidates([tried, make_issue("fresh")])
+
+        self.assertEqual([issue["identifier"] for issue in ordered], ["fresh"])
+
     def test_urgent_first_oldest_first_and_no_priority_last(self) -> None:
         issues = [
             make_issue("none", priority=0, created_at="2025-01-01T00:00:00Z"),

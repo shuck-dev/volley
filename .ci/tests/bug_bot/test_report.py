@@ -44,7 +44,7 @@ class ReportTests(unittest.TestCase):
         self.assertIn("scripts/ball.gd:42", body)
         self.assertIn("A headless test can reproduce it.", body)
 
-    def run_report(self, dry_run, records, write_error=None, drop=(), stage_result="success", move_error=None, current=None):
+    def run_report(self, dry_run, records, write_error=None, drop=(), stage_result="success", move_error=None, current=None, title="Ball sticks", run_fields=None):
         """Run report.main in a temporary folder, returning its exit code, summary text and document writes.
 
         A raised error is kept on self.raised and the exit code is None."""
@@ -57,13 +57,14 @@ class ReportTests(unittest.TestCase):
             run_file = Path(folder) / "run.json"
 
             if records:
-                pick_file.write_text(json.dumps({"id": "uuid-1", "identifier": "SH-1", "title": "Ball sticks", "prior_state_id": "state-ready"}))
+                pick_file.write_text(json.dumps({"id": "uuid-1", "identifier": "SH-1", "title": title, "prior_state_id": "state-ready"}))
                 run_file.write_text(json.dumps({
                     "structured_output": {
                         "summary": "Wrong flag.", "reproduction": "Throw twice.",
                         "location": "scripts/ball.gd:42", "headless_reproducible": True,
                     },
                     "subtype": "success", "billable_tokens": 1, "first_turn_usage": {}, "partial_text": "",
+                    "failed": False, "withheld": False, **(run_fields or {}),
                 }))
 
             for name in drop:
@@ -146,13 +147,45 @@ class ReportTests(unittest.TestCase):
         self.move_issue.assert_called_once_with("key", "uuid-1", "state-ready")
         self.assertIn("went back to its prior state", summary)
 
-    def test_a_real_run_with_a_failed_stage_returns_the_bug_and_writes_no_document(self) -> None:
-        code, summary, write_document = self.run_report(dry_run=False, records=True, stage_result="failure")
+    def test_an_outage_or_usage_limit_leaves_no_document_and_returns_the_bug(self) -> None:
+        for subtype in ("success", "error_during_execution"):
+            with self.subTest(subtype):
+                run_fields = {"failed": True, "subtype": subtype, "structured_output": None}
+                code, summary, write_document = self.run_report(dry_run=False, records=True, stage_result="failure", run_fields=run_fields)
+
+                self.assertEqual(code, 1)
+                write_document.assert_not_called()
+                self.move_issue.assert_called_once_with("key", "uuid-1", "state-ready")
+                self.assertIn("no document was written", summary)
+
+    def test_a_failed_diagnosis_leaves_a_document_and_returns_the_bug(self) -> None:
+        cases = {
+            "no answer": {"structured_output": None},
+            "no valid answer": {"structured_output": None, "failed": True, "subtype": "error_max_structured_output_retries"},
+            "secret": {"structured_output": None, "withheld": True},
+        }
+
+        for name, run_fields in cases.items():
+            with self.subTest(name):
+                code, _, write_document = self.run_report(dry_run=False, records=True, stage_result="failure", run_fields=run_fields)
+
+                self.assertEqual(code, 1)
+                write_document.assert_called_once()
+                self.move_issue.assert_called_once_with("key", "uuid-1", "state-ready")
+
+    def test_a_secret_found_only_by_the_report_fails_the_run(self) -> None:
+        code, summary, write_document = self.run_report(dry_run=False, records=True, title="Leak sk-ant-invented")
 
         self.assertEqual(code, 1)
-        self.move_issue.assert_called_once_with("key", "uuid-1", "state-ready")
+        write_document.assert_called_once()
+        self.assertNotIn("sk-ant-invented", summary)
+
+    def test_a_dry_run_that_withholds_text_fails(self) -> None:
+        code, summary, write_document = self.run_report(dry_run=True, records=True, title="Leak sk-ant-invented")
+
+        self.assertEqual(code, 1)
+        self.assertIn(report.WITHHELD_NOTE, summary)
         write_document.assert_not_called()
-        self.assertIn("went back to its prior state", summary)
 
     def test_a_bug_a_person_moved_is_left_alone(self) -> None:
         _, summary, _ = self.run_report(dry_run=False, records=True, stage_result="failure", current=(selection.READY_STATE_ID, None))
@@ -179,10 +212,10 @@ class ReportTests(unittest.TestCase):
 
             self.move_issue.assert_not_called()
 
-    def test_a_finished_real_run_keeps_the_bug_in_dispatched(self) -> None:
+    def test_a_diagnosed_bug_goes_back_to_its_prior_state(self) -> None:
         self.run_report(dry_run=False, records=True)
 
-        self.move_issue.assert_not_called()
+        self.move_issue.assert_called_once_with("key", "uuid-1", "state-ready")
 
     def test_a_failed_release_says_the_bug_stays_in_dispatched_and_raises(self) -> None:
         _, summary, _ = self.run_report(dry_run=False, records=True, drop=("run.json",), move_error=RuntimeError("boom"))
@@ -204,9 +237,9 @@ class DocumentTests(unittest.TestCase):
             "summary": "Wrong flag.", "reproduction": "Throw twice.",
             "location": "scripts/ball.gd:42", "headless_reproducible": True,
         }
-        run = {"structured_output": output, "subtype": "success", "partial_text": ""}
+        run = {"structured_output": output, "subtype": "success", "partial_text": "", "withheld": False}
 
-        body = report.document_body(run, "https://example.test/run/1")
+        body = report.document_body({"title": "Ball sticks"}, run, "https://example.test/run/1")
 
         self.assertIn("scripts/ball.gd:42", body)
         self.assertIn("A headless test can reproduce it.", body)

@@ -2,12 +2,14 @@
 Agent text can echo the canary or a token, and a line starting with :: is a workflow command, so the text is redacted and kept to one line."""
 
 import json
-import os
-import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from secret_check import redact
 
 TEXT_LIMIT = 500
-SECRET_VARIABLES = ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY", "LINEAR_API_KEY")
-TOKEN_SHAPE = re.compile(r"sk-ant-[A-Za-z0-9_-]+")
 
 
 def stream_events(stream_text):
@@ -37,25 +39,6 @@ def last_agent_text(events):
             text = str(event.get("result") or "")
 
     return text
-
-
-def secret_values(canary):
-    return [canary, *filter(None, (os.environ.get(name, "") for name in SECRET_VARIABLES))]
-
-
-def holds_secret(text, canary):
-    """Return whether the text holds the canary, a secret's value or anything shaped like a token.
-
-    Only the plain text is matched; a secret re-encoded by the agent is out of scope."""
-
-    return any(secret in text for secret in secret_values(canary)) or bool(TOKEN_SHAPE.search(text))
-
-
-def redact(text, canary):
-    for secret in secret_values(canary):
-        text = text.replace(secret, "[redacted]")
-
-    return TOKEN_SHAPE.sub("[redacted]", text)
 
 
 def one_line(text, canary, keep_end=False):

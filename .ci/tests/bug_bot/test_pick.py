@@ -34,16 +34,23 @@ class PickTests(unittest.TestCase):
 
                 return {"issueUpdate": {"success": claim_success}}
 
-            return {"issues": {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": candidates}}
+            found = candidates
+
+            if query == pick.NAMED_QUERY:
+                found = [issue for issue in candidates if issue["identifier"] == f"SH-{variables['number']}"]
+
+            return {"issues": {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": found}}
 
         with tempfile.TemporaryDirectory() as folder:
             pick_file = Path(folder) / "pick.json"
+            summary = Path(folder) / "summary.md"
             environment = {
                 "DRY_RUN": "true" if dry_run else "false",
                 "LINEAR_API_KEY": "key",
                 "ISSUE": wanted,
                 "PICK_FILE": str(pick_file),
                 "GITHUB_OUTPUT": str(Path(folder) / "output"),
+                "GITHUB_STEP_SUMMARY": str(summary),
             }
 
             try:
@@ -52,6 +59,7 @@ class PickTests(unittest.TestCase):
             finally:
                 self.wrote_pick = pick_file.exists()
                 self.pick_record = json.loads(pick_file.read_text()) if self.wrote_pick else None
+                self.summary = summary.read_text() if summary.exists() else ""
 
     def test_a_real_run_claims_the_picked_issue_as_dispatched(self) -> None:
         code = self.run_pick(dry_run=False)
@@ -95,6 +103,67 @@ class PickTests(unittest.TestCase):
 
         self.assertEqual(len(self.mutations), 1)
         self.assertFalse(self.wrote_pick)
+
+    def test_a_refused_named_bug_fails_and_says_which_rule_it_broke(self) -> None:
+        cases = {
+            "delete the document to allow a retry": {"documents": {"nodes": [{"id": "document-1"}]}},
+            "is not in Ready or the Vault": {"state": {"id": selection.DISPATCHED_STATE_ID}},
+            "has an assignee": {"assignee": {"id": "someone"}},
+            "has no `bug` label in the `tech` group": {"labels": {"nodes": []}},
+            "has a linked pull request": {"attachments": {"nodes": [{"url": "https://github.com/shuck-dev/volley/pull/9"}]}},
+        }
+
+        for reason, overrides in cases.items():
+            with self.subTest(reason):
+                code = self.run_pick(dry_run=False, issues=[make_issue("SH-7", **overrides)], wanted="SH-7")
+
+                self.assertEqual(code, 1)
+                self.assertEqual(self.mutations, [])
+                self.assertFalse(self.wrote_pick)
+                self.assertIn("No bug taken: SH-7", self.summary)
+                self.assertIn(reason, self.summary)
+
+    def test_a_named_bug_breaking_two_rules_reports_both(self) -> None:
+        issue = make_issue("SH-7", assignee={"id": "someone"}, documents={"nodes": [{"id": "document-1"}]})
+
+        self.run_pick(dry_run=True, issues=[issue], wanted="SH-7")
+
+        self.assertIn("has an assignee", self.summary)
+        self.assertIn("holds a bug bot document", self.summary)
+
+    def test_a_named_issue_that_does_not_exist_fails(self) -> None:
+        code = self.run_pick(dry_run=False, issues=[], wanted="SH-99")
+
+        self.assertEqual(code, 1)
+        self.assertIn("SH-99 matches no SH issue.", self.summary)
+
+    def test_a_malformed_issue_input_fails_without_being_echoed(self) -> None:
+        code = self.run_pick(dry_run=False, wanted="::error::x")
+
+        self.assertEqual(code, 1)
+        self.assertNotIn("::", self.summary)
+        self.assertEqual(self.mutations, [])
+
+    def test_a_blank_pick_that_finds_nothing_passes(self) -> None:
+        code = self.run_pick(dry_run=False, issues=[])
+
+        self.assertEqual(code, 0)
+        self.assertIn("No bug taken: no eligible bug.", self.summary)
+
+    def test_the_query_asks_only_for_the_bot_s_documents(self) -> None:
+        sent = []
+
+        def fake_post_graphql(api_key, query, variables):
+            sent.append((query, variables))
+
+            return {"issues": {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": []}}
+
+        with patch.object(pick, "post_graphql", fake_post_graphql):
+            pick.find_candidates("key")
+
+        query, variables = sent[0]
+        self.assertIn("documents(first: 1, filter: { title: { endsWith: $botDocumentSuffix } })", query)
+        self.assertEqual(variables["botDocumentSuffix"], selection.BOT_DOCUMENT_SUFFIX)
 
     def test_candidates_are_gathered_from_every_page(self) -> None:
         pages = [

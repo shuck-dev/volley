@@ -8,6 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from secret_check import CANARY, holds_secret, redact
 from stages import AGENTS_FILE, BOT_DIR, CAP_SUBTYPES, DENIED, STAGES
 
 
@@ -102,6 +103,21 @@ def summarise_run(stream_text):
     }
 
 
+def withhold_secrets(run):
+    """Return the run marked for whether its text held a secret, with that text dropped if it did."""
+
+    if not holds_secret(json.dumps(run), CANARY):
+        return {**run, "withheld": False}
+
+    return {**run, "withheld": True, "structured_output": None, "partial_text": ""}
+
+
+def loggable(stderr):
+    """Return stderr redacted for the public log, each line prefixed so none is a workflow command."""
+
+    return "".join(f"claude stderr: {line}\n" for line in redact(stderr, CANARY).splitlines())
+
+
 def lacks_answer(run):
     """Return whether an uncapped, error-free run ended without its structured answer."""
 
@@ -125,7 +141,7 @@ def main():
         cwd=staged,
     )
     (out_dir / "stream.jsonl").write_text(completed.stdout)
-    sys.stderr.write(completed.stderr)
+    sys.stderr.write(loggable(completed.stderr))
     run = summarise_run(completed.stdout)
 
     if run is None:
@@ -133,8 +149,15 @@ def main():
 
         return 1
 
+    # The run record is uploaded as an artifact, and only this job knows the Claude token's value.
+    run = withhold_secrets(run)
     (out_dir / "run.json").write_text(json.dumps(run))
     print(f"{run['subtype']}: {run['num_turns']} turns, {run['billable_tokens']} billable tokens, ${run['cost_usd']}.")
+
+    if run["withheld"]:
+        print("::error::The stage's text held something that looks like a secret, so it was withheld.")
+
+        return 1
 
     if lacks_answer(run):
         print("::error::The stage finished without a structured answer, so there is no diagnosis to report.")
