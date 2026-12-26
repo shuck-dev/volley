@@ -37,3 +37,5 @@ offset_left = 4.0
 offset_top = 0.0
 offset_right = -4.0
 offset_bottom = -2.0
+
+[editable path="BallSlot"]
