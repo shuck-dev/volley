@@ -18,13 +18,13 @@ The wall behind Martha stays in place. If a ball gets past Martha, then it bounc
 
 Martha plays without input from the player. She follows each incoming ball's flight ahead, through its arcs and floor bounces, and moves to meet it at her racket.
 
-When more than one ball is incoming, she picks the first to arrive among those she can reach. While she can still meet that ball, she switches only for one that arrives sooner by a set margin. While no incoming ball is within her reach, she drifts to the middle of the court.
+When more than one ball is incoming, she picks the first to arrive among those she can reach. While that ball stays within her reach, she switches only for one that arrives sooner by a set margin. While no incoming ball is within her reach, she drifts to the middle of the court.
 
 Martha's top speed is higher than the base speed of Sam's racket. Upgrades to Sam's speed leave Martha's speed unchanged.
 
 ## Sam and Martha under autoplay
 
-Under autoplay, [Sam](../characters/protagonist.md) reads incoming balls as Martha does, at a speed that grows with upgrades up to the speed of Sam's racket. While no incoming ball is within reach, the far side sets where Sam waits:
+Under autoplay, [Sam](../characters/protagonist.md) reads incoming balls as Martha does. Upgrades raise Sam's speed under autoplay, up to the speed of Sam's racket. While no incoming ball is within reach, where Sam waits depends on what is on the far side:
 
 | On the far side | Sam waits |
 |---|---|
