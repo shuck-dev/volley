@@ -50,6 +50,7 @@ The function name is the whole title GUT shows, so it carries the meaning. A uni
 - **States in plain words.** A state is named in plain words: `test_ball_resting_at_edge_of_stack_is_not_on_stack` says `resting` where the code says `OUT_REST`.
 - **No articles or possessives.** A name drops "the", "a", "an" and "its", which add no meaning.
 - **Plain word roles.** Each word keeps its plain role, so a verb stays a verb: `test_dog_takes_all_balls_it_can_carry`, not `test_dog_takes_full_carry`.
+- **Numbers only when they are the behaviour.** A number goes in a name only when that number is the behaviour. Otherwise the name says the behaviour in words.
 
 #### Unit tests
 
@@ -58,7 +59,7 @@ The function name is the whole title GUT shows, so it carries the meaning. A uni
 - **Subject and verb.** The subject is the object under test, named as the game names it (the shop, the dog). Its verb names what that object does: `test_shop_excludes_owned_ball_when_no_extra_copies_allowed`, not `test_sellable_excludes_owned_ball`. Autoplay drives Sam; Sam returns the ball.
 - **Exact setup words.** A condition names one state: `no_ball_in_play` names the court when autoplay switches on, where `empty_court` could mean no items.
 - **Claim what the test arranges.** A test that serves one ball has no "next" ball in its name.
-- **Input and result.** A test of a value or mechanism names the input and the literal result: `test_arc_bends_by_least_bend_when_under_cap`. A number goes in a test name only when that number is the behaviour.
+- **Input and result.** A test of a value or mechanism names the input and the literal result: `test_arc_bends_by_least_bend_when_under_cap`.
 - **Literal words.** Name the value the test sets and the result it checks, not how the result feels: `test_apex_is_below_half_cap_when_low_drive_is_launched`, not `test_steep_entry_bends_harder`. Figures of speech and filler go: `excludes`, not `left_out`; `ball`, not `real_ball`.
 
 #### Integration tests
@@ -96,7 +97,7 @@ The `blank-lines` commit hook (`.ci/gdscript/check_gd_spacing.py`) inserts the a
 
 ### Pure logic gets tests with the change
 
-A change that adds or alters pure logic ships with its unit tests. Each piece of logic usually gets a normal case, an edge case, and an exceptional case. Layout maths gets the basic cases only, with none for pixel edges, near misses, clamps or the empty case.
+A change that adds or alters pure logic ships with its unit tests. Each piece of logic usually gets up to three cases (normal, edge and exceptional), each proving a different behaviour. Layout maths gets the basic cases only, with none for pixel edges, near misses, clamps or the empty case.
 
 Everything else is covered only when the user asks for tests, or when they're the explicit deliverable of the task.
 
@@ -116,7 +117,7 @@ Prefer the signal asserts for behaviour that other systems hear; prefer public-s
 
 A table is for one calculation over several values, where the test's name is true of every row. Use `use_parameters` for it instead of N near-identical functions. One function runs once per row.
 
-A yes or no rule gets one plain test per behaviour, each named for its behaviour and its answer, such as `test_ball_out_of_reach_is_not_caught`. One name cannot state the answer for rows that expect `true` and rows that expect `false`. `.ci/gdscript/check_test_tables.py` enforces this in `tests/unit`. It reads the last column as the expected answer. Rows that prove the same behaviour at different numbers become one test.
+A yes or no rule gets one plain test per behaviour, each named for its behaviour and its answer, such as `test_ball_out_of_reach_is_not_caught`. Several numbers that prove one behaviour need only one test. One name cannot state the answer for rows that expect `true` and rows that expect `false`. `.ci/gdscript/check_test_tables.py` enforces this in `tests/unit`. It reads the last column as the expected answer.
 
 Build the table with `ParameterFactory.named_parameters` so each row reads by column name (`row.time_to_contact`) instead of index (`row[0]`). Declare it at script level. A row may carry a short trailing comment naming the case it proves, such as `# one wind-up away: start at normal speed`. A row that needs more than that is a row to split into a test with a name:
 
