@@ -42,7 +42,7 @@ shop = NodePath("InterfaceLayer/Shop")
 script = ExtResource("30_session_recorder")
 court = NodePath("../Court")
 
-[node name="ItemDragController" type="Node2D" parent="." unique_id=1902001002node_paths=PackedStringArray("held_layer")]
+[node name="ItemDragController" type="Node2D" parent="." unique_id=1902001002 node_paths=PackedStringArray("held_layer")]
 script = ExtResource("12_drag")
 held_layer = NodePath("HeldLayer")
 
