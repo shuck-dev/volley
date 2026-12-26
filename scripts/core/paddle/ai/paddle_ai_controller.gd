@@ -69,16 +69,10 @@ func _speed_scale() -> float:
 	return config.speed_scale
 
 
-## Whether the paddle keeps chasing a ball it cannot reach in time.
-func _chases_unreachable() -> bool:
-	return config.chases_unreachable
-
-
 func _approach_first_arrival(approaching: Array[Ball], delta: float) -> void:
 	var arrivals: Array[FlightPrediction.Arrival] = []
 	var arrival_seconds: Array[float] = []
 	var reachable: Array[bool] = []
-	var chases_unreachable: bool = _chases_unreachable()
 
 	for candidate in approaching:
 		var arrival: FlightPrediction.Arrival = _predict_arrival(candidate)
@@ -90,7 +84,7 @@ func _approach_first_arrival(approaching: Array[Ball], delta: float) -> void:
 	var held_index: int = approaching.find(_approach.ball) if _approach != null else -1
 
 	var chosen_index: int = PaddleAIMath.choose_approach_index(
-		arrival_seconds, reachable, held_index, chases_unreachable, config.switch_lead_seconds
+		arrival_seconds, reachable, held_index, config.switch_lead_seconds
 	)
 
 	if chosen_index < 0:
@@ -183,9 +177,7 @@ func _can_reach(ball: Ball, arrival: FlightPrediction.Arrival) -> bool:
 
 func _begin_approach(approaching_ball: Ball) -> void:
 	_end_approach()
-	_approach = PaddleApproach.new(
-		approaching_ball, config.reaction_delay_frames, PaddleAIMath.random_offset(config.noise)
-	)
+	_approach = PaddleApproach.new(approaching_ball)
 
 	# The next wait then opens with a fresh look, not the spot from before this approach.
 	_seconds_to_look = 0.0
@@ -222,7 +214,7 @@ func _track(arrival: FlightPrediction.Arrival, delta: float) -> void:
 
 		return
 
-	var difference: float = _approach.react_to(predicted_y) - paddle.position.y
+	var difference: float = predicted_y - paddle.position.y
 
 	var tracking_velocity: float = (
 		PaddleAIMath
