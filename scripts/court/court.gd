@@ -63,6 +63,7 @@ func _ready() -> void:
 	_start_volley_tracking()
 	_spawn_player_paddle()
 	_wire_paddle()
+	_start_autoplay()
 	_set_up_ball_tracker()
 	_restore_partner()
 	_connect_progression_signals()
@@ -81,6 +82,11 @@ func toggle_autoplay() -> void:
 		autoplay_controller.toggle()
 
 
+## Whether autoplay is enabled, valid once the court is ready.
+func is_autoplay_enabled() -> bool:
+	return autoplay_controller.is_enabled()
+
+
 ## Returns the y of the court floor's top edge, where balls bounce.
 func floor_top() -> float:
 	var floor_rectangle := floor_shape.shape as RectangleShape2D
@@ -91,20 +97,6 @@ func floor_top() -> float:
 ## Returns where balls left out are dropped, in the spawn column just above the floor top.
 func ball_drop_point() -> Vector2:
 	return Vector2(court_ball_spawn.global_position.x, floor_top() - ball_drop_height)
-
-
-## Returns the hits made so far in the volley under way.
-func volley_count() -> int:
-	return _volley_streak_tracker.count
-
-
-## Returns the horizontal pixels from Sam's spawn to the partner's, or to the wall with no partner.
-func flight_distance() -> float:
-	var far_side_x: float = (
-		wall.face_x() if partner_paddle == null else partner_spawn.global_position.x
-	)
-
-	return far_side_x - player_spawn.global_position.x
 
 
 func _start_volley_tracking() -> void:
@@ -126,6 +118,11 @@ func _wire_paddle() -> void:
 	autoplay_controller.paddle = player_paddle
 	soul_mote_field.catcher = player_paddle.soul_catcher
 	player_paddle.paddle_hit.connect(_on_paddle_hit)
+
+
+func _start_autoplay() -> void:
+	if UpgradeManager.is_owned(UpgradeManager.AUTOPLAY_KEY):
+		autoplay_controller.set_enabled(true)
 
 
 func _set_up_ball_tracker() -> void:

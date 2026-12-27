@@ -13,7 +13,7 @@ const _SLICE_SCRIPTS := {
 	"unlocks": preload("res://scripts/progression/state/unlocks_state.gd"),
 	"partners": preload("res://scripts/progression/state/partners_state.gd"),
 	"upgrades": preload("res://scripts/progression/state/upgrades_state.gd"),
-	"session": preload("res://scripts/progression/state/session_state.gd"),
+	"play_rate": preload("res://scripts/progression/state/play_rate_state.gd"),
 }
 
 var economy: EconomyState
@@ -22,7 +22,7 @@ var records: RecordsState
 var unlocks: UnlocksState
 var partners: PartnersState
 var upgrades: UpgradesState
-var session: SessionState
+var play_rate: PlayRateState
 
 ## True for the whole session once it began with no save to load, or its save was cleared.
 var is_new_save: bool = false
@@ -185,8 +185,8 @@ func _ensure_slices() -> void:
 	if upgrades == null:
 		upgrades = _SLICE_SCRIPTS["upgrades"].new()
 
-	if session == null:
-		session = _SLICE_SCRIPTS["session"].new()
+	if play_rate == null:
+		play_rate = _SLICE_SCRIPTS["play_rate"].new()
 
 	_slices = {
 		"economy": economy,
@@ -195,5 +195,5 @@ func _ensure_slices() -> void:
 		"unlocks": unlocks,
 		"partners": partners,
 		"upgrades": upgrades,
-		"session": session,
+		"play_rate": play_rate,
 	}

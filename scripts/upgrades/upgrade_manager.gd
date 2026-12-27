@@ -83,6 +83,11 @@ func is_owned(upgrade_key: StringName) -> bool:
 	return get_level(upgrade_key) > 0
 
 
+## Whether the player owns the dog and a feeder for it to bring balls back to.
+func does_dog_refill_feeder() -> bool:
+	return is_owned(FETCHER_DOG_KEY) and is_owned(FEEDER_KEY)
+
+
 ## The upgrades that stand a scene in the venue, in definition order.
 func item_definitions() -> Array[UpgradeDefinition]:
 	var items: Array[UpgradeDefinition] = []

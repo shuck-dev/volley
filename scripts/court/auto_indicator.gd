@@ -1,4 +1,4 @@
-## Pops a tag out of the scoreboard each time autoplay switches on or off.
+## Pops a tag out of the scoreboard each time the player switches autoplay on or off.
 
 extends Node
 
@@ -10,16 +10,10 @@ extends Node
 ## The control the tag rises above.
 @export var anchor: Control
 
-var _is_active: bool = false
-
 
 func _ready() -> void:
 	court.auto_play_changed.connect(_on_auto_play_changed)
 
 
 func _on_auto_play_changed(is_active: bool) -> void:
-	if is_active == _is_active:
-		return
-
-	_is_active = is_active
 	tag.pop("Autoplay on" if is_active else "Autoplay off", anchor)

@@ -7,25 +7,25 @@ signal autoplay_toggled(autoplay: bool)
 const MAX_SPEED_SCALE := 1.0
 
 
-## Flips autoplay, blocking the player's input to the paddle while it is on.
+## Flips autoplay and announces the change.
 func toggle() -> void:
 	set_enabled(not _enabled)
-	paddle.input_blocked = _enabled
 
 	autoplay_toggled.emit(_enabled)
 
 
-## Whether autoplay is enabled, even with no ball in play.
-func is_enabled() -> bool:
-	return _enabled
-
-
-## Turns autoplay on or off, even with no ball in play, so the player can arm it before a serve.
+## Turns autoplay on or off, blocking the player's input while it is on.
 func set_enabled(value: bool) -> void:
 	_enabled = value
+	paddle.input_blocked = _enabled
 
 	if not _enabled:
 		_end_approach()
+
+
+## Whether autoplay is enabled, with or without a ball in play.
+func is_enabled() -> bool:
+	return _enabled
 
 
 func _court_side_sign() -> float:

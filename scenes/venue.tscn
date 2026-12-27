@@ -22,7 +22,7 @@
 [ext_resource type="Resource" uid="uid://te7rokkr4er1" path="res://resources/garden_soundscape.tres" id="27_ambience"]
 [ext_resource type="PackedScene" uid="uid://boi2oyti7eten" path="res://scenes/hud/settings_menu.tscn" id="28_settings"]
 [ext_resource type="Script" uid="uid://gm7fse6d47m5" path="res://scripts/hud/autoplay_button.gd" id="29_autoplay_button"]
-[ext_resource type="Script" uid="uid://nqo7fqynjwn4" path="res://scripts/progression/post_session/session_recorder.gd" id="30_session_recorder"]
+[ext_resource type="Script" uid="uid://m7edj387vrpv" path="res://scripts/progression/post_session/play_rate_recorder.gd" id="30_play_rate_recorder"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_j16ra"]
 size = Vector2(40, 4000)
@@ -38,9 +38,8 @@ shop = NodePath("InterfaceLayer/Shop")
 
 [node name="Court" parent="." unique_id=1153872822 instance=ExtResource("2_01afa")]
 
-[node name="SessionRecorder" type="Node" parent="." unique_id=1759694925 node_paths=PackedStringArray("court")]
-script = ExtResource("30_session_recorder")
-court = NodePath("../Court")
+[node name="PlayRateRecorder" type="Node" parent="." unique_id=118485415]
+script = ExtResource("30_play_rate_recorder")
 
 [node name="ItemDragController" type="Node2D" parent="." unique_id=1902001002 node_paths=PackedStringArray("held_layer")]
 script = ExtResource("12_drag")

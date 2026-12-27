@@ -20,20 +20,26 @@ func after_each() -> void:
 	await get_tree().process_frame
 
 
+func test_open_game() -> void:
+	var button: Button = VenueTestHelpers.find_in_venue(_venue, "AutoplayButton")
+
+	assert_true(button.button_pressed, "the button shows autoplay on")
+
+
 func test_press_autoplay_key() -> void:
 	var tag: BarTag = VenueTestHelpers.find_in_venue(_venue, "AutoplayTag")
-
-	assert_eq(BallTracker.count_balls_in_play(), 0, "precondition: no ball is in play")
 
 	await InputTestHelpers.hold_key(self, KEY_SPACE, 1)
 
 	assert_true(tag.visible)
+	assert_eq(tag.label.text, "Autoplay off")
+
+	await InputTestHelpers.hold_key(self, KEY_SPACE, 1)
+
 	assert_eq(tag.label.text, "Autoplay on")
 
 
 func test_serve_ball() -> void:
-	await _press_autoplay_key()
-
 	var ball: Ball = BallTestHelpers.put_ball_in_play("ball_alpha", SERVE_POSITION, SERVE_VELOCITY)
 
 	var returned: bool = await wait_until(
@@ -45,8 +51,6 @@ func test_serve_ball() -> void:
 
 
 func test_serve_low_ball() -> void:
-	await _press_autoplay_key()
-
 	var ball: Ball = BallTestHelpers.put_ball_in_play(
 		"ball_alpha", LOW_SERVE_POSITION, LOW_SERVE_VELOCITY
 	)
@@ -57,7 +61,3 @@ func test_serve_low_ball() -> void:
 	)
 
 	assert_true(returned, "Sam crouches and sends the low ball back")
-
-
-func _press_autoplay_key() -> void:
-	await InputTestHelpers.hold_key(self, KEY_SPACE, 1)

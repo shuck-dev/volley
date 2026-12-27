@@ -2,6 +2,9 @@ extends Node
 
 signal soul_balance_changed(balance: int)
 
+## Emitted when soul is newly earned.
+signal soul_earned(points: int)
+
 
 ## Returns the soul the player can spend now.
 func get_soul_balance() -> int:
@@ -17,6 +20,7 @@ func get_total_soul_earned() -> int:
 func add_soul(points: int) -> void:
 	SaveManager.economy.earn(points)
 
+	soul_earned.emit(points)
 	soul_balance_changed.emit(get_soul_balance())
 
 
