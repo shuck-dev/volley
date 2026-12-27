@@ -9,7 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://ufqy57eqguc1" path="res://scenes/backgrounds/garden.tscn" id="11_garden"]
 [ext_resource type="Script" uid="uid://ddo3h77danynw" path="res://scripts/items/drag/item_drag_controller.gd" id="12_drag"]
 [ext_resource type="Theme" uid="uid://drdkx1tyfocn0" path="res://resources/themes/daylight_theme.tres" id="14_theme"]
-[ext_resource type="Script" uid="uid://b8611ynp8yggm" path="res://scripts/court/volley_counter.gd" id="15_volleys"]
+[ext_resource type="Script" uid="uid://b8611ynp8yggm" path="res://scripts/hud/upgrades/volley_counter.gd" id="15_volleys"]
 [ext_resource type="Script" uid="uid://bbrvypfsmukn" path="res://scripts/court/auto_indicator.gd" id="17_auto"]
 [ext_resource type="PackedScene" uid="uid://kyv43r8jy2b" path="res://scenes/hud/recruit_panel.tscn" id="18_recruit"]
 [ext_resource type="PackedScene" uid="uid://bgexfb0hxs30v" path="res://scenes/hud/soul_sign.tscn" id="19_soul_sign"]
