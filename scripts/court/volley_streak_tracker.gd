@@ -8,7 +8,7 @@ var count := 0
 var _best_before_rally: int
 
 
-func _init(personal_best: int = 0) -> void:
+func _init(personal_best: int) -> void:
 	_best_before_rally = personal_best
 
 
