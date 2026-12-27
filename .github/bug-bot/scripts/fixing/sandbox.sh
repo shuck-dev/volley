@@ -1,38 +1,38 @@
 #!/usr/bin/env bash
-# Runs the replay as a user with no sudo and an empty environment, on a private copy of the checkout.
-# The runner's own user could read the cache token from memory, and model-written code runs here.
+# Runs the replay in a container with no network, holding only a private copy of the checkout, the patch and Godot.
+# Model-written code runs here, and on the runner itself it could reach the token that writes the Actions cache.
 
 set -euo pipefail
 
 fix_directory="${1:?usage: sandbox.sh <folder holding run.json and fix.patch>}"
-sandbox_user="bug-bot-replay"
-sandbox_home="/home/${sandbox_user}"
+image="python:3.13-bookworm@sha256:13fd93ea124518ab0c504b2eabd13e11d22706a958c82c0091b0399f22c2f82f"
+sandbox="$RUNNER_TEMP/sandbox"
 command_marker=$(python3 -c "import secrets; print(secrets.token_hex(16))")
 
-sudo useradd --create-home "$sandbox_user"
-sudo cp -r "$GITHUB_WORKSPACE" "${sandbox_home}/game"
-sudo cp -r "$fix_directory" "${sandbox_home}/fix"
-sudo chown -R "${sandbox_user}:${sandbox_user}" "$sandbox_home"
-
-as_sandbox_user() {
-	sudo -u "$sandbox_user" env -i HOME="$sandbox_home" PATH=/usr/local/bin:/usr/bin:/bin "$@"
-}
-
-if as_sandbox_user sudo -n true 2>/dev/null; then
-	echo "::error::The replay user has sudo, so the replay would not be contained."
-
-	exit 1
-fi
+mkdir -p "$sandbox/home"
+cp -R "$GITHUB_WORKSPACE" "$sandbox/game"
+cp -R "$fix_directory" "$sandbox/fix"
+docker pull --quiet "$image"
 
 # Nothing the tests print may act as a workflow command.
 echo "::stop-commands::${command_marker}"
 status=0
-as_sandbox_user python3 "${sandbox_home}/game/.github/bug-bot/scripts/fixing/replay.py" \
-	"${sandbox_home}/game" "${sandbox_home}/fix/run.json" "${sandbox_home}/fix/fix.patch" "${sandbox_home}/verdict.md" || status=$?
+docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --pids-limit 512 \
+	--user "$(id -u):$(id -g)" --env HOME=/sandbox/home \
+	--mount "type=bind,source=$sandbox,target=/sandbox" \
+	--mount "type=bind,source=$(command -v godot),target=/usr/local/bin/godot,readonly" \
+	"$image" python3 /sandbox/game/.github/bug-bot/scripts/fixing/replay.py \
+	/sandbox/game /sandbox/fix/run.json /sandbox/fix/fix.patch /sandbox/verdict.txt || status=$?
 echo "::${command_marker}::"
 
-sudo pkill -KILL -u "$sandbox_user" || true
-# The sandbox user reads its own file, so a link left in its place reaches nothing more.
-as_sandbox_user head -c 4000 "${sandbox_home}/verdict.md" >> "$GITHUB_STEP_SUMMARY"
+printf '## Replay\n\n' >> "$GITHUB_STEP_SUMMARY"
+
+# A link left in place of the verdict could point at a file on the runner.
+if [[ -f "$sandbox/verdict.txt" && ! -L "$sandbox/verdict.txt" ]]; then
+	# Indented text is a code block that nothing inside it can close.
+	head -c 4000 "$sandbox/verdict.txt" | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
+else
+	printf '    Not proven. The replay left no verdict.\n' >> "$GITHUB_STEP_SUMMARY"
+fi
 
 exit "$status"

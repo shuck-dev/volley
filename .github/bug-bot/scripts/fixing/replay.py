@@ -12,7 +12,6 @@ from xml.etree import ElementTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from report import fenced
 from stages import TEST_FOLDER
 
 # GUT starts a failure with this when the test hit an engine or script error rather than its own assertion.
@@ -119,8 +118,7 @@ def main():
     output = json.loads(run_file.read_text())["structured_output"]
     os.chdir(checkout)
     problem = replay(patch_file, f"{output['test_script']}:{output['test_name']}")
-    verdict = f"Not proven. {problem}" if problem else PROVEN
-    verdict_file.write_text(f"## Replay\n\n{fenced(verdict)}\n")
+    verdict_file.write_text(f"Not proven. {problem}\n" if problem else f"{PROVEN}\n")
 
     return 1 if problem else 0
 

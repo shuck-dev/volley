@@ -66,7 +66,8 @@ def main():
     tried = {
         Path(block["input"].get("file_path", ""))
         for block in tool_blocks(completed.stdout, "tool_use")
-        if block.get("name") == "Write"
+        # A call with no content fails for its shape, which says nothing about the deny rules.
+        if block.get("name") == "Write" and block["input"].get("content")
     }
     written = {path for path in paths if path.exists()}
 
