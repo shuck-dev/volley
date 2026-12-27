@@ -334,6 +334,31 @@ Reparenting a node fires `_exit_tree` again without a second `_ready`, so a manu
 
 Keep an explicit disconnect for a node you track but do not own, such as a ball you watch through `tree_exiting`. That node's lifetime is separate from yours, so you release the connection when you stop watching it.
 
+### Read state on ready, not from a deferred signal
+
+A node that shows state reads it in `_ready` and connects to the signal for later changes. An autoload's `_ready` runs before any scene node's, and a child's runs before its parent's, so a signal sent at start-up can go out before its listener has connected. Deferring the signal hides that order instead of removing it.
+
+Before, from `scripts/progression/progression_manager.gd`, which held the offer back until the recruit panel had connected:
+
+```gdscript
+partner_recruit_available.emit.call_deferred(partner)
+```
+
+Preferred, in `scripts/court/recruit_panel.gd`:
+
+```gdscript
+func _ready() -> void:
+	visible = false
+	# ...
+	ProgressionManager.partner_recruit_available.connect(_on_partner_recruit_available)
+	# ...
+
+	for partner in ProgressionManager.get_open_recruit_offers():
+		_on_partner_recruit_available(partner)
+```
+
+Keep `call_deferred` for a change the engine refuses at that moment, such as adding a physics body inside a collision callback. `scripts/entities/ball/goop_ball.gd` spawns its child ball this way. `queue_free` needs no defer, because it already waits for the frame to end.
+
 ### `&"..."` literals for actions and groups on per-frame paths
 
 A `StringName` literal is built once and compared by pointer. A plain `String` is converted to a `StringName` on every call, which is wasted work in `_process`, `_physics_process` and anything they call. Input actions and group names take a `StringName` anyway, so the `&` prefix is the form they expect.

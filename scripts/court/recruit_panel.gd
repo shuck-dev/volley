@@ -12,6 +12,9 @@ func _ready() -> void:
 	ProgressionManager.partner_recruit_available.connect(_on_partner_recruit_available)
 	ProgressionManager.partner_recruited.connect(_on_partner_recruited)
 
+	for partner in ProgressionManager.get_open_recruit_offers():
+		_on_partner_recruit_available(partner)
+
 
 func _on_partner_recruit_available(partner: PartnerDefinition) -> void:
 	_pending_partner_key = partner.key
