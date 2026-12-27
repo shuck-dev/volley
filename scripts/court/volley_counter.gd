@@ -1,5 +1,6 @@
 ## The rally's volleys since the readout was bought, with a digit more per upgrade level.
 
+class_name VolleyCounter
 extends UpgradeReadout
 
 @export var court: Court
@@ -16,6 +17,14 @@ func _ready() -> void:
 	_fit_digits()
 
 
+## Returns the number to show after [param shown], once the court's count is [param count].
+static func next_shown(shown: int, count: int, is_owned: bool) -> int:
+	if count == 0:
+		return 0
+
+	return shown + 1 if is_owned else shown
+
+
 func _fit_digits() -> void:
 	var added_digits := roundi(UpgradeManager.get_bonus(UpgradeManager.SCOREBOARD_DIGITS_KEY))
 
@@ -23,7 +32,4 @@ func _fit_digits() -> void:
 
 
 func _on_volley_count_changed(count: int) -> void:
-	if count == 0:
-		display.value = 0
-	elif UpgradeManager.is_owned(upgrade_key):
-		display.value += 1
+	display.value = next_shown(display.value, count, UpgradeManager.is_owned(upgrade_key))
