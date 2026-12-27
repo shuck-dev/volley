@@ -14,9 +14,7 @@ static func pay() -> int:
 		return 0
 
 	var now: float = Time.get_unix_time_from_system()
-
-	# A clock moved back reads as no time at all.
-	var seconds_closed: float = maxf(now - play_rate.saved_at, 0.0)
+	var seconds_closed: float = play_rate.seconds_since_save(now)
 	var seconds_paid: float = seconds_closed
 
 	if not UpgradeManager.does_dog_refill_feeder():
@@ -30,7 +28,7 @@ static func pay() -> int:
 	var soul: int = roundi(play_rate.soul_per_second() * seconds_paid)
 
 	# Adding soul can save the game, so moving the time first keeps an absence from paying twice.
-	play_rate.saved_at = now
+	play_rate.record_save(now)
 	EconomyManager.add_soul(soul)
 	SaveManager.save()
 

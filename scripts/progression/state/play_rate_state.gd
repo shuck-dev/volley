@@ -9,7 +9,7 @@ var soul_earned := 0.0
 ## Seconds of play, faded with age.
 var seconds_played := 0.0
 
-## Unix time of the last save, in seconds, or zero before the first.
+## Latest Unix time any save has read, in seconds, or zero before the first.
 var saved_at := 0.0
 
 
@@ -32,6 +32,16 @@ func soul_per_second() -> float:
 		return 0.0
 
 	return soul_earned / seconds_played
+
+
+## Counts a save at Unix time [param now], keeping the later time when the clock has moved back.
+func record_save(now: float) -> void:
+	saved_at = maxf(saved_at, now)
+
+
+## Seconds from the latest save to Unix time [param now], zero until the clock passes that save.
+func seconds_since_save(now: float) -> float:
+	return maxf(now - saved_at, 0.0)
 
 
 ## Forgets every measurement.
