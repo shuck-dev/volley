@@ -7,7 +7,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from stages import AGENTS_FILE, STAGES
+from stages import AGENTS_FILE, BOT_DIR, STAGES
 
 SKILLS = ("commits", "pr", "code-style", "code-comments", "test", "godot-reference", "untrusted-content")
 AGENTS = ("root-cause-analyst", "integration-scenario-author", "verifier")
@@ -105,15 +105,20 @@ def stage(ai_dir, staged_dir):
         text = point_at_staged_copy((ai_dir / "agents" / "claude" / f"{name}.md").read_text(), staged_dir)
         agents[name] = agent_definition(text, allowed_tools)
 
+    for path in sorted((BOT_DIR / "agents").glob("*.md")):
+        agents[path.stem] = agent_definition(path.read_text(), allowed_tools)
+
     (staged_dir / AGENTS_FILE).write_text(json.dumps(agents))
+
+    return agents
 
 
 def main():
     ai_dir = Path(sys.argv[1]).resolve()
     staged_dir = Path(sys.argv[2]).resolve()
     staged_dir.mkdir(parents=True, exist_ok=True)
-    stage(ai_dir, staged_dir)
-    print(f"Staged {len(SKILLS)} skills, {len(TRUNKS)} trunks and {len(AGENTS)} agents into {staged_dir}.")
+    agents = stage(ai_dir, staged_dir)
+    print(f"Staged {len(SKILLS)} skills, {len(TRUNKS)} trunks and {len(agents)} agents into {staged_dir}.")
 
     return 0
 

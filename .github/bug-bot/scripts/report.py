@@ -22,10 +22,10 @@ mutation($input: DocumentCreateInput!) { documentCreate(input: $input) { success
 """
 
 
-def fenced(text):
+def fenced(text, limit=TEXT_LIMIT):
     """Put model or issue text in a code fence, capped, so nothing in it renders as a link or image."""
 
-    shown = text if len(text) <= TEXT_LIMIT else text[:TEXT_LIMIT] + " [cut]"
+    shown = text if len(text) <= limit else text[:limit] + " [cut]"
     longest_run = max((len(run) for run in re.findall(r"`+", shown)), default=0)
     fence = "`" * max(3, longest_run + 1)
 

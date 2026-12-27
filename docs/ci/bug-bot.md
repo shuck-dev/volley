@@ -1,13 +1,15 @@
 # Overnight bug bot
 
-A GitHub Action diagnoses a triaged bug, so a root-cause analysis is waiting for review. The workflow is `.github/workflows/bug-bot.yml` and its parts live in `.github/bug-bot/`.
+A GitHub Action diagnoses a triaged bug and, where a headless test can prove a fix, writes one. The workflow is `.github/workflows/bug-bot.yml` and its parts live in `.github/bug-bot/`.
 
 ## What a run does
 
 1. **Pick** (no model). The script takes the next eligible bug: in Ready or the Vault, with the `bug` label in the `tech` group, no assignee, no linked pull request and no bug bot document. Highest Linear priority goes first, then oldest, with no priority last.
 2. **Root-cause analysis** (read-only). The `root-cause-analyst` agent traces the bug to a file and line and says whether a headless test could reproduce it. The job summary shows the diagnosis, and a real run also writes it to the issue as a Linear document.
+3. **Fix**, when the diagnosis hands the bug off. The `bug-fixer` agent writes one test that fails because of the bug and the narrowest fix. Its edits become a patch, shown in the job summary. The agent gives up when no headless test can fail on the bug or the fix needs a design decision.
+4. **Replay** (no model). On a clean checkout, the script runs the whole suite three times: with the test alone, with the fix added, and with the fix reverted. Without the fix, only the new test may fail, on its own assertion. With the fix, every test must pass. The job summary shows the verdict.
 
-The schedule, the nightly count and token cap, the Linear comment, and the fix, replay, pull request and review stages come next. The schedule needs a retry limit, because a refusal, an over-long prompt or a repeated job timeout leaves no document and the same bug would come first every night.
+The fix and the verdict stay in the run. The schedule, the nightly count and token cap, the Linear comment, and the pull request and review stages come next. The schedule needs a retry limit, because a refusal, an over-long prompt or a repeated job timeout leaves no document and the same bug would come first every night.
 
 ## Running it
 
@@ -39,13 +41,17 @@ The full volley-ai checkout moves out of the workspace before the run, and only 
 
 The prompt carries only the issue identifier, title and description, wrapped as untrusted content. Comments and attachments stay out.
 
-The stage does not run `./.ci/run_gut.sh`. It cannot write a test, so the suite could not confirm a reproduction. Running project code would widen what injected text can steer. The replay stage runs the suite once the fix stage lands.
+### What the fix stage can change
+
+The fix stage edits files under `scripts`, `scenes`, `resources`, `tests/unit` and `tests/integration`. Claude Code refuses an edit anywhere else. `fixing/patch.py` checks the changed paths again and refuses a patch that leaves those folders, holds no test, holds no fix or holds a token. The test hooks and helpers stay out of reach, because a changed hook could make any test pass.
+
+No Claude stage has a shell, so the fix agent cannot run its own test. Code written from a bug report's text never runs beside the Claude token. The replay job runs that code instead. It holds no secret and saves no cache, because another workflow could restore a cache saved on `main`.
 
 ## Memory, skills and hooks
 
 The bot runs `claude -p` from the staged folder, without `--bare`, because bare mode ignores `CLAUDE_CODE_OAUTH_TOKEN` and does not run hooks passed with `--settings`. The short start comes from `--setting-sources user,project`, `--strict-mcp-config`, and the `CLAUDE_CODE_DISABLE_CLAUDE_MDS` and `CLAUDE_CODE_DISABLE_AUTO_MEMORY` switches. The staged folder is the working folder, so its skills load as project skills and the checkout's settings stay out of the run. The hooks come from `.github/bug-bot/settings.json`, passed with `--settings`.
 
-The staged folder holds seven skills, the trunks `trunk_volley`, `trunk_dev_cycle` and `trunk_docs`, and `ai/godot-quirks.md`. Three agents go in as `--agents` JSON. The prompt holds an index of the mounted tree, about 2,000 tokens, and tells the bot to open a node only when the work touches it. A local first turn cost about 14,000 tokens, and the job summary shows the runner's figure.
+The staged folder holds seven skills, the trunks `trunk_volley`, `trunk_dev_cycle` and `trunk_docs`, and `ai/godot-quirks.md`. Three agents from volley-ai and `bug-fixer` from `.github/bug-bot/agents` go in as `--agents` JSON. The prompt holds an index of the mounted tree, about 2,000 tokens, and tells the bot to open a node only when the work touches it. A local first turn cost about 14,000 tokens, and the job summary shows the runner's figure.
 
 | Hook | Decision | Why |
 | - | - | - |
@@ -54,6 +60,6 @@ The staged folder holds seven skills, the trunks `trunk_volley`, `trunk_dev_cycl
 | `battle-check.py`, `battle-reminder.py`, `approve-cleanup.sh`, `sleep-guard.py`, `limit-cause-reminder.sh`, `review-verdict-guard.sh`, `memory-scan-gate.sh` | Drop | Built for an interactive dispatcher. `battle-check.py` would loop a headless run. |
 | `pr-skill-gate.sh`, `code-style-skill-gate.sh` | Replace | The skills load from the staged folder. |
 
-A broken hook fails open inside Claude Code, so a preflight runs each kept hook on a known-bad input and fails the job unless it blocks. It also fails if `settings.json` holds no hooks. The hook set is wired for the later writing stages. The root-cause stage has no Bash or web tools, so none of these hooks can fire in it. The hook scripts run from the volley-ai checkout at the reviewed sha. Whether `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` also scrubs hook subprocesses is unconfirmed, so hook code at the pinned `BUG_BOT_VOLLEY_AI_REF` is trusted with the run's environment.
+A broken hook fails open inside Claude Code, so a preflight runs each kept hook on a known-bad input and fails the job unless it blocks. It also fails if `settings.json` holds no hooks. The hook set is wired for later stages. The root-cause and fix stages have no Bash or web tools, so none of these hooks can fire in them. The hook scripts run from the volley-ai checkout at the reviewed sha. Whether `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` also scrubs hook subprocesses is unconfirmed, so hook code at the pinned `BUG_BOT_VOLLEY_AI_REF` is trusted with the run's environment.
 
 The workflow pins Claude Code to `2.1.353`, past v2.1.217, where `--max-budget-usd` is enforced. The dollar figure is a client-side estimate and whether an OAuth login honours it is unconfirmed, so `--max-turns` backs it up.

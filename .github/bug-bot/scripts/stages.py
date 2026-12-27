@@ -8,13 +8,24 @@ AGENTS_FILE = "agents.json"
 CAP_SUBTYPES = ("error_max_turns", "error_max_budget_usd")
 # The agent worked the bug and could not give a valid answer, so the bug counts as tried.
 GAVE_UP_SUBTYPES = ("error_max_structured_output_retries",)
-# Read, Grep and Glob stay inside the working folders, and the stage has no Bash.
+# Read, Grep and Glob stay inside the working folders, and no stage has Bash.
 DENIED = ["Read(//proc/**)", "Read(//sys/**)", "Read(//etc/**)"]
+TEST_FOLDER = "tests"
+# The test hooks and helpers stay out, since a patch that changed them could make any test pass.
+EDITABLE_FOLDERS = ("scripts", "scenes", "resources", f"{TEST_FOLDER}/unit", f"{TEST_FOLDER}/integration")
 STAGES = {
     "root-cause": {
         "agent": "root-cause-analyst",
         "tools": "Read,Grep,Glob,Skill",
         "allowed": ["Skill"],
+        "editable": (),
         "schema": BOT_DIR / "root-cause.schema.json",
+    },
+    "fix": {
+        "agent": "bug-fixer",
+        "tools": "Read,Grep,Glob,Skill,Edit,Write",
+        "allowed": ["Skill"],
+        "editable": EDITABLE_FOLDERS,
+        "schema": BOT_DIR / "fix.schema.json",
     },
 }

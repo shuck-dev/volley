@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Build a stage's prompt: the stage text, the memory index, then the issue wrapped as untrusted content.
-Usage: prompt.py <stage text> <pick.json> <memory tree> <staged folder>"""
+"""Build a stage's prompt: the stage text, the memory index, then the issue and any diagnosis wrapped as untrusted content.
+Usage: prompt.py <stage text> <pick.json> <memory tree> <staged folder> [<root-cause run.json>]"""
 
 import html
 import json
@@ -22,6 +22,16 @@ def wrap_untrusted_issue(identifier, title, description):
         f"<description>\n{html.escape(description, quote=False)}\n</description>\n"
         "</untrusted-content>"
     )
+
+
+def wrap_diagnosis(output):
+    """Wrap the diagnosis as untrusted too, since the issue text could have steered it."""
+
+    fields = "\n".join(
+        f"<{name}>\n{html.escape(output[name], quote=False)}\n</{name}>" for name in ("location", "summary", "reproduction")
+    )
+
+    return f'<untrusted-content source="root-cause diagnosis">\n{fields}\n</untrusted-content>'
 
 
 def mounted_tree(tree_text):
@@ -64,8 +74,16 @@ def main():
     pick = json.loads(Path(sys.argv[2]).read_text())
     tree_text = Path(sys.argv[3]).read_text()
     staged = Path(sys.argv[4]).resolve()
-    issue = wrap_untrusted_issue(pick["identifier"], pick["title"], pick["description"])
-    print(f"{stage_text.strip()}\n\n{memory_index(tree_text, staged)}\n\n{issue}")
+    parts = [
+        stage_text.strip(),
+        memory_index(tree_text, staged),
+        wrap_untrusted_issue(pick["identifier"], pick["title"], pick["description"]),
+    ]
+
+    if len(sys.argv) > 5:
+        parts.append(wrap_diagnosis(json.loads(Path(sys.argv[5]).read_text())["structured_output"]))
+
+    print("\n\n".join(parts))
 
     return 0
 
