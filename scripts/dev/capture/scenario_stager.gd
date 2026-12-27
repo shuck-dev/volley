@@ -55,10 +55,7 @@ func _init() -> void:
 		CaptureScenario.new(
 			"autoplay_tag",
 			_stage_autoplay_progress,
-			func(venue: Node) -> void:
-				# Autoplay is on once the venue opens, and the tag rises only on a change.
-				_court(venue).auto_play_changed.emit(false)
-				_court(venue).auto_play_changed.emit(true),
+			func(venue: Node) -> void: _court(venue).auto_play_changed.emit(true),
 		),
 		CaptureScenario.new("shop_open", _unlock_shop, _toggle_shop),
 		CaptureScenario.new(

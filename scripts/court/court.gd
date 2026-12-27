@@ -63,6 +63,7 @@ func _ready() -> void:
 	_start_volley_tracking()
 	_spawn_player_paddle()
 	_wire_paddle()
+	autoplay_controller.set_enabled(UpgradeManager.is_owned(UpgradeManager.AUTOPLAY_KEY))
 	_set_up_ball_tracker()
 	_restore_partner()
 	_connect_progression_signals()

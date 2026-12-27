@@ -21,10 +21,9 @@ func after_each() -> void:
 
 
 func test_open_game() -> void:
-	var tag: BarTag = VenueTestHelpers.find_in_venue(_venue, "AutoplayTag")
+	var button: Button = VenueTestHelpers.find_in_venue(_venue, "AutoplayButton")
 
-	assert_true(tag.visible)
-	assert_eq(tag.label.text, "Autoplay on")
+	assert_true(button.button_pressed, "the button shows autoplay on")
 
 
 func test_press_autoplay_key() -> void:
