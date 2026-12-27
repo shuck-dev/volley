@@ -6,7 +6,7 @@ const TAG_TIMEOUT_SECONDS: float = 1.0
 
 func before_each() -> void:
 	VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
-	VenueTestHelpers.own_upgrades([UpgradeManager.AUTOPLAY_KEY, UpgradeManager.FEEDER_KEY])
+	VenueTestHelpers.own_upgrades([UpgradeManager.AUTOPLAY_KEY])
 
 
 func after_each() -> void:
@@ -16,8 +16,6 @@ func after_each() -> void:
 
 
 func test_close_and_reopen_game() -> void:
-	BallManager.load_into_feeder(BallManager.take("ball_alpha"))
-
 	# One soul a second, so the soul paid is the seconds away.
 	SaveManager.play_rate.soul_earned = 100.0
 	SaveManager.play_rate.seconds_played = 100.0
@@ -30,4 +28,4 @@ func test_close_and_reopen_game() -> void:
 	var risen: bool = await wait_until(func() -> bool: return tag.visible, TAG_TIMEOUT_SECONDS)
 
 	assert_true(risen, "the tag rises")
-	assert_eq(tag.label.text, "+300 soul while you were away\n1 ball left in the feeder")
+	assert_eq(tag.label.text, "+300 soul while you were away")

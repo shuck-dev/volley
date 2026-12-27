@@ -214,9 +214,8 @@ func _stage_feeder_progress(capacity_levels: int, loaded_balls: int) -> void:
 
 
 func _stage_return_progress() -> void:
-	_stage_feeder_progress(0, HOPPER_BALLS)
+	_stage_autoplay_progress()
 
-	SaveManager.upgrades.levels[UpgradeManager.AUTOPLAY_KEY] = 1
 	ProgressionManager.soul_earned_while_closed = STAGED_RETURN_SOUL
 
 
