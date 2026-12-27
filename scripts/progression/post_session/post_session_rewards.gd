@@ -6,11 +6,11 @@ extends RefCounted
 const _CONFIG: PostSessionConfig = preload("res://resources/post_session_config.tres")
 
 
-## Pays for the time since the last save, returning the soul paid.
+## Pays for the time since the latest save, returning the soul paid.
 static func pay() -> int:
 	var play_rate: PlayRateState = SaveManager.play_rate
 
-	if not UpgradeManager.is_owned(UpgradeManager.AUTOPLAY_KEY) or play_rate.saved_at <= 0.0:
+	if not UpgradeManager.is_owned(UpgradeManager.AUTOPLAY_KEY) or not play_rate.has_saved():
 		return 0
 
 	var now: float = Time.get_unix_time_from_system()

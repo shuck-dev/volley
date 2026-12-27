@@ -1,4 +1,4 @@
-## How much soul the player has lately earned per second of live play, and when play last stopped.
+## How much soul the player has lately earned per second of play, and the latest time of any save.
 
 class_name PlayRateState
 extends SaveSlice
@@ -34,9 +34,14 @@ func soul_per_second() -> float:
 	return soul_earned / seconds_played
 
 
-## Counts a save at Unix time [param now], keeping the later time when the clock has moved back.
+## Records a save at Unix time [param now], keeping the later time when the clock has moved back.
 func record_save(now: float) -> void:
 	saved_at = maxf(saved_at, now)
+
+
+## True once a save has recorded its time.
+func has_saved() -> bool:
+	return saved_at > 0.0
 
 
 ## Seconds from the latest save to Unix time [param now], zero until the clock passes that save.
