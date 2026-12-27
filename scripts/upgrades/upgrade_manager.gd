@@ -20,6 +20,7 @@ const CONSOLIDATION_AMOUNT_KEY: StringName = &"consolidation_amount"
 const MULTIPLIER_CAP_KEY: StringName = &"multiplier_cap"
 const SHOP_KEY: StringName = &"shop"
 const SCOREBOARD_DIGITS_KEY: StringName = &"scoreboard_digits"
+const PERSONAL_BEST_KEY: StringName = &"personal_best_readout"
 
 const _DEFINITION_PATHS: Array[String] = [
 	"res://resources/upgrades/soul_economy/consolidation_amount.tres",

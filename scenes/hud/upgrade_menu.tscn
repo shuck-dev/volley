@@ -12,6 +12,7 @@
 [ext_resource type="Resource" uid="uid://damkwpknll5y0" path="res://resources/upgrades/sam/return_angle.tres" id="u1_return_angle"]
 [ext_resource type="Resource" uid="uid://baywu3mv32pjm" path="res://resources/upgrades/kit/kit_size.tres" id="u2_kit_size"]
 [ext_resource type="Resource" uid="uid://cg0lhbhct2you" path="res://resources/upgrades/scoreboard/volley_count_readout.tres" id="u4_volley_count_readout"]
+[ext_resource type="Resource" uid="uid://b74atw30irp74" path="res://resources/upgrades/scoreboard/personal_best_readout.tres" id="personal_best_readout"]
 [ext_resource type="Resource" uid="uid://umyydmghenwe" path="res://resources/upgrades/automation/feeder.tres" id="u5_feeder"]
 [ext_resource type="Resource" uid="uid://6i26hsrhdgox" path="res://resources/upgrades/automation/fetcher_dog.tres" id="u6_fetcher_dog"]
 [ext_resource type="Resource" uid="uid://b43i3h77ad4jt" path="res://resources/upgrades/automation/feeder_capacity.tres" id="u7_feeder_capacity"]
@@ -154,6 +155,10 @@ upgrade = ExtResource("u2_kit_size")
 [node name="VolleyCountReadoutNode" parent="Screen/Graph/Board" unique_id=193606140 instance=ExtResource("6_node")]
 layout_mode = 0
 upgrade = ExtResource("u4_volley_count_readout")
+
+[node name="PersonalBestNode" parent="Screen/Graph/Board" unique_id=1864010263 instance=ExtResource("6_node")]
+layout_mode = 0
+upgrade = ExtResource("personal_best_readout")
 
 [node name="ScoreboardDigitsNode" parent="Screen/Graph/Board" unique_id=1840382059 instance=ExtResource("6_node")]
 layout_mode = 0

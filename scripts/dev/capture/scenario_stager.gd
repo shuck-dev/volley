@@ -11,7 +11,6 @@ const FULL_CAPACITY_LEVELS := 3
 const FULL_HOPPER_BALLS := HOPPER_BALLS * (1 + FULL_CAPACITY_LEVELS)
 const STAGED_VOLLEY_COUNT := 12
 const STAGED_PERSONAL_BEST := 34
-const TAG_PERSONAL_BEST := 47
 const STAGED_RETURN_SOUL := 1240
 const FEEDER_BODY_OFFSET := Vector2(0.0, -55.0)
 const SPARK_CAPTURE_SECONDS := 0.1
@@ -41,18 +40,25 @@ func _init() -> void:
 			"full_bar",
 			_stage_autoplay_progress,
 			func(venue: Node) -> void:
-				for volley_count in range(1, STAGED_VOLLEY_COUNT + 1):
-					_court(venue).volley_count_changed.emit(volley_count)
+				_count_volleys(venue, STAGED_VOLLEY_COUNT)
 
 				ProgressionManager.partner_recruit_available.emit(
 					ProgressionManager.partners_roster[0]
 				),
 		),
 		CaptureScenario.new(
-			"best_tag",
+			"best_hover",
 			_stage_kit_progress,
 			func(venue: Node) -> void:
-				_court(venue).personal_volley_best_changed.emit(TAG_PERSONAL_BEST),
+				var scoreboard := venue.find_child("Scoreboard", true, false) as Control
+
+				_count_volleys(venue, STAGED_VOLLEY_COUNT)
+				CaptureMouse.warp_to_canvas(get_window(), scoreboard.get_global_rect().get_center()),
+		),
+		CaptureScenario.new(
+			"best_beaten",
+			_stage_kit_progress,
+			func(venue: Node) -> void: _count_volleys(venue, STAGED_PERSONAL_BEST + 1),
 		),
 		CaptureScenario.new(
 			"autoplay_tag",
@@ -235,6 +241,15 @@ func _stage_kit() -> void:
 
 func _court(venue: Node) -> Court:
 	return venue.find_child("Court", true, false) as Court
+
+
+func _count_volleys(venue: Node, volleys: int) -> void:
+	var ball := Ball.new()
+
+	for _volley_index in volleys:
+		_court(venue).player_paddle.paddle_hit.emit(ball)
+
+	ball.free()
 
 
 func _toggle_shop(venue: Node) -> void:
