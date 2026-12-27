@@ -8,7 +8,7 @@ extends Button
 
 func _ready() -> void:
 	_refresh_visibility()
-	set_pressed_no_signal(court.is_autoplay_on())
+	set_pressed_no_signal(court.is_autoplay_enabled())
 
 	pressed.connect(court.toggle_autoplay)
 	court.auto_play_changed.connect(set_pressed_no_signal)

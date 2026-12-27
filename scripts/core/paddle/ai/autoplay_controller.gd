@@ -23,7 +23,7 @@ func set_enabled(value: bool) -> void:
 		_end_approach()
 
 
-## Whether autoplay is on, with or without a ball in play.
+## Whether autoplay is enabled, with or without a ball in play.
 func is_enabled() -> bool:
 	return _enabled
 

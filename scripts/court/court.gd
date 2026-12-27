@@ -82,8 +82,8 @@ func toggle_autoplay() -> void:
 		autoplay_controller.toggle()
 
 
-## Whether autoplay is on, settled once the court is ready.
-func is_autoplay_on() -> bool:
+## Whether autoplay is enabled, valid once the court is ready.
+func is_autoplay_enabled() -> bool:
 	return autoplay_controller.is_enabled()
 
 
