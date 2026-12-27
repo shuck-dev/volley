@@ -25,13 +25,6 @@ func _ready() -> void:
 
 	PostSessionRewards.pay()
 
-	for partner in partners_roster:
-		if partner.key in SaveManager.partners.unlocked_partners:
-			continue
-
-		if partner.key in SaveManager.partners.recruit_offered_partners:
-			partner_recruit_available.emit.call_deferred(partner)
-
 
 ## Activates a new copy of each starting ball.
 func grant_starting_balls() -> void:
@@ -68,6 +61,17 @@ func get_partner(partner_key: StringName) -> PartnerDefinition:
 ## True once the partner has been recruited.
 func is_partner_unlocked(partner_key: StringName) -> bool:
 	return partner_key in SaveManager.partners.unlocked_partners
+
+
+## Returns the partners offered to the player and not yet recruited.
+func get_open_recruit_offers() -> Array[PartnerDefinition]:
+	return partners_roster.filter(
+		func(partner: PartnerDefinition) -> bool:
+			return (
+				partner.key in SaveManager.partners.recruit_offered_partners
+				and not is_partner_unlocked(partner.key)
+			)
+	)
 
 
 ## True while a recruited partner plays on the court.
