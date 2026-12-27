@@ -244,8 +244,12 @@ func _court(venue: Node) -> Court:
 
 
 func _count_volleys(venue: Node, volleys: int) -> void:
-	for volley_count in range(1, volleys + 1):
-		_court(venue).volley_count_changed.emit(volley_count)
+	var ball := Ball.new()
+
+	for _volley_index in volleys:
+		_court(venue).player_paddle.paddle_hit.emit(ball)
+
+	ball.free()
 
 
 func _toggle_shop(venue: Node) -> void:

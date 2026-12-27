@@ -94,6 +94,11 @@ func is_autoplay_enabled() -> bool:
 	return autoplay_controller.is_enabled()
 
 
+## True once the rally is longer than the personal best it started with.
+func is_past_personal_best() -> bool:
+	return _volley_streak_tracker.is_past_best()
+
+
 ## Returns the y of the court floor's top edge, where balls bounce.
 func floor_top() -> float:
 	var floor_rectangle := floor_shape.shape as RectangleShape2D
@@ -112,7 +117,7 @@ func starting_ball_point() -> Vector2:
 
 
 func _start_volley_tracking() -> void:
-	_volley_streak_tracker = VolleyStreakTracker.new()
+	_volley_streak_tracker = VolleyStreakTracker.new(SaveManager.records.personal_volley_best)
 	_volley_streak_tracker.volley_count_changed.connect(volley_count_changed.emit)
 
 

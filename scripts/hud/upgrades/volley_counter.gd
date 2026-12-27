@@ -1,23 +1,20 @@
-## The rally's volleys since the readout was bought, or the personal best while hovered.
+## The scoreboard's volley readout, which also shows the personal best once that upgrade is owned.
 
 class_name VolleyCounter
 extends UpgradeReadout
 
 @export var court: Court
 
-## The lamp beside the digits, lit for the personal best.
+## The star lamp for the personal best.
 @export var star: StarLamp
 
 var _starting_digits := 0
 var _shown_count := 0
-var _rally_count := 0
-var _best_before_rally := 0
 var _is_hovered := false
 
 
 func _ready() -> void:
 	_starting_digits = display.digit_count
-	_best_before_rally = SaveManager.records.personal_volley_best
 
 	court.volley_count_changed.connect(_on_volley_count_changed)
 	court.personal_volley_best_changed.connect(_refresh.unbind(1))
@@ -45,10 +42,9 @@ func _fit_digits() -> void:
 func _refresh() -> void:
 	var is_best_owned: bool = UpgradeManager.is_owned(UpgradeManager.PERSONAL_BEST_KEY)
 	var is_showing_best: bool = is_best_owned and _is_hovered
-	var is_past_best: bool = is_best_owned and _rally_count > _best_before_rally
 
 	display.value = SaveManager.records.personal_volley_best if is_showing_best else _shown_count
-	star.is_lit = is_showing_best or is_past_best
+	star.is_lit = is_showing_best or (is_best_owned and court.is_past_personal_best())
 
 
 func _set_hovered(is_hovered: bool) -> void:
@@ -66,9 +62,5 @@ func _on_volley_count_changed(court_count: int) -> void:
 	var is_owned: bool = UpgradeManager.is_owned(upgrade_key)
 
 	_shown_count = next_shown_count(_shown_count, court_count, is_owned)
-	_rally_count = court_count
-
-	if court_count == 0:
-		_best_before_rally = SaveManager.records.personal_volley_best
 
 	_refresh()
