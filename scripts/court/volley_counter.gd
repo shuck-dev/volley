@@ -17,12 +17,12 @@ func _ready() -> void:
 	_fit_digits()
 
 
-## Returns the number to show after [param shown], once the court's count is [param count].
-static func next_shown(shown: int, count: int, is_owned: bool) -> int:
-	if count == 0:
+## The next total to show, one more for a volley while owned and zero once the rally is over.
+static func next_shown_count(shown_count: int, court_count: int, is_owned: bool) -> int:
+	if court_count == 0:
 		return 0
 
-	return shown + 1 if is_owned else shown
+	return shown_count + 1 if is_owned else shown_count
 
 
 func _fit_digits() -> void:
@@ -31,5 +31,7 @@ func _fit_digits() -> void:
 	display.digit_count = _starting_digits + added_digits
 
 
-func _on_volley_count_changed(count: int) -> void:
-	display.value = next_shown(display.value, count, UpgradeManager.is_owned(upgrade_key))
+func _on_volley_count_changed(court_count: int) -> void:
+	var is_owned: bool = UpgradeManager.is_owned(upgrade_key)
+
+	display.value = next_shown_count(display.value, court_count, is_owned)
