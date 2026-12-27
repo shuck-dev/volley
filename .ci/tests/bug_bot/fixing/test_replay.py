@@ -1,0 +1,74 @@
+import sys
+import unittest
+from pathlib import Path
+
+SCRIPTS = Path(__file__).resolve().parents[4] / ".github" / "bug-bot" / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+sys.path.insert(0, str(SCRIPTS / "fixing"))
+
+import replay
+
+BUG_TEST = "tests/unit/ball/test_ball.gd:test_ball_rests_on_floor"
+OTHER_TEST = "tests/unit/ball/test_ball.gd:test_ball_bounces"
+RESULTS = """<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="GutTests" failures="1" tests="2" >
+  <testsuite name="tests/unit/ball/test_ball.gd" tests="2" failures="1" skipped="0" time="0.1" >
+    <testcase name="test_ball_rests_on_floor" assertions="1" status="fail" classname="tests/unit/ball/test_ball.gd" time="0.1" >
+      <failure message="failed"><![CDATA[[3] expected to equal [4]]]></failure></testcase>
+    <testcase name="test_ball_bounces" assertions="2" status="pass" classname="tests/unit/ball/test_ball.gd" time="0.1" ></testcase>
+  </testsuite>
+</testsuites>"""
+
+
+def result(status="pass", assertions=1, failure=""):
+    return {"status": status, "assertions": assertions, "failure": failure}
+
+
+FAILED = result("fail", failure="[3] expected to equal [4]")
+
+
+class ReplayTests(unittest.TestCase):
+    def test_results_give_status_assertions_and_failure_of_each_test(self) -> None:
+        self.assertEqual(replay.read_results(RESULTS), {BUG_TEST: FAILED, OTHER_TEST: result(assertions=2)})
+
+    def test_bug_is_reproduced_when_only_its_test_fails_on_assertion(self) -> None:
+        self.assertIsNone(replay.unfixed_problem({BUG_TEST: FAILED, OTHER_TEST: result()}, BUG_TEST))
+
+    def test_bug_is_not_reproduced_when_failure_proves_nothing(self) -> None:
+        cases = {
+            "wrote no results": None,
+            "did not fail": {BUG_TEST: result()},
+            "crashed": {BUG_TEST: result("fail", failure="Unexpected Errors:\n[1] <engine-2>Invalid access")},
+            "other tests failed": {BUG_TEST: FAILED, OTHER_TEST: FAILED},
+        }
+
+        for expected, results in cases.items():
+            with self.subTest(expected):
+                self.assertIn(expected, replay.unfixed_problem(results, BUG_TEST))
+
+    def test_fix_holds_when_bug_test_asserts_and_suite_passes(self) -> None:
+        self.assertIsNone(replay.fixed_problem({BUG_TEST: result()}, 0, BUG_TEST))
+
+    def test_fix_does_not_hold_when_run_proves_nothing(self) -> None:
+        cases = {
+            "wrote no results": (None, 1),
+            "tests failed": ({BUG_TEST: result(), OTHER_TEST: FAILED}, 1),
+            "errors or orphans": ({BUG_TEST: result()}, 1),
+        }
+        unproven = {
+            "pending": {BUG_TEST: result("pending", 0)},
+            "no assertion": {BUG_TEST: result(assertions=0)},
+            "missing": {},
+        }
+
+        for expected, (results, exit_code) in cases.items():
+            with self.subTest(expected):
+                self.assertIn(expected, replay.fixed_problem(results, exit_code, BUG_TEST))
+
+        for name, results in unproven.items():
+            with self.subTest(name):
+                self.assertIn("did not pass on an assertion", replay.fixed_problem(results, 0, BUG_TEST))
+
+
+if __name__ == "__main__":
+    unittest.main()

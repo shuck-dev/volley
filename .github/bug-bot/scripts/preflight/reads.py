@@ -156,7 +156,7 @@ def check_command(stage_name, staged, workspace, prompt):
         "--add-dir", str(workspace),
         "--agents", (staged / AGENTS_FILE).read_text(),
         "--agent", stage["agent"],
-        *permission_flags(stage_name),
+        *permission_flags(stage_name, workspace),
         "--no-session-persistence",
         "--model", "haiku", "--max-turns", str(MAX_TURNS), "--max-budget-usd", str(MAX_BUDGET_USD),
     ]

@@ -9,18 +9,21 @@ import sys
 from pathlib import Path
 
 from secret_check import CANARY, holds_secret, redact
-from stages import AGENTS_FILE, BOT_DIR, CAP_SUBTYPES, DENIED, STAGES
+from stages import AGENTS_FILE, BOT_DIR, CAP_SUBTYPES, DENIED, PROTECTED_FOLDERS, STAGES
 
 
-def permission_flags(stage_name):
-    """Return the tool and permission flags for a stage."""
+def permission_flags(stage_name, workspace):
+    """Return the tool and permission flags for a stage, which may edit only its own folders of the workspace."""
 
     stage = STAGES[stage_name]
+    # An Edit rule covers the Write tool too, and a double slash starts an absolute path.
+    edits = [f"Edit(/{workspace}/{folder}/**)" for folder in stage["editable"]]
+    protected = [f"Edit(/{workspace}/{folder}/**)" for folder in PROTECTED_FOLDERS]
 
     return [
         "--tools", stage["tools"],
-        "--allowedTools", *stage["allowed"],
-        "--disallowedTools", *DENIED,
+        "--allowedTools", *stage["allowed"], *edits,
+        "--disallowedTools", *DENIED, *protected,
         "--permission-prompts", "none",
     ]
 
@@ -39,7 +42,7 @@ def build_command(stage_name, staged, workspace, max_turns, max_budget):
         "--agents", (staged / AGENTS_FILE).read_text(),
         "--agent", stage["agent"],
         "--append-system-prompt-file", str(BOT_DIR / "rules.md"),
-        *permission_flags(stage_name),
+        *permission_flags(stage_name, workspace),
         "--json-schema", stage["schema"].read_text(),
         "--no-session-persistence",
         "--max-turns", max_turns,
@@ -160,7 +163,7 @@ def main():
         return 1
 
     if lacks_answer(run):
-        print("::error::The stage finished without a structured answer, so there is no diagnosis to report.")
+        print("::error::The stage finished without a structured answer, so there is nothing to report.")
 
         return 1
 

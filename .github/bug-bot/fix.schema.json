@@ -1,0 +1,33 @@
+{
+  "type": "object",
+  "required": [
+    "outcome",
+    "summary",
+    "test_script",
+    "test_name",
+    "expected_failure"
+  ],
+  "properties": {
+    "outcome": {
+      "enum": [
+        "fixed",
+        "gave_up"
+      ]
+    },
+    "summary": {
+      "type": "string"
+    },
+    "test_script": {
+      "type": "string",
+      "description": "path of the test script from the repository root, such as tests/unit/ball/test_ball.gd, or empty when giving up"
+    },
+    "test_name": {
+      "type": "string",
+      "description": "name of the one test function that fails without the fix, or empty when giving up"
+    },
+    "expected_failure": {
+      "type": "string",
+      "description": "the assertion that fails without the fix"
+    }
+  }
+}

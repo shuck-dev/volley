@@ -94,6 +94,22 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(flag_values(command, "--add-dir"), [str(Path(folder))])
         self.assertEqual(flag_values(command, "--settings"), [str(run_stage.BOT_DIR / "settings.json")])
 
+    def test_fix_stage_edits_only_game_folders_and_has_no_shell(self) -> None:
+        flags = run_stage.permission_flags("fix", Path("/checkout"))
+
+        self.assertNotIn("Bash", flag_values(flags, "--tools")[0])
+        self.assertEqual(
+            flag_values(flags, "--allowedTools"),
+            [
+                "Skill",
+                "Edit(//checkout/scripts/**)",
+                "Edit(//checkout/scenes/**)",
+                "Edit(//checkout/resources/**)",
+                "Edit(//checkout/tests/unit/**)",
+                "Edit(//checkout/tests/integration/**)",
+            ],
+        )
+
     def test_read_check_command_carries_same_agent_and_sources(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             staged = Path(folder) / "staged"
