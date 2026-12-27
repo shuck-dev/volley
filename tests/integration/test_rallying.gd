@@ -42,22 +42,22 @@ func test_hold_up_key_then_down_key_to_move_paddle() -> void:
 func test_hover_scoreboard_and_see_personal_best() -> void:
 	SaveManager.records.personal_volley_best = PERSONAL_BEST
 
-	var board: Control = VenueTestHelpers.find_in_venue(_venue, "Scoreboard")
-	var scoreboard: SegmentDisplay = VenueTestHelpers.find_in_venue(_venue, "Display")
+	var scoreboard: Control = VenueTestHelpers.find_in_venue(_venue, "Scoreboard")
+	var display: SegmentDisplay = VenueTestHelpers.find_in_venue(_venue, "Display")
 	var star: StarLamp = VenueTestHelpers.find_in_venue(_venue, "Star")
 
-	InputTestHelpers.move_to(board.get_global_rect().get_center())
+	InputTestHelpers.move_to(scoreboard.get_global_rect().get_center())
 
 	await get_tree().process_frame
 
-	assert_eq(scoreboard.value, PERSONAL_BEST, "the scoreboard shows the best")
+	assert_eq(display.value, PERSONAL_BEST, "the scoreboard shows the best")
 	assert_true(star.is_lit, "the star lights with it")
 
 	InputTestHelpers.move_to(InputTestHelpers.PARK_POSITION)
 
 	await get_tree().process_frame
 
-	assert_eq(scoreboard.value, 0, "the scoreboard goes back to the rally")
+	assert_eq(display.value, 0, "the scoreboard goes back to the rally")
 	assert_false(star.is_lit, "the star goes out")
 
 
@@ -71,10 +71,10 @@ func test_return_ball_then_miss_it_and_see_scoreboard_start_again() -> void:
 
 	assert_true(returned, "the paddle sends the ball back across the court")
 
-	var scoreboard: SegmentDisplay = VenueTestHelpers.find_in_venue(_venue, "Display")
+	var display: SegmentDisplay = VenueTestHelpers.find_in_venue(_venue, "Display")
 
 	var counted: bool = await wait_until(
-		func() -> bool: return scoreboard.value == 1, RALLY_TIMEOUT_SECONDS
+		func() -> bool: return display.value == 1, RALLY_TIMEOUT_SECONDS
 	)
 
 	var star: StarLamp = VenueTestHelpers.find_in_venue(_venue, "Star")
@@ -87,7 +87,7 @@ func test_return_ball_then_miss_it_and_see_scoreboard_start_again() -> void:
 
 	await wait_for_signal(BallTracker.ball_missed, MISS_TIMEOUT_SECONDS)
 
-	assert_eq(scoreboard.value, 0, "the scoreboard starts again after the miss")
+	assert_eq(display.value, 0, "the scoreboard starts again after the miss")
 	assert_false(star.is_lit, "the star goes out after the miss")
 
 
