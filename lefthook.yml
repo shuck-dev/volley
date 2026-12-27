@@ -16,6 +16,7 @@ commit-msg:
 
 pre-commit:
   piped: true
+  # Formatters take priority 1 so the checks, which have none and run last, read formatted files.
   commands:
     lint-tool-versions:
       run: python3 .ci/check_lint_tool_versions.py
@@ -26,6 +27,7 @@ pre-commit:
         - "addons/**"
       run: codespell {staged_files}
     jq-format:
+      priority: 1
       glob: "*.json"
       exclude:
         - "addons/**"
@@ -34,6 +36,7 @@ pre-commit:
       run: for f in {staged_files}; do jq --indent 2 . "$f" > "$f.tmp" && mv "$f.tmp" "$f"; done
       stage_fixed: true
     gdformat:
+      priority: 1
       glob: "*.gd"
       exclude:
         - "addons/**"
