@@ -9,6 +9,6 @@ The diagnosis below was made by an earlier stage. Write one test that fails beca
 5. Fix the cause and nothing else. Leave refactors, renames and nearby problems alone.
 6. Edit only under `scripts`, `scenes`, `resources`, `tests/unit` and `tests/integration`. Edits anywhere else are refused.
 
-You have no shell, so you cannot run the test. A later job replays it without the fix, with the fix, and with the fix reverted. Trace both outcomes by reading before you answer.
+You have no shell, so you cannot run the test. A later job runs it without the fix, with the fix, and with the fix reverted. Trace both outcomes by reading before you answer.
 
 Give up when no headless test can fail on the bug, the fix changes what the save file holds, or the fix needs a design decision. That is a normal outcome. Keep `summary` under 120 words: the cause, the fix and anything you could not confirm.
