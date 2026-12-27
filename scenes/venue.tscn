@@ -73,7 +73,7 @@ right_anchor = NodePath("../VenueRightBound")
 [node name="InterfaceLayer" type="CanvasLayer" parent="." unique_id=2057578900]
 
 [node name="ReturnTagEdge" type="Control" parent="InterfaceLayer" unique_id=325078025]
-anchors_preset = 0
+anchors_preset = -1
 anchor_left = 0.3
 anchor_top = 1.0
 anchor_right = 0.3
