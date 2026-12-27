@@ -21,35 +21,67 @@ const DAYLIGHT_DIRECTION := Vector2(-0.6, -0.8)
 
 @export_group("Lens")
 ## From the lens's centre to the tip of a point, in pixels.
-@export var radius := 10.5
+@export var radius := 10.5:
+	set(new_radius):
+		radius = new_radius
+		update_minimum_size()
+		queue_redraw()
 
 ## How far out the notches between points sit, as a fraction of the radius.
-@export var notch_depth := 0.52
+@export var notch_reach := 0.52:
+	set(new_reach):
+		notch_reach = new_reach
+		queue_redraw()
 
 ## The width of the dark rim that holds the lens, in pixels.
-@export var rim_width := 1.5
+@export var rim_width := 1.5:
+	set(new_width):
+		rim_width = new_width
+		update_minimum_size()
+		queue_redraw()
 
 ## How much the daylight brightens and darkens the faces of the unlit lens, from 0 to 1.
-@export var unlit_relief := 0.3
+@export var unlit_relief := 0.3:
+	set(new_relief):
+		unlit_relief = new_relief
+		queue_redraw()
 
 ## How much the daylight brightens and darkens the faces of the lit lens, from 0 to 1.
-@export var lit_relief := 0.12
+@export var lit_relief := 0.12:
+	set(new_relief):
+		lit_relief = new_relief
+		queue_redraw()
 
 @export_group("Colours")
-## The dark plastic around the lens.
-@export var rim_colour := Color(0.03, 0.025, 0.02)
+## The colour of the plastic around the lens.
+@export var rim_colour := Color(0.03, 0.025, 0.02):
+	set(new_colour):
+		rim_colour = new_colour
+		queue_redraw()
 
-## The lens with the bulb off.
-@export var unlit_colour := Color(0.45, 0.25, 0.05)
+## The colour of the lens with the bulb off.
+@export var unlit_colour := Color(0.45, 0.25, 0.05):
+	set(new_colour):
+		unlit_colour = new_colour
+		queue_redraw()
 
-## The lens with the bulb on.
-@export var lit_colour := Color(1.0, 0.72, 0.12)
+## The colour of the lens with the bulb on.
+@export var lit_colour := Color(1.0, 0.72, 0.12):
+	set(new_colour):
+		lit_colour = new_colour
+		queue_redraw()
 
-## The bright middle of the lit lens.
-@export var core_colour := Color(1.0, 0.97, 0.75)
+## The colour of the bright middle of the lit lens.
+@export var core_colour := Color(1.0, 0.97, 0.75):
+	set(new_colour):
+		core_colour = new_colour
+		queue_redraw()
 
-## One of the overlapping circles that build the glow.
-@export var glow_colour := Color(1.0, 0.7, 0.15, 0.05)
+## The colour of each glow circle, faint because they stack.
+@export var glow_colour := Color(1.0, 0.7, 0.15, 0.05):
+	set(new_colour):
+		glow_colour = new_colour
+		queue_redraw()
 
 
 func _get_minimum_size() -> Vector2:
@@ -83,7 +115,7 @@ func _star_outline() -> PackedVector2Array:
 	var outline := PackedVector2Array()
 
 	for corner_index in POINT_COUNT * 2:
-		var reach := radius if corner_index % 2 == 0 else radius * notch_depth
+		var reach := radius if corner_index % 2 == 0 else radius * notch_reach
 
 		outline.append(Vector2.UP.rotated(corner_index * PI / POINT_COUNT) * reach)
 
