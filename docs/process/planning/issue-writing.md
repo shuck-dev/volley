@@ -245,7 +245,7 @@ For open-source contributors, the standard view of an issue is on GitHub. Here i
 
 **Milestones.** We use milestones to group issues by release milestone: Prototype, Alpha, Beta, Polish, v1, Future Updates.
 
-**Linked pull requests.** The issue number lives in the branch name only; leave it out of the PR body and the commits. A closing verb in front of a number (`closes`, `fixes`, `resolves`) auto-closes the issue when the PR merges, which is earlier than it should close.
+**Linked pull requests.** A PR names its issue in the branch name, at the end of its title and in the last line of its body, `Closes #1444.`. That line links the two, and the issue closes when the PR that finishes the work merges. [`CONTRIBUTING.md`](../../../CONTRIBUTING.md) has the full format.
 
 **Task lists.** Acceptance criteria use Markdown task list syntax (`- [ ]`). GitHub renders these as checkboxes and tracks progress in the issue list.
 

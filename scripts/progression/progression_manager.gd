@@ -11,6 +11,9 @@ const _PARTNER_PATHS: Array[String] = [
 ## Loaded in _ready, not preloaded, because a preload is a parse-time cycle the web export rejects.
 var partners_roster: Array[PartnerDefinition] = []
 
+## Soul paid at this launch for the time the game was closed, zero when none was.
+var soul_earned_while_closed := 0
+
 
 func _ready() -> void:
 	for path in _PARTNER_PATHS:
@@ -18,19 +21,17 @@ func _ready() -> void:
 
 	EconomyManager.soul_balance_changed.connect(_check_partner_unlocks.unbind(1))
 	UpgradeManager.upgrade_level_changed.connect(_on_upgrade_level_changed)
-	SaveManager.save_cleared.connect(grant_starting_balls)
+	SaveManager.save_cleared.connect(_on_save_cleared)
 
 	if SaveManager.is_new_save:
 		grant_starting_balls()
 
-	PostSessionRewards.pay()
+	pay_for_time_closed()
 
-	for partner in partners_roster:
-		if partner.key in SaveManager.partners.unlocked_partners:
-			continue
 
-		if partner.key in SaveManager.partners.recruit_offered_partners:
-			partner_recruit_available.emit.call_deferred(partner)
+## Pays the player for the time since the last save and keeps the soul paid for the interface.
+func pay_for_time_closed() -> void:
+	soul_earned_while_closed = PostSessionRewards.pay()
 
 
 ## Activates a new copy of each starting ball.
@@ -70,6 +71,17 @@ func is_partner_unlocked(partner_key: StringName) -> bool:
 	return partner_key in SaveManager.partners.unlocked_partners
 
 
+## Returns the partners offered to the player and not yet recruited.
+func get_open_recruit_offers() -> Array[PartnerDefinition]:
+	return partners_roster.filter(
+		func(partner: PartnerDefinition) -> bool:
+			return (
+				partner.key in SaveManager.partners.recruit_offered_partners
+				and not is_partner_unlocked(partner.key)
+			)
+	)
+
+
 ## True while a recruited partner plays on the court.
 func has_active_partner() -> bool:
 	return is_partner_unlocked(SaveManager.partners.active_partner)
@@ -103,6 +115,12 @@ func recruit_partner(partner_key: StringName) -> bool:
 	partner_recruited.emit(partner_key)
 
 	return true
+
+
+func _on_save_cleared() -> void:
+	soul_earned_while_closed = 0
+
+	grant_starting_balls()
 
 
 func _on_upgrade_level_changed(upgrade_key: StringName, level: int) -> void:

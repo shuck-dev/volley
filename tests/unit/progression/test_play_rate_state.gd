@@ -25,6 +25,20 @@ func test_rate_is_zero_when_nothing_was_played() -> void:
 	assert_eq(_play_rate.soul_per_second(), 0.0)
 
 
+func test_play_rate_counts_only_time_past_latest_save_when_clock_moved_back() -> void:
+	var latest_save := 5000.0
+	var seconds_past_latest := 200.0
+
+	_play_rate.record_save(latest_save)
+	_play_rate.record_save(latest_save - 3000.0)
+
+	var counted_before: float = _play_rate.seconds_since_save(latest_save - 1000.0)
+	var counted_after: float = _play_rate.seconds_since_save(latest_save + seconds_past_latest)
+
+	assert_eq(counted_before, 0.0)
+	assert_eq(counted_after, seconds_past_latest)
+
+
 func test_measurements_survive_save_text() -> void:
 	_play_rate.record_time(50.0, HALF_LIFE)
 	_play_rate.record_soul(100)
