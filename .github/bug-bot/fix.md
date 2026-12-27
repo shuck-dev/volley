@@ -4,7 +4,7 @@ The diagnosis below was made by an earlier stage. Write one test that fails beca
 
 1. Check the diagnosis against the code before you rely on it. If the cause is wrong or unclear, set `outcome` to `gave_up` and say why.
 2. Read `tests/TESTING.md`, `CODE_STYLE.md` and `BEST_PRACTICES.md` in the repository, then the `test` and `code-style` skills.
-3. Choose where the test goes by those rules. If an existing test already follows the same player flow, change its checks. Correct an existing test that expects the buggy behaviour.
+3. Choose where the test goes by those rules. If an existing test already follows the same player flow, add your check to it. Change an old check only where it expects the buggy behaviour, and keep checking everything else it covered. In an integration test, act as the player does, through real input, and never by writing to the save or emitting a signal yourself.
 4. Exactly one test may fail without the fix, on its own assertion. A script error does not count. Every other test must pass with and without the fix.
 5. Fix the cause and nothing else. Leave refactors, renames and nearby problems alone.
 6. Edit only under `scripts`, `scenes`, `resources`, `tests/unit` and `tests/integration`. Edits anywhere else are refused.
