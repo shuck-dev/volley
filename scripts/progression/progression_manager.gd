@@ -26,6 +26,11 @@ func _ready() -> void:
 	if SaveManager.is_new_save:
 		grant_starting_balls()
 
+	pay_for_time_closed()
+
+
+## Pays the player for the time since the last save and keeps the soul paid for the interface.
+func pay_for_time_closed() -> void:
 	soul_earned_while_closed = PostSessionRewards.pay()
 
 

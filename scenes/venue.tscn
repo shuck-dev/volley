@@ -23,7 +23,7 @@
 [ext_resource type="PackedScene" uid="uid://boi2oyti7eten" path="res://scenes/hud/settings_menu.tscn" id="28_settings"]
 [ext_resource type="Script" uid="uid://gm7fse6d47m5" path="res://scripts/hud/autoplay_button.gd" id="29_autoplay_button"]
 [ext_resource type="Script" uid="uid://m7edj387vrpv" path="res://scripts/progression/post_session/play_rate_recorder.gd" id="30_play_rate_recorder"]
-[ext_resource type="Script" uid="uid://b7mcb18fq4bnx" path="res://scripts/progression/post_session/return_tag.gd" id="31_return_tag"]
+[ext_resource type="Script" uid="uid://b7mcb18fq4bnx" path="res://scripts/progression/post_session/return_notice.gd" id="31_return_notice"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_j16ra"]
 size = Vector2(40, 4000)
@@ -72,6 +72,15 @@ right_anchor = NodePath("../VenueRightBound")
 
 [node name="InterfaceLayer" type="CanvasLayer" parent="." unique_id=2057578900]
 
+[node name="ReturnTag" parent="InterfaceLayer" unique_id=325078024 node_paths=PackedStringArray("rises_from") instance=ExtResource("22_tag")]
+rises_from = NodePath("../Readouts")
+hold_seconds = 4.0
+
+[node name="ReturnNotice" type="Node" parent="InterfaceLayer" unique_id=171294257 node_paths=PackedStringArray("tag", "anchor")]
+script = ExtResource("31_return_notice")
+tag = NodePath("../ReturnTag")
+anchor = NodePath("../Readouts/SoulBoard")
+
 [node name="AutoplayTag" parent="InterfaceLayer" unique_id=325078023 node_paths=PackedStringArray("rises_from") instance=ExtResource("22_tag")]
 rises_from = NodePath("../Readouts")
 
@@ -80,15 +89,6 @@ script = ExtResource("17_auto")
 court = NodePath("../../Court")
 tag = NodePath("../AutoplayTag")
 anchor = NodePath("../Readouts/Scoreboard")
-
-[node name="ReturnTag" parent="InterfaceLayer" unique_id=325078024 node_paths=PackedStringArray("rises_from") instance=ExtResource("22_tag")]
-rises_from = NodePath("../Readouts")
-hold_seconds = 4.0
-
-[node name="Return" type="Node" parent="InterfaceLayer" unique_id=171294257 node_paths=PackedStringArray("tag", "anchor")]
-script = ExtResource("31_return_tag")
-tag = NodePath("../ReturnTag")
-anchor = NodePath("../Readouts/SoulBoard")
 
 [node name="KitZone" type="HBoxContainer" parent="InterfaceLayer" unique_id=570275472]
 anchors_preset = 2

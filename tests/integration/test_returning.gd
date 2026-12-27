@@ -15,7 +15,7 @@ func after_each() -> void:
 	await get_tree().process_frame
 
 
-func test_earn_soul_then_close_and_reopen_game() -> void:
+func test_close_and_reopen_game() -> void:
 	BallManager.load_into_feeder(BallManager.take("ball_alpha"))
 
 	# One soul a second, so the soul paid is the seconds away.
@@ -23,7 +23,7 @@ func test_earn_soul_then_close_and_reopen_game() -> void:
 	SaveManager.play_rate.seconds_played = 100.0
 	SaveManager.play_rate.saved_at = Time.get_unix_time_from_system() - SECONDS_AWAY
 
-	ProgressionManager.soul_earned_while_closed = PostSessionRewards.pay()
+	ProgressionManager.pay_for_time_closed()
 
 	var venue: Venue = await VenueTestHelpers.open_venue(self)
 	var tag: BarTag = VenueTestHelpers.find_in_venue(venue, "ReturnTag")

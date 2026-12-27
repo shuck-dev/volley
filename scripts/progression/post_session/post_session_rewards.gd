@@ -6,7 +6,7 @@ extends RefCounted
 const _CONFIG: PostSessionConfig = preload("res://resources/post_session_config.tres")
 
 
-## Pays for the time since the last save, using up feeder balls, and returns the soul paid.
+## Pays for the time since the last save, returning the soul paid.
 static func pay() -> int:
 	var play_rate: PlayRateState = SaveManager.play_rate
 
