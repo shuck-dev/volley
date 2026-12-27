@@ -36,7 +36,7 @@ Applies to every issue, whatever its kind of work.
 
 **Titles are short and punchy.** Aim for 50 characters or fewer. Symptoms, qualifiers, file paths, and context belong in the body. "Timeout and Equip" reads better than "Implement the timeout system so the main character can equip items". Name the subject of the work in plain words, not the method or the artifact you imagine producing: "Play Animation Exploration", not "Animatic concept for animation dynamics". Craft jargon in a title (animatic, easing, on-twos) narrows the work before it has started.
 
-**A title makes sense before the issue is read.** For player-facing work, name what the player gets or meets, not the place, screen or widget that shows it: "Rewards on Return", not "Court on Return". A title that names only a trigger or a part leaves a stranger guessing. Related issues share their words, so that "Post-Session Rewards" and "Rewards on Return" read as one set.
+**A title makes sense before the issue is read.** For player-facing work, name what the player gets or meets, not the place, screen or widget that shows it. For an issue about rewards waiting when the player comes back to the game, write "Rewards on Return", not "Court on Return", which names where they appear. Give related issues a shared word: "Post-Session Rewards" and "Rewards on Return" read as one set.
 
 **INVEST as a sanity check.** Independent, Negotiable, Valuable, Estimable, Small, Testable (Bill Wake, 2003). Use it to spot issues that should be split, merged, or rewritten. Independence matters extra for open-source: a contributor should be able to ship the issue without a long chain of dependencies pulling them into unrelated systems.
 
