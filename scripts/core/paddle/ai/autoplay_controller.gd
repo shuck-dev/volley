@@ -15,7 +15,6 @@ func toggle() -> void:
 
 
 ## Turns autoplay on or off unannounced, blocking the player's input while it is on.
-## Call it once [member paddle] is set.
 func set_enabled(value: bool) -> void:
 	_enabled = value
 	paddle.input_blocked = _enabled
