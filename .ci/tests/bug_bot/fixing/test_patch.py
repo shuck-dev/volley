@@ -1,6 +1,10 @@
+import contextlib
+import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[4] / ".github" / "bug-bot" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
@@ -9,11 +13,11 @@ sys.path.insert(0, str(SCRIPTS / "fixing"))
 import patch
 
 GAME_FILE = "scripts/items/ball.gd"
-TEST_FILE = "tests/unit/ball/test_ball.gd"
+TEST_FILE = "tests/integration/test_zz_bug_proof.gd"
 
 
 class PatchTests(unittest.TestCase):
-    def test_patch_is_accepted_when_it_changes_test_and_game_file(self) -> None:
+    def test_patch_is_accepted_when_it_holds_proof_and_game_file(self) -> None:
         self.assertEqual(patch.refusal_reasons([GAME_FILE, TEST_FILE], "a clean patch"), [])
 
     def test_patch_is_refused_when_it_leaves_editable_folders(self) -> None:
@@ -33,8 +37,8 @@ class PatchTests(unittest.TestCase):
 
         self.assertNotIn("\n", reasons[0])
 
-    def test_patch_is_refused_when_test_or_fix_is_missing(self) -> None:
-        self.assertEqual(patch.refusal_reasons([GAME_FILE], ""), ["it changes no test"])
+    def test_patch_is_refused_when_proof_or_fix_is_missing(self) -> None:
+        self.assertEqual(patch.refusal_reasons([GAME_FILE], ""), ["it holds no proof test"])
         self.assertEqual(patch.refusal_reasons([TEST_FILE], ""), ["it changes no game file"])
 
     def test_patch_is_refused_when_it_holds_token_or_binary_file(self) -> None:
@@ -46,6 +50,34 @@ class PatchTests(unittest.TestCase):
 
                 self.assertEqual(len(reasons), 1)
                 self.assertIn(expected, reasons[0])
+
+    def test_patch_holds_new_and_changed_game_files_and_leaves_out_others(self) -> None:
+        # A commit hook exports GIT_DIR and its index, which would point these commands at the real repository.
+        clean_environment = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            contextlib.chdir(folder),
+            mock.patch.dict(os.environ, clean_environment, clear=True),
+        ):
+            for editable in patch.EDITABLE_FOLDERS:
+                Path(editable).mkdir(parents=True)
+                (Path(editable) / "kept.txt").write_text("before\n")
+
+            patch.git("init", "--quiet")
+            patch.git("add", "--all")
+            patch.git("-c", "user.name=Test", "-c", "user.email=test@example.test", "commit", "--quiet", "--message", "start")
+
+            Path("scripts/kept.txt").write_text("after\n")
+            Path("tests/unit/added.txt").write_text("new\n")
+            Path(".gitmodules").write_text("")
+
+            paths, patch_text, left_out = patch.collect_edits()
+
+        self.assertEqual(paths, ["scripts/kept.txt", "tests/unit/added.txt"])
+        self.assertEqual(left_out, [".gitmodules"])
+        self.assertIn("+after", patch_text)
+        self.assertIn("+new", patch_text)
 
 
 if __name__ == "__main__":

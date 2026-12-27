@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Prove a patch on a clean checkout: its test fails without the fix, passes with it, and fails again once it is reverted.
-Usage: replay.py <clean checkout> <fix run.json> <patch file> <verdict file>. In CI, sandbox.sh runs it."""
+"""Prove a patch on a clean checkout: its proof test fails without the fix, passes with it, and fails again once it is reverted.
+Usage: prove_fix.py <clean checkout> <fix run.json> <patch file> <verdict file>. In CI, sandbox.sh runs it."""
 
 import json
 import os
@@ -12,12 +12,11 @@ from xml.etree import ElementTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from stages import TEST_FOLDER
+from stages import PROOF_TEST
 
 # GUT starts a failure with this when the test hit an engine or script error rather than its own assertion.
 CRASH_PREFIX = "Unexpected Errors"
-TEST_PATTERN = f"{TEST_FOLDER}/*"
-PROVEN = "Proven. The test fails without the fix and the whole suite passes with it."
+PROVEN = "Proven. The proof test fails without the fix and the whole suite passes with it."
 
 
 def read_results(results_text):
@@ -38,7 +37,7 @@ def failed_tests(results):
 
 
 def unfixed_problem(results, bug_test):
-    """Return why a run without the fix does not reproduce the bug, or None when only its test fails, on an assertion."""
+    """Return why the bug was not reproduced, or None when only its own test failed."""
 
     if results is None:
         return "the suite wrote no results"
@@ -57,7 +56,7 @@ def unfixed_problem(results, bug_test):
 
 
 def fixed_problem(results, exit_code, bug_test):
-    """Return why a run with the fix is not clean, or None when the bug's test asserts and the whole suite passes."""
+    """Return why the fix is not proven, or None when the whole suite passes."""
 
     if results is None:
         return "the suite wrote no results"
@@ -80,7 +79,7 @@ def apply_patch(patch_file, *options):
 
 
 def run_suite():
-    """Import the project, run every test and return the results and the exit code, the results None when none were written."""
+    """Run every test and return the results, None when none were written, and the exit code."""
 
     subprocess.run(["godot", "--headless", "--path", ".", "--import"], check=False, capture_output=True)
 
@@ -92,22 +91,23 @@ def run_suite():
     return results, completed.returncode
 
 
-def replay(patch_file, bug_test):
+def prove(patch_file, bug_test):
     """Return why the patch is not proven, or None when all three runs behave."""
 
-    apply_patch(patch_file, f"--include={TEST_PATTERN}")
+    # The other tests go in with the fix, as a unit test of a function the fix adds cannot load without it.
+    apply_patch(patch_file, f"--include={PROOF_TEST}")
     problem = unfixed_problem(run_suite()[0], bug_test)
 
     if problem:
         return f"Without the fix, {problem}."
 
-    apply_patch(patch_file, f"--exclude={TEST_PATTERN}")
+    apply_patch(patch_file, f"--exclude={PROOF_TEST}")
     problem = fixed_problem(*run_suite(), bug_test)
 
     if problem:
         return f"With the fix, {problem}."
 
-    apply_patch(patch_file, "--reverse", f"--exclude={TEST_PATTERN}")
+    apply_patch(patch_file, "--reverse", f"--exclude={PROOF_TEST}")
     problem = unfixed_problem(run_suite()[0], bug_test)
 
     return f"With the fix reverted, {problem}." if problem else None
@@ -117,7 +117,7 @@ def main():
     checkout, run_file, patch_file, verdict_file = (Path(argument).resolve() for argument in sys.argv[1:5])
     output = json.loads(run_file.read_text())["structured_output"]
     os.chdir(checkout)
-    problem = replay(patch_file, f"{output['test_script']}:{output['test_name']}")
+    problem = prove(patch_file, f"{PROOF_TEST}:{output['proof_test_name']}")
     verdict_file.write_text(f"Not proven. {problem}\n" if problem else f"{PROVEN}\n")
 
     return 1 if problem else 0

@@ -20,7 +20,7 @@ from bug_bot.support import make_issue
 
 
 class PickTests(unittest.TestCase):
-    def run_pick(self, dry_run, claim_success=True, issues=None, wanted=""):
+    def run_pick(self, dry_run, claim_success=True, issues=None, wanted="", open_pull_requests=0):
         """Run pick.main() over the given candidates and return its exit code.
 
         The sent claims and whether pick.json was written stay on self.mutations and self.wrote_pick, also when main raises."""
@@ -54,7 +54,7 @@ class PickTests(unittest.TestCase):
             }
 
             try:
-                with patch.dict(os.environ, environment), patch.object(pick, "post_graphql", fake_post_graphql), patch.object(issue_state, "post_graphql", fake_post_graphql):
+                with patch.dict(os.environ, environment), patch.object(pick, "post_graphql", fake_post_graphql), patch.object(issue_state, "post_graphql", fake_post_graphql), patch.object(pick, "count_open_bug_pull_requests", return_value=open_pull_requests):
                     return pick.main()
             finally:
                 self.wrote_pick = pick_file.exists()
@@ -96,6 +96,21 @@ class PickTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(self.mutations, [])
         self.assertFalse(self.wrote_pick)
+
+    def test_bot_takes_no_bug_when_five_bug_pull_requests_are_open(self) -> None:
+        for wanted, expected_code in (("", 0), ("SH-7", 1)):
+            with self.subTest(wanted or "next bug"):
+                code = self.run_pick(dry_run=False, wanted=wanted, open_pull_requests=5)
+
+                self.assertEqual(code, expected_code)
+                self.assertEqual(self.mutations, [])
+                self.assertFalse(self.wrote_pick)
+                self.assertIn("5 bug pull requests are already open", self.summary)
+
+    def test_bot_takes_bug_when_four_bug_pull_requests_are_open(self) -> None:
+        self.run_pick(dry_run=False, open_pull_requests=4)
+
+        self.assertTrue(self.wrote_pick)
 
     def test_unsuccessful_claim_raises_and_writes_no_pick(self) -> None:
         with self.assertRaises(RuntimeError):

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the replay in a container with no network, holding only a private copy of the checkout, the patch and Godot.
+# Proves the fix in a container with no network, which holds only a private copy of the checkout, the patch and Godot.
 # Model-written code runs here, and on the runner itself it could reach the token that writes the Actions cache.
 
 set -euo pipefail
@@ -21,18 +21,18 @@ docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges -
 	--user "$(id -u):$(id -g)" --env HOME=/sandbox/home \
 	--mount "type=bind,source=$sandbox,target=/sandbox" \
 	--mount "type=bind,source=$(command -v godot),target=/usr/local/bin/godot,readonly" \
-	"$image" python3 /sandbox/game/.github/bug-bot/scripts/fixing/replay.py \
+	"$image" python3 /sandbox/game/.github/bug-bot/scripts/fixing/prove_fix.py \
 	/sandbox/game /sandbox/fix/run.json /sandbox/fix/fix.patch /sandbox/verdict.txt || status=$?
 echo "::${command_marker}::"
 
-printf '## Replay\n\n' >> "$GITHUB_STEP_SUMMARY"
+printf '## Proof\n\n' >> "$GITHUB_STEP_SUMMARY"
 
 # A link left in place of the verdict could point at a file on the runner.
 if [[ -f "$sandbox/verdict.txt" && ! -L "$sandbox/verdict.txt" ]]; then
 	# Indented text is a code block that nothing inside it can close.
 	head -c 4000 "$sandbox/verdict.txt" | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
 else
-	printf '    Not proven. The replay left no verdict.\n' >> "$GITHUB_STEP_SUMMARY"
+	printf '    Not proven. The run left no verdict.\n' >> "$GITHUB_STEP_SUMMARY"
 fi
 
 exit "$status"

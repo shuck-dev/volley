@@ -1,14 +1,18 @@
 # Task: fix the bug
 
-The diagnosis below was made by an earlier stage. Write one test that fails because of the bug, then the narrowest fix that makes it pass.
+The diagnosis below was made by an earlier stage. Write a proof test that fails because of the bug, the narrowest fix that makes it pass, and the tests the fix should leave behind.
 
 1. Check the diagnosis against the code before you rely on it. If the cause is wrong or unclear, set `outcome` to `gave_up` and say why.
 2. Read `tests/TESTING.md`, `CODE_STYLE.md` and `BEST_PRACTICES.md` in the repository, then the `test` and `code-style` skills.
-3. Choose where the test goes by those rules. If an existing test already follows the same player flow, change its checks. Correct an existing test that expects the buggy behaviour.
-4. Exactly one test may fail without the fix, on its own assertion. A script error does not count. Every other test must pass with and without the fix.
-5. Fix the cause and nothing else. Leave refactors, renames and nearby problems alone.
-6. Edit only under `scripts`, `scenes`, `resources`, `tests/unit` and `tests/integration`. Edits anywhere else are refused.
+3. Write the proof as one test function in a new script, `tests/integration/test_zz_bug_proof.gd`. It shows the bug however rare the case, using only code that exists before the fix. A later job uses it to prove the fix, and it stays out of the pull request. The fix must not mention it.
+4. The proof fails without the fix on its own assertion. A script error does not count. Every other existing test passes with and without the fix.
+5. Fix the cause and nothing else. Look for the simplest version before you settle: a fix that adds a variable may not need it. Leave refactors, renames and nearby problems alone.
+6. Leave tests behind by the `test` skill's rules. When the fix's rule lifts out into a pure function, lift it and write unit tests. Add to an integration test only where it already covers that main flow, acting as the player does through real input. When neither fits, leave no test and say so.
+7. Never weaken a test. Change an old check only where it expects the buggy behaviour, and keep checking everything else it covered.
+8. Edit only under `scripts`, `scenes`, `resources`, `tests/unit` and `tests/integration`. Edits anywhere else are refused.
 
-You have no shell, so you cannot run the test. A later job replays it without the fix, with the fix, and with the fix reverted. Trace both outcomes by reading before you answer.
+You have no shell, so you cannot run anything. A later job runs the suite with the proof alone, with the fix and its tests, and with those taken out again. Trace each outcome by reading before you answer.
 
-Give up when no headless test can fail on the bug, the fix changes what the save file holds, or the fix needs a design decision. That is a normal outcome. Keep `summary` under 120 words: the cause, the fix and anything you could not confirm.
+Give up when no headless test can fail on the bug, the fix changes what the save file holds, or the fix needs a design decision. That is a normal outcome.
+
+Set `change` to what the fix does, as a lowercase instruction such as `start the volley counter when bought`. It becomes the pull request's title, so use at most 45 characters, with no digits or symbols. Keep `summary` under 120 words: the cause, the fix, the tests left behind and anything you could not confirm.

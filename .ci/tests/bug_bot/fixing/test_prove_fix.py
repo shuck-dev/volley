@@ -6,7 +6,7 @@ SCRIPTS = Path(__file__).resolve().parents[4] / ".github" / "bug-bot" / "scripts
 sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(SCRIPTS / "fixing"))
 
-import replay
+import prove_fix
 
 BUG_TEST = "tests/unit/ball/test_ball.gd:test_ball_rests_on_floor"
 OTHER_TEST = "tests/unit/ball/test_ball.gd:test_ball_bounces"
@@ -27,12 +27,12 @@ def result(status="pass", assertions=1, failure=""):
 FAILED = result("fail", failure="[3] expected to equal [4]")
 
 
-class ReplayTests(unittest.TestCase):
+class ProveFixTests(unittest.TestCase):
     def test_results_give_status_assertions_and_failure_of_each_test(self) -> None:
-        self.assertEqual(replay.read_results(RESULTS), {BUG_TEST: FAILED, OTHER_TEST: result(assertions=2)})
+        self.assertEqual(prove_fix.read_results(RESULTS), {BUG_TEST: FAILED, OTHER_TEST: result(assertions=2)})
 
     def test_bug_is_reproduced_when_only_its_test_fails_on_assertion(self) -> None:
-        self.assertIsNone(replay.unfixed_problem({BUG_TEST: FAILED, OTHER_TEST: result()}, BUG_TEST))
+        self.assertIsNone(prove_fix.unfixed_problem({BUG_TEST: FAILED, OTHER_TEST: result()}, BUG_TEST))
 
     def test_bug_is_not_reproduced_when_failure_proves_nothing(self) -> None:
         cases = {
@@ -44,10 +44,10 @@ class ReplayTests(unittest.TestCase):
 
         for expected, results in cases.items():
             with self.subTest(expected):
-                self.assertIn(expected, replay.unfixed_problem(results, BUG_TEST))
+                self.assertIn(expected, prove_fix.unfixed_problem(results, BUG_TEST))
 
     def test_fix_holds_when_bug_test_asserts_and_suite_passes(self) -> None:
-        self.assertIsNone(replay.fixed_problem({BUG_TEST: result()}, 0, BUG_TEST))
+        self.assertIsNone(prove_fix.fixed_problem({BUG_TEST: result()}, 0, BUG_TEST))
 
     def test_fix_does_not_hold_when_run_proves_nothing(self) -> None:
         cases = {
@@ -63,11 +63,11 @@ class ReplayTests(unittest.TestCase):
 
         for expected, (results, exit_code) in cases.items():
             with self.subTest(expected):
-                self.assertIn(expected, replay.fixed_problem(results, exit_code, BUG_TEST))
+                self.assertIn(expected, prove_fix.fixed_problem(results, exit_code, BUG_TEST))
 
         for name, results in unproven.items():
             with self.subTest(name):
-                self.assertIn("did not pass on an assertion", replay.fixed_problem(results, 0, BUG_TEST))
+                self.assertIn("did not pass on an assertion", prove_fix.fixed_problem(results, 0, BUG_TEST))
 
 
 if __name__ == "__main__":
