@@ -39,7 +39,7 @@ func test_rally_one_volley_longer_than_best_is_past_best() -> void:
 	assert_true(_tracker.is_past_best())
 
 
-func test_rally_equal_to_best_after_shorter_rally_is_not_past_best() -> void:
+func test_rally_equal_to_best_is_not_past_best_when_shorter_rally_came_first() -> void:
 	_rally(PERSONAL_BEST - 1)
 	_tracker.record_miss(false)
 	_rally(PERSONAL_BEST)
