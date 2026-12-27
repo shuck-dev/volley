@@ -63,7 +63,7 @@ func _ready() -> void:
 	_start_volley_tracking()
 	_spawn_player_paddle()
 	_wire_paddle()
-	autoplay_controller.set_enabled(UpgradeManager.is_owned(UpgradeManager.AUTOPLAY_KEY))
+	_start_autoplay()
 	_set_up_ball_tracker()
 	_restore_partner()
 	_connect_progression_signals()
@@ -118,6 +118,11 @@ func _wire_paddle() -> void:
 	autoplay_controller.paddle = player_paddle
 	soul_mote_field.catcher = player_paddle.soul_catcher
 	player_paddle.paddle_hit.connect(_on_paddle_hit)
+
+
+func _start_autoplay() -> void:
+	if UpgradeManager.is_owned(UpgradeManager.AUTOPLAY_KEY):
+		autoplay_controller.set_enabled(true)
 
 
 func _set_up_ball_tracker() -> void:
