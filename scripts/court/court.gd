@@ -30,6 +30,7 @@ signal partner_changed
 @export var player_spawn: Marker2D
 @export var partner_spawn: Marker2D
 
+@export_group("Ball Spawns")
 ## The column where balls left out gather.
 @export var court_ball_spawn: Marker2D
 
@@ -38,6 +39,9 @@ signal partner_changed
 
 ## How far above the floor top a dropped ball's centre starts.
 @export var ball_drop_height: float = 5.0
+
+## How far above the floor top the starting ball's centre rests.
+@export var starting_ball_height: float = 11.0
 
 @export_group("Sounds")
 ## Plays as a ball passes Sam into the miss zone, louder the faster it was going.
@@ -100,6 +104,11 @@ func floor_top() -> float:
 ## Returns where balls left out are dropped, in the spawn column just above the floor top.
 func ball_drop_point() -> Vector2:
 	return Vector2(court_ball_spawn.global_position.x, floor_top() - ball_drop_height)
+
+
+## Returns where a new game's ball rests on the floor.
+func starting_ball_point() -> Vector2:
+	return Vector2(starting_ball_spawn.global_position.x, floor_top() - starting_ball_height)
 
 
 func _start_volley_tracking() -> void:

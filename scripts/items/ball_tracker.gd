@@ -36,7 +36,7 @@ func _ready() -> void:
 func set_court(court: Court) -> void:
 	_court_bounds = court.bounds
 	_ball_drop_point = court.ball_drop_point()
-	_starting_ball_point = court.starting_ball_spawn.global_position
+	_starting_ball_point = court.starting_ball_point()
 	_player_paddle = court.player_paddle
 
 
@@ -265,7 +265,7 @@ func _stack_position(bottom: Vector2, stack_index: int) -> Vector2:
 
 
 func _load_court_balls(keys: Array[String]) -> void:
-	# The only balls on court in a new save are the starting ones.
+	# A new save's court loads before any play, so only starting balls are on it.
 	var bottom: Vector2 = _starting_ball_point if SaveManager.is_new_save else get_ball_drop_point()
 
 	for stack_index in keys.size():
