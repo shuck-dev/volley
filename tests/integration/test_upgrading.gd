@@ -1,6 +1,10 @@
 extends GutTest
 
 const BOARD_TIMEOUT_SECONDS: float = 2.0
+const RALLY_TIMEOUT_SECONDS: float = 5.0
+const SERVE_X: float = -200.0
+const SERVE_VELOCITY: Vector2 = Vector2(-600, 0)
+const VOLLEY_COUNTER_KEY: StringName = &"volley_count_readout"
 
 
 func before_each() -> void:
@@ -38,6 +42,36 @@ func test_open_upgrade_board_and_buy_feeder() -> void:
 	assert_eq(EconomyManager.get_soul_balance(), balance_before_feeder - feeder_price)
 	assert_not_null(feeder, "the feeder stands in the venue")
 	assert_true(feeder.is_visible_in_tree())
+
+
+func test_buy_volley_counter_mid_rally() -> void:
+	_own_path_to(VOLLEY_COUNTER_KEY)
+
+	var venue: Venue = await VenueTestHelpers.open_venue(self)
+	var court: Court = VenueTestHelpers.find_in_venue(venue, "Court")
+	var menu: UpgradeMenu = VenueTestHelpers.find_in_venue(venue, "UpgradeMenu")
+	var counter: UpgradeReadout = VenueTestHelpers.find_in_venue(venue, "VolleyCount")
+	var serve_position := Vector2(SERVE_X, court.player_paddle.global_position.y)
+
+	watch_signals(court)
+	BallTestHelpers.put_ball_in_play("ball_alpha", serve_position, SERVE_VELOCITY)
+
+	await wait_for_signal(court.volley_count_changed, RALLY_TIMEOUT_SECONDS)
+
+	await VenueTestHelpers.click_until(
+		self,
+		VenueTestHelpers.find_in_venue(venue, "UpgradesButton"),
+		func() -> bool: return menu.screen.visible,
+		BOARD_TIMEOUT_SECONDS
+	)
+
+	var counter_node: UpgradeNode = VenueTestHelpers.find_in_venue(venue, "VolleyCountReadoutNode")
+
+	await InputTestHelpers.click_at(self, counter_node.face.get_global_rect().get_center())
+
+	assert_true(counter.is_visible_in_tree(), "the counter appears once bought")
+	assert_signal_emitted_with_parameters(court, "volley_count_changed", [1])
+	assert_eq(counter.display.value, 0, "it leaves out the return made before it was bought")
 
 
 # Owning the whole path at top level keeps the test true whatever order the board takes.

@@ -12,6 +12,7 @@ var _paddle: PlayerPaddle
 
 func before_each() -> void:
 	VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
+	VenueTestHelpers.own_upgrades([&"volley_count_readout"])
 
 	_venue = await VenueTestHelpers.open_venue(self)
 	_court = VenueTestHelpers.find_in_venue(_venue, "Court")
