@@ -13,11 +13,11 @@ sys.path.insert(0, str(SCRIPTS / "fixing"))
 import patch
 
 GAME_FILE = "scripts/items/ball.gd"
-TEST_FILE = "tests/unit/ball/test_ball.gd"
+TEST_FILE = "tests/integration/test_zz_bug_proof.gd"
 
 
 class PatchTests(unittest.TestCase):
-    def test_patch_is_accepted_when_it_changes_test_and_game_file(self) -> None:
+    def test_patch_is_accepted_when_it_holds_proof_and_game_file(self) -> None:
         self.assertEqual(patch.refusal_reasons([GAME_FILE, TEST_FILE], "a clean patch"), [])
 
     def test_patch_is_refused_when_it_leaves_editable_folders(self) -> None:
@@ -37,8 +37,8 @@ class PatchTests(unittest.TestCase):
 
         self.assertNotIn("\n", reasons[0])
 
-    def test_patch_is_refused_when_test_or_fix_is_missing(self) -> None:
-        self.assertEqual(patch.refusal_reasons([GAME_FILE], ""), ["it changes no test"])
+    def test_patch_is_refused_when_proof_or_fix_is_missing(self) -> None:
+        self.assertEqual(patch.refusal_reasons([GAME_FILE], ""), ["it holds no proof test"])
         self.assertEqual(patch.refusal_reasons([TEST_FILE], ""), ["it changes no game file"])
 
     def test_patch_is_refused_when_it_holds_token_or_binary_file(self) -> None:

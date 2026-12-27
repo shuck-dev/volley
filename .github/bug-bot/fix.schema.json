@@ -3,8 +3,7 @@
   "required": [
     "outcome",
     "summary",
-    "test_script",
-    "test_name",
+    "proof_test_name",
     "expected_failure"
   ],
   "properties": {
@@ -17,13 +16,9 @@
     "summary": {
       "type": "string"
     },
-    "test_script": {
+    "proof_test_name": {
       "type": "string",
-      "description": "path of the test script from the repository root, such as tests/unit/ball/test_ball.gd, or empty when giving up"
-    },
-    "test_name": {
-      "type": "string",
-      "description": "name of the one test function that fails without the fix, or empty when giving up"
+      "description": "name of the one test function in the proof script, or empty when giving up"
     },
     "expected_failure": {
       "type": "string",

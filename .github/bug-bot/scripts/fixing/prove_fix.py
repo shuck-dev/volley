@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prove a patch on a clean checkout: its test fails without the fix, passes with it, and fails again once it is reverted.
+"""Prove a patch on a clean checkout: its proof test fails without the fix, passes with it, and fails again once it is reverted.
 Usage: prove_fix.py <clean checkout> <fix run.json> <patch file> <verdict file>. In CI, sandbox.sh runs it."""
 
 import json
@@ -12,12 +12,11 @@ from xml.etree import ElementTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from stages import TEST_FOLDER
+from stages import PROOF_TEST
 
 # GUT starts a failure with this when the test hit an engine or script error rather than its own assertion.
 CRASH_PREFIX = "Unexpected Errors"
-TEST_PATTERN = f"{TEST_FOLDER}/*"
-PROVEN = "Proven. The test fails without the fix and the whole suite passes with it."
+PROVEN = "Proven. The proof test fails without the fix and the whole suite passes with it."
 
 
 def read_results(results_text):
@@ -95,19 +94,20 @@ def run_suite():
 def prove(patch_file, bug_test):
     """Return why the patch is not proven, or None when all three runs behave."""
 
-    apply_patch(patch_file, f"--include={TEST_PATTERN}")
+    # The other tests go in with the fix, as a unit test of a function the fix adds cannot load without it.
+    apply_patch(patch_file, f"--include={PROOF_TEST}")
     problem = unfixed_problem(run_suite()[0], bug_test)
 
     if problem:
         return f"Without the fix, {problem}."
 
-    apply_patch(patch_file, f"--exclude={TEST_PATTERN}")
+    apply_patch(patch_file, f"--exclude={PROOF_TEST}")
     problem = fixed_problem(*run_suite(), bug_test)
 
     if problem:
         return f"With the fix, {problem}."
 
-    apply_patch(patch_file, "--reverse", f"--exclude={TEST_PATTERN}")
+    apply_patch(patch_file, "--reverse", f"--exclude={PROOF_TEST}")
     problem = unfixed_problem(run_suite()[0], bug_test)
 
     return f"With the fix reverted, {problem}." if problem else None
@@ -117,7 +117,7 @@ def main():
     checkout, run_file, patch_file, verdict_file = (Path(argument).resolve() for argument in sys.argv[1:5])
     output = json.loads(run_file.read_text())["structured_output"]
     os.chdir(checkout)
-    problem = prove(patch_file, f"{output['test_script']}:{output['test_name']}")
+    problem = prove(patch_file, f"{PROOF_TEST}:{output['proof_test_name']}")
     verdict_file.write_text(f"Not proven. {problem}\n" if problem else f"{PROVEN}\n")
 
     return 1 if problem else 0

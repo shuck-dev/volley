@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from report import fenced
 from secret_check import CANARY, holds_secret
-from stages import EDITABLE_FOLDERS, PROTECTED_FOLDERS, TEST_FOLDER
+from stages import EDITABLE_FOLDERS, PROOF_TEST, PROTECTED_FOLDERS, TEST_FOLDER
 
 PATCH_LIMIT = 20000
 
@@ -40,7 +40,7 @@ def refusal_reasons(paths, patch_text):
     outside = [repr(path) for path in sorted(paths) if not is_editable(path)]
     rules = (
         (bool(outside), f"it changes files outside the editable folders ({', '.join(outside)})"),
-        (not any(is_test(path) for path in paths), "it changes no test"),
+        (PROOF_TEST not in paths, "it holds no proof test"),
         (all(is_test(path) for path in paths), "it changes no game file"),
         ("GIT binary patch" in patch_text.splitlines(), "it holds a binary file, which nobody can read here"),
         (holds_secret(patch_text, CANARY), "it holds something that looks like a secret"),
