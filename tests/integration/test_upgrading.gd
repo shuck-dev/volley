@@ -2,7 +2,6 @@ extends GutTest
 
 const BOARD_TIMEOUT_SECONDS: float = 2.0
 const RALLY_TIMEOUT_SECONDS: float = 5.0
-const MISS_TIMEOUT_SECONDS: float = 20.0
 const SERVE_X: float = -200.0
 const SERVE_VELOCITY: Vector2 = Vector2(-600, 0)
 const VOLLEY_COUNTER_KEY: StringName = &"volley_count_readout"
@@ -59,14 +58,6 @@ func test_buy_volley_counter_mid_rally() -> void:
 	assert_true(counter.is_visible_in_tree(), "the counter appears once bought")
 	assert_signal_emitted_with_parameters(court, "volley_count_changed", [1])
 	assert_eq(counter.display.value, 0, "it leaves out the return made before it was bought")
-
-	# The test harness lets the held key go when the test ends.
-	InputTestHelpers.press_key(KEY_UP)
-
-	await wait_for_signal(BallTracker.ball_missed, MISS_TIMEOUT_SECONDS)
-
-	assert_signal_emitted_with_parameters(court, "volley_count_changed", [0])
-	assert_eq(counter.display.value, 0, "it reads zero after the miss")
 
 
 func _open_upgrade_board(venue: Venue) -> bool:

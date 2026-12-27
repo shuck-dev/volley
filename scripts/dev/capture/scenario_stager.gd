@@ -40,7 +40,8 @@ func _init() -> void:
 			"full_bar",
 			_stage_autoplay_progress,
 			func(venue: Node) -> void:
-				_court(venue).volley_count_changed.emit(STAGED_VOLLEY_COUNT)
+				for volley in STAGED_VOLLEY_COUNT:
+					_court(venue).volley_count_changed.emit(volley + 1)
 
 				ProgressionManager.partner_recruit_available.emit(
 					ProgressionManager.partners_roster[0]

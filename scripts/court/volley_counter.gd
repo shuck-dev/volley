@@ -5,7 +5,6 @@ extends UpgradeReadout
 @export var court: Court
 
 var _starting_digits := 0
-var _volleys_before_bought := 0
 
 
 func _ready() -> void:
@@ -24,7 +23,7 @@ func _fit_digits() -> void:
 
 
 func _on_volley_count_changed(count: int) -> void:
-	if count == 0 or not UpgradeManager.is_owned(upgrade_key):
-		_volleys_before_bought = count
-
-	display.value = count - _volleys_before_bought
+	if count == 0:
+		display.value = 0
+	elif UpgradeManager.is_owned(upgrade_key):
+		display.value += 1
