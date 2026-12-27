@@ -1,4 +1,4 @@
-## The court's volley count, shown once its readout is owned, with a digit more per upgrade level.
+## The rally's volleys since the readout was bought, with a digit more per upgrade level.
 
 extends UpgradeReadout
 
