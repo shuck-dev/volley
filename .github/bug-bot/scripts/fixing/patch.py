@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn the fix stage's edits into a patch file and show both in the job summary, refusing edits outside the game's folders.
+"""Turn the fix stage's edits to the game's folders into a patch file, and show both in the job summary.
 Usage: patch.py <fix run.json> <patch file>, run from the edited checkout."""
 
 import json
@@ -34,7 +34,7 @@ def is_test(path):
 
 
 def refusal_reasons(paths, patch_text):
-    """Return why the patch may not be replayed, one phrase for each rule it breaks."""
+    """Return why the patch may not be used, one phrase for each rule it breaks."""
 
     # The repr keeps a line break in a file name from starting a workflow command.
     outside = [repr(path) for path in sorted(paths) if not is_editable(path)]
@@ -53,21 +53,21 @@ def git(*arguments):
     return subprocess.run(["git", *arguments], check=True, capture_output=True, text=True).stdout
 
 
-def collect_edits():
-    """Stage the edits in the editable folders and return the changed paths and the patch.
+def split_paths(listing):
+    return [path for path in listing.split("\0") if path]
 
-    Claude Code leaves files of its own at the root of the checkout, so anything elsewhere is logged and left out."""
+
+def collect_edits():
+    """Return the changed paths in the editable folders, their patch, and the changed paths left out of it.
+
+    Claude Code leaves files of its own at the root of the checkout, so a path elsewhere is no reason to refuse."""
 
     git("add", "--all", "--", *EDITABLE_FOLDERS)
-    left_out = git("ls-files", "--others", "--modified", "--exclude-standard", "-z").split("\0")
-
-    for path in filter(None, left_out):
-        print(f"Left out of the patch: {path!r}")
-
     names = git("diff", "--cached", "--name-only", "--no-renames", "-z")
     patch_text = git("diff", "--cached", "--binary", "--no-renames", "--no-ext-diff", "--no-textconv")
+    left_out = git("ls-files", "--others", "--modified", "--exclude-standard", "-z")
 
-    return [path for path in names.split("\0") if path], patch_text
+    return split_paths(names), patch_text, split_paths(left_out)
 
 
 def is_fixed(run):
@@ -97,8 +97,11 @@ def fix_summary(run):
 def write_patch(patch_file, summary):
     """Write the patch when it breaks no rule, and return whether it did."""
 
-    paths, patch_text = collect_edits()
+    paths, patch_text, left_out = collect_edits()
     reasons = refusal_reasons(paths, patch_text)
+
+    if left_out:
+        summary.write(f"\nChanged but left out of the patch:\n\n{fenced(', '.join(map(repr, left_out)))}\n")
 
     if reasons:
         message = f"The patch was refused: {', and '.join(reasons)}."

@@ -1,6 +1,10 @@
+import contextlib
+import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[4] / ".github" / "bug-bot" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
@@ -46,6 +50,34 @@ class PatchTests(unittest.TestCase):
 
                 self.assertEqual(len(reasons), 1)
                 self.assertIn(expected, reasons[0])
+
+    def test_patch_holds_new_and_changed_game_files_and_leaves_out_others(self) -> None:
+        # A commit hook exports GIT_DIR and its index, which would point these commands at the real repository.
+        clean_environment = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            contextlib.chdir(folder),
+            mock.patch.dict(os.environ, clean_environment, clear=True),
+        ):
+            for editable in patch.EDITABLE_FOLDERS:
+                Path(editable).mkdir(parents=True)
+                (Path(editable) / "kept.txt").write_text("before\n")
+
+            patch.git("init", "--quiet")
+            patch.git("add", "--all")
+            patch.git("-c", "user.name=Test", "-c", "user.email=test@example.test", "commit", "--quiet", "--message", "start")
+
+            Path("scripts/kept.txt").write_text("after\n")
+            Path("tests/unit/added.txt").write_text("new\n")
+            Path(".gitmodules").write_text("")
+
+            paths, patch_text, left_out = patch.collect_edits()
+
+        self.assertEqual(paths, ["scripts/kept.txt", "tests/unit/added.txt"])
+        self.assertEqual(left_out, [".gitmodules"])
+        self.assertIn("+after", patch_text)
+        self.assertIn("+new", patch_text)
 
 
 if __name__ == "__main__":
