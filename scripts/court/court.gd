@@ -95,8 +95,8 @@ func is_autoplay_enabled() -> bool:
 
 
 ## True once the rally is longer than the personal best it started with.
-func is_past_personal_best() -> bool:
-	return _volley_streak_tracker.is_past_best()
+func has_beaten_personal_best() -> bool:
+	return _volley_streak_tracker.has_beaten_best()
 
 
 ## Returns the y of the court floor's top edge, where balls bounce.

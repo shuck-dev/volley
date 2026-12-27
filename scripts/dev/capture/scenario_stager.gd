@@ -56,7 +56,7 @@ func _init() -> void:
 				CaptureMouse.warp_to_canvas(get_window(), scoreboard.get_global_rect().get_center()),
 		),
 		CaptureScenario.new(
-			"past_best",
+			"best_beaten",
 			_stage_kit_progress,
 			func(venue: Node) -> void: _count_volleys(venue, STAGED_PERSONAL_BEST + 1),
 		),

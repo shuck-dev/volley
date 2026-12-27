@@ -44,7 +44,7 @@ func _refresh() -> void:
 	var is_showing_best: bool = is_best_owned and _is_hovered
 
 	display.value = SaveManager.records.personal_volley_best if is_showing_best else _shown_count
-	lit_star.visible = is_showing_best or (is_best_owned and court.is_past_personal_best())
+	lit_star.visible = is_showing_best or (is_best_owned and court.has_beaten_personal_best())
 
 
 func _set_hovered(is_hovered: bool) -> void:

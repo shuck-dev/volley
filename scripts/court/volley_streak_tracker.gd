@@ -13,7 +13,7 @@ func _init(personal_best: int) -> void:
 
 
 ## True once the rally is longer than the best it started with.
-func is_past_best() -> bool:
+func has_beaten_best() -> bool:
 	return count > _best_before_rally
 
 

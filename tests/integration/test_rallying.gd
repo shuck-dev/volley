@@ -80,7 +80,7 @@ func test_return_ball_then_miss_it_and_see_scoreboard_start_again() -> void:
 	var lit_star: CanvasItem = VenueTestHelpers.find_in_venue(_venue, "Lit")
 
 	assert_true(counted, "the scoreboard counts the return")
-	assert_true(lit_star.visible, "the star is lit past a best of zero")
+	assert_true(lit_star.visible, "the star lights once the rally beats a best of zero")
 
 	# The test harness lets the held key go when the test ends.
 	InputTestHelpers.press_key(KEY_UP)
