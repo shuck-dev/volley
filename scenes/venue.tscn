@@ -24,6 +24,7 @@
 [ext_resource type="Script" uid="uid://gm7fse6d47m5" path="res://scripts/hud/autoplay_button.gd" id="29_autoplay_button"]
 [ext_resource type="Script" uid="uid://m7edj387vrpv" path="res://scripts/progression/post_session/play_rate_recorder.gd" id="30_play_rate_recorder"]
 [ext_resource type="Script" uid="uid://b7mcb18fq4bnx" path="res://scripts/progression/post_session/return_notice.gd" id="31_return_notice"]
+[ext_resource type="Script" uid="uid://dbfxqd7iuo1po" path="res://scripts/hud/upgrades/star_lamp.gd" id="32_star_lamp"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_j16ra"]
 size = Vector2(40, 4000)
@@ -133,16 +134,17 @@ alignment = 1
 [node name="Scoreboard" type="PanelContainer" parent="InterfaceLayer/Readouts" unique_id=854274245]
 layout_mode = 2
 size_flags_vertical = 8
-mouse_filter = 2
+mouse_filter = 1
 theme_type_variation = &"Scoreboard"
 
-[node name="VolleyCount" type="VBoxContainer" parent="InterfaceLayer/Readouts/Scoreboard" unique_id=1644947756 node_paths=PackedStringArray("court", "display", "frame")]
+[node name="VolleyCount" type="VBoxContainer" parent="InterfaceLayer/Readouts/Scoreboard" unique_id=1644947756 node_paths=PackedStringArray("court", "star", "display", "frame")]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 2
 script = ExtResource("15_volleys")
 court = NodePath("../../../../Court")
-display = NodePath("Display")
+star = NodePath("Lamps/Star")
+display = NodePath("Lamps/Display")
 frame = NodePath("..")
 upgrade_key = &"volley_count_readout"
 
@@ -153,13 +155,26 @@ text = "Volleys"
 horizontal_alignment = 1
 uppercase = true
 
-[node name="Display" type="Control" parent="InterfaceLayer/Readouts/Scoreboard/VolleyCount" unique_id=591316153]
+[node name="Lamps" type="HBoxContainer" parent="InterfaceLayer/Readouts/Scoreboard/VolleyCount" unique_id=2097937997]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Display" type="Control" parent="InterfaceLayer/Readouts/Scoreboard/VolleyCount/Lamps" unique_id=591316153]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("20_segments")
 digit_count = 2
+
+[node name="Star" type="Control" parent="InterfaceLayer/Readouts/Scoreboard/VolleyCount/Lamps" unique_id=585296430]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("32_star_lamp")
 
 [node name="SoulBoard" parent="InterfaceLayer/Readouts" unique_id=1874305522 instance=ExtResource("19_soul_sign")]
 layout_mode = 2

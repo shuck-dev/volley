@@ -5,6 +5,7 @@ const SERVE_VELOCITY: Vector2 = Vector2(-600, 0)
 const MOVE_FRAMES: int = 10
 const RALLY_TIMEOUT_SECONDS: float = 5.0
 const MISS_TIMEOUT_SECONDS: float = 20.0
+const PERSONAL_BEST: int = 34
 
 var _venue: Venue
 var _court: Court
@@ -13,7 +14,7 @@ var _paddle: PlayerPaddle
 
 func before_each() -> void:
 	VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
-	VenueTestHelpers.own_upgrades([&"volley_count_readout"])
+	VenueTestHelpers.own_upgrades([&"volley_count_readout", UpgradeManager.PERSONAL_BEST_KEY])
 
 	_venue = await VenueTestHelpers.open_venue(self)
 	_court = VenueTestHelpers.find_in_venue(_venue, "Court")
@@ -38,7 +39,29 @@ func test_hold_up_key_then_down_key_to_move_paddle() -> void:
 	assert_gt(_paddle.global_position.y, raised_y, "the paddle drops with the Down key")
 
 
-func test_return_ball_then_miss_it() -> void:
+func test_hover_scoreboard_and_see_personal_best() -> void:
+	SaveManager.records.personal_volley_best = PERSONAL_BEST
+
+	var board: Control = VenueTestHelpers.find_in_venue(_venue, "Scoreboard")
+	var scoreboard: SegmentDisplay = VenueTestHelpers.find_in_venue(_venue, "Display")
+	var star: StarLamp = VenueTestHelpers.find_in_venue(_venue, "Star")
+
+	InputTestHelpers.move_to(board.get_global_rect().get_center())
+
+	await get_tree().process_frame
+
+	assert_eq(scoreboard.value, PERSONAL_BEST, "the scoreboard shows the best")
+	assert_true(star.is_lit, "the star lights with it")
+
+	InputTestHelpers.move_to(InputTestHelpers.PARK_POSITION)
+
+	await get_tree().process_frame
+
+	assert_eq(scoreboard.value, 0, "the scoreboard goes back to the rally")
+	assert_false(star.is_lit, "the star goes out")
+
+
+func test_return_ball_then_miss_it_and_see_scoreboard_start_again() -> void:
 	var ball: Ball = _serve_at_paddle()
 
 	var returned: bool = await wait_until(
@@ -54,7 +77,10 @@ func test_return_ball_then_miss_it() -> void:
 		func() -> bool: return scoreboard.value == 1, RALLY_TIMEOUT_SECONDS
 	)
 
+	var star: StarLamp = VenueTestHelpers.find_in_venue(_venue, "Star")
+
 	assert_true(counted, "the scoreboard counts the return")
+	assert_true(star.is_lit, "the star is lit past a best of zero")
 
 	# The test harness lets the held key go when the test ends.
 	InputTestHelpers.press_key(KEY_UP)
@@ -62,6 +88,7 @@ func test_return_ball_then_miss_it() -> void:
 	await wait_for_signal(BallTracker.ball_missed, MISS_TIMEOUT_SECONDS)
 
 	assert_eq(scoreboard.value, 0, "the scoreboard starts again after the miss")
+	assert_false(star.is_lit, "the star goes out after the miss")
 
 
 func test_serve_ball_and_dodge_it_with_paddle() -> void:
