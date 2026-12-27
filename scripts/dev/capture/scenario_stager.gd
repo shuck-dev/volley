@@ -12,6 +12,7 @@ const FULL_HOPPER_BALLS := HOPPER_BALLS * (1 + FULL_CAPACITY_LEVELS)
 const STAGED_VOLLEY_COUNT := 12
 const STAGED_PERSONAL_BEST := 34
 const TAG_PERSONAL_BEST := 47
+const STAGED_RETURN_SOUL := 1240
 const FEEDER_BODY_OFFSET := Vector2(0.0, -55.0)
 const SPARK_CAPTURE_SECONDS := 0.1
 const COUNTDOWN_NOTCH := 4
@@ -57,6 +58,7 @@ func _init() -> void:
 			_stage_autoplay_progress,
 			func(venue: Node) -> void: _court(venue).auto_play_changed.emit(true),
 		),
+		CaptureScenario.new("return_tag", _stage_return_progress),
 		CaptureScenario.new("shop_open", _unlock_shop, _toggle_shop),
 		CaptureScenario.new(
 			"settings_open",
@@ -209,6 +211,13 @@ func _stage_feeder_progress(capacity_levels: int, loaded_balls: int) -> void:
 		BallManager.load_into_feeder(BallManager.take(KIT_BALLS[0]))
 
 	_stage_kit()
+
+
+func _stage_return_progress() -> void:
+	_stage_feeder_progress(0, HOPPER_BALLS)
+
+	SaveManager.upgrades.levels[UpgradeManager.AUTOPLAY_KEY] = 1
+	ProgressionManager.soul_earned_while_closed = STAGED_RETURN_SOUL
 
 
 func _stage_kit() -> void:
