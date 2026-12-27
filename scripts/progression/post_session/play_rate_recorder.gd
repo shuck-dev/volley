@@ -22,4 +22,4 @@ func _on_soul_earned(points: int) -> void:
 
 
 func _on_saving() -> void:
-	SaveManager.play_rate.saved_at = Time.get_unix_time_from_system()
+	SaveManager.play_rate.record_save(Time.get_unix_time_from_system())
