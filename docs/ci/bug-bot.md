@@ -56,6 +56,8 @@ No Claude stage has a shell, so the fix agent cannot run its own test. Code writ
 
 Every job's runner holds a token that can write the Actions cache, and the release workflows restore from that cache. `fixing/sandbox.sh` therefore proves the patch in a container with no network, which holds only a private copy of the checkout, the patch and Godot. The verdict is advice for a reviewer, because code under test can lie about its own result. A patch that weakens another test can also be proven, so the review reads every changed test.
 
+Read a bot branch on GitHub before checking it out. The checkout hook imports the project in Godot, which runs any `@tool` script the model wrote on your machine.
+
 ## Memory, skills and hooks
 
 The bot runs `claude -p` from the staged folder, without `--bare`, because bare mode ignores `CLAUDE_CODE_OAUTH_TOKEN` and does not run hooks passed with `--settings`. The short start comes from `--setting-sources user,project`, `--strict-mcp-config`, and the `CLAUDE_CODE_DISABLE_CLAUDE_MDS` and `CLAUDE_CODE_DISABLE_AUTO_MEMORY` switches. The staged folder is the working folder, so its skills load as project skills and the checkout's settings stay out of the run. The hooks come from `.github/bug-bot/settings.json`, passed with `--settings`.

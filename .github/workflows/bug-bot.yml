@@ -231,7 +231,7 @@ jobs:
   open-pull-request:
     name: Open a draft pull request
     needs: [pick, prove]
-    if: inputs.dry_run || github.ref_name == 'main'
+    if: inputs.dry_run || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

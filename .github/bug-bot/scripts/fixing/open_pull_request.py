@@ -29,15 +29,20 @@ TITLE_PREFIX = "fix: "
 TITLE_LIMIT = 50
 SLUG_WORDS = 5
 SUMMARY_LIMIT = 500
-# Letters, digits and plain punctuation, so a title holds no mention, issue reference or markup.
-PLAIN_CHANGE = re.compile(r"[a-z][A-Za-z0-9 ,.'-]*[A-Za-z0-9]")
+# Letters and plain punctuation, so a title holds no mention or markup.
+# A digit could name another issue, as in GH-12.
+PLAIN_CHANGE = re.compile(r"[a-z][A-Za-z ,.'-]*[A-Za-z]")
+# Git's modes for a symbolic link and a submodule, either of which reaches outside the listed paths.
+LINK_MODES = ("120000", "160000")
 # Godot's alphabet for a uid, which leaves out z and 9.
 UID_ALPHABET = "abcdefghijklmnopqrstuvwxy012345678"
 UID_BITS = 62
 
 
 def slug(text):
-    return "-".join(re.findall(r"[a-z0-9]+", text.lower())[:SLUG_WORDS])
+    """Join the text's first words without its digits, as Linear links a branch holding an issue's identifier."""
+
+    return "-".join(re.findall(r"[a-z]+", text.lower())[:SLUG_WORDS])
 
 
 def branch_name(pick):
@@ -88,23 +93,28 @@ def write_missing_uids(added_paths):
             git("add", "--", str(uid_file))
 
 
-def patched_paths(patch_file):
-    """Return the paths the patch touches. Git ends each line of this listing with the path, after two counts."""
+def staged_modes():
+    """Return each staged path's new mode, with both ends of a rename or copy listed as files of their own."""
 
-    listing = git("apply", "--numstat", "-z", str(patch_file))
+    fields = split_paths(git("diff", "--cached", "--raw", "--no-renames", "-z"))
 
-    return [entry.split("\t", 2)[2] for entry in split_paths(listing)]
+    return {path: entry.split()[1] for entry, path in zip(fields[::2], fields[1::2], strict=True)}
 
 
 def apply_fix(patch_file):
-    """Stage the patch without its proof test, after checking it again on this runner."""
+    """Stage the patch, check again what it really changed, then take its proof test out."""
 
-    reasons = refusal_reasons(patched_paths(patch_file), patch_file.read_text())
+    git("apply", "--index", str(patch_file))
+    modes = staged_modes()
+    reasons = refusal_reasons(modes, patch_file.read_text())
+
+    if any(mode in LINK_MODES for mode in modes.values()):
+        reasons.append("it holds a link")
 
     if reasons:
         raise RuntimeError(f"the patch was refused: {', and '.join(reasons)}")
 
-    git("apply", "--index", f"--exclude={PROOF_TEST}", f"--exclude={PROOF_TEST}.uid", str(patch_file))
+    git("rm", "--force", "--quiet", "--ignore-unmatch", "--", PROOF_TEST, f"{PROOF_TEST}.uid")
     write_missing_uids(split_paths(git("diff", "--cached", "--name-only", "--diff-filter=A", "-z")))
 
 
@@ -118,10 +128,9 @@ def push_environment(token):
 
     credentials = base64.b64encode(f"x-access-token:{token}".encode()).decode()
     mask_in_log(credentials)
-    hidden = ("APP_ID", "APP_KEY")
 
     return {
-        **{name: value for name, value in os.environ.items() if name not in hidden},
+        **os.environ,
         "GIT_CONFIG_COUNT": "1",
         "GIT_CONFIG_KEY_0": "http.https://github.com/.extraheader",
         "GIT_CONFIG_VALUE_0": f"AUTHORIZATION: basic {credentials}",
@@ -147,8 +156,8 @@ def open_draft(token, repository, branch, title, body):
     return created["html_url"]
 
 
-def publish(repository, branch, title, body):
-    token = mint_installation_token(os.environ["APP_ID"], os.environ["APP_KEY"], repository)
+def publish(app_id, app_key, repository, branch, title, body):
+    token = mint_installation_token(app_id, app_key, repository)
     mask_in_log(token)
     push(token, repository, branch)
 
@@ -156,6 +165,9 @@ def publish(repository, branch, title, body):
 
 
 def main():
+    # Taken out of the environment first, so no git command started here inherits the key.
+    app_id = os.environ.pop("APP_ID", "")
+    app_key = os.environ.pop("APP_KEY", "")
     pick = json.loads(Path(sys.argv[1]).read_text())
     output = json.loads(Path(sys.argv[2]).read_text())["structured_output"]
     dry_run = os.environ["DRY_RUN"] == "true"
@@ -180,7 +192,7 @@ def main():
 
             return 0
 
-        address = publish(os.environ["GITHUB_REPOSITORY"], branch, title, body)
+        address = publish(app_id, app_key, os.environ["GITHUB_REPOSITORY"], branch, title, body)
         summary.write(f"## Pull request\n\nOpened a draft: {address}\n")
 
     with open(os.environ["GITHUB_OUTPUT"], "a") as output_file:

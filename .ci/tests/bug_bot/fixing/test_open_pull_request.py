@@ -27,7 +27,7 @@ class TextTests(unittest.TestCase):
         self.assertEqual(open_pull_request.commit_subject(PICK, "free the ball from the wall"), "fix: free the ball from the wall")
 
     def test_title_falls_back_to_issue_title_when_change_is_unsafe_or_long(self) -> None:
-        for change in ("", "ping @someone", "see #4", "two\nlines", "a" * 46):
+        for change in ("", "ping @someone", "see #4", "fixes GH-12", "two\nlines", "a" * 46):
             with self.subTest(change):
                 self.assertEqual(open_pull_request.commit_subject(PICK, change), "fix: ball sticks to the wall")
 
@@ -59,10 +59,11 @@ class DryRunTests(unittest.TestCase):
         patch.git("add", "--all")
         patch.git("-c", "user.name=Test", "-c", "user.email=test@example.test", "commit", "--quiet", "--message", "start")
 
-    def open_dry_run(self):
+    def open_dry_run(self, patch_options=("--no-renames",)):
         """Turn the edits made so far into a patch, put the checkout back and run the script on it."""
 
-        _, patch_text, _ = patch.collect_edits()
+        patch.git("add", "--all")
+        patch_text = patch.git("diff", "--cached", "--binary", *patch_options)
         patch.git("reset", "--quiet", "--hard")
 
         arguments = {
@@ -98,6 +99,33 @@ class DryRunTests(unittest.TestCase):
 
         with self.assertRaisesRegex(RuntimeError, "it holds no proof test"):
             self.open_dry_run()
+
+    def test_patch_is_refused_when_it_renames_file_from_outside(self) -> None:
+        Path("CODE_STYLE.md").write_text("A line long enough for git to see the rename.\n")
+        patch.git("add", "--all")
+        patch.git("-c", "user.name=Test", "-c", "user.email=test@example.test", "commit", "--quiet", "--message", "add")
+
+        Path("CODE_STYLE.md").rename("scripts/moved.gd")
+        Path(patch.PROOF_TEST).write_text("extends GutTest\n")
+
+        with self.assertRaisesRegex(RuntimeError, "outside the editable folders \\('CODE_STYLE.md'\\)"):
+            self.open_dry_run(patch_options=("--find-renames",))
+
+    def test_patch_is_refused_when_it_holds_link(self) -> None:
+        Path("scripts/added.gd.uid").symlink_to("../elsewhere")
+        Path(patch.PROOF_TEST).write_text("extends GutTest\n")
+
+        with self.assertRaisesRegex(RuntimeError, "it holds a link"):
+            self.open_dry_run()
+
+    def test_app_key_is_gone_from_environment_before_git_runs(self) -> None:
+        Path("scripts/kept.txt").write_text("after\n")
+        Path(patch.PROOF_TEST).write_text("extends GutTest\n")
+        os.environ["APP_KEY"] = "invented"
+
+        self.open_dry_run()
+
+        self.assertNotIn("APP_KEY", os.environ)
 
 
 if __name__ == "__main__":
