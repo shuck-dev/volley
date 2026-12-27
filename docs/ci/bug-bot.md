@@ -4,7 +4,7 @@ A GitHub Action diagnoses a triaged bug and, where a headless test can prove a f
 
 ## What a run does
 
-1. **Pick** (no model). The script takes the next eligible bug: in Ready or the Vault, with the `bug` label in the `tech` group, no assignee, no linked pull request and no bug bot document. Highest Linear priority goes first, then oldest, with no priority last.
+1. **Pick** (no model). While five open pull requests carry the `bug` label, the run stops here and takes no bug. Otherwise the script takes the next eligible bug: in Ready or the Vault, with the `bug` label in the `tech` group, no assignee, no linked pull request and no bug bot document. Highest Linear priority goes first, then oldest, with no priority last.
 2. **Root-cause analysis** (read-only). The `root-cause-analyst` agent traces the bug to a file and line and says whether a headless test could reproduce it. The job summary shows the diagnosis, and a real run also writes it to the issue as a Linear document.
 3. **Fix**, when the diagnosis hands the bug off. A bug is handed off when its cause is traced to a line and a headless test should fail on it. A fix that changes the save file or leaves a design decision open stays a diagnosis. The `bug-fixer` agent writes one test that fails because of the bug and the narrowest fix. Its edits become a patch, shown in the job summary. The agent gives up when no headless test can fail on the bug or the fix needs a design decision.
 4. **Prove** (no model). On a clean checkout, the script runs the whole suite three times: with the test alone, with the fix added, and with the fix reverted. Without the fix, only the new test may fail, on its own assertion. With the fix, every test must pass. The job summary shows the verdict.

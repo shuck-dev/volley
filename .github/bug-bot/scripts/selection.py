@@ -9,6 +9,9 @@ DISPATCHED_STATE_ID = "671b8c1c-7337-4a4a-a48d-4806706fa4b5"
 BUG_LABEL = "bug"
 BUG_LABEL_GROUP = "tech"
 
+# With this many open pull requests carrying the bug label, the bot takes no more bugs.
+OPEN_PULL_REQUEST_LIMIT = 5
+
 NO_PRIORITY = 0
 
 # Ends the title of the document the bot leaves on a bug, and the picker skips a bug holding one.

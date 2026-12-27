@@ -37,6 +37,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
+      pull-requests: read
     outputs:
       picked: ${{ steps.pick.outputs.picked }}
     steps:
@@ -55,6 +56,8 @@ jobs:
         id: pick
         env:
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           DRY_RUN: ${{ inputs.dry_run }}
           ISSUE: ${{ inputs.issue }}
           PICK_FILE: ${{ runner.temp }}/pick/pick.json

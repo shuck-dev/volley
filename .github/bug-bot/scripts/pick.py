@@ -5,6 +5,7 @@ A real run claims the bug by moving it to Dispatched; a dry run changes nothing 
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -147,14 +148,40 @@ def choose_next(api_key):
     return candidates[0]
 
 
+def count_open_bug_pull_requests():
+    """Return how many open pull requests carry the bug label, counting no further than the limit."""
+
+    listing = subprocess.run(
+        [
+            "gh", "pr", "list", "--state", "open", "--label", selection.BUG_LABEL,
+            "--limit", str(selection.OPEN_PULL_REQUEST_LIMIT), "--json", "number",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+    return len(json.loads(listing.stdout))
+
+
+def choose(api_key, wanted_identifier):
+    """Return the bug to take, or None after saying why there is none."""
+
+    if count_open_bug_pull_requests() >= selection.OPEN_PULL_REQUEST_LIMIT:
+        decline_to_pick(f"{selection.OPEN_PULL_REQUEST_LIMIT} bug pull requests are already open.")
+
+        return None
+
+    if wanted_identifier:
+        return choose_named(api_key, wanted_identifier)
+
+    return choose_next(api_key)
+
+
 def main():
     dry_run = os.environ["DRY_RUN"] == "true"
     wanted_identifier = os.environ.get("ISSUE", "").strip().upper()
-
-    if wanted_identifier:
-        issue = choose_named(os.environ["LINEAR_API_KEY"], wanted_identifier)
-    else:
-        issue = choose_next(os.environ["LINEAR_API_KEY"])
+    issue = choose(os.environ["LINEAR_API_KEY"], wanted_identifier)
 
     if issue is None:
         # A person asked for a named bug, so refusing it fails the run.
