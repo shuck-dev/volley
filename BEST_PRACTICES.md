@@ -348,7 +348,10 @@ Preferred, in `scripts/court/recruit_panel.gd`:
 
 ```gdscript
 func _ready() -> void:
+	visible = false
+	# ...
 	ProgressionManager.partner_recruit_available.connect(_on_partner_recruit_available)
+	# ...
 
 	for partner in ProgressionManager.get_open_recruit_offers():
 		_on_partner_recruit_available(partner)
