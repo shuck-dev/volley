@@ -20,6 +20,12 @@ WITHHELD_NOTE = "The model or issue text held something that looks like a secret
 DOCUMENT_MUTATION = """
 mutation($input: DocumentCreateInput!) { documentCreate(input: $input) { success } }
 """
+# The closes kind moves the bug along with its pull request, to Completed when that merges.
+LINK_MUTATION = """
+mutation($issueId: String!, $url: String!) {
+  attachmentLinkGitHubPR(issueId: $issueId, url: $url, linkKind: closes) { success }
+}
+"""
 
 
 def fenced(text, limit=TEXT_LIMIT):
@@ -114,6 +120,13 @@ def write_document(api_key, pick, run, run_url):
         raise RuntimeError("Linear reported success false for the document")
 
 
+def link_pull_request(api_key, pick, address):
+    data = post_graphql(api_key, LINK_MUTATION, {"issueId": pick["id"], "url": address})
+
+    if data["attachmentLinkGitHubPR"]["success"] is not True:
+        raise RuntimeError("Linear reported success false for the pull request link")
+
+
 def release_bug(pick, summary, reason):
     """Return a bug a real run claimed to the state it came from.
 
@@ -181,7 +194,13 @@ def main():
             raise
 
         summary.write("\nLinear document written.\n")
-        release_bug(pick, summary, "The run is over.")
+        pull_request = os.environ["PULL_REQUEST"]
+
+        if pull_request:
+            link_pull_request(os.environ["LINEAR_API_KEY"], pick, pull_request)
+            summary.write(f"\nLinked {pull_request}, so {pick['identifier']} stays in Dispatched.\n")
+        else:
+            release_bug(pick, summary, "The run is over.")
 
     return 1 if stage_failed or withheld else 0
 

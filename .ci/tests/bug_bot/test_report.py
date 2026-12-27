@@ -44,7 +44,7 @@ class ReportTests(unittest.TestCase):
         self.assertIn("scripts/ball.gd:42", body)
         self.assertIn("A headless test can reproduce it.", body)
 
-    def run_report(self, dry_run, records, write_error=None, drop=(), stage_result="success", move_error=None, current=None, title="Ball sticks", run_fields=None):
+    def run_report(self, dry_run, records, write_error=None, drop=(), stage_result="success", move_error=None, current=None, title="Ball sticks", run_fields=None, pull_request=""):
         """Run report.main in a temporary folder, returning its exit code, summary text and document writes.
 
         A raised error is kept on self.raised and the exit code is None."""
@@ -77,6 +77,7 @@ class ReportTests(unittest.TestCase):
                 "DRY_RUN": "true" if dry_run else "false",
                 "STAGE_RESULT": stage_result,
                 "LINEAR_API_KEY": "key",
+                "PULL_REQUEST": pull_request,
                 "RUN_URL": "https://example.test/run/1",
             }
 
@@ -216,6 +217,17 @@ class ReportTests(unittest.TestCase):
         self.run_report(dry_run=False, records=True)
 
         self.move_issue.assert_called_once_with("key", "uuid-1", "state-ready")
+
+    def test_bug_is_linked_and_stays_in_dispatched_when_pull_request_was_opened(self) -> None:
+        address = "https://github.com/shuck-dev/volley/pull/9"
+
+        with patch.object(report, "post_graphql", return_value={"attachmentLinkGitHubPR": {"success": True}}) as post_graphql:
+            code, summary, _ = self.run_report(dry_run=False, records=True, pull_request=address)
+
+        self.assertEqual(code, 0)
+        self.assertEqual(post_graphql.call_args.args[2], {"issueId": "uuid-1", "url": address})
+        self.move_issue.assert_not_called()
+        self.assertIn(f"Linked {address}", summary)
 
     def test_failed_release_reports_bug_stays_in_dispatched_and_raises(self) -> None:
         _, summary, _ = self.run_report(dry_run=False, records=True, drop=("run.json",), move_error=RuntimeError("boom"))

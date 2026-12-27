@@ -13,4 +13,6 @@ The diagnosis below was made by an earlier stage. Write a proof test that fails 
 
 You have no shell, so you cannot run anything. A later job runs the suite with the proof alone, with the fix and its tests, and with those taken out again. Trace each outcome by reading before you answer.
 
-Give up when no headless test can fail on the bug, the fix changes what the save file holds, or the fix needs a design decision. That is a normal outcome. Keep `summary` under 120 words: the cause, the fix, the tests left behind and anything you could not confirm.
+Give up when no headless test can fail on the bug, the fix changes what the save file holds, or the fix needs a design decision. That is a normal outcome.
+
+Set `change` to what the fix does, as a lowercase instruction such as `start the volley counter when bought`. It becomes the pull request's title, so use at most 45 characters and no symbols. Keep `summary` under 120 words: the cause, the fix, the tests left behind and anything you could not confirm.

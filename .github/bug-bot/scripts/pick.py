@@ -193,6 +193,7 @@ def main():
     pick = {key: issue[key] for key in ("id", "identifier", "title")}
     pick["description"] = issue["description"] or ""
     pick["prior_state_id"] = issue["state"]["id"]
+    pick["github_issue"] = selection.github_issue_number(issue)
     Path(os.environ["PICK_FILE"]).write_text(json.dumps(pick))
     write_picked(True)
     outcome = "dry run, not claimed" if dry_run else "claimed: moved to Dispatched"

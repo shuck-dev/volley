@@ -226,9 +226,45 @@ jobs:
       - name: Run the suite without and with the fix
         run: bash .github/bug-bot/scripts/fixing/sandbox.sh "$RUNNER_TEMP/fix"
 
+  # This job holds the App key, so it applies the patch and never runs the code in it.
+  # A real run opens one from main alone, as another branch would bring its own commits along.
+  open-pull-request:
+    name: Open a draft pull request
+    needs: [pick, prove]
+    if: inputs.dry_run || github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      address: ${{ steps.open.outputs.address }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pick
+          path: ${{ runner.temp }}/pick
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: fix
+          path: ${{ runner.temp }}/fix
+
+      - name: Open the pull request
+        id: open
+        env:
+          APP_ID: ${{ !inputs.dry_run && secrets.BUG_BOT_APP_ID || '' }}
+          APP_KEY: ${{ !inputs.dry_run && secrets.BUG_BOT_APP_PRIVATE_KEY || '' }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 .github/bug-bot/scripts/fixing/open_pull_request.py "$RUNNER_TEMP/pick/pick.json" "$RUNNER_TEMP/fix/run.json" "$RUNNER_TEMP/fix/fix.patch"
+
   report:
     name: Report the diagnosis
-    needs: [pick, root-cause]
+    needs: [pick, root-cause, open-pull-request]
     if: ${{ !cancelled() && needs.pick.outputs.picked == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -259,6 +295,7 @@ jobs:
           RUN_FILE: ${{ runner.temp }}/root-cause/run.json
           DRY_RUN: ${{ inputs.dry_run }}
           STAGE_RESULT: ${{ needs.root-cause.result }}
+          PULL_REQUEST: ${{ needs.open-pull-request.outputs.address }}
           LINEAR_API_KEY: ${{ !inputs.dry_run && secrets.LINEAR_API_KEY || '' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python3 .github/bug-bot/scripts/report.py

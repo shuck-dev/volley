@@ -1,21 +1,26 @@
 # Overnight bug bot
 
-A GitHub Action diagnoses a triaged bug and, where a headless test can prove a fix, writes one. The workflow is `.github/workflows/bug-bot.yml` and its parts live in `.github/bug-bot/`.
+A GitHub Action diagnoses a triaged bug and, where a headless test can prove a fix, opens a draft pull request with it. The workflow is `.github/workflows/bug-bot.yml` and its parts live in `.github/bug-bot/`.
 
 ## What a run does
 
-1. **Pick** (no model). While five open pull requests carry the `bug` label, the run stops here and takes no bug. Otherwise the script takes the next eligible bug: in Ready or the Vault, with the `bug` label in the `tech` group, no assignee, no linked pull request and no bug bot document. Highest Linear priority goes first, then oldest, with no priority last.
+1. **Pick** (no model). While five open pull requests carry the `bug` label, the run stops here and takes no bug. Otherwise the script takes the next eligible bug: in Ready or the Vault, with the `bug` label in the `tech` group, no assignee, a synced GitHub issue, no linked pull request and no bug bot document. Highest Linear priority goes first, then oldest, with no priority last.
 2. **Root-cause analysis** (read-only). The `root-cause-analyst` agent traces the bug to a file and line and says whether a headless test could reproduce it. The job summary shows the diagnosis, and a real run also writes it to the issue as a Linear document.
 3. **Fix**, when the diagnosis hands the bug off. A bug is handed off when its cause is traced to a line and a headless test should fail on it. A fix that changes the save file or leaves a design decision open stays a diagnosis. The `bug-fixer` agent writes a proof test that fails because of the bug, the narrowest fix, and any unit tests the fix should leave behind. The proof stays out of the pull request, so it can cover a case too rare to keep. Its edits become a patch, shown in the job summary. The agent gives up when no headless test can fail on the bug or the fix needs a design decision.
 4. **Prove** (no model). On a clean checkout, the script runs the whole suite three times: with the proof alone, with the fix and its tests added, and with those reverted. Without the fix, only the proof may fail, on its own assertion. With the fix, every test must pass. The job summary shows the verdict.
+5. **Open a draft pull request** (no model), for a proven fix. The script applies the patch without its proof test, gives each new script a `.uid` file, and pushes `bug/<issue number>-<title>` as `volley-bug-bot`. The pull request's title is the model's wording when that is plain and short, and otherwise the issue's title. The model's summary sits in a code fence, marked as unchecked.
 
-The fix and the verdict stay in the run. The schedule, the nightly count and token cap, the Linear comment, and the pull request and review stages come next. The schedule needs a retry limit, because a refusal, an over-long prompt or a repeated job timeout leaves no document and the same bug would come first every night.
+The schedule, the nightly count and token cap, the Linear comment and the independent review come next. The schedule needs a retry limit, because a refusal, an over-long prompt or a repeated job timeout leaves no document and the same bug would come first every night.
 
 ## Running it
 
-Run the workflow by hand from the Actions tab with `dry_run` on, which is the default. Name a bug in `issue`, or leave it blank. If a named bug fails a picking rule, then the run fails and the job summary says why. If a blank pick finds no eligible bug, then the run passes. A dry run changes nothing in Linear.
+Run the workflow by hand from the Actions tab with `dry_run` on, which is the default. Name a bug in `issue`, or leave it blank. If a named bug fails a picking rule, then the run fails and the job summary says why. If a blank pick finds no eligible bug, then the run passes. A dry run changes nothing in Linear or the repository, and its job summary shows the pull request a real run would open.
 
-A run with `dry_run` off moves the picked bug to Dispatched before the analysis. When the run ends, the bot returns the bug to the state it came from. If a person has moved or assigned the bug since the pick, then the bot leaves it as it is. The bug stays in Dispatched if the run is cancelled, a job fails to receive the pick, the report job fails or the return fails. If the return fails after the document is written, then a person moves the bug back and deletes the document to retry it.
+A run with `dry_run` off moves the picked bug to Dispatched before the analysis. When it opens a pull request, it links the pull request to the bug, which stays in Dispatched. Otherwise the bot returns the bug to the state it came from when the run ends. If a person has moved or assigned the bug since the pick, then the bot leaves it as it is.
+
+The bug stays in Dispatched if the run is cancelled, a job fails to receive the pick, the report job fails or the return fails. If the return fails after the document is written, then a person moves the bug back and deletes the document to retry it.
+
+A real run opens a pull request only when it was started on `main`, because another branch would bring its own commits along. If the push works and opening the pull request fails, then a person deletes the pushed branch before the bot tries the bug again.
 
 ### The bug bot document
 
@@ -33,7 +38,9 @@ Set the repository variable `BUG_BOT_VOLLEY_AI_REF` to a reviewed 40-character v
 
 ## What the agent can reach
 
-Only the pick and report jobs hold `LINEAR_API_KEY`, and the report job holds it only on a real run. Only the Claude steps hold `CLAUDE_CODE_OAUTH_TOKEN`, and they sit in the root-cause job. The agent has no push credential and no Linear key. The pick job's `LINEAR_API_KEY` now writes, because it moves the bug to Dispatched, and any account with write access to the repository can dispatch a branch that uses it. No environment gate guards it yet. The workflow runs on `workflow_dispatch` only and never on `pull_request`, because a pull request trigger would expose the secrets. `carnival-urgent.yml` stays off pull request for the same reason.
+Only the pick and report jobs hold `LINEAR_API_KEY`, and the report job holds it only on a real run. Only the Claude steps hold `CLAUDE_CODE_OAUTH_TOKEN`, and they sit in the root-cause job. The agent has no push credential and no Linear key. Only the job that opens the pull request holds the `volley-bug-bot` App's key, and only on a real run. That job checks the patch's paths again and never runs the code in it, so it does not start Godot either.
+
+The pick job's `LINEAR_API_KEY` now writes, because it moves the bug to Dispatched, and any account with write access to the repository can dispatch a branch that uses it. No environment gate guards it yet. The workflow runs on `workflow_dispatch` only and never on `pull_request`, because a pull request trigger would expose the secrets. `carnival-urgent.yml` stays off pull request for the same reason.
 
 `stage.py` copies only what the bot may read into a folder called the staged folder. The file tools `Read`, `Grep` and `Glob` reach only the workspace and the staged folder. Reads of `/proc`, `/sys` and `/etc` are denied, and there is no shell. History can return in a sandboxed stage later.
 

@@ -3,6 +3,7 @@
   "required": [
     "outcome",
     "summary",
+    "change",
     "proof_test_name",
     "expected_failure"
   ],
@@ -15,6 +16,10 @@
     },
     "summary": {
       "type": "string"
+    },
+    "change": {
+      "type": "string",
+      "description": "the fix as a lowercase instruction of at most 45 characters, or empty when giving up"
     },
     "proof_test_name": {
       "type": "string",
