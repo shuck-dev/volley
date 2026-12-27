@@ -32,13 +32,11 @@ func test_play_rate_counts_only_time_past_latest_save_when_clock_moved_back() ->
 	_play_rate.record_save(latest_save)
 	_play_rate.record_save(latest_save - 3000.0)
 
-	var counted_before_latest: float = _play_rate.seconds_since_save(latest_save - 1000.0)
-	var counted_after_latest: float = _play_rate.seconds_since_save(
-		latest_save + seconds_past_latest
-	)
+	var counted_before: float = _play_rate.seconds_since_save(latest_save - 1000.0)
+	var counted_after: float = _play_rate.seconds_since_save(latest_save + seconds_past_latest)
 
-	assert_eq(counted_before_latest, 0.0)
-	assert_eq(counted_after_latest, seconds_past_latest)
+	assert_eq(counted_before, 0.0)
+	assert_eq(counted_after, seconds_past_latest)
 
 
 func test_measurements_survive_save_text() -> void:
