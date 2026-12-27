@@ -54,9 +54,16 @@ def git(*arguments):
 
 
 def collect_edits():
-    """Stage every edit and return the changed paths and the patch."""
+    """Stage the edits in the editable folders and return the changed paths and the patch.
 
-    git("add", "--all")
+    Claude Code leaves files of its own at the root of the checkout, so anything elsewhere is logged and left out."""
+
+    git("add", "--all", "--", *EDITABLE_FOLDERS)
+    left_out = git("ls-files", "--others", "--modified", "--exclude-standard", "-z").split("\0")
+
+    for path in filter(None, left_out):
+        print(f"Left out of the patch: {path!r}")
+
     names = git("diff", "--cached", "--name-only", "--no-renames", "-z")
     patch_text = git("diff", "--cached", "--binary", "--no-renames", "--no-ext-diff", "--no-textconv")
 
