@@ -15,7 +15,7 @@ func after_each() -> void:
 	await get_tree().process_frame
 
 
-func test_close_and_reopen_game() -> void:
+func test_reopen_game_and_see_soul_earned_while_closed() -> void:
 	# One soul a second, so the soul paid is the seconds away.
 	SaveManager.play_rate.soul_earned = 100.0
 	SaveManager.play_rate.seconds_played = 100.0
@@ -28,4 +28,4 @@ func test_close_and_reopen_game() -> void:
 	var risen: bool = await wait_until(func() -> bool: return tag.visible, TAG_TIMEOUT_SECONDS)
 
 	assert_true(risen, "the tag rises")
-	assert_eq(tag.label.text, "+300 soul while you were away")
+	assert_eq(tag.label.text, "+300 soul while you were away", "it says what was earned")
