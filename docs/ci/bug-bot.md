@@ -43,9 +43,11 @@ The prompt carries only the issue identifier, title and description, wrapped as 
 
 ### What the fix stage can change
 
-The fix stage edits files under `scripts`, `scenes`, `resources`, `tests/unit` and `tests/integration`. Claude Code refuses an edit anywhere else. `fixing/patch.py` checks the changed paths again and refuses a patch that leaves those folders, holds no test, holds no fix or holds a token. The test hooks and helpers stay out of reach, because a changed hook could make any test pass.
+The fix stage edits files under `scripts`, `scenes`, `resources`, `tests/unit` and `tests/integration`. Claude Code refuses an edit anywhere else, including `scripts/dev`. Before the fix, an edit preflight asks the agent to write a text file in one allowed folder and six refused ones. The job fails unless only the allowed file appears. `fixing/patch.py` checks the changed paths again and refuses a patch that leaves those folders, holds a binary file, holds no test, holds no fix or holds a token. The test hooks and helpers stay out of reach, because a changed hook could make any test pass.
 
-No Claude stage has a shell, so the fix agent cannot run its own test. Code written from a bug report's text never runs beside the Claude token. The replay job runs that code instead. It holds no secret and saves no cache, because another workflow could restore a cache saved on `main`.
+No Claude stage has a shell, so the fix agent cannot run its own test. Code written from a bug report's text never runs beside the Claude token. The replay job runs that code instead, and holds no repository secret.
+
+Every job's runner holds a token that can write the Actions cache, and the release workflows restore from that cache. `fixing/sandbox.sh` therefore replays the patch as a separate user with no sudo and an empty environment, on a private copy of the checkout. The verdict is advice for a reviewer, because code under test can lie about its own result. A patch that weakens another test can also be proven, so the review reads every changed test.
 
 ## Memory, skills and hooks
 

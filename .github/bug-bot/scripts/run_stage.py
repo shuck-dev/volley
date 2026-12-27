@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 from secret_check import CANARY, holds_secret, redact
-from stages import AGENTS_FILE, BOT_DIR, CAP_SUBTYPES, DENIED, STAGES
+from stages import AGENTS_FILE, BOT_DIR, CAP_SUBTYPES, DENIED, PROTECTED_FOLDERS, STAGES
 
 
 def permission_flags(stage_name, workspace):
@@ -18,11 +18,12 @@ def permission_flags(stage_name, workspace):
     stage = STAGES[stage_name]
     # An Edit rule covers the Write tool too, and a double slash starts an absolute path.
     edits = [f"Edit(/{workspace}/{folder}/**)" for folder in stage["editable"]]
+    protected = [f"Edit(/{workspace}/{folder}/**)" for folder in PROTECTED_FOLDERS]
 
     return [
         "--tools", stage["tools"],
         "--allowedTools", *stage["allowed"], *edits,
-        "--disallowedTools", *DENIED,
+        "--disallowedTools", *DENIED, *protected,
         "--permission-prompts", "none",
     ]
 

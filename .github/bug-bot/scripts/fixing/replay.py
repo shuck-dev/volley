@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Prove a patch on a clean checkout: its test fails without the fix, passes with it, and fails again once it is reverted.
-Usage: replay.py <fix run.json> <patch file>, run from the clean checkout."""
+Usage: replay.py <clean checkout> <fix run.json> <patch file> <verdict file>. In CI, sandbox.sh runs it."""
 
 import json
 import os
@@ -21,45 +21,57 @@ TEST_PATTERN = f"{TEST_FOLDER}/*"
 PROVEN = "Proven. The test fails without the fix and the whole suite passes with it."
 
 
-def read_failures(results_text):
-    """Return the failure text of every failed test, keyed by its script and name."""
+def read_results(results_text):
+    """Return each test's status, assertion count and failure text, keyed by its script and name."""
 
-    failures = {}
+    return {
+        f"{case.get('classname')}:{case.get('name')}": {
+            "status": case.get("status"),
+            "assertions": int(case.get("assertions")),
+            "failure": (case.findtext("failure") or "").strip(),
+        }
+        for case in ElementTree.fromstring(results_text).iter("testcase")
+    }
 
-    for case in ElementTree.fromstring(results_text).iter("testcase"):
-        failure = case.find("failure")
 
-        if failure is not None:
-            failures[f"{case.get('classname')}:{case.get('name')}"] = (failure.text or "").strip()
-
-    return failures
+def failed_tests(results):
+    return sorted(name for name, result in results.items() if result["status"] == "fail")
 
 
-def unfixed_problem(failures, bug_test):
+def unfixed_problem(results, bug_test):
     """Return why a run without the fix does not reproduce the bug, or None when only its test fails, on an assertion."""
 
-    if failures is None:
+    if results is None:
         return "the suite wrote no results"
 
-    if bug_test not in failures:
+    failed = failed_tests(results)
+
+    if bug_test not in failed:
         return f"{bug_test} did not fail"
 
-    if failures[bug_test].startswith(CRASH_PREFIX):
+    if results[bug_test]["failure"].startswith(CRASH_PREFIX):
         return f"{bug_test} crashed instead of failing its assertion"
 
-    others = sorted(set(failures) - {bug_test})
+    others = [name for name in failed if name != bug_test]
 
     return f"other tests failed too ({', '.join(others)})" if others else None
 
 
-def fixed_problem(failures, exit_code):
-    """Return why a run with the fix is not clean, or None when the whole suite passes."""
+def fixed_problem(results, exit_code, bug_test):
+    """Return why a run with the fix is not clean, or None when the bug's test asserts and the whole suite passes."""
 
-    if failures is None:
+    if results is None:
         return "the suite wrote no results"
 
-    if failures:
-        return f"tests failed ({', '.join(sorted(failures))})"
+    failed = failed_tests(results)
+
+    if failed:
+        return f"tests failed ({', '.join(failed)})"
+
+    bug_result = results.get(bug_test)
+
+    if bug_result is None or bug_result["status"] != "pass" or bug_result["assertions"] == 0:
+        return f"{bug_test} did not pass on an assertion"
 
     return None if exit_code == 0 else "the suite's output held errors or orphans"
 
@@ -69,16 +81,16 @@ def apply_patch(patch_file, *options):
 
 
 def run_suite():
-    """Import the project, run every test and return the failures and the exit code, the failures None with no results."""
+    """Import the project, run every test and return the results and the exit code, the results None when none were written."""
 
     subprocess.run(["godot", "--headless", "--path", ".", "--import"], check=False, capture_output=True)
 
     with tempfile.TemporaryDirectory() as folder:
-        results = Path(folder) / "results.xml"
-        completed = subprocess.run(["./.ci/run_gut.sh", f"-gjunit_xml_file={results}"], check=False)
-        failures = read_failures(results.read_text()) if results.exists() else None
+        results_file = Path(folder) / "results.xml"
+        completed = subprocess.run(["./.ci/run_gut.sh", f"-gjunit_xml_file={results_file}"], check=False)
+        results = read_results(results_file.read_text()) if results_file.exists() else None
 
-    return failures, completed.returncode
+    return results, completed.returncode
 
 
 def replay(patch_file, bug_test):
@@ -91,7 +103,7 @@ def replay(patch_file, bug_test):
         return f"Without the fix, {problem}."
 
     apply_patch(patch_file, f"--exclude={TEST_PATTERN}")
-    problem = fixed_problem(*run_suite())
+    problem = fixed_problem(*run_suite(), bug_test)
 
     if problem:
         return f"With the fix, {problem}."
@@ -103,12 +115,12 @@ def replay(patch_file, bug_test):
 
 
 def main():
-    output = json.loads(Path(sys.argv[1]).read_text())["structured_output"]
-    problem = replay(Path(sys.argv[2]).resolve(), f"{output['test_script']}:{output['test_name']}")
+    checkout, run_file, patch_file, verdict_file = (Path(argument).resolve() for argument in sys.argv[1:5])
+    output = json.loads(run_file.read_text())["structured_output"]
+    os.chdir(checkout)
+    problem = replay(patch_file, f"{output['test_script']}:{output['test_name']}")
     verdict = f"Not proven. {problem}" if problem else PROVEN
-
-    with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
-        summary.write(f"## Replay\n\n{fenced(verdict)}\n")
+    verdict_file.write_text(f"## Replay\n\n{fenced(verdict)}\n")
 
     return 1 if problem else 0
 

@@ -163,6 +163,13 @@ jobs:
           mkdir -p "$RUNNER_TEMP/fix"
           python3 .github/bug-bot/scripts/prompt.py .github/bug-bot/fix.md "$RUNNER_TEMP/pick/pick.json" "$RUNNER_TEMP/root-cause/tree.txt" "$RUNNER_TEMP/staged" "$RUNNER_TEMP/root-cause/run.json" > "$RUNNER_TEMP/fix/prompt.md"
 
+      - name: Preflight the edit permissions
+        if: steps.hand-off.outputs.handed_off == 'true'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          STAGED_DIR: ${{ runner.temp }}/staged
+        run: python3 .github/bug-bot/scripts/preflight/edits.py
+
       - name: Write the fix
         if: steps.hand-off.outputs.handed_off == 'true'
         env:
@@ -177,7 +184,7 @@ jobs:
 
       - name: Collect the patch
         id: patch
-        if: steps.hand-off.outputs.handed_off == 'true'
+        if: ${{ !cancelled() && steps.hand-off.outputs.handed_off == 'true' }}
         run: python3 .github/bug-bot/scripts/fixing/patch.py "$RUNNER_TEMP/fix/run.json" "$RUNNER_TEMP/fix/fix.patch"
 
       - name: Hand the patch to the replay job
@@ -190,7 +197,8 @@ jobs:
             ${{ runner.temp }}/fix/fix.patch
           retention-days: 7
 
-  # This job runs code the model wrote, so it holds no secret and writes no cache another workflow could restore.
+  # This job runs code the model wrote, so it holds no secret.
+  # The script sandbox.sh keeps that code from the runner's cache token.
   replay:
     name: Replay the fix
     needs: root-cause
@@ -213,7 +221,7 @@ jobs:
         run: bash .github/scripts/install_godot.sh "${GODOT_VERSION}-stable"
 
       - name: Replay the test without and with the fix
-        run: python3 .github/bug-bot/scripts/fixing/replay.py "$RUNNER_TEMP/fix/run.json" "$RUNNER_TEMP/fix/fix.patch"
+        run: bash .github/bug-bot/scripts/fixing/sandbox.sh "$RUNNER_TEMP/fix"
 
   report:
     name: Report the diagnosis

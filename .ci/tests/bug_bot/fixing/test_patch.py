@@ -17,20 +17,35 @@ class PatchTests(unittest.TestCase):
         self.assertEqual(patch.refusal_reasons([GAME_FILE, TEST_FILE], "a clean patch"), [])
 
     def test_patch_is_refused_when_it_leaves_editable_folders(self) -> None:
-        for path in (".github/workflows/bug-bot.yml", ".ci/run_gut.sh", "project.godot", "tests/hooks/pre_run.gd", "scripts_other/a.gd"):
+        paths = (
+            ".github/workflows/bug-bot.yml", "project.godot", "tests/hooks/pre_run.gd", "scripts_other/a.gd",
+            "scripts/dev/capture/capture.sh", "scripts/.gitattributes",
+        )
+
+        for path in paths:
             with self.subTest(path):
                 reasons = patch.refusal_reasons([GAME_FILE, TEST_FILE, path], "a clean patch")
 
-                self.assertEqual(reasons, [f"it changes files outside the editable folders ({path})"])
+                self.assertEqual(reasons, [f"it changes files outside the editable folders ('{path}')"])
+
+    def test_refused_file_name_cannot_start_workflow_command(self) -> None:
+        reasons = patch.refusal_reasons([GAME_FILE, TEST_FILE, "a\n::error::fake"], "a clean patch")
+
+        self.assertNotIn("\n", reasons[0])
 
     def test_patch_is_refused_when_test_or_fix_is_missing(self) -> None:
         self.assertEqual(patch.refusal_reasons([GAME_FILE], ""), ["it changes no test"])
         self.assertEqual(patch.refusal_reasons([TEST_FILE], ""), ["it changes no game file"])
 
-    def test_patch_is_refused_when_it_holds_token(self) -> None:
-        reasons = patch.refusal_reasons([GAME_FILE, TEST_FILE], "+const KEY = 'sk-ant-invented'")
+    def test_patch_is_refused_when_it_holds_token_or_binary_file(self) -> None:
+        cases = {"+const KEY = 'sk-ant-invented'": "secret", "index 1..2\nGIT binary patch\nliteral 4": "binary"}
 
-        self.assertEqual(reasons, ["it holds something that looks like a secret"])
+        for patch_text, expected in cases.items():
+            with self.subTest(expected):
+                reasons = patch.refusal_reasons([GAME_FILE, TEST_FILE], patch_text)
+
+                self.assertEqual(len(reasons), 1)
+                self.assertIn(expected, reasons[0])
 
 
 if __name__ == "__main__":
