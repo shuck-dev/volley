@@ -14,7 +14,8 @@ func toggle() -> void:
 	autoplay_toggled.emit(_enabled)
 
 
-## Turns autoplay on or off unannounced, blocking the player's input to the paddle while it is on.
+## Turns autoplay on or off unannounced, blocking the player's input while it is on.
+## Call it once [member paddle] is set.
 func set_enabled(value: bool) -> void:
 	_enabled = value
 	paddle.input_blocked = _enabled

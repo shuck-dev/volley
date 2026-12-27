@@ -1,4 +1,4 @@
-## Pops a tag out of the scoreboard each time autoplay switches on or off.
+## Pops a tag out of the scoreboard each time the player switches autoplay on or off.
 
 extends Node
 

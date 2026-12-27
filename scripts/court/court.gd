@@ -82,6 +82,11 @@ func toggle_autoplay() -> void:
 		autoplay_controller.toggle()
 
 
+## Whether autoplay is on, settled once the court is ready.
+func is_autoplay_on() -> bool:
+	return autoplay_controller.is_enabled()
+
+
 ## Returns the y of the court floor's top edge, where balls bounce.
 func floor_top() -> float:
 	var floor_rectangle := floor_shape.shape as RectangleShape2D
