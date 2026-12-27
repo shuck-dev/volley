@@ -33,6 +33,9 @@ signal partner_changed
 ## The column where balls left out gather.
 @export var court_ball_spawn: Marker2D
 
+## Where the ball given with a new game waits for the player.
+@export var starting_ball_spawn: Marker2D
+
 ## How far above the floor top a dropped ball's centre starts.
 @export var ball_drop_height: float = 5.0
 

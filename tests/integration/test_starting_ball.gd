@@ -9,13 +9,14 @@ const ProgressionManagerScript: GDScript = preload(
 )
 
 const BALL_TIMEOUT_SECONDS: float = 1.0
+const OLD_BALL_RADIUS: float = 11.0
 
 
 func before_each() -> void:
 	BallTestHelpers.use_autoloads(self, [OldBall, StandardBall])
 
 
-func test_start_new_game() -> void:
+func test_start_new_game_and_see_old_ball_at_court_centre() -> void:
 	var previous_is_new_save: bool = SaveManager.is_new_save
 
 	add_child_autofree(
@@ -28,8 +29,6 @@ func test_start_new_game() -> void:
 
 	add_child_autofree(ProgressionManagerScript.new())
 
-	SaveManager.is_new_save = previous_is_new_save
-
 	var court: Court = CourtScene.instantiate()
 	add_child_autofree(court)
 
@@ -40,9 +39,10 @@ func test_start_new_game() -> void:
 	assert_eq(BallManager.get_owned_count(OldBall.key), 1, "the old ball is owned")
 	assert_eq(BallManager.get_owned_count(StandardBall.key), 0, "only starting balls are given")
 	assert_eq(BallTracker.get_balls().size(), 1, "the old ball is in the venue")
+
+	var court_centre := Vector2(court.global_position.x, court.floor_top() - OLD_BALL_RADIUS)
+	var ball_position: Vector2 = BallTracker.get_balls()[0].global_position
+
 	assert_almost_eq(
-		BallTracker.get_balls()[0].global_position,
-		court.ball_drop_point(),
-		Vector2.ONE,
-		"it is at the court's ball drop point"
+		ball_position, court_centre, Vector2.ONE, "it is on the floor at the centre of the court"
 	)

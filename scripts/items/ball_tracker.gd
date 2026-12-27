@@ -25,16 +25,18 @@ var _temporary_keys: Dictionary = {}
 var _miss_zones: Array[MissZone] = []
 var _player_paddle: Node2D
 var _ball_drop_point: Vector2
+var _starting_ball_point: Vector2
 
 
 func _ready() -> void:
 	SaveManager.save_cleared.connect(_on_save_cleared)
 
 
-## Pulls the scene-derived facts a Court owns, its ball drop point, bounds and player paddle.
+## Pulls the scene-derived facts a Court owns, its ball points, bounds and player paddle.
 func set_court(court: Court) -> void:
 	_court_bounds = court.bounds
 	_ball_drop_point = court.ball_drop_point()
+	_starting_ball_point = court.starting_ball_spawn.global_position
 	_player_paddle = court.player_paddle
 
 
@@ -63,7 +65,8 @@ func get_ball_drop_point() -> Vector2:
 
 ## Rests a ball on top of the stack next to Sam.
 func rest_next_to_sam(ball_key: String) -> void:
-	var position: Vector2 = _stack_position(_balls.filter(is_on_stack).size())
+	var stack_index: int = _balls.filter(is_on_stack).size()
+	var position: Vector2 = _stack_position(get_ball_drop_point(), stack_index)
 
 	release_into_rest(ball_key, position, Vector2.ZERO)
 	BallManager.mark_loose_in_venue(ball_key, position)
@@ -257,14 +260,17 @@ func _load_fetched_balls(keys: Array[String]) -> void:
 		BallManager.load_into_feeder(key)
 
 
-func _stack_position(stack_index: int) -> Vector2:
-	return get_ball_drop_point() + Vector2(0.0, -COURT_BALL_SPAWN_STACK_OFFSET * stack_index)
+func _stack_position(bottom: Vector2, stack_index: int) -> Vector2:
+	return bottom + Vector2(0.0, -COURT_BALL_SPAWN_STACK_OFFSET * stack_index)
 
 
 func _load_court_balls(keys: Array[String]) -> void:
+	# The only balls on court in a new save are the starting ones.
+	var bottom: Vector2 = _starting_ball_point if SaveManager.is_new_save else get_ball_drop_point()
+
 	for stack_index in keys.size():
 		var key: String = keys[stack_index]
-		var position: Vector2 = _stack_position(stack_index)
+		var position: Vector2 = _stack_position(bottom, stack_index)
 
 		BallManager.mark_loose_in_venue(key, position)
 		_spawn_resting_ball(key, position)
