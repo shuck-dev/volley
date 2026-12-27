@@ -183,7 +183,7 @@ const _DEFINITION_PATHS: Array[String] = [
 
 ### Folder layout
 
-Split a folder once it holds more than 10 direct files of any type, not counting `.uid` or `.import` sidecars. The repository root, `addons/`, `.github/workflows/` and `docs/spikes/` are exempt. GitHub only reads workflows from one flat folder, and the spikes are a dated archive with an index. `.ci/check_folder_layout.py` checks this limit on every folder a change touches. Each subfolder takes at least 3 files and a cohesive noun for a name, such as `scripts/dev/overlays` or `scripts/dev/panels`, never `misc` or `utils`. Move a file with `git mv` and carry its sidecar with it so its uid stays stable. Nothing shipped moves under a `dev/` prefix, because release exports exclude `scripts/dev/*` and `scenes/dev/*`.
+A folder holds at most 10 direct files of any type, not counting `.uid` or `.import` sidecars. Below that limit, files can move into a subfolder once 3 of them share a subject. The repository root, `addons/`, `.github/workflows/` and `docs/spikes/` are exempt. GitHub only reads workflows from one flat folder, and the spikes are a dated archive with an index. `.ci/check_folder_layout.py` checks the limit of 10 on every folder a change touches. Each subfolder takes at least 3 files and a cohesive noun for a name, such as `scripts/dev/overlays` or `scripts/dev/panels`, never `misc` or `utils`. Move a file with `git mv` and carry its sidecar with it so its uid stays stable. Nothing shipped moves under a `dev/` prefix, because release exports exclude `scripts/dev/*` and `scenes/dev/*`.
 
 ### Scripts and workflows
 
