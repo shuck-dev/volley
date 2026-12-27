@@ -32,6 +32,7 @@ SUMMARY_LIMIT = 500
 # Letters and plain punctuation, so a title holds no mention or markup.
 # A digit could name another issue, as in GH-12.
 PLAIN_CHANGE = re.compile(r"[a-z][A-Za-z ,.'-]*[A-Za-z]")
+ISSUE_IDENTIFIER = re.compile(r"\b(SH|GH)-([0-9])", re.IGNORECASE)
 # Git's modes for a symbolic link and a submodule, either of which reaches outside the listed paths.
 LINK_MODES = ("120000", "160000")
 # Godot's alphabet for a uid, which leaves out z and 9.
@@ -63,6 +64,9 @@ def commit_subject(pick, change):
 
 
 def pull_request_body(pick, summary, run_url):
+    # Linear may read an identifier even inside a code fence, so the summary's lose their hyphen.
+    summary = ISSUE_IDENTIFIER.sub(r"\1 \2", summary)
+
     return (
         "The bug bot wrote this fix. A test of the bug fails without it, and the whole suite passes with it. "
         f"That test stays in the [bug bot run]({run_url}).\n\n"
@@ -94,7 +98,7 @@ def write_missing_uids(added_paths):
 
 
 def staged_modes():
-    """Return each staged path's new mode, with both ends of a rename or copy listed as files of their own."""
+    """Return each staged path's new mode, with both ends of a rename listed as files of their own."""
 
     fields = split_paths(git("diff", "--cached", "--raw", "--no-renames", "-z"))
 
@@ -102,9 +106,10 @@ def staged_modes():
 
 
 def apply_fix(patch_file):
-    """Stage the patch, check again what it really changed, then take its proof test out."""
+    """Check again what the patch really changes, then stage it without its proof test."""
 
-    git("apply", "--index", str(patch_file))
+    # In the index alone first, as a file on disk could be one that Python loads before the check is over.
+    git("apply", "--cached", str(patch_file))
     modes = staged_modes()
     reasons = refusal_reasons(modes, patch_file.read_text())
 
@@ -114,6 +119,8 @@ def apply_fix(patch_file):
     if reasons:
         raise RuntimeError(f"the patch was refused: {', and '.join(reasons)}")
 
+    git("reset", "--quiet")
+    git("apply", "--index", str(patch_file))
     git("rm", "--force", "--quiet", "--ignore-unmatch", "--", PROOF_TEST, f"{PROOF_TEST}.uid")
     write_missing_uids(split_paths(git("diff", "--cached", "--name-only", "--diff-filter=A", "-z")))
 

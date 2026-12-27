@@ -32,9 +32,9 @@ class TextTests(unittest.TestCase):
                 self.assertEqual(open_pull_request.commit_subject(PICK, change), "fix: ball sticks to the wall")
 
     def test_body_fences_summary_and_ends_on_issue(self) -> None:
-        body = open_pull_request.pull_request_body(PICK, "Thanks @someone, see #4.", RUN_URL)
+        body = open_pull_request.pull_request_body(PICK, "Thanks @someone, fixes SH-99.", RUN_URL)
 
-        self.assertIn("```text\nThanks @someone, see #4.\n```", body)
+        self.assertIn("```text\nThanks @someone, fixes SH 99.\n```", body)
         self.assertIn(RUN_URL, body)
         self.assertTrue(body.endswith("Closes #12.\n"))
 
@@ -110,6 +110,8 @@ class DryRunTests(unittest.TestCase):
 
         with self.assertRaisesRegex(RuntimeError, "outside the editable folders \\('CODE_STYLE.md'\\)"):
             self.open_dry_run(patch_options=("--find-renames",))
+
+        self.assertFalse(Path("scripts/moved.gd").exists())
 
     def test_patch_is_refused_when_it_holds_link(self) -> None:
         Path("scripts/added.gd.uid").symlink_to("../elsewhere")
