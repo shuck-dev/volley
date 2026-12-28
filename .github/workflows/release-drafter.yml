@@ -34,7 +34,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_ID: ${{ steps.draft.outputs.id }}
           RELEASE_BODY: ${{ steps.draft.outputs.body }}
-        # The drafter renders $CONTRIBUTORS as `@a, @b, @c`, reshaped here to one bullet per author.
+        # The drafter renders $CONTRIBUTORS as `@a, @b and @c`, reshaped here to one bullet per author.
         # PATCH the release body so the published notes carry the reshaped section.
         run: |
           python3 <<'PY' > new_body.md
@@ -45,8 +45,8 @@ jobs:
               re.DOTALL,
           )
           def reshape(match):
-              names = [n.strip() for n in match.group(2).split(",") if n.strip()]
-              bullets = "\n".join(f"- {n}" for n in names)
+              names = [name.strip() for name in re.split(r",| and ", match.group(2)) if name.strip()]
+              bullets = "\n".join(f"- {name}" for name in names)
               return f"{match.group(1)}{bullets}{match.group(3)}"
           print(pattern.sub(reshape, body), end="")
           PY

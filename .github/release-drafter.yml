@@ -105,7 +105,7 @@ autolabeler:
       - "/^(feat|fix|refactor|perf|chore|build|ci|docs|style|test|revert|asset|writing|audio|tune)(\\(.+\\))?!:/i"
       - "/^SH-\\d+ (feat|fix|refactor|perf|chore|build|ci|docs|style|test|revert|asset|writing|audio|tune)(\\(.+\\))?!:/i"
 
-change-template: "- $TITLE (#$NUMBER) by @$AUTHOR"
+change-template: "- $CHANGE_TITLE ($CHANGE_REFERENCE) by $CHANGE_AUTHORS"
 change-title-escapes: '\<*_&'
 
 template: |
