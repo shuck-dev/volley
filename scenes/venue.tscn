@@ -293,6 +293,7 @@ shape = SubResource("RectangleShape2D_j16ra")
 position = Vector2(960, 0)
 
 [node name="VenueRightBoundShape" type="CollisionShape2D" parent="VenueRightBound" unique_id=1823696433]
+position = Vector2(20, 0)
 shape = SubResource("RectangleShape2D_j16ra")
 
 [node name="VenueFloor" type="Node2D" parent="." unique_id=529474721]
