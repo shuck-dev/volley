@@ -10,31 +10,31 @@
 [ext_resource type="Script" uid="uid://0ecjwavo8gf6" path="res://scripts/entities/paddle_drag_area.gd" id="13_dragarea"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
-radius = 60.0
+radius = 63.7
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_k7j1o"]
-size = Vector2(21, 128.1225)
+size = Vector2(22.3, 136)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_qaqj4"]
-radius = 110.89
+radius = 117.7
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_drag"]
-size = Vector2(240, 320)
+size = Vector2(255, 340)
 
-[node name="PlayerPaddle" type="CharacterBody2D" unique_id=1437655624 node_paths=PackedStringArray("low_anchor", "mid_anchor", "soul_catcher", "hit_sound", "sprite", "tracker", "racket_hitbox", "ground_ray", "swing_zone", "drag_area")]
+[node name="PlayerPaddle" type="CharacterBody2D" unique_id=1437655624 node_paths=PackedStringArray("low_anchor", "mid_anchor", "soul_catcher", "drag_area", "hit_sound", "sprite", "tracker", "racket_hitbox", "ground_ray", "swing_zone")]
 collision_layer = 4
 collision_mask = 0
 script = ExtResource("1_mo4dg")
 low_anchor = NodePath("LowRacketAnchor")
 mid_anchor = NodePath("MidRacketAnchor")
 soul_catcher = NodePath("SoulCatcher")
+drag_area = NodePath("DragArea")
 hit_sound = NodePath("HitSound")
 sprite = NodePath("Sprite")
 tracker = NodePath("HitTracker")
 racket_hitbox = NodePath("RacketHitbox")
 ground_ray = NodePath("GroundRay")
 swing_zone = NodePath("SwingZone")
-drag_area = NodePath("DragArea")
 metadata/_edit_group_ = true
 
 [node name="BodyCollision" type="CollisionShape2D" parent="." unique_id=1103894557]
@@ -42,15 +42,15 @@ shape = SubResource("CircleShape2D_body")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=955212656]
 texture_filter = 4
-scale = Vector2(0.245, 0.245)
+scale = Vector2(0.26, 0.26)
 sprite_frames = ExtResource("4_samframes")
 animation = &"ready_flying"
 
 [node name="LowRacketAnchor" type="Marker2D" parent="." unique_id=2002814800]
-position = Vector2(-20, 59.29)
+position = Vector2(-21.2, 62.9)
 
 [node name="MidRacketAnchor" type="Marker2D" parent="." unique_id=1540538403]
-position = Vector2(-20, 8.580002)
+position = Vector2(-21.2, 9.1)
 
 [node name="HitSound" parent="." unique_id=804052244 instance=ExtResource("2_hit_sound")]
 
@@ -58,7 +58,7 @@ position = Vector2(-20, 8.580002)
 script = ExtResource("3_mo4dg")
 
 [node name="RacketHitbox" type="Area2D" parent="." unique_id=2060046537 node_paths=PackedStringArray("collision")]
-position = Vector2(-20, -39.04)
+position = Vector2(-21.2, -41.4)
 collision_layer = 8
 collision_mask = 2
 monitorable = false
@@ -70,17 +70,17 @@ position = Vector2(0, 0.101249695)
 shape = SubResource("RectangleShape2D_k7j1o")
 
 [node name="SwingZone" type="Area2D" parent="." unique_id=-1077560471]
-position = Vector2(120, -39.04)
+position = Vector2(127.3, -41.4)
 collision_layer = 8
 collision_mask = 2
 monitorable = false
 
 [node name="SwingCollision" type="CollisionShape2D" parent="SwingZone" unique_id=-1453029646]
-position = Vector2(-88, 0)
+position = Vector2(-93.4, 0)
 shape = SubResource("CircleShape2D_qaqj4")
 
 [node name="GroundRay" type="RayCast2D" parent="." unique_id=394874363]
-position = Vector2(-48, 115)
+position = Vector2(-51, 124)
 target_position = Vector2(0, 10)
 
 [node name="HoverBob" type="Node" parent="." unique_id=519261022 node_paths=PackedStringArray("sprite")]
@@ -92,7 +92,7 @@ script = ExtResource("7_8ruhj")
 metadata/_custom_type_script = "uid://rjwckeufs7oj"
 
 [node name="DragArea" type="Area2D" parent="." unique_id=1785203917]
-position = Vector2(-40, 0)
+position = Vector2(-42.4, 0)
 monitoring = false
 monitorable = false
 script = ExtResource("13_dragarea")
