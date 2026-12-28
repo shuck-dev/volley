@@ -135,6 +135,7 @@ func _wire_paddle() -> void:
 	autoplay_controller.paddle = player_paddle
 	soul_mote_field.catcher = player_paddle.soul_catcher
 	player_paddle.paddle_hit.connect(_on_paddle_hit)
+	player_paddle.takeover_requested.connect(autoplay_controller.toggle)
 
 
 func _start_autoplay() -> void:
