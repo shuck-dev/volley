@@ -31,7 +31,7 @@ func _process(_delta: float) -> void:
 	position = character.position + Vector2(0.0, _feet_alignment(character.scale.y))
 
 
-# Scaling moves the feet towards the centre, so the smaller ghost drops to stand level.
+# The sprite scales about its centre, so a different scale moves the feet off the floor line.
 func _feet_alignment(character_scale: float) -> float:
 	var ray: RayCast2D = paddle.ground_ray
 	var feet_y: float = ray.position.y + ray.target_position.y + FEET_BELOW_RAY
