@@ -1,7 +1,7 @@
 class_name PlayerPaddle
 extends Paddle
 
-## Emitted when the player steers or grabs Sam while [member input_blocked] is true.
+## Emitted when the player presses up, down or Sam himself while [member input_blocked] is true.
 signal takeover_requested
 
 ## Racket position while grounded-low, swapped in for crouch and low-hit animation states.
