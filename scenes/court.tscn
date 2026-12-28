@@ -61,7 +61,7 @@ color = Color(0.12, 0.15, 0.25, 1)
 [node name="Bounds" type="Node2D" parent="." unique_id=2106668171]
 
 [node name="RightWall" parent="Bounds" unique_id=1091055427 instance=ExtResource("28_wall")]
-position = Vector2(767, 139)
+position = Vector2(904, 139)
 
 [node name="CourtFloor" type="StaticBody2D" parent="Bounds" unique_id=1779452318]
 position = Vector2(0, 400)
