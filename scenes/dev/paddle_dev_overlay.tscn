@@ -4,12 +4,14 @@
 [ext_resource type="Script" uid="uid://vds1ga6lltxd" path="res://scripts/dev/overlays/racket_collider_overlay.gd" id="3_racket"]
 [ext_resource type="Script" uid="uid://buqpbmh1c35bs" path="res://scripts/dev/overlays/ground_ray_overlay.gd" id="4_ray"]
 [ext_resource type="Script" uid="uid://4xd1ibgc7g5s" path="res://scripts/dev/panels/animation_state_label.gd" id="5_label"]
+[ext_resource type="Script" uid="uid://dhpl75mo0feu0" path="res://scripts/dev/overlays/size_ghost_overlay.gd" id="6_ghost"]
 
-[node name="DevOverlay" type="Node2D" node_paths=PackedStringArray("racket_collider", "ray_overlay", "state_label")]
+[node name="DevOverlay" type="Node2D" node_paths=PackedStringArray("racket_collider", "ray_overlay", "state_label", "size_ghost")]
 script = ExtResource("1_pdo")
 racket_collider = NodePath("RacketColliderOverlay")
 ray_overlay = NodePath("GroundRayOverlay")
 state_label = NodePath("AnimationStateLabel")
+size_ghost = NodePath("SizeGhostOverlay")
 
 [node name="RacketColliderOverlay" type="Node2D" parent="."]
 script = ExtResource("3_racket")
@@ -19,4 +21,9 @@ script = ExtResource("4_ray")
 
 [node name="AnimationStateLabel" type="Label" parent="."]
 script = ExtResource("5_label")
+
+[node name="SizeGhostOverlay" type="AnimatedSprite2D" parent="."]
+modulate = Color(0.3, 0.9, 1, 0.5)
+texture_filter = 4
+script = ExtResource("6_ghost")
 
