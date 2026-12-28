@@ -52,7 +52,7 @@ texture = ExtResource("5_lawn")
 centered = false
 
 [node name="Tree" type="Sprite2D" parent="ParallaxGarden" unique_id=1404771460]
-position = Vector2(-940.9, -436.9)
+position = Vector2(-1045.1, -431.3)
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("4_tree")
 centered = false
