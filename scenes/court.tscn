@@ -19,10 +19,10 @@
 [ext_resource type="PackedScene" uid="uid://b2xhlvep7015i" path="res://scenes/effects/soul_mote_sound.tscn" id="43_mote_sound"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_court_floor"]
-size = Vector2(1600, 20)
+size = Vector2(1760, 20)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_court_drop"]
-size = Vector2(1567, 1110)
+size = Vector2(1760, 1110)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_venue_drop"]
 size = Vector2(3800, 1440)
@@ -67,6 +67,7 @@ position = Vector2(904, 139)
 position = Vector2(0, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Bounds/CourtFloor" unique_id=1779452319]
+position = Vector2(80, 0)
 shape = SubResource("RectangleShape2D_court_floor")
 
 [node name="MissZones" type="Node2D" parent="Bounds" unique_id=2106668172]
@@ -114,7 +115,7 @@ script = ExtResource("26_cdt")
 drop_priority = 30
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CourtDropTarget" unique_id=1418307811]
-position = Vector2(-16.5, -165)
+position = Vector2(80, -165)
 shape = SubResource("RectangleShape2D_court_drop")
 
 [node name="VenueDropTarget" type="Area2D" parent="." unique_id=1902001004]
