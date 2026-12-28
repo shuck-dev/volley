@@ -39,6 +39,35 @@ Move a date only when a project is done (it goes to Completed, `completedAt` car
 
 Warn when a project has no dates. A missing `startDate` or `targetDate` is a gap to surface in cycle prep or health reads, so Josh can set it against the initiative timeline.
 
+## Projection
+
+A project is created once its work is known, to fill the coming cycles. The projection covers the work beyond that. It has two parts, and the initiative's description holds both:
+
+- **Pace:** the number of projects finished per cycle. Contracted work that runs alongside does not count towards it.
+- **Allowance:** the number of projects expected but not known yet, such as polish.
+
+The initiative's target date follows from the pace, the allowance and the projects left. A new project uses up the allowance first. Once the allowance is gone, each new project adds its share of a cycle to the projection.
+
+When a project outgrows its date, Josh moves the date or splits the project. After every four cycles, the pace is reset to the number of projects finished.
+
+## Health updates
+
+At the end of each cycle, every project in progress and the active initiative get an update in Linear. An update has a health colour and up to four sentences.
+
+| Health | Meaning |
+|---|---|
+| On track | The remaining work fits the target date. |
+| At risk | The remaining work fits only if something changes. The update names the change. |
+| Off track | The remaining work does not fit. Josh moves the date or splits the project. |
+
+An update records the project management judgement that Linear cannot show: how sure the date is, which decision was made and why, and what is protected. It leads with a number, then says what the number means and what was decided. A number already visible in Linear appears only where the judgement rests on it. A project with nothing to add gets the colour alone.
+
+An example for a project at risk:
+
+> Two test frames were delivered in 8 days, and 8 animation states remain. Scope was raised from 3 issues to 5, so that proportions are settled before animation begins. The date is set by art pace and cannot be shortened with code time.
+
+Blockers and ordering problems are raised when they are found, not held for the update.
+
 ## Cycle management
 
 Cycles are the scheduling layer below projects. Shuck's cycles are two weeks long, run Tuesday through Monday, and use the Monday before the next cycle as a buffer day for closeout and planning.
