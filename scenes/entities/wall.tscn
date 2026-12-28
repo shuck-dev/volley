@@ -15,7 +15,7 @@ facing = Vector2(-1, 0)
 [node name="Sprite" type="Sprite2D" parent="." unique_id=1929291471]
 z_index = -100
 position = Vector2(-506.3, -673.1)
-scale = Vector2(0.8, 0.8)
+scale = Vector2(0.5351, 0.5351)
 texture = ExtResource("2_wall")
 centered = false
 
