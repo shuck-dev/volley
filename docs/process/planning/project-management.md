@@ -1,6 +1,6 @@
 # Project management
 
-How Shuck shapes, sizes, splits, names, and orders Linear projects, projects an initiative's end, and reports health. Issue-level guidance lives in [`issue-writing.md`](issue-writing.md); project management covers the layer above.
+How Shuck shapes, sizes, splits, names, and orders Linear projects, estimates an initiative's end, and reports health. Issue-level guidance lives in [`issue-writing.md`](issue-writing.md); project management covers the layer above.
 
 ## What a project holds
 
@@ -16,7 +16,7 @@ Foundations (Art Foundation, Music Direction) and ops projects (Demo Release, Se
 
 ## When to split, when not to
 
-Split when the project has grown past one milestone, when two scopes inside it now have different target dates, when the remaining work no longer fits the target date, or when the work has diverged into two things that happen to share a name.
+Split when the project has grown past one milestone, when two scopes inside it now have different target dates, or when the work has diverged into two things that happen to share a name. A project that is off track may also be split (see [Health updates](#health-updates)).
 
 Keep a project whole across disciplines. Court art and Court tech issues share one Court project, ordered with priority and `blocks`.
 
@@ -43,14 +43,14 @@ Warn when a project has no dates. A missing `startDate` or `targetDate` is a gap
 
 A project is created only once its work is known, and to fill cycles. The projection estimates how many cycles the initiative has left, including the work not known yet. It uses two numbers:
 
-- **Pace:** the number of projects finished per cycle. Contracted work that runs alongside does not count towards it.
+- **Pace:** the number of projects finished per cycle. Contracted work that runs alongside is left out of both the pace and the projects left.
 - **Allowance:** the number of projects expected but not known yet, such as polish.
 
 The projection is the projects left plus the allowance, divided by the pace. Josh sets the initiative's target date from it. A new project uses up the allowance first. Once the allowance is gone, each new project lengthens the projection. Polish is not cut to make a date.
 
 The pace is adjusted as projects finish. After every four cycles, it is reset to the projects finished in those cycles divided by four.
 
-The initiative's description holds the pace and the allowance because Linear has no field for them. Everything with a field or an update of its own stays out of the description.
+The initiative's description holds only what has no other home. The pace and the allowance are there because Linear has no field for them.
 
 ## Health updates
 
@@ -60,13 +60,13 @@ At the end of each cycle, every project in progress and the active initiative ge
 |---|---|
 | On track | The remaining work fits the target date. |
 | At risk | The remaining work fits only if something changes. The update names the change. |
-| Off track | The remaining work does not fit. Josh moves the date or splits the project. |
+| Off track | The remaining work does not fit. Josh moves the date or splits a project. |
 
 An update records the project management judgement that Linear cannot show: how sure the date is, which decision was made and why, and what is protected. It leads with a number, then says what the number means and what was decided. A number already visible in Linear appears only where the judgement rests on it. A project with nothing to add gets the colour alone.
 
 An example for a project at risk:
 
-> Two test frames were delivered in 8 days, and 8 animation states remain. Scope was raised from 3 issues to 5, so that proportions are settled before animation begins. The date is met only if frames are delivered faster than in the test, and code time cannot shorten it.
+> Two test frames were delivered in 8 days, and 8 animation states remain. Scope was raised from 3 issues to 5, so that proportions are settled before animation begins. The date is met only if the remaining frames are delivered faster than the test frames were. Extra code time would not shorten that work.
 
 Blockers and ordering problems are raised when they are found, not held for the update.
 
