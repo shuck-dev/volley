@@ -46,7 +46,6 @@ func _build_ui() -> void:
 	_add_checkbox("Show Racket Collider", _apply_racket_visible)
 	_add_checkbox("Show State Label", _apply_state_label_visible)
 	_add_checkbox("Show Ground Ray", _apply_ground_ray_visible)
-	_add_checkbox("Show Size Ghost", _apply_size_ghost_visible)
 
 	_readout_label = Label.new()
 	_readout_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -116,7 +115,3 @@ func _apply_state_label_visible(pressed: bool) -> void:
 
 func _apply_ground_ray_visible(pressed: bool) -> void:
 	_for_each_overlay("set_ground_ray_visible", pressed)
-
-
-func _apply_size_ghost_visible(pressed: bool) -> void:
-	_for_each_overlay("set_size_ghost_visible", pressed)
