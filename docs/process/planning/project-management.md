@@ -64,7 +64,7 @@ At the end of each cycle, every project in progress and the active initiative ge
 
 An update records the project management judgement that Linear cannot show: how sure the date is, which decision was made and why, and what is protected. It leads with a number, then says what the number means and what was decided. A number already visible in Linear appears only where the judgement rests on it. A project with nothing to add gets the colour alone.
 
-A made-up example for a project at risk:
+An example for a project at risk:
 
 > Two boss fights were finished at one cycle each. Scope was cut from 6 fights to 5, so that time for tuning is protected. Three fights remain with two cycles left. The date is met only if the last two fights are built together.
 
