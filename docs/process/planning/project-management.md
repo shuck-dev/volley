@@ -1,6 +1,6 @@
 # Project management
 
-How Shuck shapes, sizes, splits, names, and orders Linear projects. Issue-level guidance lives in [`issue-writing.md`](issue-writing.md); project management covers the layer above.
+How Shuck shapes, sizes, splits, names, and orders Linear projects, projects an initiative's end, and reports health. Issue-level guidance lives in [`issue-writing.md`](issue-writing.md); project management covers the layer above.
 
 ## What a project holds
 
@@ -16,7 +16,7 @@ Foundations (Art Foundation, Music Direction) and ops projects (Demo Release, Se
 
 ## When to split, when not to
 
-Split when the project has grown past one milestone, when two scopes inside it now have different target dates, or when the work has diverged into two things that happen to share a name.
+Split when the project has grown past one milestone, when two scopes inside it now have different target dates, when the remaining work no longer fits the target date, or when the work has diverged into two things that happen to share a name.
 
 Keep a project whole across disciplines. Court art and Court tech issues share one Court project, ordered with priority and `blocks`.
 
@@ -41,14 +41,16 @@ Warn when a project has no dates. A missing `startDate` or `targetDate` is a gap
 
 ## Projection
 
-A project is created once its work is known, to fill the coming cycles. The projection covers the work beyond that. It has two parts, and the initiative's description holds both:
+A project is created only once its work is known, and to fill cycles. The projection estimates how many cycles the initiative has left, including the work not known yet. It uses two numbers:
 
 - **Pace:** the number of projects finished per cycle. Contracted work that runs alongside does not count towards it.
 - **Allowance:** the number of projects expected but not known yet, such as polish.
 
-The initiative's target date follows from the pace, the allowance and the projects left. A new project uses up the allowance first. Once the allowance is gone, each new project adds its share of a cycle to the projection.
+The projection is the projects left plus the allowance, divided by the pace. Josh sets the initiative's target date from it. A new project uses up the allowance first. Once the allowance is gone, each new project lengthens the projection. Polish is not cut to make a date.
 
-When a project outgrows its date, Josh moves the date or splits the project. After every four cycles, the pace is reset to the number of projects finished.
+The pace is adjusted as projects finish. After every four cycles, it is reset to the projects finished in those cycles divided by four.
+
+The initiative's description holds the pace and the allowance because Linear has no field for them. Everything with a field or an update of its own stays out of the description.
 
 ## Health updates
 
@@ -64,7 +66,7 @@ An update records the project management judgement that Linear cannot show: how 
 
 An example for a project at risk:
 
-> Two test frames were delivered in 8 days, and 8 animation states remain. Scope was raised from 3 issues to 5, so that proportions are settled before animation begins. The date is set by art pace and cannot be shortened with code time.
+> Two test frames were delivered in 8 days, and 8 animation states remain. Scope was raised from 3 issues to 5, so that proportions are settled before animation begins. The date is met only if frames are delivered faster than in the test, and code time cannot shorten it.
 
 Blockers and ordering problems are raised when they are found, not held for the update.
 
