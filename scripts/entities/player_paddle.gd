@@ -1,6 +1,9 @@
 class_name PlayerPaddle
 extends Paddle
 
+## Emitted when the player presses up, down or Sam himself while [member input_blocked] is true.
+signal takeover_requested
+
 ## Racket position while grounded-low, swapped in for crouch and low-hit animation states.
 @export var low_anchor: Marker2D
 
@@ -65,6 +68,9 @@ func low_stance_offset_y() -> float:
 
 
 func _physics_move(delta: float) -> void:
+	if input_blocked and _is_steering_just_pressed():
+		takeover_requested.emit()
+
 	if input_blocked:
 		_is_dragged = false
 
@@ -118,10 +124,17 @@ func _is_crouching() -> bool:
 
 func _on_drag_area_pressed(press_position: Vector2) -> void:
 	if input_blocked:
-		return
+		takeover_requested.emit()
 
 	_is_dragged = true
 	_drag_grip_y = press_position.y - global_position.y
+
+
+# A key already held as autoplay turns on is no new press, so it does not turn autoplay off again.
+func _is_steering_just_pressed() -> bool:
+	return (
+		Input.is_action_just_pressed(&"paddle_up") or Input.is_action_just_pressed(&"paddle_down")
+	)
 
 
 func _steering_direction(delta: float) -> float:
