@@ -4,7 +4,7 @@ const PLAYER_PADDLE_SCENE: PackedScene = preload("res://scenes/entities/player_p
 const HOLD_FRAMES: int = 5
 
 
-func test_sam_asks_for_takeover_once_when_up_is_held_while_input_is_blocked() -> void:
+func test_player_takes_over_once_when_holding_up_while_input_is_blocked() -> void:
 	BallTestHelpers.use_autoloads(self, [BallTestHelpers.make_ball_item("ball_alpha")])
 
 	var sam: PlayerPaddle = PLAYER_PADDLE_SCENE.instantiate()
