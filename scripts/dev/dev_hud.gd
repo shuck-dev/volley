@@ -181,6 +181,7 @@ func _attach_overlay(paddle: Paddle) -> DevOverlay:
 	overlay.racket_collider.racket_hitbox = paddle.racket_hitbox
 	overlay.ray_overlay.ground_ray = paddle.ground_ray
 	overlay.state_label.sprite = paddle.sprite
+	overlay.size_ghost.paddle = paddle
 
 	paddle.add_child(overlay)
 
