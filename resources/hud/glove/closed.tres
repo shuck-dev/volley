@@ -2,8 +2,10 @@
 
 [ext_resource type="Script" uid="uid://cksafa1yxiiee" path="res://scripts/hud/cursor/glove_gesture.gd" id="1_gesture"]
 [ext_resource type="Texture2D" uid="uid://cnrja1boky37b" path="res://assets/ui/glove/glove_closed.tmp.png" id="2_art"]
+[ext_resource type="Texture2D" uid="uid://bokphkt5jjlca" path="res://assets/ui/glove/glove_closed_back.tmp.png" id="3_back"]
 
 [resource]
 script = ExtResource("1_gesture")
 art = ExtResource("2_art")
-hotspot = Vector2(28, 16)
+hotspot = Vector2(24, 24)
+back_art = ExtResource("3_back")

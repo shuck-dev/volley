@@ -11,11 +11,12 @@
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_hand"]
 shader = ExtResource("6_pixels")
 
-[node name="PluckGlove" type="CanvasLayer" unique_id=1694001478 node_paths=PackedStringArray("hand")]
+[node name="PluckGlove" type="CanvasLayer" unique_id=1694001478 node_paths=PackedStringArray("hand", "palm")]
 physics_interpolation_mode = 2
 layer = 100
 script = ExtResource("1_glove")
 hand = NodePath("Hand")
+palm = NodePath("BehindBall/Palm")
 gestures = Dictionary[int, ExtResource("2_gesture")]({
 2: ExtResource("4_clasp")
 })
@@ -27,4 +28,13 @@ texture_filter = 4
 material = SubResource("ShaderMaterial_hand")
 texture = ExtResource("7_art")
 centered = false
-offset = Vector2(-28, -16)
+offset = Vector2(-25, -13)
+
+[node name="BehindBall" type="CanvasLayer" parent="." unique_id=1694001481]
+layer = 2
+
+[node name="Palm" type="Sprite2D" parent="BehindBall" unique_id=1694001482]
+texture_filter = 4
+material = SubResource("ShaderMaterial_hand")
+centered = false
+offset = Vector2(-24, -24)
