@@ -238,18 +238,18 @@ func _create_ball(ball_key: String, spawn_position: Vector2, initial_velocity: V
 
 
 func _load_resting_balls() -> void:
-	var court_keys: Array[String] = BallManager.get_balls_in(Placement.Location.ON_COURT)
+	var stacked_keys: Array[String] = BallManager.get_balls_in(Placement.Location.ON_COURT)
 	var loose_keys: Array[String] = BallManager.get_balls_in(Placement.Location.LOOSE_IN_VENUE)
 
-	# A save made while a ball is in the hand leaves it stored, with no spot to return to.
-	court_keys.append_array(BallManager.get_balls_in(Placement.Location.STORED))
+	# Grabbing a loose ball stores it and drops its spot, so a save made mid-grab keeps it stored.
+	stacked_keys.append_array(BallManager.get_balls_in(Placement.Location.STORED))
 
 	if UpgradeManager.is_owned(UpgradeManager.FETCHER_DOG_KEY):
-		_load_fetched_balls(court_keys + loose_keys)
+		_load_fetched_balls(stacked_keys + loose_keys)
 
 		return
 
-	_load_court_balls(court_keys)
+	_load_court_balls(stacked_keys)
 	_load_loose_balls(loose_keys)
 
 
