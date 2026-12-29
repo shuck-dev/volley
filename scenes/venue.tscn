@@ -24,6 +24,7 @@
 [ext_resource type="Script" uid="uid://gm7fse6d47m5" path="res://scripts/hud/autoplay_button.gd" id="29_autoplay_button"]
 [ext_resource type="Script" uid="uid://m7edj387vrpv" path="res://scripts/progression/post_session/play_rate_recorder.gd" id="30_play_rate_recorder"]
 [ext_resource type="Script" uid="uid://b7mcb18fq4bnx" path="res://scripts/progression/post_session/return_notice.gd" id="31_return_notice"]
+[ext_resource type="PackedScene" uid="uid://bfjbxuxsd2bao" path="res://scenes/hud/pluck_glove.tscn" id="32_glove"]
 
 [sub_resource type="Gradient" id="Gradient_star_rim"]
 offsets = PackedFloat32Array(0, 0.3, 0.7, 1)
@@ -60,6 +61,9 @@ held_layer = NodePath("HeldLayer")
 physics_interpolation_mode = 2
 layer = 2
 follow_viewport_enabled = true
+
+[node name="PluckGlove" parent="." unique_id=1694001480 node_paths=PackedStringArray("drag_controller") instance=ExtResource("32_glove")]
+drag_controller = NodePath("../ItemDragController")
 
 [node name="VenueItems" type="Node2D" parent="." unique_id=1861158723 node_paths=PackedStringArray("drag_controller", "court", "item_spawn", "dog_rest")]
 script = ExtResource("23_placer")

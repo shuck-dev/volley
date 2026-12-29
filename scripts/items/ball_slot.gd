@@ -14,6 +14,7 @@ const ICON_DIR: String = "res://assets/balls/"
 
 var _ball_key: String = ""
 var _icon_hidden: bool = false
+var _is_locked: bool = false
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -40,6 +41,12 @@ func set_icon_hidden(is_hidden: bool) -> void:
 	_apply_icon()
 
 
+## Marks the shown ball as one the player cannot take yet, so the cursor offers no grab.
+func set_locked(is_locked: bool) -> void:
+	_is_locked = is_locked
+	_apply_icon()
+
+
 ## The icon art for [param ball_key]'s kind, or null when it has none.
 static func icon_for(ball_key: String) -> Texture2D:
 	var path: String = ICON_DIR + BallKey.base_key(ball_key) + ".png"
@@ -48,9 +55,10 @@ static func icon_for(ball_key: String) -> Texture2D:
 
 
 func _apply_icon() -> void:
-	if _ball_key.is_empty() or _icon_hidden:
-		icon.texture = null
+	var is_shown: bool = not _ball_key.is_empty() and not _icon_hidden
 
-		return
+	icon.texture = icon_for(_ball_key) if is_shown else null
 
-	icon.texture = icon_for(_ball_key)
+	mouse_default_cursor_shape = (
+		Control.CURSOR_POINTING_HAND if is_shown and not _is_locked else Control.CURSOR_ARROW
+	)

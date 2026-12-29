@@ -156,6 +156,8 @@ func _process(delta: float) -> void:
 
 	_swing_needle(delta)
 
+	hopper_grab.input_pickable = not _loaded_balls().is_empty()
+
 	if _can_break() and _wear.run_for(delta, knob.notch == knob.highest_notch):
 		_break()
 

@@ -162,6 +162,8 @@ func refund() -> void:
 	_is_paid = false
 	_is_refunding = true
 
+	ball_slot.set_locked(true)
+
 	refund_owed.emit(self)
 
 
@@ -200,3 +202,4 @@ func _refresh_case_overlay() -> void:
 		return
 
 	case_overlay.visible = ball_definition != null and not can_be_owned()
+	ball_slot.set_locked(case_overlay.visible)
