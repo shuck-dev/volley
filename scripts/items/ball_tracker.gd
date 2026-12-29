@@ -241,6 +241,9 @@ func _load_resting_balls() -> void:
 	var court_keys: Array[String] = BallManager.get_balls_in(Placement.Location.ON_COURT)
 	var loose_keys: Array[String] = BallManager.get_balls_in(Placement.Location.LOOSE_IN_VENUE)
 
+	# A save made while a ball is in the hand leaves it stored, with no spot to return to.
+	court_keys.append_array(BallManager.get_balls_in(Placement.Location.STORED))
+
 	if UpgradeManager.is_owned(UpgradeManager.FETCHER_DOG_KEY):
 		_load_fetched_balls(court_keys + loose_keys)
 
