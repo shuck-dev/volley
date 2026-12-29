@@ -59,7 +59,7 @@ held_layer = NodePath("HeldLayer")
 
 [node name="HeldLayer" type="CanvasLayer" parent="ItemDragController" unique_id=171716733]
 physics_interpolation_mode = 2
-layer = 3
+layer = 2
 follow_viewport_enabled = true
 
 [node name="PluckGlove" parent="." unique_id=1694001480 node_paths=PackedStringArray("drag_controller") instance=ExtResource("32_glove")]

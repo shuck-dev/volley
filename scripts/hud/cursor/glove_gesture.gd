@@ -8,8 +8,3 @@ extends Resource
 
 ## The art pixel that points, and where a held ball sits.
 @export var hotspot: Vector2
-
-@export_group("Optional")
-
-## The part of the hand behind a held ball, matching [member art] in size.
-@export var back_art: Texture2D

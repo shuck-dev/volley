@@ -9,9 +9,6 @@ extends CanvasLayer
 ## The sprite that shows the glove.
 @export var hand: Sprite2D
 
-## The sprite for the part of the glove behind a held ball.
-@export var palm: Sprite2D
-
 @export_group("Gestures")
 ## The pose for each cursor shape a control or the venue can ask for.
 @export var gestures: Dictionary[Input.CursorShape, GloveGesture] = {}
@@ -31,7 +28,6 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	hand.visible = _is_pointer_inside and not PointerTracker.is_touch()
-	palm.visible = hand.visible
 
 	if not hand.visible:
 		return
@@ -82,9 +78,6 @@ func _show_gesture(gesture: GloveGesture) -> void:
 	hand.texture = gesture.art
 	hand.offset = -gesture.hotspot
 
-	palm.texture = gesture.back_art
-	palm.offset = hand.offset
-
 
 # Landing on whole screen pixels keeps the art crisp as the hand moves.
 func _follow_pointer() -> void:
@@ -92,4 +85,3 @@ func _follow_pointer() -> void:
 	var screen_position: Vector2 = to_screen * get_viewport().get_mouse_position()
 
 	hand.position = to_screen.affine_inverse() * screen_position.round()
-	palm.position = hand.position
