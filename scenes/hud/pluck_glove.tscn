@@ -17,9 +17,9 @@ holding_hand = NodePath("Hands/Holding")
 pointing_hand = NodePath("Hands/Pointing")
 
 [node name="Hands" type="Node2D" parent="." unique_id=1694001479]
+texture_filter = 4
 
 [node name="Resting" type="Sprite2D" parent="Hands" unique_id=1694001483]
-texture_filter = 4
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("2_open")
 centered = false
@@ -27,7 +27,6 @@ offset = Vector2(-38, -54)
 
 [node name="Reaching" type="Sprite2D" parent="Hands" unique_id=1694001484]
 visible = false
-texture_filter = 4
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("3_clasp")
 centered = false
@@ -35,7 +34,6 @@ offset = Vector2(-38, -54)
 
 [node name="Holding" type="Sprite2D" parent="Hands" unique_id=1694001485]
 visible = false
-texture_filter = 4
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("4_closed")
 centered = false
@@ -43,7 +41,6 @@ offset = Vector2(-38, -54)
 
 [node name="Pointing" type="Sprite2D" parent="Hands" unique_id=1694001486]
 visible = false
-texture_filter = 4
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("5_point")
 centered = false

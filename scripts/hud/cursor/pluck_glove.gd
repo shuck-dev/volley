@@ -108,6 +108,7 @@ func _unlock_pointer() -> void:
 		# A browser can grant the capture after a short payment is already over.
 		get_tree().create_timer(LATE_CAPTURE_SECONDS).timeout.connect(_hide_pointer)
 	elif Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+		# A SpinBox shows the pointer again after a drag.
 		_hide_pointer()
 
 
