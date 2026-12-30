@@ -108,6 +108,14 @@ func is_carrying(ball_key: String) -> bool:
 	return _purchasing_item != null and _purchasing_item.carried_key == ball_key
 
 
+## The item whose price is still streaming in, or null when the player is not paying for one.
+func item_being_paid_for() -> ShopItem:
+	if _purchasing_item == null or not _purchasing_item.carried_key.is_empty():
+		return null
+
+	return _purchasing_item
+
+
 ## Rolls a fresh offering onto the shelf, charging for every restock after the first.
 func restock() -> void:
 	if _purchasing_item != null:

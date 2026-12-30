@@ -6,6 +6,9 @@ extends CanvasLayer
 ## Carries the ball the player holds.
 @export var drag_controller: ItemDragController
 
+## The shop the player buys balls from.
+@export var shop: Shop
+
 ## The sprite that shows the glove.
 @export var hand: Sprite2D
 
@@ -30,6 +33,15 @@ func _process(_delta: float) -> void:
 	hand.visible = _is_pointer_inside and not PointerTracker.is_touch()
 
 	if not hand.visible:
+		return
+
+	var item: ShopItem = shop.item_being_paid_for()
+
+	if item != null:
+		_show_gesture(holding_gesture)
+
+		hand.position = item.soul_target()
+
 		return
 
 	_show_gesture(_current_gesture())

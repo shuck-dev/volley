@@ -62,8 +62,9 @@ physics_interpolation_mode = 2
 layer = 2
 follow_viewport_enabled = true
 
-[node name="PluckGlove" parent="." unique_id=1694001480 node_paths=PackedStringArray("drag_controller") instance=ExtResource("32_glove")]
+[node name="PluckGlove" parent="." unique_id=1694001480 node_paths=PackedStringArray("drag_controller", "shop") instance=ExtResource("32_glove")]
 drag_controller = NodePath("../ItemDragController")
+shop = NodePath("../InterfaceLayer/Shop")
 
 [node name="VenueItems" type="Node2D" parent="." unique_id=1861158723 node_paths=PackedStringArray("drag_controller", "court", "item_spawn", "dog_rest")]
 script = ExtResource("23_placer")

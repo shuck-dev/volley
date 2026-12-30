@@ -9,7 +9,7 @@
 
 [node name="PluckGlove" type="CanvasLayer" unique_id=1694001478 node_paths=PackedStringArray("hand")]
 physics_interpolation_mode = 2
-layer = 100
+layer = 129
 script = ExtResource("1_glove")
 hand = NodePath("Hand")
 gestures = Dictionary[int, ExtResource("2_gesture")]({
