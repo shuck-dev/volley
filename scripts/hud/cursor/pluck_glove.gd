@@ -33,7 +33,8 @@ func _process(_delta: float) -> void:
 		return
 
 	_show_gesture(_current_gesture())
-	_follow_pointer()
+
+	hand.position = get_viewport().get_mouse_position()
 
 
 func _physics_process(_delta: float) -> void:
@@ -77,11 +78,3 @@ func _current_gesture() -> GloveGesture:
 func _show_gesture(gesture: GloveGesture) -> void:
 	hand.texture = gesture.art
 	hand.offset = -gesture.hotspot
-
-
-# Landing on whole screen pixels keeps the art crisp as the hand moves.
-func _follow_pointer() -> void:
-	var to_screen: Transform2D = get_viewport().get_final_transform()
-	var screen_position: Vector2 = to_screen * get_viewport().get_mouse_position()
-
-	hand.position = to_screen.affine_inverse() * screen_position.round()
