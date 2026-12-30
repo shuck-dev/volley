@@ -1,18 +1,17 @@
-name-template: "$NEXT_PATCH_VERSION"
-tag-template: "$NEXT_PATCH_VERSION"
+name-template: "$RESOLVED_VERSION"
+tag-template: "v$RESOLVED_VERSION"
 
-# Release-drafter requires these, but Josh picks the real tag and title at publish time.
-version-resolver:
-  default: patch
-
+# A category with no semver-increment counts as a patch, and a major version is set by hand.
 categories:
   - title: "Breaking Changes"
     exclusive: true
+    semver-increment: "minor"
     when:
       labels:
         - "breaking"
   - title: "Features"
     exclusive: true
+    semver-increment: "minor"
     when:
       labels:
         - "feature"
@@ -108,15 +107,4 @@ autolabeler:
 change-template: "- $CHANGE_TITLE ($CHANGE_REFERENCE) by $CHANGE_AUTHORS"
 change-title-escapes: '\<*_&'
 
-template: |
-  $CHANGES
-
-  ## Contributors
-
-  Thanks to everyone whose work shipped in this release:
-
-  <!-- CONTRIBUTORS_LIST -->
-  $CONTRIBUTORS
-  <!-- /CONTRIBUTORS_LIST -->
-
-  **Full changelog:** https://github.com/$OWNER/$REPOSITORY/compare/$PREVIOUS_TAG...v$RESOLVED_VERSION
+template: "$CHANGES"
