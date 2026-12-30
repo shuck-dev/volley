@@ -3,62 +3,63 @@
 class_name PluckGlove
 extends CanvasLayer
 
+const LATE_CAPTURE_SECONDS: float = 0.5
+
 ## Carries the ball the player holds.
 @export var drag_controller: ItemDragController
 
 ## The shop the player buys balls from.
 @export var shop: Shop
 
-## The sprite that shows the glove.
-@export var hand: Sprite2D
+@export_group("Hands")
+## Holds every pose of the hand.
+@export var hands: Node2D
 
-@export_group("Gestures")
-## The pose the hand takes for each cursor shape.
-@export var gestures: Dictionary[Input.CursorShape, GloveGesture] = {}
+## The hand with nothing to do.
+@export var resting_hand: Sprite2D
 
-## The pose for a cursor shape with no gesture of its own.
-@export var resting_gesture: GloveGesture
+## The hand opened over a ball the player can take.
+@export var reaching_hand: Sprite2D
 
-## The pose around a held ball.
-@export var holding_gesture: GloveGesture
+## The hand closed around a ball.
+@export var holding_hand: Sprite2D
 
-## The pose over a button or slider the player can use.
-@export var pointing_gesture: GloveGesture
+## The hand pointing at a button or slider.
+@export var pointing_hand: Sprite2D
 
 var _is_pointer_inside: bool = true
 var _is_pointer_captured: bool = false
 
 
 func _ready() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+	_hide_pointer()
 
 
 func _process(_delta: float) -> void:
 	var is_mouse: bool = not PointerTracker.is_touch()
 	var item: ShopItem = shop.item_being_paid_for() if is_mouse else null
 
-	hand.visible = is_mouse and (_is_pointer_inside or item != null)
+	hands.visible = is_mouse and (_is_pointer_inside or item != null)
 
 	if item != null:
-		_show_gesture(holding_gesture)
+		_show_only(holding_hand)
 
-		hand.position = item.soul_target()
-		_lock_pointer(hand.position)
+		hands.position = item.soul_target()
+		_lock_pointer(hands.position)
 
 		return
 
 	_unlock_pointer()
 
-	if not hand.visible:
+	if not hands.visible:
 		return
 
-	_show_gesture(_current_gesture())
+	_show_only(_current_hand())
 
-	hand.position = get_viewport().get_mouse_position()
+	hands.position = get_viewport().get_mouse_position()
 
 
 func _physics_process(_delta: float) -> void:
-	# A touch shows no glove, and changing the shape would send a mouse event that ends the touch.
 	if PointerTracker.is_touch():
 		return
 
@@ -89,32 +90,47 @@ func _exit_tree() -> void:
 
 func _lock_pointer(viewport_position: Vector2) -> void:
 	# A browser can only capture the pointer, and capturing it on a desktop moves it to the centre.
-	if not OS.has_feature("web"):
-		get_viewport().warp_mouse(viewport_position)
-	elif not _is_pointer_captured:
-		_is_pointer_captured = true
+	if OS.has_feature("web"):
+		if not _is_pointer_captured:
+			_is_pointer_captured = true
 
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif get_window().has_focus():
+		get_viewport().warp_mouse(viewport_position)
 
 
 func _unlock_pointer() -> void:
-	if not _is_pointer_captured:
+	if _is_pointer_captured:
+		_is_pointer_captured = false
+
+		_hide_pointer()
+
+		# A browser can grant the capture after a short payment is already over.
+		get_tree().create_timer(LATE_CAPTURE_SECONDS).timeout.connect(_hide_pointer)
+	elif Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+		_hide_pointer()
+
+
+func _hide_pointer() -> void:
+	if _is_pointer_captured:
 		return
 
-	_is_pointer_captured = false
-
+	# On the web only a change of mode lets a capture go, and a late one still reads as hidden.
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 
 
-func _current_gesture() -> GloveGesture:
-	# A hovered button asks for its own shape, which would open the hand around a held ball.
+func _current_hand() -> Sprite2D:
 	if drag_controller.is_holding():
-		return holding_gesture
+		return holding_hand
 
 	if _is_over_usable_control():
-		return pointing_gesture
+		return pointing_hand
 
-	return gestures.get(Input.get_current_cursor_shape(), resting_gesture)
+	if Input.get_current_cursor_shape() == Input.CURSOR_POINTING_HAND:
+		return reaching_hand
+
+	return resting_hand
 
 
 func _is_over_usable_control() -> bool:
@@ -124,9 +140,11 @@ func _is_over_usable_control() -> bool:
 	if button != null:
 		return not button.disabled
 
-	return hovered is Slider
+	var slider := hovered as Slider
+
+	return slider != null and slider.editable
 
 
-func _show_gesture(gesture: GloveGesture) -> void:
-	hand.texture = gesture.art
-	hand.offset = -gesture.hotspot
+func _show_only(shown_hand: Sprite2D) -> void:
+	for hand: Sprite2D in [resting_hand, reaching_hand, holding_hand, pointing_hand]:
+		hand.visible = hand == shown_hand
