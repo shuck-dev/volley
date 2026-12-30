@@ -6,6 +6,7 @@
 [ext_resource type="Resource" uid="uid://c7a0wp7hpmr3" path="res://resources/hud/glove/clasp.tres" id="4_clasp"]
 [ext_resource type="Resource" uid="uid://xgao1n0etsjv" path="res://resources/hud/glove/closed.tres" id="5_closed"]
 [ext_resource type="Texture2D" uid="uid://byj4bg885be53" path="res://assets/ui/glove/glove_open.tmp.png" id="7_art"]
+[ext_resource type="Resource" uid="uid://1dxwefd6aqfo" path="res://resources/hud/glove/point.tres" id="8_point"]
 
 [node name="PluckGlove" type="CanvasLayer" unique_id=1694001478 node_paths=PackedStringArray("hand")]
 physics_interpolation_mode = 2
@@ -17,6 +18,7 @@ gestures = Dictionary[int, ExtResource("2_gesture")]({
 })
 resting_gesture = ExtResource("3_open")
 holding_gesture = ExtResource("5_closed")
+pointing_gesture = ExtResource("8_point")
 
 [node name="Hand" type="Sprite2D" parent="." unique_id=1694001479]
 texture_filter = 4

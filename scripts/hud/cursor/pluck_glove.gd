@@ -22,7 +22,11 @@ extends CanvasLayer
 ## The pose around a held ball.
 @export var holding_gesture: GloveGesture
 
+## The pose over a button or slider the player can use.
+@export var pointing_gesture: GloveGesture
+
 var _is_pointer_inside: bool = true
+var _is_pointer_captured: bool = false
 
 
 func _ready() -> void:
@@ -30,18 +34,22 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	hand.visible = _is_pointer_inside and not PointerTracker.is_touch()
+	var is_mouse: bool = not PointerTracker.is_touch()
+	var item: ShopItem = shop.item_being_paid_for() if is_mouse else null
 
-	if not hand.visible:
-		return
-
-	var item: ShopItem = shop.item_being_paid_for()
+	hand.visible = is_mouse and (_is_pointer_inside or item != null)
 
 	if item != null:
 		_show_gesture(holding_gesture)
 
 		hand.position = item.soul_target()
+		_lock_pointer(hand.position)
 
+		return
+
+	_unlock_pointer()
+
+	if not hand.visible:
 		return
 
 	_show_gesture(_current_gesture())
@@ -79,12 +87,44 @@ func _exit_tree() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
+func _lock_pointer(viewport_position: Vector2) -> void:
+	# A browser can only capture the pointer, and capturing it on a desktop moves it to the centre.
+	if not OS.has_feature("web"):
+		get_viewport().warp_mouse(viewport_position)
+	elif not _is_pointer_captured:
+		_is_pointer_captured = true
+
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _unlock_pointer() -> void:
+	if not _is_pointer_captured:
+		return
+
+	_is_pointer_captured = false
+
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+
+
 func _current_gesture() -> GloveGesture:
 	# A hovered button asks for its own shape, which would open the hand around a held ball.
 	if drag_controller.is_holding():
 		return holding_gesture
 
+	if _is_over_usable_control():
+		return pointing_gesture
+
 	return gestures.get(Input.get_current_cursor_shape(), resting_gesture)
+
+
+func _is_over_usable_control() -> bool:
+	var hovered: Control = get_viewport().gui_get_hovered_control()
+	var button := hovered as BaseButton
+
+	if button != null:
+		return not button.disabled
+
+	return hovered is Slider
 
 
 func _show_gesture(gesture: GloveGesture) -> void:

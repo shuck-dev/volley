@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="GloveGesture" format=3 uid="uid://1dxwefd6aqfo"]
+
+[ext_resource type="Script" uid="uid://cksafa1yxiiee" path="res://scripts/hud/cursor/glove_gesture.gd" id="1_gesture"]
+[ext_resource type="Texture2D" uid="uid://5r0knn2t4c0r" path="res://assets/ui/glove/glove_point.tmp.png" id="2_art"]
+
+[resource]
+script = ExtResource("1_gesture")
+art = ExtResource("2_art")
+hotspot = Vector2(12, 10)
