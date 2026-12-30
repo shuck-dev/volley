@@ -2,6 +2,9 @@
 
 extends Node
 
+# Godot's own InputEvent.DEVICE_ID_INTERNAL, which scripts cannot read.
+const ENGINE_DEVICE_ID: int = -2
+
 var _position := Vector2.ZERO
 var _from_touch := false
 
@@ -11,6 +14,10 @@ func _input(event: InputEvent) -> void:
 	var pointer := event as InputEventMouse
 
 	if pointer == null:
+		return
+
+	# A changed cursor shape makes the engine send a mouse move, which would end a touch.
+	if pointer.device == ENGINE_DEVICE_ID:
 		return
 
 	_position = pointer.position
