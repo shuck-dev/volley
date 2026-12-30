@@ -6,4 +6,4 @@
 [resource]
 script = ExtResource("1_gesture")
 art = ExtResource("2_art")
-hotspot = Vector2(16, 26)
+hotspot = Vector2(19, 27)
