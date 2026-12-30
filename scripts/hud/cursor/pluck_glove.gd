@@ -3,14 +3,14 @@
 class_name PluckGlove
 extends CanvasLayer
 
-## Tells the glove when the player holds a ball.
+## Carries the ball the player holds.
 @export var drag_controller: ItemDragController
 
 ## The sprite that shows the glove.
 @export var hand: Sprite2D
 
 @export_group("Gestures")
-## The pose for each cursor shape a control or the venue can ask for.
+## The pose the hand takes for each cursor shape.
 @export var gestures: Dictionary[Input.CursorShape, GloveGesture] = {}
 
 ## The pose for a cursor shape with no gesture of its own.

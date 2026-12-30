@@ -3,8 +3,8 @@
 class_name GloveGesture
 extends Resource
 
-## The pose, drawn at two art pixels per screen pixel in a 1080p window.
+## The drawing of the hand in this pose.
 @export var art: Texture2D
 
-## The art pixel that points, and where a held ball sits.
+## Where the hand points from and holds a ball, measured on [member art].
 @export var hotspot: Vector2

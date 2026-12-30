@@ -41,7 +41,7 @@ func set_icon_hidden(is_hidden: bool) -> void:
 	_apply_icon()
 
 
-## Marks the shown ball as one the player cannot take yet, so the cursor offers no grab.
+## Marks the shown ball as one the player cannot take yet.
 func set_locked(is_locked: bool) -> void:
 	_is_locked = is_locked
 	_apply_icon()
