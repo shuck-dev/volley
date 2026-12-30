@@ -32,19 +32,19 @@ func _gui_input(event: InputEvent) -> void:
 ## Displays [param ball_key]'s icon, or clears the slot when [param ball_key] is empty.
 func set_displayed_key(ball_key: String) -> void:
 	_ball_key = ball_key
-	_apply_icon()
+	_refresh()
 
 
 ## Hides the icon while the ball is held elsewhere, the slot still keeping its ball.
 func set_icon_hidden(is_hidden: bool) -> void:
 	_icon_hidden = is_hidden
-	_apply_icon()
+	_refresh()
 
 
-## Marks the shown ball as one the player cannot take yet.
+## Sets whether the shown ball is out of the player's reach for now.
 func set_locked(is_locked: bool) -> void:
 	_is_locked = is_locked
-	_apply_icon()
+	_refresh()
 
 
 ## The icon art for [param ball_key]'s kind, or null when it has none.
@@ -54,7 +54,7 @@ static func icon_for(ball_key: String) -> Texture2D:
 	return load(path) if ResourceLoader.exists(path) else null
 
 
-func _apply_icon() -> void:
+func _refresh() -> void:
 	var is_shown: bool = not _ball_key.is_empty() and not _icon_hidden
 
 	icon.texture = icon_for(_ball_key) if is_shown else null

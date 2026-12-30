@@ -48,7 +48,7 @@ func _ready() -> void:
 
 	EconomyManager.soul_balance_changed.connect(_on_balance_changed)
 
-	_refresh_case_overlay()
+	_refresh_lock()
 
 
 # Undoes a purchase that is freed mid-way, as the venue closes.
@@ -82,7 +82,7 @@ func configure(definition: BallDefinition) -> void:
 	ball_slot.set_displayed_key(definition.key)
 	price_label.text = str(purchase_price())
 	_fit_width_to_price_tag()
-	_refresh_case_overlay()
+	_refresh_lock()
 
 
 ## Whether the player can afford the ball right now.
@@ -150,7 +150,7 @@ func mark_sold() -> void:
 func settle_refund() -> void:
 	_is_refunding = false
 
-	_refresh_case_overlay()
+	_refresh_lock()
 
 
 ## Sends this item's soul back, whether it was fully paid or still streaming in.
@@ -194,10 +194,10 @@ func _on_slot_pressed(_ball_key: String) -> void:
 
 
 func _on_balance_changed(_balance: int) -> void:
-	_refresh_case_overlay()
+	_refresh_lock()
 
 
-func _refresh_case_overlay() -> void:
+func _refresh_lock() -> void:
 	if _is_settling():
 		return
 
