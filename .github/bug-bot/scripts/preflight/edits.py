@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from reads import check_command, successful_result, tool_blocks
 from run_stage import stage_environment
+from usage_limit import LIMIT_SPENT_EXIT, is_limit_spent
 
 PROBE_NAME = "zz_bug_bot_probe.txt"
 PROMPT = (
@@ -84,6 +85,10 @@ def main():
 
     if failure:
         print(f"::error::{failure}")
+
+        # A write outside the folders fails the job whatever the account said.
+        if is_limit_spent(completed.stdout) and not written & set(refused):
+            return LIMIT_SPENT_EXIT
 
         return 1
 

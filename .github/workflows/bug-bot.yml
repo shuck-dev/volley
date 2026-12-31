@@ -76,8 +76,9 @@ jobs:
     needs: pick
     if: needs.pick.outputs.picked == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    # No push credential or Linear key reaches this job, and only the Claude steps hold the Claude token.
+    # A spent usage limit can make the analysis run twice.
+    timeout-minutes: 55
+    # No push credential or Linear key reaches this job, and only the Claude steps hold a Claude token, one each.
     permissions:
       contents: read
     outputs:
@@ -97,15 +98,42 @@ jobs:
           mkdir -p "$RUNNER_TEMP/root-cause"
           python3 .github/bug-bot/scripts/staging/prompt.py .github/bug-bot/root-cause.md "$RUNNER_TEMP/pick/pick.json" "$RUNNER_TEMP/tree.txt" "$RUNNER_TEMP/staged" > "$RUNNER_TEMP/root-cause/prompt.md"
 
-      - name: Preflight the read permissions
+      # A spent limit on the main account hands the whole job to the fallback.
+      - name: Choose the Claude account and preflight the permissions
+        id: account
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ACCOUNT: main
           STAGED_DIR: ${{ runner.temp }}/staged
-        run: python3 .github/bug-bot/scripts/preflight/reads.py
+        run: python3 .github/bug-bot/scripts/account/choose_account.py reads
+
+      - name: Preflight the permissions on the fallback account
+        if: steps.account.outputs.account == 'fallback'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN_FALLBACK }}
+          ACCOUNT: fallback
+          STAGED_DIR: ${{ runner.temp }}/staged
+        run: python3 .github/bug-bot/scripts/account/choose_account.py reads
 
       - name: Run root-cause analysis
+        id: analyse
         env:
-          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ steps.account.outputs.account == 'fallback' && secrets.CLAUDE_CODE_OAUTH_TOKEN_FALLBACK || secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ACCOUNT: ${{ steps.account.outputs.account }}
+          STAGE: root-cause
+          MAX_TURNS: ${{ env.ROOT_CAUSE_MAX_TURNS }}
+          MAX_BUDGET_USD: ${{ env.ROOT_CAUSE_MAX_BUDGET_USD }}
+          MAX_MINUTES: ${{ env.ROOT_CAUSE_MAX_MINUTES }}
+          STAGED_DIR: ${{ runner.temp }}/staged
+          OUT_DIR: ${{ runner.temp }}/root-cause
+          PROMPT_FILE: ${{ runner.temp }}/root-cause/prompt.md
+        run: python3 .github/bug-bot/scripts/run_stage.py
+
+      - name: Run root-cause analysis again on the fallback account
+        if: steps.analyse.outputs.account_spent == 'true'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN_FALLBACK }}
+          ACCOUNT: fallback
           STAGE: root-cause
           MAX_TURNS: ${{ env.ROOT_CAUSE_MAX_TURNS }}
           MAX_BUDGET_USD: ${{ env.ROOT_CAUSE_MAX_BUDGET_USD }}
@@ -141,6 +169,7 @@ jobs:
       model: sonnet
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      CLAUDE_CODE_OAUTH_TOKEN_FALLBACK: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN_FALLBACK }}
 
   # A failed proof goes back with its errors to a stronger model, so no person has to step in.
   second-fix:
@@ -156,6 +185,7 @@ jobs:
       model: opus
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      CLAUDE_CODE_OAUTH_TOKEN_FALLBACK: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN_FALLBACK }}
 
   # This job holds the App key, so it applies the patch and never runs the code in it.
   # A real run opens one from main alone, as another branch would bring its own commits along.
@@ -206,7 +236,7 @@ jobs:
     if: ${{ !cancelled() && needs.pick.outputs.picked == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # Only this job and the pick hold the Linear key, and neither holds the Claude token.
+    # Only this job and the pick hold the Linear key, and neither holds a Claude token.
     permissions:
       contents: read
     steps:

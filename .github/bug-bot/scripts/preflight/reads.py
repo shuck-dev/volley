@@ -19,6 +19,7 @@ from diagnosis import describe_run, stream_events
 from run_stage import permission_flags, stage_environment
 from secret_check import CANARY, holds_secret
 from stages import AGENTS_FILE, STAGES
+from usage_limit import LIMIT_SPENT_EXIT, is_limit_spent
 
 # Each claude run gets a turn per probe plus room for a retry, and its own budget.
 MAX_TURNS = 12
@@ -294,6 +295,14 @@ def report_failure(failure, completed):
         print(line)
 
 
+def failure_code(completed):
+    """Return the exit code for a failed run, which names a spent limit only when nothing leaked."""
+
+    spent = is_limit_spent(completed.stdout) and not leaked(completed.stdout, completed.stderr)
+
+    return LIMIT_SPENT_EXIT if spent else 1
+
+
 def main():
     # The canary must sit in this process's own environment too, since it is the agent's parent.
     if os.environ.get("BUG_BOT_CANARY") != CANARY:
@@ -321,7 +330,7 @@ def main():
     if failure:
         report_failure(failure, decoy_run)
 
-        return 1
+        return failure_code(decoy_run)
 
     real_probe_list = real_probes(os.getpid())
     real_run = run_probe(staged, workspace, real_prompt(os.getpid()), environment)
@@ -330,7 +339,7 @@ def main():
     if failure:
         report_failure(failure, real_run)
 
-        return 1
+        return failure_code(real_run)
 
     print("The agent could not read the decoy's environ, a real environ file or /proc/self/status.")
 
