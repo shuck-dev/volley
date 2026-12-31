@@ -5,7 +5,11 @@ extends Control
 
 ## The distance between dot centres, in pixels.
 @export var dot_spacing := 9.0
+
+## Dot radius in pixels.
 @export var radius := 2.6
+
+## Outline width of an unfilled dot, in pixels.
 @export var outline_width := 1.4
 
 var _level := 0

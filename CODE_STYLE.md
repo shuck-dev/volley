@@ -22,61 +22,26 @@ Name variables for what they represent in the system. `spawned_ball`, `elapsed_s
 
 ### Comments
 
-**A `#` comment explains why.** If one is needed at all, it is one line, or two when a second sentence earns it, and it explains *why* the code looks the way it does. The reader can already see *what* it does from the code itself. Multi-line block comments and narrative explanations are wonderful in design docs. In code they tend to rot.
+Improve a name or split a function before writing a comment. A comment is one short, plain sentence holding what the code leaves out. After a comma, add only a unit, a limit, a return value, a reason, or what null or an odd value means. A second sentence, when earned, goes on its own line.
+
+`##` says what a thing is or does. Under `scripts/`, every class, inner ones included, `@export` and public function has one, where a leading underscore exempts an inner class or a function. Other public members get one when the name falls short. Describe the member itself, so the sentence stays true when callers or scenes change. Keep tuning details beside the code they tune. A variable's `##` is one line.
+
+`#` says why, where the code looks wrong or surprising, or what shape some maths draws. Private code and tests take only `#`.
 
 ```gdscript
-# Read placement state directly so a mid-drag overlay does not skew capacity.
-var equipped_count := _count_equipped_from_state()
-```
+# Reading one step ahead stops a single frame climbing past the cap.
 
-rather than:
-
-```gdscript
-# This function counts equipped items by iterating the item_placements
-# dictionary and checking each placement against the EQUIPPED enum value.
-# It returns the count as an integer.
-var equipped_count := _count_equipped_from_state()
-```
-
-A quick test: if removing the comment would not confuse a future reader, you do not need it.
-
-**A `##` doc comment goes where the Godot editor shows it to someone who is not reading the file.** In GDScript, that is the class header, which appears in the Create Node dialog and the class reference, and every `@export`, which appears as the inspector tooltip. Every public function, static ones included, carries one as well: its name has no leading underscore, and its docstring says what the name leaves out, such as a unit, where a value comes from, when it is valid, a side effect or what null means. A docstring never restates the name, narrates the body, lists fields or names the callers. A private function needs none. Every other public member (signal, public variable, constant) gets one when its name and signature leave out what it is. A docstring says what a thing is for the caller, not how it works inside. A variable's docstring is one line. Docstrings stay on the public surface.
-
-The class doc is the first `##` block in the file, before any member, in a line or two saying what the class is for. Godot's parser takes the first `##` block before the first member, so above `class_name` works, as `ball_state_config.gd` shows.
-
-```gdscript
-## Per-PlayState physics and collision config.
-## Ordering-sensitive steps stay imperative around apply().
-class_name BallStateConfig
-extends Resource
-```
-
-```gdscript
 ## Emitted on reaching its destination.
 signal landed(soul_value: int)
-
-## How long the mote drifts on its opening heading before it starts homing.
-@export var attract_delay := 2.0
 ```
 
-A `##` docstring is BBCode, since the editor help renders BBCode and shows Markdown backticks literally. The tags worth reaching for are `@deprecated`, `@experimental`, `@tutorial`, `[param name]` for a parameter of the function, the `[member x]`, `[method x]`, `[signal x]`, `[constant x]`, `[enum x]` and `[ClassName]` cross-references that link one symbol to another, and `[code]...[/code]` for a literal value. A docstring uses no backticks and no styling tags such as `[b]`, `[br]` or `[codeblock]`, with one exception: `[color=#7fd4ff]glow[/color]` shows the colour a documented value is or produces, using the real colour from the code or scene, only on a constant or fixed colour and never on a tunable `@export`, whose value can change in the inspector, and never as emphasis. A plain `#` comment keeps its backticks. New code gets `##` as the rule above sets out, and edited code gains it on the members you touch.
+The class doc goes above `class_name` or below `extends`, with a blank line after it.
 
-Both comment kinds join their clauses with full stops and commas, so two thoughts become two short sentences:
+Write `##` in BBCode: `[param name]`, `[member x]`, `[method x]`, `[ClassName]` and `[code]...[/code]`. Use `[color=#7fd4ff]` only to show a fixed colour's real value.
 
-```gdscript
-## Dead-zone floor (degrees off horizontal). Bounces never land closer than this to pure horizontal.
-```
+A comment block is two lines at most, with no colon or semicolon.
 
-A comment line past 100 characters holds one sentence. When two sentences would run past 100 characters on one line, give each its own line:
-
-```gdscript
-# A caller that stored the ball before it entered the tree keeps that state.
-# Only a ball that is still at its default serves itself on ready.
-```
-
-`.ci/check_comments.py` flags both on commit: a semicolon in comment prose, and a long line holding several sentences. A semicolon inside a code span is fine.
-
-When a comment runs to two lines, each line holds whole sentences. A sentence is never split across the line break. A comment block is two lines at most, and two is not usual. A GDScript file header is one or two lines. `.ci/check_comments.py` enforces the length. One blank line separates the header from the class line, and `.ci/gdscript/check_gd_spacing.py` enforces that.
+Put an issue reference last, before the full stop, and write a todo as `todo: #N` plus what is left. `.ci/check_comments.py` checks the format on commit, and each message gives the fix.
 
 ### Blank lines
 
@@ -156,11 +121,11 @@ assert_true(ball.is_resting())
 ball.launch()
 ```
 
-A documented member starts its own block: leave a blank line above its `##` doc comment, so each export or variable reads with its note. An undocumented run of exports stays together, and the first member under an `@export_group` needs no blank line.
+A documented member starts its own block: leave a blank line above its `##` doc comment, so each export or variable reads with its note. An undocumented run of variables stays together, and the first member under an `@export_group` needs no blank line.
 
 ```gdscript
-@export var glow: Sprite2D
-@export var colour := Color.WHITE
+var _elapsed := 0.0
+var _is_pulsing := false
 
 ## Full rise-and-fall loops per second.
 @export var loops_per_second := 1.0

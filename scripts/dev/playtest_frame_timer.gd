@@ -52,12 +52,14 @@ class FrameTimes:
 	var physics := 0.0
 	var draw_and_wait := 0.0
 
+	## Adds another total's milliseconds to this one.
 	func add(other: FrameTimes) -> void:
 		frame += other.frame
 		script_work += other.script_work
 		physics += other.physics
 		draw_and_wait += other.draw_and_wait
 
+	## A log line of the mean milliseconds per frame over [param frame_count] frames.
 	func describe(frame_count: int) -> String:
 		return (
 			"frame_ms=%.2f script_ms=%.2f physics_ms=%.2f draw_and_wait_ms=%.2f other_ms=%.2f"

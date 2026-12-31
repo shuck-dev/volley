@@ -1,3 +1,5 @@
+## A ball, in a rally or out of play.
+
 class_name Ball
 extends RigidBody2D
 

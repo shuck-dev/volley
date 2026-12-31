@@ -1,6 +1,9 @@
+## The ladder of ball speed tiers.
+
 class_name SpeedTierTable
 extends Resource
 
+## The tiers in the order a rally climbs them.
 @export var tiers: Array[SpeedTier] = []
 
 

@@ -1,5 +1,7 @@
 extends Node
 
+## Buys upgrades and reports their levels and bonuses.
+
 signal upgrade_level_changed(upgrade_key: StringName, level: int)
 
 ## Emitted when a hidden upgrade first shows on the board.

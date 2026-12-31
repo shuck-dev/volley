@@ -1,3 +1,5 @@
+## The saved upgrade levels and reveals.
+
 class_name UpgradesState
 extends SaveSlice
 

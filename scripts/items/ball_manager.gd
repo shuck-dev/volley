@@ -1,5 +1,7 @@
 extends Node
 
+## Keeps which balls the player owns and where each one is.
+
 signal item_level_changed(ball_key: String)
 signal item_placement_changed(ball_key: String, placement: Placement.Location)
 

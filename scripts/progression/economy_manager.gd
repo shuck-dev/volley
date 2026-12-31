@@ -1,5 +1,7 @@
 extends Node
 
+## Earns, spends and refunds the player's soul.
+
 signal soul_balance_changed(balance: int)
 
 ## Emitted when soul is newly earned.

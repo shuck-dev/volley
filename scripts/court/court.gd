@@ -12,12 +12,20 @@ signal partner_changed
 @export var arc_height_max: float = 220.0
 
 @export_group("Controllers")
+## Drives the player's paddle while autoplay is on.
 @export var autoplay_controller: AutoplayController
+
+## Pays out a ball's consolidation when it climbs a tier.
 @export var tier_reward_handler: TierRewardHandler
+
+## Releases a consolidation's payout as a burst of soul.
 @export var soul_burst_handler: SoulBurstHandler
+
+## The field whose burst motes fly to the player's paddle.
 @export var soul_mote_field: SoulMoteField
 
 @export_group("Bounds")
+## Marks the soul bound's height.
 @export var soul_bound: Marker2D
 
 ## The court floor's collider, whose top edge balls bounce off.
@@ -27,7 +35,10 @@ signal partner_changed
 @export var wall: CourtSurface
 
 @export_group("Spawns")
+## Where the player's paddle spawns.
 @export var player_spawn: Marker2D
+
+## Where a partner's paddle spawns.
 @export var partner_spawn: Marker2D
 
 @export_group("Ball Spawns")
@@ -48,6 +59,7 @@ signal partner_changed
 @export var miss_sound: ImpactSound
 
 @export_group("Scenes")
+## The scene spawned as the player's paddle.
 @export var player_paddle_scene: PackedScene
 
 ## Built on ready, before BallTracker reads it to hand to each ball.

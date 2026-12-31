@@ -4,6 +4,7 @@ extends Node2D
 
 ## Draws reference art loaded by path, so shipped scenes never depend on the export-excluded file.
 
+## The reference art's [code].png[/code] path, where a missing file draws nothing.
 @export_file("*.png") var texture_path: String:
 	set(value):
 		texture_path = value

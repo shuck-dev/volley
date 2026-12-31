@@ -1,3 +1,5 @@
+## Draws where each paddle can return a ball and where its last hit went.
+
 class_name DevBounceOverlay
 extends Node2D
 

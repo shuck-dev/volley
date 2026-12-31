@@ -1,10 +1,15 @@
+## The kit's slots and the balls in them.
+
 class_name BallKit
 extends Control
 
 const KitSlotScene: PackedScene = preload("res://scenes/items/kit_slot.tscn")
 const KIT_SIZE_UPGRADE := &"kit_size"
 
+## Holds the kit's slots.
 @export var slot_container: HBoxContainer
+
+## Carries a ball on the cursor from grab to release.
 @export var drag_controller: ItemDragController
 
 var _slots: Array[KitSlot] = []

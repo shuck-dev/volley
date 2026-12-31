@@ -1,6 +1,11 @@
 extends HBoxContainer
 
+## Offers the player a partner to recruit.
+
+## Tries to recruit the offered partner when pressed.
 @export var recruit_button: Button
+
+## Plays when a partner is recruited.
 @export var recruit_sound: AudioStreamPlayer
 
 var _pending_partner_key: StringName = &""

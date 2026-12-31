@@ -2,6 +2,7 @@
 
 extends Node
 
+## The court whose autoplay switch pops the tag.
 @export var court: Court
 
 ## The tag that rises when autoplay switches.

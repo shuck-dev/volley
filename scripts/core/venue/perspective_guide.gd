@@ -13,6 +13,7 @@ const GRAB_RADIUS: float = 32.0
 		lock_horizon = value
 		_snap_to_horizon()
 
+## The global y the guide snaps to while [member lock_horizon] is on.
 @export var horizon_y: float = -170.0:
 	set(value):
 		horizon_y = value
@@ -25,35 +26,42 @@ const GRAB_RADIUS: float = 32.0
 		ground_y = value
 		queue_redraw()
 
+## Colour of the ground line and the vanishing point dot.
 @export var ground_colour: Color = Color(1.0, 0.3, 0.3, 0.8)
 
 @export_group("Bounds")
+## Pixels the guide reaches left and right of the world origin.
 @export var half_width: float = 1920.0:
 	set(value):
 		half_width = value
 		queue_redraw()
 
+## The guide's top edge, as a global y in pixels.
 @export var top_y: float = -1400.0:
 	set(value):
 		top_y = value
 		queue_redraw()
 
+## The guide's bottom edge, as a global y in pixels.
 @export var bottom_y: float = 1100.0:
 	set(value):
 		bottom_y = value
 		queue_redraw()
 
 @export_group("Lines")
+## Rays drawn around the vanishing point.
 @export_range(4, 180) var ray_count: int = 72:
 	set(value):
 		ray_count = value
 		queue_redraw()
 
+## Depth lines drawn below the horizon.
 @export_range(1, 32) var depth_line_count: int = 10:
 	set(value):
 		depth_line_count = value
 		queue_redraw()
 
+## Colour of the horizon, rays and depth lines.
 @export var guide_colour: Color = Color(0.0, 1.0, 1.0, 0.5)
 
 var _dragging: bool = false

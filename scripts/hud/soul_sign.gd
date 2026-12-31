@@ -44,6 +44,7 @@ extends Control
 @export var pulse_seconds := 0.5
 
 
+## A replaced digit's stroke as it burns out.
 class FadingStroke:
 	var line: Line2D
 	var life := 1.0

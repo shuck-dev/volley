@@ -1,3 +1,5 @@
+## The maths for where a hit sends the ball.
+
 class_name PaddleBounceMath
 extends RefCounted
 

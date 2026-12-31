@@ -1,3 +1,5 @@
+## An area that can take a released ball.
+
 @abstract class_name DropTarget
 extends Area2D
 
@@ -10,6 +12,7 @@ var drop_site: DropSite = WorldSite.new(self)
 var _world: World2D
 
 
+## The [DropSite] for a [DropTarget].
 class WorldSite:
 	extends DropSite
 

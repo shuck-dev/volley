@@ -1,3 +1,5 @@
+## Tunables for a computer-driven paddle.
+
 class_name PaddleAIConfig
 extends Resource
 

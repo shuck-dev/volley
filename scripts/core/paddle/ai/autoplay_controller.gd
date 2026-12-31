@@ -1,3 +1,5 @@
+## Drives the player's paddle while autoplay is on.
+
 class_name AutoplayController
 extends PaddleAIController
 

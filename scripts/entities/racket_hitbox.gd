@@ -1,9 +1,12 @@
+## The area a ball must overlap to be struck.
+
 class_name RacketHitbox
 extends Area2D
 
 const LOW_STATES: Array[StringName] = [&"ready_grounded_low", &"swing_grounded_low"]
 const MID_STATES: Array[StringName] = [&"ready_grounded", &"swing_grounded"]
 
+## The hitbox's rectangle shape.
 @export var collision: CollisionShape2D
 
 ## Where the racket is held while crouched.

@@ -1,3 +1,5 @@
+## Builds and reads the keys that name ball copies.
+
 class_name BallKey
 extends RefCounted
 
