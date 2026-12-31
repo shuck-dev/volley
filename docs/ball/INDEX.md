@@ -35,7 +35,7 @@ stateDiagram-v2
 | `OUT_HELD` | A temporary ball on the cursor | Frozen, with no collision. Its misses do not count. |
 | `STORED` | An owned ball on the cursor | Frozen, with no collision. |
 
-A paddle hit launches a ball in `OUT_REST` with a bouncier material and no damping. The ball stays out of play.
+A paddle hit launches a ball in `OUT_REST` with a bouncier material and without the added damping. The ball stays out of play.
 
 When the player picks up an owned ball, any body it has is freed and a new one in `STORED` is drawn on the cursor. When the player releases that ball, the drop target makes a new body or keeps the ball as a picture. A temporary ball, such as a [Goop Ball](roster.md)'s split, keeps one body throughout because no owned copy exists to make it from.
 
