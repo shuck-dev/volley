@@ -35,7 +35,7 @@ Crucially, english does not sum into offset. When the paddle is moving, the fina
 
 ### 3. Minimum and maximum angle clamp
 
-After combining offset and english, clamp the vertical component so the post-bounce direction never lands within a narrow band of pure horizontal or pure vertical. Pure horizontal at centre reads as "the ball ignored me." Pure vertical at the extreme edge reads as "I'm stuck bouncing off the back wall." A small floor on both ends (a default floor of 3° and a fixed limit of 87°, both off horizontal) keeps every bounce visibly directional without making the math non-monotonic in offset. On a true-zero angle (centre hit, paddle stationary) the incoming y-sign breaks the tie so the ball continues in the direction it was already travelling.
+After combining offset and english, clamp the vertical component so the post-bounce direction never lands within a narrow band of pure horizontal or pure vertical. Pure horizontal at centre reads as "the ball ignored me." Pure vertical at the extreme edge reads as "I'm stuck bouncing off the back wall." A small margin on both ends (a default floor of 3° and a fixed ceiling of 87°, both off horizontal) keeps every bounce visibly directional without making the math non-monotonic in offset. On a true-zero angle (centre hit, paddle stationary) the incoming y-sign breaks the tie so the ball continues in the direction it was already travelling.
 
 ## Resulting math (sketch)
 
