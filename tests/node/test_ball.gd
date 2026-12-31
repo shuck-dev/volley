@@ -10,7 +10,7 @@ func before_each() -> void:
 	_zone = autofree(MissZone.new())
 
 
-func test_ball_rests_with_rally_reset_after_entering_miss_zone() -> void:
+func test_ball_rests_with_rally_reset_when_entering_miss_zone() -> void:
 	var ball: Ball = _add_ball(BallScene)
 	var starting_speed: float = ball.pace.speed
 	ball.hit()
@@ -22,7 +22,7 @@ func test_ball_rests_with_rally_reset_after_entering_miss_zone() -> void:
 	assert_eq(ball.rally.accumulated_soul, 0.0)
 
 
-func test_held_ball_does_not_miss_in_miss_zone() -> void:
+func test_held_ball_does_not_miss_when_entering_miss_zone() -> void:
 	var ball: Ball = _add_ball(BallScene)
 	ball.enter_out_held()
 	watch_signals(ball)
@@ -32,7 +32,7 @@ func test_held_ball_does_not_miss_in_miss_zone() -> void:
 	assert_signal_not_emitted(ball, "missed")
 
 
-func test_thrown_ball_does_not_miss_in_miss_zone_while_in_flight() -> void:
+func test_thrown_ball_does_not_miss_when_entering_miss_zone_in_flight() -> void:
 	var ball: Ball = _add_ball(BallScene)
 	ball.throw.start()
 	watch_signals(ball)
@@ -51,16 +51,30 @@ func test_comeback_ball_can_rescue_again_after_miss() -> void:
 
 	_zone.body_entered.emit(ball)
 
-	assert_true(ball.rescue())
+	var rescued: bool = ball.rescue()
+
+	assert_true(rescued)
 
 
-func test_thrown_comeback_ball_keeps_rescue_in_miss_zone() -> void:
+func test_comeback_ball_does_not_miss_when_entering_miss_zone_during_rescue() -> void:
+	var ball: ComebackBall = _add_ball(ComebackScene)
+	ball.rescue()
+	watch_signals(ball)
+
+	_zone.body_entered.emit(ball)
+
+	assert_signal_not_emitted(ball, "missed")
+
+
+func test_thrown_comeback_ball_keeps_rescue_when_entering_miss_zone() -> void:
 	var ball: ComebackBall = _add_ball(ComebackScene)
 	ball.throw.start()
 
 	_zone.body_entered.emit(ball)
 
-	assert_true(ball.rescue())
+	var rescued: bool = ball.rescue()
+
+	assert_true(rescued)
 
 
 func _add_ball(scene: PackedScene) -> Ball:

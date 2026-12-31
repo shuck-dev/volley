@@ -48,14 +48,13 @@ func _physics_process(delta: float) -> void:
 
 ## Starts a half turn that saves the ball from a miss, returning false when none is available.
 func rescue() -> bool:
-	if miss.is_suppressed or not _rescue_available:
+	if _rescue.active or not _rescue_available:
 		return false
 
 	_rescue_available = false
 	_rescue.active = true
 	_rescue.swept_degrees = 0.0
 	_rescue.sweep_sign = _rescue_sweep_sign()
-	miss.is_suppressed = true
 
 	return true
 
@@ -72,11 +71,10 @@ func rescuing(delta: float) -> void:
 		return
 
 	_rescue.active = false
-	miss.is_suppressed = false
 
 
 func _intercepts_miss() -> bool:
-	return rescue()
+	return _rescue.active or rescue()
 
 
 func _on_tier_advanced(_ball: Ball, _new_tier: int) -> void:

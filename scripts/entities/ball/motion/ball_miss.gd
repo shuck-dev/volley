@@ -3,9 +3,6 @@
 class_name BallMiss
 extends RefCounted
 
-## Set while nothing may count as a miss, such as in the hand or through a rescue.
-var is_suppressed := false
-
 var _ball: Ball
 var _ease: Tween
 
@@ -14,12 +11,12 @@ func _init(ball: Ball) -> void:
 	_ball = ball
 
 
-## False while [member is_suppressed] is set or the ball's throw is in flight.
+## False for a ball in [constant Ball.OUT_HELD] or one whose throw is in flight.
 func counts() -> bool:
-	return not is_suppressed and not _ball.throw.is_in_flight()
+	return _ball.play_state != Ball.PlayState.OUT_HELD and not _ball.throw.is_in_flight()
 
 
-## Slows the ball to its miss speed cap over its miss ease time, restarting any ease under way.
+## Eases a faster ball down to its miss speed cap while it stays in [constant Ball.OUT_REST].
 func ease_out() -> void:
 	var from_speed: float = _ball.linear_velocity.length()
 	var to_speed: float = _ball.get_stats().missed_ball_speed_cap

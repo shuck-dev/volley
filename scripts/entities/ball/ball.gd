@@ -153,7 +153,6 @@ func set_play_state(new_state: PlayState) -> void:
 
 ## Freezes the ball in storage, leaving its position to the caller.
 func enter_stored() -> void:
-	miss.is_suppressed = false
 	STORED_CONFIG.apply(self)
 	linear_velocity = Vector2.ZERO
 	angular_velocity = 0.0
@@ -162,7 +161,6 @@ func enter_stored() -> void:
 
 ## Releases the ball into play, arcing when it starts above the soul bound.
 func enter_play() -> void:
-	miss.is_suppressed = false
 	PLAY_ACTIVE_CONFIG.apply(self)
 
 	if global_position.y < court_bounds.soul_bound_y:
@@ -173,7 +171,6 @@ func enter_play() -> void:
 
 ## Rests the ball out of play with its speed climb reset.
 func enter_out_rest() -> void:
-	miss.is_suppressed = false
 	OUT_REST_CONFIG.apply(self)
 
 	pace.reset()
@@ -181,9 +178,8 @@ func enter_out_rest() -> void:
 	set_play_state(PlayState.OUT_REST)
 
 
-## Freezes the ball as held, ignoring misses and leaving its position to whoever carries it.
+## Freezes the ball as held, leaving its position to whoever carries it.
 func enter_out_held() -> void:
-	miss.is_suppressed = true
 	STORED_CONFIG.apply(self)
 	linear_velocity = Vector2.ZERO
 	angular_velocity = 0.0
@@ -251,7 +247,7 @@ func _on_miss_zone_body_entered(body: Node) -> void:
 	missed.emit(self)
 
 
-## Override to deal with a miss that counts, returning true so [signal missed] stays unsent.
+# A ball type overrides this to deal with a miss itself, where true keeps `missed` unsent.
 func _intercepts_miss() -> bool:
 	return false
 
