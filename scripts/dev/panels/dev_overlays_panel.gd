@@ -50,7 +50,7 @@ func set_paddle_overlays(overlays: Array[DevOverlay]) -> void:
 		_set_on_paddles(checkbox.button_pressed, _paddle_switches[checkbox])
 
 
-## Adds a drawing guide's checkbox that passes its ticked state to [param handler].
+## Adds a checkbox for a drawing guide and tells [param handler] when it is ticked or cleared.
 func add_guide(text: String, hint: String, handler: Callable) -> void:
 	_add_toggle(guides_column, text, hint, handler)
 

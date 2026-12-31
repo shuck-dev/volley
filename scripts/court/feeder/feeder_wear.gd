@@ -1,4 +1,4 @@
-## Tracks the knob wear that breaks a feeder run flat out or turned too fast.
+## Tells when a feeder breaks from running flat out too long or turning the knob too fast.
 
 class_name FeederWear
 extends RefCounted

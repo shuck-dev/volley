@@ -1,4 +1,4 @@
-## A read-only needle gauge with evenly spaced marks from zero.
+## A needle gauge the player can only read, marked evenly from zero.
 
 class_name DialGauge
 extends Node2D
@@ -91,7 +91,7 @@ static func next_reading(current: float, target: float, max_rise: float) -> floa
 	return target if target <= current else minf(current + max_rise, target)
 
 
-## A unit vector from the centre along the reading needle.
+## Which way the reading needle points from the centre, as a unit vector.
 func needle_direction() -> Vector2:
 	return _direction_of(reading)
 

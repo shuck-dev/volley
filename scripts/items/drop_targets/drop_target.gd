@@ -44,7 +44,7 @@ func can_accept(_item: HeldBall, _world_position: Vector2, _screen_position: Vec
 @abstract func accept(_item: HeldBall, _world_position: Vector2, _gesture_velocity: Vector2) -> bool
 
 
-## False everywhere when the target has no rectangular collider.
+## Always false when the target has no rectangular collider.
 func contains_point(world_position: Vector2) -> bool:
 	return _local_rect().has_point(_to_local(world_position))
 

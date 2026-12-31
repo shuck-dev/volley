@@ -70,7 +70,7 @@ func refund(origin: Vector2) -> void:
 		await flight.settled
 
 
-## Ends the purchase flight and leaves its soul spent.
+## Ends the flight and keeps the soul spent.
 func settle_purchase() -> void:
 	if _purchase != null:
 		_purchase.queue_free()

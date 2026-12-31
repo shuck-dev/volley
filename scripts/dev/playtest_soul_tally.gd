@@ -1,4 +1,4 @@
-## Sorts soul changes for a recording and sums each frame's gains.
+## Turns soul changes into recording events, adding up each frame's gains.
 
 class_name PlaytestSoulTally
 extends RefCounted

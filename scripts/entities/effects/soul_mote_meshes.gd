@@ -6,7 +6,7 @@ extends RefCounted
 ## Half the side of the square the motes are drawn within, far past any court.
 const DRAW_REACH := 100000.0
 
-## Corners of a mote-centred quad for bodies and halos.
+## The corners of the square each body and halo is drawn on, centred on the mote.
 const QUAD_CORNERS: Array[Vector2] = [
 	Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.5), Vector2(-0.5, 0.5)
 ]

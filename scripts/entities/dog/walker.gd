@@ -1,4 +1,4 @@
-## Walks the dog on the court floor and draws it smaller the further back it is.
+## Walks its body on the court floor and draws it smaller the further back it is.
 
 class_name Walker
 extends Node
@@ -9,7 +9,7 @@ extends Node
 ## The walk, run and carry animations.
 @export var sprite: AnimatedSprite2D
 
-## The balls the dog carries.
+## The balls being carried.
 @export var carried: CarriedBalls
 
 @export_group("Movement")

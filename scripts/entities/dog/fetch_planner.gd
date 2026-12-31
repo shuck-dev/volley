@@ -29,6 +29,6 @@ static func holds_still(is_waiting: bool, is_loose: bool, stray: float, slack: f
 	return is_waiting and not is_loose and stray <= slack
 
 
-## Balls per trip, capped at [param feeder_room] unless that is 0.
+## How many balls one trip carries, no more than [param feeder_room] unless that is 0.
 static func trip_size(capacity: int, feeder_room: int) -> int:
 	return mini(capacity, feeder_room) if feeder_room > 0 else capacity

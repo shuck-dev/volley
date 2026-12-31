@@ -54,7 +54,7 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 @export var starting_capacity: int = 3
 
 @export_group("Body")
-## The chassis art, stretched to one bay per tube.
+## The chassis art, stretched so each tube has a bay.
 @export var body_texture: Texture2D
 
 @export_group("Tubes")
@@ -208,7 +208,7 @@ func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vecto
 	return not item.is_temporary() and has_room and contains_point(world_position)
 
 
-## Returns how many balls fit, capacity upgrades included.
+## Returns how many balls the feeder can hold, counting capacity upgrades.
 func capacity() -> int:
 	var added_tubes: int = roundi(UpgradeManager.get_bonus(UpgradeManager.FEEDER_CAPACITY_KEY))
 

@@ -24,7 +24,7 @@ func has_room_in_trip(carried: CarriedBalls) -> bool:
 	return carried.count() < FetchPlanner.trip_size(_capacity(), feeder_room())
 
 
-## Empties [param carried] into the feeder and rests the overflow next to Sam.
+## Puts [param carried] in the feeder and leaves any that don't fit next to Sam.
 func deliver(carried: CarriedBalls) -> void:
 	for ball_key: String in carried.keys():
 		if feeder_room() > 0:

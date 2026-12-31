@@ -75,7 +75,7 @@ static func display() -> String:
 	)
 
 
-## Space-separated key and level pairs of the owned upgrades.
+## The owned upgrades as key=level pairs with spaces between.
 static func upgrades() -> String:
 	var levels: PackedStringArray = []
 

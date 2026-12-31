@@ -1,9 +1,9 @@
-## Drags Sam on a press, unless a ball under it can be grabbed.
+## Drags the paddle on a press, unless a ball under it can be grabbed.
 
 class_name PaddleDragArea
 extends Area2D
 
-## Emitted with the world position of a press that should drag Sam.
+## Emitted with the world position of a press that should drag the paddle.
 signal pressed(press_position: Vector2)
 
 

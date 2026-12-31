@@ -6,7 +6,7 @@ extends Node
 ## Emitted every [constant SAMPLE_SECONDS] with the frames since the last sample summed up.
 signal sampled(detail: String)
 
-## Emitted with where the time went when one frame runs long.
+## Emitted when a frame runs long, saying where the time went.
 signal spiked(detail: String)
 
 const SAMPLE_SECONDS := 2.0
@@ -17,7 +17,7 @@ const SPIKE_MILLISECONDS := 25.0
 ## How many times the last sample's mean a spike must reach, so steady slowness is no spike.
 const SPIKE_FACTOR := 2.0
 
-## Most spike rows between two samples, so logging a slowdown does not add to it.
+## The most spike rows written between two samples, so logging a slowdown doesn't add to it.
 const SPIKE_ROWS_PER_SAMPLE := 5
 
 const LAST_PRIORITY := 1 << 30

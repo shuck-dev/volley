@@ -1,4 +1,4 @@
-## A dot per level that fills once owned.
+## One dot for each level, filled in once you own it.
 
 class_name UpgradePips
 extends Control

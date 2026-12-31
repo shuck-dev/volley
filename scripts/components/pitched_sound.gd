@@ -39,7 +39,7 @@ func play_take(semitones := 0.0) -> void:
 	voices.play_stream(take, 0.0, 0.0, _pitch_for(semitones))
 
 
-## Plays the take at a random pitch within [member pitch_spread_semitones].
+## Plays the take at a random pitch within the spread, so repeats never sound identical.
 func play_varied() -> void:
 	play_take(randf_range(-pitch_spread_semitones, pitch_spread_semitones))
 

@@ -8,10 +8,10 @@ const BESIDE_GAP: float = 16.0
 ## The button that raises the table and lowers it again.
 @export var shop_button: Button
 
-## The soul balance sign that purchase motes leave from.
+## The sign that shows the soul balance and sends out purchase motes.
 @export var soul_sign: SoulSign
 
-## The controls the table rises just left of.
+## The table rises just to the left of these controls.
 @export var beside: Control
 
 @export_group("Pricing")
@@ -103,7 +103,7 @@ func toggle_table() -> void:
 		_slide_tween.tween_callback(_show_table_contents.bind(false))
 
 
-## True while the drag controller carries the bought [param ball_key].
+## True while [param ball_key] is the bought ball being carried.
 func is_carrying(ball_key: String) -> bool:
 	return _purchasing_item != null and _purchasing_item.carried_key == ball_key
 

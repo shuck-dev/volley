@@ -1,4 +1,4 @@
-## The shop table's row of balls for sale.
+## The balls for sale in a row on the shop table.
 
 class_name ShopShelf
 extends HBoxContainer

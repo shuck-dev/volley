@@ -12,7 +12,7 @@ func _init(approaching_ball: Ball) -> void:
 	ball = approaching_ball
 
 
-## Returns true only the first time in an approach.
+## Returns true the first time it is called in an approach.
 func claim_low_stance() -> bool:
 	if _low_stance_claimed:
 		return false

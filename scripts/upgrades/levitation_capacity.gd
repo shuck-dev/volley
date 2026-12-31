@@ -9,7 +9,7 @@ static func is_full_at(levitating: int, extra_balls: float) -> bool:
 	return levitating >= 1 + roundi(extra_balls)
 
 
-## Whether Sam is full, counting [param held_count] balls the player carries.
+## Whether Sam is at his limit of balls, counting [param held_count] the player is carrying.
 static func is_full(held_count: int) -> bool:
 	var levitating: int = held_count
 

@@ -93,7 +93,7 @@ func _draw() -> void:
 				draw_rect(Rect2(run.position + origin, run.size), colour)
 
 
-## Segment bits per digit from the left, zero for unused leading places.
+## Which segments light in each place from the left, leaving leading places dark.
 static func segments_for(number: int, digits: int) -> Array[int]:
 	var largest := int(pow(10, digits)) - 1
 	var shown := clampi(number, 0, largest)

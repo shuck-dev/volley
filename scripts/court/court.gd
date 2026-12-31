@@ -8,7 +8,7 @@ signal personal_volley_best_changed(best: int)
 signal auto_play_changed(is_active: bool)
 signal partner_changed
 
-## Most an arc climbs above the soul bound, in pixels.
+## The highest an arc climbs above the soul bound, in pixels.
 @export var arc_height_max: float = 220.0
 
 @export_group("Controllers")

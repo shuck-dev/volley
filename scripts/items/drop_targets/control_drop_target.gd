@@ -1,7 +1,7 @@
 @abstract class_name ControlDropTarget
 extends Control
 
-## [DropTarget]'s contract for a node that extends Control.
+## Does what [DropTarget] does, for a node that has to extend Control.
 
 ## Lower wins when several targets accept the same release.
 @export var drop_priority: int = 0

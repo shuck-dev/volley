@@ -1,4 +1,4 @@
-## A needle over a painted dial face that points as a [DialGauge]'s does.
+## Draws a needle on a painted dial face, pointing the same way as a [DialGauge]'s needle.
 
 class_name DialNeedle
 extends Node2D

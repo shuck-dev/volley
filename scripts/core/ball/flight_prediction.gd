@@ -1,4 +1,4 @@
-## Predicts where and when a ball's arcs and bounces take it across a vertical line.
+## Predicts where and when a ball will cross a vertical line, arcs and bounces included.
 
 class_name FlightPrediction
 extends RefCounted
@@ -14,7 +14,7 @@ class Arrival:
 		seconds = arrival_seconds
 
 
-## A predicted flight good for one [method arrival_at] call.
+## A predicted flight that [method arrival_at] can only be called on once.
 class Path:
 	var _position: Vector2
 	var _velocity: Vector2

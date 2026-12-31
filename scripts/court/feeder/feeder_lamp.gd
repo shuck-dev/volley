@@ -16,7 +16,7 @@ extends Node2D
 ## The colour of the lit glass.
 @export var lit_colour: Color = Color(1.0, 0.72, 0.12)
 
-## The colour of the lit glass's bright middle.
+## The colour in the bright middle of the lit glass.
 @export var core_colour: Color = Color(1.0, 0.97, 0.75)
 
 ## The colour of the glow around the lit light.

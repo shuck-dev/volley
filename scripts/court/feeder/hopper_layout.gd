@@ -45,7 +45,7 @@ func tube_centre_x(tube: int) -> float:
 	return foot.x + (tube - (tube_count() - 1) * 0.5) * tube_width
 
 
-## The y of the top of the highest ball in a full tube.
+## The y at the top of a full stack of balls.
 func tube_top_y() -> float:
 	return foot.y - BALL_RADIUS * (2 * balls_per_tube - 1)
 
@@ -55,7 +55,7 @@ func ball_centre(tube: int, slot: int) -> Vector2:
 	return Vector2(tube_centre_x(tube), foot.y - slot * 2.0 * BALL_RADIUS)
 
 
-## A slot's index from zero, counting up each tube from the left.
+## Numbers the slots from zero, up each tube in turn from the left.
 func ball_index(tube: int, slot: int) -> int:
 	return tube * balls_per_tube + slot
 
@@ -74,14 +74,14 @@ func pressed_ball_index(point: Vector2, ball_count: int) -> int:
 	)
 
 
-## The press area over the stack, within the glass.
+## The area you can press, covering the stacks inside the glass.
 func grab_rect() -> Rect2:
 	var stack_height: float = 2.0 * BALL_RADIUS * balls_per_tube
 
 	return Rect2(foot.x - row_width() * 0.5, tube_top_y(), row_width(), stack_height)
 
 
-## The width of the row plus the chassis art's two ends.
+## The chassis is as wide as the tubes plus the art's two ends.
 func body_width() -> float:
 	return row_width() + BODY_WIDTH - tube_width
 
@@ -91,7 +91,7 @@ func bay_width() -> float:
 	return body_width() - BODY_WIDTH
 
 
-## The left x of a chassis centred on the foot.
+## The x of the chassis's left edge when it is centred on the foot.
 func body_left() -> float:
 	return foot.x - body_width() * 0.5
 

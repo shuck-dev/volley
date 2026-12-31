@@ -202,7 +202,7 @@ func get_owned_count(base_key: String) -> int:
 	return count
 
 
-## Mints an unrecorded key that also avoids the [param reserved] ones.
+## Makes a new key without recording it, avoiding the [param reserved] ones too.
 func generate_instance_key(base_key: String, reserved: Dictionary = {}) -> String:
 	if reserved.is_empty():
 		return BallKey.generate(base_key, _state.ball_levels)
@@ -213,7 +213,7 @@ func generate_instance_key(base_key: String, reserved: Dictionary = {}) -> Strin
 	return BallKey.generate(base_key, issued)
 
 
-## Returns the definition for a [param ball_key] that must exist.
+## Returns the definition for [param ball_key] and asserts that there is one.
 func get_item(ball_key: String) -> BallDefinition:
 	var item := _get_item(ball_key)
 

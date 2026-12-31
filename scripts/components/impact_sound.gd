@@ -39,7 +39,7 @@ static func hardness_at(speed: float, all_gentle: float, all_hard: float) -> flo
 	return clampf((speed - all_gentle) / (all_hard - all_gentle), 0.0, 1.0)
 
 
-## Linear volumes at [param hardness], gentle in x and hard in y.
+## The gentle take's volume in x and the hard one's in y at [param hardness], both linear.
 static func take_volumes(hardness: float, has_gentle_takes: bool, gentlest_db: float) -> Vector2:
 	var volume := db_to_linear(lerpf(gentlest_db, 0.0, hardness))
 

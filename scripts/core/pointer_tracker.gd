@@ -30,13 +30,13 @@ func viewport_position(fallback: Vector2) -> Vector2:
 	return _position
 
 
-## A touch-aware [method CanvasItem.get_global_mouse_position] for [param item].
+## The pointer's position in [param item]'s world, touch included.
 func world_position(item: CanvasItem) -> Vector2:
 	var viewport_point: Vector2 = viewport_position(item.get_viewport().get_mouse_position())
 
 	return item.get_canvas_transform().affine_inverse() * viewport_point
 
 
-## A touch-aware [method CanvasItem.get_local_mouse_position] for [param item].
+## The pointer's position in [param item]'s space, touch included.
 func local_position(item: CanvasItem) -> Vector2:
 	return item.get_global_transform().affine_inverse() * world_position(item)

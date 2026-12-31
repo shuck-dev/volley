@@ -23,7 +23,7 @@ func _init(travel_distance: float, hold_seconds: float, ticks_per_second: int) -
 	_hold_frames = ceili(hold_seconds * ticks_per_second)
 
 
-## Adds this tick's vertical motion in pixels and emits any state change.
+## Adds this tick's vertical motion in pixels and emits a signal if the state changes.
 func update(grounded: bool, vertical_motion: float, crouching: bool = false) -> void:
 	_position += vertical_motion
 

@@ -1,4 +1,4 @@
-## A ball icon the player presses to pick up or buy.
+## A ball's icon, pressed to pick up or buy the ball.
 
 class_name BallSlot
 extends Control
@@ -6,7 +6,7 @@ extends Control
 ## Emitted when the player left-presses a slot showing a ball.
 signal pressed(ball_key: String)
 
-## Folder of icon art, loaded on demand so boot only loads the definitions.
+## Where the icon art is, loaded when needed so boot only loads the definitions.
 const ICON_DIR: String = "res://assets/balls/"
 
 ## The displayed ball's icon.

@@ -24,7 +24,7 @@ func _init(ball_key: String, body: Node2D, temporary: bool, home: Node = null) -
 	_home = home
 
 
-## True for an unowned, unsaved ball that an effect spawned.
+## True for a ball an effect spawned, so it is unowned and never saved.
 func is_temporary() -> bool:
 	return _is_temporary
 
@@ -59,7 +59,7 @@ func put_into_play(position: Vector2, velocity: Vector2) -> void:
 	BallTracker.bring_into_play(key, position, velocity)
 
 
-## Lets the ball go and returns it, thrown if Sam has room to levitate it.
+## Lets the ball go and returns it, thrown if there is room to levitate it.
 func release_at_rest(position: Vector2, velocity: Vector2) -> Ball:
 	_discard_body()
 
@@ -74,7 +74,7 @@ func release_at_rest(position: Vector2, velocity: Vector2) -> Ball:
 	return ball
 
 
-## Stows the ball as a static icon and frees any body.
+## Puts the ball away as a still icon and frees its body if it has one.
 func store() -> void:
 	_discard_body()
 	BallManager.clear_loose_in_venue(key)

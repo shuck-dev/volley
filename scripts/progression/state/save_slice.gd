@@ -22,7 +22,7 @@ static func read_dict(data: Dictionary, key: String) -> Dictionary:
 @warning_ignore_start("unsafe_call_argument")
 
 
-## Reads an int, even one JSON returned as a float or bool.
+## Reads an int, even if JSON gave back a float or bool.
 static func read_int(data: Dictionary, key: String, default: int = 0) -> int:
 	return int(data.get(key, default))
 
@@ -32,7 +32,7 @@ static func read_float(data: Dictionary, key: String, default: float = 0.0) -> f
 	return float(data.get(key, default))
 
 
-## Reads a bool, even one JSON returned as a number.
+## Reads a bool, even if JSON gave back a number.
 static func read_bool(data: Dictionary, key: String, default: bool = false) -> bool:
 	return bool(data.get(key, default))
 

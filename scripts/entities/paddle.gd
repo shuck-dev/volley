@@ -103,7 +103,7 @@ func is_grounded() -> bool:
 	return ground_ray.is_colliding()
 
 
-## Returns the paddle's last refreshed speed in pixels per second.
+## Returns how fast the paddle moves in pixels per second, as last read from the stats.
 func get_speed() -> float:
 	return _paddle_speed
 
