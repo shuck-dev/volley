@@ -11,6 +11,8 @@ import tempfile
 import threading
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "account"))
+
 from secret_check import CANARY, holds_secret, redact
 from stage_log import StageLog, public_line
 from stages import (
@@ -24,6 +26,7 @@ from stages import (
     STALLED,
     TIMED_OUT,
 )
+from usage_limit import is_limit_spent
 
 
 def permission_flags(stage_name, workspace):
@@ -215,6 +218,17 @@ def lacks_answer(run):
     return not run["failed"] and run["subtype"] not in CAP_SUBTYPES and run["structured_output"] is None
 
 
+def leave_to_fallback():
+    """Ask the workflow to start the stage again on the fallback account."""
+
+    with open(os.environ["GITHUB_OUTPUT"], "a") as output_file:
+        output_file.write("account_spent=true\n")
+
+    print("This account has spent its usage limit, so the stage starts again on the fallback account.")
+
+    return 0
+
+
 def main():
     out_dir = Path(os.environ["OUT_DIR"])
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -233,14 +247,24 @@ def main():
     (out_dir / "stream.jsonl").write_text(completed.stdout)
     sys.stderr.write(loggable(completed.stderr))
     run = summarise_run(completed.stdout, timed_out)
+    # The run record is uploaded as an artifact, and only this job knows the Claude token's value.
+    run = run and withhold_secrets(run)
+    spent = is_limit_spent(completed.stdout)
+
+    # No record is left for the second run to be mistaken for.
+    # A secret in the text still fails here.
+    if spent and os.environ.get("ACCOUNT") == "main" and not (run and run["withheld"]):
+        return leave_to_fallback()
 
     if run is None:
         print(f"::error::claude exited {completed.returncode} with no result message.")
 
         return 1
 
-    # The run record is uploaded as an artifact, and only this job knows the Claude token's value.
-    run = withhold_secrets(run)
+    # A run the time cap cut off while the limit refused it never worked the bug.
+    if spent:
+        run = {**run, "failed": True}
+
     (out_dir / "run.json").write_text(json.dumps(run))
 
     # The prove job still decides, so an agent that had to write blind does not fail the stage.

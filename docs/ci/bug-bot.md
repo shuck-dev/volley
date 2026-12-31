@@ -20,12 +20,22 @@ The analysis and the first fix run on Sonnet. The second fix runs on Opus, becau
 | The fix is proven and breaks a code rule | Second attempt, and the first fix's pull request opens if the second is not proven |
 | The patch is refused, the stage stops at its turn, budget or time cap, or it gives no answer | Second attempt |
 | The agent gives up, because no headless test can fail on the bug or the fix needs a design decision | The run ends with its report |
-| An outage, a usage limit, or a container that cannot start | The job fails, and a later run can pick the bug again |
+| An outage, a usage limit on both accounts, or a container that cannot start | The job fails, and a later run can pick the bug again |
 | Text that looks like a secret | The job fails, and the run ends with its report |
 
 A second attempt that fails ends the run with its report. The report returns the bug to the state it came from.
 
 The schedule, the nightly count and token cap, the Linear comment and the independent review come next. The schedule needs a retry limit, because a refusal, an over-long prompt or a repeated job timeout leaves no document and the same bug would come first every night.
+
+## The fallback account
+
+The bot runs on the account of `CLAUDE_CODE_OAUTH_TOKEN`. When that account has spent its usage limit, it carries on with the account of `CLAUDE_CODE_OAUTH_TOKEN_FALLBACK`.
+
+- Each Claude job first makes one tiny Haiku call on the main account. If that account is at its limit, the whole job uses the fallback.
+- A preflight or a stage that hits the limit partway starts again on the fallback. The fix stage's edits are undone first, and the run that hit the limit leaves no run record. The job summary counts the tokens of the second run alone.
+- If both accounts are spent, the job fails and the bug goes back to the state it came from.
+
+A run counts as spent when it failed and either its stream holds a `rate_limit_event` with status `rejected` while `isUsingOverage` is not true, or its result has the HTTP code 429. The exit code and the result text are not read. No one has captured what a spent limit prints, so the 429 counts too. A short throttle that outlasts the retries of Claude Code therefore also switches accounts.
 
 ## Running it
 
@@ -43,7 +53,7 @@ A real run opens a pull request only when it was started on `main`, because anot
 
 A real run that tries a bug leaves a Linear document on the issue, with a title ending in `(bug bot)`. The document holds the diagnosis, or what the bot has when there is none. Each attempt at a fix follows, with its summary, patch and result. The picker skips every bug holding such a document, including a bug named in `issue`. To have the bot try a bug again, delete the document.
 
-A run that stops at its turn, budget or time cap has tried the bug. If an outage or the subscription usage limit ends the analysis or the last fix, then the bot writes no document and a later run can pick the bug again. The same applies when either one leaves no run record, the last patch gets no verdict or the document write fails.
+A run that stops at its turn, budget or time cap has tried the bug. If an outage or the usage limit of both accounts ends the analysis or the last fix, then the bot writes no document and a later run can pick the bug again. The same applies when either one leaves no run record, the last patch gets no verdict or the document write fails.
 
 ### Secrets in the text
 
@@ -53,13 +63,15 @@ The live log shows `[redacted]` in place of the same secrets, and a secret found
 
 ## Setup
 
+Keep `CLAUDE_CODE_OAUTH_TOKEN` and `CLAUDE_CODE_OAUTH_TOKEN_FALLBACK` as repository secrets, each the token of a different account.
+
 Set the repository variable `BUG_BOT_VOLLEY_AI_REF` to a reviewed 40-character volley-ai commit sha first. The job fails without one, because the skills and agents it stages come from that checkout.
 
 Keep `BUG_BOT_APP_ID` and `BUG_BOT_APP_PRIVATE_KEY` as secrets of the `bug-bot` GitHub environment, whose deployment branch rule allows only `main`. Leave no repository-wide copy, because a workflow on any branch can read a repository secret.
 
 ## What the agent can reach
 
-Only the pick and report jobs hold `LINEAR_API_KEY`, and the report job holds it only on a real run. Only the Claude steps hold `CLAUDE_CODE_OAUTH_TOKEN`, and they sit in the root-cause job and the two fix jobs. The agent has no push credential and no Linear key. Only the job that opens the pull request holds the `volley-bug-bot` App's key, and only on a real run, through the `bug-bot` environment. That job checks the patch's paths again and never runs the code in it, so it does not start Godot either.
+Only the pick and report jobs hold `LINEAR_API_KEY`, and the report job holds it only on a real run. Only the Claude steps hold a Claude token, and they sit in the root-cause job and the two fix jobs. Each step holds one account's token, as `CLAUDE_CODE_OAUTH_TOKEN`, and no step passes a token to a later one. The agent has no push credential and no Linear key. Only the job that opens the pull request holds the `volley-bug-bot` App's key, and only on a real run, through the `bug-bot` environment. That job checks the patch's paths again and never runs the code in it, so it does not start Godot either.
 
 The pick job's `LINEAR_API_KEY` now writes, because it moves the bug to Dispatched, and any account with write access to the repository can dispatch a branch that uses it. No environment guards that key yet. The workflow runs on `workflow_dispatch` only and never on `pull_request`, because a pull request trigger would expose the secrets. `carnival-urgent.yml` stays off pull request for the same reason.
 
