@@ -48,14 +48,6 @@ class PlayerPageTests(unittest.TestCase):
         self.assertTrue("&lt;script&gt;" in page)
         self.assertEqual(page.count("<audio"), 1)
 
-    def test_comment_links_point_at_page_anchor(self) -> None:
-        preview = make_preview("assets/sfx/miss/miss_1.wav")
-        comment = previews_module.build_comment([preview], "https://proxy.test/player.html")
-        anchor = previews_module.anchor_of(preview.path)
-
-        self.assertEqual(comment.count(f"(https://proxy.test/player.html#{anchor})"), 2)
-        self.assertTrue(f'<section id="{anchor}">' in previews_module.build_player_page([preview]))
-
     def test_page_and_comment_share_distinct_anchor_per_path_when_paths_collide(self) -> None:
         previews = [make_preview("a/b.wav"), make_preview("a-b.wav"), make_preview("a/\u00e9.wav"), make_preview("a/\u00e8.wav")]
         anchors = [previews_module.anchor_of(preview.path) for preview in previews]

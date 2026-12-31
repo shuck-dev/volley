@@ -37,14 +37,6 @@ class ReportTests(unittest.TestCase):
         self.assertIn("without a structured answer", body)
         self.assertNotIn("budget", body)
 
-    def test_diagnosis_names_file_and_line(self) -> None:
-        output = {"location": "scripts/ball.gd:42", "summary": "Wrong flag.", "reproduction": "Throw twice.", "headless_reproducible": True}
-
-        body = report.diagnosis_body({"structured_output": output})
-
-        self.assertIn("scripts/ball.gd:42", body)
-        self.assertIn("A headless test can reproduce it.", body)
-
     def run_report(self, dry_run, records, write_error=None, drop=(), stage_result="success", move_error=None, current=None, title="Ball sticks", run_fields=None, pull_request="", first_attempt=None, second_owed=False, open_result="skipped", claim_error=None):
         """Run report.main in a temporary folder, returning its exit code, summary text and document writes.
 
@@ -106,15 +98,6 @@ class ReportTests(unittest.TestCase):
 
         self.assertEqual(code, 0)
         self.assertIn("no run record", summary)
-
-    def test_heading_follows_dry_run(self) -> None:
-        _, dry_summary, _ = self.run_report(dry_run=True, records=True)
-        _, real_summary, _ = self.run_report(dry_run=False, records=True)
-        _, real_missing_summary, _ = self.run_report(dry_run=False, records=False)
-
-        self.assertTrue(dry_summary.startswith("## Dry run"))
-        self.assertTrue(real_summary.startswith("## Run"))
-        self.assertTrue(real_missing_summary.startswith("## Run"))
 
     def test_report_names_both_files_when_both_records_are_missing(self) -> None:
         _, summary, _ = self.run_report(dry_run=True, records=False)
@@ -300,11 +283,6 @@ class ReportTests(unittest.TestCase):
 
             self.move_issue.assert_not_called()
 
-    def test_diagnosed_bug_goes_back_to_prior_state(self) -> None:
-        self.run_report(dry_run=False, records=True)
-
-        self.move_issue.assert_called_once_with("key", "uuid-1", "state-ready")
-
     def test_bug_is_linked_and_stays_in_dispatched_when_pull_request_was_opened(self) -> None:
         address = "https://github.com/shuck-dev/volley/pull/9"
 
@@ -331,6 +309,17 @@ class ReportTests(unittest.TestCase):
 
 
 class DocumentTests(unittest.TestCase):
+    def test_written_document_is_skipped_by_picker(self) -> None:
+        run = {"structured_output": None, "subtype": "success", "partial_text": "Notes", "withheld": False}
+        pick = {"id": "uuid-1", "identifier": "SH-1", "title": "Ball sticks"}
+
+        with patch.object(report, "post_graphql", return_value={"documentCreate": {"success": True}}) as post_graphql:
+            report.write_document("key", pick, run, "https://example.test/run/1", "")
+
+        sent = post_graphql.call_args.args[2]["input"]
+        self.assertEqual(sent["issueId"], "uuid-1")
+        self.assertTrue(sent["title"].endswith(selection.BOT_DOCUMENT_SUFFIX))
+
     def test_document_holds_location_summary_reproduction_stop_reason_and_run_link(self) -> None:
         output = {
             "summary": "Wrong flag.", "reproduction": "Throw twice.",

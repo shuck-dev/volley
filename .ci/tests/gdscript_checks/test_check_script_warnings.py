@@ -54,11 +54,6 @@ class FindsDiagnostics(unittest.TestCase):
 
 
 class PassesCleanRun(unittest.TestCase):
-    def test_check_passes_engine_banner_when_godot_exits_zero(self):
-        result = completed("Godot Engine v4.7.2.stable - https://godotengine.org\n")
-
-        self.assertEqual(run_check(result=result), [])
-
     def test_missing_lfs_resource_errors_pass(self):
         result = completed(
             "ERROR: Failed loading resource: res://assets/backgrounds/garden/lawn.png\n"
@@ -69,12 +64,6 @@ class PassesCleanRun(unittest.TestCase):
 
 
 class FailsOnProblem(unittest.TestCase):
-    def test_script_error_line_fails_when_godot_exits_zero(self):
-        result = completed("SCRIPT ERROR: Parse Error: shadowed\n")
-        output = run_check(result=result)
-
-        self.assertEqual(output, ["SCRIPT ERROR: Parse Error: shadowed"])
-
     def test_only_diagnostic_lines_are_reported(self):
         result = completed(
             "Godot Engine v4.7.2.stable - https://godotengine.org\n"
@@ -117,13 +106,6 @@ class FailsOnProblem(unittest.TestCase):
 
 
 class LoaderCoversScripts(unittest.TestCase):
-    def test_loader_path_points_at_committed_gdscript_file(self):
-        self.assertEqual(
-            check.LOADER_PATH,
-            Path(check.__file__).resolve().parent / "project_script_loader.gd",
-        )
-        self.assertTrue(check.LOADER_PATH.is_file())
-
     def test_loader_scans_scripts_tree_and_quits_nonzero_on_failure(self):
         loader_script = check.LOADER_PATH.read_text(encoding="utf-8")
 

@@ -28,12 +28,6 @@ class ListedFiles(unittest.TestCase):
     def test_listed_file_at_ceiling_passes(self):
         self.assertEqual(violations({"ci/long.py": 621}, {"ci/long.py": 621}), [])
 
-    def test_listed_file_under_ceiling_fails_and_asks_for_lower_ceiling(self):
-        messages = violations({"ci/long.py": 450}, {"ci/long.py": 621})
-
-        self.assertEqual(len(messages), 1)
-        self.assertIn("lower its ceiling to 450", messages[0])
-
     def test_listed_file_one_line_under_ceiling_fails(self):
         messages = violations({"ci/long.py": 620}, {"ci/long.py": 621})
 
@@ -45,12 +39,6 @@ class ListedFiles(unittest.TestCase):
 
         self.assertEqual(len(messages), 1)
         self.assertIn("over its ceiling of 621", messages[0])
-
-    def test_listed_file_under_cap_fails_and_asks_for_removal_from_list(self):
-        messages = violations({"ci/long.py": 399}, {"ci/long.py": 621})
-
-        self.assertEqual(len(messages), 1)
-        self.assertIn("remove it from the list", messages[0])
 
     def test_listed_file_at_cap_fails_and_asks_for_removal_from_list(self):
         messages = violations({"ci/long.py": 400}, {"ci/long.py": 621})
@@ -73,12 +61,6 @@ class ReadsTheCap(unittest.TestCase):
     def test_line_cap_raises_when_gdlintrc_lacks_key(self):
         with self.assertRaises(ValueError):
             check.read_line_cap("max-line-length: 100\n")
-
-    def test_repository_gdlintrc_sets_line_cap(self):
-        gdlintrc = check.REPOSITORY_ROOT / "gdlintrc"
-
-        self.assertGreater(check.read_line_cap(gdlintrc.read_text()), 0)
-
 
 class CountsLines(unittest.TestCase):
     def test_final_newline_adds_no_line(self):

@@ -99,6 +99,12 @@ class PickTests(unittest.TestCase):
         self.return_stuck_bugs.assert_called_once_with("key")
         self.assertEqual(self.mark_claimed.call_args.args[1]["id"], "issue-7")
 
+    def test_bug_is_not_moved_when_it_cannot_be_marked(self) -> None:
+        with patch.object(pick, "find_candidates", return_value=[make_issue("SH-7", id="issue-7", title="T", description="")]), patch.object(pick, "return_stuck_bugs", return_value=[]), patch.object(pick, "count_open_bug_pull_requests", return_value=0), patch.object(pick, "mark_claimed", side_effect=RuntimeError("boom")), patch.object(pick, "move_issue") as move_issue, patch.dict(os.environ, {"DRY_RUN": "false", "LINEAR_API_KEY": "key", "ISSUE": "", "RUN_URL": "https://example.test/run/1"}), self.assertRaises(RuntimeError):
+            pick.main()
+
+        move_issue.assert_not_called()
+
     def test_pick_sends_no_mutation_when_there_are_no_candidates(self) -> None:
         code = self.run_pick(dry_run=False, issues=[])
 

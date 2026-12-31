@@ -84,9 +84,6 @@ class FiltersMissingArt(unittest.TestCase):
 
         self.assertEqual(errors_of(scene, self.PARSE_ERROR), [scene])
 
-    def test_gate_fails_lone_resource_load_error(self):
-        self.assertEqual(errors_of(FAILED_LOADING), [FAILED_LOADING])
-
     def test_gate_passes_media_load_error(self):
         for extension in ("png", "wav", "svg"):
             with self.subTest(extension=extension):

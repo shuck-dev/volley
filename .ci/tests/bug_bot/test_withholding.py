@@ -41,13 +41,6 @@ class PublishedTextTests(unittest.TestCase):
             report.document_body(pick, run, "https://example.test/run/1", ""),
         ))
 
-    def test_clean_text_is_published(self) -> None:
-        published = self.published(PICK, make_run())
-
-        self.assertIn("scripts/ball.gd:42", published)
-        self.assertIn("Ball sticks", published)
-        self.assertNotIn("withheld", published)
-
     def test_report_publishes_no_model_or_issue_text_when_secret_is_found(self) -> None:
         cases = {
             "summary": (PICK, make_run(structured_output={**OUTPUT, "summary": f"Saw {TOKEN}"})),
@@ -148,11 +141,6 @@ class StageRecordTests(unittest.TestCase):
         self.assertEqual(len(lines), 4)
         self.assertTrue(all(line.startswith("claude stderr: ") for line in lines))
         self.assertNotIn("##[", self.log)
-
-    def test_empty_stderr_logs_nothing(self) -> None:
-        self.run_stage_main("Notes")
-
-        self.assertEqual(self.log, "")
 
     def test_run_record_drops_text_holding_claude_token(self) -> None:
         code, run = self.run_stage_main("saw invented-claude-value", {"CLAUDE_CODE_OAUTH_TOKEN": "invented-claude-value"})

@@ -1,6 +1,7 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[4] / ".github" / "bug-bot" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
@@ -74,6 +75,41 @@ class ProveFixTests(unittest.TestCase):
         for name, results in unproven.items():
             with self.subTest(name):
                 self.assertIn("did not pass on an assertion", prove_fix.fixed_problem(results, 0, BUG_TEST))
+
+
+class ProveTests(unittest.TestCase):
+    def prove(self, *suite_runs):
+        """Run prove over the given suite runs, keeping how each patch was applied on self.applied."""
+
+        with (
+            mock.patch.object(prove_fix, "run_suite", side_effect=suite_runs),
+            mock.patch.object(prove_fix, "apply_patch") as apply_patch,
+        ):
+            problem = prove_fix.prove(Path("fix.patch"), BUG_TEST)
+
+        self.applied = [call.args[1:] for call in apply_patch.call_args_list]
+
+        return problem
+
+    def test_fix_is_proven_when_bug_shows_only_without_it(self) -> None:
+        reproduced, passing = ({BUG_TEST: FAILED}, 1), ({BUG_TEST: result()}, 0)
+
+        self.assertIsNone(self.prove(reproduced, passing, reproduced))
+
+        proof, rest = f"--include={prove_fix.PROOF_TEST}", f"--exclude={prove_fix.PROOF_TEST}"
+        self.assertEqual(self.applied, [(proof,), (rest,), ("--reverse", rest)])
+
+    def test_fix_is_not_proven_when_one_run_goes_wrong(self) -> None:
+        reproduced, passing = ({BUG_TEST: FAILED}, 1), ({BUG_TEST: result()}, 0)
+        cases = {
+            "Without the fix": (passing,),
+            "With the fix,": (reproduced, reproduced),
+            "With the fix reverted": (reproduced, passing, passing),
+        }
+
+        for expected, suite_runs in cases.items():
+            with self.subTest(expected):
+                self.assertTrue(self.prove(*suite_runs).startswith(expected))
 
 
 if __name__ == "__main__":
