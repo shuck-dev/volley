@@ -1,3 +1,5 @@
+## Works out a paddle's animation state from its movement and swings.
+
 class_name PaddleAnimationStateMachine
 extends RefCounted
 

@@ -1,6 +1,9 @@
+## The area a ball must overlap to be struck.
+
 class_name RacketHitbox
 extends Area2D
 
+## The hitbox's rectangle shape.
 @export var collision: CollisionShape2D
 
 var _shape: RectangleShape2D

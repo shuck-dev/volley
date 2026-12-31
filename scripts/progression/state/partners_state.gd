@@ -1,3 +1,5 @@
+## The saved partner progress.
+
 class_name PartnersState
 extends SaveSlice
 

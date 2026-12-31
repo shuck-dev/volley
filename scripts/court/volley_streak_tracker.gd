@@ -1,3 +1,5 @@
+## Counts the hits in the current rally.
+
 class_name VolleyStreakTracker
 extends RefCounted
 

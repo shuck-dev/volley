@@ -1,3 +1,5 @@
+## One upgrade on the board, with its face, icon and level pips.
+
 class_name UpgradeNode
 extends Control
 
@@ -9,31 +11,46 @@ enum Look { OWNED, OPEN, LOCKED }
 # Each swing of the shake as a share of shake_distance, ending back at rest.
 const _SHAKE_SWINGS: Array[float] = [-1.0, 1.0, -0.5, 0.0]
 
+## The upgrade this node sells.
 @export var upgrade: UpgradeDefinition
 
 ## The node's clickable face.
 @export var face: TextureButton
 
+## Shows the upgrade's icon, or the lock.
 @export var icon_rect: TextureRect
+
+## Shows while the next level can be bought.
 @export var halo: Control
+
+## One dot per level, filled for each level owned.
 @export var pips: UpgradePips
 
 @export_group("Face")
+## The face for an owned upgrade that is maxed or affordable.
 @export var owned_face: Texture2D
+
+## The face for an unlocked, unbought upgrade the player can afford.
 @export var open_face: Texture2D
 
 ## The face for a level the player cannot afford.
 @export var unaffordable_face: Texture2D
+
+## The face for a locked upgrade.
 @export var locked_face: Texture2D
 
 ## Radius of the drawn circle as a share of the node width.
 @export var face_radius_ratio := 0.43
 
 @export_group("Ink")
+## Icon and pip colour on an unlocked node.
 @export var light_ink := Color(1.0, 0.98, 0.94)
+
+## Icon and pip colour on a locked node.
 @export var locked_ink := Color(0.71, 0.667, 0.573)
 
 @export_group("Lock")
+## The icon a locked node shows.
 @export var lock_icon: Texture2D
 
 @export_group("Refusal")

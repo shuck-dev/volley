@@ -10,6 +10,7 @@ extends Control
 var drop_site: DropSite = ControlSite.new(self)
 
 
+## The [DropSite] for a [ControlDropTarget].
 class ControlSite:
 	extends DropSite
 

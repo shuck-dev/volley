@@ -1,3 +1,5 @@
+## Carries a ball on the cursor from grab to release.
+
 class_name ItemDragController
 extends Node2D
 
@@ -7,6 +9,7 @@ signal drop_completed(ball_key: String, release_position: Vector2)
 const CURSOR_SAMPLE_WINDOW: float = 0.08
 
 
+## Where the cursor was at one moment.
 class CursorSample:
 	var time := 0.0
 	var position := Vector2.ZERO

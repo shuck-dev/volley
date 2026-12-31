@@ -1,3 +1,5 @@
+## The maths that bends a ball's flight into an arc.
+
 class_name ArcMath
 extends RefCounted
 

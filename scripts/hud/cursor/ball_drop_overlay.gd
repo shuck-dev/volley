@@ -1,3 +1,5 @@
+## A dev ring at the cursor showing whether a drop is allowed.
+
 class_name BallDropOverlay
 extends Node2D
 

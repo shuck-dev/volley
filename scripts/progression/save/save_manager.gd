@@ -1,5 +1,7 @@
 extends Node
 
+## Saves and loads the player's progression.
+
 ## Emitted after the save has been reset and the cleared state written to disk.
 signal save_cleared
 

@@ -1,3 +1,5 @@
+## Picks a paddle's animation state and times its swing.
+
 class_name PaddleAnimationController
 extends RefCounted
 

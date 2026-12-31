@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check comment prose in .gd, .py, .sh, .yml and shader files, covering sentence structure, issue references, semicolons, colons, and the two-line cap on a comment block.
 Every prose comment line ends a sentence, and an issue reference sits last before the final full stop or right after `todo:`, which always carries one.
+A script under `scripts/` carries a docstring on every class, export and function, skipping inner classes and functions whose names start with `_`.
 A GDScript file carries no section divider, and a test file carries no header comment detached from the line below it.
 """
 
@@ -17,6 +18,7 @@ from comments.docstrings import (
     find_multiline_var_docs,
     find_unmarked_docstring_names,
 )
+from comments.missing import find_missing_docstrings
 from comments.references import (
     find_linear_ids,
     find_misplaced_issue_references,
@@ -84,6 +86,10 @@ def main(arguments):
             print(f"{path}:{index + 1}: a docstring holds one sentence: {lines[index].strip()}")
 
         for index, problem in find_unmarked_docstring_names(lines, path):
+            failed = True
+            print(f"{path}:{index + 1}: {problem}: {lines[index].strip()}")
+
+        for index, problem in find_missing_docstrings(lines, path):
             failed = True
             print(f"{path}:{index + 1}: {problem}: {lines[index].strip()}")
 

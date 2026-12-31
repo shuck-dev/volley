@@ -1,3 +1,5 @@
+## The saved soul figures.
+
 class_name EconomyState
 extends SaveSlice
 

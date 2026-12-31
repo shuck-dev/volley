@@ -1,3 +1,5 @@
+## Tunables for the paddles.
+
 class_name PaddleConfig
 extends Resource
 

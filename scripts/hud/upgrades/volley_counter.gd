@@ -3,6 +3,7 @@
 class_name VolleyCounter
 extends UpgradeReadout
 
+## The court whose volleys the readout counts.
 @export var court: Court
 
 ## The lit face of the personal best's star.

@@ -1,3 +1,5 @@
+## The upgrade graph's nodes and edges, laid out in rings.
+
 class_name UpgradeBoard
 extends Control
 
@@ -6,12 +8,20 @@ extends Control
 @export var ring_spacing := 170.0
 
 @export_group("Live edge")
+## Colour of an edge from an owned upgrade to an unlocked one.
 @export var live_edge_colour := Color(0.71, 0.475, 0.122, 1.0)
+
+## Width of a live edge in pixels.
 @export var live_edge_width := 4.0
 
 @export_group("Locked edge")
+## Colour of a locked edge.
 @export var locked_edge_colour := Color(0.706, 0.733, 0.702, 1.0)
+
+## Width of a locked edge in pixels.
 @export var locked_edge_width := 2.0
+
+## Dash length of a locked edge in pixels.
 @export var locked_edge_dash := 3.0
 
 @export_group("Edge")

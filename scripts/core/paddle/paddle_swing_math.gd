@@ -1,3 +1,5 @@
+## The maths that times a swing to meet the ball.
+
 class_name PaddleSwingMath
 extends RefCounted
 

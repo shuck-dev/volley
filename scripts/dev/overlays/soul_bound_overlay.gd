@@ -1,3 +1,5 @@
+## Draws the soul bound across the court.
+
 class_name SoulBoundOverlay
 extends Node2D
 

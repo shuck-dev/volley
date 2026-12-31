@@ -1,12 +1,18 @@
+## Opens and closes the full-screen upgrade view.
+
 class_name UpgradeMenu
 extends Control
 
+## Opens the upgrade view.
 @export var open_button: Button
+
+## Closes the upgrade view.
 @export var close_button: Button
 
 ## The full-screen upgrade view.
 @export var screen: Control
 
+## Shows the player's soul balance.
 @export var soul_label: Label
 
 

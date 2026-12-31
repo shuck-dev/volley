@@ -1,3 +1,5 @@
+## A ball that changes speed every few seconds.
+
 class_name CadenceBall
 extends Ball
 
@@ -14,7 +16,11 @@ const MODE_ORDER: Array[Mode] = [Mode.NORMAL, Mode.DOUBLE, Mode.HALF]
 
 ## Particle cue fired on every speed-mode shift.
 @export var shift_cue: CPUParticles2D
+
+## Shortest time a speed mode holds, in seconds.
 @export var min_interval_seconds: float = 2.0
+
+## Longest time a speed mode holds, in seconds.
 @export var max_interval_seconds: float = 5.0
 
 var _mode: Mode = Mode.NORMAL

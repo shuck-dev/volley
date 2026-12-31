@@ -1,3 +1,5 @@
+## The saved records, such as the personal best volley.
+
 class_name RecordsState
 extends SaveSlice
 

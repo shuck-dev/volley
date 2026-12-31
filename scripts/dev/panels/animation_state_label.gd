@@ -1,3 +1,5 @@
+## Shows a sprite's animation name above it.
+
 class_name AnimationStateLabel
 extends Label
 

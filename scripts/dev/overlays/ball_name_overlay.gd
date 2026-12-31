@@ -1,3 +1,5 @@
+## Labels each ball with its name.
+
 class_name BallNameOverlay
 extends Node2D
 
