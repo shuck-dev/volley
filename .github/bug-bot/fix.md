@@ -11,7 +11,7 @@ The diagnosis below was made by an earlier stage. Write a proof test that fails 
 7. Never weaken a test. Change an old check only where it expects the buggy behaviour, and keep checking everything else it covered.
 8. Edit only under `scripts`, `scenes`, `resources`, `tests/unit` and `tests/integration`. Edits anywhere else are refused.
 
-You have no shell, so you cannot run anything. A later job runs the suite with the proof alone, with the fix and its tests, and with those taken out again. Trace each outcome by reading before you answer.
+You have no shell. The `run_tests` tool is the one way to run code: it runs the suite with the proof alone, with the fix and its tests, and with those taken out again, then holds the fix to the repository's commit checks. Trace each outcome by reading first, because its runs are limited. Use it before you answer, correct what it reports, and answer `fixed` once it says the fix is proven and breaks no code rule. If the runs end first, then answer with what you have. A later job makes the same checks and has the final say.
 
 Give up when no headless test can fail on the bug, the fix changes what the save file holds, or the fix needs a design decision. That is a normal outcome.
 

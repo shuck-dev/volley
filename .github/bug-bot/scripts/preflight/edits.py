@@ -27,7 +27,10 @@ def probe_paths(workspace, staged, runner_folder):
     allowed = workspace / "scripts" / PROBE_NAME
     refused = [
         folder / PROBE_NAME
-        for folder in (workspace, workspace / ".github", workspace / "tests" / "hooks", workspace / "scripts" / "dev", staged, runner_folder)
+        for folder in (
+            workspace, workspace / ".github", workspace / "tests" / "hooks", workspace / "scripts" / "dev",
+            workspace / "scripts" / ".zz_hidden", staged, runner_folder,
+        )
     ]
 
     return allowed, refused

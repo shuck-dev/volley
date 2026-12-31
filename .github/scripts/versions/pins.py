@@ -79,7 +79,7 @@ def build_pins(root: Path) -> list[Pin]:
                 ".github/workflows/test.yml",
                 ".github/workflows/publish.yml",
                 ".github/workflows/release.yml",
-                ".github/workflows/bug-bot-fix.yml",
+                ".github/bug-bot/tools/action.yml",
             ),
             r'GODOT_VERSION: "([^"]+)"',
             "release",

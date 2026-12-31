@@ -19,6 +19,7 @@ from stages import (
     CAP_SUBTYPES,
     DENIED,
     PROTECTED_FOLDERS,
+    SERVER_NAME,
     STAGES,
     STALLED,
     TIMED_OUT,
@@ -32,6 +33,8 @@ def permission_flags(stage_name, workspace):
     # An Edit rule covers the Write tool too, and a double slash starts an absolute path.
     edits = [f"Edit(/{workspace}/{folder}/**)" for folder in stage["editable"]]
     protected = [f"Edit(/{workspace}/{folder}/**)" for folder in PROTECTED_FOLDERS]
+    # A hidden file or folder could hold settings that git or another tool obeys.
+    protected += [f"Edit(/{workspace}/{folder}/**/{name})" for folder in stage["editable"] for name in (".*", ".*/**")]
 
     return [
         "--tools", stage["tools"],
@@ -39,6 +42,19 @@ def permission_flags(stage_name, workspace):
         "--disallowedTools", *DENIED, *protected,
         "--permission-prompts", "none",
     ]
+
+
+def server_flags(stage_name, workspace):
+    """Return the flags that start the stage's own tool server, none for a stage without one."""
+
+    server = STAGES[stage_name].get("server")
+
+    if server is None:
+        return []
+
+    configuration = {"mcpServers": {SERVER_NAME: {"command": "python3", "args": [str(server), str(workspace)]}}}
+
+    return ["--mcp-config", json.dumps(configuration)]
 
 
 def build_command(stage_name, staged, workspace, max_turns, max_budget):
@@ -50,7 +66,7 @@ def build_command(stage_name, staged, workspace, max_turns, max_budget):
         # The staged folder is the working folder, so its project skills load and the checkout's settings stay out.
         "--setting-sources", "user,project",
         "--settings", str(BOT_DIR / "settings.json"),
-        "--strict-mcp-config",
+        "--strict-mcp-config", *server_flags(stage_name, workspace),
         "--add-dir", str(workspace),
         "--agents", (staged / AGENTS_FILE).read_text(),
         "--agent", stage["agent"],
@@ -72,6 +88,8 @@ def stage_environment(volley_ai_dir):
         "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1",
         "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
         "DISABLE_AUTOUPDATER": "1",
+        # A call waits for the whole suite, which the container ends after 15 minutes.
+        "MCP_TOOL_TIMEOUT": str(20 * 60 * 1000),
     }
 
 
@@ -162,6 +180,9 @@ def summarise_run(stream_text, timed_out=False):
 
     return {
         "model": start.get("model", "unknown model"),
+        "failed_servers": [
+            server["name"] for server in start.get("mcp_servers") or [] if server.get("status") == "failed"
+        ],
         "subtype": result["subtype"],
         "failed": result["is_error"] and result["subtype"] not in CAP_SUBTYPES,
         "num_turns": result.get("num_turns", 0),
@@ -221,6 +242,11 @@ def main():
     # The run record is uploaded as an artifact, and only this job knows the Claude token's value.
     run = withhold_secrets(run)
     (out_dir / "run.json").write_text(json.dumps(run))
+
+    # The prove job still decides, so an agent that had to write blind does not fail the stage.
+    if run["failed_servers"]:
+        print("::error::The run_tests tool did not start, so the agent could not run its tests.")
+
     usage = f"{run['num_turns']} turns, {run['billable_tokens']} billable tokens, ${run['cost_usd']}"
     print(f"{run['subtype']}: {usage}, {run['model']}.")
 

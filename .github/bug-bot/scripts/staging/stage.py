@@ -26,7 +26,7 @@ def stage_tools():
     tools = []
 
     for stage in STAGES.values():
-        for tool in stage["tools"].split(","):
+        for tool in [*stage["tools"].split(","), *stage.get("server_tools", ())]:
             name = tool.strip()
 
             if name and name not in tools:

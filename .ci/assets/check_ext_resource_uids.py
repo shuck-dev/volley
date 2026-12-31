@@ -49,6 +49,11 @@ def main():
         for found in EXT_RESOURCE.finditer(read(source)):
             declared, target = found.group(1), found.group(2)[len("res://") :]
 
+            # The report quotes what it reads, so a path must not reach files outside the project.
+            if os.path.isabs(target) or ".." in target.split("/"):
+                failures.append(f"{source}: ext_resource path res://{target} leaves the project")
+                continue
+
             if not os.path.exists(target):
                 failures.append(f"{source}: ext_resource path res://{target} does not exist")
                 continue

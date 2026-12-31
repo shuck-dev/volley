@@ -21,7 +21,7 @@ echo "::stop-commands::${command_marker}"
 status=0
 # A fix that hangs the suite is not proven, so it runs out of time here and not at the job's limit.
 timeout --kill-after=30s 15m \
-	docker run --rm --init --name "$container" --network none --cap-drop ALL --security-opt no-new-privileges --pids-limit 512 \
+	docker run --rm --init --name "$container" --network none --cap-drop ALL --security-opt no-new-privileges --pids-limit 512 --memory 6g \
 	--user "$(id -u):$(id -g)" --env HOME=/sandbox/home \
 	--mount "type=bind,source=$sandbox,target=/sandbox" \
 	--mount "type=bind,source=$(command -v godot),target=/usr/local/bin/godot,readonly" \

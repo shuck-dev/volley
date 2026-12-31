@@ -26,7 +26,7 @@ on:
         value: ${{ jobs.prove.outputs.proven == 'true' }}
       retry:
         description: Whether another attempt could go better
-        value: ${{ jobs.fix.outputs.retry == 'true' || jobs.prove.outputs.proven == 'false' }}
+        value: ${{ jobs.fix.outputs.retry == 'true' || jobs.prove.outputs.proven == 'false' || jobs.prove.outputs.clean == 'false' }}
 
 permissions:
   contents: read
@@ -34,15 +34,14 @@ permissions:
 env:
   FIX_MAX_TURNS: "60"
   FIX_MAX_BUDGET_USD: "4"
-  FIX_MAX_MINUTES: "30"
-  GODOT_VERSION: "4.7.2"
+  FIX_MAX_MINUTES: "45"
 
 jobs:
   # No push credential or Linear key reaches this job, and only the Claude steps hold the Claude token.
   fix:
     name: Write the fix
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     permissions:
       contents: read
     outputs:
@@ -58,6 +57,9 @@ jobs:
         with:
           volley-ai-ref: ${{ vars.BUG_BOT_VOLLEY_AI_REF }}
           fix-model: ${{ inputs.model }}
+
+      - name: Install Godot and the lint tools
+        uses: ./.github/bug-bot/tools
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -135,6 +137,7 @@ jobs:
       contents: read
     outputs:
       proven: ${{ steps.prove.outputs.proven }}
+      clean: ${{ steps.rules.outputs.clean }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -145,14 +148,22 @@ jobs:
           name: fix-${{ inputs.attempt }}
           path: ${{ runner.temp }}/fix
 
-      - name: Install Godot
-        run: bash .github/scripts/install_godot.sh "${GODOT_VERSION}-stable"
+      - name: Install Godot and the lint tools
+        uses: ./.github/bug-bot/tools
 
       - name: Run the suite without and with the fix
         id: prove
         run: bash .github/bug-bot/scripts/fixing/sandbox.sh "$RUNNER_TEMP/fix" "$RUNNER_TEMP/proof/proof.txt"
 
+      # The container worked on its own copy, so this checkout is still clean.
+      # These checks only read the code.
+      - name: Hold the fix to the commit checks
+        id: rules
+        if: steps.prove.outputs.proven == 'true'
+        run: python3 .github/bug-bot/scripts/fixing/code_rules.py "$RUNNER_TEMP/fix/fix.patch" "$RUNNER_TEMP/proof/proof.txt"
+
       - name: Hand the verdict to the later jobs
+        if: ${{ !cancelled() && steps.prove.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: proof-${{ inputs.attempt }}
