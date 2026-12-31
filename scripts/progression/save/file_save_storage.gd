@@ -71,15 +71,21 @@ func read() -> String:
 	return _read_path(_path)
 
 
-## Newest-first backup contents with empty entries omitted.
+## Older saves newest first, with empty ones omitted.
 func read_fallbacks() -> Array[String]:
-	var contents: Array[String] = []
+	# A game that closes mid-write can leave the last save here and none in its place.
+	var paths: Array[String] = [_path + INCOMING_SUFFIX]
 
 	for backup_index in range(1, MAX_BACKUPS + 1):
-		var backup_content: String = _read_path(_backup_path(backup_index))
+		paths.append(_backup_path(backup_index))
 
-		if backup_content != "":
-			contents.append(backup_content)
+	var contents: Array[String] = []
+
+	for path in paths:
+		var content: String = _read_path(path)
+
+		if content != "":
+			contents.append(content)
 
 	return contents
 
