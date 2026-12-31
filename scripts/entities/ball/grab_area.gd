@@ -80,7 +80,7 @@ func set_grabbable(is_grabbable: bool) -> void:
 	input_pickable = is_grabbable
 
 
-# Measures the sprite, not the physics shape, so the grab circle matches what the player sees.
+# Measures the sprite, not the physics shape, so the grab circle scales with what the player sees.
 func _drawn_radius(sprite: Sprite2D) -> float:
 	var texture_size: Vector2 = sprite.texture.get_size()
 	var max_axis: float = maxf(texture_size.x, texture_size.y)
