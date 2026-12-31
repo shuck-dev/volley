@@ -19,13 +19,11 @@ from patch import git, refusal_reasons, split_paths
 from run_record import fenced
 from secret_check import CANARY, holds_secret
 from stages import PROOF_TEST
-from sync_bot_approved_label import GithubError, github_api
+from sync_bot_approved_label import github_api
 
 BOT_NAME = "volley-bug-bot[bot]"
 BOT_EMAIL = "371201089+volley-bug-bot[bot]@users.noreply.github.com"
 BASE_BRANCH = "main"
-# The GitHub login asked to review each pull request the bot opens.
-REVIEWER = "J-Melon"
 TITLE_PREFIX = "fix: "
 # The limit the pr skill sets on a title, counted without the issue number.
 TITLE_LIMIT = 50
@@ -236,23 +234,14 @@ def open_draft(token, repository, branch, title, body):
     return created["html_url"]
 
 
-def request_review(token, repository, address):
-    """Ask the reviewer to look at the pull request. Asking twice is harmless, and a failure only prints."""
+def publish(app_id, app_key, repository, branch, title, body):
+    token = mint_installation_token(app_id, app_key, repository)
+    mask_in_log(token)
+    address = open_address(token, repository, branch)
 
-    number = address.rsplit("/", 1)[-1]
-
-    try:
-        github_api(
-            token, "--method", "POST", f"repos/{repository}/pulls/{number}/requested_reviewers",
-            "-f", f"reviewers[]={REVIEWER}",
-        )
-    except (GithubError, OSError, ValueError) as error:
-        reason = " ".join(str(error).split())
-        print(f"::warning::Could not ask {REVIEWER} to review {address}: {reason}")
-
-
-def push_and_open(token, repository, branch, title, body):
-    """Push the fix and open its draft, leaving no branch behind when the draft does not open."""
+    # A run that broke after its pull request opened has already published this bug's fix.
+    if address:
+        return address
 
     if is_left_by_bot(token, repository, branch):
         delete_branch(token, repository, branch)
@@ -264,16 +253,6 @@ def push_and_open(token, repository, branch, title, body):
     except Exception:
         delete_branch(token, repository, branch)
         raise
-
-
-def publish(app_id, app_key, repository, branch, title, body):
-    token = mint_installation_token(app_id, app_key, repository)
-    mask_in_log(token)
-    # A run that broke after its pull request opened has already published this bug's fix.
-    address = open_address(token, repository, branch) or push_and_open(token, repository, branch, title, body)
-    request_review(token, repository, address)
-
-    return address
 
 
 def main():

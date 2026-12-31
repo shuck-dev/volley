@@ -1,0 +1,27 @@
+name: Bug Bot Review Request
+
+# The bot's pull requests open as drafts, so the review is asked for once one is marked ready.
+# It checks out nothing, so no code from the pull request runs.
+
+on:
+  pull_request:
+    types: [ready_for_review]
+
+permissions: {}
+
+jobs:
+  request:
+    name: Request the review
+    if: github.event.pull_request.user.login == 'volley-bug-bot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Ask for the review
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REVIEWER: J-Melon
+          REPOSITORY: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: gh api --method POST "repos/$REPOSITORY/pulls/$NUMBER/requested_reviewers" -f "reviewers[]=$REVIEWER" --silent

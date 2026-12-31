@@ -1,5 +1,4 @@
 import contextlib
-import io
 import json
 import os
 import re
@@ -105,7 +104,7 @@ class BodyTests(unittest.TestCase):
 
 
 class PublishTests(unittest.TestCase):
-    def publish(self, address=None, branch_author=None, branch_committer=None, open_error=None, review_error=None):
+    def publish(self, address=None, branch_author=None, branch_committer=None, open_error=None):
         """Run publish over a stubbed GitHub, keeping the steps it took in order on self.steps."""
 
         self.steps = []
@@ -123,15 +122,6 @@ class PublishTests(unittest.TestCase):
 
             if "/commits/" in path:
                 return {"commit": {"author": {"email": branch_author}, "committer": {"email": branch_committer or branch_author}}}
-
-            if any(argument.endswith("/requested_reviewers") for argument in arguments):
-                self.steps.append("request review")
-                self.review_request = arguments
-
-                if review_error:
-                    raise review_error
-
-                return {}
 
             self.steps.append("open")
 
@@ -156,20 +146,9 @@ class PublishTests(unittest.TestCase):
         ):
             return open_pull_request.publish("1", "key", "shuck-dev/volley", "bug/5-ball", "title", "body")
 
-    def test_fix_is_pushed_opened_and_sent_for_review(self) -> None:
+    def test_fix_is_pushed_and_opened(self) -> None:
         self.assertEqual(self.publish(), "https://example.test/pull/2")
-        self.assertEqual(self.steps, ["push", "open", "request review"])
-        self.assertIn("repos/shuck-dev/volley/pulls/2/requested_reviewers", self.review_request)
-        self.assertIn("reviewers[]=J-Melon", self.review_request)
-
-    def test_pull_request_and_branch_stay_when_review_request_fails(self) -> None:
-        with contextlib.redirect_stdout(io.StringIO()) as output:
-            address = self.publish(review_error=open_pull_request.GithubError("HTTP 422\nnot a collaborator"))
-
-        self.assertEqual(address, "https://example.test/pull/2")
-        self.assertEqual(self.steps, ["push", "open", "request review"])
-        self.assertIn("::warning::Could not ask J-Melon to review", output.getvalue())
-        self.assertIn("HTTP 422 not a collaborator", output.getvalue())
+        self.assertEqual(self.steps, ["push", "open"])
 
     def test_pushed_branch_is_deleted_when_pull_request_does_not_open(self) -> None:
         with self.assertRaisesRegex(RuntimeError, "boom"):
@@ -177,11 +156,10 @@ class PublishTests(unittest.TestCase):
 
         self.assertEqual(self.steps, ["push", "open", "delete"])
 
-
     def test_branch_left_by_broken_run_is_replaced(self) -> None:
         self.publish(branch_author=open_pull_request.BOT_EMAIL)
 
-        self.assertEqual(self.steps, ["delete", "push", "open", "request review"])
+        self.assertEqual(self.steps, ["delete", "push", "open"])
 
     def test_branch_of_person_is_not_deleted(self) -> None:
         cases = {
@@ -195,11 +173,11 @@ class PublishTests(unittest.TestCase):
             with self.subTest(name):
                 self.publish(**branch)
 
-                self.assertEqual(self.steps, ["push", "open", "request review"])
+                self.assertEqual(self.steps, ["push", "open"])
 
-    def test_pull_request_already_open_is_reported_and_sent_for_review(self) -> None:
+    def test_pull_request_already_open_is_reported_and_left_alone(self) -> None:
         self.assertEqual(self.publish(address="https://example.test/pull/1"), "https://example.test/pull/1")
-        self.assertEqual(self.steps, ["request review"])
+        self.assertEqual(self.steps, [])
 
 
 class DryRunTests(unittest.TestCase):
