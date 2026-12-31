@@ -24,7 +24,7 @@ Name variables for what they represent in the system. `spawned_ball`, `elapsed_s
 
 Improve a name or split a function before writing a comment. A comment is one short, plain sentence holding what the code leaves out. After a comma, add only a unit, a limit, a return value, a reason, or what null or an odd value means. A second sentence, when earned, goes on its own line.
 
-`##` says what a thing is or does. Under `scripts/`, every class header, `@export` and public function (no leading underscore) has one, and other public members get one when the name falls short. Describe the member itself, so the sentence stays true when callers or scenes change. Keep tuning details beside the code they tune. A variable's `##` is one line.
+`##` says what a thing is or does. Under `scripts/`, every class, inner ones included, `@export` and public function has one, where a leading underscore exempts an inner class or a function. Other public members get one when the name falls short. Describe the member itself, so the sentence stays true when callers or scenes change. Keep tuning details beside the code they tune. A variable's `##` is one line.
 
 `#` says why, where the code looks wrong or surprising, or what shape some maths draws. Private code and tests take only `#`.
 
