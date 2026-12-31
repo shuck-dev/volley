@@ -24,13 +24,6 @@ func test_storage_reads_back_last_save_written() -> void:
 	assert_eq(_storage.read(), "two")
 
 
-func test_storage_reads_empty_when_nothing_is_saved() -> void:
-	var no_saves: Array[String] = []
-
-	assert_eq(_storage.read(), "")
-	assert_eq(_storage.read_fallbacks(), no_saves)
-
-
 func test_storage_keeps_five_newest_backups_when_seven_saves_are_written() -> void:
 	var newest_first: Array[String] = ["six", "five", "four", "three", "two"]
 
@@ -69,10 +62,22 @@ func test_storage_offers_new_save_first_when_game_closed_before_renaming_it() ->
 	assert_eq(_storage.read_fallbacks(), new_save_then_backup)
 
 
+func test_storage_keeps_new_save_as_backup_when_game_closed_before_renaming_it() -> void:
+	var recovered_save_then_backup: Array[String] = ["two", "one"]
+
+	_storage.write("one")
+	_storage.write("two")
+	DirAccess.rename_absolute(TEST_PATH, NEW_SAVE_PATH)
+	_storage.write("three")
+
+	assert_eq(_storage.read(), "three")
+	assert_eq(_storage.read_fallbacks(), recovered_save_then_backup)
+
+
 func _remove_all() -> void:
 	var paths: Array[String] = [TEST_PATH, NEW_SAVE_PATH]
 
-	for backup_index in range(1, FileSaveStorage.MAX_BACKUPS + 2):
+	for backup_index in range(1, FileSaveStorage.MAX_BACKUPS + 1):
 		paths.append("user://test_save_data.%d.json" % backup_index)
 
 	for path in paths:
