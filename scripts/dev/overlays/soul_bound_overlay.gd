@@ -30,7 +30,7 @@ func _draw() -> void:
 	draw_line(left, right, BOUND_LINE_COLOUR, 2.0)
 
 
-## Shows or hides the overlay, redrawing it when shown.
+## Shows or hides the overlay.
 func set_dev_visible(value: bool) -> void:
 	dev_visible = value
 	visible = value

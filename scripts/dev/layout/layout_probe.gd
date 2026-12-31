@@ -1,5 +1,4 @@
 ## Reads a Control tree's layout as plain numbers.
-## Pure static functions over a node tree, with no scene state.
 
 class_name LayoutProbe
 extends RefCounted
@@ -56,7 +55,7 @@ static func inset(rect: Rect2, margins: Dictionary) -> Rect2:
 	)
 
 
-## Where a block of the given size lands inside a content rect, as a Label places its text.
+## Places a block of a given size in a content rect the way a Label places text.
 static func aligned_box(
 	content: Rect2, box_size: Vector2, horizontal: HorizontalAlignment, vertical: VerticalAlignment
 ) -> Rect2:

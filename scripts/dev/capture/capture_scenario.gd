@@ -1,5 +1,4 @@
-## One capture scenario, holding its flags and how it stages progress and triggers events.
-## Each is declared beside the code that stages it.
+## One capture scenario's flags, progress and events.
 
 class_name CaptureScenario
 extends RefCounted
@@ -10,7 +9,7 @@ var scenario_name: String
 ## True when the scenario is captured only when named in [code]--scenarios[/code].
 var is_opt_in := false
 
-## True when the capture is taken straight from the trigger, with no settling after it.
+## True when the capture is taken with no settling after the trigger.
 var is_moment := false
 
 ## Takes no arguments and stages the progress the scenario opens on, or is an empty Callable.

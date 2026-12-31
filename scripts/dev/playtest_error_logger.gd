@@ -1,4 +1,4 @@
-## Catches the engine's errors and warnings for a playtest recording, holding them until it writes.
+## Holds the engine's errors and warnings until a playtest recording writes them.
 
 class_name PlaytestErrorLogger
 extends Logger

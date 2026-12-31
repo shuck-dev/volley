@@ -1,11 +1,10 @@
 ## Turns probe results into JSON-friendly plain values and readable text tables.
-## Pure static functions, kept apart from LayoutProbe's measuring.
 
 class_name LayoutReport
 extends RefCounted
 
 
-## Rect2, Rect2i, Vector2 and Vector2i values as plain dictionaries and arrays, so JSON reads well.
+## Turns rects and vectors into dictionaries and arrays that read well as JSON.
 static func to_plain(value: Variant) -> Variant:
 	var plain: Variant = value
 

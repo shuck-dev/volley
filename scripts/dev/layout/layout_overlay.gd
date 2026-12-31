@@ -1,5 +1,5 @@
 ## Draws every visible Control's rect, its stylebox content rect and its text box as outlines.
-## Attached by a caller on demand, and excluded from release exports.
+## Excluded from release exports.
 
 class_name LayoutOverlay
 extends Control
