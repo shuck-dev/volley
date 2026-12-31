@@ -14,8 +14,9 @@
 [ext_resource type="Script" uid="uid://1wacrtyp4x0b" path="res://scripts/dev/overlays/ball_name_overlay.gd" id="17_ballname"]
 [ext_resource type="Script" uid="uid://ofjn858dcjb3" path="res://scripts/dev/panels/dev_playtest_panel.gd" id="18_playtestpnl"]
 [ext_resource type="Script" uid="uid://ccv7hhu5p1q04" path="res://scripts/dev/playtest_recorder.gd" id="19_playtestrec"]
+[ext_resource type="PackedScene" uid="uid://fefaow0iu0en" path="res://scenes/dev/martha/martha_art_controls.tscn" id="20_marthaart"]
 
-[node name="DevHUD" type="CanvasLayer" unique_id=466042378 node_paths=PackedStringArray("dev_panel_container", "dev_bounce_overlay", "player_sprite", "soul_bound_overlay", "art_panel")]
+[node name="DevHUD" type="CanvasLayer" unique_id=466042378 node_paths=PackedStringArray("dev_panel_container", "dev_bounce_overlay", "player_sprite", "soul_bound_overlay", "art_panel", "martha_art_controls")]
 layer = 128
 script = ExtResource("1_ahhtf")
 dev_panel_container = NodePath("DevPanelContainer")
@@ -23,6 +24,7 @@ dev_bounce_overlay = NodePath("DevBounceOverlay")
 player_sprite = NodePath("DevPanelContainer/ContentBody/ContentArea/PlayerSprite")
 soul_bound_overlay = NodePath("SoulBoundOverlay")
 art_panel = NodePath("DevPanelContainer/ContentBody/ContentArea/DevArtPanel")
+martha_art_controls = NodePath("DevPanelContainer/ContentBody/ContentArea/DevArtPanel/MarthaArtControls")
 
 [node name="DevBounceOverlay" type="Node2D" parent="." unique_id=1944203102]
 script = ExtResource("6_bounceover")
@@ -96,7 +98,10 @@ size_flags_horizontal = 4
 theme = ExtResource("7_debug")
 theme_override_constants/separation = 2
 
-[node name="DevPlaytestPanel" type="VBoxContainer" parent="DevPanelContainer/ContentBody/ContentArea" unique_id=1944203110 node_paths=PackedStringArray("recorder")]
+[node name="MarthaArtControls" parent="DevPanelContainer/ContentBody/ContentArea/DevArtPanel" instance=ExtResource("20_marthaart")]
+layout_mode = 2
+
+[node name="DevPlaytestPanel"type="VBoxContainer" parent="DevPanelContainer/ContentBody/ContentArea" unique_id=1944203110 node_paths=PackedStringArray("recorder")]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 4

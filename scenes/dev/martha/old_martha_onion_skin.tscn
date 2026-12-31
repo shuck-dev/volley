@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://s2hmlb2vqewl"]
+
+[ext_resource type="Script" uid="uid://c6atqgx6j6dv6" path="res://scripts/dev/overlays/onion_skin_overlay.gd" id="1_onion"]
+[ext_resource type="SpriteFrames" uid="uid://b1fsxboeiib23" path="res://scenes/dev/martha/old_martha_frames.tres" id="2_frames"]
+
+[node name="OldMarthaOnionSkin" type="AnimatedSprite2D"]
+modulate = Color(0.3, 0.9, 1, 0.5)
+texture_filter = 4
+scale = Vector2(0.28, 0.28)
+sprite_frames = ExtResource("2_frames")
+animation = &"ready_flying"
+offset = Vector2(-78, -347)
+script = ExtResource("1_onion")
