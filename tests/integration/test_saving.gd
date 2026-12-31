@@ -23,6 +23,11 @@ func after_each() -> void:
 
 
 func test_reopen_game_and_keep_progress() -> void:
+	# A new game always saves once, so progress has to change after that save to prove it is noticed.
+	await wait_until(func() -> bool: return FileAccess.file_exists(TEST_PATH), SAVE_TIMEOUT_SECONDS)
+
+	var first_save: String = FileAccess.get_file_as_string(TEST_PATH)
+
 	# The managers write the autoloaded save, so this save's slices take the state they would leave.
 	_save_manager.economy.soul_balance = SOUL_EARNED
 	_save_manager.items.ball_levels[KITTED_BALL_KEY] = 2
@@ -31,7 +36,8 @@ func test_reopen_game_and_keep_progress() -> void:
 	_save_manager.upgrades.levels[BallKit.KIT_SIZE_UPGRADE] = 2
 
 	var saved: bool = await wait_until(
-		func() -> bool: return FileAccess.file_exists(TEST_PATH), SAVE_TIMEOUT_SECONDS
+		func() -> bool: return FileAccess.get_file_as_string(TEST_PATH) != first_save,
+		SAVE_TIMEOUT_SECONDS
 	)
 
 	assert_true(saved, "precondition: the changed progress was saved")
