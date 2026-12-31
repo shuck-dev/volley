@@ -1,3 +1,5 @@
+## The maths that splits soul into motes and colours them.
+
 class_name SoulMath
 extends RefCounted
 

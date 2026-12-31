@@ -1,3 +1,5 @@
+## The saved levels, places and positions of the player's balls.
+
 class_name BallState
 extends SaveSlice
 
