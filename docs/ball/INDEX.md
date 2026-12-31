@@ -30,4 +30,12 @@ A ball in the Kit or the feeder has no body, only a key and an icon. Picking up 
 
 A new ball needs a scene that inherits `scenes/balls/ball.tscn`, a ball definition in `resources/items/`, an icon at `assets/balls/<key>.png` and its line in `BallManager`'s list. It needs a script only if it behaves differently. The [roster](roster.md) has the designs.
 
-For where a new ball rule goes in the code, see [Best Practices](https://github.com/shuck-dev/volley/blob/main/BEST_PRACTICES.md#a-new-ball-rule-goes-outside-ballgd).
+### Where a new ball rule goes
+
+Every hit, miss and contact reaches `Ball`, so new rules tend to pile up there. Give a new rule the first home that fits:
+
+1. **Another object's concern**, such as a reward: that object, listening to a ball signal.
+2. **The play state, or how the body is set up**: `Ball` itself.
+3. **Something every ball keeps between frames**: a `RefCounted` class, such as `BallMiss`.
+4. **Something drawn or heard**: a child node, such as `BallShake`.
+5. **Something one ball type does differently**: a hook that type overrides, such as `_intercepts_miss()`.

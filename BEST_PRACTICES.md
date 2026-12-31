@@ -114,16 +114,6 @@ A reference the scene may legitimately leave empty goes in `@export_group("Optio
 
 Each piece of scene geometry has one owner node, and logic works on plain values built from that owner. The court floor's collider owns the floor height: `Court` reads its top edge, and everything else derives from that value plus a named offset. Nothing takes a height from a second hand-placed marker, because moving the collider would then leave the marker behind. A marker that remains carries only what no node owns, such as the x of a spawn column. Godot's physics server follows the same pattern, working on plain data that the owning node builds and pushes.
 
-### A new ball rule goes outside `ball.gd`
-
-Every hit, miss and contact reaches `Ball`, so new rules tend to pile up there. Give a new rule the first home that fits:
-
-1. **Another object's concern**, such as a reward: that object, listening to a ball signal.
-2. **The play state, or how the body is set up**: `Ball` itself.
-3. **Something every ball keeps between frames**: a `RefCounted` class, such as `BallMiss`.
-4. **Something drawn or heard**: a child node, such as `BallShake`.
-5. **Something one ball type does differently**: a hook that type overrides, such as `_intercepts_miss()`.
-
 ### No singleton groups
 
 A node group holds a set: nodes that code acts on together. `drop_targets` is one. Every drop target joins it, and the drag controller asks each member whether it accepts a release, then picks the winner.
