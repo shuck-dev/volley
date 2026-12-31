@@ -9,6 +9,7 @@ from unittest.mock import patch
 SCRIPTS = Path(__file__).resolve().parents[3] / ".github" / "bug-bot" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(SCRIPTS / "preflight"))
+sys.path.insert(0, str(SCRIPTS / "staging"))
 
 import hooks as preflight_hooks
 import require_ref

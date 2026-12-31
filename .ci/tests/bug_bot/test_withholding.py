@@ -92,7 +92,8 @@ class StageRecordTests(unittest.TestCase):
             {"type": "assistant", "message": {"content": [{"type": "text", "text": text}]}},
             {"type": "result", "subtype": "success", "is_error": False, "structured_output": {"summary": "Fine."}},
         )
-        completed = run_stage.subprocess.CompletedProcess([], 0, stdout=stream, stderr=stderr)
+        claude = "import sys; sys.stdout.write(sys.argv[1]); sys.stderr.write(sys.argv[2])"
+        command = [sys.executable, "-c", claude, stream, stderr]
 
         with tempfile.TemporaryDirectory() as folder:
             prompt = Path(folder) / "prompt.md"
@@ -102,7 +103,7 @@ class StageRecordTests(unittest.TestCase):
                 "MAX_BUDGET_USD": "1", "PROMPT_FILE": str(prompt), "VOLLEY_AI_DIR": folder, **(environment or {}),
             }
 
-            with patch.dict(os.environ, values), patch.object(run_stage, "build_command", return_value=[]), patch.object(run_stage.subprocess, "run", return_value=completed), patch.object(run_stage.sys, "stderr", new_callable=io.StringIO) as log:
+            with patch.dict(os.environ, values), patch.object(run_stage, "build_command", return_value=command), patch.object(run_stage.sys, "stderr", new_callable=io.StringIO) as log:
                 code = run_stage.main()
 
             self.log = log.getvalue()

@@ -6,9 +6,11 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from secret_check import CANARY, holds_secret, redact
+from stage_log import StageLog
 from stages import AGENTS_FILE, BOT_DIR, CAP_SUBTYPES, DENIED, PROTECTED_FOLDERS, STAGES
 
 
@@ -60,6 +62,25 @@ def stage_environment(volley_ai_dir):
         "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
         "DISABLE_AUTOUPDATER": "1",
     }
+
+
+def run_claude(command, prompt_file, environment, folder, show_line):
+    """Run claude to its end, passing each line of its stream to show_line as it arrives."""
+
+    lines = []
+
+    # A file takes stderr, as a full pipe that nobody reads would stall the run.
+    with open(prompt_file) as prompt, tempfile.TemporaryFile("w+") as errors:
+        with subprocess.Popen(
+            command, stdin=prompt, stdout=subprocess.PIPE, stderr=errors, text=True, env=environment, cwd=folder
+        ) as process:
+            for line in process.stdout:
+                lines.append(line)
+                show_line(line)
+
+        errors.seek(0)
+
+        return subprocess.CompletedProcess(command, process.returncode, "".join(lines), errors.read())
 
 
 def billable_tokens(usage):
@@ -134,14 +155,12 @@ def main():
     command = build_command(
         os.environ["STAGE"], staged, Path.cwd(), os.environ["MAX_TURNS"], os.environ["MAX_BUDGET_USD"]
     )
-    completed = subprocess.run(
+    completed = run_claude(
         command,
-        check=False,
-        input=Path(os.environ["PROMPT_FILE"]).read_text(),
-        capture_output=True,
-        text=True,
-        env=stage_environment(os.environ["VOLLEY_AI_DIR"]),
-        cwd=staged,
+        os.environ["PROMPT_FILE"],
+        stage_environment(os.environ["VOLLEY_AI_DIR"]),
+        staged,
+        StageLog(os.environ["STAGE"], Path.cwd()).show,
     )
     (out_dir / "stream.jsonl").write_text(completed.stdout)
     sys.stderr.write(loggable(completed.stderr))

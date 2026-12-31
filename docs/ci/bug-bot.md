@@ -16,6 +16,8 @@ The schedule, the nightly count and token cap, the Linear comment and the indepe
 
 Run the workflow by hand from the Actions tab with `dry_run` on, which is the default. Name a bug in `issue`, or leave it blank. If a named bug fails a picking rule, then the run fails and the job summary says why. If a blank pick finds no eligible bug, then the run passes. A dry run changes nothing in Linear or the repository, and its job summary shows the pull request a real run would open.
 
+While a Claude stage runs, its step's log shows each tool call as it happens, such as `[fix 12] Edit scripts/ball.gd`. The log names the file or the search. It leaves out the model's words and the file's contents, because anyone can read it.
+
 A run with `dry_run` off moves the picked bug to Dispatched before the analysis. When it opens a pull request, it links the pull request to the bug, which stays in Dispatched. Otherwise the bot returns the bug to the state it came from when the run ends. If a person has moved or assigned the bug since the pick, then the bot leaves it as it is.
 
 The bug stays in Dispatched if the run is cancelled, a job fails to receive the pick, the report job fails or the return fails. If the return fails after the document is written, then a person moves the bug back and deletes the document to retry it.
@@ -30,7 +32,7 @@ A run that stops at its turn or budget cap has tried the bug. If an outage or th
 
 ### Secrets in the text
 
-Before publishing, the bot checks the model's text and the issue title for the preflight's fake canary, a token or key held by the job, and anything shaped like an Anthropic token. The check matches plain text only. If it finds one, then the job summary and the Linear document say the text was withheld, and the run fails. The analysis job runs the same check before it uploads the run record. The issue title and description are already public on GitHub through the issue sync.
+Before publishing, the bot checks the model's text and the issue title for the preflight's fake canary, a token or key held by the job, and anything shaped like an Anthropic token. The live log shows `[redacted]` in place of the same secrets. The check matches plain text only. If it finds one, then the job summary and the Linear document say the text was withheld, and the run fails. The analysis job runs the same check before it uploads the run record. The issue title and description are already public on GitHub through the issue sync.
 
 ## Setup
 
