@@ -1,7 +1,12 @@
+## A draggable view of the upgrade board.
+
 class_name UpgradeGraph
 extends Control
 
+## The upgrade graph's nodes and edges.
 @export var board: UpgradeBoard
+
+## The upgrade detail card that follows the hovered node.
 @export var hover_card: UpgradeHoverCard
 
 var _dragging := false

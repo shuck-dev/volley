@@ -3,6 +3,7 @@
 class_name SettingsMenu
 extends Control
 
+## Opens and closes the panel.
 @export var cog_button: TextureButton
 
 ## The cog's drop shadow, which turns with the cog but stays below it.
