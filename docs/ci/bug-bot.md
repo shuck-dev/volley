@@ -70,7 +70,7 @@ The prompt carries only the issue identifier, title and description, wrapped as 
 
 ### What the fix stage can change
 
-The fix stage edits files under `scripts`, `scenes`, `resources`, `tests/unit` and `tests/integration`. Claude Code refuses an edit anywhere else, including `scripts/dev`. Before the fix, an edit preflight asks the agent to write a text file in one allowed folder and six refused ones. The job fails unless only the allowed file appears. `fixing/patch.py` builds the patch from those folders alone. It refuses a patch that touches `scripts/dev` or a hidden file, holds a binary file, holds no test, holds no fix or holds a token. The test hooks and helpers stay out of reach, because a changed hook could make any test pass.
+The fix stage edits files under `scripts`, `scenes`, `resources`, `tests/unit` and `tests/integration`. Claude Code refuses an edit anywhere else, including `scripts/dev`. Before the fix, an edit preflight asks the agent to write a text file in one allowed folder and six refused ones. The job fails unless only the allowed file appears. `fixing/patch.py` builds the patch from those folders alone. It refuses a patch that touches `scripts/dev` or a hidden file, holds a binary file or one that Git LFS stores, holds no test, holds no fix or holds a token. The test hooks and helpers stay out of reach, because a changed hook could make any test pass.
 
 No Claude stage has a shell, so the fix agent cannot run its own test. Code written from a bug report's text never runs beside the Claude token. The prove job runs that code instead, and holds no repository secret.
 
