@@ -39,6 +39,8 @@ The class doc goes above `class_name` or below `extends`, with a blank line afte
 
 Write `##` in BBCode: `[param name]`, `[member x]`, `[method x]`, `[ClassName]` and `[code]...[/code]`. Use `[color=#7fd4ff]` only to show a fixed colour's real value.
 
+A comment block is two lines at most, with no colon or semicolon.
+
 Put an issue reference last, before the full stop, and write a todo as `todo: #N` plus what is left. `.ci/check_comments.py` checks the format on commit, and each message gives the fix.
 
 ### Blank lines
