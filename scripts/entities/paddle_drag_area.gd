@@ -1,9 +1,9 @@
-## A press area around Sam that starts dragging him, giving way to a grabbable ball under the press.
+## Drags Sam on a press, unless a ball under it can be grabbed.
 
 class_name PaddleDragArea
 extends Area2D
 
-## Emitted on a press that should drag Sam, with its world position.
+## Emitted with the world position of a press that should drag Sam.
 signal pressed(press_position: Vector2)
 
 

@@ -4,7 +4,7 @@ class_name SteeredSoulMoteFlight
 extends SoulMoteInstance
 
 
-## Tunables one steered step reads, matching the field's burst exports.
+## Tunables one steered step reads.
 class Tuning:
 	## Seconds a mote drifts out before it turns for the catcher.
 	var attract_delay: float
@@ -56,13 +56,13 @@ var speed := 0.0
 ## Seconds since release on the field clock.
 var age := 0.0
 
-## World point the trail tail currently sits at, trailing the mote by its trail time.
+## World point of the trail tail, [member Tuning.trail_seconds] behind the mote.
 var trail_tail := Vector2.ZERO
 
 ## World points the trail passed through, oldest first.
 var trail_positions: Array[Vector2] = []
 
-## Field clock seconds each point in [member trail_positions] was reached, matching order.
+## Field clock seconds at which each of [member trail_positions] was reached.
 var trail_times: Array[float] = []
 
 

@@ -4,10 +4,10 @@ extends Paddle
 ## Emitted when the player presses up, down or Sam himself while [member input_blocked] is true.
 signal takeover_requested
 
-## Racket position while grounded-low, swapped in for crouch and low-hit animation states.
+## Racket position for the crouch and low-hit animations.
 @export var low_anchor: Marker2D
 
-## Racket position while grounded and upright, swapped in for the standing animations.
+## Racket position for the standing animations.
 @export var mid_anchor: Marker2D
 
 ## What soul motes land on to be collected by the player.
@@ -62,7 +62,7 @@ func get_grounded_racket_offset_bounds_y() -> Vector2:
 	return Vector2(minf(mid_offset, low_offset), maxf(mid_offset, low_offset))
 
 
-## Where the racket rests in mid stance, so a ball at or below that height needs the low stance.
+## A ball at or below this offset from Sam needs the low stance.
 func low_stance_offset_y() -> float:
 	return mid_anchor.position.y
 

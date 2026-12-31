@@ -1,7 +1,7 @@
 class_name Paddle
 extends CharacterBody2D
 
-## Emitted when the paddle lands a rally hit, with the ball that triggered it.
+## Emitted with the ball when the paddle lands a rally hit.
 signal paddle_hit(ball: Ball)
 
 ## Played on a successful hit.
@@ -93,7 +93,7 @@ func clamp_to_arena() -> void:
 	position.y = maxf(position.y, get_top_bound_y())
 
 
-## The smallest y the paddle's centre may take, which keeps its top edge in the arena.
+## The smallest y the paddle's centre may take.
 func get_top_bound_y() -> float:
 	return top_y + get_half_height()
 
@@ -103,7 +103,7 @@ func is_grounded() -> bool:
 	return ground_ray.is_colliding()
 
 
-## Returns the paddle's speed in pixels per second, as last refreshed from the stats.
+## Returns the paddle's last refreshed speed in pixels per second.
 func get_speed() -> float:
 	return _paddle_speed
 
@@ -125,7 +125,7 @@ func get_grounded_racket_offset_bounds_y() -> Vector2:
 	return get_racket_offset_bounds_y()
 
 
-## Strikes the ball, launching one out of play and bouncing one in the rally.
+## Launches a ball out of play, or bounces one in the rally.
 func hit(ball: Ball) -> void:
 	if ball.freeze:
 		return
