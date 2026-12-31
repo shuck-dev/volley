@@ -22,7 +22,7 @@ func _ready() -> void:
 	mote_field.motes_landed.connect(_on_motes_landed)
 
 
-## Spawns one mote per denomination, fanned out in a star pattern, streamed over time.
+## Streams out one mote per denomination in a star pattern.
 func release_burst(ball: Ball, payout: int) -> void:
 	if ball == null:
 		return

@@ -1,9 +1,9 @@
-## A court machine the player loads with balls, which serves one each time its dial counts down.
+## A machine that serves the balls the player loads, one per countdown.
 
 class_name Feeder
 extends DropTarget
 
-## Emitted when a loaded ball leaves the hopper for the court, with its key.
+## Emitted with the ball's key when a loaded ball is served.
 signal served(ball_key: String)
 
 ## Emitted when wear breaks the feeder.
@@ -41,7 +41,7 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 @export var break_spark: CPUParticles2D
 
 @export_group("Hopper")
-## Where the first loaded ball shows, with the rest stacked above it.
+## Where the first loaded ball shows.
 @export var hopper_bottom: Marker2D
 
 ## The press area the player lifts a loaded ball out from.
@@ -54,7 +54,7 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 @export var starting_capacity: int = 3
 
 @export_group("Body")
-## The chassis, drawn with one bay per tube so the deck always carries the whole row.
+## The chassis art, stretched to one bay per tube.
 @export var body_texture: Texture2D
 
 @export_group("Tubes")
@@ -208,7 +208,7 @@ func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vecto
 	return not item.is_temporary() and has_room and contains_point(world_position)
 
 
-## Returns how many balls the feeder holds, including the capacity upgrades bought.
+## Returns how many balls fit, capacity upgrades included.
 func capacity() -> int:
 	var added_tubes: int = roundi(UpgradeManager.get_bonus(UpgradeManager.FEEDER_CAPACITY_KEY))
 

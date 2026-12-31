@@ -13,13 +13,13 @@ extends Node2D
 ## The radius of the glow around the lit light, in pixels.
 @export var glow_radius: float = 6.5
 
-## The lit glass.
+## The colour of the lit glass.
 @export var lit_colour: Color = Color(1.0, 0.72, 0.12)
 
-## The bright middle of the lit glass.
+## The colour of the lit glass's bright middle.
 @export var core_colour: Color = Color(1.0, 0.97, 0.75)
 
-## The glow around the lit light.
+## The colour of the glow around the lit light.
 @export var glow_colour: Color = Color(1.0, 0.7, 0.15, 0.4)
 
 
