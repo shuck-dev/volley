@@ -4,7 +4,7 @@ Implementation spec for the post-bounce direction computed when the ball strikes
 
 ## Player goal
 
-The paddle is a tool the player aims with. Where the ball touches the paddle decides where the ball goes. Moving the paddle while striking imparts motion the player can feel. Centre hits don't read as the ball ignoring the paddle, and edge hits don't read as the ball getting stuck against the back wall.
+The paddle is a tool the player aims with. Where the ball touches the paddle decides where the ball goes. Centre hits don't read as the ball ignoring the paddle, and edge hits don't read as the ball getting stuck against the back wall.
 
 ## Genre convention
 
@@ -17,7 +17,7 @@ Paddles are vertical bodies on the left and right of the court. A bounce produce
 - A **horizontal sign** away from the struck paddle (the ball heads back across the court).
 - A **vertical component** signed by how far above or below paddle centre the contact landed.
 
-The ball's speed magnitude is preserved through the bounce; only direction changes.
+The bounce sets the ball's direction. A rally hit also climbs the ball's [speed tiers](../ball/speed-tiers.md).
 
 ## Components of the post-bounce direction
 
@@ -29,7 +29,7 @@ Normalise the contact point against paddle half-height: `offset_norm = clamp((ba
 
 ### 2. Minimum and maximum angle clamp
 
-Clamp the angle from the contact offset so the post-bounce direction never lands within a band of pure horizontal or pure vertical. Pure horizontal at centre reads as "the ball ignored me." Pure vertical at the extreme edge reads as "I'm stuck bouncing off the back wall." A default floor of 12° and a fixed ceiling of 87°, both off horizontal, keep every bounce visibly directional without making the math non-monotonic in offset. On a true-zero angle (centre hit) the incoming y-sign breaks the tie so the ball continues in the direction it was already travelling.
+Clamp the angle from the contact offset so the post-bounce direction never lands within a band of pure horizontal or pure vertical. Pure horizontal at centre reads as "the ball ignored me." Pure vertical at the extreme edge reads as "I'm stuck bouncing off the back wall." A default floor of 12° off horizontal and a fixed ceiling keep every bounce visibly directional without making the math non-monotonic in offset. On a true-zero angle (centre hit) the incoming y-sign breaks the tie so the ball continues in the direction it was already travelling. A ball arriving flat at dead centre leaves downwards.
 
 ## Resulting math (sketch)
 
@@ -40,22 +40,22 @@ offset_angle    = offset_norm * deg_to_rad(paddle_return_angle_max_degrees)
 incoming_y_sign = sign(ball.vy_at_contact)
 target_angle    = clamp_to_legal_bounce_range(offset_angle, incoming_y_sign)
 direction       = Vector2(horizontal_sign * cos(target_angle), sin(target_angle))
-ball.linear_velocity = direction * ball.speed
+ball.linear_velocity = direction * ball.pace.scaled_speed
 ```
 
 `clamp_to_legal_bounce_range` enforces the min/max magnitude and uses `incoming_y_sign` as the tie-breaker on zero.
 
 ## Tunables
 
-Both live on `PaddleConfig`, and the paddle reads them straight from `GameRules.PADDLE`. The player paddle has its own method for the minimum angle, which subtracts the Return Angle upgrade.
+Both live on `PaddleConfig`, and the paddle reads them straight from `GameRules.PADDLE`. The player paddle has a separate method for the minimum angle, which subtracts the Return Angle upgrade.
 
 - `paddle_return_angle_max_degrees`: maximum angle off horizontal an extreme edge hit produces.
-- `paddle_bounce_min_angle_degrees`: floor on the return angle, so a centre hit never comes back dead flat; 12°. The player paddle's Return Angle upgrade lowers it by 3° a level, down to 3° at level 3, flattening the player's returns; the partner keeps the base.
+- `paddle_bounce_min_angle_degrees`: floor on the return angle, so a centre hit never comes back dead flat. The base is 12°. The player paddle's Return Angle upgrade lowers it by 3° a level, down to 3° at level 3, flattening the player's returns. The partner keeps the base.
 
 The maximum angle is the constant `PaddleBounceMath.BOUNCE_MAX_ANGLE_DEGREES`: 87° off horizontal.
 
 ## Out of scope
 
-- Spin / curve in flight. The bounce computes a new direction at the contact frame; the ball travels in a straight line afterwards as today.
-- Different bounce behaviour per ball type or per paddle role. Player paddle, partner paddle, and AI paddle all use the same bounce.
+- Spin and curve in flight. The bounce only sets the direction at the contact frame.
+- Different bounce behaviour per ball type or per paddle role. The player paddle and the partner paddle use the same bounce, with a lower floor for a player who owns Return Angle.
 - Swing-timing or held-input direction selection (Wii / Lethal League pattern). The Volley paddle is positional, not swing-based.
