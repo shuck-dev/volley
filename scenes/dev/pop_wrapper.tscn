@@ -27,7 +27,7 @@ theme_type_variation = &"DebugHeading"
 text = "Panel"
 
 [node name="PopDockButton" type="Button" parent="InnerBox/PopBar" unique_id=1567857347]
-custom_minimum_size = Vector2(24, 22)
 layout_mode = 2
+tooltip_text = "Put this tab back in the menu"
 focus_mode = 0
-text = "⬇"
+theme_type_variation = &"DebugDockButton"

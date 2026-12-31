@@ -3,17 +3,21 @@ extends CanvasLayer
 
 const PADDLE_DEV_OVERLAY_SCENE := "res://scenes/dev/paddle_dev_overlay.tscn"
 
-@export var dev_panel_container: PanelContainer
-@export var player_sprite: PlayerSprite
+@export_group("Panels")
+## The checkboxes that draw over the game.
+@export var overlays_panel: DevOverlaysPanel
 
-## The Art tab's panel of checkboxes, each showing or hiding one drawing.
-@export var art_toggles: VBoxContainer
+## The size Sam is drawn at.
+@export var sam_size_readout: SamSizeReadout
 
-## The Art tab's panel for Martha.
+## The controls for fitting Martha's sprite to the court.
 @export var martha_art_controls: MarthaArtControls
 
 @export_group("Overlay")
+## The angles a paddle can return a ball at.
 @export var dev_bounce_overlay: DevBounceOverlay
+
+## The line a ball crosses to earn soul.
 @export var soul_bound_overlay: SoulBoundOverlay
 
 var _court: Court
@@ -25,9 +29,13 @@ var _layout_overlay: LayoutOverlay
 
 
 func _ready() -> void:
-	_add_art_toggle("Perspective guide", _on_perspective_guide_toggled)
-	_add_art_toggle("Sketch reference", _on_sketch_reference_toggled)
-	_add_art_toggle("Layout outlines", _on_layout_outlines_toggled)
+	overlays_panel.add_guide(
+		"Perspective", "The lines the venue is drawn along", _on_perspective_guide_toggled
+	)
+	overlays_panel.add_guide("Sketch", "The sketch the art follows", _on_sketch_reference_toggled)
+	overlays_panel.add_guide(
+		"Layout outlines", "A box around each part of the interface", _on_layout_outlines_toggled
+	)
 
 	get_tree().node_added.connect(_on_node_added)
 
@@ -135,15 +143,6 @@ func _release_court() -> void:
 	_push_paddles()
 
 
-func _add_art_toggle(label: String, handler: Callable) -> void:
-	var checkbox := CheckBox.new()
-	checkbox.text = label
-	checkbox.focus_mode = Control.FOCUS_NONE
-	checkbox.toggled.connect(handler)
-
-	art_toggles.add_child(checkbox)
-
-
 func _on_perspective_guide_toggled(pressed: bool) -> void:
 	if _perspective_guide != null:
 		_perspective_guide.set_dev_visible(pressed)
@@ -214,5 +213,5 @@ func _push_paddles() -> void:
 	if dev_bounce_overlay != null:
 		dev_bounce_overlay.set_paddles(paddles)
 
-	if player_sprite != null:
-		player_sprite.set_paddles(paddles, overlays)
+	overlays_panel.set_paddle_overlays(overlays)
+	sam_size_readout.set_sam(_court.player_paddle if _court != null else null)

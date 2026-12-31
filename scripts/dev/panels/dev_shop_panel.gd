@@ -1,183 +1,90 @@
-extends PanelContainer
+## The debug menu's tab for changing the soul balance and reading the shop's prices.
 
-const COLUMN_COUNT := 5
-const HEADERS: PackedStringArray = ["key", "level", "cost", "balance", "status"]
+class_name DevShopPanel
+extends VBoxContainer
 
-var _content: VBoxContainer
-var _grid: GridContainer
-var _cells: Dictionary[String, Array] = {}
-var _drag := DraggableBehaviour.new()
+const HEADINGS: Array[String] = ["Ball", "Owned", "Price", "Affordable"]
+
+# The columns between the ball and whether it is affordable hold numbers, lined up on the right.
+const NUMBER_COLUMNS: Array[int] = [1, 2]
+
+## The soul the player holds.
+@export var balance_label: Label
+
+## How much soul a press adds or removes.
+@export var soul_amount: SpinBox
+
+## Adds the amount to the balance.
+@export var add_button: Button
+
+## Takes the amount from the balance.
+@export var remove_button: Button
+
+## The table of balls the shop knows.
+@export var table: GridContainer
+
+var _rows: Dictionary[String, Array] = {}
 
 
 func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_PASS
-	_build_shell()
-	EconomyManager.soul_balance_changed.connect(_rebuild.unbind(1), CONNECT_DEFERRED)
-	BallManager.item_level_changed.connect(_rebuild.unbind(1), CONNECT_DEFERRED)
-	_rebuild.call_deferred()
+	table.columns = HEADINGS.size()
 
+	for column_index: int in HEADINGS.size():
+		var heading: Label = _add_cell(column_index)
+		heading.text = HEADINGS[column_index]
+		heading.theme_type_variation = &"DebugHeading"
 
-func _gui_input(event: InputEvent) -> void:
-	if _drag.try_start(self, event):
-		accept_event()
-
-
-func _input(event: InputEvent) -> void:
-	if _drag.update(self, event):
-		get_viewport().set_input_as_handled()
+	add_button.pressed.connect(_on_add_pressed)
+	remove_button.pressed.connect(_on_remove_pressed)
 
 
 func _process(_delta: float) -> void:
-	if not visible:
-		return
-
-	_refresh()
-
-
-func _build_shell() -> void:
-	_content = VBoxContainer.new()
-	_content.add_theme_constant_override("separation", 4)
-	_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	add_child(_content)
-
-	_grid = GridContainer.new()
-	_grid.columns = COLUMN_COUNT
-	_grid.add_theme_constant_override("h_separation", 12)
-	_grid.add_theme_constant_override("v_separation", 2)
-	_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	_content.add_child(_grid)
-
-	for header_text in HEADERS:
-		_grid.add_child(_make_heading(header_text))
-
-	_add_soul_controls()
-
-
-func _add_soul_controls() -> void:
-	var row := HBoxContainer.new()
-
-	_content.add_child(row)
-
-	var soul_input := SpinBox.new()
-	soul_input.min_value = 10
-	soul_input.max_value = 10000
-	soul_input.step = 10
-	soul_input.value = 1000
-	soul_input.focus_mode = Control.FOCUS_NONE
-	soul_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-
-	row.add_child(soul_input)
-
-	var add_soul_button := Button.new()
-	add_soul_button.text = "Add Soul"
-	add_soul_button.focus_mode = Control.FOCUS_NONE
-	add_soul_button.pressed.connect(_on_add_soul_pressed.bind(soul_input))
-
-	row.add_child(add_soul_button)
-
-	var remove_soul_button := Button.new()
-	remove_soul_button.text = "Remove Soul"
-	remove_soul_button.focus_mode = Control.FOCUS_NONE
-	remove_soul_button.pressed.connect(_on_remove_soul_pressed.bind(soul_input))
-
-	row.add_child(remove_soul_button)
-
-
-func _rebuild() -> void:
-	var stale_keys: Array[String] = []
-
-	for key: String in _cells:
-		var found := false
-
-		for item in BallManager.items:
-			if item.key == key:
-				found = true
-				break
-
-		if not found:
-			stale_keys.append(key)
-
-	for key: String in stale_keys:
-		for cell: Label in _cells[key]:
-			cell.queue_free()
-
-		_cells.erase(key)
-
-	for item in BallManager.items:
-		if not _cells.has(item.key):
-			var row_cells: Array[Label] = []
-
-			for _column in COLUMN_COUNT:
-				var cell := _make_cell("")
-
-				_grid.add_child(cell)
-
-				row_cells.append(cell)
-
-			_cells[item.key] = row_cells
-
-	_refresh()
+	if is_visible_in_tree():
+		_refresh()
 
 
 func _refresh() -> void:
-	for item in BallManager.items:
-		if not _cells.has(item.key):
-			continue
-
-		_set_row(_cells[item.key], _row_values(item))
-
-
-func _row_values(item_def: BallDefinition) -> PackedStringArray:
-	var level: int = BallManager.get_level(item_def.key)
-	var cost: int = ShopPricing.price_for(item_def)
 	var balance: int = EconomyManager.get_soul_balance()
 
-	return PackedStringArray(
-		[
-			item_def.key,
-			str(level),
-			str(cost),
-			str(balance),
-			_status_for(cost, balance),
-		]
-	)
+	balance_label.text = "Balance %d" % balance
+
+	for ball: BallDefinition in BallManager.items:
+		if not _rows.has(ball.key):
+			_rows[ball.key] = range(HEADINGS.size()).map(_add_cell)
+
+		_refresh_row(ball, balance)
 
 
-func _set_row(row_cells: Array, values: PackedStringArray) -> void:
-	for column_index in values.size():
-		if column_index < row_cells.size():
-			var cell: Label = row_cells[column_index]
-			cell.text = values[column_index]
+func _refresh_row(ball: BallDefinition, balance: int) -> void:
+	var price: int = ShopPricing.price_for(ball)
+
+	var values: Array[String] = [
+		ball.key,
+		str(BallManager.get_owned_count(ball.key)),
+		str(price),
+		"Yes" if balance >= price else "No",
+	]
+
+	for column_index: int in values.size():
+		var cell: Label = _rows[ball.key][column_index]
+		cell.text = values[column_index]
 
 
-func _make_heading(text: String) -> Label:
-	var heading := _make_cell(text)
-	heading.theme_type_variation = &"DebugHeading"
+func _add_cell(column_index: int) -> Label:
+	var cell := Label.new()
+	cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
-	return heading
+	if column_index in NUMBER_COLUMNS:
+		cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
+	table.add_child(cell)
 
-func _make_cell(text: String) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	return label
+	return cell
 
 
-func _status_for(cost: int, balance: int) -> String:
-	if balance < cost:
-		return "unaffordable"
-
-	return "available"
+func _on_add_pressed() -> void:
+	EconomyManager.add_soul(int(soul_amount.value))
 
 
-func _on_add_soul_pressed(input: SpinBox) -> void:
-	EconomyManager.add_soul(int(input.value))
-
-
-func _on_remove_soul_pressed(input: SpinBox) -> void:
-	EconomyManager.subtract_soul(int(input.value))
+func _on_remove_pressed() -> void:
+	EconomyManager.subtract_soul(int(soul_amount.value))
