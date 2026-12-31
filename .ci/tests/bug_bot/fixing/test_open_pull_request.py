@@ -46,7 +46,8 @@ class BodyTests(unittest.TestCase):
         self.assertEqual(
             self.body(),
             f"{HEADLINE}\n\n- {BULLET}\n\n<ins>Notes</ins>\n"
-            f"- The [bug bot]({RUN_URL}) wrote this fix and proved it with a test kept in that run.\n\nCloses #12.\n",
+            f"- A model wrote this description and nobody has checked it. The [bug bot run]({RUN_URL}) holds the proof."
+            "\n\nCloses #12.\n",
         )
 
     def test_sentence_with_code_name_is_published(self) -> None:

@@ -83,7 +83,7 @@ def is_publishable(sentence):
 
 
 def lay_out_body(pick, headline, bullets, run_url):
-    notes = f"<ins>Notes</ins>\n- The [bug bot]({run_url}) wrote this fix and proved it with a test kept in that run."
+    notes = f"<ins>Notes</ins>\n- A model wrote this description and nobody has checked it. The [bug bot run]({run_url}) holds the proof."
     listed = "\n".join(f"- {bullet}" for bullet in bullets)
     parts = [headline, listed, notes, f"Closes #{pick['github_issue']}."]
 
