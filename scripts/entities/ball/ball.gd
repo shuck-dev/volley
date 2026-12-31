@@ -67,9 +67,6 @@ var stats: BaseBallStats
 ## Speed-tier ladder defining the ball's speed progression.
 var speed_tiers: SpeedTierTable
 
-# Velocity going into each step, since a ball that does not bounce has stopped by the contact.
-var _velocity_before_step := Vector2.ZERO
-
 
 func _ready() -> void:
 	rally = BallRally.new(get_stats(), get_speed_tiers())
@@ -83,11 +80,6 @@ func _ready() -> void:
 	# Only a ball that is still at its default serves itself on ready.
 	if play_state != PlayState.STORED:
 		_serve()
-
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_PHYSICS_PROCESS:
-		_velocity_before_step = linear_velocity
 
 
 func _physics_process(delta: float) -> void:
@@ -254,15 +246,6 @@ func _intercepts_miss() -> bool:
 	return false
 
 
-func _on_surface_reached(body: Node) -> void:
-	var surface := body as CourtSurface
-
-	if surface == null:
-		return
-
-	surface.play_bounce(_velocity_before_step)
-
-
 func _on_missed(_ball: Ball) -> void:
 	rally.miss()
 	enter_out_rest()
@@ -302,9 +285,6 @@ func _configure_physics_body() -> void:
 func _connect_ball_signals() -> void:
 	if not missed.is_connected(_on_missed):
 		missed.connect(_on_missed)
-
-	if not body_entered.is_connected(_on_surface_reached):
-		body_entered.connect(_on_surface_reached)
 
 
 func _serve() -> void:
