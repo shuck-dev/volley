@@ -26,7 +26,7 @@ var balls_per_tube: int = 3
 ## The width one tube takes in the row, in pixels.
 var tube_width: float = 28.0
 
-## The centre of the row's foot.
+## The centre of the bottom row of balls.
 var foot: Vector2 = Vector2.ZERO
 
 
