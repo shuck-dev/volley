@@ -170,8 +170,12 @@ func _on_paddle_hit(_hitting_ball: Ball) -> void:
 
 
 func _on_ball_missed(missed_ball: Ball) -> void:
-	_volley_streak_tracker.record_miss(BallTracker.has_ball_in_play())
+	_volley_streak_tracker.end_rally_unless_ball_in_play(BallTracker.has_ball_in_play())
 	miss_sound.play_impact(missed_ball.linear_velocity.length())
+
+
+func _on_drag_pickup_started(_ball_key: String) -> void:
+	_volley_streak_tracker.end_rally_unless_ball_in_play(BallTracker.has_ball_in_play())
 
 
 func _on_auto_play_changed(is_active: bool) -> void:
