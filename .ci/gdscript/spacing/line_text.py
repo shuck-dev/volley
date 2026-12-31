@@ -6,7 +6,9 @@ MEMBER = re.compile(
     r"^\s*(signal|enum|const|var|func|class|static|@export\w*|@rpc\w*|@warning_ignore\w*|@onready)\b"
 )
 TREE_ENTRY = re.compile(r"^\s+(?:[\w.\[\]()]*\.)?(add_child|add_sibling|reparent)\(")
-VAR_LINE = re.compile(r"^\s+var\s")
+EMIT = re.compile(r"^\s+[\w.\[\]]*\.emit\(")
+ASSERT = re.compile(r"^\s+assert\w*\(")
+VAR_LINE =re.compile(r"^\s+var\s")
 ANNOTATION = re.compile(r"^\s+@\w+(\(.*\))?\s*$")
 STRINGS = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
 

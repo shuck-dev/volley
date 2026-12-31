@@ -169,14 +169,14 @@ A documented member starts its own block: leave a blank line above its `##` doc 
 @export var glow_pulse := 0.15
 ```
 
-**A declaration whose value runs past one line starts its own block.** A top-level or local declaration whose value spans several lines through brackets, such as a long array or dictionary literal or a wrapped call, gets a blank line above it (above its annotations or comment, when it has them) and one below its last line, so it does not bunch with the short declarations and statements around it. The blank line above is omitted on the first line of a block, and the blank line below is omitted before a dedent or closing line.
+**A statement that runs past one line starts its own block.** This covers a statement in a function body, such as a call, an assignment or a `return`, and a top-level declaration, where brackets carry it over several lines. Leave a blank line above it (above its annotations or comment, when it has them) and one below its last line. Leave out the line above at the start of a block, and the line below before a dedent or a closing line. Consecutive asserts, emits or tree entry calls stay one group, and a wrapped `if`, `for`, `while` or `match` header follows the rules for its keyword.
 
 ```gdscript
-const FEEDER_KEY: StringName = &"feeder"
+_clear_save_button = _add_button(
+	"Clear Save", "Click twice to wipe the save and start again", _on_clear_save_pressed
+)
 
-const _DEFINITION_PATHS: Array[String] = [
-	"res://resources/upgrades/automation/feeder.tres",
-]
+_stop_asking()
 ```
 
 `.ci/gdscript/check_gd_spacing.py` checks these on commit; run it with `--fix` to insert the missing lines.
