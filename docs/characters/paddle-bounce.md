@@ -35,7 +35,7 @@ Crucially, english does not sum into offset. When the paddle is moving, the fina
 
 ### 3. Minimum and maximum angle clamp
 
-After combining offset and english, clamp the vertical component so the post-bounce direction never lands within a narrow band of pure horizontal or pure vertical. Pure horizontal at centre reads as "the ball ignored me." Pure vertical at the extreme edge reads as "I'm stuck bouncing off the back wall." A small floor on both ends (default 3° off horizontal, 87° off horizontal) keeps every bounce visibly directional without making the math non-monotonic in offset. On a true-zero angle (centre hit, paddle stationary) the incoming y-sign breaks the tie so the ball continues in the direction it was already travelling.
+After combining offset and english, clamp the vertical component so the post-bounce direction never lands within a narrow band of pure horizontal or pure vertical. Pure horizontal at centre reads as "the ball ignored me." Pure vertical at the extreme edge reads as "I'm stuck bouncing off the back wall." A small floor on both ends (a default floor of 3° and a fixed limit of 87°, both off horizontal) keeps every bounce visibly directional without making the math non-monotonic in offset. On a true-zero angle (centre hit, paddle stationary) the incoming y-sign breaks the tie so the ball continues in the direction it was already travelling.
 
 ## Resulting math (sketch)
 
@@ -55,14 +55,15 @@ ball.linear_velocity = direction * ball.speed
 
 ## Tunables
 
-All four live on `PaddleConfig` and resolve through `Stats.resolve`, so items can modify them:
+All three live on `PaddleConfig` and resolve through `Stats.resolve`, so items can modify them:
 
 - `paddle_return_angle_max_degrees`: maximum angle off horizontal an extreme edge hit produces.
 - `paddle_english_coefficient`: multiplier on paddle vertical velocity when computing the english bias (radians per pixel/sec).
 - `paddle_bounce_min_angle_degrees`: floor on the return angle, so a centre hit never comes back dead flat; 12°. The player paddle's Return Angle upgrade lowers it by 4° a level, down to 0° at level 3, letting the player return the ball flat; the partner keeps the base.
-- `paddle_bounce_max_angle_degrees`: dead-zone ceiling; default 87°.
 
-Default min/max read as safety guards rather than gameplay levers, but they go through the same resolve path as the others; an item could legitimately push them.
+The default minimum reads as a safety guard rather than a gameplay lever, but it goes through the same resolve path as the others; an item could legitimately push it.
+
+The maximum angle is the constant `PaddleBounceMath.BOUNCE_MAX_ANGLE_DEGREES`: 87° off horizontal.
 
 ## Out of scope
 

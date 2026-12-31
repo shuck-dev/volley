@@ -14,9 +14,6 @@ extends Resource
 ## Dead-zone floor (degrees off horizontal), so bounces keep at least this angle off horizontal.
 @export_range(0.0, 30.0) var paddle_bounce_min_angle_degrees := 12.0
 
-## Ceiling (degrees off horizontal), so bounces keep at most this angle off horizontal.
-@export_range(0.0, 90.0) var paddle_bounce_max_angle_degrees := 87.0
-
 @export_group("Swing")
 ## Frames played before contact, 0 to the frame count, by swing animation name.
 @export var swing_contact_frames: Dictionary[StringName, int] = {}
