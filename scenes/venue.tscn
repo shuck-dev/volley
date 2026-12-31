@@ -317,5 +317,3 @@ shape = SubResource("RectangleShape2D_o1mbd")
 [node name="Soundscape" type="Node2D" parent="." unique_id=2100010001]
 script = ExtResource("26_soundscape")
 definition = ExtResource("27_ambience")
-
-[connection signal="pickup_started" from="ItemDragController" to="Court" method="_on_drag_pickup_started"]

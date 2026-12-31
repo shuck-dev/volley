@@ -12,12 +12,17 @@ signal ball_missed(ball: Ball)
 ## Emitted when a ball enters a new speed range.
 signal ball_tier_advanced(ball: Ball, new_tier: int)
 
+## Emitted when the balls in play go from some to none, except on a save clear.
+signal last_ball_left_play
+
 ## Gap between stacked balls, and how far off the stack a ball still counts as on it.
 const COURT_BALL_SPAWN_STACK_OFFSET: float = 24.0
 
 var _court_bounds := CourtBounds.new()
 
 var _balls: Array[Ball] = []
+
+var _had_ball_in_play := false
 
 # Temporary keys for this session, held outside BallManager's state so they stay out of the save.
 var _temporary_keys: Dictionary = {}
@@ -132,10 +137,12 @@ func bring_into_play(ball_key: String, spawn_position: Vector2, initial_velocity
 		ball.global_position = spawn_position
 		ball.reset_physics_interpolation()
 		ball.linear_velocity = initial_velocity
+	else:
+		ball = _create_ball(ball_key, spawn_position, initial_velocity)
 
-		return ball
+	_check_last_ball_left_play()
 
-	return _create_ball(ball_key, spawn_position, initial_velocity)
+	return ball
 
 
 ## Detaches and frees the ball for [param ball_key], e.g. when it becomes a Kit's static icon.
@@ -203,6 +210,7 @@ func spawn_temporary(scene: PackedScene, spawn_position: Vector2, velocity: Vect
 	ball.linear_velocity = velocity
 
 	_register_ball(ball)
+	_check_last_ball_left_play()
 
 	return ball
 
@@ -299,6 +307,16 @@ func _detach(old_ball: Ball) -> void:
 	if was_tracked:
 		ball_removed.emit(old_ball)
 
+		_check_last_ball_left_play()
+
+
+func _check_last_ball_left_play() -> void:
+	var had_ball_in_play := _had_ball_in_play
+	_had_ball_in_play = has_ball_in_play()
+
+	if had_ball_in_play and not _had_ball_in_play:
+		last_ball_left_play.emit()
+
 
 func _wake_resting_balls() -> void:
 	for ball in _balls:
@@ -324,6 +342,10 @@ func _register_ball(ball: Ball) -> void:
 	if not ball.sleeping_state_changed.is_connected(on_settled):
 		ball.sleeping_state_changed.connect(on_settled)
 
+	# No play check here, since a new ball reads as in play even when its caller is about to rest it.
+	if not ball.play_state_changed.is_connected(_on_ball_play_state_changed):
+		ball.play_state_changed.connect(_on_ball_play_state_changed)
+
 	for zone in _miss_zones:
 		ball.register_miss_zone(zone)
 
@@ -339,6 +361,10 @@ func _on_ball_missed(ball: Ball) -> void:
 	free_temporary.call_deferred(ball)
 
 
+func _on_ball_play_state_changed(_state: Ball.PlayState) -> void:
+	_check_last_ball_left_play()
+
+
 func _on_ball_sleeping_state_changed(ball: Ball) -> void:
 	if not is_loose(ball):
 		return
@@ -352,6 +378,7 @@ func _on_save_cleared() -> void:
 		ball.queue_free()
 
 	_balls.clear()
+	_had_ball_in_play = false
 
 
 func _on_ball_tier_advanced(ball: Ball, new_tier: int) -> void:

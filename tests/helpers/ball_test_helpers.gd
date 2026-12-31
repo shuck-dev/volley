@@ -61,6 +61,7 @@ static func use_autoloads(test: GutTest, items: Array[BallDefinition]) -> void:
 			child.free()
 
 		BallTracker._balls.clear()
+		BallTracker._had_ball_in_play = false
 		BallTracker._temporary_keys.clear()
 		BallManager._state = previous_state
 		SaveManager.economy = previous_economy
