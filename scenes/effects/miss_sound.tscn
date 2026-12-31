@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://8sxeogblk4ck"]
 
-[ext_resource type="Script" uid="uid://ch63fao4nmv2k" path="res://scripts/components/impact_sound.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://qkf0ckwo071" path="res://scripts/court/miss_sound.gd" id="1_script"]
 [ext_resource type="AudioStreamRandomizer" uid="uid://b6e0a82wypa52" path="res://resources/sounds/miss_releases.tres" id="releases"]
 
 [sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_releases"]

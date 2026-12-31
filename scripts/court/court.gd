@@ -1,4 +1,4 @@
-## The court where the paddles, balls and volley play out.
+## Sets the bounds of play and spawns the paddles.
 
 class_name Court
 extends Node2D
@@ -14,12 +14,6 @@ signal partner_changed
 @export_group("Controllers")
 ## Drives the player's paddle while autoplay is on.
 @export var autoplay_controller: AutoplayController
-
-## Pays out a ball's consolidation when it climbs a tier.
-@export var tier_reward_handler: TierRewardHandler
-
-## Releases a consolidation's payout as a burst of soul.
-@export var soul_burst_handler: SoulBurstHandler
 
 ## The field whose burst motes fly to the player's paddle.
 @export var soul_mote_field: SoulMoteField
@@ -54,10 +48,6 @@ signal partner_changed
 ## How far above the floor top the starting ball's centre rests.
 @export var starting_ball_height: float = 11.0
 
-@export_group("Sounds")
-## Plays as a ball passes Sam into the miss zone, louder the faster it was going.
-@export var miss_sound: ImpactSound
-
 @export_group("Scenes")
 ## The scene spawned as the player's paddle.
 @export var player_paddle_scene: PackedScene
@@ -82,7 +72,8 @@ func _ready() -> void:
 	_wire_paddle()
 	_set_up_ball_tracker()
 	_restore_partner()
-	_connect_progression_signals()
+
+	ProgressionManager.partner_recruited.connect(_activate_partner.unbind(1))
 
 
 ## Returns the world y of the court floor's top edge.
@@ -121,25 +112,11 @@ func _wire_paddle() -> void:
 func _set_up_ball_tracker() -> void:
 	BallTracker.set_court(self)
 	BallTracker.restore_resting_balls()
-	BallTracker.ball_missed.connect(_on_ball_missed)
-	BallTracker.ball_tier_advanced.connect(tier_reward_handler.on_tier_advanced)
 
 
 func _restore_partner() -> void:
 	if ProgressionManager.has_active_partner():
 		_activate_partner()
-
-
-func _connect_progression_signals() -> void:
-	ProgressionManager.partner_recruited.connect(_on_partner_recruited)
-
-
-func _on_ball_missed(missed_ball: Ball) -> void:
-	miss_sound.play_impact(missed_ball.linear_velocity.length())
-
-
-func _on_partner_recruited(_partner_key: StringName) -> void:
-	_activate_partner()
 
 
 func _activate_partner() -> void:

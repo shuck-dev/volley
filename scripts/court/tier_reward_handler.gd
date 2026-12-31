@@ -16,11 +16,11 @@ signal payout_computed(ball: Ball, banked_soul: float, payout: int)
 @export var consolidation_sound: PitchedSound
 
 
-## Computes the consolidation reward for whichever ball crossed a tier.
-func on_tier_advanced(ball: Ball, _new_tier: int) -> void:
-	if ball == null:
-		return
+func _ready() -> void:
+	BallTracker.ball_tier_advanced.connect(_on_ball_tier_advanced)
 
+
+func _on_ball_tier_advanced(ball: Ball, _new_tier: int) -> void:
 	consolidation_sound.play_take()
 
 	var banked_soul := ball.rally.accumulated_soul
