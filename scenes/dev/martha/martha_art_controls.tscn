@@ -3,28 +3,18 @@
 [ext_resource type="Script" uid="uid://oennqqjlvfk4" path="res://scripts/dev/panels/martha_art_controls.gd" id="1_controls"]
 [ext_resource type="PackedScene" uid="uid://s2hmlb2vqewl" path="res://scenes/dev/martha/old_martha_onion_skin.tscn" id="2_onion"]
 
-[node name="MarthaArtControls" type="VBoxContainer" node_paths=PackedStringArray("onion_skin_toggle", "scale_slider", "scale_box", "copy_button", "reset_button", "readout")]
+[node name="MarthaArtControls" type="VBoxContainer" node_paths=PackedStringArray("scale_slider", "scale_box", "reset_button", "readout")]
 theme_override_constants/separation = 2
 script = ExtResource("1_controls")
 onion_skin_scene = ExtResource("2_onion")
-onion_skin_toggle = NodePath("OnionSkinToggle")
 scale_slider = NodePath("ScaleRow/ScaleSlider")
 scale_box = NodePath("ScaleRow/ScaleBox")
-copy_button = NodePath("ButtonRow/CopyButton")
-reset_button = NodePath("ButtonRow/ResetButton")
+reset_button = NodePath("ResetButton")
 readout = NodePath("Readout")
-
-[node name="Separator" type="HSeparator" parent="."]
-layout_mode = 2
 
 [node name="Title" type="Label" parent="."]
 layout_mode = 2
 text = "Martha"
-
-[node name="OnionSkinToggle" type="CheckBox" parent="."]
-layout_mode = 2
-focus_mode = 0
-text = "Old sprite onion skin"
 
 [node name="ScaleRow" type="HBoxContainer" parent="."]
 layout_mode = 2
@@ -34,7 +24,7 @@ layout_mode = 2
 text = "Scale"
 
 [node name="ScaleSlider" type="HSlider" parent="ScaleRow"]
-custom_minimum_size = Vector2(180, 0)
+custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -46,17 +36,11 @@ value = 0.28
 
 [node name="ScaleBox" type="SpinBox" parent="ScaleRow"]
 layout_mode = 2
+select_all_on_focus = true
 
-[node name="ButtonRow" type="HBoxContainer" parent="."]
+[node name="ResetButton" type="Button" parent="."]
 layout_mode = 2
-
-[node name="CopyButton" type="Button" parent="ButtonRow"]
-layout_mode = 2
-focus_mode = 0
-text = "Copy scale"
-
-[node name="ResetButton" type="Button" parent="ButtonRow"]
-layout_mode = 2
+size_flags_horizontal = 0
 focus_mode = 0
 text = "Back to shipped"
 

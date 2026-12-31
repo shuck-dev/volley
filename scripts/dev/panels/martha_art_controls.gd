@@ -1,4 +1,4 @@
-## The dev menu's section for fitting Martha's sprite to the court against the old one.
+## The dev menu's panel for fitting Martha's sprite to the court against the old one.
 
 class_name MarthaArtControls
 extends VBoxContainer
@@ -13,17 +13,11 @@ const FLOOR_OVERLAP := 1.0
 @export var onion_skin_scene: PackedScene
 
 @export_group("Controls")
-## Shows and hides the old sprite.
-@export var onion_skin_toggle: CheckBox
-
 ## Sets the scale of the sprite on court.
 @export var scale_slider: HSlider
 
 ## The scale as a number, on the same value as the slider.
 @export var scale_box: SpinBox
-
-## Puts the scale on the clipboard.
-@export var copy_button: Button
 
 ## Returns the scale and the ground ray to what the game ships with.
 @export var reset_button: Button
@@ -34,6 +28,7 @@ const FLOOR_OVERLAP := 1.0
 
 var _martha: Paddle
 var _onion_skin: OnionSkinOverlay
+var _is_onion_skin_shown := false
 var _shipped_scale := 1.0
 var _shipped_ray_y := 0.0
 var _drawn_bounds := DrawnBounds.new()
@@ -43,9 +38,7 @@ func _ready() -> void:
 	# Sharing keeps the slider and the number box on one value.
 	scale_slider.share(scale_box)
 
-	onion_skin_toggle.toggled.connect(_on_onion_skin_toggled)
 	scale_slider.value_changed.connect(_on_scale_changed)
-	copy_button.pressed.connect(_on_copy_pressed)
 	reset_button.pressed.connect(_on_reset_pressed)
 
 	_refresh_controls()
@@ -74,11 +67,19 @@ func set_partner(partner: Paddle, partner_key: StringName) -> void:
 	_refresh_controls()
 
 
+## Shows or hides the old sprite, for the Martha on court and any who joins later.
+func set_onion_skin_shown(is_shown: bool) -> void:
+	_is_onion_skin_shown = is_shown
+
+	if _onion_skin != null:
+		_onion_skin.visible = is_shown
+
+
 func _add_onion_skin() -> void:
 	_onion_skin = onion_skin_scene.instantiate()
 	_onion_skin.character = _martha.sprite
 	_onion_skin.drawn_bounds = _drawn_bounds
-	_onion_skin.visible = onion_skin_toggle.button_pressed
+	_onion_skin.visible = _is_onion_skin_shown
 
 	_martha.add_child(_onion_skin)
 
@@ -88,10 +89,8 @@ func _add_onion_skin() -> void:
 func _refresh_controls() -> void:
 	var is_missing: bool = _martha == null
 
-	onion_skin_toggle.disabled = is_missing
 	scale_slider.editable = not is_missing
 	scale_box.editable = not is_missing
-	copy_button.disabled = is_missing
 	reset_button.disabled = is_missing
 
 	_refresh_readout()
@@ -103,12 +102,12 @@ func _refresh_readout() -> void:
 
 		return
 
-	var new_size: Vector2 = _drawn_bounds.measure_shown(_martha.sprite).size
+	var game_size: Vector2 = _drawn_bounds.measure_shown(_martha.sprite).size
 	var old_size: Vector2 = _drawn_bounds.measure_shown(_onion_skin).size
 
 	readout.text = (
-		"New %.0f x %.0f px\nOld %.0f x %.0f px\nGround ray y %.1f"
-		% [new_size.x, new_size.y, old_size.x, old_size.y, _martha.ground_ray.position.y]
+		"In game %.0f x %.0f px\nOld %.0f x %.0f px\nGround ray y %.1f"
+		% [game_size.x, game_size.y, old_size.x, old_size.y, _martha.ground_ray.position.y]
 	)
 
 
@@ -131,10 +130,6 @@ func _move_ground_ray(ray_y: float) -> void:
 		_martha.global_position.y = standing_y
 
 
-func _on_onion_skin_toggled(is_shown: bool) -> void:
-	_onion_skin.visible = is_shown
-
-
 func _on_scale_changed(new_scale: float) -> void:
 	if _martha == null or is_equal_approx(new_scale, _martha.sprite.scale.y):
 		return
@@ -142,10 +137,6 @@ func _on_scale_changed(new_scale: float) -> void:
 	_martha.sprite.scale = Vector2.ONE * new_scale
 
 	_stand_on_floor()
-
-
-func _on_copy_pressed() -> void:
-	DisplayServer.clipboard_set("%.3f" % _martha.sprite.scale.y)
 
 
 func _on_reset_pressed() -> void:

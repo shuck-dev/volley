@@ -16,15 +16,15 @@
 [ext_resource type="Script" uid="uid://ccv7hhu5p1q04" path="res://scripts/dev/playtest_recorder.gd" id="19_playtestrec"]
 [ext_resource type="PackedScene" uid="uid://fefaow0iu0en" path="res://scenes/dev/martha/martha_art_controls.tscn" id="20_marthaart"]
 
-[node name="DevHUD" type="CanvasLayer" unique_id=466042378 node_paths=PackedStringArray("dev_panel_container", "dev_bounce_overlay", "player_sprite", "soul_bound_overlay", "art_panel", "martha_art_controls")]
+[node name="DevHUD" type="CanvasLayer" unique_id=466042378 node_paths=PackedStringArray("dev_panel_container", "dev_bounce_overlay", "player_sprite", "soul_bound_overlay", "art_toggles", "martha_art_controls")]
 layer = 128
 script = ExtResource("1_ahhtf")
 dev_panel_container = NodePath("DevPanelContainer")
 dev_bounce_overlay = NodePath("DevBounceOverlay")
 player_sprite = NodePath("DevPanelContainer/ContentBody/ContentArea/PlayerSprite")
 soul_bound_overlay = NodePath("SoulBoundOverlay")
-art_panel = NodePath("DevPanelContainer/ContentBody/ContentArea/DevArtPanel")
-martha_art_controls = NodePath("DevPanelContainer/ContentBody/ContentArea/DevArtPanel/MarthaArtControls")
+art_toggles = NodePath("DevPanelContainer/ContentBody/ContentArea/DevArtPanel/ShowPanel/Toggles")
+martha_art_controls = NodePath("DevPanelContainer/ContentBody/ContentArea/DevArtPanel/MarthaPanel/MarthaArtControls")
 
 [node name="DevBounceOverlay" type="Node2D" parent="." unique_id=1944203102]
 script = ExtResource("6_bounceover")
@@ -91,14 +91,28 @@ theme = ExtResource("7_debug")
 theme_override_constants/separation = 2
 script = ExtResource("9_paddlesize")
 
-[node name="DevArtPanel" type="VBoxContainer" parent="DevPanelContainer/ContentBody/ContentArea" unique_id=1644947380]
+[node name="DevArtPanel" type="HBoxContainer" parent="DevPanelContainer/ContentBody/ContentArea" unique_id=1644947380]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 4
 theme = ExtResource("7_debug")
+theme_override_constants/separation = 8
+
+[node name="ShowPanel" type="PanelContainer" parent="DevPanelContainer/ContentBody/ContentArea/DevArtPanel"]
+layout_mode = 2
+
+[node name="Toggles" type="VBoxContainer" parent="DevPanelContainer/ContentBody/ContentArea/DevArtPanel/ShowPanel"]
+layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="MarthaArtControls" parent="DevPanelContainer/ContentBody/ContentArea/DevArtPanel" instance=ExtResource("20_marthaart")]
+[node name="Title" type="Label" parent="DevPanelContainer/ContentBody/ContentArea/DevArtPanel/ShowPanel/Toggles"]
+layout_mode = 2
+text = "Show"
+
+[node name="MarthaPanel" type="PanelContainer" parent="DevPanelContainer/ContentBody/ContentArea/DevArtPanel"]
+layout_mode = 2
+
+[node name="MarthaArtControls" parent="DevPanelContainer/ContentBody/ContentArea/DevArtPanel/MarthaPanel" instance=ExtResource("20_marthaart")]
 layout_mode = 2
 
 [node name="DevPlaytestPanel" type="VBoxContainer" parent="DevPanelContainer/ContentBody/ContentArea" unique_id=1944203110 node_paths=PackedStringArray("recorder")]

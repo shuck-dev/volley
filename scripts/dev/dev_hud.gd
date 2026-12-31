@@ -4,10 +4,12 @@ extends CanvasLayer
 const PADDLE_DEV_OVERLAY_SCENE := "res://scenes/dev/paddle_dev_overlay.tscn"
 
 @export var dev_panel_container: PanelContainer
-@export var art_panel: VBoxContainer
 @export var player_sprite: PlayerSprite
 
-## The Art tab's section for Martha.
+## The Art tab's panel of checkboxes, each showing or hiding one drawing.
+@export var art_toggles: VBoxContainer
+
+## The Art tab's panel for Martha.
 @export var martha_art_controls: MarthaArtControls
 
 @export_group("Overlay")
@@ -26,7 +28,7 @@ func _ready() -> void:
 	_add_art_toggle("Perspective guide", _on_perspective_guide_toggled)
 	_add_art_toggle("Sketch reference", _on_sketch_reference_toggled)
 	_add_art_toggle("Layout outlines", _on_layout_outlines_toggled)
-	art_panel.move_child(martha_art_controls, -1)
+	_add_art_toggle("Old Martha sprite", martha_art_controls.set_onion_skin_shown)
 
 	get_tree().node_added.connect(_on_node_added)
 
@@ -140,7 +142,7 @@ func _add_art_toggle(label: String, handler: Callable) -> void:
 	checkbox.focus_mode = Control.FOCUS_NONE
 	checkbox.toggled.connect(handler)
 
-	art_panel.add_child(checkbox)
+	art_toggles.add_child(checkbox)
 
 
 func _on_perspective_guide_toggled(pressed: bool) -> void:
