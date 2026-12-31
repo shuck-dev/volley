@@ -48,25 +48,33 @@ def read_error_body(error):
         return ""
 
 
+def without_key(text, api_key):
+    return text.replace(api_key, "[redacted]") if api_key else text
+
+
 def post_graphql(api_key, query, variables):
     request = urllib.request.Request(
         LINEAR_URL,
         data=json.dumps({"query": query, "variables": variables}).encode(),
         headers={"Authorization": api_key, "Content-Type": "application/json"},
     )
+    # No cause is chained and every echo is redacted, as a traceback reaches a public log.
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
             body = response.read().decode()
     except urllib.error.HTTPError as error:
-        raise RuntimeError(f"Linear request failed: {error} {read_error_body(error)}") from error
+        answer = without_key(f"{error} {read_error_body(error)}", api_key)
+        raise RuntimeError(f"Linear request failed: {answer}") from None
     except TRANSPORT_ERRORS as error:
         # Only the type is named, as an unusable header's message holds the key.
-        raise RuntimeError(f"Linear request failed: {type(error).__name__}") from error
+        raise RuntimeError(f"Linear request failed: {type(error).__name__}") from None
+
+    body = without_key(body, api_key)
 
     try:
         payload = json.loads(body)
-    except json.JSONDecodeError as error:
-        raise RuntimeError(f"Linear returned unreadable JSON: {body!r}") from error
+    except json.JSONDecodeError:
+        raise RuntimeError(f"Linear returned unreadable JSON: {body!r}") from None
 
     if isinstance(payload, dict) and payload.get("errors"):
         raise RuntimeError(f"Linear returned errors: {body}")
