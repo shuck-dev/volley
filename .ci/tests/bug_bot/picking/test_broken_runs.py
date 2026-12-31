@@ -10,6 +10,7 @@ from unittest.mock import patch
 SCRIPTS = Path(__file__).resolve().parents[4] / ".github" / "bug-bot" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(SCRIPTS / "claiming"))
+sys.path.insert(0, str(SCRIPTS.parents[1] / "scripts" / "clients"))
 
 import broken_runs
 import issue_state

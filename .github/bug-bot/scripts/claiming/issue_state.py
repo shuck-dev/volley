@@ -1,11 +1,6 @@
 """The bug bot's reads and writes of one Linear issue: its state, attachments and documents."""
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
-
-from raise_carnivals import post_graphql
+from call_linear import post_graphql
 
 MOVE_MUTATION = """
 mutation($id: String!, $stateId: String!) {

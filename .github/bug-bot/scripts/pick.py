@@ -9,13 +9,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "clients"))
 sys.path.insert(0, str(Path(__file__).resolve().parent / "claiming"))
 
 import selection
+from call_linear import post_graphql
 from claims import mark_claimed, return_stuck_bugs
 from issue_state import move_issue
-from raise_carnivals import post_graphql
 
 ISSUE_FIELDS = """
       id identifier title description priority createdAt

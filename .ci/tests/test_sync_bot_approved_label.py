@@ -3,8 +3,11 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / ".github" / "scripts"))
+SCRIPTS = Path(__file__).resolve().parents[2] / ".github" / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+sys.path.insert(0, str(SCRIPTS / "clients"))
 
+import call_github
 import sync_bot_approved_label as sync
 
 BOT = "volley-reviewer[bot]"
@@ -88,7 +91,7 @@ class SyncOnceTests(unittest.TestCase):
 
 class RemoveLabelTests(unittest.TestCase):
     def remove(self, labels: list[dict]) -> None:
-        refusal = sync.GithubError("HTTP 404: Label does not exist")
+        refusal = call_github.GithubError("HTTP 404: Label does not exist")
 
         with patch.object(sync, "github_api", side_effect=refusal), patch.object(
             sync, "fetch_pull_request", return_value={"labels": labels}
@@ -99,7 +102,7 @@ class RemoveLabelTests(unittest.TestCase):
         self.remove([])
 
     def test_label_removal_raises_when_label_is_still_on(self) -> None:
-        with self.assertRaises(sync.GithubError):
+        with self.assertRaises(call_github.GithubError):
             self.remove([{"name": sync.LABEL_NAME}])
 
 

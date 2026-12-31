@@ -2,8 +2,8 @@
 Each broken run is one attachment on the issue, so a run counted twice still counts once."""
 
 import selection
+from call_linear import post_graphql
 from issue_state import add_attachment, create_document, delete_attachment
-from raise_carnivals import post_graphql
 
 BROKEN_RUN_TITLE = "Broken bug bot run"
 BROKEN_RUN_LIMIT = 3

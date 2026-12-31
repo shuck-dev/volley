@@ -6,8 +6,10 @@ from unittest.mock import patch
 
 REPOSITORY = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPOSITORY / ".github" / "scripts"))
+sys.path.insert(0, str(REPOSITORY / ".github" / "scripts" / "clients"))
 
 import bot_review
+import call_github
 import sync_bot_approved_label as sync
 
 BOT = "volley-reviewer[bot]"
@@ -210,7 +212,7 @@ class FailureMessageTests(unittest.TestCase):
     def test_dismissal_tries_second_approval_when_first_fails(self) -> None:
         request = bot_review.Request("7", bot_review.DISMISS, "", "owner/repo", BOT)
         reviews = [approval(1, BEFORE), approval(2, BEFORE)]
-        refusal = sync.GithubError("HTTP 403: not accessible")
+        refusal = call_github.GithubError("HTTP 403: not accessible")
 
         with (
             patch.object(bot_review, "list_reviews", return_value=reviews),
@@ -264,12 +266,12 @@ class FailureMessageTests(unittest.TestCase):
         return errors.getvalue()
 
     def test_refused_dismissal_reports_error(self) -> None:
-        errors = self.run_dismiss(sync.GithubError("HTTP 403: not accessible"))
+        errors = self.run_dismiss(call_github.GithubError("HTTP 403: not accessible"))
 
         self.assertIn("Failed to dismiss review 1 on PR #7: HTTP 403: not accessible", errors)
 
     def test_refused_hide_reports_error(self) -> None:
-        errors = self.run_dismiss(None, sync.GithubError("HTTP 502: bad gateway"))
+        errors = self.run_dismiss(None, call_github.GithubError("HTTP 502: bad gateway"))
 
         self.assertIn("failed to hide it on PR #7: HTTP 502: bad gateway", errors)
 

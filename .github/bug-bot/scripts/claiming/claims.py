@@ -5,8 +5,8 @@ from datetime import datetime, timedelta
 
 import selection
 from broken_runs import record_broken_run
+from call_linear import post_graphql
 from issue_state import add_attachment, delete_attachment, move_issue
-from raise_carnivals import post_graphql
 
 CLAIM_TITLE = "Claimed by the bug bot"
 # The bot moves the bug straight after marking it, so a later move is a person's.

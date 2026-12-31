@@ -10,9 +10,9 @@ from email.message import Message
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / ".github" / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / ".github" / "scripts" / "clients"))
 
-import raise_carnivals
+import call_linear
 
 KEY = "lin_api_invented0000"
 
@@ -20,13 +20,13 @@ KEY = "lin_api_invented0000"
 def echoing_http_error():
     body = io.BytesIO(f"rejected {KEY}".encode())
 
-    return urllib.error.HTTPError(raise_carnivals.LINEAR_URL, 401, "Unauthorized", Message(), body)
+    return urllib.error.HTTPError(call_linear.LINEAR_URL, 401, "Unauthorized", Message(), body)
 
 
 class LinearRequestTests(unittest.TestCase):
     def failure_message(self, error):
         with patch.object(urllib.request, "urlopen", side_effect=error), self.assertRaises(RuntimeError) as raised:
-            raise_carnivals.post_graphql(KEY, "query", {})
+            call_linear.post_graphql(KEY, "query", {})
 
         return str(raised.exception)
 
@@ -59,7 +59,7 @@ class LinearRequestTests(unittest.TestCase):
         for name, answer in cases.items():
             with self.subTest(name), patch.object(urllib.request, "urlopen", **answer):
                 with self.assertRaises(RuntimeError) as raised:
-                    raise_carnivals.post_graphql(KEY, "query", {})
+                    call_linear.post_graphql(KEY, "query", {})
 
                 self.assertNotIn(KEY, "".join(traceback.format_exception(raised.exception)))
 

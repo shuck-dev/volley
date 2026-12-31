@@ -6,17 +6,17 @@ import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "clients"))
 sys.path.insert(0, str(Path(__file__).resolve().parent / "fixing"))
 sys.path.insert(0, str(Path(__file__).resolve().parent / "claiming"))
 
 import selection
 from attempts import all_attempts_text, read_attempts, was_cut_short
 from broken_runs import clear_broken_runs, record_broken_run
+from call_linear import post_graphql
 from claims import clear_claims
 from hand_off import is_handed_off
 from issue_state import create_document, move_issue, read_issue
-from raise_carnivals import post_graphql
 from run_record import bot_tried, fenced
 from secret_check import CANARY, holds_secret
 from stages import CAP_SUBTYPES

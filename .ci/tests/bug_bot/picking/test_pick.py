@@ -12,6 +12,7 @@ SCRIPTS = Path(__file__).resolve().parents[4] / ".github" / "bug-bot" / "scripts
 sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(SCRIPTS / "preflight"))
 sys.path.insert(0, str(SCRIPTS / "claiming"))
+sys.path.insert(0, str(SCRIPTS.parents[1] / "scripts" / "clients"))
 
 import issue_state
 import pick
