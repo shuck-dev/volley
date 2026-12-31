@@ -3,8 +3,8 @@
 class_name VolleyCounter
 extends UpgradeReadout
 
-## The court whose volleys the readout counts.
-@export var court: Court
+## The volley the readout shows.
+@export var volley: Volley
 
 ## The lit face of the personal best's star.
 @export var lit_star: CanvasItem
@@ -17,8 +17,7 @@ var _is_hovered := false
 func _ready() -> void:
 	_starting_digits = display.digit_count
 
-	court.volley_count_changed.connect(_on_volley_count_changed)
-	court.personal_volley_best_changed.connect(_refresh.unbind(1))
+	volley.count_changed.connect(_on_volley_count_changed)
 	frame.mouse_entered.connect(_set_hovered.bind(true))
 	frame.mouse_exited.connect(_set_hovered.bind(false))
 	UpgradeManager.upgrade_level_changed.connect(_on_any_upgrade_level_changed.unbind(2))
@@ -45,7 +44,7 @@ func _refresh() -> void:
 	var is_showing_best: bool = is_best_owned and _is_hovered
 
 	display.value = SaveManager.records.personal_volley_best if is_showing_best else _shown_count
-	lit_star.visible = is_showing_best or (is_best_owned and court.has_beaten_personal_best())
+	lit_star.visible = is_showing_best or (is_best_owned and volley.has_beaten_personal_best())
 
 
 func _set_hovered(is_hovered: bool) -> void:

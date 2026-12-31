@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" uid="uid://dy6p4pqo6w2tv" path="res://scenes/entities/wall.tscn" id="28_wall"]
 [ext_resource type="PackedScene" uid="uid://8sxeogblk4ck" path="res://scenes/effects/miss_sound.tscn" id="40_miss_sound"]
 [ext_resource type="Script" uid="uid://gh5l5m7885kj" path="res://scripts/components/pitched_sound.gd" id="41_pitched_sound"]
+[ext_resource type="Script" uid="uid://secdhxt448b6" path="res://scripts/court/volley.gd" id="44_volley"]
 [ext_resource type="AudioStream" uid="uid://85gevnobbgq1" path="res://assets/sfx/soul/soul_consolidation.wav" id="42_consolidation"]
 [ext_resource type="PackedScene" uid="uid://b2xhlvep7015i" path="res://scenes/effects/soul_mote_sound.tscn" id="43_mote_sound"]
 
@@ -29,9 +30,10 @@ size = Vector2(3800, 1440)
 
 [sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_consolidation"]
 
-[node name="Court" type="Node2D" unique_id=75800363 node_paths=PackedStringArray("autoplay_controller", "tier_reward_handler", "soul_burst_handler", "soul_mote_field", "soul_bound", "floor_shape", "wall", "player_spawn", "partner_spawn", "court_ball_spawn", "starting_ball_spawn", "miss_sound")]
+[node name="Court" type="Node2D" unique_id=75800363 node_paths=PackedStringArray("volley", "autoplay_controller", "tier_reward_handler", "soul_burst_handler", "soul_mote_field", "soul_bound", "floor_shape", "wall", "player_spawn", "partner_spawn", "court_ball_spawn", "starting_ball_spawn", "miss_sound")]
 script = ExtResource("1_tbgi4")
 arc_height_max = 120.0
+volley = NodePath("Volley")
 autoplay_controller = NodePath("AutoplayController")
 tier_reward_handler = NodePath("TierRewardHandler")
 soul_burst_handler = NodePath("SoulBurstHandler")
@@ -77,6 +79,9 @@ position = Vector2(-812, 0)
 
 [node name="SoulBound" type="Marker2D" parent="Bounds" unique_id=630029583]
 position = Vector2(0, -400)
+
+[node name="Volley" type="Node" parent="." unique_id=1467720935]
+script = ExtResource("44_volley")
 
 [node name="AutoplayController" type="Node" parent="." unique_id=280970194]
 script = ExtResource("7_tipki")

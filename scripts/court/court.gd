@@ -3,13 +3,14 @@
 class_name Court
 extends Node2D
 
-signal volley_count_changed(count: int)
-signal personal_volley_best_changed(best: int)
 signal auto_play_changed(is_active: bool)
 signal partner_changed
 
 ## The highest an arc climbs above the soul bound, in pixels.
 @export var arc_height_max: float = 220.0
+
+## Counts the hits of the paddles on the court.
+@export var volley: Volley
 
 @export_group("Controllers")
 ## Drives the player's paddle while autoplay is on.
@@ -68,8 +69,6 @@ var bounds: CourtBounds
 var player_paddle: PlayerPaddle
 var partner_paddle: PartnerPaddle
 
-var _volley_streak_tracker: VolleyStreakTracker
-
 # Unread, but it loads the drag scripts at startup or GUT leaks at exit, godot#122022 godot#123883.
 @warning_ignore("unused_private_class_variable")
 var _load_order_anchor: ItemDragController
@@ -80,15 +79,12 @@ func _ready() -> void:
 		soul_bound.global_position.y, arc_height_max, floor_top(), wall.face_x()
 	)
 
-	_start_volley_tracking()
 	_spawn_player_paddle()
 	_wire_paddle()
 	_start_autoplay()
 	_set_up_ball_tracker()
 	_restore_partner()
 	_connect_progression_signals()
-
-	personal_volley_best_changed.emit(SaveManager.records.personal_volley_best)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -105,11 +101,6 @@ func toggle_autoplay() -> void:
 ## Whether autoplay is enabled, valid once the court is ready.
 func is_autoplay_enabled() -> bool:
 	return autoplay_controller.is_enabled()
-
-
-## True once the rally is longer than the personal best it started with.
-func has_beaten_personal_best() -> bool:
-	return _volley_streak_tracker.has_beaten_best()
 
 
 ## Returns the world y of the court floor's top edge.
@@ -129,11 +120,6 @@ func starting_ball_point() -> Vector2:
 	return Vector2(starting_ball_spawn.global_position.x, floor_top() - starting_ball_height)
 
 
-func _start_volley_tracking() -> void:
-	_volley_streak_tracker = VolleyStreakTracker.new(SaveManager.records.personal_volley_best)
-	_volley_streak_tracker.volley_count_changed.connect(volley_count_changed.emit)
-
-
 func _spawn_player_paddle() -> void:
 	if player_paddle != null:
 		return
@@ -147,7 +133,7 @@ func _spawn_player_paddle() -> void:
 func _wire_paddle() -> void:
 	autoplay_controller.paddle = player_paddle
 	soul_mote_field.catcher = player_paddle.soul_catcher
-	player_paddle.paddle_hit.connect(_on_paddle_hit)
+	player_paddle.paddle_hit.connect(volley.record_hit.unbind(1))
 	player_paddle.takeover_requested.connect(autoplay_controller.toggle)
 
 
@@ -160,7 +146,6 @@ func _set_up_ball_tracker() -> void:
 	BallTracker.set_court(self)
 	BallTracker.restore_resting_balls()
 	BallTracker.ball_missed.connect(_on_ball_missed)
-	BallTracker.last_ball_left_play.connect(_volley_streak_tracker.end_rally)
 	BallTracker.ball_tier_advanced.connect(tier_reward_handler.on_tier_advanced)
 
 
@@ -172,15 +157,6 @@ func _restore_partner() -> void:
 func _connect_progression_signals() -> void:
 	ProgressionManager.partner_recruited.connect(_on_partner_recruited)
 	autoplay_controller.autoplay_toggled.connect(_on_auto_play_changed)
-
-
-func _on_paddle_hit(_hitting_ball: Ball) -> void:
-	_volley_streak_tracker.record_hit()
-
-	if _volley_streak_tracker.count > SaveManager.records.personal_volley_best:
-		SaveManager.records.personal_volley_best = _volley_streak_tracker.count
-
-		personal_volley_best_changed.emit(SaveManager.records.personal_volley_best)
 
 
 func _on_ball_missed(missed_ball: Ball) -> void:
@@ -211,7 +187,7 @@ func _activate_partner() -> void:
 
 	add_child(partner_paddle)
 
-	partner_paddle.paddle_hit.connect(_on_paddle_hit)
+	partner_paddle.paddle_hit.connect(volley.record_hit.unbind(1))
 
 	partner_changed.emit()
 
@@ -219,8 +195,6 @@ func _activate_partner() -> void:
 func _deactivate_partner() -> void:
 	if partner_paddle == null:
 		return
-
-	partner_paddle.paddle_hit.disconnect(_on_paddle_hit)
 
 	partner_paddle.queue_free()
 	partner_paddle = null

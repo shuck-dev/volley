@@ -19,6 +19,7 @@ var _node_connection_finders: Array[Callable] = [
 	_ball_connections,
 	_paddle_connections,
 	_court_connections,
+	_volley_connections,
 	_tier_reward_connections,
 	_dog_connections,
 	_feeder_connections,
@@ -84,6 +85,7 @@ func autoload_connections() -> Array[Array]:
 		[ProgressionManager.partner_recruit_available, _on_partner_recruit_available],
 		[ProgressionManager.partner_recruited, _on_partner_recruited],
 		[SaveManager.save_cleared, _on_save_cleared],
+		[SaveManager.records.personal_volley_best_changed, _on_personal_volley_best_changed],
 	]
 
 
@@ -126,11 +128,16 @@ func _court_connections(node: Node) -> Array[Array]:
 	if court == null:
 		return []
 
-	return [
-		[court.volley_count_changed, _on_volley_count_changed],
-		[court.personal_volley_best_changed, _on_personal_volley_best_changed],
-		[court.auto_play_changed, _on_auto_play_changed],
-	]
+	return [[court.auto_play_changed, _on_auto_play_changed]]
+
+
+func _volley_connections(node: Node) -> Array[Array]:
+	var volley := node as Volley
+
+	if volley == null:
+		return []
+
+	return [[volley.count_changed, _on_volley_count_changed]]
 
 
 func _tier_reward_connections(node: Node) -> Array[Array]:
