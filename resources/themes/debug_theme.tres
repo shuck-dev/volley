@@ -97,6 +97,26 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_danger"]
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+bg_color = Color(0.75, 0.2, 0.2, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="DPITexture" id="DPITexture_menu"]
+_source = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><path fill=\"none\" stroke=\"#fff\" stroke-linecap=\"round\" stroke-width=\"1.8\" d=\"M2.5 4h11M2.5 8h11M2.5 12h11\"/></svg>"
+
+[sub_resource type="DPITexture" id="DPITexture_pop_out"]
+_source = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><path fill=\"none\" stroke=\"#fff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.8\" d=\"M4 12l8-8M6 4h6v6\"/></svg>"
+
+[sub_resource type="DPITexture" id="DPITexture_dock"]
+_source = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><path fill=\"none\" stroke=\"#fff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.8\" d=\"M12 4l-8 8M10 12H4V6\"/></svg>"
+
 [sub_resource type="DPITexture" id="DPITexture_unchecked"]
 _source = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><rect width=\"13\" height=\"13\" x=\"1.5\" y=\"1.5\" fill=\"#0a0b0f\" stroke=\"#7a839a\" rx=\"2.5\"/></svg>"
 
@@ -144,15 +164,24 @@ CheckBox/styles/hover = SubResource("StyleBoxEmpty_checkbox")
 CheckBox/styles/hover_pressed = SubResource("StyleBoxEmpty_checkbox")
 CheckBox/styles/normal = SubResource("StyleBoxEmpty_checkbox")
 CheckBox/styles/pressed = SubResource("StyleBoxEmpty_checkbox")
+DebugDangerButton/base_type = &"Button"
+DebugDangerButton/styles/hover = SubResource("StyleBoxFlat_button_danger")
+DebugDangerButton/styles/normal = SubResource("StyleBoxFlat_button_danger")
+DebugDangerButton/styles/pressed = SubResource("StyleBoxFlat_button_danger")
+DebugDockButton/base_type = &"Button"
+DebugDockButton/icons/icon = SubResource("DPITexture_dock")
 DebugHeading/base_type = &"Label"
 DebugHeading/colors/font_color = Color(0.6, 0.78, 1, 1)
 DebugMenu/base_type = &"PanelContainer"
 DebugMenu/styles/panel = SubResource("StyleBoxFlat_menu")
 DebugMenuButton/base_type = &"Button"
+DebugMenuButton/icons/icon = SubResource("DPITexture_menu")
 DebugMenuButton/styles/hover_pressed = SubResource("StyleBoxFlat_button_hover")
 DebugMenuButton/styles/pressed = SubResource("StyleBoxFlat_button")
 DebugMenuClosed/base_type = &"PanelContainer"
 DebugMenuClosed/styles/panel = SubResource("StyleBoxEmpty_menu_closed")
+DebugPopOutButton/base_type = &"Button"
+DebugPopOutButton/icons/icon = SubResource("DPITexture_pop_out")
 HSlider/styles/grabber_area = SubResource("StyleBoxFlat_track_filled")
 HSlider/styles/grabber_area_highlight = SubResource("StyleBoxFlat_track_filled")
 HSlider/styles/slider = SubResource("StyleBoxFlat_track")

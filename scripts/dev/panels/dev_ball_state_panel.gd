@@ -1,137 +1,33 @@
+## The debug menu's live table of the balls in the venue, one row each.
+
 class_name DevBallStatePanel
-extends VBoxContainer
-
-var _rows: Dictionary = {}
-var _drag := DraggableBehaviour.new()
-
-
-class Row:
-	extends RefCounted
-
-	var label: Label
-	var callable: Callable
-
-
-func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_PASS
-	add_theme_constant_override("separation", 2)
-	resized.connect(queue_redraw)
-	_add_header()
-	_add_overlay_toggle()
-
-	BallTracker.ball_added.connect(_on_ball_added)
-	BallTracker.ball_removed.connect(_on_ball_removed)
-
-	for ball in BallTracker.get_balls():
-		_on_ball_added(ball)
-
-
-func _gui_input(event: InputEvent) -> void:
-	if _drag.try_start(self, event):
-		accept_event()
-
-
-func _input(event: InputEvent) -> void:
-	if _drag.update(self, event):
-		get_viewport().set_input_as_handled()
+extends DevTable
 
 
 func _physics_process(_delta: float) -> void:
-	if not visible:
-		return
-
-	for ball: Ball in _rows.keys():
-		if not is_instance_valid(ball):
-			continue
-
-		var row: Row = _rows[ball]
-		row.label.text = _format_row(ball)
+	if is_visible_in_tree():
+		_refresh()
 
 
-func _draw() -> void:
-	pass
+func _refresh() -> void:
+	var rows: Array[PackedStringArray] = []
+
+	for ball: Ball in BallTracker.get_balls():
+		rows.append(_describe(ball))
+
+	show_rows(rows)
 
 
-func _add_header() -> void:
-	return
-
-
-func _on_ball_added(ball: Ball) -> void:
-	if ball == null or _rows.has(ball):
-		return
-
-	var label := Label.new()
-	label.text = _format_row(ball)
-
-	add_child(label)
-
-	var callable := _on_ball_state_changed.bind(ball)
-	ball.play_state_changed.connect(callable)
-
-	var row := Row.new()
-	row.label = label
-	row.callable = callable
-	_rows[ball] = row
-
-
-func _on_ball_removed(ball: Ball) -> void:
-	if not _rows.has(ball):
-		return
-
-	var row: Row = _rows[ball]
-
-	if is_instance_valid(ball) and ball.play_state_changed.is_connected(row.callable):
-		ball.play_state_changed.disconnect(row.callable)
-
-	if is_instance_valid(row.label):
-		row.label.queue_free()
-
-	_rows.erase(ball)
-
-
-func _add_overlay_toggle() -> void:
-	_connect_overlay_toggle.call_deferred()
-
-
-func _connect_overlay_toggle() -> void:
-	if not is_instance_valid(BallDropOverlay.instance):
-		return
-
-	var checkbox := CheckBox.new()
-	checkbox.text = "Show drop ring"
-	checkbox.button_pressed = false
-	checkbox.focus_mode = Control.FOCUS_NONE
-	checkbox.toggled.connect(
-		func(pressed: bool) -> void:
-			if is_instance_valid(BallDropOverlay.instance):
-				BallDropOverlay.instance.dev_visible = pressed
-	)
-
-	add_child(checkbox)
-
-
-func _on_ball_state_changed(_state: int, ball: Ball) -> void:
-	if not _rows.has(ball) or not is_instance_valid(ball):
-		return
-
-	var row: Row = _rows[ball]
-	row.label.text = _format_row(ball)
-
-
-func _format_row(ball: Ball) -> String:
-	var key: String = ball.ball_key if ball.ball_key != "" else "ball"
+func _describe(ball: Ball) -> PackedStringArray:
 	var state_name: String = Ball.PlayState.find_key(ball.play_state)
 
-	return (
-		"%s  %s  T%d[%.0f-%.0f]  spd=%.0f  pos=(%d, %d)"
-		% [
-			key,
-			state_name,
-			ball.pace.current_tier,
-			ball.pace.tier_floor,
-			ball.pace.tier_ceiling,
-			ball.pace.speed,
-			int(ball.position.x),
-			int(ball.position.y)
-		]
-	)
+	return [
+		ball.ball_key,
+		state_name.capitalize(),
+		(
+			"%d (%.0f to %.0f)"
+			% [ball.pace.current_tier, ball.pace.tier_floor, ball.pace.tier_ceiling]
+		),
+		"%.0f" % ball.pace.speed,
+		"%.0f, %.0f" % [ball.position.x, ball.position.y],
+	]

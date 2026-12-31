@@ -11,13 +11,9 @@ const OPEN_FAILED_TEXT := "Could not open a file under user://playtest"
 
 var _checkbox: CheckBox
 var _path_label: Label
-var _drag := DraggableBehaviour.new()
 
 
 func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_PASS
-	add_theme_constant_override("separation", 2)
-
 	_checkbox = CheckBox.new()
 	_checkbox.text = "Record playtest"
 	_checkbox.focus_mode = Control.FOCUS_NONE
@@ -31,16 +27,6 @@ func _ready() -> void:
 	_path_label.custom_minimum_size.x = PATH_LABEL_WIDTH
 
 	add_child(_path_label)
-
-
-func _gui_input(event: InputEvent) -> void:
-	if _drag.try_start(self, event):
-		accept_event()
-
-
-func _input(event: InputEvent) -> void:
-	if _drag.update(self, event):
-		get_viewport().set_input_as_handled()
 
 
 func _on_recording_toggled(pressed: bool) -> void:
