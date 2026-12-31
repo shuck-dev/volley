@@ -16,13 +16,19 @@ LOGGED_INPUTS = {
 MAX_CALL_LENGTH = 200
 
 
+def public_line(text):
+    """Return the text as one redacted line that the runner cannot read as a workflow command once prefixed."""
+
+    printable = "".join(character if character.isprintable() else " " for character in redact(text, CANARY))
+
+    # The runner finds this older command form anywhere in a line, so a prefix does not stop it.
+    return " ".join(printable.split()).replace("##[", "## [")
+
+
 def tool_calls(line):
     """Return the tool calls in one line of the stream."""
 
-    try:
-        message = json.loads(line)
-    except json.JSONDecodeError:
-        return []
+    message = json.loads(line)
 
     if message.get("type") != "assistant":
         return []
@@ -31,7 +37,7 @@ def tool_calls(line):
 
 
 def describe_call(call, workspace):
-    """Return a tool call as one redacted line, with paths inside the workspace shortened."""
+    """Return a tool call as one public line, with paths inside the workspace shortened."""
 
     inputs = call.get("input") or {}
     details = [
@@ -39,9 +45,8 @@ def describe_call(call, workspace):
         for name in LOGGED_INPUTS.get(call["name"], ())
         if name in inputs
     ]
-    text = redact(" ".join([call["name"], *details]), CANARY)
 
-    return " ".join(text.split())[:MAX_CALL_LENGTH]
+    return public_line(" ".join([call["name"], *details]))[:MAX_CALL_LENGTH]
 
 
 class StageLog:
@@ -53,7 +58,14 @@ class StageLog:
         self.call_count = 0
 
     def show(self, line):
-        for call in tool_calls(line):
+        """Print the line's tool calls, passing over a line of any other shape so the log never ends a run."""
+
+        try:
+            descriptions = [describe_call(call, self.workspace) for call in tool_calls(line)]
+        except (AttributeError, KeyError, TypeError, ValueError):
+            return
+
+        for description in descriptions:
             self.call_count += 1
             # The prefix keeps a call from opening its line as a workflow command.
-            print(f"[{self.stage_name} {self.call_count}] {describe_call(call, self.workspace)}", flush=True)
+            print(f"[{self.stage_name} {self.call_count}] {description}", flush=True)

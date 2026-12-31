@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 
 from secret_check import CANARY, holds_secret, redact
-from stage_log import StageLog
+from stage_log import StageLog, public_line
 from stages import AGENTS_FILE, BOT_DIR, CAP_SUBTYPES, DENIED, PROTECTED_FOLDERS, STAGES
 
 
@@ -139,7 +139,7 @@ def withhold_secrets(run):
 def loggable(stderr):
     """Return stderr redacted for the public log, each line prefixed so none is a workflow command."""
 
-    return "".join(f"claude stderr: {line}\n" for line in redact(stderr, CANARY).splitlines())
+    return "".join(f"claude stderr: {public_line(line)}\n" for line in redact(stderr, CANARY).splitlines())
 
 
 def lacks_answer(run):

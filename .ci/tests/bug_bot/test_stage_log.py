@@ -70,6 +70,17 @@ class StageLogTests(unittest.TestCase):
 
         self.assertEqual(lines, ["[fix 1] Grep x ::error::fake ::add-mask::y"])
 
+    def test_log_breaks_up_older_workflow_command(self) -> None:
+        self.assertEqual(shown(assistant(tool_use("Grep", pattern="##[add-mask]e"))), ["[fix 1] Grep ## [add-mask]e"])
+
+    def test_log_drops_characters_it_cannot_print(self) -> None:
+        self.assertEqual(shown(assistant(tool_use("Grep", pattern="a\ud800b\x1b[8mc"))), ["[fix 1] Grep a b [8mc"])
+
+    def test_log_passes_over_line_of_unknown_shape(self) -> None:
+        lines = shown("not json", "[]", jsonl({"type": "assistant", "message": {}}), assistant(tool_use("Read")))
+
+        self.assertEqual(lines, ["[fix 1] Read"])
+
 
 if __name__ == "__main__":
     unittest.main()

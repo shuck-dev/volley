@@ -32,7 +32,9 @@ A run that stops at its turn or budget cap has tried the bug. If an outage or th
 
 ### Secrets in the text
 
-Before publishing, the bot checks the model's text and the issue title for the preflight's fake canary, a token or key held by the job, and anything shaped like an Anthropic token. The live log shows `[redacted]` in place of the same secrets. The check matches plain text only. If it finds one, then the job summary and the Linear document say the text was withheld, and the run fails. The analysis job runs the same check before it uploads the run record. The issue title and description are already public on GitHub through the issue sync.
+Before publishing, the bot checks the model's text and the issue title for the preflight's fake canary, a token or key held by the job, and anything shaped like an Anthropic token. The check matches plain text only. If it finds one, then the job summary and the Linear document say the text was withheld, and the run fails. The analysis job runs the same check before it uploads the run record. The issue title and description are already public on GitHub through the issue sync.
+
+The live log shows `[redacted]` in place of the same secrets, and a secret found there does not fail the run.
 
 ## Setup
 
