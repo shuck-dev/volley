@@ -1,4 +1,4 @@
-## Takes played one at a time from random points in an area, with a rest between plays.
+## Takes played one at a time from random points in an area.
 
 class_name SoundscapeOneOffPool
 extends Resource
