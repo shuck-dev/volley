@@ -1,3 +1,6 @@
+# gdlint: disable=max-file-lines
+## A paddle that moves up and down and strikes balls.
+
 class_name Paddle
 extends CharacterBody2D
 
@@ -7,7 +10,10 @@ signal paddle_hit(ball: Ball)
 ## Played on a successful hit.
 @export var hit_sound: ImpactSound
 
+## Plays the paddle's animations.
 @export var sprite: AnimatedSprite2D
+
+## Refuses a repeat hit during a short cooldown.
 @export var tracker: HitTracker
 
 ## The hitbox a ball must overlap to be struck.
