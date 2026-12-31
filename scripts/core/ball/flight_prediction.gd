@@ -14,7 +14,7 @@ class Arrival:
 		seconds = arrival_seconds
 
 
-## A predicted flight that [method arrival_at] can only be called on once.
+## A predicted flight, good for one [method arrival_at] call.
 class Path:
 	var _position: Vector2
 	var _velocity: Vector2

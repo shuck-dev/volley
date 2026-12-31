@@ -1,4 +1,4 @@
-## A machine that serves the balls the player loads, one per countdown.
+## A machine that serves its loaded balls, one per countdown.
 
 class_name Feeder
 extends DropTarget
@@ -41,7 +41,7 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 @export var break_spark: CPUParticles2D
 
 @export_group("Hopper")
-## Where the first loaded ball shows.
+## The centre of the foot of the hopper's tubes.
 @export var hopper_bottom: Marker2D
 
 ## The press area the player lifts a loaded ball out from.

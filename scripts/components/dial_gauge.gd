@@ -3,7 +3,7 @@
 class_name DialGauge
 extends Node2D
 
-## Emitted when a new reading or new marks move the needle.
+## Emitted when the reading or the marks are set.
 signal needle_moved
 
 const _SWEEP_START: float = PI * 0.8

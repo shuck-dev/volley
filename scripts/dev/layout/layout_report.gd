@@ -4,7 +4,7 @@ class_name LayoutReport
 extends RefCounted
 
 
-## Turns rects and vectors into dictionaries and arrays that read well as JSON.
+## Turns rects and vectors into dictionaries that read well as JSON.
 static func to_plain(value: Variant) -> Variant:
 	var plain: Variant = value
 

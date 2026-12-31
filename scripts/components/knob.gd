@@ -1,5 +1,5 @@
 ## A knob the player turns a notch at a time by click or scroll.
-## Turning past the unlocked notches jolts the hand and throws sparks.
+## Turning onto a locked notch jolts the hand, with sparks only the first time in a session.
 
 class_name Knob
 extends Node2D

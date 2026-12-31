@@ -9,7 +9,7 @@ extends RefCounted
 ## Whether the site would take the item released here.
 @abstract func can_accept(item: HeldBall, world_position: Vector2, screen_position: Vector2) -> bool
 
-## Takes the item, returning false to leave it on the cursor.
+## Returns true on taking the item, or false to leave it on the cursor.
 @abstract func accept(item: HeldBall, world_position: Vector2, gesture_velocity: Vector2) -> bool
 
 

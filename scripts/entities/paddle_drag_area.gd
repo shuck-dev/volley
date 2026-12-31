@@ -1,4 +1,4 @@
-## Drags the paddle on a press, unless a ball under it can be grabbed.
+## Emits [signal pressed] for a left press, unless a grabbable ball is under it.
 
 class_name PaddleDragArea
 extends Area2D

@@ -1,7 +1,7 @@
 class_name ArcMath
 extends RefCounted
 
-## Every arc bends at least this hard, in px/s^2 with +y down, and a low arc no harder.
+## The usual bend in px/s^2, +y down, made harder only to keep a climb under the height cap.
 const ARC_BEND: float = 600.0
 
 ## Floor on the climb's cosine, so a near-vertical climb gets a large but finite bend.

@@ -14,7 +14,7 @@ extends Resource
 ## Smallest angle off horizontal a bounce can take, in degrees.
 @export_range(0.0, 30.0) var paddle_bounce_min_angle_degrees := 12.0
 
-## Steepest angle off horizontal a bounce can take, in degrees.
+## Ceiling (degrees off horizontal), so bounces keep at most this angle off horizontal.
 @export_range(0.0, 90.0) var paddle_bounce_max_angle_degrees := 87.0
 
 @export_group("Swing")

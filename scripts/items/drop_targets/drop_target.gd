@@ -40,11 +40,11 @@ func _ready() -> void:
 @abstract
 func can_accept(_item: HeldBall, _world_position: Vector2, _screen_position: Vector2) -> bool
 
-## Takes the item, returning false to leave it on the cursor.
+## Returns true on taking the item, or false to leave it on the cursor.
 @abstract func accept(_item: HeldBall, _world_position: Vector2, _gesture_velocity: Vector2) -> bool
 
 
-## Always false when the target has no rectangular collider.
+## Whether [param world_position] is inside the rectangular collider, false when there is none.
 func contains_point(world_position: Vector2) -> bool:
 	return _local_rect().has_point(_to_local(world_position))
 

@@ -5,7 +5,7 @@ var soul_balance := 0
 var total_soul_earned := 0
 
 
-## The only way to earn, so [member total_soul_earned] counts every gain.
+## Adds earned soul to the balance and to [member total_soul_earned].
 func earn(points: int) -> void:
 	soul_balance += points
 	total_soul_earned += points

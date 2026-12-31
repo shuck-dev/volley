@@ -1,4 +1,4 @@
-## Walks its body on the court floor and draws it smaller the further back it is.
+## Walks its body about the court floor and back to rest, smaller the further back it is.
 
 class_name Walker
 extends Node
