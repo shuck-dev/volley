@@ -248,6 +248,7 @@ jobs:
           ATTEMPTS_DIR: ${{ runner.temp }}/attempts
           DRY_RUN: ${{ inputs.dry_run }}
           STAGE_RESULT: ${{ needs.root-cause.result }}
+          SECOND_OWED: ${{ needs.first-fix.outputs.retry }}
           PULL_REQUEST: ${{ needs.open-pull-request.outputs.address }}
           LINEAR_API_KEY: ${{ !inputs.dry_run && secrets.LINEAR_API_KEY || '' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

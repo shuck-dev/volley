@@ -81,10 +81,15 @@ def summary_text(pick, run, dry_run):
     return f"{heading(dry_run)}\n\nIssue title:\n\n{fenced(pick['title'])}\n\n{diagnosis_body(run)}\n\n{usage}\n"
 
 
-def fix_was_cut_short(run, attempts):
-    """Return whether a bug handed to the fix stage has no attempt, or a last one that says nothing about the bug."""
+def fix_was_cut_short(run, attempts, is_second_owed):
+    """Return whether a bug handed to the fix stage lacks an attempt it was owed, or its last one says nothing about it."""
 
-    return is_handed_off(run) and (not attempts or was_cut_short(list(attempts.values())[-1]))
+    if not is_handed_off(run):
+        return False
+
+    owed = "second" if is_second_owed else "first"
+
+    return owed not in attempts or was_cut_short(attempts[owed])
 
 
 def document_title(pick, run):
@@ -183,7 +188,9 @@ def main():
         attempts = read_attempts(Path(os.environ["ATTEMPTS_DIR"]))
         pull_request = os.environ["PULL_REQUEST"]
 
-        if not bot_tried(run) or (not pull_request and fix_was_cut_short(run, attempts)):
+        is_second_owed = os.environ["SECOND_OWED"] == "true"
+
+        if not bot_tried(run) or (not pull_request and fix_was_cut_short(run, attempts, is_second_owed)):
             release_bug(pick, summary, "The run ended before the bug could be tried, so no document was written.")
 
             return 1

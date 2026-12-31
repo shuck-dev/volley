@@ -66,6 +66,11 @@ class RunStageTests(unittest.TestCase):
         self.assertEqual((run["subtype"], run["failed"]), ("timed_out", False))
         self.assertEqual(run["partial_text"], "Likely in ball.gd")
 
+    def test_run_counts_as_failed_when_time_ran_out_before_it_said_anything(self) -> None:
+        run = run_stage.summarise_run(jsonl({"type": "system", "subtype": "init", "model": "claude"}), timed_out=True)
+
+        self.assertEqual((run["subtype"], run["failed"]), ("stalled", True))
+
     def test_run_that_ends_with_no_result_has_no_record(self) -> None:
         self.assertIsNone(run_stage.summarise_run(""))
 

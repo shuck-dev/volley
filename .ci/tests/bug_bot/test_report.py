@@ -45,7 +45,7 @@ class ReportTests(unittest.TestCase):
         self.assertIn("scripts/ball.gd:42", body)
         self.assertIn("A headless test can reproduce it.", body)
 
-    def run_report(self, dry_run, records, write_error=None, drop=(), stage_result="success", move_error=None, current=None, title="Ball sticks", run_fields=None, pull_request="", first_attempt=None):
+    def run_report(self, dry_run, records, write_error=None, drop=(), stage_result="success", move_error=None, current=None, title="Ball sticks", run_fields=None, pull_request="", first_attempt=None, second_owed=False):
         """Run report.main in a temporary folder, returning its exit code, summary text and document writes.
 
         A raised error is kept on self.raised and the exit code is None."""
@@ -84,6 +84,7 @@ class ReportTests(unittest.TestCase):
                 "ATTEMPTS_DIR": folder,
                 "DRY_RUN": "true" if dry_run else "false",
                 "STAGE_RESULT": stage_result,
+                "SECOND_OWED": str(second_owed).lower(),
                 "LINEAR_API_KEY": "key",
                 "PULL_REQUEST": pull_request,
                 "RUN_URL": "https://example.test/run/1",
@@ -180,6 +181,22 @@ class ReportTests(unittest.TestCase):
                 self.assertEqual(code, 1)
                 write_document.assert_not_called()
                 self.move_issue.assert_called_once_with("key", "uuid-1", "state-ready")
+
+    def test_bug_can_be_picked_again_when_owed_second_attempt_never_ran(self) -> None:
+        output = {"outcome": "hand_off", "headless_reproducible": True, "summary": "", "reproduction": "", "location": ""}
+        first_attempt = {
+            "structured_output": {"outcome": "fixed", "summary": "", "expected_failure": ""},
+            "failed": False, "subtype": "success", "withheld": False, "billable_tokens": 1,
+        }
+
+        code, _, write_document = self.run_report(
+            dry_run=False, records=True, run_fields={"structured_output": output}, first_attempt=first_attempt,
+            second_owed=True,
+        )
+
+        self.assertEqual(code, 1)
+        write_document.assert_not_called()
+        self.move_issue.assert_called_once_with("key", "uuid-1", "state-ready")
 
     def test_failed_fix_leaves_document_with_its_attempt_and_returns_bug(self) -> None:
         output = {"outcome": "hand_off", "headless_reproducible": True, "summary": "", "reproduction": "", "location": ""}

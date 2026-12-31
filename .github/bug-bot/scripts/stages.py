@@ -5,6 +5,7 @@ from pathlib import Path
 BOT_DIR = Path(__file__).resolve().parents[1]
 AGENTS_FILE = "agents.json"
 TIMED_OUT = "timed_out"
+STALLED = "stalled"
 # A stage that stops at its turn, budget or time cap still has its notes, so only other errors fail the job.
 CAP_SUBTYPES = ("error_max_turns", "error_max_budget_usd", TIMED_OUT)
 # The agent worked the bug and could not give a valid answer, so the bug counts as tried.

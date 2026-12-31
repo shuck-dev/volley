@@ -20,6 +20,7 @@ from stages import (
     DENIED,
     PROTECTED_FOLDERS,
     STAGES,
+    STALLED,
     TIMED_OUT,
 )
 
@@ -151,7 +152,10 @@ def summarise_run(stream_text, timed_out=False):
     if not results and not timed_out:
         return None
 
-    result = results[-1] if results else {"subtype": TIMED_OUT, "is_error": False}
+    # A run that ran out of time before it said anything met an outage, and never worked the bug.
+    is_stalled = not any(message.get("type") == "assistant" for message in messages)
+    unfinished = {"subtype": STALLED if is_stalled else TIMED_OUT, "is_error": is_stalled}
+    result = results[-1] if results else unfinished
     usage = result.get("usage") or {}
     first_turn = next((message for message in messages if message.get("type") == "assistant"), None)
     start = next((message for message in messages if message.get("type") == "system" and "model" in message), {})
