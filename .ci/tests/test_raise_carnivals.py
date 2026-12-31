@@ -1,4 +1,6 @@
+import http.client
 import io
+import ssl
 import sys
 import traceback
 import unittest
@@ -22,6 +24,30 @@ def echoing_http_error():
 
 
 class LinearRequestTests(unittest.TestCase):
+    def failure_message(self, error):
+        with patch.object(urllib.request, "urlopen", side_effect=error), self.assertRaises(RuntimeError) as raised:
+            raise_carnivals.post_graphql(KEY, "query", {})
+
+        return str(raised.exception)
+
+    def test_raised_error_keeps_reason_of_network_failure_without_echoed_key(self) -> None:
+        message = self.failure_message(urllib.error.URLError(f"Name or service not known {KEY}"))
+
+        self.assertIn("URLError", message)
+        self.assertIn("Name or service not known [redacted]", message)
+
+    def test_raised_error_names_only_type_when_message_can_hold_escaped_key(self) -> None:
+        escaped = "lin_api_invented\\x00"
+        cases = {
+            "RemoteDisconnected": http.client.RemoteDisconnected(escaped),
+            "SSLCertVerificationError": ssl.SSLCertVerificationError(escaped),
+            "ValueError": ValueError(escaped),
+        }
+
+        for name, error in cases.items():
+            with self.subTest(name):
+                self.assertEqual(self.failure_message(error), f"Linear request failed: {name}")
+
     def test_raised_error_traceback_holds_no_key(self) -> None:
         cases = {
             "unusable header": {"side_effect": ValueError(f"Invalid header value b'{KEY}'")},

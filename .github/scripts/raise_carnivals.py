@@ -52,6 +52,18 @@ def without_key(text, api_key):
     return text.replace(api_key, "[redacted]") if api_key else text
 
 
+def describe_failure(error, api_key):
+    """Return the error's type, with its message only when that cannot hold the key in escaped form."""
+
+    name = type(error).__name__
+
+    # Some classes are an OSError and one of these too, so these are ruled out first.
+    if isinstance(error, (ValueError, http.client.HTTPException)):
+        return name
+
+    return f"{name} {without_key(str(error), api_key)}"
+
+
 def post_graphql(api_key, query, variables):
     request = urllib.request.Request(
         LINEAR_URL,
@@ -66,8 +78,7 @@ def post_graphql(api_key, query, variables):
         answer = without_key(f"{error} {read_error_body(error)}", api_key)
         raise RuntimeError(f"Linear request failed: {answer}") from None
     except TRANSPORT_ERRORS as error:
-        # Only the type is named, as an unusable header's message holds the key.
-        raise RuntimeError(f"Linear request failed: {type(error).__name__}") from None
+        raise RuntimeError(f"Linear request failed: {describe_failure(error, api_key)}") from None
 
     body = without_key(body, api_key)
 
