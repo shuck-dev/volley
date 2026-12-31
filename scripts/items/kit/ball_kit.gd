@@ -9,9 +9,7 @@ const KIT_SIZE_UPGRADE := &"kit_size"
 ## Holds the kit's slots.
 @export var slot_container: HBoxContainer
 
-## Carries a ball on the cursor from grab to release, set before ready.
-var drag_controller: ItemDragController
-
+var _drag_controller: ItemDragController
 var _slots: Array[KitSlot] = []
 var _hidden_key: String = ""
 
@@ -22,8 +20,15 @@ func _ready() -> void:
 	SaveManager.save_cleared.connect(_sync_slots)
 	_sync_slots()
 
-	drag_controller.pickup_started.connect(_on_pickup_started)
-	drag_controller.drop_completed.connect(_on_drop_completed)
+	_drag_controller.pickup_started.connect(_on_pickup_started)
+	_drag_controller.drop_completed.connect(_on_drop_completed)
+
+
+## Takes what carries a ball grabbed from the kit, before this node is ready.
+func setup(drag_controller: ItemDragController) -> void:
+	assert(drag_controller != null)
+
+	_drag_controller = drag_controller
 
 
 ## The number of slots the player has bought.
@@ -120,7 +125,7 @@ func _add_slot(index: int) -> void:
 
 	slot_container.add_child(slot)
 
-	slot.pressed.connect(drag_controller.grab)
+	slot.pressed.connect(_drag_controller.grab)
 	_slots.append(slot)
 
 

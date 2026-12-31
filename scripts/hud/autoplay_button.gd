@@ -3,17 +3,23 @@
 class_name AutoplayButton
 extends Button
 
-## The autoplay the button turns on and off, set before ready.
-var autoplay_controller: AutoplayController
+var _autoplay_controller: AutoplayController
 
 
 func _ready() -> void:
 	_refresh_visibility()
-	set_pressed_no_signal(autoplay_controller.is_enabled())
+	set_pressed_no_signal(_autoplay_controller.is_enabled())
 
-	pressed.connect(autoplay_controller.toggle)
-	autoplay_controller.autoplay_toggled.connect(set_pressed_no_signal)
+	pressed.connect(_autoplay_controller.toggle)
+	_autoplay_controller.autoplay_toggled.connect(set_pressed_no_signal)
 	UpgradeManager.upgrade_level_changed.connect(_refresh_visibility.unbind(2))
+
+
+## Takes the autoplay the button turns on and off, before this node is ready.
+func setup(autoplay_controller: AutoplayController) -> void:
+	assert(autoplay_controller != null)
+
+	_autoplay_controller = autoplay_controller
 
 
 func _refresh_visibility() -> void:

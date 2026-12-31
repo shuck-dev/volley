@@ -7,7 +7,7 @@ extends Control
 ## The volley the scoreboard counts.
 @export var volley: Volley
 
-## The autoplay the button switches.
+## The autoplay the button switches and the tag announces.
 @export var autoplay_controller: AutoplayController
 
 ## Carries a ball grabbed from the kit.
@@ -29,7 +29,7 @@ extends Control
 
 # A child is ready before its parent, so waiting for ready would be too late for the pieces.
 func _enter_tree() -> void:
-	volley_counter.volley = volley
-	autoplay_button.autoplay_controller = autoplay_controller
-	autoplay_indicator.autoplay_controller = autoplay_controller
-	ball_kit.drag_controller = drag_controller
+	volley_counter.setup(volley)
+	autoplay_button.setup(autoplay_controller)
+	autoplay_indicator.setup(autoplay_controller)
+	ball_kit.setup(drag_controller)

@@ -37,7 +37,7 @@ func _init() -> void:
 	scenarios = [
 		CaptureScenario.new("fresh", Callable()),
 		CaptureScenario.new(
-			"full_bar",
+			"full_hud",
 			_stage_autoplay_progress,
 			func(venue: Node) -> void:
 				_count_volleys(venue, STAGED_VOLLEY_COUNT)

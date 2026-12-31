@@ -6,9 +6,7 @@ extends UpgradeReadout
 ## The lit face of the personal best's star.
 @export var lit_star: CanvasItem
 
-## The volley whose hits the readout counts, set before ready.
-var volley: Volley
-
+var _volley: Volley
 var _starting_digits := 0
 var _shown_count := 0
 var _is_hovered := false
@@ -17,13 +15,20 @@ var _is_hovered := false
 func _ready() -> void:
 	_starting_digits = display.digit_count
 
-	volley.count_changed.connect(_on_volley_count_changed)
+	_volley.count_changed.connect(_on_volley_count_changed)
 	SaveManager.records.personal_volley_best_changed.connect(_refresh.unbind(1))
 	frame.mouse_entered.connect(_set_hovered.bind(true))
 	frame.mouse_exited.connect(_set_hovered.bind(false))
 	UpgradeManager.upgrade_level_changed.connect(_on_any_upgrade_level_changed.unbind(2))
 
 	_on_any_upgrade_level_changed()
+
+
+## Takes the volley whose hits the readout counts, before this node is ready.
+func setup(volley: Volley) -> void:
+	assert(volley != null)
+
+	_volley = volley
 
 
 ## The next total to show, one more for a volley while owned and zero once the rally is over.
@@ -45,7 +50,7 @@ func _refresh() -> void:
 	var is_showing_best: bool = is_best_owned and _is_hovered
 
 	display.value = SaveManager.records.personal_volley_best if is_showing_best else _shown_count
-	lit_star.visible = is_showing_best or (is_best_owned and volley.has_beaten_personal_best())
+	lit_star.visible = is_showing_best or (is_best_owned and _volley.has_beaten_personal_best())
 
 
 func _set_hovered(is_hovered: bool) -> void:
