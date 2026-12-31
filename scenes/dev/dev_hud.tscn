@@ -23,8 +23,8 @@ dev_panel_container = NodePath("DevPanelContainer")
 dev_bounce_overlay = NodePath("DevBounceOverlay")
 player_sprite = NodePath("DevPanelContainer/ContentBody/ContentArea/PlayerSprite")
 soul_bound_overlay = NodePath("SoulBoundOverlay")
-art_toggles = NodePath("DevPanelContainer/ContentBody/ContentArea/DevArtPanel/ShowPanel/Toggles")
-martha_art_controls = NodePath("DevPanelContainer/ContentBody/ContentArea/DevArtPanel/MarthaPanel/MarthaArtControls")
+art_toggles = NodePath("DevPanelContainer/ContentBody/ContentArea/DevArtPanel/Toggles")
+martha_art_controls = NodePath("DevPanelContainer/ContentBody/ContentArea/DevArtPanel/MarthaArtControls")
 
 [node name="DevBounceOverlay" type="Node2D" parent="." unique_id=1944203102]
 script = ExtResource("6_bounceover")
@@ -36,6 +36,7 @@ offset_right = 450.0
 offset_bottom = 14.0
 mouse_filter = 1
 theme = ExtResource("7_debug")
+theme_type_variation = &"DebugMenu"
 script = ExtResource("4_kihct")
 tab_row = NodePath("ContentBody/TabRow")
 content_area = NodePath("ContentBody/ContentArea")
@@ -45,6 +46,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 mouse_filter = 2
+theme_override_constants/separation = 8
 
 [node name="TabRow" type="HBoxContainer" parent="DevPanelContainer/ContentBody" unique_id=246145934]
 layout_mode = 2
@@ -59,14 +61,12 @@ alignment = 1
 [node name="DevShopPanel" type="PanelContainer" parent="DevPanelContainer/ContentBody/ContentArea" unique_id=25044506]
 visible = false
 layout_mode = 2
-size_flags_horizontal = 4
 size_flags_vertical = 3
 script = ExtResource("3_shoppnl")
 
 [node name="DevBallStatePanel" type="VBoxContainer" parent="DevPanelContainer/ContentBody/ContentArea" unique_id=1944203100]
 visible = false
 layout_mode = 2
-size_flags_horizontal = 4
 theme = ExtResource("7_debug")
 theme_override_constants/separation = 2
 script = ExtResource("4_ballstate")
@@ -74,7 +74,6 @@ script = ExtResource("4_ballstate")
 [node name="DevBouncePanel" type="VBoxContainer" parent="DevPanelContainer/ContentBody/ContentArea" unique_id=1944203101 node_paths=PackedStringArray("bounce_overlay", "soul_bound_overlay", "arc_travel_overlay", "ball_name_overlay")]
 visible = false
 layout_mode = 2
-size_flags_horizontal = 4
 theme = ExtResource("7_debug")
 theme_override_constants/separation = 2
 script = ExtResource("5_bouncepanel")
@@ -86,7 +85,6 @@ ball_name_overlay = NodePath("../../../../BallNameOverlay")
 [node name="PlayerSprite" type="VBoxContainer" parent="DevPanelContainer/ContentBody/ContentArea" unique_id=1944203104]
 visible = false
 layout_mode = 2
-size_flags_horizontal = 4
 theme = ExtResource("7_debug")
 theme_override_constants/separation = 2
 script = ExtResource("9_paddlesize")
@@ -94,31 +92,26 @@ script = ExtResource("9_paddlesize")
 [node name="DevArtPanel" type="HBoxContainer" parent="DevPanelContainer/ContentBody/ContentArea" unique_id=1644947380]
 visible = false
 layout_mode = 2
-size_flags_horizontal = 4
 theme = ExtResource("7_debug")
-theme_override_constants/separation = 8
 
-[node name="ShowPanel" type="PanelContainer" parent="DevPanelContainer/ContentBody/ContentArea/DevArtPanel"]
-layout_mode = 2
-
-[node name="Toggles" type="VBoxContainer" parent="DevPanelContainer/ContentBody/ContentArea/DevArtPanel/ShowPanel"]
+[node name="Toggles" type="VBoxContainer" parent="DevPanelContainer/ContentBody/ContentArea/DevArtPanel"]
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="Title" type="Label" parent="DevPanelContainer/ContentBody/ContentArea/DevArtPanel/ShowPanel/Toggles"]
+[node name="Title" type="Label" parent="DevPanelContainer/ContentBody/ContentArea/DevArtPanel/Toggles"]
 layout_mode = 2
+theme_type_variation = &"DebugHeading"
 text = "Show"
 
-[node name="MarthaPanel" type="PanelContainer" parent="DevPanelContainer/ContentBody/ContentArea/DevArtPanel"]
+[node name="Divider" type="VSeparator" parent="DevPanelContainer/ContentBody/ContentArea/DevArtPanel"]
 layout_mode = 2
 
-[node name="MarthaArtControls" parent="DevPanelContainer/ContentBody/ContentArea/DevArtPanel/MarthaPanel" instance=ExtResource("20_marthaart")]
+[node name="MarthaArtControls" parent="DevPanelContainer/ContentBody/ContentArea/DevArtPanel" instance=ExtResource("20_marthaart")]
 layout_mode = 2
 
 [node name="DevPlaytestPanel" type="VBoxContainer" parent="DevPanelContainer/ContentBody/ContentArea" unique_id=1944203110 node_paths=PackedStringArray("recorder")]
 visible = false
 layout_mode = 2
-size_flags_horizontal = 4
 theme = ExtResource("7_debug")
 theme_override_constants/separation = 2
 script = ExtResource("18_playtestpnl")

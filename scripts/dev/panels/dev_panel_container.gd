@@ -80,12 +80,6 @@ func _collect_panels() -> void:
 			_panels.append(panel)
 			panel.visible = false
 
-			var panel_container := child as PanelContainer
-
-			if panel_container != null:
-				panel_container.add_theme_constant_override("content_margin_left", 0)
-				panel_container.add_theme_constant_override("content_margin_right", 0)
-
 
 func _build_tab_row() -> void:
 	for child in tab_row.get_children():
@@ -96,6 +90,7 @@ func _build_tab_row() -> void:
 
 	_toggle_button = Button.new()
 	_toggle_button.text = "\u2630"
+	_toggle_button.theme_type_variation = &"DebugMenuButton"
 	_toggle_button.focus_mode = Control.FOCUS_NONE
 	_toggle_button.tooltip_text = "Collapse / expand"
 	_toggle_button.custom_minimum_size = Vector2(24, 24)
