@@ -1,3 +1,5 @@
+## Connects the dev panels and overlays to the court.
+
 class_name DevHud
 extends CanvasLayer
 

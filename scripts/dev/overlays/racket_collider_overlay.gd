@@ -1,3 +1,5 @@
+## Outlines a paddle's racket hitbox.
+
 class_name RacketColliderOverlay
 extends Node2D
 

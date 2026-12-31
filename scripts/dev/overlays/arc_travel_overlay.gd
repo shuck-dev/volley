@@ -1,3 +1,5 @@
+## Draws the arcs each ball has travelled.
+
 class_name ArcTravelOverlay
 extends Node2D
 

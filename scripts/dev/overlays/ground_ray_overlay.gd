@@ -1,3 +1,5 @@
+## Draws a paddle's ground ray.
+
 class_name GroundRayOverlay
 extends Node2D
 
