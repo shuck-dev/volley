@@ -116,11 +116,11 @@ Each piece of scene geometry has one owner node, and logic works on plain values
 
 ### A new ball rule goes outside `ball.gd`
 
-`Ball` sees every hit, miss and contact, so new rules tend to pile up there. Give a new rule the first home that fits:
+Every hit, miss and contact reaches `Ball`, so new rules tend to pile up there. Give a new rule the first home that fits:
 
 1. **Another object's concern**, such as a reward: that object, listening to a ball signal.
 2. **The play state, or how the body is set up**: `Ball` itself.
-3. **Something every ball keeps between frames**: a part, such as `BallMiss`.
+3. **Something every ball keeps between frames**: a `RefCounted` class, such as `BallMiss`.
 4. **Something drawn or heard**: a child node, such as `BallShake`.
 5. **Something one ball type does differently**: a hook that type overrides, such as `_intercepts_miss()`.
 

@@ -20,7 +20,7 @@ Each page runs from the outside in: what the thing is in the fiction, then how i
 
 | Page | What it covers |
 |---|---|
-| [Ball](ball/INDEX.md) | The ball, its lifecycle, the roster, speed tiers, physics. |
+| [Ball](ball/INDEX.md) | The ball, the roster, speed tiers. |
 | [Soul](soul/INDEX.md) | The currency. Gathering it, consolidating it, spending it. |
 | [Item](item/INDEX.md) | What an item is, how items are authored, how they move. |
 | [Shop](shop/INDEX.md) | Zach's stall. Buying balls, restocking. |
