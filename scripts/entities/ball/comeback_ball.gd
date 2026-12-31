@@ -4,6 +4,7 @@ class_name ComebackBall
 extends Ball
 
 
+## How far a rescue's turn has got.
 class RescueState:
 	var active := false
 	var swept_degrees := 0.0

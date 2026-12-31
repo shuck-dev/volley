@@ -12,7 +12,7 @@ extends Node2D
 ## Shows the paddle's animation name.
 @export var state_label: AnimationStateLabel
 
-## The see-through copy at the reference size.
+## A see-through copy of the paddle's character at the reference size.
 @export var size_ghost: SizeGhostOverlay
 
 

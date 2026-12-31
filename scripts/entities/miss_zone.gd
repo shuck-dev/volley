@@ -1,4 +1,4 @@
-## The area where a ball counts as missed.
+## An area where an entering ball can count as missed.
 
 class_name MissZone
 extends Area2D

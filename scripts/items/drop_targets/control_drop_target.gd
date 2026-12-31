@@ -10,6 +10,7 @@ extends Control
 var drop_site: DropSite = ControlSite.new(self)
 
 
+## A [ControlDropTarget]'s face in the typed drop contract.
 class ControlSite:
 	extends DropSite
 

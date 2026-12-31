@@ -21,7 +21,7 @@ signal partner_changed
 ## Releases a consolidation's payout as a burst of soul.
 @export var soul_burst_handler: SoulBurstHandler
 
-## The motes that fly to the player's paddle.
+## The field whose burst motes fly to the player's paddle.
 @export var soul_mote_field: SoulMoteField
 
 @export_group("Bounds")

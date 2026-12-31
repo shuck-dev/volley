@@ -13,7 +13,7 @@ const GRAB_RADIUS: float = 32.0
 		lock_horizon = value
 		_snap_to_horizon()
 
-## The horizon's global y in pixels.
+## The global y the guide snaps to while [member lock_horizon] is on.
 @export var horizon_y: float = -170.0:
 	set(value):
 		horizon_y = value

@@ -6,7 +6,7 @@ extends Node
 ## The sprite that shakes.
 @export var sprite: Sprite2D
 
-## Pixels the sprite jitters each way at the shake's end.
+## Most pixels the sprite jitters each way.
 @export var amplitude := 8.0
 
 ## Seconds a shake lasts.

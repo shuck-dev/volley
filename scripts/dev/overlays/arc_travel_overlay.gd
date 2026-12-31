@@ -1,4 +1,4 @@
-## Draws the arcs each ball has travelled.
+## Draws each ball's recent arcs.
 
 class_name ArcTravelOverlay
 extends Node2D
@@ -21,6 +21,7 @@ var dev_visible: bool = false
 var _arcs_by_ball_id: Dictionary[int, BallArcs] = {}
 
 
+## One ball's arc under way and those it has finished.
 class BallArcs:
 	extends RefCounted
 

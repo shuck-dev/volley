@@ -133,6 +133,7 @@ func _empty_mouth() -> void:
 
 
 # A carried ball keeps its art, since its node is freed once the dog picks it up.
+## One ball the dog carries.
 class CarriedBall:
 	var key: String = ""
 	var texture: Texture2D

@@ -1,4 +1,4 @@
-## Pans across the venue between two anchors.
+## A camera the player pans across the venue.
 
 class_name VenueCamera
 extends Camera2D

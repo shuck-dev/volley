@@ -1,4 +1,4 @@
-## Flies the soul for each purchase and refund.
+## Flies soul out for a purchase and back for its refund.
 
 class_name SoulPurchaseHandler
 extends Node

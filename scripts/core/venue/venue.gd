@@ -1,4 +1,4 @@
-## A place to play with its own court, shop and camera.
+## A place to play.
 
 class_name Venue
 extends Node2D

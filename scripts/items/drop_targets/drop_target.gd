@@ -12,6 +12,7 @@ var drop_site: DropSite = WorldSite.new(self)
 var _world: World2D
 
 
+## A [DropTarget]'s face in the typed drop contract.
 class WorldSite:
 	extends DropSite
 

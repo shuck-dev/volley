@@ -1,4 +1,4 @@
-## One upgrade on the board, bought by pressing it.
+## One upgrade on the board.
 
 class_name UpgradeNode
 extends Control
@@ -27,10 +27,10 @@ const _SHAKE_SWINGS: Array[float] = [-1.0, 1.0, -0.5, 0.0]
 @export var pips: UpgradePips
 
 @export_group("Face")
-## The face for an owned upgrade.
+## The face for an owned upgrade that is maxed or affordable.
 @export var owned_face: Texture2D
 
-## The face for an unlocked upgrade not yet bought.
+## The face for an unbought upgrade the player can afford.
 @export var open_face: Texture2D
 
 ## The face for a level the player cannot afford.

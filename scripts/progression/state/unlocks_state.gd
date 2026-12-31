@@ -1,4 +1,4 @@
-## The saved shop unlock.
+## The saved unlocks.
 
 class_name UnlocksState
 extends SaveSlice

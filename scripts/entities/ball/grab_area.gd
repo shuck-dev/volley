@@ -11,7 +11,7 @@ static var debug_visible: bool = false
 ## The circle a press must land in.
 @export var collision_shape: CollisionShape2D
 
-## How many times the authored radius the grab circle's radius is.
+## Scales the authored radius up to the grab circle's radius.
 @export_range(1.0, 5.0, 0.01) var hitbox_inflation: float = 2.4
 
 

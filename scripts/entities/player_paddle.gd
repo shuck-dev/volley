@@ -1,4 +1,4 @@
-## The paddle the player moves.
+## The player's own paddle.
 
 class_name PlayerPaddle
 extends Paddle
