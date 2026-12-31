@@ -4,7 +4,6 @@
 [ext_resource type="SpriteFrames" uid="uid://b1fsxboeiib23" path="res://scenes/dev/martha/old_martha_frames.tres" id="2_frames"]
 
 [node name="OldMarthaOnionSkin" type="AnimatedSprite2D"]
-modulate = Color(0.3, 0.9, 1, 0.5)
 texture_filter = 4
 scale = Vector2(0.28, 0.28)
 sprite_frames = ExtResource("2_frames")

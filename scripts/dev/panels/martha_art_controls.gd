@@ -12,6 +12,16 @@ const FLOOR_OVERLAP := 1.0
 ## The old sprite, drawn over the one on court.
 @export var onion_skin_scene: PackedScene
 
+@export_group("Sprites Shown")
+## Shows the sprite in the game alone.
+@export var in_game_button: Button
+
+## Shows the old sprite see-through over the one in the game.
+@export var both_button: Button
+
+## Shows the old sprite alone, in its own colours.
+@export var old_button: Button
+
 @export_group("Controls")
 ## Sets the scale of the sprite on court.
 @export var scale_slider: HSlider
@@ -28,7 +38,6 @@ const FLOOR_OVERLAP := 1.0
 
 var _martha: Paddle
 var _onion_skin: OnionSkinOverlay
-var _is_onion_skin_shown := false
 var _shipped_scale := 1.0
 var _shipped_ray_y := 0.0
 var _drawn_bounds := DrawnBounds.new()
@@ -38,6 +47,7 @@ func _ready() -> void:
 	# Sharing keeps the slider and the number box on one value.
 	scale_slider.share(scale_box)
 
+	in_game_button.button_group.pressed.connect(_show_sprites.unbind(1))
 	scale_slider.value_changed.connect(_on_scale_changed)
 	reset_button.pressed.connect(_on_reset_pressed)
 
@@ -67,28 +77,29 @@ func set_partner(partner: Paddle, partner_key: StringName) -> void:
 	_refresh_controls()
 
 
-## Shows or hides the old sprite, for the Martha on court and any who joins later.
-func set_onion_skin_shown(is_shown: bool) -> void:
-	_is_onion_skin_shown = is_shown
-
-	if _onion_skin != null:
-		_onion_skin.visible = is_shown
-
-
 func _add_onion_skin() -> void:
 	_onion_skin = onion_skin_scene.instantiate()
 	_onion_skin.character = _martha.sprite
 	_onion_skin.drawn_bounds = _drawn_bounds
-	_onion_skin.visible = _is_onion_skin_shown
 
 	_martha.add_child(_onion_skin)
 
 	_onion_skin.match_character()
+	_show_sprites()
+
+
+func _show_sprites() -> void:
+	_martha.sprite.visible = not old_button.button_pressed
+	_onion_skin.visible = not in_game_button.button_pressed
+	_onion_skin.set_see_through(both_button.button_pressed)
 
 
 func _refresh_controls() -> void:
 	var is_missing: bool = _martha == null
 
+	in_game_button.disabled = is_missing
+	both_button.disabled = is_missing
+	old_button.disabled = is_missing
 	scale_slider.editable = not is_missing
 	scale_box.editable = not is_missing
 	reset_button.disabled = is_missing

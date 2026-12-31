@@ -28,7 +28,6 @@ func _ready() -> void:
 	_add_art_toggle("Perspective guide", _on_perspective_guide_toggled)
 	_add_art_toggle("Sketch reference", _on_sketch_reference_toggled)
 	_add_art_toggle("Layout outlines", _on_layout_outlines_toggled)
-	_add_art_toggle("Old Martha sprite", martha_art_controls.set_onion_skin_shown)
 
 	get_tree().node_added.connect(_on_node_added)
 

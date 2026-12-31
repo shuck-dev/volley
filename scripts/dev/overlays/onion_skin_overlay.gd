@@ -3,6 +3,9 @@
 class_name OnionSkinOverlay
 extends AnimatedSprite2D
 
+## The tint that lets the newer drawing show through.
+@export var see_through_tint := Color(0.3, 0.9, 1.0, 0.5)
+
 ## The newer drawing.
 var character: AnimatedSprite2D
 
@@ -23,6 +26,11 @@ func match_character() -> void:
 	var own_feet: float = drawn_bounds.measure_shown(self).end.y
 
 	position = character.position + Vector2(0.0, character_feet - own_feet)
+
+
+## Draws in the see-through tint, or solid in the drawing's own colours.
+func set_see_through(is_see_through: bool) -> void:
+	modulate = see_through_tint if is_see_through else Color.WHITE
 
 
 func _match_pose() -> void:
