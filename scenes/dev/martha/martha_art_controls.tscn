@@ -5,12 +5,12 @@
 
 [sub_resource type="ButtonGroup" id="ButtonGroup_shown"]
 
-[node name="MarthaArtControls" type="VBoxContainer" node_paths=PackedStringArray("in_game_button", "both_button", "old_button", "scale_slider", "scale_box", "reset_button", "readout")]
+[node name="MarthaArtControls" type="VBoxContainer" node_paths=PackedStringArray("new_button", "overlay_button", "old_button", "scale_slider", "scale_box", "reset_button", "readout")]
 theme_override_constants/separation = 2
 script = ExtResource("1_controls")
 onion_skin_scene = ExtResource("2_onion")
-in_game_button = NodePath("SpriteRow/InGameButton")
-both_button = NodePath("SpriteRow/BothButton")
+new_button = NodePath("SpriteRow/NewButton")
+overlay_button = NodePath("SpriteRow/OverlayButton")
 old_button = NodePath("SpriteRow/OldButton")
 scale_slider = NodePath("ScaleRow/ScaleSlider")
 scale_box = NodePath("ScaleRow/ScaleBox")
@@ -24,22 +24,28 @@ text = "Martha"
 [node name="SpriteRow" type="HBoxContainer" parent="."]
 layout_mode = 2
 
-[node name="InGameButton" type="Button" parent="SpriteRow"]
+[node name="SpriteLabel" type="Label" parent="SpriteRow"]
+layout_mode = 2
+text = "Sprite"
+
+[node name="NewButton" type="Button" parent="SpriteRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 toggle_mode = true
 button_pressed = true
 button_group = SubResource("ButtonGroup_shown")
-text = "In game"
+tooltip_text = "Show the sprite the game uses"
+text = "New"
 
-[node name="BothButton" type="Button" parent="SpriteRow"]
+[node name="OverlayButton" type="Button" parent="SpriteRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 toggle_mode = true
 button_group = SubResource("ButtonGroup_shown")
-text = "Both"
+tooltip_text = "Show the old sprite see-through over the new one"
+text = "Overlay"
 
 [node name="OldButton" type="Button" parent="SpriteRow"]
 layout_mode = 2
@@ -47,6 +53,7 @@ size_flags_horizontal = 3
 focus_mode = 0
 toggle_mode = true
 button_group = SubResource("ButtonGroup_shown")
+tooltip_text = "Show only the old sprite"
 text = "Old"
 
 [node name="ScaleRow" type="HBoxContainer" parent="."]
@@ -75,7 +82,8 @@ select_all_on_focus = true
 layout_mode = 2
 size_flags_horizontal = 0
 focus_mode = 0
-text = "Back to shipped"
+tooltip_text = "Go back to the scale the game ships with"
+text = "Reset scale"
 
 [node name="Readout" type="Label" parent="."]
 layout_mode = 2

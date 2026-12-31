@@ -13,11 +13,11 @@ const FLOOR_OVERLAP := 1.0
 @export var onion_skin_scene: PackedScene
 
 @export_group("Sprites Shown")
-## Shows the sprite in the game alone.
-@export var in_game_button: Button
+## Shows the new sprite alone.
+@export var new_button: Button
 
-## Shows the old sprite see-through over the one in the game.
-@export var both_button: Button
+## Shows the old sprite see-through over the new one.
+@export var overlay_button: Button
 
 ## Shows the old sprite alone, in its own colours.
 @export var old_button: Button
@@ -47,7 +47,7 @@ func _ready() -> void:
 	# Sharing keeps the slider and the number box on one value.
 	scale_slider.share(scale_box)
 
-	in_game_button.button_group.pressed.connect(_show_sprites.unbind(1))
+	new_button.button_group.pressed.connect(_show_sprites.unbind(1))
 	scale_slider.value_changed.connect(_on_scale_changed)
 	reset_button.pressed.connect(_on_reset_pressed)
 
@@ -90,15 +90,15 @@ func _add_onion_skin() -> void:
 
 func _show_sprites() -> void:
 	_martha.sprite.visible = not old_button.button_pressed
-	_onion_skin.visible = not in_game_button.button_pressed
-	_onion_skin.set_see_through(both_button.button_pressed)
+	_onion_skin.visible = not new_button.button_pressed
+	_onion_skin.set_see_through(overlay_button.button_pressed)
 
 
 func _refresh_controls() -> void:
 	var is_missing: bool = _martha == null
 
-	in_game_button.disabled = is_missing
-	both_button.disabled = is_missing
+	new_button.disabled = is_missing
+	overlay_button.disabled = is_missing
 	old_button.disabled = is_missing
 	scale_slider.editable = not is_missing
 	scale_box.editable = not is_missing
@@ -113,12 +113,12 @@ func _refresh_readout() -> void:
 
 		return
 
-	var game_size: Vector2 = _drawn_bounds.measure_shown(_martha.sprite).size
+	var new_size: Vector2 = _drawn_bounds.measure_shown(_martha.sprite).size
 	var old_size: Vector2 = _drawn_bounds.measure_shown(_onion_skin).size
 
 	readout.text = (
-		"In game %.0f x %.0f px\nOld %.0f x %.0f px\nGround ray y %.1f"
-		% [game_size.x, game_size.y, old_size.x, old_size.y, _martha.ground_ray.position.y]
+		"New %.0f x %.0f px\nOld %.0f x %.0f px\nGround ray height %.1f"
+		% [new_size.x, new_size.y, old_size.x, old_size.y, _martha.ground_ray.position.y]
 	)
 
 
