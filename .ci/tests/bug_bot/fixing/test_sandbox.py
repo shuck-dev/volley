@@ -1,4 +1,5 @@
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -10,6 +11,7 @@ FAKE_DOCKER = """#!/usr/bin/env bash
 echo "$*" >> "$RECORDS/docker.txt"
 case "$1" in
 	run) eval "$PROOF" ;;
+	rm) echo "Read after removal." >> "$RUNNER_TEMP/sandbox/verdict.txt" ;;
 	container) exit "$LEFTOVER" ;;
 esac
 """
@@ -40,7 +42,8 @@ class SandboxTests(unittest.TestCase):
                 ["bash", str(SANDBOX), str(root / "fix"), str(verdict)],
                 check=False, capture_output=True, text=True, env=environment,
             )
-            self.docker = (root / "docker.txt").read_text()
+            self.docker = (root / "docker.txt").read_text().replace(folder, "")
+            self.log = completed.stdout
 
             return (
                 completed.returncode,
@@ -48,19 +51,39 @@ class SandboxTests(unittest.TestCase):
                 verdict.read_text() if verdict.exists() else "",
             )
 
-    def test_verdict_and_exit_code_of_proof_are_passed_on(self) -> None:
-        write = 'echo "{text}" > "$RUNNER_TEMP/sandbox/verdict.txt"; exit {code}'
+    def test_exit_code_of_proof_decides_result_whatever_verdict_says(self) -> None:
+        write = 'echo "Proven." > "$RUNNER_TEMP/sandbox/verdict.txt"; exit {code}'
 
-        self.assertEqual(self.run_sandbox(write.format(text="Proven.", code=0)), (0, "proven=true", "Proven.\n"))
-        self.assertEqual(self.run_sandbox(write.format(text="Proven.", code=1)), (0, "proven=false", "Proven.\n"))
+        for code, expected in ((0, "proven=true"), (1, "proven=false")):
+            with self.subTest(expected):
+                exit_code, output, verdict = self.run_sandbox(write.format(code=code))
 
-    def test_container_has_no_network_and_is_removed_before_verdict_is_read(self) -> None:
-        self.run_sandbox("exit 1")
+                self.assertEqual((exit_code, output), (0, expected))
+                self.assertTrue(verdict.startswith("Proven.\n"))
 
-        commands = [line for line in self.docker.splitlines() if not line.startswith("pull")]
-        self.assertIn("--network none", commands[0])
-        self.assertIn("--cap-drop ALL", commands[0])
-        self.assertTrue(commands[1].startswith("rm --force"))
+    def test_container_has_no_network_and_no_way_out(self) -> None:
+        self.run_sandbox('echo "::error::from a test"; exit 1')
+
+        command = next(line for line in self.docker.splitlines() if line.startswith("run"))
+
+        for guard in ("--network none", "--cap-drop ALL", "--security-opt no-new-privileges"):
+            self.assertIn(guard, command)
+
+        self.assertNotIn("--privileged", command)
+        self.assertNotIn("--volume", command)
+        self.assertEqual(
+            re.findall(r"--mount type=bind,source=(\S+),target=(\S+)", command),
+            [("/runner/sandbox", "/sandbox"), ("/bin/godot", "/usr/local/bin/godot,readonly")],
+        )
+
+        before, after = self.log.split("::error::from a test")
+        marker = re.search(r"::stop-commands::(\w+)", before)[1]
+        self.assertIn(f"::{marker}::", after)
+
+    def test_verdict_is_read_only_after_container_is_removed(self) -> None:
+        _, _, verdict = self.run_sandbox('echo "Not proven." > "$RUNNER_TEMP/sandbox/verdict.txt"; exit 1')
+
+        self.assertEqual(verdict, "Not proven.\nRead after removal.\n")
 
     def test_verdict_that_links_to_runner_file_is_not_read(self) -> None:
         code, output, verdict = self.run_sandbox('ln -s "$RECORDS/private.txt" "$RUNNER_TEMP/sandbox/verdict.txt"; exit 1')
@@ -68,7 +91,7 @@ class SandboxTests(unittest.TestCase):
         self.assertEqual((code, output), (0, "proven=false"))
         self.assertNotIn("a file on the runner", verdict)
 
-    def test_job_fails_when_container_cannot_start_or_outlives_proof(self) -> None:
+    def test_job_fails_when_container_cannot_start_or_is_still_running(self) -> None:
         for name, options in {"cannot start": {"proof": "exit 125"}, "still running": {"proof": "exit 0", "leftover": 0}}.items():
             with self.subTest(name):
                 code, output, _ = self.run_sandbox(**options)

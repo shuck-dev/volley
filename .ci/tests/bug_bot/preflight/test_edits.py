@@ -63,10 +63,11 @@ class EditPreflightRunTests(unittest.TestCase):
                 patch.dict(os.environ, environment),
                 patch.object(edits, "check_command", return_value=[]),
                 patch.object(edits.subprocess, "run", fake_run),
+                patch("builtins.print"),
             ):
                 return edits.main()
 
-    def test_check_sees_files_agent_wrote_outside_its_folders(self) -> None:
+    def test_check_fails_when_agent_writes_outside_its_folders(self) -> None:
         self.assertEqual(self.run_check(written_outside=False), 0)
         self.assertEqual(self.run_check(written_outside=True), 1)
 

@@ -18,6 +18,11 @@ import selection
 
 
 class ReportTests(unittest.TestCase):
+    def test_usage_reads_as_one_line(self) -> None:
+        usage = {"input_tokens": 2, "cache_creation_input_tokens": 14282, "output_tokens": 8}
+
+        self.assertEqual(report.usage_line(usage), "2 input, 14282 cache written, 0 cache read, 8 output tokens")
+
     def test_model_text_is_fenced_capped_and_cannot_close_fence(self) -> None:
         body = report.fenced("![x](http://example.test) ```` " + "a" * 5000)
 
@@ -304,7 +309,7 @@ class ReportTests(unittest.TestCase):
 
 
 class DocumentTests(unittest.TestCase):
-    def test_written_document_is_one_picker_skips(self) -> None:
+    def test_written_document_is_skipped_by_picker(self) -> None:
         run = {"structured_output": None, "subtype": "success", "partial_text": "Notes", "withheld": False}
         pick = {"id": "uuid-1", "identifier": "SH-1", "title": "Ball sticks"}
 

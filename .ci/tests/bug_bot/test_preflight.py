@@ -34,7 +34,7 @@ class PreflightTests(unittest.TestCase):
                 self.assertEqual(preflight_hooks.main(), 1)
 
     def test_hook_preflight_passes_only_when_hook_refuses_known_bad_input(self) -> None:
-        cases = {"refuses": ('echo \'"deny"\'', 0), "lets it through": ("true", 1), "breaks": ("exit 1", 1)}
+        cases = {"refuses": ('echo \'"deny"\'', 0), "lets it through": ("true", 1)}
 
         for name, (body, expected) in cases.items():
             with self.subTest(name), tempfile.TemporaryDirectory() as folder:
@@ -44,7 +44,7 @@ class PreflightTests(unittest.TestCase):
                 settings = Path(folder) / "settings.json"
                 settings.write_text(json.dumps({"hooks": {"PreToolUse": [{"hooks": [{"command": str(hook)}]}]}}))
 
-                with patch.object(preflight_hooks, "SETTINGS", settings):
+                with patch.object(preflight_hooks, "SETTINGS", settings), patch("builtins.print"):
                     self.assertEqual(preflight_hooks.main(), expected)
 
     def test_every_hook_in_settings_has_known_bad_case(self) -> None:

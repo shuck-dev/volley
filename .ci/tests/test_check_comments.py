@@ -237,6 +237,9 @@ class CapsCommentBlocks(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(self.blocks(source, path), [(0, 3)])
 
+    def test_doc_comment_block_is_flagged_in_gdscript(self):
+        self.assertEqual(self.blocks("## One.\n## Two.\n## Three.\nvar x := 1\n", "a.gd"), [(0, 3)])
+
     def test_blank_line_splits_block(self):
         self.assertEqual(self.blocks("# One.\n# Two.\n\n# Three.\n# Four.\nx = 1\n", "a.sh"), [])
 
