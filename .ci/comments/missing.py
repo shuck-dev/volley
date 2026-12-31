@@ -3,15 +3,16 @@
 import re
 
 from comments.blocks import CLASS_ANNOTATION, CLASS_HEADER
+from comments.scan import comment_start
 
 GAME_SCRIPT = re.compile(r"^(\./)?scripts/.*\.gd$")
-ANNOTATIONS = r"(@\w+(\([^)]*\))?\s+)*?"
+STRING = re.compile(r"\"(\\.|[^\"\\])*\"|'(\\.|[^'\\])*'")
+# An annotation's arguments hold strings and one level of brackets, so a declaration on the same line never matches.
+ARGUMENTS = r"(\((?:[^()\"']|" + STRING.pattern + r"|\([^()]*\))*\))?"
+ANNOTATIONS = r"(@\w+" + ARGUMENTS + r"\s+)*?"
 EXPORT = re.compile(r"^\s*" + ANNOTATIONS + r"@export(?!_(group|subgroup|category)\b)")
 PUBLIC_FUNCTION = re.compile(r"^\s*" + ANNOTATIONS + r"(static\s+)?func\s+(?!_)\w+")
 INNER_CLASS = re.compile(r"^\s*" + ANNOTATIONS + r"class\s+(?!_)\w+")
-STRING = re.compile(r"\"(\\.|[^\"\\])*\"|'(\\.|[^'\\])*'")
-# Its arguments hold strings and one level of brackets, so a declaration on the same line never matches.
-ARGUMENTS = r"(\((?:[^()\"']|" + STRING.pattern + r"|\([^()]*\))*\))?"
 ANNOTATION_ONLY = re.compile(r"^\s*@(?!export_(group|subgroup|category)\b)\w+" + ARGUMENTS + r"\s*$")
 LEADING_ANNOTATION = re.compile(CLASS_ANNOTATION.pattern + ARGUMENTS + r"\s*")
 PLAIN_COMMENT = re.compile(r"#(?!#)")
@@ -28,10 +29,16 @@ DECLARATIONS = (
 )
 
 
-def open_brackets(line):
-    code = STRING.sub("", line).split("#")[0]
+def unclosed_parentheses(line):
+    code = STRING.sub("", line)
 
     return code.count("(") - code.count(")")
+
+
+def without_comment(line):
+    column, _open_quote = comment_start(line, None)
+
+    return line if column is None else line[:column].rstrip()
 
 
 def join_wrapped_annotations(lines):
@@ -45,8 +52,10 @@ def join_wrapped_annotations(lines):
         index += 1
 
         if text.lstrip().startswith("@"):
-            while open_brackets(text) > 0 and index < len(lines):
-                text = f"{text} {lines[index].strip()}"
+            text = without_comment(text)
+
+            while unclosed_parentheses(text) > 0 and index < len(lines):
+                text = f"{text} {without_comment(lines[index]).strip()}"
                 index += 1
 
         joined.append((start, text))
@@ -63,20 +72,20 @@ def is_class_line(line):
     return line.strip() == "" or CLASS_HEADER.match(line) is not None
 
 
-def is_aside(line):
+def is_comment_or_annotation(line):
     return PLAIN_COMMENT.match(line) is not None or ANNOTATION_ONLY.match(line) is not None
 
 
 def has_class_doc(texts):
     index = 0
 
-    while index < len(texts) and (is_class_line(texts[index]) or is_aside(texts[index])):
+    while index < len(texts) and (is_class_line(texts[index]) or is_comment_or_annotation(texts[index])):
         index += 1
 
     if index == len(texts) or not texts[index].startswith("##"):
         return False
 
-    while index < len(texts) and (texts[index].startswith("##") or is_aside(texts[index])):
+    while index < len(texts) and (texts[index].startswith("##") or is_comment_or_annotation(texts[index])):
         index += 1
 
     # A block that touches a member documents that member instead.

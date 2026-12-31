@@ -48,6 +48,18 @@ class FindsMissingClassDocs(unittest.TestCase):
         self.assertEqual(flagged(*class_annotation), [])
         self.assertEqual(flagged_after_class_doc(*member_annotation), [])
 
+    def test_comment_inside_wrapped_annotation_leaves_later_lines_checked(self):
+        lines = ["## Where it starts.", "@export var start := Vector2( # in px", "\t0, 0)", "func serve() -> void:"]
+
+        self.assertEqual(flagged_after_class_doc(*lines), [3])
+
+    def test_trailing_comment_on_an_annotation_keeps_the_doc(self):
+        self.assertEqual(flagged("## A ball.", "@tool # why", "class_name Ball"), [])
+        self.assertEqual(flagged_after_class_doc("## Serves.", '@warning_ignore("x") # why', "func serve() -> void:"), [])
+
+    def test_brackets_in_an_annotation_string_do_not_hide_a_function(self):
+        self.assertEqual(flagged_after_class_doc('@warning_ignore("a(b)") func serve() -> void:'), [0])
+
     def test_script_without_class_doc_is_flagged_on_first_line(self):
         cases = [
             ["class_name Ball", "extends Node"],
