@@ -1,4 +1,5 @@
 import contextlib
+import io
 import json
 import os
 import re
@@ -17,6 +18,8 @@ import patch
 
 PICK = {"id": "uuid-1", "identifier": "SH-1", "title": "Ball Sticks to the Wall", "github_issue": 12}
 RUN_URL = "https://example.test/run/1"
+HEADLINE = "Let the ball leave the wall."
+BULLET = "Freed a ball that touched the wall."
 
 
 class TextTests(unittest.TestCase):
@@ -31,16 +34,78 @@ class TextTests(unittest.TestCase):
             with self.subTest(change):
                 self.assertEqual(open_pull_request.commit_subject(PICK, change), "fix: ball sticks to the wall")
 
-    def test_body_fences_summary_and_ends_on_issue(self) -> None:
-        body = open_pull_request.pull_request_body(PICK, "Thanks @someone, fixes SH-99.", RUN_URL)
 
-        self.assertIn("```text\nThanks @someone, fixes SH 99.\n```", body)
-        self.assertIn(RUN_URL, body)
-        self.assertTrue(body.endswith("Closes #12.\n"))
+
+class BodyTests(unittest.TestCase):
+    def body(self, headline=HEADLINE, bullets=(BULLET,)):
+        return open_pull_request.pull_request_body(PICK, headline, list(bullets), RUN_URL)
+
+    def bullet_lines(self, body):
+        return [line for line in body.split("<ins>")[0].splitlines() if line.startswith("- ")]
+
+    def test_body_holds_headline_bullets_run_link_and_ends_on_issue(self) -> None:
+        self.assertEqual(
+            self.body(),
+            f"{HEADLINE}\n\n- {BULLET}\n\n<ins>Notes</ins>\n"
+            f"- The [bug bot]({RUN_URL}) wrote this fix and proved it with a test kept in that run.\n\nCloses #12.\n",
+        )
+
+    def test_sentence_with_code_name_is_published(self) -> None:
+        sentence = "Made `ShopSlot._input()` ignore the mouse, so the player's press isn't lost."
+
+        self.assertEqual(self.bullet_lines(self.body(bullets=[sentence])), [f"- {sentence}"])
+
+    def test_unsafe_sentence_is_left_out(self) -> None:
+        unsafe = (
+            "Thanked @someone.",
+            "Closed #4 too.",
+            "Fixes GH-12.",
+            "Fixes SH-99.",
+            "Read https://example.test/page.",
+            "Read www.example.test for more.",
+            "Read example.test for more.",
+            "Added <img src=x> here.",
+            "Added &commat;someone here.",
+            "Added [a link](there).",
+            "Added **bold** words.",
+            "Added a `broken code name.",
+            "Named `SH-99` in code.",
+            "Named `@someone` in code.",
+            "Added one line.\nCloses the other.",
+            "Added a line with no full stop",
+            "- Added a nested bullet.",
+            f"Added {'very ' * 30}long words.",
+            "",
+            None,
+        )
+
+        for sentence in unsafe:
+            with self.subTest(sentence):
+                self.assertEqual(self.bullet_lines(self.body(bullets=[sentence, BULLET])), [f"- {BULLET}"])
+
+    def test_unsafe_headline_gives_plain_body_without_bullets(self) -> None:
+        for headline in ("Thanked @someone.", "", None):
+            with self.subTest(headline):
+                body = self.body(headline=headline)
+
+                self.assertTrue(body.startswith(f"{open_pull_request.PLAIN_HEADLINE}\n\n<ins>Notes</ins>\n"))
+                self.assertTrue(body.endswith("Closes #12.\n"))
+
+    def test_body_keeps_at_most_five_bullets(self) -> None:
+        self.assertEqual(len(self.bullet_lines(self.body(bullets=[BULLET] * 6))), 5)
+
+    def test_bullets_over_body_limit_are_left_out_whole(self) -> None:
+        sentence = f"Added {'more ' * 27}words."
+
+        body = self.body(bullets=[sentence] * 5)
+
+        self.assertLessEqual(len(body), 800)
+        self.assertEqual(set(self.bullet_lines(body)), {f"- {sentence}"})
+        self.assertLess(len(self.bullet_lines(body)), 5)
 
 
 class PublishTests(unittest.TestCase):
-    def publish(self, address=None, branch_author=None, branch_committer=None, open_error=None):
+    def publish(self, address=None, branch_author=None, branch_committer=None, open_error=None, review_error=None):
         """Run publish over a stubbed GitHub, keeping the steps it took in order on self.steps."""
 
         self.steps = []
@@ -58,6 +123,15 @@ class PublishTests(unittest.TestCase):
 
             if "/commits/" in path:
                 return {"commit": {"author": {"email": branch_author}, "committer": {"email": branch_committer or branch_author}}}
+
+            if any(argument.endswith("/requested_reviewers") for argument in arguments):
+                self.steps.append("request review")
+                self.review_request = arguments
+
+                if review_error:
+                    raise review_error
+
+                return {}
 
             self.steps.append("open")
 
@@ -82,9 +156,20 @@ class PublishTests(unittest.TestCase):
         ):
             return open_pull_request.publish("1", "key", "shuck-dev/volley", "bug/5-ball", "title", "body")
 
-    def test_fix_is_pushed_and_opened(self) -> None:
+    def test_fix_is_pushed_opened_and_sent_for_review(self) -> None:
         self.assertEqual(self.publish(), "https://example.test/pull/2")
-        self.assertEqual(self.steps, ["push", "open"])
+        self.assertEqual(self.steps, ["push", "open", "request review"])
+        self.assertIn("repos/shuck-dev/volley/pulls/2/requested_reviewers", self.review_request)
+        self.assertIn("reviewers[]=J-Melon", self.review_request)
+
+    def test_pull_request_and_branch_stay_when_review_request_fails(self) -> None:
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            address = self.publish(review_error=open_pull_request.GithubError("HTTP 422\nnot a collaborator"))
+
+        self.assertEqual(address, "https://example.test/pull/2")
+        self.assertEqual(self.steps, ["push", "open", "request review"])
+        self.assertIn("::warning::Could not ask J-Melon to review", output.getvalue())
+        self.assertIn("HTTP 422 not a collaborator", output.getvalue())
 
     def test_pushed_branch_is_deleted_when_pull_request_does_not_open(self) -> None:
         with self.assertRaisesRegex(RuntimeError, "boom"):
@@ -92,10 +177,11 @@ class PublishTests(unittest.TestCase):
 
         self.assertEqual(self.steps, ["push", "open", "delete"])
 
+
     def test_branch_left_by_broken_run_is_replaced(self) -> None:
         self.publish(branch_author=open_pull_request.BOT_EMAIL)
 
-        self.assertEqual(self.steps, ["delete", "push", "open"])
+        self.assertEqual(self.steps, ["delete", "push", "open", "request review"])
 
     def test_branch_of_person_is_not_deleted(self) -> None:
         cases = {
@@ -109,11 +195,11 @@ class PublishTests(unittest.TestCase):
             with self.subTest(name):
                 self.publish(**branch)
 
-                self.assertEqual(self.steps, ["push", "open"])
+                self.assertEqual(self.steps, ["push", "open", "request review"])
 
-    def test_pull_request_already_open_is_reported_and_left_alone(self) -> None:
+    def test_pull_request_already_open_is_reported_and_sent_for_review(self) -> None:
         self.assertEqual(self.publish(address="https://example.test/pull/1"), "https://example.test/pull/1")
-        self.assertEqual(self.steps, [])
+        self.assertEqual(self.steps, ["request review"])
 
 
 class DryRunTests(unittest.TestCase):
@@ -145,7 +231,11 @@ class DryRunTests(unittest.TestCase):
 
         arguments = {
             "pick.json": json.dumps(PICK),
-            "run.json": json.dumps({"structured_output": {"change": "free the ball", "summary": summary}}),
+            "run.json": json.dumps({
+                "structured_output": {
+                    "change": "free the ball", "summary": summary, "headline": HEADLINE, "bullets": [BULLET],
+                },
+            }),
             "fix.patch": patch_text,
         }
 
