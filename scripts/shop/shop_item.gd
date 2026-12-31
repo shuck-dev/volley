@@ -51,18 +51,6 @@ func _ready() -> void:
 	_refresh_lock()
 
 
-# Undoes a purchase that is freed mid-way, as the venue closes.
-func _exit_tree() -> void:
-	if not _is_paid:
-		return
-
-	if not carried_key.is_empty():
-		BallManager.give_back(carried_key)
-		carried_key = ""
-
-	refund()
-
-
 func _input(event: InputEvent) -> void:
 	var mouse_button: InputEventMouseButton = event as InputEventMouseButton
 

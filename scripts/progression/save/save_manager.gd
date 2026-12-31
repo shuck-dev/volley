@@ -37,9 +37,6 @@ var _check_timer: Timer
 var _saved_progress := ""
 var _write_blocked: bool = false
 
-var _save_locks: int = 0
-var _is_closing_save_waiting := false
-
 
 func _init(check_seconds: float = 1.0) -> void:
 	_check_seconds = check_seconds
@@ -62,35 +59,13 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
-	if what != NOTIFICATION_WM_CLOSE_REQUEST:
-		return
-
-	if _save_locks > 0:
-		_is_closing_save_waiting = true
-	else:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		_save()
 
 
 ## Test seam that swaps the storage backend before _ready() or between operations.
 func set_storage(storage: SaveStorage) -> void:
 	_storage = storage
-
-
-## Holds back saving until each lock is released with [method unlock_save].
-func lock_save() -> void:
-	_save_locks += 1
-
-
-## Releases one save lock taken by [method lock_save].
-func unlock_save() -> void:
-	assert(_save_locks > 0, "SaveManager: released a save lock that was never taken")
-
-	_save_locks = maxi(0, _save_locks - 1)
-
-	# Only a closing game saves here, since a finished purchase has yet to hand over its ball.
-	if _save_locks == 0 and _is_closing_save_waiting:
-		_is_closing_save_waiting = false
-		_save()
 
 
 ## Picks the first save that parses to a Dictionary, or null when none does.
@@ -144,7 +119,7 @@ func _save_if_changed() -> void:
 
 # todo: #662 stamp schema_version and run the migration chain on load at v1.
 func _save() -> void:
-	if _write_blocked or _save_locks > 0:
+	if _write_blocked:
 		return
 
 	saving.emit()

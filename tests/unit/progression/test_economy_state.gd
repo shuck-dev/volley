@@ -9,19 +9,49 @@ func test_economy_earning_raises_balance_and_total_earned() -> void:
 	assert_eq(economy.total_soul_earned, 30)
 
 
-func test_economy_refund_undoes_spend_and_leaves_total_earned() -> void:
+func test_economy_saves_full_balance_when_soul_is_reserved() -> void:
+	var economy := EconomyState.new()
+	economy.earn(30)
+	economy.reserve(10)
+
+	assert_eq(economy.available_soul(), 20)
+	assert_eq(economy.to_save_dict()["soul_balance"], 30)
+
+
+func test_economy_released_soul_is_available_again() -> void:
+	var economy := EconomyState.new()
+	economy.earn(30)
+	economy.reserve(10)
+	economy.release(10)
+
+	assert_eq(economy.available_soul(), 30)
+
+
+func test_economy_spending_reserved_soul_lowers_balance_once() -> void:
+	var economy := EconomyState.new()
+	economy.earn(30)
+	economy.reserve(10)
+	economy.spend_reserved(10)
+
+	assert_eq(economy.soul_balance, 20)
+	assert_eq(economy.available_soul(), 20)
+
+
+func test_economy_reserves_only_available_soul_when_asked_for_more() -> void:
 	var economy := EconomyState.new()
 	economy.earn(30)
 
-	var balance_before: int = economy.soul_balance
-	economy.spend(10)
+	assert_eq(economy.reserve(40), 30)
+	assert_eq(economy.available_soul(), 0)
 
-	assert_lt(economy.soul_balance, balance_before)
 
-	economy.refund(10)
+func test_economy_spending_leaves_reserved_soul() -> void:
+	var economy := EconomyState.new()
+	economy.earn(30)
+	economy.reserve(10)
+	economy.spend(30)
 
-	assert_eq(economy.soul_balance, balance_before)
-	assert_eq(economy.total_soul_earned, balance_before)
+	assert_eq(economy.soul_balance, 10)
 
 
 func test_economy_spending_part_keeps_total_earned() -> void:

@@ -212,7 +212,10 @@ func _on_purchase_completed() -> void:
 	if _purchasing_item == null:
 		return
 
-	if not _purchasing_item.accept_payment():
+	# The ball and its soul change hands together, so no save can hold one without the other.
+	if _purchasing_item.accept_payment():
+		purchase_handler.commit_purchase()
+	else:
 		_purchasing_item = null
 
 
@@ -225,7 +228,6 @@ func _on_drop_completed(ball_key: String, _release_position: Vector2) -> void:
 	_purchasing_item = null
 
 	item.mark_sold()
-	purchase_handler.settle_purchase()
 	_show_restock()
 
 	_update_purchase_controls()
