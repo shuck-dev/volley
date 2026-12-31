@@ -26,7 +26,7 @@ Improve a name or split a function before writing a comment. A comment is one sh
 
 `##` says what a thing is or does. Under `scripts/`, every class, inner ones included, `@export` and public function has one, where a leading underscore exempts an inner class or a function. Other public members get one when the name falls short. Describe the member itself, so the sentence stays true when callers or scenes change. Keep tuning details beside the code they tune. A variable's `##` is one line.
 
-A file or class header, `//` in a shader, first says what the thing is or is for, before how it looks.
+A file or class header, `//` in a shader, opens with what the thing is or is for.
 
 `#` says why, where the code looks wrong or surprising, or what shape some maths draws. Private code and tests take only `#`.
 
