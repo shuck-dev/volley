@@ -40,18 +40,71 @@ class TextTests(unittest.TestCase):
 
 
 class PublishTests(unittest.TestCase):
-    def test_pushed_branch_is_deleted_when_pull_request_does_not_open(self) -> None:
+    def publish(self, address=None, branch_author=None, open_error=None):
+        """Run publish over a stubbed GitHub, keeping the steps it took in order on self.steps."""
+
+        self.steps = []
+
+        def fake_github_api(token, *arguments):
+            path = arguments[-1] if len(arguments) == 1 else "create"
+
+            if "/pulls?" in path:
+                return [{"html_url": address}] if address else []
+
+            if "/matching-refs/" in path:
+                longer_name = {"ref": "refs/heads/bug/5-ball-two", "object": {"sha": "other"}}
+
+                return [longer_name, *([{"ref": "refs/heads/bug/5-ball", "object": {"sha": "old"}}] if branch_author else [])]
+
+            if "/commits/" in path:
+                return {"commit": {"author": {"email": branch_author}}}
+
+            self.steps.append("open")
+
+            if open_error:
+                raise open_error
+
+            return {"html_url": "https://example.test/pull/2"}
+
+        def fake_run(command, **options):
+            self.steps.append("delete" if "--delete" in command else "push")
+            self.assertEqual(options["env"]["GIT_LFS_SKIP_PUSH"], "1")
+            self.assertNotIn("invented", " ".join(command))
+            self.assertTrue(command[-1].endswith("refs/heads/bug/5-ball"))
+
+            return mock.Mock(returncode=0)
+
         with (
             mock.patch.object(open_pull_request, "mint_installation_token", return_value="invented"),
             mock.patch.object(open_pull_request, "mask_in_log"),
-            mock.patch.object(open_pull_request, "push"),
-            mock.patch.object(open_pull_request, "open_draft", side_effect=RuntimeError("boom")),
-            mock.patch.object(open_pull_request, "delete_branch") as delete_branch,
-            self.assertRaisesRegex(RuntimeError, "boom"),
+            mock.patch.object(open_pull_request, "github_api", fake_github_api),
+            mock.patch.object(open_pull_request.subprocess, "run", fake_run),
         ):
-            open_pull_request.publish("1", "key", "shuck-dev/volley", "bug/5-ball", "title", "body")
+            return open_pull_request.publish("1", "key", "shuck-dev/volley", "bug/5-ball", "title", "body")
 
-        delete_branch.assert_called_once_with("invented", "shuck-dev/volley", "bug/5-ball")
+    def test_fix_is_pushed_and_opened(self) -> None:
+        self.assertEqual(self.publish(), "https://example.test/pull/2")
+        self.assertEqual(self.steps, ["push", "open"])
+
+    def test_pushed_branch_is_deleted_when_pull_request_does_not_open(self) -> None:
+        with self.assertRaisesRegex(RuntimeError, "boom"):
+            self.publish(open_error=RuntimeError("boom"))
+
+        self.assertEqual(self.steps, ["push", "open", "delete"])
+
+    def test_branch_left_by_broken_run_is_replaced(self) -> None:
+        self.publish(branch_author=open_pull_request.BOT_EMAIL)
+
+        self.assertEqual(self.steps, ["delete", "push", "open"])
+
+    def test_branch_of_person_is_not_deleted(self) -> None:
+        self.publish(branch_author="someone@example.test")
+
+        self.assertEqual(self.steps, ["push", "open"])
+
+    def test_pull_request_already_open_is_reported_and_left_alone(self) -> None:
+        self.assertEqual(self.publish(address="https://example.test/pull/1"), "https://example.test/pull/1")
+        self.assertEqual(self.steps, [])
 
 
 class DryRunTests(unittest.TestCase):

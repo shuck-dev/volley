@@ -141,6 +141,8 @@ def push_environment(token):
         "GIT_CONFIG_COUNT": "1",
         "GIT_CONFIG_KEY_0": "http.https://github.com/.extraheader",
         "GIT_CONFIG_VALUE_0": f"AUTHORIZATION: basic {credentials}",
+        # A fix holds no art, and the bot has no key to the store that Git LFS would upload the repository's art to.
+        "GIT_LFS_SKIP_PUSH": "1",
     }
 
 
@@ -152,8 +154,29 @@ def push(token, repository, branch):
     )
 
 
+def open_address(token, repository, branch):
+    """Return the address of the branch's open pull request, or None when it has none."""
+
+    owner = repository.split("/")[0]
+    found = github_api(token, f"repos/{repository}/pulls?state=open&head={owner}:{branch}")
+
+    return found[0]["html_url"] if found else None
+
+
+def is_left_by_bot(token, repository, branch):
+    """Return whether the branch exists and ends on the bot's own commit, so a person's branch is never replaced."""
+
+    matches = github_api(token, f"repos/{repository}/git/matching-refs/heads/{branch}")
+    commits = [match["object"]["sha"] for match in matches if match["ref"] == f"refs/heads/{branch}"]
+
+    if not commits:
+        return False
+
+    return github_api(token, f"repos/{repository}/commits/{commits[0]}")["commit"]["author"]["email"] == BOT_EMAIL
+
+
 def delete_branch(token, repository, branch):
-    """Delete a branch this run pushed. A failure only prints, so the error that led here is the one reported."""
+    """Delete a branch the bot pushed. A failure only prints, so the error around it is the one reported."""
 
     completed = subprocess.run(
         ["git", "push", f"https://github.com/{repository}.git", "--delete", f"refs/heads/{branch}"],
@@ -179,12 +202,20 @@ def open_draft(token, repository, branch, title, body):
 def publish(app_id, app_key, repository, branch, title, body):
     token = mint_installation_token(app_id, app_key, repository)
     mask_in_log(token)
+    address = open_address(token, repository, branch)
+
+    # A run that broke after its pull request opened has already published this bug's fix.
+    if address:
+        return address
+
+    if is_left_by_bot(token, repository, branch):
+        delete_branch(token, repository, branch)
+
     push(token, repository, branch)
 
     try:
         return open_draft(token, repository, branch, title, body)
     except Exception:
-        # A branch left behind would block the push when a later run fixes the same bug.
         delete_branch(token, repository, branch)
         raise
 

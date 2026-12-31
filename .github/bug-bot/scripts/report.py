@@ -201,7 +201,8 @@ def main():
         attempts = read_attempts(Path(os.environ["ATTEMPTS_DIR"]))
         pull_request = os.environ["PULL_REQUEST"]
         is_second_owed = os.environ["SECOND_OWED"] == "true"
-        cut_short = fix_was_cut_short(run, attempts, is_second_owed) or os.environ["OPEN_RESULT"] == "failure"
+        open_broke = os.environ["OPEN_RESULT"] not in ("success", "skipped")
+        cut_short = open_broke or fix_was_cut_short(run, attempts, is_second_owed)
 
         if not bot_tried(run) or (not pull_request and cut_short):
             release_bug(pick, summary, "The run broke before it finished with the bug, so no document was written.")
