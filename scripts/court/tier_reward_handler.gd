@@ -1,9 +1,12 @@
+## Pays out a ball's consolidation when it climbs a tier.
+
 class_name TierRewardHandler
 extends Node
 
 ## Emitted when a tier crossing's banked soul and payout are computed.
 signal payout_computed(ball: Ball, banked_soul: float, payout: int)
 
+## Releases a consolidation's payout as a burst of soul.
 @export var soul_burst_handler: SoulBurstHandler
 
 ## Seconds between the shake cue and the motes spawning.
