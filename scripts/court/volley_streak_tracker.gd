@@ -24,8 +24,8 @@ func record_hit() -> void:
 	volley_count_changed.emit(count)
 
 
-## Resets the streak once a miss leaves no ball in play.
-func record_miss(has_ball_in_play: bool) -> void:
+## Resets the streak and emits the new count, unless [param has_ball_in_play].
+func end_rally_unless_ball_in_play(has_ball_in_play: bool) -> void:
 	if has_ball_in_play:
 		return
 
