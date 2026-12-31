@@ -7,12 +7,14 @@ from unittest.mock import patch
 
 SCRIPTS = Path(__file__).resolve().parents[4] / ".github" / "bug-bot" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
+sys.path.insert(0, str(SCRIPTS / "claiming"))
 
 import claims
+import issue_state
 import selection
 
 PULL_REQUEST = {"url": "https://github.com/shuck-dev/volley/pull/9"}
-RUN_URL = f"{claims.RUN_ADDRESS_START}1"
+RUN_URL = f"{selection.RUN_ADDRESS_START}1"
 
 
 def move(created_at, state_id=selection.DISPATCHED_STATE_ID):
@@ -27,7 +29,8 @@ EDIT = {"createdAt": "2026-01-01T13:00:00.000Z", "toState": None}
 def make_claim(number=1, url=RUN_URL, prior_state_id=selection.VAULT_STATE_ID, history=(EDIT, BOT_MOVE, EARLIER_MOVE), **overrides):
     issue = {
         "id": f"issue-{number}", "identifier": f"SH-{number}", "state": {"id": selection.DISPATCHED_STATE_ID},
-        "assignee": None, "attachments": {"nodes": []}, "history": {"nodes": list(history)}, **overrides,
+        "assignee": None, "attachments": {"nodes": []}, "history": {"nodes": list(history)},
+        "documents": {"nodes": []}, **overrides,
     }
 
     return {
@@ -53,7 +56,9 @@ class ClaimTests(unittest.TestCase):
 
         with (
             patch.object(claims, "post_graphql", fake_post_graphql),
+            patch.object(issue_state, "post_graphql", fake_post_graphql),
             patch.object(claims, "move_issue", side_effect=move_error) as move_issue,
+            patch.object(claims, "record_broken_run", return_value="counted") as self.record_broken_run,
             contextlib.redirect_stdout(io.StringIO()) as output,
         ):
             result = action()
@@ -81,6 +86,23 @@ class ClaimTests(unittest.TestCase):
         self.assertEqual(returned, ["SH-1"])
         self.assertEqual(moves, [("issue-1", selection.VAULT_STATE_ID)])
         self.assertEqual(self.sent, [{"id": "claim-1"}])
+
+    def test_stuck_bug_counts_broken_run_of_its_claim(self) -> None:
+        self.return_stuck(make_claim())
+
+        self.record_broken_run.assert_called_once_with("key", "issue-1", "SH-1", RUN_URL)
+
+    def test_no_broken_run_is_counted_when_bug_is_finished_with_or_taken(self) -> None:
+        cases = {
+            "holds document": make_claim(documents={"nodes": [{"id": "document-1"}]}),
+            "assigned": make_claim(assignee={"id": "someone"}),
+        }
+
+        for name, claim in cases.items():
+            with self.subTest(name):
+                self.return_stuck(claim)
+
+                self.record_broken_run.assert_not_called()
 
     def test_stuck_bug_goes_back_when_history_folded_bot_move_into_earlier_one(self) -> None:
         returned, _ = self.return_stuck(make_claim(history=(EDIT, EARLIER_MOVE)))

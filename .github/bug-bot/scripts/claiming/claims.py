@@ -4,24 +4,16 @@ The mark is an attachment on the issue, as the bot's moves look like its key own
 from datetime import datetime, timedelta
 
 import selection
-from issue_state import move_issue
+from broken_runs import record_broken_run
+from issue_state import add_attachment, delete_attachment, move_issue
 from raise_carnivals import post_graphql
 
 CLAIM_TITLE = "Claimed by the bug bot"
-RUN_ADDRESS_START = "https://github.com/shuck-dev/volley/actions/runs/"
 # The bot moves the bug straight after marking it, so a later move is a person's.
 CLAIM_MOVE_WINDOW = timedelta(minutes=2)
 
-CREATE_MUTATION = """
-mutation($input: AttachmentCreateInput!) { attachmentCreate(input: $input) { success } }
-"""
-
-DELETE_MUTATION = """
-mutation($id: String!) { attachmentDelete(id: $id) { success } }
-"""
-
 CLAIMS_QUERY = """
-query($title: String!) {
+query($title: String!, $botDocumentSuffix: String!) {
   attachments(first: 50, filter: { title: { eq: $title } }) {
     nodes {
       id url metadata createdAt
@@ -29,6 +21,7 @@ query($title: String!) {
         id identifier state { id } assignee { id }
         attachments { nodes { url } }
         history(first: 20) { nodes { createdAt toState { id } } }
+        documents(first: 1, filter: { title: { endsWith: $botDocumentSuffix } }) { nodes { id } }
       }
     }
   }
@@ -45,10 +38,7 @@ def mark_claimed(api_key, issue, run_url):
         "url": run_url,
         "metadata": {"prior_state_id": issue["state"]["id"]},
     }
-    data = post_graphql(api_key, CREATE_MUTATION, {"input": fields})
-
-    if data["attachmentCreate"]["success"] is not True:
-        raise RuntimeError(f"Linear reported success false marking {issue['identifier']} as claimed")
+    add_attachment(api_key, fields, f"marking {issue['identifier']} as claimed")
 
 
 def is_claim(attachment):
@@ -56,20 +46,18 @@ def is_claim(attachment):
 
     prior_state_id = (attachment["metadata"] or {}).get("prior_state_id")
 
-    return attachment["url"].startswith(RUN_ADDRESS_START) and prior_state_id in selection.ELIGIBLE_STATE_IDS
+    return attachment["url"].startswith(selection.RUN_ADDRESS_START) and prior_state_id in selection.ELIGIBLE_STATE_IDS
 
 
 def find_claims(api_key):
-    attachments = post_graphql(api_key, CLAIMS_QUERY, {"title": CLAIM_TITLE})["attachments"]["nodes"]
+    variables = {"title": CLAIM_TITLE, "botDocumentSuffix": selection.BOT_DOCUMENT_SUFFIX}
+    attachments = post_graphql(api_key, CLAIMS_QUERY, variables)["attachments"]["nodes"]
 
     return [attachment for attachment in attachments if is_claim(attachment)]
 
 
 def delete_claim(api_key, claim):
-    data = post_graphql(api_key, DELETE_MUTATION, {"id": claim["id"]})
-
-    if data["attachmentDelete"]["success"] is not True:
-        raise RuntimeError(f"Linear reported success false removing the claim on {claim['issue']['identifier']}")
+    delete_attachment(api_key, claim["id"], f"removing the claim on {claim['issue']['identifier']}")
 
 
 def clear_claims(api_key, issue_id):
@@ -122,6 +110,10 @@ def return_stuck_bugs(api_key):
             if is_stuck(claim):
                 move_issue(api_key, claim["issue"]["id"], claim["metadata"]["prior_state_id"])
                 returned.append(identifier)
+
+                # A bug holding a document was finished with, and only its return failed.
+                if not selection.has_bot_document(claim["issue"]):
+                    print(record_broken_run(api_key, claim["issue"]["id"], identifier, claim["url"]))
 
             delete_claim(api_key, claim)
         except RuntimeError as error:

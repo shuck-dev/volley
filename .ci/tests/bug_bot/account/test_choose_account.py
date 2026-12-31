@@ -28,7 +28,11 @@ class ChooseAccountTests(unittest.TestCase):
         self.output_file = Path(self.enterContext(tempfile.TemporaryDirectory())) / "output"
 
     def choose(self, account, probe="", preflight_code=0):
-        values = {"ACCOUNT": account, "GITHUB_OUTPUT": str(self.output_file), "STAGED_DIR": ".", "VOLLEY_AI_DIR": "."}
+        folder = self.output_file.parent
+        values = {
+            "ACCOUNT": account, "GITHUB_OUTPUT": str(self.output_file), "STAGED_DIR": ".", "VOLLEY_AI_DIR": ".",
+            "RUNNER_TEMP": str(folder),
+        }
 
         with (
             mock.patch.dict(os.environ, values),
@@ -40,6 +44,7 @@ class ChooseAccountTests(unittest.TestCase):
             code = choose_account.main()
 
         self.preflights_ran = preflights.called
+        self.marked_spent = (folder / "limit-spent").exists()
 
         return code
 
@@ -71,6 +76,12 @@ class ChooseAccountTests(unittest.TestCase):
         code = self.choose("fallback", preflight_code=choose_account.LIMIT_SPENT_EXIT)
 
         self.assertEqual((code, self.named()), (1, ""))
+        self.assertTrue(self.marked_spent)
+
+    def test_spent_main_account_alone_leaves_no_spent_marker(self) -> None:
+        self.choose("main", preflight_code=choose_account.LIMIT_SPENT_EXIT)
+
+        self.assertFalse(self.marked_spent)
 
     def test_probe_out_of_time_keeps_stream_printed_so_far(self) -> None:
         script = f"import time; print({SPENT!r}, flush=True); time.sleep(60)"

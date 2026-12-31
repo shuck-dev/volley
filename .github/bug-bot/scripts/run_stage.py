@@ -26,7 +26,7 @@ from stages import (
     STALLED,
     TIMED_OUT,
 )
-from usage_limit import is_limit_spent
+from usage_limit import is_limit_spent, record_both_spent
 
 
 def permission_flags(stage_name, workspace):
@@ -255,6 +255,9 @@ def main():
     # A secret in the text still fails here.
     if spent and os.environ.get("ACCOUNT") == "main" and not (run and run["withheld"]):
         return leave_to_fallback()
+
+    if spent and os.environ.get("ACCOUNT") == "fallback":
+        record_both_spent()
 
     if run is None:
         print(f"::error::claude exited {completed.returncode} with no result message.")
