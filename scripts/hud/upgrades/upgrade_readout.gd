@@ -9,7 +9,7 @@ extends VBoxContainer
 ## The key of the upgrade this readout tracks.
 @export var upgrade_key: StringName
 
-## The node shown and hidden with the readout, such as the frame it sits in.
+## A node shown and hidden along with the readout.
 @export var frame: Control
 
 

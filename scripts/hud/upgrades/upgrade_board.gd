@@ -64,7 +64,7 @@ func arrange() -> void:
 	queue_redraw()
 
 
-## Returns the upgrade nodes among the board's children, ignoring any other child.
+## Returns the board's [UpgradeNode] children.
 func get_nodes() -> Array[UpgradeNode]:
 	var upgrade_nodes: Array[UpgradeNode] = []
 

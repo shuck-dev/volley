@@ -125,7 +125,7 @@ static func digit_stroke(digit: int) -> PackedVector2Array:
 	return PackedVector2Array(points)
 
 
-## The stroke through [param points] rounded into a curve, with [param steps] points per pair.
+## [param points] rounded into a curve of [param steps] points per pair.
 static func smooth(points: PackedVector2Array, steps: int) -> PackedVector2Array:
 	var curve := PackedVector2Array()
 	var last := points.size() - 1
