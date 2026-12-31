@@ -3,7 +3,7 @@ extends Resource
 
 ## Bounds are fractions of the derived world max so widening the court rescales the whole ladder.
 
-## Stable identifier for this tier, used by [method SpeedTierTable.get_tier_by_key].
+## The tier's stable identifier.
 @export var key: StringName = &""
 
 ## Tier entry speed as a fraction of [constant GameRules.BALL_WORLD_MAX_SPEED].

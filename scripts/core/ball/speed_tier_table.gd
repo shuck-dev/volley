@@ -4,7 +4,7 @@ extends Resource
 @export var tiers: Array[SpeedTier] = []
 
 
-## Returns the tier at index, clamping to the first or last entry when out of range.
+## Returns the tier at [param index], or the first or last when out of range.
 func get_tier(index: int) -> SpeedTier:
 	if tiers.is_empty():
 		return null

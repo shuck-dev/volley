@@ -15,7 +15,7 @@ const ITEM_Z_INDEX: int = -1
 ## Where the row of placed items starts.
 @export var item_spawn: Marker2D
 
-## The dog's rest point, where it lies down once there is nothing to fetch.
+## Where the dog rests.
 @export var dog_rest: Marker2D
 
 ## The gap between placed items.

@@ -17,7 +17,7 @@ const FPS_CAP_OPTIONS: Array[int] = [0, 30, 60, 120, 144, 165, 240]
 ## Default windowed resolution when no saved value is present.
 const RESOLUTION := Vector2i(1920, 1080)
 
-## Hardcoded 16:9 resolutions filtered at runtime against screen size.
+## The 16:9 resolutions offered when they fit the screen.
 const RESOLUTION_LIST: Array[Vector2i] = [
 	Vector2i(1280, 720),
 	Vector2i(1600, 900),

@@ -3,7 +3,7 @@ extends RefCounted
 
 signal state_changed(state: StringName)
 
-## Physical ceiling on swing playback speed, fixed in code.
+## Fastest a swing plays back, as a multiple of normal speed.
 const MAX_SWING_SPEED_SCALE: float = 3.0
 
 var _sprite_frames: SpriteFrames
@@ -73,7 +73,7 @@ func anticipated_swing_speed_scale(
 	)
 
 
-## Frames of [param swing_state] before the racket meets the ball, where a fast-react swing opens.
+## Frames of [param swing_state] before contact, where a fast-react swing starts.
 func contact_frame_for(swing_state: StringName) -> int:
 	if _sprite_frames == null or not _sprite_frames.has_animation(swing_state):
 		return 0
@@ -89,7 +89,7 @@ func contact_frame_for(swing_state: StringName) -> int:
 	)
 
 
-## Whether [param state] is a swing played from the ground, standing or crouched.
+## Whether [param state] is a standing or crouched swing.
 static func is_grounded_swing(state: StringName) -> bool:
 	return state in PaddleAnimationStateMachine.GROUNDED_SWINGS
 

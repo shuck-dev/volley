@@ -3,7 +3,7 @@ extends RefCounted
 
 signal state_changed(state: StringName)
 
-## The swing states played from the ground, standing or crouched.
+## The standing and crouched swing states.
 const GROUNDED_SWINGS: Array[StringName] = [&"swing_grounded", &"swing_grounded_low"]
 
 var _current_state: StringName = &""
@@ -23,7 +23,7 @@ func _init(travel_distance: float, hold_seconds: float, ticks_per_second: int) -
 	_hold_frames = ceili(hold_seconds * ticks_per_second)
 
 
-## Adds this tick's vertical motion in pixels, then resolves the state, emitting on change.
+## Adds this tick's vertical motion in pixels and emits any state change.
 func update(grounded: bool, vertical_motion: float, crouching: bool = false) -> void:
 	_position += vertical_motion
 

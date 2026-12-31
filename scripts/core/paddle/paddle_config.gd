@@ -11,10 +11,10 @@ extends Resource
 ## Scales paddle vertical velocity into a bounce-angle bias (radians per pixel/sec).
 @export_range(0.0, 0.05) var paddle_english_coefficient := 0.0
 
-## Dead-zone floor (degrees off horizontal), so bounces keep at least this angle off horizontal.
+## Smallest angle off horizontal a bounce can take, in degrees.
 @export_range(0.0, 30.0) var paddle_bounce_min_angle_degrees := 12.0
 
-## Ceiling (degrees off horizontal), so bounces keep at most this angle off horizontal.
+## Steepest angle off horizontal a bounce can take, in degrees.
 @export_range(0.0, 90.0) var paddle_bounce_max_angle_degrees := 87.0
 
 @export_group("Swing")
@@ -32,5 +32,5 @@ extends Resource
 @export var flying_hold_seconds := 0.25
 
 @export_group("Free Hit")
-## Speed a swing gives a ball out of play, in pixels per second, added to its own motion.
+## Speed a swing adds to a ball out of play, in pixels per second.
 @export var free_hit_swing_speed := 1200.0
