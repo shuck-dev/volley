@@ -128,8 +128,6 @@ func reveal(upgrade_key: StringName) -> void:
 
 	upgrade_revealed.emit(upgrade_key)
 
-	SaveManager.save()
-
 
 ## Whether the upgrade's requirement is owned.
 func is_unlocked(upgrade_key: StringName) -> bool:
@@ -167,8 +165,6 @@ func buy(upgrade_key: StringName) -> bool:
 	EconomyManager.subtract_soul(cost)
 
 	upgrade_level_changed.emit(upgrade_key, new_level)
-
-	SaveManager.save()
 
 	return true
 

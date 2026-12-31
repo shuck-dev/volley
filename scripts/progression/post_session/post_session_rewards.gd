@@ -27,9 +27,7 @@ static func pay() -> int:
 
 	var soul: int = roundi(play_rate.soul_per_second() * seconds_paid)
 
-	# Adding soul can save the game, so moving the time first keeps an absence from paying twice.
 	play_rate.record_save(now)
 	EconomyManager.add_soul(soul)
-	SaveManager.save()
 
 	return soul

@@ -245,4 +245,3 @@ func _settle() -> void:
 	set_process(false)
 
 	SaveManager.unlock_save()
-	SaveManager.save()

@@ -9,7 +9,7 @@ var _storage: FileSaveStorage
 
 
 func before_each() -> void:
-	_storage = FileSaveStorage.new(TEST_PATH)
+	_storage = FileSaveStorage.new(TEST_PATH, 0.0)
 	_remove_all()
 
 
@@ -73,6 +73,17 @@ func test_write_drops_oldest_backup_when_five_saves_are_written() -> void:
 		),
 		"no fourth backup slot should exist",
 	)
+
+
+func test_write_keeps_older_backup_when_saves_come_within_backup_gap() -> void:
+	var storage := FileSaveStorage.new(TEST_PATH, 60.0)
+
+	storage.write("one")
+	storage.write("two")
+	storage.write("three")
+
+	assert_eq(storage.read(), "three")
+	assert_eq(storage.read_fallbacks(), ["one"] as Array[String])
 
 
 func test_read_fallbacks_empty_when_no_backups() -> void:

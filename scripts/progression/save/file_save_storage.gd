@@ -8,10 +8,14 @@ const INCOMING_SUFFIX := ".incoming"
 const MAX_BACKUPS := 3
 
 var _path: String
+var _backup_gap_msec: int
+var _next_backup_msec := 0
 
 
-func _init(path: String = "user://save_data.json") -> void:
+## Keeps a replaced save as a backup at most once every [param backup_gap_seconds].
+func _init(path: String = "user://save_data.json", backup_gap_seconds: float = 10.0) -> void:
 	_path = path
+	_backup_gap_msec = roundi(backup_gap_seconds * 1000.0)
 
 
 ## Writes atomically with rolling backups, keeping the prior save and backups if the write fails.
@@ -57,8 +61,7 @@ func write(content: String) -> bool:
 		return false
 
 	if primary_parked:
-		_rotate_backups()
-		DirAccess.rename_absolute(incoming_path, _backup_path(1))
+		_back_up(incoming_path)
 
 	return true
 
@@ -88,6 +91,21 @@ func _read_path(path: String) -> String:
 		return ""
 
 	return file.get_as_text()
+
+
+# Saves can come every second, so without a gap the backups would all be moments old.
+func _back_up(replaced_path: String) -> void:
+	var now_msec := Time.get_ticks_msec()
+
+	if now_msec < _next_backup_msec:
+		DirAccess.remove_absolute(replaced_path)
+
+		return
+
+	_next_backup_msec = now_msec + _backup_gap_msec
+
+	_rotate_backups()
+	DirAccess.rename_absolute(replaced_path, _backup_path(1))
 
 
 func _rotate_backups() -> void:

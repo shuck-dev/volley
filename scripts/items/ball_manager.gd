@@ -188,8 +188,6 @@ func give_back(instance_key: String) -> void:
 	item_level_changed.emit(instance_key)
 	state_changed.emit()
 
-	SaveManager.save()
-
 
 ## Counts the copies of a ball the player owns, each at level one or higher.
 func get_owned_count(base_key: String) -> int:
@@ -233,8 +231,6 @@ func _get_placement(ball_key: String) -> Placement.Location:
 
 
 func _register_existing_items() -> void:
-	var has_placed_ball := false
-
 	for key in _state.ball_levels:
 		if _state.ball_levels[key] <= 0:
 			continue
@@ -243,10 +239,6 @@ func _register_existing_items() -> void:
 			continue
 
 		mark_loose_in_venue(key)
-		has_placed_ball = true
-
-	if has_placed_ball:
-		SaveManager.save()
 
 
 func _set_item_placement(
@@ -292,8 +284,6 @@ func _register_instance(ball_key: String) -> void:
 	mark_loose_in_venue(ball_key)
 
 	item_level_changed.emit(ball_key)
-
-	SaveManager.save()
 
 
 func _get_item(ball_key: String) -> BallDefinition:
