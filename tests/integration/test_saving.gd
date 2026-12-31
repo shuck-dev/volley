@@ -8,8 +8,8 @@ const BACKUPS: Array[String] = [
 	"user://test_saving.1.json", "user://test_saving.2.json", "user://test_saving.3.json"
 ]
 
-const AUTOSAVE_INTERVAL_SECONDS: float = 0.05
-const AUTOSAVE_TIMEOUT_SECONDS: float = 1.0
+const CHECK_SECONDS: float = 0.05
+const SAVE_TIMEOUT_SECONDS: float = 1.0
 const KITTED_BALL_KEY: String = "ball_alpha_1"
 const KITTED_SLOT: int = 1
 const SOUL_EARNED: int = 300
@@ -26,7 +26,7 @@ func after_each() -> void:
 	_remove_save_files()
 
 
-func test_autosave_and_restart_game() -> void:
+func test_reopen_game_and_keep_progress() -> void:
 	# The managers write the autoloaded save, so this save's slices take the state they would leave.
 	_save_manager.economy.soul_balance = SOUL_EARNED
 	_save_manager.items.ball_levels[KITTED_BALL_KEY] = 2
@@ -34,11 +34,11 @@ func test_autosave_and_restart_game() -> void:
 	_save_manager.items.ball_slot[KITTED_BALL_KEY] = KITTED_SLOT
 	_save_manager.upgrades.levels[BallKit.KIT_SIZE_UPGRADE] = 2
 
-	var autosaved: bool = await wait_until(
-		func() -> bool: return FileAccess.file_exists(TEST_PATH), AUTOSAVE_TIMEOUT_SECONDS
+	var saved: bool = await wait_until(
+		func() -> bool: return FileAccess.file_exists(TEST_PATH), SAVE_TIMEOUT_SECONDS
 	)
 
-	assert_true(autosaved, "precondition: the autosave timer wrote the save")
+	assert_true(saved, "precondition: the changed progress was saved")
 
 	var restarted: Node = _restart_game()
 
@@ -50,7 +50,7 @@ func test_autosave_and_restart_game() -> void:
 
 
 func _start_game() -> Node:
-	var save_manager: Node = SaveManagerScript.new(AUTOSAVE_INTERVAL_SECONDS)
+	var save_manager: Node = SaveManagerScript.new(CHECK_SECONDS)
 	save_manager.set_storage(FileSaveStorage.new(TEST_PATH))
 	add_child_autofree(save_manager)
 

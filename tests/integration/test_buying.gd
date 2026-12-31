@@ -76,6 +76,7 @@ func test_buy_ball_and_drop_it_on_court() -> void:
 		landed.global_position, drop_position, LANDING_TOLERANCE, "where it was dropped"
 	)
 	assert_eq(EconomyManager.get_soul_balance(), _starting_balance - price)
+	assert_eq(SaveManager.economy.soul_balance, _starting_balance - price, "the soul is spent")
 	assert_null(item.ball_slot.icon.texture, "the bought ball's slot hides it")
 	assert_false(item.price_label.visible, "the bought ball's price tag is hidden")
 

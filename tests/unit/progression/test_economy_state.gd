@@ -18,7 +18,7 @@ func test_economy_saves_full_balance_when_soul_is_reserved() -> void:
 	assert_eq(economy.to_save_dict()["soul_balance"], 30)
 
 
-func test_economy_released_soul_is_available_again() -> void:
+func test_economy_makes_soul_available_again_when_released() -> void:
 	var economy := EconomyState.new()
 	economy.earn(30)
 	economy.reserve(10)
@@ -27,7 +27,7 @@ func test_economy_released_soul_is_available_again() -> void:
 	assert_eq(economy.available_soul(), 30)
 
 
-func test_economy_spending_reserved_soul_lowers_balance_once() -> void:
+func test_economy_lowers_balance_once_when_reserved_soul_is_spent() -> void:
 	var economy := EconomyState.new()
 	economy.earn(30)
 	economy.reserve(10)
@@ -45,7 +45,7 @@ func test_economy_reserves_only_available_soul_when_asked_for_more() -> void:
 	assert_eq(economy.available_soul(), 0)
 
 
-func test_economy_spending_leaves_reserved_soul() -> void:
+func test_economy_keeps_reserved_soul_when_more_is_spent() -> void:
 	var economy := EconomyState.new()
 	economy.earn(30)
 	economy.reserve(10)

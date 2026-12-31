@@ -49,6 +49,11 @@ func seconds_since_save(now: float) -> float:
 	return maxf(now - saved_at, 0.0)
 
 
+## Empty, since play time changes every frame and is saved along with other progress.
+func progress() -> Dictionary:
+	return {}
+
+
 ## Forgets every measurement.
 func clear() -> void:
 	soul_earned = 0.0

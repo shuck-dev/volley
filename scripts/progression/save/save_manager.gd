@@ -133,10 +133,11 @@ func _write_to_disk() -> void:
 		_saved_progress = _progress_text()
 
 
-# Play time changes every frame, so it is saved with other changes and never causes a save.
 func _progress_text() -> String:
-	var progress := _assemble_save_dict()
-	progress.erase("play_rate")
+	var progress: Dictionary = {}
+
+	for key: String in _slices:
+		progress[key] = _slices[key].progress()
 
 	return JSON.stringify(progress)
 

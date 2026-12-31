@@ -71,7 +71,7 @@ func _init(
 
 
 func _exit_tree() -> void:
-	_release(_reserved)
+	_release_reserved_soul(_reserved)
 
 
 func _process(delta: float) -> void:
@@ -185,7 +185,7 @@ func _land_due() -> void:
 		mote_landed.emit()
 
 		if mote.is_returning:
-			_release(mote.soul_value())
+			_release_reserved_soul(mote.soul_value())
 
 	_motes = still_flying
 
@@ -196,7 +196,7 @@ func _queue_release(values: Array[int]) -> void:
 	_elapsed = 0.0
 
 
-func _release(soul: int) -> void:
+func _release_reserved_soul(soul: int) -> void:
 	var released := mini(soul, _reserved)
 
 	if released == 0:

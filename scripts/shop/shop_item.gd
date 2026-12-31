@@ -9,7 +9,7 @@ signal grabbed(item: ShopItem)
 ## Emitted when the player lets go before the price has streamed in.
 signal dropped(item: ShopItem)
 
-## Emitted when this item's soul is owed back, part-streamed or fully paid.
+## Emitted when this item's soul is owed back, all of it or part.
 signal refund_owed(item: ShopItem)
 
 signal hovered(item: ShopItem)
@@ -34,9 +34,6 @@ var drag_controller: ItemDragController
 var carried_key: String = ""
 
 var _held: bool = false
-
-# Set once the price has streamed in, until the ball lands or comes back.
-var _is_paid: bool = false
 
 var _is_refunding: bool = false
 
@@ -91,8 +88,9 @@ func soul_target() -> Vector2:
 	return ball_slot.get_global_rect().get_center()
 
 
-## Hands the paid-for ball to the drag controller, or returns false after refunding when that fails.
-func accept_payment() -> bool:
+## Hands the ball to the drag controller and calls [param spend_soul] in the same step.
+## Returns false after refunding when the ball cannot be handed over.
+func hand_over(spend_soul: Callable) -> bool:
 	_held = false
 
 	var instance_key: String = BallManager.take(ball_definition.key)
@@ -109,7 +107,9 @@ func accept_payment() -> bool:
 		return false
 
 	carried_key = instance_key
-	_is_paid = true
+
+	# A save can land on any frame, so it must never hold the ball without its cost.
+	spend_soul.call()
 
 	ball_slot.set_icon_hidden(true)
 	price_label.visible = false
@@ -117,17 +117,11 @@ func accept_payment() -> bool:
 	return true
 
 
-## Makes the purchase final.
-func complete_purchase() -> void:
-	carried_key = ""
-	_is_paid = false
-
-
-## Settles the purchase and empties this item's slot.
+## Empties this item's slot once its ball has been dropped.
 func mark_sold() -> void:
-	complete_purchase()
-
+	carried_key = ""
 	ball_definition = null
+
 	ball_slot.set_displayed_key("")
 	price_label.text = ""
 	price_label.visible = false
@@ -141,13 +135,12 @@ func settle_refund() -> void:
 	_refresh_lock()
 
 
-## Sends this item's soul back, whether it was fully paid or still streaming in.
+## Sends this item's soul back, whether it had all streamed in or not.
 func refund() -> void:
 	if _is_refunding:
 		return
 
 	_held = false
-	_is_paid = false
 	_is_refunding = true
 
 	ball_slot.set_locked(true)
@@ -161,7 +154,7 @@ func _fit_width_to_price_tag() -> void:
 
 
 func _is_settling() -> bool:
-	return _held or _is_paid or _is_refunding
+	return _held or not carried_key.is_empty() or _is_refunding
 
 
 func _on_slot_hovered() -> void:

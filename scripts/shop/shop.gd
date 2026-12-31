@@ -212,10 +212,7 @@ func _on_purchase_completed() -> void:
 	if _purchasing_item == null:
 		return
 
-	# The ball and its soul change hands together, so no save can hold one without the other.
-	if _purchasing_item.accept_payment():
-		purchase_handler.commit_purchase()
-	else:
+	if not _purchasing_item.hand_over(purchase_handler.commit_purchase):
 		_purchasing_item = null
 
 
