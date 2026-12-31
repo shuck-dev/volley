@@ -35,7 +35,7 @@ The bot runs on the account of `CLAUDE_CODE_OAUTH_TOKEN`. When that account has 
 - A preflight or a stage that hits the limit partway starts again on the fallback. The fix stage's edits are undone first, and the run that hit the limit leaves no run record. The job summary counts the tokens of the second run alone.
 - If both accounts are spent, the job fails and the bug goes back to the state it came from.
 
-A run counts as spent when it failed and either its stream holds a `rate_limit_event` with status `rejected`, or its result has the HTTP code 429. The exit code and the result text are not read. No one has captured what a spent limit prints, so the 429 counts too. A short throttle that outlasts the retries of Claude Code therefore also switches accounts.
+A run counts as spent when it failed and either its stream holds a `rate_limit_event` with status `rejected` while `isUsingOverage` is not true, or its result has the HTTP code 429. The exit code and the result text are not read. No one has captured what a spent limit prints, so the 429 counts too. A short throttle that outlasts the retries of Claude Code therefore also switches accounts.
 
 ## Running it
 

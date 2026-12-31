@@ -34,6 +34,24 @@ class UsageLimitTests(unittest.TestCase):
 
         self.assertFalse(usage_limit.is_limit_spent(stream))
 
+    def test_failed_run_on_extra_usage_is_not_spent_after_rejected_event(self) -> None:
+        stream = jsonl(limit_event("rejected", isUsingOverage=True), result(is_error=True))
+
+        self.assertFalse(usage_limit.is_limit_spent(stream))
+
+    def test_run_on_extra_usage_with_no_result_is_not_spent(self) -> None:
+        self.assertFalse(usage_limit.is_limit_spent(jsonl(limit_event("rejected", isUsingOverage=True))))
+
+    def test_run_on_extra_usage_ending_in_code_429_counts_as_spent(self) -> None:
+        stream = jsonl(limit_event("rejected", isUsingOverage=True), {**result(is_error=True), "api_error_status": 429})
+
+        self.assertTrue(usage_limit.is_limit_spent(stream))
+
+    def test_failed_run_not_using_extra_usage_counts_as_spent_after_rejected_event(self) -> None:
+        stream = jsonl(limit_event("rejected", isUsingOverage=False), result(is_error=True))
+
+        self.assertTrue(usage_limit.is_limit_spent(stream))
+
     def test_failed_run_is_not_spent_when_only_overage_is_rejected(self) -> None:
         stream = jsonl(limit_event("allowed_warning", overageStatus="rejected"), result(is_error=True))
 

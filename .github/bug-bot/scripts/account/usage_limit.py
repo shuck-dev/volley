@@ -15,11 +15,14 @@ OWN_CAP_SUBTYPES = ("error_max_turns", "error_max_budget_usd")
 
 
 def is_rejection(event):
-    """Return whether the event says a limit was hit, which overageStatus alone does not say."""
+    """Return whether the event says the limit stopped the account, so paid extra usage is not carrying it on."""
 
     info = event.get("rate_limit_info")
 
-    return event.get("type") == "rate_limit_event" and isinstance(info, dict) and info.get("status") == "rejected"
+    if event.get("type") != "rate_limit_event" or not isinstance(info, dict):
+        return False
+
+    return info.get("status") == "rejected" and info.get("isUsingOverage") is not True
 
 
 def is_limit_spent(stream_text):
