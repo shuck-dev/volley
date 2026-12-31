@@ -166,6 +166,7 @@ func test_touch_drag_buys_shop_ball_and_drops_it_on_court() -> void:
 	VenueTestHelpers.prepare_world(
 		self, [BallTestHelpers.make_ball_item("ball_alpha"), second_ball]
 	)
+
 	VenueTestHelpers.unlock_shop()
 	VenueTestHelpers.own_upgrades([UpgradeManager.SHOP_COPIES_KEY])
 

@@ -114,6 +114,7 @@ func _draw() -> void:
 	draw_line(Vector2.ZERO, outward * hand_length, hand_colour, 2.0, true)
 	draw_circle(Vector2.ZERO, radius, body_colour, true, -1.0, true)
 	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 32, ink_colour, 2.0, true)
+
 	draw_line(
 		pointer * pointer_inner_ratio, pointer * pointer_outer_ratio, pointer_colour, 2.0, true
 	)

@@ -27,6 +27,7 @@ func set_running(is_running: bool) -> void:
 		play()
 
 	_fade = create_tween()
+
 	_fade.tween_property(
 		self, ^"volume_db", _full_volume_db if is_running else SILENT_DB, fade_seconds
 	)
