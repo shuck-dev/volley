@@ -63,7 +63,8 @@ func _init() -> void:
 		CaptureScenario.new(
 			"autoplay_tag",
 			_stage_autoplay_progress,
-			func(venue: Node) -> void: _court(venue).auto_play_changed.emit(true),
+			func(venue: Node) -> void:
+				_court(venue).autoplay_controller.autoplay_toggled.emit(true),
 		),
 		CaptureScenario.new("return_tag", _stage_return_progress),
 		CaptureScenario.new("shop_open", _unlock_shop, _toggle_shop),

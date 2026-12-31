@@ -18,7 +18,7 @@ var _soul_tally := PlaytestSoulTally.new()
 var _node_connection_finders: Array[Callable] = [
 	_ball_connections,
 	_paddle_connections,
-	_court_connections,
+	_autoplay_connections,
 	_volley_connections,
 	_tier_reward_connections,
 	_dog_connections,
@@ -122,13 +122,13 @@ func _paddle_connections(node: Node) -> Array[Array]:
 	return [[paddle.paddle_hit, _on_paddle_hit.bind(paddle)]]
 
 
-func _court_connections(node: Node) -> Array[Array]:
-	var court := node as Court
+func _autoplay_connections(node: Node) -> Array[Array]:
+	var autoplay_controller := node as AutoplayController
 
-	if court == null:
+	if autoplay_controller == null:
 		return []
 
-	return [[court.auto_play_changed, _on_auto_play_changed]]
+	return [[autoplay_controller.autoplay_toggled, _on_autoplay_toggled]]
 
 
 func _volley_connections(node: Node) -> Array[Array]:
@@ -255,7 +255,7 @@ func _on_personal_volley_best_changed(best: int) -> void:
 	record("personal_best", "best=%d" % best)
 
 
-func _on_auto_play_changed(is_active: bool) -> void:
+func _on_autoplay_toggled(is_active: bool) -> void:
 	record("autoplay_changed", "enabled=%s" % is_active)
 
 

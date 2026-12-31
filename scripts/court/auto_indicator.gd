@@ -2,8 +2,8 @@
 
 extends Node
 
-## The court whose autoplay switch pops the tag.
-@export var court: Court
+## The autoplay whose switch pops the tag.
+@export var autoplay_controller: AutoplayController
 
 ## The tag that rises when autoplay switches.
 @export var tag: BarTag
@@ -13,8 +13,8 @@ extends Node
 
 
 func _ready() -> void:
-	court.auto_play_changed.connect(_on_auto_play_changed)
+	autoplay_controller.autoplay_toggled.connect(_on_autoplay_toggled)
 
 
-func _on_auto_play_changed(is_active: bool) -> void:
+func _on_autoplay_toggled(is_active: bool) -> void:
 	tag.pop("Autoplay on" if is_active else "Autoplay off", anchor)

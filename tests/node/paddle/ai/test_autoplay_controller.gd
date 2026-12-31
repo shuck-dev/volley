@@ -6,6 +6,7 @@ var _controller: AutoplayController
 
 func before_each() -> void:
 	BallTestHelpers.use_autoloads(self, [BallTestHelpers.make_ball_item("ball_alpha")])
+	VenueTestHelpers.own_upgrades([UpgradeManager.AUTOPLAY_KEY])
 
 	_paddle = autofree(Paddle.new())
 	_controller = AutoplayController.new()

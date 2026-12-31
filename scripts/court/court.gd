@@ -3,7 +3,6 @@
 class_name Court
 extends Node2D
 
-signal auto_play_changed(is_active: bool)
 signal partner_changed
 
 ## The highest an arc climbs above the soul bound, in pixels.
@@ -81,26 +80,9 @@ func _ready() -> void:
 
 	_spawn_player_paddle()
 	_wire_paddle()
-	_start_autoplay()
 	_set_up_ball_tracker()
 	_restore_partner()
 	_connect_progression_signals()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"toggle_autoplay"):
-		toggle_autoplay()
-
-
-## Turns autoplay on or off, once the Autoplay upgrade is owned.
-func toggle_autoplay() -> void:
-	if UpgradeManager.is_owned(UpgradeManager.AUTOPLAY_KEY):
-		autoplay_controller.toggle()
-
-
-## Whether autoplay is enabled, valid once the court is ready.
-func is_autoplay_enabled() -> bool:
-	return autoplay_controller.is_enabled()
 
 
 ## Returns the world y of the court floor's top edge.
@@ -131,15 +113,9 @@ func _spawn_player_paddle() -> void:
 
 
 func _wire_paddle() -> void:
-	autoplay_controller.paddle = player_paddle
 	soul_mote_field.catcher = player_paddle.soul_catcher
 	player_paddle.paddle_hit.connect(volley.record_hit.unbind(1))
-	player_paddle.takeover_requested.connect(autoplay_controller.toggle)
-
-
-func _start_autoplay() -> void:
-	if UpgradeManager.is_owned(UpgradeManager.AUTOPLAY_KEY):
-		autoplay_controller.set_enabled(true)
+	autoplay_controller.setup(player_paddle)
 
 
 func _set_up_ball_tracker() -> void:
@@ -156,15 +132,10 @@ func _restore_partner() -> void:
 
 func _connect_progression_signals() -> void:
 	ProgressionManager.partner_recruited.connect(_on_partner_recruited)
-	autoplay_controller.autoplay_toggled.connect(_on_auto_play_changed)
 
 
 func _on_ball_missed(missed_ball: Ball) -> void:
 	miss_sound.play_impact(missed_ball.linear_velocity.length())
-
-
-func _on_auto_play_changed(is_active: bool) -> void:
-	auto_play_changed.emit(is_active)
 
 
 func _on_partner_recruited(_partner_key: StringName) -> void:
