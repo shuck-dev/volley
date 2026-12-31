@@ -11,6 +11,12 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_menu_closed"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_section"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_checkbox"]
@@ -133,7 +139,7 @@ Button/styles/normal = SubResource("StyleBoxFlat_button")
 Button/styles/pressed = SubResource("StyleBoxFlat_button_pressed")
 CheckBox/icons/checked = SubResource("DPITexture_checked")
 CheckBox/icons/unchecked = SubResource("DPITexture_unchecked")
-CheckBox/styles/disabled =SubResource("StyleBoxEmpty_checkbox")
+CheckBox/styles/disabled = SubResource("StyleBoxEmpty_checkbox")
 CheckBox/styles/hover = SubResource("StyleBoxEmpty_checkbox")
 CheckBox/styles/hover_pressed = SubResource("StyleBoxEmpty_checkbox")
 CheckBox/styles/normal = SubResource("StyleBoxEmpty_checkbox")
@@ -145,6 +151,8 @@ DebugMenu/styles/panel = SubResource("StyleBoxFlat_menu")
 DebugMenuButton/base_type = &"Button"
 DebugMenuButton/styles/hover_pressed = SubResource("StyleBoxFlat_button_hover")
 DebugMenuButton/styles/pressed = SubResource("StyleBoxFlat_button")
+DebugMenuClosed/base_type = &"PanelContainer"
+DebugMenuClosed/styles/panel = SubResource("StyleBoxEmpty_menu_closed")
 HSlider/styles/grabber_area = SubResource("StyleBoxFlat_track_filled")
 HSlider/styles/grabber_area_highlight = SubResource("StyleBoxFlat_track_filled")
 HSlider/styles/slider = SubResource("StyleBoxFlat_track")

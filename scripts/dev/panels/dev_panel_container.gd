@@ -251,7 +251,7 @@ func _collapse_container() -> void:
 		tab.visible = (index == 0)
 
 	content_area.visible = false
-	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	theme_type_variation = &"DebugMenuClosed"
 	offset_bottom = offset_top + _toggle_button.size.y + 4
 
 
@@ -260,7 +260,7 @@ func _expand_container() -> void:
 		child.visible = true
 
 	content_area.visible = true
-	remove_theme_stylebox_override("panel")
+	theme_type_variation = &"DebugMenu"
 	_fit_to_content()
 
 
