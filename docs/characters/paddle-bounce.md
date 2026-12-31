@@ -34,18 +34,16 @@ Clamp the angle from the contact offset so the post-bounce direction never lands
 ## Resulting math (sketch)
 
 ```
-horizontal_sign = sign(ball.vx_at_contact)      # already points away from struck paddle
+horizontal_sign = -sign(ball.vx_at_contact)     # away from the struck paddle
 offset_norm     = clamp((ball.y - paddle.y) / paddle.half_height, -1, +1)
 offset_angle    = offset_norm * deg_to_rad(paddle_return_angle_max_degrees)
-english_angle   = paddle.velocity.y * paddle_english_coefficient
 incoming_y_sign = sign(ball.vy_at_contact)
-target_angle    = blend_english_into_offset(offset_angle, english_angle)
-target_angle    = clamp_off_horizontal_and_vertical(target_angle, incoming_y_sign)
+target_angle    = clamp_to_legal_bounce_range(offset_angle, incoming_y_sign)
 direction       = Vector2(horizontal_sign * cos(target_angle), sin(target_angle))
 ball.linear_velocity = direction * ball.speed
 ```
 
-`blend_english_into_offset` returns `offset_angle` when english is zero, otherwise `(|offset_angle| + |english_angle|) * sign(english_angle)`. `clamp_off_horizontal_and_vertical` enforces the min/max magnitude and uses `incoming_y_sign` as the tie-breaker on zero.
+`clamp_to_legal_bounce_range` enforces the min/max magnitude and uses `incoming_y_sign` as the tie-breaker on zero.
 
 ## Tunables
 
