@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 # Make the zaphod-approved label match the volley-reviewer bot's latest verdict on the PR's current head.
 # It decides from the PR state alone so a re-run changes nothing, and reads PR, REPO, BOT_LOGIN and GH_TOKEN from the environment.
-import json
 import os
 import re
-import subprocess
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "clients"))
+
+from call_github import GithubError, github_api
 
 LABEL_NAME = "zaphod-approved"
 LABEL_COLOUR = "0e8a16"
@@ -21,10 +24,6 @@ MAX_PASSES = 3
 ADD = "add"
 REMOVE = "remove"
 KEEP = "keep"
-
-
-class GithubError(Exception):
-    """A failed `gh api` call. It carries gh's stderr and never the command line."""
 
 
 def latest_verdict_by(reviews: list[dict], bot_login: str) -> dict | None:
@@ -56,38 +55,6 @@ def plan_label_change(has_label: bool, should_have_label: bool) -> str:
         return REMOVE
 
     return KEEP
-
-
-def gh_environment(token: str) -> dict[str, str]:
-    # The App key is not needed past minting, so the child never sees it.
-    environment = {
-        name: value for name, value in os.environ.items() if name not in ("APP_ID", "APP_KEY")
-    }
-    environment["GH_TOKEN"] = token
-
-    return environment
-
-
-def github_api(token: str, *arguments: str, bearer: bool = False):
-    """Call `gh api` with an installation token or App JWT and return the parsed JSON response."""
-    command = ["gh", "api", *arguments]
-
-    if bearer:
-        command += ["-H", f"Authorization: Bearer {token}"]
-
-    try:
-        result = subprocess.run(
-            command,
-            env=gh_environment(token),
-            capture_output=True,
-            text=True,
-            check=True,
-        )
-    except subprocess.CalledProcessError as error:
-        # The command line can hold the JWT, so only the stderr is passed on.
-        raise GithubError(error.stderr.strip() or "gh api failed") from None
-
-    return json.loads(result.stdout) if result.stdout.strip() else None
 
 
 def fetch_pull_request(token: str, repo: str, pr: str) -> dict:

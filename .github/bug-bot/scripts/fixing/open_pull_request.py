@@ -12,14 +12,14 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts" / "clients"))
 
-from bot_review import mask_in_log, mint_installation_token
+from call_github import github_api
+from mint_github_token import mask_in_log, mint_installation_token
 from patch import git, refusal_reasons, split_paths
 from run_record import fenced
 from secret_check import CANARY, holds_secret
 from stages import PROOF_TEST
-from sync_bot_approved_label import github_api
 
 BOT_NAME = "volley-bug-bot[bot]"
 BOT_EMAIL = "371201089+volley-bug-bot[bot]@users.noreply.github.com"
