@@ -115,8 +115,11 @@ func _unlock_pointer() -> void:
 		_is_pointer_captured = false
 
 		_hide_pointer()
-	elif Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
-		# A SpinBox shows the pointer again after a drag.
+	elif (
+		Input.mouse_mode == Input.MOUSE_MODE_VISIBLE
+		and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	):
+		# A SpinBox shows the pointer again after a drag, and may await its own capture during one.
 		_hide_pointer()
 
 
