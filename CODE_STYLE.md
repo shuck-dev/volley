@@ -169,7 +169,7 @@ A documented member starts its own block: leave a blank line above its `##` doc 
 @export var glow_pulse := 0.15
 ```
 
-**A statement that runs past one line starts its own block.** This covers a statement in a function body, such as a call, an assignment or a `return`, and a top-level declaration, where brackets carry it over several lines. Leave a blank line above it (above its annotations or comment, when it has them) and one below its last line. Leave out the line above at the start of a block, and the line below before a dedent or a closing line. Consecutive asserts, emits or tree entry calls stay one group, and a wrapped `if`, `for`, `while` or `match` header follows the rules for its keyword.
+**A statement that runs past one line starts its own block.** This covers a statement in a function body, such as a call, an assignment or a `return`, and a top-level `const`, `var` or `enum`, where brackets carry it over several lines. Leave a blank line above it (above its annotations or comment, when it has them) and one below its last line. Leave out the line above at the start of a block, and the line below before a dedent or a closing line. Consecutive asserts, emits or tree entry calls stay one group, and a wrapped `if`, `for`, `while` or `match` header follows the rules for its keyword. Statements in a lambda inside brackets are not covered.
 
 ```gdscript
 _clear_save_button = _add_button(
