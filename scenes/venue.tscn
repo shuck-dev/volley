@@ -4,37 +4,18 @@
 [ext_resource type="PackedScene" uid="uid://ctjs62ui6cpso" path="res://scenes/court.tscn" id="2_01afa"]
 [ext_resource type="PackedScene" uid="uid://hvh6q02lrntj" path="res://scenes/shop/shop.tscn" id="3_shop"]
 [ext_resource type="Script" uid="uid://s5unp15ypwlr" path="res://scripts/core/venue/venue_camera.gd" id="5_wttuf"]
-[ext_resource type="PackedScene" uid="uid://dqk1c8m7lwrvj" path="res://scenes/items/ball_kit.tscn" id="9_ballkit"]
 [ext_resource type="PackedScene" uid="uid://8io0ud3icrww" path="res://scenes/hud/upgrade_menu.tscn" id="10_upgrades"]
 [ext_resource type="PackedScene" uid="uid://ufqy57eqguc1" path="res://scenes/backgrounds/garden.tscn" id="11_garden"]
 [ext_resource type="Script" uid="uid://ddo3h77danynw" path="res://scripts/items/drag/item_drag_controller.gd" id="12_drag"]
-[ext_resource type="Theme" uid="uid://drdkx1tyfocn0" path="res://resources/themes/daylight_theme.tres" id="14_theme"]
-[ext_resource type="Script" uid="uid://b8611ynp8yggm" path="res://scripts/hud/upgrades/volley_counter.gd" id="15_volleys"]
-[ext_resource type="Script" uid="uid://bbrvypfsmukn" path="res://scripts/court/auto_indicator.gd" id="17_auto"]
-[ext_resource type="PackedScene" uid="uid://kyv43r8jy2b" path="res://scenes/hud/recruit_panel.tscn" id="18_recruit"]
-[ext_resource type="PackedScene" uid="uid://bgexfb0hxs30v" path="res://scenes/hud/soul_sign.tscn" id="19_soul_sign"]
-[ext_resource type="Script" uid="uid://ch7pngojy7clf" path="res://scripts/hud/segment_display.gd" id="20_segments"]
-[ext_resource type="PackedScene" uid="uid://c4fy6f3iju06s" path="res://scenes/hud/bar_tag.tscn" id="22_tag"]
 [ext_resource type="Script" uid="uid://bw3d40qejvwsn" path="res://scripts/core/venue/venue_item_placer.gd" id="23_placer"]
 [ext_resource type="Script" uid="uid://df115q3mnqx1y" path="res://scripts/court/court_surface.gd" id="24_surface"]
 [ext_resource type="PackedScene" uid="uid://bfvoqeim7i7e4" path="res://scenes/effects/court_bounce_sound.tscn" id="25_bounce"]
 [ext_resource type="Script" uid="uid://ccemedygvxk2m" path="res://scripts/ambience/soundscape.gd" id="26_soundscape"]
 [ext_resource type="Resource" uid="uid://te7rokkr4er1" path="res://resources/garden_soundscape.tres" id="27_ambience"]
 [ext_resource type="PackedScene" uid="uid://boi2oyti7eten" path="res://scenes/hud/settings_menu.tscn" id="28_settings"]
-[ext_resource type="Script" uid="uid://gm7fse6d47m5" path="res://scripts/hud/autoplay_button.gd" id="29_autoplay_button"]
 [ext_resource type="Script" uid="uid://m7edj387vrpv" path="res://scripts/progression/post_session/play_rate_recorder.gd" id="30_play_rate_recorder"]
-[ext_resource type="Script" uid="uid://b7mcb18fq4bnx" path="res://scripts/progression/post_session/return_notice.gd" id="31_return_notice"]
 [ext_resource type="PackedScene" uid="uid://bfjbxuxsd2bao" path="res://scenes/hud/pluck_glove.tscn" id="32_glove"]
-
-[sub_resource type="Gradient" id="Gradient_star_rim"]
-offsets = PackedFloat32Array(0, 0.3, 0.7, 1)
-colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_star_rim"]
-gradient = SubResource("Gradient_star_rim")
-width = 4
-height = 32
-fill_to = Vector2(0, 1)
+[ext_resource type="PackedScene" uid="uid://b23isd7vfpqjq" path="res://scenes/hud/hud.tscn" id="33_hud"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_j16ra"]
 size = Vector2(40, 4000)
@@ -87,206 +68,23 @@ right_anchor = NodePath("../VenueRightBound")
 
 [node name="InterfaceLayer" type="CanvasLayer" parent="." unique_id=2057578900]
 
-[node name="ReturnTagEdge" type="Control" parent="InterfaceLayer" unique_id=325078025]
-anchors_preset = -1
-anchor_left = 0.3
-anchor_top = 1.0
-anchor_right = 0.3
-anchor_bottom = 1.0
-mouse_filter = 2
-
-[node name="ReturnTag" parent="InterfaceLayer" unique_id=325078024 node_paths=PackedStringArray("rises_from") instance=ExtResource("22_tag")]
-rises_from = NodePath("../ReturnTagEdge")
-hold_seconds = 4.0
-
-[node name="ReturnNotice" type="Node" parent="InterfaceLayer" unique_id=171294257 node_paths=PackedStringArray("tag", "anchor")]
-script = ExtResource("31_return_notice")
-tag = NodePath("../ReturnTag")
-anchor = NodePath("../ReturnTagEdge")
-
-[node name="AutoplayTag" parent="InterfaceLayer" unique_id=325078023 node_paths=PackedStringArray("rises_from") instance=ExtResource("22_tag")]
-rises_from = NodePath("../Readouts")
-
-[node name="Autoplay" type="Node" parent="InterfaceLayer" unique_id=171294256 node_paths=PackedStringArray("autoplay_controller", "tag", "anchor")]
-script = ExtResource("17_auto")
+[node name="Hud" parent="InterfaceLayer" unique_id=1730548262 node_paths=PackedStringArray("volley", "autoplay_controller", "drag_controller") instance=ExtResource("33_hud")]
+layout_mode = 3
+volley = NodePath("../../Court/Volley")
 autoplay_controller = NodePath("../../Court/AutoplayController")
-tag = NodePath("../AutoplayTag")
-anchor = NodePath("../Readouts/Scoreboard")
-
-[node name="KitZone" type="HBoxContainer" parent="InterfaceLayer" unique_id=570275472]
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 20.0
-offset_top = -12.0
-offset_right = 20.0
-offset_bottom = -12.0
-grow_vertical = 0
-mouse_filter = 2
-theme = ExtResource("14_theme")
-
-[node name="BallKit" parent="InterfaceLayer/KitZone" unique_id=1543240164 node_paths=PackedStringArray("drag_controller") instance=ExtResource("9_ballkit")]
-layout_mode = 2
-size_flags_vertical = 4
-drag_controller = NodePath("../../../ItemDragController")
-
-[node name="Readouts" type="HBoxContainer" parent="InterfaceLayer" unique_id=1245983458]
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_top = -12.0
-offset_bottom = -12.0
-grow_horizontal = 2
-grow_vertical = 0
-mouse_filter = 2
-theme = ExtResource("14_theme")
-theme_override_constants/separation = 12
-alignment = 1
-
-[node name="Scoreboard" type="PanelContainer" parent="InterfaceLayer/Readouts" unique_id=854274245]
-layout_mode = 2
-size_flags_vertical = 8
-mouse_filter = 1
-theme_type_variation = &"Scoreboard"
-
-[node name="VolleyCount" type="VBoxContainer" parent="InterfaceLayer/Readouts/Scoreboard" unique_id=1644947756 node_paths=PackedStringArray("volley", "lit_star", "display", "frame")]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 2
-script = ExtResource("15_volleys")
-volley = NodePath("../../../../Court/Volley")
-lit_star = NodePath("Lamps/Star/Lit")
-display = NodePath("Lamps/Display")
-frame = NodePath("..")
-upgrade_key = &"volley_count_readout"
-
-[node name="Caption" type="Label" parent="InterfaceLayer/Readouts/Scoreboard/VolleyCount" unique_id=127284780]
-layout_mode = 2
-theme_type_variation = &"ScoreboardCaptionLabel"
-text = "Volleys"
-horizontal_alignment = 1
-uppercase = true
-
-[node name="Lamps" type="HBoxContainer" parent="InterfaceLayer/Readouts/Scoreboard/VolleyCount" unique_id=2097937997]
-layout_mode = 2
-size_flags_horizontal = 4
-mouse_filter = 2
-theme_override_constants/separation = 9
-
-[node name="Display" type="Control" parent="InterfaceLayer/Readouts/Scoreboard/VolleyCount/Lamps" unique_id=591316153]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-mouse_filter = 2
-script = ExtResource("20_segments")
-digit_count = 2
-
-[node name="Star" type="Control" parent="InterfaceLayer/Readouts/Scoreboard/VolleyCount/Lamps" unique_id=585296430]
-custom_minimum_size = Vector2(24, 24)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-mouse_filter = 2
-
-[node name="Glass" type="Polygon2D" parent="InterfaceLayer/Readouts/Scoreboard/VolleyCount/Lamps/Star" unique_id=1310482268]
-position = Vector2(12, 12)
-scale = Vector2(1.2, 1.2)
-polygon = PackedVector2Array(0, -10.5, 3.21, -4.42, 9.99, -3.24, 5.19, 1.69, 6.17, 8.49, 0, 5.46, -6.17, 8.49, -5.19, 1.69, -9.99, -3.24, -3.21, -4.42)
-vertex_colors = PackedColorArray(0.4, 0.17, 0.14, 1, 0.34, 0.05, 0.03, 1, 0.39, 0.1, 0.07, 1, 0.31, 0.04, 0.02, 1, 0.37, 0.07, 0.05, 1, 0.31, 0.04, 0.02, 1, 0.39, 0.1, 0.08, 1, 0.34, 0.05, 0.03, 1, 0.4, 0.16, 0.13, 1, 0.36, 0.06, 0.04, 1)
-
-[node name="Face" type="Polygon2D" parent="InterfaceLayer/Readouts/Scoreboard/VolleyCount/Lamps/Star" unique_id=1310482270]
-position = Vector2(12, 12)
-scale = Vector2(0.68, 0.68)
-color = Color(0.4, 0.064, 0.04, 1)
-polygon = PackedVector2Array(0, -10.5, 3.21, -4.42, 9.99, -3.24, 5.19, 1.69, 6.17, 8.49, 0, 5.46, -6.17, 8.49, -5.19, 1.69, -9.99, -3.24, -3.21, -4.42)
-
-[node name="Lit" type="Polygon2D" parent="InterfaceLayer/Readouts/Scoreboard/VolleyCount/Lamps/Star" unique_id=1310482269]
-visible = false
-position = Vector2(12, 12)
-scale = Vector2(1.2, 1.2)
-polygon = PackedVector2Array(0, -10.5, 3.21, -4.42, 9.99, -3.24, 5.19, 1.69, 6.17, 8.49, 0, 5.46, -6.17, 8.49, -5.19, 1.69, -9.99, -3.24, -3.21, -4.42)
-vertex_colors = PackedColorArray(1, 0.42, 0.34, 1, 0.86, 0.12, 0.07, 1, 0.98, 0.24, 0.17, 1, 0.78, 0.09, 0.05, 1, 0.92, 0.18, 0.12, 1, 0.78, 0.09, 0.05, 1, 0.98, 0.26, 0.19, 1, 0.86, 0.12, 0.07, 1, 1, 0.4, 0.32, 1, 0.9, 0.14, 0.09, 1)
-
-[node name="LitFace" type="Polygon2D" parent="InterfaceLayer/Readouts/Scoreboard/VolleyCount/Lamps/Star/Lit" unique_id=1310482271]
-scale = Vector2(0.567, 0.567)
-color = Color(1, 0.16, 0.1, 1)
-polygon = PackedVector2Array(0, -10.5, 3.21, -4.42, 9.99, -3.24, 5.19, 1.69, 6.17, 8.49, 0, 5.46, -6.17, 8.49, -5.19, 1.69, -9.99, -3.24, -3.21, -4.42)
-
-[node name="Rim" type="Line2D" parent="InterfaceLayer/Readouts/Scoreboard/VolleyCount/Lamps/Star" unique_id=1310482267]
-position = Vector2(12, 12)
-scale = Vector2(1.2, 1.2)
-points = PackedVector2Array(0, -10.5, 3.21, -4.42, 9.99, -3.24, 5.19, 1.69, 6.17, 8.49, 0, 5.46, -6.17, 8.49, -5.19, 1.69, -9.99, -3.24, -3.21, -4.42)
-closed = true
-width = 2.5
-default_color = Color(0.03, 0.025, 0.02, 1)
-texture = SubResource("GradientTexture2D_star_rim")
-texture_mode = 2
-joint_mode = 2
-
-[node name="SoulBoard" parent="InterfaceLayer/Readouts" unique_id=1874305522 instance=ExtResource("19_soul_sign")]
-layout_mode = 2
-size_flags_vertical = 8
-
-[node name="ActionZone" type="HBoxContainer" parent="InterfaceLayer" unique_id=1384920577]
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -20.0
-offset_top = -12.0
-offset_right = -20.0
-offset_bottom = -12.0
-grow_horizontal = 0
-grow_vertical = 0
-mouse_filter = 2
-theme = ExtResource("14_theme")
-theme_override_constants/separation = 16
-
-[node name="AutoplayButton" type="Button" parent="InterfaceLayer/ActionZone" unique_id=1729046611 node_paths=PackedStringArray("autoplay_controller")]
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-size_flags_vertical = 4
-focus_mode = 0
-theme_type_variation = &"BarButton"
-toggle_mode = true
-text = "Autoplay"
-script = ExtResource("29_autoplay_button")
-autoplay_controller = NodePath("../../../Court/AutoplayController")
-
-[node name="RecruitPanel" parent="InterfaceLayer/ActionZone" unique_id=1288823691 instance=ExtResource("18_recruit")]
-layout_mode = 2
-size_flags_vertical = 4
-
-[node name="UpgradesButton" type="Button" parent="InterfaceLayer/ActionZone" unique_id=112404934]
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-size_flags_vertical = 4
-focus_mode = 0
-theme_type_variation = &"BarButton"
-text = "Upgrades"
-
-[node name="ShopButton" type="Button" parent="InterfaceLayer/ActionZone" unique_id=610879901]
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-size_flags_vertical = 4
-focus_mode = 0
-theme_type_variation = &"BarButton"
-text = "Shop"
+drag_controller = NodePath("../../ItemDragController")
 
 [node name="SettingsMenu" parent="InterfaceLayer" unique_id=1904417300 instance=ExtResource("28_settings")]
 
 [node name="Shop" parent="InterfaceLayer" unique_id=1688593906 node_paths=PackedStringArray("shop_button", "soul_sign", "beside", "drag_controller") instance=ExtResource("3_shop")]
 layout_mode = 3
-shop_button = NodePath("../ActionZone/ShopButton")
-soul_sign = NodePath("../Readouts/SoulBoard/Content/SoulSign")
-beside = NodePath("../ActionZone")
+shop_button = NodePath("../Hud/ActionZone/ShopButton")
+soul_sign = NodePath("../Hud/Readouts/SoulBoard/Content/SoulSign")
+beside = NodePath("../Hud/ActionZone")
 drag_controller = NodePath("../../ItemDragController")
 
 [node name="UpgradeMenu" parent="InterfaceLayer" unique_id=1718889559 node_paths=PackedStringArray("open_button") instance=ExtResource("10_upgrades")]
-open_button = NodePath("../ActionZone/UpgradesButton")
+open_button = NodePath("../Hud/ActionZone/UpgradesButton")
 
 [node name="VenueLeftBound" type="StaticBody2D" parent="." unique_id=1925147373]
 position = Vector2(-1140, 0)

@@ -9,7 +9,7 @@ extends Node
 ## The control the tag rises above.
 @export var anchor: Control
 
-## Seconds after the game opens before the tag rises, so the bar is laid out and the rise is seen.
+## Seconds after the game opens before the tag rises, so the HUD is laid out and the rise is seen.
 @export var delay_seconds: float = 0.5
 
 

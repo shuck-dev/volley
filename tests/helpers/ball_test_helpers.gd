@@ -125,7 +125,7 @@ static func make_ball_item(key: String) -> BallDefinition:
 ## In a CanvasLayer as in the shipped scene, so the Kit stays put on screen when the camera moves.
 static func make_kit(test: Node, drag_controller: ItemDragController, capacity: int = 3) -> BallKit:
 	var kit: BallKit = BallKitScript.new()
-	kit.drag_controller = drag_controller
+	kit.setup(drag_controller)
 
 	var slot_container := HBoxContainer.new()
 	slot_container.name = "SlotContainer"

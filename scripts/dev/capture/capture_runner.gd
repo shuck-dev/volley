@@ -4,7 +4,7 @@
 class_name CaptureRunner
 extends Node
 
-const CROPPED_NODES: Array[String] = ["InterfaceBar", "KitZone", "Scoreboard", "ActionZone", "Shop"]
+const CROPPED_NODES: Array[String] = ["KitZone", "Scoreboard", "ActionZone", "Shop"]
 const CROP_MARGIN := 12.0
 const STALE_FILES: Array[String] = ["animation.gif", "contact_sheet.png"]
 const SETTLE_SECONDS := 0.6
