@@ -82,6 +82,11 @@ class ClaimTests(unittest.TestCase):
         self.assertEqual(moves, [("issue-1", selection.VAULT_STATE_ID)])
         self.assertEqual(self.sent, [{"id": "claim-1"}])
 
+    def test_stuck_bug_goes_back_when_history_folded_bot_move_into_earlier_one(self) -> None:
+        returned, _ = self.return_stuck(make_claim(history=(EDIT, EARLIER_MOVE)))
+
+        self.assertEqual(returned, ["SH-1"])
+
     def test_bug_stays_and_loses_claim_when_someone_or_pull_request_has_it(self) -> None:
         away = move("2026-01-01T12:30:00.000Z", selection.READY_STATE_ID)
         back = move("2026-01-01T12:40:00.000Z")

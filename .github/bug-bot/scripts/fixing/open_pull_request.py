@@ -172,7 +172,10 @@ def is_left_by_bot(token, repository, branch):
     if not commits:
         return False
 
-    return github_api(token, f"repos/{repository}/commits/{commits[0]}")["commit"]["author"]["email"] == BOT_EMAIL
+    commit = github_api(token, f"repos/{repository}/commits/{commits[0]}")["commit"]
+
+    # A person who reworks the bot's commit becomes its committer and leaves the bot as its author.
+    return {commit["author"]["email"], commit["committer"]["email"]} == {BOT_EMAIL}
 
 
 def delete_branch(token, repository, branch):

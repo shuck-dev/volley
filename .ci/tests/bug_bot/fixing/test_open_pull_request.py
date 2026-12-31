@@ -40,7 +40,7 @@ class TextTests(unittest.TestCase):
 
 
 class PublishTests(unittest.TestCase):
-    def publish(self, address=None, branch_author=None, open_error=None):
+    def publish(self, address=None, branch_author=None, branch_committer=None, open_error=None):
         """Run publish over a stubbed GitHub, keeping the steps it took in order on self.steps."""
 
         self.steps = []
@@ -57,7 +57,7 @@ class PublishTests(unittest.TestCase):
                 return [longer_name, *([{"ref": "refs/heads/bug/5-ball", "object": {"sha": "old"}}] if branch_author else [])]
 
             if "/commits/" in path:
-                return {"commit": {"author": {"email": branch_author}}}
+                return {"commit": {"author": {"email": branch_author}, "committer": {"email": branch_committer or branch_author}}}
 
             self.steps.append("open")
 
@@ -98,9 +98,18 @@ class PublishTests(unittest.TestCase):
         self.assertEqual(self.steps, ["delete", "push", "open"])
 
     def test_branch_of_person_is_not_deleted(self) -> None:
-        self.publish(branch_author="someone@example.test")
+        cases = {
+            "own work": {"branch_author": "someone@example.test"},
+            "reworked bot commit": {
+                "branch_author": open_pull_request.BOT_EMAIL, "branch_committer": "someone@example.test",
+            },
+        }
 
-        self.assertEqual(self.steps, ["push", "open"])
+        for name, branch in cases.items():
+            with self.subTest(name):
+                self.publish(**branch)
+
+                self.assertEqual(self.steps, ["push", "open"])
 
     def test_pull_request_already_open_is_reported_and_left_alone(self) -> None:
         self.assertEqual(self.publish(address="https://example.test/pull/1"), "https://example.test/pull/1")

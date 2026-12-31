@@ -41,8 +41,12 @@ class PatchTests(unittest.TestCase):
         self.assertEqual(patch.refusal_reasons([GAME_FILE], ""), ["it holds no proof test"])
         self.assertEqual(patch.refusal_reasons([TEST_FILE], ""), ["it changes no game file"])
 
-    def test_patch_is_refused_when_it_holds_token_or_binary_file(self) -> None:
-        cases = {"+const KEY = 'sk-ant-invented'": "secret", "index 1..2\nGIT binary patch\nliteral 4": "binary"}
+    def test_patch_is_refused_when_it_holds_token_binary_file_or_lfs_file(self) -> None:
+        cases = {
+            "+const KEY = 'sk-ant-invented'": "secret",
+            "index 1..2\nGIT binary patch\nliteral 4": "binary",
+            "+version https://git-lfs.github.com/spec/v1\n+oid sha256:0": "Git LFS",
+        }
 
         for patch_text, expected in cases.items():
             with self.subTest(expected):

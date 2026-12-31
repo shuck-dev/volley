@@ -81,7 +81,9 @@ def clear_claims(api_key, issue_id):
 
 
 def was_moved_by_bot_alone(claim):
-    """Return whether the bot's own move is the only one since the claim."""
+    """Return whether nobody has moved the bug since the bot did, straight after its claim.
+
+    No move at all counts too, as Linear can fold the bot's into one made just before the claim."""
 
     claimed_at = datetime.fromisoformat(claim["createdAt"])
     moves = [
@@ -90,7 +92,7 @@ def was_moved_by_bot_alone(claim):
         if change["toState"] and datetime.fromisoformat(change["createdAt"]) >= claimed_at
     ]
 
-    return len(moves) == 1 and moves[0] - claimed_at <= CLAIM_MOVE_WINDOW
+    return not moves or (len(moves) == 1 and moves[0] - claimed_at <= CLAIM_MOVE_WINDOW)
 
 
 def is_stuck(claim):
