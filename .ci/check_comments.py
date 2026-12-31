@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check comment prose in .gd, .py, .sh, .yml and shader files, covering sentence structure, issue references, semicolons, colons, and the two-line cap on a comment block.
 Every prose comment line ends a sentence, and an issue reference sits last before the final full stop or right after `todo:`, which always carries one.
-A script under `scripts/` carries a docstring on every class, inner ones included, export and public function.
+A script under `scripts/` carries a docstring on every class, export and function, skipping inner classes and functions whose names start with `_`.
 A GDScript file carries no section divider, and a test file carries no header comment detached from the line below it.
 """
 
