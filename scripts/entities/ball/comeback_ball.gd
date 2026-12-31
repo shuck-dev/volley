@@ -27,6 +27,9 @@ func _ready() -> void:
 	if not tier_advanced.is_connected(_on_tier_advanced):
 		tier_advanced.connect(_on_tier_advanced)
 
+	if not missed.is_connected(_on_miss_counted):
+		missed.connect(_on_miss_counted)
+
 
 func _physics_process(delta: float) -> void:
 	if _rescue.active:
@@ -43,16 +46,21 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 
 
+## Spends the rescue, if there is one, in place of the miss.
+func intercept_miss() -> bool:
+	return rescue()
+
+
 ## Starts a half turn that saves the ball from a miss, returning false when none is available.
 func rescue() -> bool:
-	if _suppress_miss_detection or not _rescue_available:
+	if miss.is_suppressed or not _rescue_available:
 		return false
 
 	_rescue_available = false
 	_rescue.active = true
 	_rescue.swept_degrees = 0.0
 	_rescue.sweep_sign = _rescue_sweep_sign()
-	_suppress_miss_detection = true
+	miss.is_suppressed = true
 
 	return true
 
@@ -69,10 +77,14 @@ func rescuing(delta: float) -> void:
 		return
 
 	_rescue.active = false
-	_suppress_miss_detection = false
+	miss.is_suppressed = false
 
 
 func _on_tier_advanced(_ball: Ball, _new_tier: int) -> void:
+	_rescue_available = true
+
+
+func _on_miss_counted(_ball: Ball) -> void:
 	_rescue_available = true
 
 
@@ -101,16 +113,6 @@ func _attract(delta: float) -> void:
 	)
 
 	linear_velocity = current_direction.rotated(turn_radians) * linear_velocity.length()
-
-
-func _on_miss_zone_body_entered(body: Node) -> void:
-	if body == self and rescue():
-		return
-
-	super._on_miss_zone_body_entered(body)
-
-	if body == self and not _suppress_miss_detection:
-		_rescue_available = true
 
 
 func _rescue_sweep_sign() -> float:

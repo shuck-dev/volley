@@ -54,6 +54,15 @@ func test_comeback_ball_can_rescue_again_after_miss() -> void:
 	assert_true(ball.rescue())
 
 
+func test_thrown_comeback_ball_keeps_rescue_in_miss_zone() -> void:
+	var ball: ComebackBall = _add_ball(ComebackScene)
+	ball.throw.start()
+
+	_zone.body_entered.emit(ball)
+
+	assert_true(ball.rescue())
+
+
 func _add_ball(scene: PackedScene) -> Ball:
 	var ball: Ball = add_child_autofree(scene.instantiate())
 	ball.register_miss_zone(_zone)
