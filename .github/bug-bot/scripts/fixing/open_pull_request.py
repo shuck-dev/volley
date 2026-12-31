@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 
 from bot_review import mask_in_log, mint_installation_token
 from patch import git, refusal_reasons, split_paths
-from report import fenced
+from run_record import fenced
 from secret_check import CANARY, holds_secret
 from stages import PROOF_TEST
 from sync_bot_approved_label import github_api

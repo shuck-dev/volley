@@ -38,7 +38,7 @@ class PublishedTextTests(unittest.TestCase):
         return "".join((
             report.summary_text(pick, run, False),
             report.document_title(pick, run),
-            report.document_body(pick, run, "https://example.test/run/1"),
+            report.document_body(pick, run, "https://example.test/run/1", ""),
         ))
 
     def test_clean_text_is_published(self) -> None:
@@ -103,7 +103,7 @@ class StageRecordTests(unittest.TestCase):
             prompt = Path(folder) / "prompt.md"
             prompt.write_text("prompt")
             values = {
-                "OUT_DIR": folder, "STAGED_DIR": folder, "STAGE": "root-cause", "MAX_TURNS": "1",
+                "OUT_DIR": folder, "STAGED_DIR": folder, "STAGE": "root-cause", "MAX_TURNS": "1", "MAX_MINUTES": "1",
                 "MAX_BUDGET_USD": "1", "PROMPT_FILE": str(prompt), "VOLLEY_AI_DIR": folder, **(environment or {}),
             }
 

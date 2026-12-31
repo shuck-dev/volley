@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Stage the memory, skills and agents the bug bot may read into a folder that becomes its working folder.
-Usage: stage.py <volley-ai checkout> <staged folder>. Nothing outside the lists below is copied."""
+Usage: stage.py <volley-ai checkout> <staged folder> [<fix model>]. Nothing outside the lists below is copied."""
 
 import json
 import shutil
@@ -110,8 +110,6 @@ def stage(ai_dir, staged_dir):
     for path in sorted((BOT_DIR / "agents").glob("*.md")):
         agents[path.stem] = agent_definition(path.read_text(), allowed_tools)
 
-    (staged_dir / AGENTS_FILE).write_text(json.dumps(agents))
-
     return agents
 
 
@@ -120,6 +118,11 @@ def main():
     staged_dir = Path(sys.argv[2]).resolve()
     staged_dir.mkdir(parents=True, exist_ok=True)
     agents = stage(ai_dir, staged_dir)
+
+    if len(sys.argv) > 3:
+        agents[STAGES["fix"]["agent"]]["model"] = sys.argv[3]
+
+    (staged_dir / AGENTS_FILE).write_text(json.dumps(agents))
     print(f"Staged {len(SKILLS)} skills, {len(TRUNKS)} trunks and {len(agents)} agents into {staged_dir}.")
 
     return 0

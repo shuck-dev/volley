@@ -16,6 +16,8 @@ from stages import PROOF_TEST
 
 # GUT starts a failure with this when the test hit an engine or script error rather than its own assertion.
 CRASH_PREFIX = "Unexpected Errors"
+SHOWN_FAILURES = 3
+FAILURE_LIMIT = 800
 PROVEN = "Proven. The proof test fails without the fix and the whole suite passes with it."
 
 
@@ -74,6 +76,17 @@ def fixed_problem(results, exit_code, bug_test):
     return None if exit_code == 0 else "the suite's output held errors or orphans"
 
 
+def failure_details(results):
+    """Return the first failed tests with their failure text, so a later attempt can see what went wrong."""
+
+    if results is None:
+        return ""
+
+    shown = failed_tests(results)[:SHOWN_FAILURES]
+
+    return "".join(f"\n\n{name}\n{results[name]['failure'][:FAILURE_LIMIT]}" for name in shown)
+
+
 def apply_patch(patch_file, *options):
     subprocess.run(["git", "apply", *options, str(patch_file)], check=True)
 
@@ -96,21 +109,24 @@ def prove(patch_file, bug_test):
 
     # The other tests go in with the fix, as a unit test of a function the fix adds cannot load without it.
     apply_patch(patch_file, f"--include={PROOF_TEST}")
-    problem = unfixed_problem(run_suite()[0], bug_test)
+    results, _ = run_suite()
+    problem = unfixed_problem(results, bug_test)
 
     if problem:
-        return f"Without the fix, {problem}."
+        return f"Without the fix, {problem}.{failure_details(results)}"
 
     apply_patch(patch_file, f"--exclude={PROOF_TEST}")
-    problem = fixed_problem(*run_suite(), bug_test)
+    results, exit_code = run_suite()
+    problem = fixed_problem(results, exit_code, bug_test)
 
     if problem:
-        return f"With the fix, {problem}."
+        return f"With the fix, {problem}.{failure_details(results)}"
 
     apply_patch(patch_file, "--reverse", f"--exclude={PROOF_TEST}")
-    problem = unfixed_problem(run_suite()[0], bug_test)
+    results, _ = run_suite()
+    problem = unfixed_problem(results, bug_test)
 
-    return f"With the fix reverted, {problem}." if problem else None
+    return f"With the fix reverted, {problem}.{failure_details(results)}" if problem else None
 
 
 def main():

@@ -3,19 +3,21 @@
 
 import json
 import os
-import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "fixing"))
 
 import selection
+from attempts import all_attempts_text, read_attempts, was_cut_short
+from hand_off import is_handed_off
 from issue_state import move_issue, read_issue
 from raise_carnivals import post_graphql
+from run_record import bot_tried, fenced
 from secret_check import CANARY, holds_secret
-from stages import CAP_SUBTYPES, GAVE_UP_SUBTYPES
+from stages import CAP_SUBTYPES
 
-TEXT_LIMIT = 2000
 WITHHELD_NOTE = "The model or issue text held something that looks like a secret, so it was withheld."
 DOCUMENT_MUTATION = """
 mutation($input: DocumentCreateInput!) { documentCreate(input: $input) { success } }
@@ -28,16 +30,6 @@ mutation($issueId: String!, $url: String!) {
 """
 
 
-def fenced(text, limit=TEXT_LIMIT):
-    """Put model or issue text in a code fence, capped, so nothing in it renders as a link or image."""
-
-    shown = text if len(text) <= limit else text[:limit] + " [cut]"
-    longest_run = max((len(run) for run in re.findall(r"`+", shown)), default=0)
-    fence = "`" * max(3, longest_run + 1)
-
-    return f"{fence}text\n{shown}\n{fence}"
-
-
 def reproduction_verdict(output):
     return "A headless test can reproduce it." if output["headless_reproducible"] else "No headless test can reproduce it."
 
@@ -47,7 +39,7 @@ def diagnosis_body(run):
 
     if output is None:
         if run["subtype"] in CAP_SUBTYPES:
-            reason = f"Stopped at its turn or budget cap ({run['subtype']}) before a final answer."
+            reason = f"Stopped at its turn, budget or time cap ({run['subtype']}) before a final answer."
         else:
             reason = f"Finished ({run['subtype']}) without a structured answer."
 
@@ -89,10 +81,15 @@ def summary_text(pick, run, dry_run):
     return f"{heading(dry_run)}\n\nIssue title:\n\n{fenced(pick['title'])}\n\n{diagnosis_body(run)}\n\n{usage}\n"
 
 
-def bot_tried(run):
-    """Return whether the run got as far as working the bug, so an outage or usage limit is false."""
+def fix_was_cut_short(run, attempts, is_second_owed):
+    """Return whether a bug handed to the fix stage lacks an attempt it was owed, or its last one says nothing about it."""
 
-    return run["withheld"] or not run["failed"] or run["subtype"] in GAVE_UP_SUBTYPES
+    if not is_handed_off(run):
+        return False
+
+    owed = "second" if is_second_owed else "first"
+
+    return owed not in attempts or was_cut_short(attempts[owed])
 
 
 def document_title(pick, run):
@@ -105,15 +102,22 @@ def document_title(pick, run):
     return f"{subject}: {outcome} {selection.BOT_DOCUMENT_SUFFIX}"
 
 
-def document_body(pick, run, run_url):
+def document_body(pick, run, run_url, attempts):
+    """Return the document's text, ending with the attempts at a fix when there were any."""
+
     shown = WITHHELD_NOTE if is_withheld(pick, run) else diagnosis_body(run)
     retry = "Delete this document to have the bot try the bug again."
+    body = f"{shown}\n\nStop reason: {run['subtype']}.\n\n[Bug bot run]({run_url})\n\n{retry}\n"
 
-    return f"{shown}\n\nStop reason: {run['subtype']}.\n\n[Bug bot run]({run_url})\n\n{retry}\n"
+    if not attempts:
+        return body
+
+    return f"{body}\n{WITHHELD_NOTE if holds_secret(attempts, CANARY) else attempts}\n"
 
 
-def write_document(api_key, pick, run, run_url):
-    fields = {"issueId": pick["id"], "title": document_title(pick, run), "content": document_body(pick, run, run_url)}
+def write_document(api_key, pick, run, run_url, attempts):
+    content = document_body(pick, run, run_url, attempts)
+    fields = {"issueId": pick["id"], "title": document_title(pick, run), "content": content}
     data = post_graphql(api_key, DOCUMENT_MUTATION, {"input": fields})
 
     if data["documentCreate"]["success"] is not True:
@@ -181,20 +185,24 @@ def main():
 
             return 1 if withheld else 0
 
-        if not bot_tried(run):
+        attempts = read_attempts(Path(os.environ["ATTEMPTS_DIR"]))
+        pull_request = os.environ["PULL_REQUEST"]
+
+        is_second_owed = os.environ["SECOND_OWED"] == "true"
+
+        if not bot_tried(run) or (not pull_request and fix_was_cut_short(run, attempts, is_second_owed)):
             release_bug(pick, summary, "The run ended before the bug could be tried, so no document was written.")
 
             return 1
 
         try:
-            write_document(os.environ["LINEAR_API_KEY"], pick, run, os.environ["RUN_URL"])
+            write_document(os.environ["LINEAR_API_KEY"], pick, run, os.environ["RUN_URL"], all_attempts_text(attempts))
         except Exception:
             summary.write("\nLinear document write failed.\n")
             release_bug(pick, summary, "The document write failed.")
             raise
 
         summary.write("\nLinear document written.\n")
-        pull_request = os.environ["PULL_REQUEST"]
 
         if pull_request:
             link_pull_request(os.environ["LINEAR_API_KEY"], pick, pull_request)

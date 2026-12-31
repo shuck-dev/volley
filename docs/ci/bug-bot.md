@@ -1,14 +1,28 @@
 # Overnight bug bot
 
-A GitHub Action diagnoses a triaged bug and, where a headless test can prove a fix, opens a draft pull request with it. The workflow is `.github/workflows/bug-bot.yml` and its parts live in `.github/bug-bot/`.
+A GitHub Action diagnoses a triaged bug and, where a headless test can prove a fix, opens a draft pull request with it. The workflow is `.github/workflows/bug-bot.yml`, which calls `bug-bot-fix.yml` for each attempt at a fix. Their parts live in `.github/bug-bot/`.
 
 ## What a run does
 
 1. **Pick** (no model). While five open pull requests carry the `bug` label, the run stops here and takes no bug. Otherwise the script takes the next eligible bug: in Ready or the Vault, with the `bug` label in the `tech` group, no assignee, a synced GitHub issue, no linked pull request and no bug bot document. Highest Linear priority goes first, then oldest, with no priority last.
 2. **Root-cause analysis** (read-only). The `root-cause-analyst` agent traces the bug to a file and line and says whether a headless test could reproduce it. The job summary shows the diagnosis, and a real run also writes it to the issue as a Linear document.
 3. **Fix**, when the diagnosis hands the bug off. A bug is handed off when its cause is traced to a line and a headless test should fail on it. A fix that changes the save file or leaves a design decision open stays a diagnosis. The `bug-fixer` agent writes a proof test that fails because of the bug, the narrowest fix, and any unit tests the fix should leave behind. The proof stays out of the pull request, so it can cover a case too rare to keep. Its edits become a patch, shown in the job summary. The agent gives up when no headless test can fail on the bug or the fix needs a design decision.
-4. **Prove** (no model). On a clean checkout, the script runs the whole suite three times: with the proof alone, with the fix and its tests added, and with those reverted. Without the fix, only the proof may fail, on its own assertion. With the fix, every test must pass. The job summary shows the verdict.
-5. **Open a draft pull request** (no model), for a proven fix. The script applies the patch without its proof test, gives each new script a `.uid` file, and pushes `bug/<issue number>-<title>` as `volley-bug-bot`. The pull request's title is the model's wording when that is plain and short, and otherwise the issue's title. The model's summary sits in a code fence, marked as unchecked.
+4. **Prove** (no model). On a clean checkout, the script runs the whole suite three times: with the proof alone, with the fix and its tests added, and with those reverted. Without the fix, only the proof may fail, on its own assertion. With the fix, every test must pass. The job summary shows the verdict, with the errors of up to three failed tests.
+5. **Fix and prove again**, when the first attempt fails. The table below sets out which failures earn a second attempt. The agent starts from a clean checkout and reads the first attempt's summary, patch and result.
+6. **Open a draft pull request** (no model), for a proven fix. The script applies the patch without its proof test, gives each new script a `.uid` file, and pushes `bug/<issue number>-<title>` as `volley-bug-bot`. The pull request's title is the model's wording when that is plain and short, and otherwise the issue's title. The model's summary sits in a code fence, marked as unchecked.
+
+The analysis and the first fix run on Sonnet. The second fix runs on Opus, because it also has to work out why the first one failed. Each stage's log ends with the model that ran it.
+
+| How the first attempt ends | What happens next |
+| - | - |
+| The fix is proven | The draft pull request opens |
+| The fix is not proven, or the suite runs past 15 minutes | Second attempt |
+| The patch is refused, the stage stops at its turn, budget or time cap, or it gives no answer | Second attempt |
+| The agent gives up, because no headless test can fail on the bug or the fix needs a design decision | The run ends with its report |
+| An outage, a usage limit, or a container that cannot start | The job fails, and a later run can pick the bug again |
+| Text that looks like a secret | The job fails, and the run ends with its report |
+
+A second attempt that fails ends the run with its report. The report returns the bug to the state it came from.
 
 The schedule, the nightly count and token cap, the Linear comment and the independent review come next. The schedule needs a retry limit, because a refusal, an over-long prompt or a repeated job timeout leaves no document and the same bug would come first every night.
 
@@ -26,9 +40,9 @@ A real run opens a pull request only when it was started on `main`, because anot
 
 ### The bug bot document
 
-A real run that tries a bug leaves a Linear document on the issue, with a title ending in `(bug bot)`. The document holds the diagnosis, or what the bot has when there is none. The picker skips every bug holding such a document, including a bug named in `issue`. To have the bot try a bug again, delete the document.
+A real run that tries a bug leaves a Linear document on the issue, with a title ending in `(bug bot)`. The document holds the diagnosis, or what the bot has when there is none. Each attempt at a fix follows, with its summary, patch and result. The picker skips every bug holding such a document, including a bug named in `issue`. To have the bot try a bug again, delete the document.
 
-A run that stops at its turn or budget cap has tried the bug. If an outage or the subscription usage limit ends the analysis, then the bot writes no document and a later run can pick the bug again. The same applies when the analysis produces no run record or the document write fails.
+A run that stops at its turn, budget or time cap has tried the bug. If an outage or the subscription usage limit ends the analysis or the last fix, then the bot writes no document and a later run can pick the bug again. The same applies when either one leaves no run record, the last patch gets no verdict or the document write fails.
 
 ### Secrets in the text
 
@@ -44,7 +58,7 @@ Keep `BUG_BOT_APP_ID` and `BUG_BOT_APP_PRIVATE_KEY` as secrets of the `bug-bot` 
 
 ## What the agent can reach
 
-Only the pick and report jobs hold `LINEAR_API_KEY`, and the report job holds it only on a real run. Only the Claude steps hold `CLAUDE_CODE_OAUTH_TOKEN`, and they sit in the root-cause job. The agent has no push credential and no Linear key. Only the job that opens the pull request holds the `volley-bug-bot` App's key, and only on a real run, through the `bug-bot` environment. That job checks the patch's paths again and never runs the code in it, so it does not start Godot either.
+Only the pick and report jobs hold `LINEAR_API_KEY`, and the report job holds it only on a real run. Only the Claude steps hold `CLAUDE_CODE_OAUTH_TOKEN`, and they sit in the root-cause job and the two fix jobs. The agent has no push credential and no Linear key. Only the job that opens the pull request holds the `volley-bug-bot` App's key, and only on a real run, through the `bug-bot` environment. That job checks the patch's paths again and never runs the code in it, so it does not start Godot either.
 
 The pick job's `LINEAR_API_KEY` now writes, because it moves the bug to Dispatched, and any account with write access to the repository can dispatch a branch that uses it. No environment guards that key yet. The workflow runs on `workflow_dispatch` only and never on `pull_request`, because a pull request trigger would expose the secrets. `carnival-urgent.yml` stays off pull request for the same reason.
 
@@ -52,7 +66,7 @@ The pick job's `LINEAR_API_KEY` now writes, because it moves the bug to Dispatch
 
 The full volley-ai checkout moves out of the workspace before the run, and only the hooks use it. A read preflight first checks a decoy process whose only environment variable is a fake canary. If the agent reads that canary, the job fails before any real file is touched. Once the decoy read is blocked, a second run checks the real environ files and `/proc/self/status`. Claude Code also scrubs credentials from any subprocess it starts.
 
-The prompt carries only the issue identifier, title and description, wrapped as untrusted content. Comments and attachments stay out.
+The prompt carries only the issue identifier, title and description, wrapped as untrusted content. Comments and attachments stay out. The diagnosis and the first attempt are wrapped the same way, because the issue's text could have steered the model that wrote them.
 
 ### What the fix stage can change
 
@@ -79,4 +93,4 @@ The staged folder holds seven skills, the trunks `trunk_volley`, `trunk_dev_cycl
 
 A broken hook fails open inside Claude Code, so a preflight runs each kept hook on a known-bad input and fails the job unless it blocks. It also fails if `settings.json` holds no hooks. The hook set is wired for later stages. The root-cause and fix stages have no Bash or web tools, so none of these hooks can fire in them. The hook scripts run from the volley-ai checkout at the reviewed sha. Whether `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` also scrubs hook subprocesses is unconfirmed, so hook code at the pinned `BUG_BOT_VOLLEY_AI_REF` is trusted with the run's environment.
 
-The workflow pins Claude Code to `2.1.353`, past v2.1.217, where `--max-budget-usd` is enforced. The dollar figure is a client-side estimate and whether an OAuth login honours it is unconfirmed, so `--max-turns` backs it up.
+`.github/bug-bot/setup/action.yml` pins Claude Code to `2.1.353`, past v2.1.217, where `--max-budget-usd` is enforced. The dollar figure is a client-side estimate and whether an OAuth login honours it is unconfirmed, so `--max-turns` backs it up.

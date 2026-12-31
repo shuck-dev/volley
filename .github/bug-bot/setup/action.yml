@@ -1,0 +1,59 @@
+name: Set up a bug bot stage
+description: Install Claude Code, stage what the agent may read, and check the hooks. Run it after checking out volley.
+
+inputs:
+  volley-ai-ref:
+    description: The reviewed volley-ai commit the skills, agents and hooks come from
+    required: true
+  fix-model:
+    description: The model the fix agent runs on
+    required: false
+    default: sonnet
+
+runs:
+  using: composite
+  steps:
+    - name: Require a reviewed volley-ai ref
+      shell: bash
+      env:
+        VOLLEY_AI_REF: ${{ inputs.volley-ai-ref }}
+      run: python3 .github/bug-bot/scripts/staging/require_ref.py
+
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: shuck-dev/volley-ai
+        ref: ${{ inputs.volley-ai-ref }}
+        path: volley-ai
+        persist-credentials: false
+
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: pick
+        path: ${{ runner.temp }}/pick
+
+    - name: Install Claude Code
+      shell: bash
+      env:
+        CLAUDE_CODE_VERSION: "2.1.353"
+      run: |
+        npm install --prefix "$RUNNER_TEMP/claude-code" "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+        echo "$RUNNER_TEMP/claude-code/node_modules/.bin" >> "$GITHUB_PATH"
+
+    - name: Stage the memory, skills and agents
+      shell: bash
+      env:
+        FIX_MODEL: ${{ inputs.fix-model }}
+      run: |
+        python3 .github/bug-bot/scripts/staging/stage.py "$GITHUB_WORKSPACE/volley-ai" "$RUNNER_TEMP/staged" "$FIX_MODEL"
+        "$GITHUB_WORKSPACE/volley-ai/scripts/memory/lint-graph-edges.sh" --tree > "$RUNNER_TEMP/tree.txt"
+
+    # The agent can read the workspace, so the full checkout moves out and only the hooks use it.
+    - name: Move volley-ai out of the workspace
+      shell: bash
+      run: |
+        mv "$GITHUB_WORKSPACE/volley-ai" "$RUNNER_TEMP/volley-ai"
+        echo "VOLLEY_AI_DIR=$RUNNER_TEMP/volley-ai" >> "$GITHUB_ENV"
+
+    - name: Preflight the hooks
+      shell: bash
+      run: python3 .github/bug-bot/scripts/preflight/hooks.py

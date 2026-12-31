@@ -1,0 +1,161 @@
+name: Bug Bot Fix
+
+# One attempt at a fix and its proof. bug-bot.yml calls it for the first attempt and again when that one fails.
+on:
+  workflow_call:
+    inputs:
+      attempt:
+        description: The name of this attempt, which its artifacts carry
+        required: true
+        type: string
+      earlier-attempt:
+        description: The name of the failed attempt to learn from, blank for the first
+        required: false
+        type: string
+        default: ""
+      model:
+        description: The model that writes the fix
+        required: true
+        type: string
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN:
+        required: true
+    outputs:
+      proven:
+        description: Whether the fix was proven
+        value: ${{ jobs.prove.outputs.proven == 'true' }}
+      retry:
+        description: Whether another attempt could go better
+        value: ${{ jobs.fix.outputs.retry == 'true' || jobs.prove.outputs.proven == 'false' }}
+
+permissions:
+  contents: read
+
+env:
+  FIX_MAX_TURNS: "60"
+  FIX_MAX_BUDGET_USD: "4"
+  FIX_MAX_MINUTES: "30"
+  GODOT_VERSION: "4.7.2"
+
+jobs:
+  # No push credential or Linear key reaches this job, and only the Claude steps hold the Claude token.
+  fix:
+    name: Write the fix
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    outputs:
+      patched: ${{ steps.patch.outputs.patched }}
+      retry: ${{ steps.patch.outputs.retry }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up the stage
+        uses: ./.github/bug-bot/setup
+        with:
+          volley-ai-ref: ${{ vars.BUG_BOT_VOLLEY_AI_REF }}
+          fix-model: ${{ inputs.model }}
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: root-cause
+          path: ${{ runner.temp }}/root-cause
+
+      # Merging puts the files in one folder whether the attempt left a proof or not.
+      - name: Fetch the earlier attempt
+        if: inputs.earlier-attempt != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: "*-${{ inputs.earlier-attempt }}"
+          merge-multiple: true
+          path: ${{ runner.temp }}/attempts/${{ inputs.earlier-attempt }}
+
+      - name: Build the prompt
+        env:
+          EARLIER_ATTEMPT: ${{ inputs.earlier-attempt }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/fix"
+          python3 .github/bug-bot/scripts/staging/prompt.py .github/bug-bot/fix.md "$RUNNER_TEMP/pick/pick.json" "$RUNNER_TEMP/tree.txt" "$RUNNER_TEMP/staged" "$RUNNER_TEMP/root-cause/run.json" "$RUNNER_TEMP/attempts" "$EARLIER_ATTEMPT" > "$RUNNER_TEMP/fix/prompt.md"
+
+      - name: Preflight the read permissions
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          STAGED_DIR: ${{ runner.temp }}/staged
+        run: python3 .github/bug-bot/scripts/preflight/reads.py
+
+      - name: Preflight the edit permissions
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          STAGED_DIR: ${{ runner.temp }}/staged
+        run: python3 .github/bug-bot/scripts/preflight/edits.py
+
+      # The next step judges how this one ended, so a failure here does not end the job.
+      - name: Write the fix
+        id: write
+        continue-on-error: true
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          STAGE: fix
+          MAX_TURNS: ${{ env.FIX_MAX_TURNS }}
+          MAX_BUDGET_USD: ${{ env.FIX_MAX_BUDGET_USD }}
+          MAX_MINUTES: ${{ env.FIX_MAX_MINUTES }}
+          STAGED_DIR: ${{ runner.temp }}/staged
+          OUT_DIR: ${{ runner.temp }}/fix
+          PROMPT_FILE: ${{ runner.temp }}/fix/prompt.md
+        run: python3 .github/bug-bot/scripts/run_stage.py
+
+      - name: Collect the patch
+        id: patch
+        run: python3 .github/bug-bot/scripts/fixing/patch.py "$RUNNER_TEMP/fix"
+
+      - name: Hand the attempt to the later jobs
+        if: ${{ !cancelled() && steps.write.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fix-${{ inputs.attempt }}
+          path: |
+            ${{ runner.temp }}/fix/run.json
+            ${{ runner.temp }}/fix/fix.patch
+            ${{ runner.temp }}/fix/verdict.txt
+          retention-days: 7
+          overwrite: true
+
+  # This job runs code the model wrote, so it holds no secret.
+  # The script sandbox.sh keeps that code from the runner's cache token.
+  prove:
+    name: Prove the fix
+    needs: fix
+    if: needs.fix.outputs.patched == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    outputs:
+      proven: ${{ steps.prove.outputs.proven }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: fix-${{ inputs.attempt }}
+          path: ${{ runner.temp }}/fix
+
+      - name: Install Godot
+        run: bash .github/scripts/install_godot.sh "${GODOT_VERSION}-stable"
+
+      - name: Run the suite without and with the fix
+        id: prove
+        run: bash .github/bug-bot/scripts/fixing/sandbox.sh "$RUNNER_TEMP/fix" "$RUNNER_TEMP/proof/proof.txt"
+
+      - name: Hand the verdict to the later jobs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: proof-${{ inputs.attempt }}
+          path: ${{ runner.temp }}/proof/proof.txt
+          retention-days: 7
+          overwrite: true
