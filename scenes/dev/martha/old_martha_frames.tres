@@ -1,7 +1,7 @@
 [gd_resource type="SpriteFrames" format=3 uid="uid://b1fsxboeiib23"]
 
-[ext_resource type="Texture2D" uid="uid://bf5q1h6r3rsgm" path="res://scenes/dev/martha/old_martha_ready_grounded.png" id="1_grounded"]
-[ext_resource type="Texture2D" uid="uid://c8s5rslfog4ko" path="res://scenes/dev/martha/old_martha_ready_flying.png" id="2_flying"]
+[ext_resource type="Texture2D" uid="uid://bf5q1h6r3rsgm" path="res://assets/sprites/martha/reference/old_martha_ready_grounded.png" id="1_grounded"]
+[ext_resource type="Texture2D" uid="uid://c8s5rslfog4ko" path="res://assets/sprites/martha/reference/old_martha_ready_flying.png" id="2_flying"]
 
 [resource]
 animations = [{
