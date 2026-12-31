@@ -20,7 +20,7 @@ NO_PRIORITY = 0
 BOT_DOCUMENT_SUFFIX = "(bug bot)"
 
 RUN_ADDRESS_START = "https://github.com/shuck-dev/volley/actions/runs/"
-GITHUB_ISSUE_ADDRESS =re.compile(r"https://github\.com/shuck-dev/volley/issues/([0-9]+)")
+GITHUB_ISSUE_ADDRESS = re.compile(r"https://github\.com/shuck-dev/volley/issues/([0-9]+)")
 
 
 def has_bug_label(issue):
