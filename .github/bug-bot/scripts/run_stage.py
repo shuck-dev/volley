@@ -33,6 +33,8 @@ def permission_flags(stage_name, workspace):
     # An Edit rule covers the Write tool too, and a double slash starts an absolute path.
     edits = [f"Edit(/{workspace}/{folder}/**)" for folder in stage["editable"]]
     protected = [f"Edit(/{workspace}/{folder}/**)" for folder in PROTECTED_FOLDERS]
+    # A hidden file or folder could hold settings that git or another tool obeys.
+    protected += [f"Edit(/{workspace}/{folder}/**/{name})" for folder in stage["editable"] for name in (".*", ".*/**")]
 
     return [
         "--tools", stage["tools"],
@@ -178,6 +180,9 @@ def summarise_run(stream_text, timed_out=False):
 
     return {
         "model": start.get("model", "unknown model"),
+        "failed_servers": [
+            server["name"] for server in start.get("mcp_servers") or [] if server.get("status") == "failed"
+        ],
         "subtype": result["subtype"],
         "failed": result["is_error"] and result["subtype"] not in CAP_SUBTYPES,
         "num_turns": result.get("num_turns", 0),
@@ -237,6 +242,11 @@ def main():
     # The run record is uploaded as an artifact, and only this job knows the Claude token's value.
     run = withhold_secrets(run)
     (out_dir / "run.json").write_text(json.dumps(run))
+
+    # The prove job still decides, so an agent that had to write blind does not fail the stage.
+    if run["failed_servers"]:
+        print("::error::The run_tests tool did not start, so the agent could not run its tests.")
+
     usage = f"{run['num_turns']} turns, {run['billable_tokens']} billable tokens, ${run['cost_usd']}"
     print(f"{run['subtype']}: {usage}, {run['model']}.")
 

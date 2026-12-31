@@ -133,6 +133,13 @@ class ProveEditsTests(unittest.TestCase):
 
         self.assertIn("says nothing about your edits", suite_server.prove_edits("test_a"))
 
+    def test_server_outlives_run_that_breaks(self) -> None:
+        with mock.patch.object(suite_server, "prove_edits", side_effect=subprocess.CalledProcessError(1, "git")):
+            answer = suite_server.SuiteServer().run_tests({"proof_test_name": "test_a"})
+
+        self.assertIn("says nothing about your edits", answer)
+        self.assertIn("Runs left", answer)
+
     def test_checks_that_start_godot_are_left_out(self) -> None:
         Path(patch.PROOF_TEST).write_text("extends GutTest\n")
         suite_server.prove_edits("test_a")

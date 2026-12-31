@@ -13,8 +13,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from code_rules import broken_rules
-from patch import collect_edits, refusal_reasons
+from patch import refusal_reasons
 from secret_check import CANARY, clean_environment, redact
+from workspace_edits import clone_clean, collect_edits
 
 SANDBOX = Path(__file__).resolve().parent / "sandbox.sh"
 MAX_RUNS = 8
@@ -39,27 +40,22 @@ TOOL = {
 def prove_edits(proof_test_name):
     """Prove the workspace's edits on a clean copy of its last commit, and return the verdict."""
 
-    paths, patch_text, _ = collect_edits()
-    reasons = refusal_reasons(paths, patch_text)
-
-    if reasons:
-        return f"The patch would be refused: {', and '.join(reasons)}."
-
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
         fix, checkout, verdict_file = root / "fix", root / "checkout", root / "proof.txt"
+        paths, patch_text, not_game = collect_edits(Path.cwd(), root / "edited")
+        reasons = refusal_reasons([*paths, *not_game], patch_text)
+
+        if reasons:
+            return f"The patch would be refused: {', and '.join(reasons)}."
+
         fix.mkdir()
         (fix / "fix.patch").write_text(patch_text)
         (fix / "run.json").write_text(json.dumps({"structured_output": {"proof_test_name": proof_test_name}}))
-
-        # The art stays as pointers, as it does in the prove job's checkout.
-        subprocess.run(
-            ["git", "clone", "--quiet", str(Path.cwd()), str(checkout)],
-            check=True, capture_output=True, env=clean_environment(GIT_LFS_SKIP_SMUDGE="1"),
-        )
+        clone_clean(Path.cwd(), checkout)
         completed = subprocess.run(
             ["bash", str(SANDBOX), str(fix), str(verdict_file)],
-            check=False, capture_output=True, text=True,
+            check=False, stdin=subprocess.DEVNULL, capture_output=True, text=True,
             env=clean_environment(
                 RUNNER_TEMP=folder, GITHUB_WORKSPACE=str(checkout),
                 GITHUB_OUTPUT=str(root / "output.txt"), GITHUB_STEP_SUMMARY=str(root / "summary.md"),
@@ -93,7 +89,13 @@ class SuiteServer:
 
         self.runs += 1
 
-        return f"{prove_edits(name)}\n\nRuns left: {MAX_RUNS - self.runs}."
+        try:
+            verdict = prove_edits(name)
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            # The server outlives a broken run, as the agent has no other way to run code.
+            verdict = redact(f"The run broke, so it says nothing about your edits. {type(error).__name__}: {error}", CANARY)
+
+        return f"{verdict}\n\nRuns left: {MAX_RUNS - self.runs}."
 
     def answer(self, request):
         """Return the result for a request, or None for a method the server does not have."""

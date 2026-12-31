@@ -12,19 +12,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from secret_check import clean_environment
 from stages import PROOF_TEST
+from workspace_edits import run
 
-# The first two start Godot on the patch's code, which only the sealed container may do.
-# The rest check files no fix can change, or need a tool this job does not install.
-LEFT_OUT = ("gut", "script-warnings", "ci-tests", "gitleaks", "pip-audit")
+# These start Godot on the patch's code, which only the sealed container may do.
+RUNS_THE_CODE = ("gut", "script-warnings")
+# Ruff and shellcheck obey settings beside the files they read, and a hostile one could name any file on the machine.
+OBEYS_SETTINGS = ("ruff", "shellcheck")
+# These check files no fix can change, or need a tool this job does not install.
+NOT_NEEDED = ("ci-tests", "gitleaks", "pip-audit")
 # Without this, lefthook stops at the first broken rule.
 LOCAL_SETTINGS = "pre-commit:\n  piped: false\n"
 # Lefthook's own lines, around what the checks print.
 NOISE = re.compile(r"exit status \d+|│.*|^summary:.*|^\s*[✓✗─].*")
 RULES_LIMIT = 2000
-
-
-def run_git(checkout, *arguments):
-    subprocess.run(["git", *arguments], check=True, capture_output=True, cwd=checkout, env=clean_environment())
 
 
 def readable(output):
@@ -40,12 +40,12 @@ def broken_rules(checkout, patch_file):
 
     Lefthook formats the checkout's copy as it goes, so formatting is never one of them."""
 
-    run_git(checkout, "apply", "--index", f"--exclude={PROOF_TEST}", str(patch_file))
+    run("git", "apply", "--index", f"--exclude={PROOF_TEST}", str(patch_file), folder=checkout)
     (checkout / "lefthook-local.yml").write_text(LOCAL_SETTINGS)
     completed = subprocess.run(
         ["lefthook", "run", "pre-commit", "--no-auto-install"],
-        check=False, capture_output=True, text=True, cwd=checkout,
-        env=clean_environment(LEFTHOOK_EXCLUDE=",".join(LEFT_OUT), NO_COLOR="1"),
+        check=False, stdin=subprocess.DEVNULL, capture_output=True, text=True, cwd=checkout,
+        env=clean_environment(LEFTHOOK_EXCLUDE=",".join(RUNS_THE_CODE + OBEYS_SETTINGS + NOT_NEEDED), NO_COLOR="1"),
     )
 
     if completed.returncode == 0:

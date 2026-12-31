@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -22,6 +23,7 @@ from attempts import (
 from run_record import bot_tried, fenced
 from secret_check import CANARY, holds_secret
 from stages import EDITABLE_FOLDERS, PROOF_TEST, PROTECTED_FOLDERS, TEST_FOLDER
+from workspace_edits import collect_edits, is_game_file
 
 SECRET_REASON = "it holds something that looks like a secret"
 LFS_POINTER = "version https://git-lfs.github.com/spec/"
@@ -32,11 +34,9 @@ def is_inside(path, folders):
 
 
 def is_editable(path):
-    """Return whether the fix may change this path. A dotfile could change how git shows the patch."""
+    """Return whether the fix may change this path. Any other type of file could hold settings that a tool obeys."""
 
-    hidden = any(part.startswith(".") for part in path.split("/"))
-
-    return is_inside(path, EDITABLE_FOLDERS) and not is_inside(path, PROTECTED_FOLDERS) and not hidden
+    return is_game_file(path) and is_inside(path, EDITABLE_FOLDERS) and not is_inside(path, PROTECTED_FOLDERS)
 
 
 def is_test(path):
@@ -49,7 +49,7 @@ def refusal_reasons(paths, patch_text):
     # The repr keeps a line break in a file name from starting a workflow command.
     outside = [repr(path) for path in sorted(paths) if not is_editable(path)]
     rules = (
-        (bool(outside), f"it changes files outside the editable folders ({', '.join(outside)})"),
+        (bool(outside), f"it changes files that are not the game's own, or outside the editable folders ({', '.join(outside)})"),
         (PROOF_TEST not in paths, "it holds no proof test"),
         (all(is_test(path) for path in paths), "it changes no game file"),
         ("GIT binary patch" in patch_text.splitlines(), "it holds a binary file, which nobody can read here"),
@@ -69,40 +69,13 @@ def split_paths(listing):
     return [path for path in listing.split("\0") if path]
 
 
-def format_scripts():
-    """Format every changed script as the commit hook would. One that does not parse is left for the proof to refuse."""
-
-    changed = split_paths(
-        git("ls-files", "--others", "--modified", "--deduplicate", "--exclude-standard", "-z", "--", *EDITABLE_FOLDERS)
-    )
-    scripts = [path for path in changed if path.endswith(".gd") and Path(path).exists()]
-
-    if scripts:
-        subprocess.run(["gdformat", *scripts], check=False, capture_output=True)
-
-
-def collect_edits():
-    """Return the changed paths in the editable folders, their patch, and the changed paths left out of it.
-
-    Claude Code leaves files of its own at the root of the checkout, so a path elsewhere is no reason to refuse."""
-
-    git("add", "--all", "--", *EDITABLE_FOLDERS)
-    names = git("diff", "--cached", "--name-only", "--no-renames", "-z")
-    patch_text = git("diff", "--cached", "--binary", "--no-renames", "--no-ext-diff", "--no-textconv")
-    left_out = git("ls-files", "--others", "--modified", "--exclude-standard", "-z")
-
-    return split_paths(names), patch_text, split_paths(left_out)
-
-
 def write_patch(patch_file, summary):
     """Write the patch when it breaks no rule, and return the reasons it was refused."""
 
-    format_scripts()
-    paths, patch_text, left_out = collect_edits()
-    reasons = refusal_reasons(paths, patch_text)
+    with tempfile.TemporaryDirectory() as folder:
+        paths, patch_text, not_game = collect_edits(Path.cwd(), Path(folder) / "edited")
 
-    if left_out:
-        summary.write(f"\nChanged but left out of the patch:\n\n{fenced(', '.join(map(repr, left_out)))}\n")
+    reasons = refusal_reasons([*paths, *not_game], patch_text)
 
     if not reasons:
         patch_file.write_text(patch_text)

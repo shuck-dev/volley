@@ -130,7 +130,7 @@ class DryRunTests(unittest.TestCase):
 
         for editable in patch.EDITABLE_FOLDERS:
             Path(editable).mkdir(parents=True)
-            (Path(editable) / "kept.txt").write_text("before\n")
+            (Path(editable) / "kept.gd").write_text("before\n")
 
         patch.git("init", "--quiet")
         patch.git("add", "--all")
@@ -156,7 +156,7 @@ class DryRunTests(unittest.TestCase):
             return open_pull_request.main()
 
     def test_commit_holds_fix_and_new_uid_but_not_proof(self) -> None:
-        Path("scripts/kept.txt").write_text("after\n")
+        Path("scripts/kept.gd").write_text("after\n")
         Path("tests/unit/test_added.gd").write_text("extends GutTest\n")
         Path(patch.PROOF_TEST).write_text("extends GutTest\n")
 
@@ -165,7 +165,7 @@ class DryRunTests(unittest.TestCase):
         author = patch.git("log", "-1", "--format=%an%n%B")
 
         self.assertEqual(code, 0)
-        self.assertEqual(committed, ["scripts/kept.txt", "tests/unit/test_added.gd", "tests/unit/test_added.gd.uid"])
+        self.assertEqual(committed, ["scripts/kept.gd", "tests/unit/test_added.gd", "tests/unit/test_added.gd.uid"])
         self.assertRegex(Path("tests/unit/test_added.gd.uid").read_text(), re.compile(r"\Auid://[a-y0-8]{1,13}\n\Z"))
         self.assertTrue(author.startswith(f"{open_pull_request.BOT_NAME}\nfix: free the ball\n"))
         self.assertIn(f"Signed-off-by: {open_pull_request.BOT_NAME} <{open_pull_request.BOT_EMAIL}>", author)
@@ -192,14 +192,14 @@ class DryRunTests(unittest.TestCase):
             self.open_dry_run()
 
     def test_pull_request_is_refused_when_its_text_holds_secret(self) -> None:
-        Path("scripts/kept.txt").write_text("after\n")
+        Path("scripts/kept.gd").write_text("after\n")
         Path(patch.PROOF_TEST).write_text("extends GutTest\n")
 
         with self.assertRaisesRegex(RuntimeError, "looks like a secret"):
             self.open_dry_run(summary="Saw sk-ant-invented")
 
     def test_app_key_is_gone_from_environment_before_git_runs(self) -> None:
-        Path("scripts/kept.txt").write_text("after\n")
+        Path("scripts/kept.gd").write_text("after\n")
         Path(patch.PROOF_TEST).write_text("extends GutTest\n")
         os.environ["APP_KEY"] = "invented"
 

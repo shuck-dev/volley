@@ -163,6 +163,7 @@ jobs:
         run: python3 .github/bug-bot/scripts/fixing/code_rules.py "$RUNNER_TEMP/fix/fix.patch" "$RUNNER_TEMP/proof/proof.txt"
 
       - name: Hand the verdict to the later jobs
+        if: ${{ !cancelled() && steps.prove.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: proof-${{ inputs.attempt }}
