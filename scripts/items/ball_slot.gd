@@ -59,6 +59,10 @@ func _refresh() -> void:
 
 	icon.texture = icon_for(_ball_key) if is_shown else null
 
+	mouse_filter = (
+		Control.MOUSE_FILTER_IGNORE if _ball_key.is_empty() else Control.MOUSE_FILTER_STOP
+	)
+
 	mouse_default_cursor_shape = (
 		Control.CURSOR_POINTING_HAND if is_shown and not _is_locked else Control.CURSOR_ARROW
 	)
