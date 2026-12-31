@@ -4,8 +4,13 @@ extends CanvasLayer
 const PADDLE_DEV_OVERLAY_SCENE := "res://scenes/dev/paddle_dev_overlay.tscn"
 
 @export var dev_panel_container: PanelContainer
-@export var art_panel: VBoxContainer
 @export var player_sprite: PlayerSprite
+
+## The Art tab's panel of checkboxes, each showing or hiding one drawing.
+@export var art_toggles: VBoxContainer
+
+## The Art tab's panel for Martha.
+@export var martha_art_controls: MarthaArtControls
 
 @export_group("Overlay")
 @export var dev_bounce_overlay: DevBounceOverlay
@@ -126,6 +131,7 @@ func _release_court() -> void:
 	_partner_overlay = null
 	_court = null
 	soul_bound_overlay.court = null
+	martha_art_controls.set_partner(null, &"")
 	_push_paddles()
 
 
@@ -135,7 +141,7 @@ func _add_art_toggle(label: String, handler: Callable) -> void:
 	checkbox.focus_mode = Control.FOCUS_NONE
 	checkbox.toggled.connect(handler)
 
-	art_panel.add_child(checkbox)
+	art_toggles.add_child(checkbox)
 
 
 func _on_perspective_guide_toggled(pressed: bool) -> void:
@@ -171,6 +177,7 @@ func _on_partner_changed() -> void:
 	if _court.partner_paddle != null:
 		_partner_overlay = _attach_overlay(_court.partner_paddle)
 
+	martha_art_controls.set_partner(_court.partner_paddle, SaveManager.partners.active_partner)
 	_push_paddles()
 
 

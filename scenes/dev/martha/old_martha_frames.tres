@@ -1,0 +1,55 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://b1fsxboeiib23"]
+
+[ext_resource type="Texture2D" uid="uid://bf5q1h6r3rsgm" path="res://assets/sprites/martha/reference/old_martha_ready_grounded.png" id="1_grounded"]
+[ext_resource type="Texture2D" uid="uid://c8s5rslfog4ko" path="res://assets/sprites/martha/reference/old_martha_ready_flying.png" id="2_flying"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_flying")
+}],
+"loop": true,
+"name": &"flying_down",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_flying")
+}],
+"loop": true,
+"name": &"flying_up",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_flying")
+}],
+"loop": true,
+"name": &"ready_flying",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_grounded")
+}],
+"loop": true,
+"name": &"ready_grounded",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_flying")
+}],
+"loop": false,
+"name": &"swing_flying",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_grounded")
+}],
+"loop": false,
+"name": &"swing_grounded",
+"speed": 5.0
+}]

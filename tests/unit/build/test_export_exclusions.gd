@@ -81,14 +81,8 @@ func _read_shipping_exclude_filters() -> Array[String]:
 
 
 func _matches_any(path: String, patterns: Array[String]) -> bool:
-	for pattern in patterns:
-		if pattern.ends_with("*"):
-			if path.begins_with(pattern.trim_suffix("*")):
-				return true
-		elif path == pattern:
-			return true
-
-	return false
+	# The exporter matches its filters with matchn, so a wildcard counts anywhere in the pattern.
+	return patterns.any(func(pattern: String) -> bool: return path.matchn(pattern))
 
 
 func _find_files(dir_path: String, extension: String) -> Array[String]:
