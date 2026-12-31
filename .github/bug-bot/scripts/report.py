@@ -10,7 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parent / "fixing"))
 
 import selection
-from attempts import all_attempts_text
+from attempts import all_attempts_text, read_attempts, was_cut_short
+from hand_off import is_handed_off
 from issue_state import move_issue, read_issue
 from raise_carnivals import post_graphql
 from run_record import bot_tried, fenced
@@ -38,7 +39,7 @@ def diagnosis_body(run):
 
     if output is None:
         if run["subtype"] in CAP_SUBTYPES:
-            reason = f"Stopped at its turn or budget cap ({run['subtype']}) before a final answer."
+            reason = f"Stopped at its turn, budget or time cap ({run['subtype']}) before a final answer."
         else:
             reason = f"Finished ({run['subtype']}) without a structured answer."
 
@@ -78,6 +79,12 @@ def summary_text(pick, run, dry_run):
         return f"{heading(dry_run)}\n\n{WITHHELD_NOTE}\n\n{usage}\n"
 
     return f"{heading(dry_run)}\n\nIssue title:\n\n{fenced(pick['title'])}\n\n{diagnosis_body(run)}\n\n{usage}\n"
+
+
+def fix_was_cut_short(run, attempts):
+    """Return whether a bug handed to the fix stage has no attempt, or a last one that says nothing about the bug."""
+
+    return is_handed_off(run) and (not attempts or was_cut_short(list(attempts.values())[-1]))
 
 
 def document_title(pick, run):
@@ -173,21 +180,22 @@ def main():
 
             return 1 if withheld else 0
 
-        if not bot_tried(run):
+        attempts = read_attempts(Path(os.environ["ATTEMPTS_DIR"]))
+        pull_request = os.environ["PULL_REQUEST"]
+
+        if not bot_tried(run) or (not pull_request and fix_was_cut_short(run, attempts)):
             release_bug(pick, summary, "The run ended before the bug could be tried, so no document was written.")
 
             return 1
 
         try:
-            attempts = all_attempts_text(Path(os.environ["ATTEMPTS_DIR"]))
-            write_document(os.environ["LINEAR_API_KEY"], pick, run, os.environ["RUN_URL"], attempts)
+            write_document(os.environ["LINEAR_API_KEY"], pick, run, os.environ["RUN_URL"], all_attempts_text(attempts))
         except Exception:
             summary.write("\nLinear document write failed.\n")
             release_bug(pick, summary, "The document write failed.")
             raise
 
         summary.write("\nLinear document written.\n")
-        pull_request = os.environ["PULL_REQUEST"]
 
         if pull_request:
             link_pull_request(os.environ["LINEAR_API_KEY"], pick, pull_request)

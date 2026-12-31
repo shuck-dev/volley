@@ -100,11 +100,11 @@ class AttemptTextTests(unittest.TestCase):
 
     def test_text_holds_each_attempt_with_its_patch_and_result(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
-            self.write(folder, "fix-first", {"run.json": json.dumps(make_run()), "fix.patch": "+first change"})
-            self.write(folder, "proof-first", {"verdict.txt": "Not proven. A freed ball."})
-            self.write(folder, "fix-second", {"run.json": json.dumps(make_run(GAVE_UP)), "verdict.txt": "The fix stage gave up."})
+            first_files = {"run.json": json.dumps(make_run()), "fix.patch": "+first change", "proof.txt": "Not proven. A freed ball."}
+            self.write(folder, "first", first_files)
+            self.write(folder, "second", {"run.json": json.dumps(make_run(GAVE_UP)), "verdict.txt": "The fix stage gave up."})
 
-            text = attempts.all_attempts_text(Path(folder))
+            text = attempts.all_attempts_text(attempts.read_attempts(Path(folder)))
 
         first, second = text.split("## Second fix attempt")
 
@@ -114,15 +114,24 @@ class AttemptTextTests(unittest.TestCase):
         self.assertIn("It needs a design decision.", second)
         self.assertIn("The fix stage gave up.", second)
 
-    def test_text_is_empty_when_bug_never_reached_fix_stage(self) -> None:
+    def test_no_attempt_is_read_when_its_folder_is_missing_or_empty(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
-            self.assertEqual(attempts.all_attempts_text(Path(folder)), "")
+            self.write(folder, "second", {})
+
+            self.assertEqual(attempts.read_attempts(Path(folder)), {})
+
+    def test_attempt_is_cut_short_when_it_says_nothing_about_bug(self) -> None:
+        tried = {"run": make_run(), "patch": "+change", "verdict": "Not proven."}
+
+        self.assertFalse(attempts.was_cut_short(tried))
+        self.assertTrue(attempts.was_cut_short({**tried, "run": None}))
+        self.assertTrue(attempts.was_cut_short({**tried, "run": make_run(None, failed=True)}))
+        self.assertTrue(attempts.was_cut_short({**tried, "verdict": ""}))
 
     def test_attempt_is_read_when_verdict_was_cut_inside_character(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
-            self.write(folder, "fix-first", {})
-            self.write(folder, "proof-first", {})
-            (Path(folder) / "proof-first" / "verdict.txt").write_bytes("Not proven é".encode()[:-1])
+            self.write(folder, "first", {})
+            (Path(folder) / "first" / "proof.txt").write_bytes("Not proven é".encode()[:-1])
 
             attempt = attempts.read_attempt(Path(folder), "first")
 

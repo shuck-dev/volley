@@ -1,5 +1,5 @@
-"""Judge and describe the bot's attempts at a fix, from the records the fix and prove jobs leave.
-A folder of attempts holds the artifacts fix-<name> and proof-<name>, each in a folder of its own."""
+"""Judge and describe the bot's attempts at a fix, from the files the fix and prove jobs leave.
+A folder of attempts holds a folder for each, named after it, with the files of both jobs side by side."""
 
 import json
 import sys
@@ -7,12 +7,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from run_record import fenced
+from run_record import bot_tried, fenced
 
 ATTEMPT_NAMES = ("first", "second")
 RUN_FILE = "run.json"
 PATCH_FILE = "fix.patch"
+# The fix job writes the verdict when it has no patch, and the prove job writes the proof when it has one.
 VERDICT_FILE = "verdict.txt"
+PROOF_FILE = "proof.txt"
 PATCH_LIMIT = 20000
 
 
@@ -57,19 +59,34 @@ def read_optional(path):
 def read_attempt(folder, name):
     """Return an attempt's run, patch and verdict, or None when the attempt left nothing."""
 
-    fix = folder / f"fix-{name}"
+    attempt = folder / name
 
-    if not fix.is_dir():
+    if not attempt.is_dir() or not any(attempt.iterdir()):
         return None
 
-    run_text = read_optional(fix / RUN_FILE)
+    run_text = read_optional(attempt / RUN_FILE)
 
     return {
         "run": json.loads(run_text) if run_text else None,
-        "patch": read_optional(fix / PATCH_FILE),
-        # The prove job's verdict follows a patch, and the fix job's says why there is none.
-        "verdict": read_optional(folder / f"proof-{name}" / VERDICT_FILE) or read_optional(fix / VERDICT_FILE),
+        "patch": read_optional(attempt / PATCH_FILE),
+        "verdict": read_optional(attempt / PROOF_FILE) or read_optional(attempt / VERDICT_FILE),
     }
+
+
+def read_attempts(folder):
+    """Return the attempts that left something, by name in the order they ran."""
+
+    attempts = {name: read_attempt(folder, name) for name in ATTEMPT_NAMES}
+
+    return {name: attempt for name, attempt in attempts.items() if attempt}
+
+
+def was_cut_short(attempt):
+    """Return whether an attempt ended on a fault of its job or an outage, and so says nothing about the bug."""
+
+    run = attempt["run"]
+
+    return run is None or not bot_tried(run) or not attempt["verdict"]
 
 
 def attempt_text(name, attempt):
@@ -84,9 +101,7 @@ def attempt_text(name, attempt):
     return "\n\n".join(parts)
 
 
-def all_attempts_text(folder):
-    """Return every attempt in the folder as one text, empty when the bug never reached the fix stage."""
+def all_attempts_text(attempts):
+    """Return every attempt as one text, empty when the bug never reached the fix stage."""
 
-    attempts = [(name, read_attempt(folder, name)) for name in ATTEMPT_NAMES]
-
-    return "\n\n".join(attempt_text(name, attempt) for name, attempt in attempts if attempt)
+    return "\n\n".join(attempt_text(name, attempt) for name, attempt in attempts.items())

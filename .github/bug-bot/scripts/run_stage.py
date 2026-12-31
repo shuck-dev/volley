@@ -1,17 +1,27 @@
 #!/usr/bin/env python3
 """Run one bug bot stage through `claude -p`, reading its settings from the environment its workflow sets.
-A stage that hits its turn or budget cap still counts as a result, so its partial diagnosis is kept."""
+A stage that hits its turn, budget or time cap still counts as a result, so its partial diagnosis is kept."""
 
 import json
 import os
+import signal
 import subprocess
 import sys
 import tempfile
+import threading
 from pathlib import Path
 
 from secret_check import CANARY, holds_secret, redact
 from stage_log import StageLog, public_line
-from stages import AGENTS_FILE, BOT_DIR, CAP_SUBTYPES, DENIED, PROTECTED_FOLDERS, STAGES
+from stages import (
+    AGENTS_FILE,
+    BOT_DIR,
+    CAP_SUBTYPES,
+    DENIED,
+    PROTECTED_FOLDERS,
+    STAGES,
+    TIMED_OUT,
+)
 
 
 def permission_flags(stage_name, workspace):
@@ -64,23 +74,39 @@ def stage_environment(volley_ai_dir):
     }
 
 
-def run_claude(command, prompt_file, environment, folder, show_line):
-    """Run claude to its end, passing each line of its stream to show_line as it arrives."""
+def run_claude(command, prompt_file, environment, folder, show_line, seconds):
+    """Run claude to its end or its time limit, passing each line of its stream to show_line as it arrives.
+
+    Return the finished process and whether it ran out of time."""
 
     lines = []
+    timed_out = threading.Event()
+
+    def stop(process):
+        timed_out.set()
+        os.killpg(process.pid, signal.SIGKILL)
 
     # A file takes stderr, as a full pipe that nobody reads would stall the run.
     with open(prompt_file) as prompt, tempfile.TemporaryFile("w+") as errors:
         with subprocess.Popen(
-            command, stdin=prompt, stdout=subprocess.PIPE, stderr=errors, text=True, env=environment, cwd=folder
+            command, stdin=prompt, stdout=subprocess.PIPE, stderr=errors, text=True, env=environment, cwd=folder,
+            # Its own group lets the limit end every process claude started, any of which could hold the stream open.
+            start_new_session=True,
         ) as process:
-            for line in process.stdout:
-                lines.append(line)
-                show_line(line)
+            limit = threading.Timer(seconds, stop, [process])
+            limit.start()
+
+            try:
+                for line in process.stdout:
+                    lines.append(line)
+                    show_line(line)
+            finally:
+                limit.cancel()
 
         errors.seek(0)
+        completed = subprocess.CompletedProcess(command, process.returncode, "".join(lines), errors.read())
 
-        return subprocess.CompletedProcess(command, process.returncode, "".join(lines), errors.read())
+    return completed, timed_out.is_set()
 
 
 def billable_tokens(usage):
@@ -102,16 +128,30 @@ def last_assistant_text(messages):
     return ""
 
 
-def summarise_run(stream_text):
+def read_messages(stream_text):
+    """Return the stream's messages, passing over a line that a killed run left unfinished."""
+
+    messages = []
+
+    for line in filter(str.strip, stream_text.splitlines()):
+        try:
+            messages.append(json.loads(line))
+        except json.JSONDecodeError:
+            continue
+
+    return messages
+
+
+def summarise_run(stream_text, timed_out=False):
     """Return the run's outcome, usage and diagnosis from its stream, or None when it ended with no result."""
 
-    messages = [json.loads(line) for line in stream_text.splitlines() if line.strip()]
+    messages = read_messages(stream_text)
     results = [message for message in messages if message.get("type") == "result"]
 
-    if not results:
+    if not results and not timed_out:
         return None
 
-    result = results[-1]
+    result = results[-1] if results else {"subtype": TIMED_OUT, "is_error": False}
     usage = result.get("usage") or {}
     first_turn = next((message for message in messages if message.get("type") == "assistant"), None)
     start = next((message for message in messages if message.get("type") == "system" and "model" in message), {})
@@ -157,16 +197,17 @@ def main():
     command = build_command(
         os.environ["STAGE"], staged, Path.cwd(), os.environ["MAX_TURNS"], os.environ["MAX_BUDGET_USD"]
     )
-    completed = run_claude(
+    completed, timed_out = run_claude(
         command,
         os.environ["PROMPT_FILE"],
         stage_environment(os.environ["VOLLEY_AI_DIR"]),
         staged,
         StageLog(os.environ["STAGE"], Path.cwd()).show,
+        int(os.environ["MAX_MINUTES"]) * 60,
     )
     (out_dir / "stream.jsonl").write_text(completed.stdout)
     sys.stderr.write(loggable(completed.stderr))
-    run = summarise_run(completed.stdout)
+    run = summarise_run(completed.stdout, timed_out)
 
     if run is None:
         print(f"::error::claude exited {completed.returncode} with no result message.")

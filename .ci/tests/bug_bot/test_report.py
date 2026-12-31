@@ -45,7 +45,7 @@ class ReportTests(unittest.TestCase):
         self.assertIn("scripts/ball.gd:42", body)
         self.assertIn("A headless test can reproduce it.", body)
 
-    def run_report(self, dry_run, records, write_error=None, drop=(), stage_result="success", move_error=None, current=None, title="Ball sticks", run_fields=None, pull_request=""):
+    def run_report(self, dry_run, records, write_error=None, drop=(), stage_result="success", move_error=None, current=None, title="Ball sticks", run_fields=None, pull_request="", first_attempt=None):
         """Run report.main in a temporary folder, returning its exit code, summary text and document writes.
 
         A raised error is kept on self.raised and the exit code is None."""
@@ -62,11 +62,17 @@ class ReportTests(unittest.TestCase):
                 run_file.write_text(json.dumps({
                     "structured_output": {
                         "summary": "Wrong flag.", "reproduction": "Throw twice.",
-                        "location": "scripts/ball.gd:42", "headless_reproducible": True,
+                        "location": "scripts/ball.gd:42", "headless_reproducible": True, "outcome": "diagnosis",
                     },
                     "subtype": "success", "billable_tokens": 1, "first_turn_usage": {}, "partial_text": "",
                     "failed": False, "withheld": False, **(run_fields or {}),
                 }))
+
+            if first_attempt:
+                attempt = Path(folder) / "first"
+                attempt.mkdir()
+                (attempt / "run.json").write_text(json.dumps(first_attempt))
+                (attempt / "verdict.txt").write_text("The attempt left no patch.")
 
             for name in drop:
                 (Path(folder) / name).unlink()
@@ -160,6 +166,35 @@ class ReportTests(unittest.TestCase):
                 write_document.assert_not_called()
                 self.move_issue.assert_called_once_with("key", "uuid-1", "state-ready")
                 self.assertIn("no document was written", summary)
+
+    def test_fix_cut_short_leaves_no_document_and_returns_bug(self) -> None:
+        output = {"outcome": "hand_off", "headless_reproducible": True, "summary": "", "reproduction": "", "location": ""}
+        outage = {"structured_output": None, "failed": True, "subtype": "success", "withheld": False}
+
+        for name, first_attempt in {"no attempt": None, "outage": outage}.items():
+            with self.subTest(name):
+                code, _, write_document = self.run_report(
+                    dry_run=False, records=True, run_fields={"structured_output": output}, first_attempt=first_attempt
+                )
+
+                self.assertEqual(code, 1)
+                write_document.assert_not_called()
+                self.move_issue.assert_called_once_with("key", "uuid-1", "state-ready")
+
+    def test_failed_fix_leaves_document_with_its_attempt_and_returns_bug(self) -> None:
+        output = {"outcome": "hand_off", "headless_reproducible": True, "summary": "", "reproduction": "", "location": ""}
+        first_attempt = {
+            "structured_output": {"outcome": "gave_up", "summary": "It needs a design decision."},
+            "failed": False, "subtype": "success", "withheld": False, "billable_tokens": 1,
+        }
+
+        code, _, write_document = self.run_report(
+            dry_run=False, records=True, run_fields={"structured_output": output}, first_attempt=first_attempt
+        )
+
+        self.assertEqual(code, 0)
+        self.assertIn("It needs a design decision.", write_document.call_args.args[4])
+        self.move_issue.assert_called_once_with("key", "uuid-1", "state-ready")
 
     def test_failed_diagnosis_leaves_document_and_returns_bug(self) -> None:
         cases = {

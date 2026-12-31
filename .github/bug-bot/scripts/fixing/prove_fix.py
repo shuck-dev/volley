@@ -18,7 +18,7 @@ from stages import PROOF_TEST
 CRASH_PREFIX = "Unexpected Errors"
 SHOWN_FAILURES = 3
 FAILURE_LIMIT = 800
-PROVEN = "Proven.The proof test fails without the fix and the whole suite passes with it."
+PROVEN = "Proven. The proof test fails without the fix and the whole suite passes with it."
 
 
 def read_results(results_text):

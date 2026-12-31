@@ -1,3 +1,4 @@
+import os
 import sys
 import tempfile
 import unittest
@@ -47,6 +48,26 @@ class RunStageTests(unittest.TestCase):
 
         self.assertIsNone(run["structured_output"])
         self.assertEqual(run["partial_text"], "Likely in ball.gd")
+
+    def test_run_out_of_time_is_stopped_and_keeps_its_notes(self) -> None:
+        notes = jsonl({"type": "assistant", "message": {"content": [{"type": "text", "text": "Likely in ball.gd"}]}})
+        script = f"import time; print({notes!r}, flush=True); print('cut off', end='', flush=True); time.sleep(60)"
+
+        with tempfile.TemporaryDirectory() as folder:
+            prompt = Path(folder) / "prompt.md"
+            prompt.write_text("prompt")
+            completed, timed_out = run_stage.run_claude(
+                [sys.executable, "-c", script], prompt, dict(os.environ), folder, lambda line: None, 1
+            )
+
+        run = run_stage.summarise_run(completed.stdout, timed_out)
+
+        self.assertTrue(timed_out)
+        self.assertEqual((run["subtype"], run["failed"]), ("timed_out", False))
+        self.assertEqual(run["partial_text"], "Likely in ball.gd")
+
+    def test_run_that_ends_with_no_result_has_no_record(self) -> None:
+        self.assertIsNone(run_stage.summarise_run(""))
 
     def test_finished_run_lacks_answer_when_structured_output_is_missing(self) -> None:
         finished = {"failed": False, "subtype": "success", "structured_output": None}

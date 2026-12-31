@@ -105,12 +105,15 @@ def main():
     if len(sys.argv) > 5:
         parts.append(wrap_diagnosis(json.loads(Path(sys.argv[5]).read_text())["structured_output"]))
 
-    if len(sys.argv) > 7:
-        folder, name = Path(sys.argv[6]), sys.argv[7]
-        attempt = read_attempt(folder, name)
+    # The name is blank for a first attempt.
+    if len(sys.argv) > 7 and sys.argv[7]:
+        name = sys.argv[7]
+        attempt = read_attempt(Path(sys.argv[6]), name)
 
-        if attempt:
-            parts += [(stage.BOT_DIR / "earlier-attempt.md").read_text().strip(), wrap_attempt(name, attempt)]
+        if attempt is None:
+            raise RuntimeError(f"the {name} attempt left nothing to learn from")
+
+        parts += [(stage.BOT_DIR / "earlier-attempt.md").read_text().strip(), wrap_attempt(name, attempt)]
 
     print("\n\n".join(parts))
 

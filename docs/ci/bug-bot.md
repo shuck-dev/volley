@@ -17,9 +17,10 @@ The analysis and the first fix run on Sonnet. The second fix runs on Opus, becau
 | - | - |
 | The fix is proven | The draft pull request opens |
 | The fix is not proven, or the suite runs past 15 minutes | Second attempt |
-| The patch is refused, the stage stops at a cap, or it gives no answer | Second attempt |
+| The patch is refused, the stage stops at its turn, budget or time cap, or it gives no answer | Second attempt |
 | The agent gives up, because no headless test can fail on the bug or the fix needs a design decision | The run ends with its report |
-| An outage, a usage limit, or text that looks like a secret | The job fails, and the run ends with its report |
+| An outage, a usage limit, or a container that cannot start | The job fails, and a later run can pick the bug again |
+| Text that looks like a secret | The job fails, and the run ends with its report |
 
 A second attempt that fails ends the run with its report. The report returns the bug to the state it came from.
 
@@ -41,7 +42,7 @@ A real run opens a pull request only when it was started on `main`, because anot
 
 A real run that tries a bug leaves a Linear document on the issue, with a title ending in `(bug bot)`. The document holds the diagnosis, or what the bot has when there is none. Each attempt at a fix follows, with its summary, patch and result. The picker skips every bug holding such a document, including a bug named in `issue`. To have the bot try a bug again, delete the document.
 
-A run that stops at its turn or budget cap has tried the bug. If an outage or the subscription usage limit ends the analysis, then the bot writes no document and a later run can pick the bug again. The same applies when the analysis produces no run record or the document write fails.
+A run that stops at its turn, budget or time cap has tried the bug. If an outage or the subscription usage limit ends the analysis or the last fix, then the bot writes no document and a later run can pick the bug again. The same applies when either one leaves no run record, the last patch gets no verdict or the document write fails.
 
 ### Secrets in the text
 
