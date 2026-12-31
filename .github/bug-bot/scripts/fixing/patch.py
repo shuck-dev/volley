@@ -69,6 +69,18 @@ def split_paths(listing):
     return [path for path in listing.split("\0") if path]
 
 
+def format_scripts():
+    """Format every changed script as the commit hook would. One that does not parse is left for the proof to refuse."""
+
+    changed = split_paths(
+        git("ls-files", "--others", "--modified", "--deduplicate", "--exclude-standard", "-z", "--", *EDITABLE_FOLDERS)
+    )
+    scripts = [path for path in changed if path.endswith(".gd") and Path(path).exists()]
+
+    if scripts:
+        subprocess.run(["gdformat", *scripts], check=False, capture_output=True)
+
+
 def collect_edits():
     """Return the changed paths in the editable folders, their patch, and the changed paths left out of it.
 
@@ -85,6 +97,7 @@ def collect_edits():
 def write_patch(patch_file, summary):
     """Write the patch when it breaks no rule, and return the reasons it was refused."""
 
+    format_scripts()
     paths, patch_text, left_out = collect_edits()
     reasons = refusal_reasons(paths, patch_text)
 

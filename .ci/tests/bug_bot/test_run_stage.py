@@ -1,3 +1,4 @@
+import json
 import os
 import sys
 import tempfile
@@ -121,6 +122,16 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(flag_values(command, "--add-dir"), [str(Path(folder))])
         self.assertEqual(flag_values(command, "--settings"), [str(run_stage.BOT_DIR / "settings.json")])
 
+    def test_only_fix_stage_starts_tool_server_on_its_workspace(self) -> None:
+        self.assertEqual(run_stage.server_flags("root-cause", Path("/checkout")), [])
+
+        flag, configuration = run_stage.server_flags("fix", Path("/checkout"))
+        server = json.loads(configuration)["mcpServers"]["suite"]
+
+        self.assertEqual(flag, "--mcp-config")
+        self.assertTrue(Path(server["args"][0]).is_file())
+        self.assertEqual(server["args"][1], "/checkout")
+
     def test_fix_stage_edits_only_game_folders_and_has_no_shell(self) -> None:
         flags = run_stage.permission_flags("fix", Path("/checkout"))
 
@@ -129,6 +140,7 @@ class CommandTests(unittest.TestCase):
             flag_values(flags, "--allowedTools"),
             [
                 "Skill",
+                "mcp__suite__run_tests",
                 "Edit(//checkout/scripts/**)",
                 "Edit(//checkout/scenes/**)",
                 "Edit(//checkout/resources/**)",

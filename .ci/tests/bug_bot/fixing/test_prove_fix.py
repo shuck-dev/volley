@@ -54,13 +54,12 @@ class ProveFixTests(unittest.TestCase):
         self.assertEqual(prove_fix.failure_details(None), "")
 
     def test_fix_holds_when_bug_test_asserts_and_suite_passes(self) -> None:
-        self.assertIsNone(prove_fix.fixed_problem({BUG_TEST: result()}, 0, BUG_TEST))
+        self.assertIsNone(prove_fix.fixed_problem({BUG_TEST: result()}, BUG_TEST))
 
     def test_fix_does_not_hold_when_run_proves_nothing(self) -> None:
         cases = {
-            "wrote no results": (None, 1),
-            "tests failed": ({BUG_TEST: result(), OTHER_TEST: FAILED}, 1),
-            "errors or orphans": ({BUG_TEST: result()}, 1),
+            "wrote no results": None,
+            "tests failed": {BUG_TEST: result(), OTHER_TEST: FAILED},
         }
         unproven = {
             "pending": {BUG_TEST: result("pending", 0)},
@@ -68,13 +67,18 @@ class ProveFixTests(unittest.TestCase):
             "missing": {},
         }
 
-        for expected, (results, exit_code) in cases.items():
+        for expected, results in cases.items():
             with self.subTest(expected):
-                self.assertIn(expected, prove_fix.fixed_problem(results, exit_code, BUG_TEST))
+                self.assertIn(expected, prove_fix.fixed_problem(results, BUG_TEST))
 
         for name, results in unproven.items():
             with self.subTest(name):
-                self.assertIn("did not pass on an assertion", prove_fix.fixed_problem(results, 0, BUG_TEST))
+                self.assertIn("did not pass on an assertion", prove_fix.fixed_problem(results, BUG_TEST))
+
+
+REPRODUCED = ({BUG_TEST: FAILED}, 1, "")
+PASSING = ({BUG_TEST: result()}, 0, "")
+MESSY = ({BUG_TEST: result()}, 1, "3 Orphans")
 
 
 class ProveTests(unittest.TestCase):
@@ -92,24 +96,31 @@ class ProveTests(unittest.TestCase):
         return problem
 
     def test_fix_is_proven_when_bug_shows_only_without_it(self) -> None:
-        reproduced, passing = ({BUG_TEST: FAILED}, 1), ({BUG_TEST: result()}, 0)
-
-        self.assertIsNone(self.prove(reproduced, passing, reproduced))
+        self.assertIsNone(self.prove(REPRODUCED, PASSING, REPRODUCED))
 
         proof, rest = f"--include={prove_fix.PROOF_TEST}", f"--exclude={prove_fix.PROOF_TEST}"
         self.assertEqual(self.applied, [(proof,), (rest,), ("--reverse", rest)])
 
+    def test_fix_is_proven_when_only_proof_test_leaves_errors_or_orphans(self) -> None:
+        self.assertIsNone(self.prove(REPRODUCED, MESSY, PASSING, REPRODUCED))
+
+        proof = f"--include={prove_fix.PROOF_TEST}"
+        self.assertEqual(self.applied[2:4], [("--reverse", proof), (proof,)])
+
     def test_fix_is_not_proven_when_one_run_goes_wrong(self) -> None:
-        reproduced, passing = ({BUG_TEST: FAILED}, 1), ({BUG_TEST: result()}, 0)
         cases = {
-            "Without the fix": (passing,),
-            "With the fix,": (reproduced, reproduced),
-            "With the fix reverted": (reproduced, passing, passing),
+            "Without the fix": (PASSING,),
+            "With the fix,": (REPRODUCED, REPRODUCED),
+            "With the fix and without the proof test": (REPRODUCED, MESSY, MESSY),
+            "With the fix reverted": (REPRODUCED, PASSING, PASSING),
         }
 
         for expected, suite_runs in cases.items():
             with self.subTest(expected):
                 self.assertTrue(self.prove(*suite_runs).startswith(expected))
+
+    def test_verdict_shows_errors_or_orphans_fix_leaves(self) -> None:
+        self.assertIn("3 Orphans", self.prove(REPRODUCED, MESSY, MESSY))
 
 
 if __name__ == "__main__":

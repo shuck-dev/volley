@@ -61,7 +61,7 @@ class SandboxTests(unittest.TestCase):
                 self.assertEqual((exit_code, output), (0, expected))
                 self.assertTrue(verdict.startswith("Proven.\n"))
 
-    def test_container_has_no_network_and_no_way_out(self) -> None:
+    def test_container_has_no_network_and_mounts_only_sandbox_and_godot(self) -> None:
         self.run_sandbox('echo "::error::from a test"; exit 1')
 
         command = next(line for line in self.docker.splitlines() if line.startswith("run"))
@@ -69,8 +69,10 @@ class SandboxTests(unittest.TestCase):
         for guard in ("--network none", "--cap-drop ALL", "--security-opt no-new-privileges"):
             self.assertIn(guard, command)
 
-        self.assertNotIn("--privileged", command)
-        self.assertNotIn("--volume", command)
+        for escape in ("--privileged", "--volume", " -v "):
+            self.assertNotIn(escape, command)
+
+        self.assertEqual(command.count("--mount"), 2)
         self.assertEqual(
             re.findall(r"--mount type=bind,source=(\S+),target=(\S+)", command),
             [("/runner/sandbox", "/sandbox"), ("/bin/godot", "/usr/local/bin/godot,readonly")],

@@ -18,6 +18,7 @@ from stages import PROOF_TEST
 CRASH_PREFIX = "Unexpected Errors"
 SHOWN_FAILURES = 3
 FAILURE_LIMIT = 800
+OUTPUT_LIMIT = 1500
 PROVEN = "Proven. The proof test fails without the fix and the whole suite passes with it."
 
 
@@ -57,8 +58,8 @@ def unfixed_problem(results, bug_test):
     return f"other tests failed too ({', '.join(others)})" if others else None
 
 
-def fixed_problem(results, exit_code, bug_test):
-    """Return why the fix is not proven, or None when the whole suite passes."""
+def fixed_problem(results, bug_test):
+    """Return why the fix is not proven, or None when every test passes."""
 
     if results is None:
         return "the suite wrote no results"
@@ -73,7 +74,7 @@ def fixed_problem(results, exit_code, bug_test):
     if bug_result is None or bug_result["status"] != "pass" or bug_result["assertions"] == 0:
         return f"{bug_test} did not pass on an assertion"
 
-    return None if exit_code == 0 else "the suite's output held errors or orphans"
+    return None
 
 
 def failure_details(results):
@@ -92,16 +93,33 @@ def apply_patch(patch_file, *options):
 
 
 def run_suite():
-    """Run every test and return the results, None when none were written, and the exit code."""
+    """Run every test and return the results, None when none were written, the exit code and the end of the output."""
 
     subprocess.run(["godot", "--headless", "--path", ".", "--import"], check=False, capture_output=True)
 
     with tempfile.TemporaryDirectory() as folder:
         results_file = Path(folder) / "results.xml"
-        completed = subprocess.run(["./.ci/run_gut.sh", f"-gjunit_xml_file={results_file}"], check=False)
+        completed = subprocess.run(
+            ["./.ci/run_gut.sh", f"-gjunit_xml_file={results_file}"], check=False, stdout=subprocess.PIPE, text=True
+        )
         results = read_results(results_file.read_text()) if results_file.exists() else None
 
-    return results, completed.returncode
+    print(completed.stdout, flush=True)
+
+    return results, completed.returncode, completed.stdout.strip()[-OUTPUT_LIMIT:]
+
+
+def mess_problem(patch_file):
+    """Return the errors or orphans the fix leaves without its proof test, or None. The proof never ships, so its own do not count."""
+
+    apply_patch(patch_file, "--reverse", f"--include={PROOF_TEST}")
+    results, exit_code, output = run_suite()
+    apply_patch(patch_file, f"--include={PROOF_TEST}")
+
+    if exit_code == 0:
+        return None
+
+    return f"the suite fails or its output holds errors or orphans.{failure_details(results)}\n\n{output}"
 
 
 def prove(patch_file, bug_test):
@@ -109,21 +127,27 @@ def prove(patch_file, bug_test):
 
     # The other tests go in with the fix, as a unit test of a function the fix adds cannot load without it.
     apply_patch(patch_file, f"--include={PROOF_TEST}")
-    results, _ = run_suite()
+    results, _, _ = run_suite()
     problem = unfixed_problem(results, bug_test)
 
     if problem:
         return f"Without the fix, {problem}.{failure_details(results)}"
 
     apply_patch(patch_file, f"--exclude={PROOF_TEST}")
-    results, exit_code = run_suite()
-    problem = fixed_problem(results, exit_code, bug_test)
+    results, exit_code, _ = run_suite()
+    problem = fixed_problem(results, bug_test)
 
     if problem:
         return f"With the fix, {problem}.{failure_details(results)}"
 
+    if exit_code != 0:
+        problem = mess_problem(patch_file)
+
+        if problem:
+            return f"With the fix and without the proof test, {problem}"
+
     apply_patch(patch_file, "--reverse", f"--exclude={PROOF_TEST}")
-    results, _ = run_suite()
+    results, _, _ = run_suite()
     problem = unfixed_problem(results, bug_test)
 
     return f"With the fix reverted, {problem}.{failure_details(results)}" if problem else None

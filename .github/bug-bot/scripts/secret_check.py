@@ -8,6 +8,14 @@ SECRET_VARIABLES = ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY", "LINEAR_API_
 TOKEN_SHAPE = re.compile(r"sk-ant-[A-Za-z0-9_-]+")
 
 
+def clean_environment(**settings):
+    """Return this process's environment without the secrets, for a command that needs none of them."""
+
+    kept = {name: value for name, value in os.environ.items() if name not in SECRET_VARIABLES}
+
+    return {**kept, **settings}
+
+
 def secret_values(canary):
     return [canary, *filter(None, (os.environ.get(name, "") for name in SECRET_VARIABLES))]
 

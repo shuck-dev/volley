@@ -41,6 +41,7 @@ class PatchOutcomeTests(unittest.TestCase):
             with (
                 mock.patch.dict(os.environ, environment),
                 mock.patch.object(sys, "argv", ["patch.py", str(fix)]),
+                mock.patch.object(patch, "format_scripts"),
                 mock.patch.object(patch, "collect_edits", return_value=([], "a patch", [])),
                 mock.patch.object(patch, "refusal_reasons", return_value=list(refusals)),
             ):

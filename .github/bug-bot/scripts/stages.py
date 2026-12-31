@@ -19,6 +19,9 @@ EDITABLE_FOLDERS = ("scripts", "scenes", "resources", f"{TEST_FOLDER}/unit", f"{
 PROOF_TEST = f"{TEST_FOLDER}/integration/test_zz_bug_proof.gd"
 # Developers run these scripts on their own machines, and no player meets them.
 PROTECTED_FOLDERS = ("scripts/dev",)
+# The one tool of suite_server.py, named as Claude Code names a server's tools.
+SERVER_NAME = "suite"
+RUN_TESTS_TOOL = f"mcp__{SERVER_NAME}__run_tests"
 STAGES = {
     "root-cause": {
         "agent": "root-cause-analyst",
@@ -30,7 +33,9 @@ STAGES = {
     "fix": {
         "agent": "bug-fixer",
         "tools": "Read,Grep,Glob,Skill,Edit,Write",
-        "allowed": ["Skill"],
+        "allowed": ["Skill", RUN_TESTS_TOOL],
+        "server": BOT_DIR / "scripts" / "fixing" / "suite_server.py",
+        "server_tools": [RUN_TESTS_TOOL],
         "editable": EDITABLE_FOLDERS,
         "schema": BOT_DIR / "fix.schema.json",
     },

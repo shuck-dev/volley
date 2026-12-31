@@ -3,6 +3,7 @@
 import json
 
 from secret_check import CANARY, redact
+from stages import RUN_TESTS_TOOL
 
 # The inputs that say what a tool looked at. Any other tool shows its name alone.
 LOGGED_INPUTS = {
@@ -12,6 +13,7 @@ LOGGED_INPUTS = {
     "Grep": ("pattern", "path"),
     "Glob": ("pattern", "path"),
     "Skill": ("skill",),
+    RUN_TESTS_TOOL: ("proof_test_name",),
 }
 MAX_CALL_LENGTH = 200
 

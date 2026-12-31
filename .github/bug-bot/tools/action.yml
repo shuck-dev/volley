@@ -1,0 +1,21 @@
+name: Install the bug bot's test tools
+description: Install Godot and the commit checks' tools, for the jobs that try or prove a fix. Run it after checking out volley.
+
+runs:
+  using: composite
+  steps:
+    - name: Install Godot
+      shell: bash
+      env:
+        GODOT_VERSION: "4.7.2"
+      run: bash .github/scripts/install_godot.sh "${GODOT_VERSION}-stable"
+
+    # A folder of its own keeps these apart from the runner's Python packages.
+    - name: Install lefthook and the lint tools
+      shell: bash
+      env:
+        LEFTHOOK_VERSION: "2.1.6"
+      run: |
+        python3 -m venv "$RUNNER_TEMP/lint"
+        "$RUNNER_TEMP/lint/bin/pip" install --quiet -r requirements-lint.txt "lefthook==${LEFTHOOK_VERSION}"
+        echo "$RUNNER_TEMP/lint/bin" >> "$GITHUB_PATH"

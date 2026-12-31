@@ -19,6 +19,7 @@ from stages import (
     CAP_SUBTYPES,
     DENIED,
     PROTECTED_FOLDERS,
+    SERVER_NAME,
     STAGES,
     STALLED,
     TIMED_OUT,
@@ -41,6 +42,19 @@ def permission_flags(stage_name, workspace):
     ]
 
 
+def server_flags(stage_name, workspace):
+    """Return the flags that start the stage's own tool server, none for a stage without one."""
+
+    server = STAGES[stage_name].get("server")
+
+    if server is None:
+        return []
+
+    configuration = {"mcpServers": {SERVER_NAME: {"command": "python3", "args": [str(server), str(workspace)]}}}
+
+    return ["--mcp-config", json.dumps(configuration)]
+
+
 def build_command(stage_name, staged, workspace, max_turns, max_budget):
     stage = STAGES[stage_name]
 
@@ -50,7 +64,7 @@ def build_command(stage_name, staged, workspace, max_turns, max_budget):
         # The staged folder is the working folder, so its project skills load and the checkout's settings stay out.
         "--setting-sources", "user,project",
         "--settings", str(BOT_DIR / "settings.json"),
-        "--strict-mcp-config",
+        "--strict-mcp-config", *server_flags(stage_name, workspace),
         "--add-dir", str(workspace),
         "--agents", (staged / AGENTS_FILE).read_text(),
         "--agent", stage["agent"],
@@ -72,6 +86,8 @@ def stage_environment(volley_ai_dir):
         "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1",
         "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
         "DISABLE_AUTOUPDATER": "1",
+        # A call waits for the whole suite, which the container ends after 15 minutes.
+        "MCP_TOOL_TIMEOUT": str(20 * 60 * 1000),
     }
 
 
