@@ -179,6 +179,7 @@ func _finish_frame(now: int) -> void:
 	_frames += 1
 	_total.add(times)
 	_longest_frame = maxf(_longest_frame, times.frame)
+
 	_longest_gpu = maxf(
 		_longest_gpu,
 		RenderingServer.viewport_get_measured_render_time_gpu(_tree.root.get_viewport_rid())

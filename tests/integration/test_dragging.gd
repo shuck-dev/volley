@@ -192,6 +192,7 @@ class TestGoop:
 		BallTracker.add_child(goop)
 
 		goop.global_position = court_centre + GOOP_OFFSET
+
 		_split = BallTracker.spawn_temporary(
 			GoopBallScene, court_centre + SPLIT_OFFSET, Vector2.ZERO
 		)

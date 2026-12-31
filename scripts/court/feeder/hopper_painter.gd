@@ -46,12 +46,14 @@ func _paint_body(canvas: CanvasItem, layout: HopperLayout) -> void:
 	var height: float = HopperLayout.BODY_HEIGHT
 
 	_paint_slice(canvas, 0.0, middle_left, Rect2(left, HopperLayout.BODY_TOP, middle_left, height))
+
 	_paint_slice(
 		canvas,
 		middle_left,
 		middle_width,
 		Rect2(left + middle_left, HopperLayout.BODY_TOP, middle_width + bay, height)
 	)
+
 	_paint_slice(
 		canvas,
 		HopperLayout.BODY_MIDDLE_RIGHT,

@@ -201,6 +201,7 @@ func spawn_temporary(scene: PackedScene, spawn_position: Vector2, velocity: Vect
 	ball.ball_key = BallManager.generate_instance_key(
 		scene.resource_path.get_file().get_basename(), _temporary_keys
 	)
+
 	_temporary_keys[ball.ball_key] = true
 
 	add_child(ball)

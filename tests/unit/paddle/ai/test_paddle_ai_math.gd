@@ -76,6 +76,7 @@ func test_approach_velocity_settles_without_turning_back() -> void:
 		velocity = PaddleAIMath.approach_velocity(
 			velocity, 200.0 - position, MAX_SPEED, ACCELERATION, SETTLE_DISTANCE, 1.0 / 60.0
 		)
+
 		position += velocity / 60.0
 		turned_back = turned_back or velocity < 0.0
 

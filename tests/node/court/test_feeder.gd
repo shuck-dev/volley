@@ -55,6 +55,7 @@ func test_feeder_serves_towards_aim_point() -> void:
 	_feeder.placement_link.setup(
 		autofree(ItemDragController.new()), aim_point, autofree(VenueItemPlacer.new())
 	)
+
 	BallManager.load_into_feeder(ball_key)
 	_feeder.serve_next()
 

@@ -59,6 +59,7 @@ func write(event: String, state: Array[int], detail: String) -> void:
 	_file.store_line(
 		'%.3f,%.3f,%s,%s,"%s"' % [wall_seconds, _game_seconds, event, state_columns, quoted_detail]
 	)
+
 	_file.flush()
 
 

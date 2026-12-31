@@ -83,6 +83,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if mouse_button != null and mouse_button.button_index == MOUSE_BUTTON_LEFT:
 		var was_dragging: bool = _dragging
+
 		_dragging = (
 			mouse_button.pressed
 			and get_global_mouse_position().distance_to(global_position) <= GRAB_RADIUS
@@ -111,12 +112,14 @@ func _draw() -> void:
 	draw_line(Vector2(bounds.position.x, 0), Vector2(bounds.end.x, 0), guide_colour, 3.0)
 	_draw_rays(bounds)
 	_draw_depth_lines(bounds)
+
 	draw_line(
 		Vector2(bounds.position.x, local_ground_y),
 		Vector2(bounds.end.x, local_ground_y),
 		ground_colour,
 		4.0
 	)
+
 	draw_circle(Vector2.ZERO, 12.0, ground_colour)
 
 
@@ -156,6 +159,7 @@ func _axis_reach(component: float, low: float, high: float) -> float:
 func _draw_depth_lines(bounds: Rect2) -> void:
 	for depth_index in range(1, depth_line_count + 1):
 		var line_y: float = bounds.end.y / depth_index
+
 		draw_line(
 			Vector2(bounds.position.x, line_y), Vector2(bounds.end.x, line_y), guide_colour, 1.0
 		)

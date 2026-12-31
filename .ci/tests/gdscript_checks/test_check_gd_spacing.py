@@ -10,7 +10,68 @@ from spacing import declarations
 
 
 def inserts(source):
-    return declarations.find_spread_declaration_inserts(source.split("\n"))
+    return declarations.find_spread_statement_inserts(source.split("\n"))
+
+
+def body_inserts(*body):
+    return inserts("\n".join(["func _ready() -> void:", *[f"\t{line}" for line in body]]))
+
+
+class SpacedSpreadStatements(unittest.TestCase):
+    def test_spacing_check_separates_bunched_multiline_calls(self):
+        found = body_inserts("add_toggle(", "\tfirst,", ")", "add_toggle(", "\tsecond,", ")")
+
+        self.assertEqual(found, [4])
+
+    def test_spacing_check_separates_top_level_multiline_const(self):
+        source = "const FIRST := 1\nconst SPREAD := [\n\t1,\n]\nconst LAST := 2"
+
+        self.assertEqual(inserts(source), [1, 4])
+
+    def test_one_line_if_with_multiline_call_takes_no_blank(self):
+        found = body_inserts("step()", "if ready: call(", "\t1,", ")", "step()")
+
+        self.assertEqual(found, [])
+
+    def test_spacing_check_separates_multiline_assignment_and_return(self):
+        cases = ["total = sum(", "total += sum(", "return sum("]
+
+        for opening in cases:
+            with self.subTest(opening=opening):
+                self.assertEqual(body_inserts("step()", opening, "\t1,", ")", "step()"), [2, 5])
+
+    def test_blank_goes_above_comment_of_multiline_call(self):
+        self.assertEqual(body_inserts("step()", "# explained", "call(", "\t1,", ")"), [2])
+
+    def test_multiline_call_alone_in_block_needs_no_blank(self):
+        self.assertEqual(body_inserts("if ready:", "\tcall(", "\t\t1,", "\t)", "step()"), [])
+
+    def test_multiline_control_header_takes_no_blank_from_spread_rule(self):
+        cases = ["if check(", "while check(", "for item in list(", "match pick("]
+
+        for opening in cases:
+            with self.subTest(opening=opening):
+                self.assertEqual(body_inserts("step()", opening, "\t1,", "):", "\tpass"), [])
+
+    def test_backslash_continuation_line_takes_no_blank(self):
+        self.assertEqual(body_inserts("var total = base \\", "+ sum(", "\t1,", ")"), [])
+
+    def test_multiline_signal_outside_function_takes_no_blank(self):
+        source = "const SHORT := 1\nsignal changed(\n\tvalue: int,\n)\nsignal closed"
+
+        self.assertEqual(inserts(source), [])
+
+    def test_consecutive_grouped_calls_stay_together(self):
+        cases = ["assert_eq(", "changed.emit(", "add_child("]
+
+        for opening in cases:
+            with self.subTest(opening=opening):
+                found = body_inserts(opening, "\t1,", ")", opening, "\t2,", ")")
+
+                self.assertEqual(found, [])
+
+    def test_multiline_assert_is_separated_from_other_statements(self):
+        self.assertEqual(body_inserts("step()", "assert_eq(", "\t1,", ")", "step()"), [2, 5])
 
 
 class SpacedLocalSpreadDeclarations(unittest.TestCase):
