@@ -10,9 +10,12 @@
 [ext_resource type="Script" uid="uid://bqb2k2jh41jwo" path="res://scripts/components/hover_bob.gd" id="9_bob"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ts58t"]
-size = Vector2(27.4, 90)
+size = Vector2(27.4, 146.4)
 
-[node name="MarthaPaddle" type="CharacterBody2D" unique_id=1428462700 node_paths=PackedStringArray("controller", "hit_sound", "sprite", "tracker", "racket_hitbox", "ground_ray")]
+[sub_resource type="CircleShape2D" id="CircleShape2D_swing"]
+radius = 126.7
+
+[node name="MarthaPaddle" type="CharacterBody2D" unique_id=1428462700 node_paths=PackedStringArray("controller", "hit_sound", "sprite", "tracker", "racket_hitbox", "ground_ray", "swing_zone")]
 collision_layer = 16
 script = ExtResource("1_script")
 controller = NodePath("PartnerAIController")
@@ -21,6 +24,7 @@ sprite = NodePath("Sprite")
 tracker = NodePath("HitTracker")
 racket_hitbox = NodePath("RacketHitbox")
 ground_ray = NodePath("GroundRay")
+swing_zone = NodePath("SwingZone")
 metadata/_edit_group_ = true
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=2081878131]
@@ -56,6 +60,15 @@ mid_anchor = NodePath("../MidRacketAnchor")
 
 [node name="Collision" type="CollisionShape2D" parent="RacketHitbox" unique_id=994213533]
 shape = SubResource("RectangleShape2D_ts58t")
+
+[node name="SwingZone" type="Area2D" parent="." unique_id=1583920467]
+position = Vector2(-59.4, 70)
+collision_layer = 8
+collision_mask = 2
+monitorable = false
+
+[node name="SwingCollision" type="CollisionShape2D" parent="SwingZone" unique_id=1583920468]
+shape = SubResource("CircleShape2D_swing")
 
 [node name="GroundRay" type="RayCast2D" parent="." unique_id=253019722]
 position = Vector2(0, 190)
