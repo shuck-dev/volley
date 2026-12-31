@@ -29,7 +29,7 @@ const VENUE_PRIORITY: int = 50
 const DROP_BLOCKING_MASK: int = 3
 
 
-## Swaps BallManager, BallTracker and SaveManager for empty state with saving locked, until freed.
+## Swaps BallManager, BallTracker and SaveManager for empty state until freed.
 ## The drag code reads the autoloads directly, so a test must drive those, not a double.
 static func use_autoloads(test: GutTest, items: Array[BallDefinition]) -> void:
 	var previous_state: BallState = BallManager._state
@@ -50,8 +50,6 @@ static func use_autoloads(test: GutTest, items: Array[BallDefinition]) -> void:
 	SaveManager.partners = PartnersState.new()
 	SaveManager.play_rate = PlayRateState.new()
 
-	# Every manager saves on a change, and a save here would write the swapped state over the file.
-	SaveManager.lock_save()
 	BallManager.items.assign(items)
 
 	var restore: Callable = func() -> void:
@@ -70,7 +68,6 @@ static func use_autoloads(test: GutTest, items: Array[BallDefinition]) -> void:
 		SaveManager.records = previous_records
 		SaveManager.partners = previous_partners
 		SaveManager.play_rate = previous_play_rate
-		SaveManager.unlock_save()
 		BallManager.items.assign(previous_items)
 
 	test.add_child_autofree(RestoreOnFree.new(restore))

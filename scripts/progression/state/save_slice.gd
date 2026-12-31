@@ -46,6 +46,12 @@ static func read_string_name(
 
 @warning_ignore_restore("unsafe_call_argument")
 
+
+## The part of the slice that is worth a save when it changes.
+func progress() -> Dictionary:
+	return to_save_dict()
+
+
 ## Returns the slice to its fresh-save state.
 @abstract func clear() -> void
 

@@ -23,7 +23,7 @@ var _speed := 0.0
 var _launch_spread := 0.0
 
 var _state: State = State.DRAINING
-var _spent: int = 0
+var _reserved: int = 0
 var _motes: Array[FlyingMote] = []
 
 var _queue: Array[int] = []
@@ -70,16 +70,8 @@ func _init(
 	_launch_spread = deg_to_rad(launch_spread_degrees)
 
 
-func _enter_tree() -> void:
-	SaveManager.lock_save()
-
-
 func _exit_tree() -> void:
-	# Torn down before it settled, the flight gives back the soul its item never received.
-	if _state != State.SETTLED:
-		EconomyManager.refund_soul(_soul_owed_back())
-
-	_settle()
+	_release_reserved_soul(_reserved)
 
 
 func _process(delta: float) -> void:
@@ -99,7 +91,7 @@ func is_active() -> bool:
 	return not _queue.is_empty() or not _motes.is_empty()
 
 
-## Streams [param values] out to [param target], debiting each mote's soul as it leaves.
+## Streams [param values] out to [param target], reserving each mote's soul as it leaves.
 func drain(target: Vector2, values: Array[int], spawn_position: Callable) -> void:
 	_spawn_position = spawn_position
 	_item_position = target
@@ -107,33 +99,33 @@ func drain(target: Vector2, values: Array[int], spawn_position: Callable) -> voi
 	_queue_release(values)
 
 
+## Spends the soul this flight reserved, for an item the player now has.
+func spend_reserved() -> void:
+	EconomyManager.spend_reserved_soul(_reserved)
+	_reserved = 0
+
+
 ## Turns every mote in flight back to the sign, and sends back the soul that already landed.
 func refund(item: Vector2, spawn_position: Callable) -> void:
-	if _state == State.SETTLED:
-		SaveManager.lock_save()
-
 	_state = State.REFUNDING
 	set_process(true)
 
 	_spawn_position = spawn_position
 	_item_position = item
 
-	# A mote that reached the item is spent, so its soul comes back with the queue.
+	# A mote that reached the item is gone, so its soul comes back with the queue.
 	_land_due()
 
-	var owed: int = _spent
+	var landed: int = _reserved
 	var turned: Array[FlyingMote] = []
 
 	for mote in _motes:
-		if not mote.is_returning:
-			owed -= mote.soul_value()
-
+		landed -= mote.soul_value()
 		turned.append(_turn_back(mote))
 
 	_motes = turned
-	_spent = 0
 
-	_queue_release(SoulMath.split(owed))
+	_queue_release(SoulMath.split(maxi(0, landed)))
 
 
 func _turn_back(mote: FlyingMote) -> FlyingMote:
@@ -164,8 +156,7 @@ func _release_next() -> void:
 
 	_motes.append(_fly(_outbound_field, value, sign_point, _item_position, false))
 
-	EconomyManager.subtract_soul(value)
-	_spent += value
+	_reserved += EconomyManager.reserve_soul(value)
 
 
 func _fly(
@@ -194,7 +185,7 @@ func _land_due() -> void:
 		mote_landed.emit()
 
 		if mote.is_returning:
-			EconomyManager.refund_soul(mote.soul_value())
+			_release_reserved_soul(mote.soul_value())
 
 	_motes = still_flying
 
@@ -205,26 +196,22 @@ func _queue_release(values: Array[int]) -> void:
 	_elapsed = 0.0
 
 
-func _soul_owed_back() -> int:
-	if _state == State.DRAINING:
-		return _spent
+func _release_reserved_soul(soul: int) -> void:
+	var released := mini(soul, _reserved)
 
-	var owed := 0
+	if released == 0:
+		return
 
-	for value in _queue:
-		owed += value
-
-	for mote in _motes:
-		owed += mote.soul_value()
-
-	return owed
+	_reserved -= released
+	EconomyManager.release_soul(released)
 
 
 func _settle_if_done() -> void:
 	if is_active() or _state == State.SETTLED:
 		return
 
-	_settle()
+	_state = State.SETTLED
+	set_process(false)
 
 	# Deferred so a flight that finished spawning synchronously still gets awaited.
 	_announce_settled.call_deferred()
@@ -234,15 +221,3 @@ func _settle_if_done() -> void:
 func _announce_settled() -> void:
 	if _state == State.SETTLED:
 		settled.emit(self)
-
-
-func _settle() -> void:
-	if _state == State.SETTLED:
-		return
-
-	_state = State.SETTLED
-
-	set_process(false)
-
-	SaveManager.unlock_save()
-	SaveManager.save()

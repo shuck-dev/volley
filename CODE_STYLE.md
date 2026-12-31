@@ -78,8 +78,6 @@ func buy(upgrade_key: StringName) -> bool:
 
     upgrade_level_changed.emit(upgrade_key, new_level)
 
-    SaveManager.save()
-
     return true
 ```
 

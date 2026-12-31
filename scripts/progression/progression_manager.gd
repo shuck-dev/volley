@@ -48,13 +48,12 @@ func is_shop_unlocked() -> bool:
 	return SaveManager.unlocks.shop_unlocked
 
 
-## Marks the shop bought and saves, doing nothing when it already is.
+## Marks the shop bought, doing nothing when it already is.
 func unlock_shop() -> void:
 	if SaveManager.unlocks.shop_unlocked:
 		return
 
 	SaveManager.unlocks.shop_unlocked = true
-	SaveManager.save()
 
 	shop_unlocked_changed.emit(true)
 
@@ -103,7 +102,7 @@ func can_recruit_partner(partner_key: StringName) -> bool:
 	)
 
 
-## Pays the partner's cost, makes them active and saves, returning whether it went through.
+## Pays the partner's cost and makes them active, returning whether it went through.
 func recruit_partner(partner_key: StringName) -> bool:
 	if not can_recruit_partner(partner_key):
 		return false
@@ -112,7 +111,6 @@ func recruit_partner(partner_key: StringName) -> bool:
 	EconomyManager.subtract_soul(partner.unlock_cost)
 	SaveManager.partners.unlocked_partners.append(partner_key)
 	SaveManager.partners.active_partner = partner_key
-	SaveManager.save()
 
 	partner_recruited.emit(partner_key)
 
@@ -131,8 +129,6 @@ func _on_upgrade_level_changed(upgrade_key: StringName, level: int) -> void:
 
 
 func _check_partner_unlocks() -> void:
-	var newly_offered := false
-
 	for partner in partners_roster:
 		if partner.key in SaveManager.partners.unlocked_partners:
 			continue
@@ -142,9 +138,5 @@ func _check_partner_unlocks() -> void:
 
 		if EconomyManager.get_total_soul_earned() >= partner.unlock_threshold:
 			SaveManager.partners.recruit_offered_partners.append(partner.key)
-			newly_offered = true
 
 			partner_recruit_available.emit(partner)
-
-	if newly_offered:
-		SaveManager.save()

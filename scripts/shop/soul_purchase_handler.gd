@@ -72,11 +72,14 @@ func refund(origin: Vector2) -> void:
 		await flight.settled
 
 
-## Ends the flight and keeps the soul spent.
-func settle_purchase() -> void:
-	if _purchase != null:
-		_purchase.queue_free()
+## Spends the purchase's soul, now that the player has the item.
+func commit_purchase() -> void:
+	# A free item has no soul to move, so it has no flight.
+	if _purchase == null:
+		return
 
+	_purchase.spend_reserved()
+	_purchase.queue_free()
 	_purchase = null
 
 

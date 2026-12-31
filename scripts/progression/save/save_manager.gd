@@ -32,15 +32,14 @@ var is_new_save: bool = false
 var _slices: Dictionary[String, SaveSlice] = {}
 var _storage: SaveStorage
 
-var _autosave_interval: float
-var _autosave_timer: Timer
+var _check_seconds: float
+var _check_timer: Timer
+var _saved_progress := ""
 var _write_blocked: bool = false
 
-var _save_locks: int = 0
 
-
-func _init(autosave_interval: float = 10.0) -> void:
-	_autosave_interval = autosave_interval
+func _init(check_seconds: float = 1.0) -> void:
+	_check_seconds = check_seconds
 	_ensure_slices()
 
 
@@ -51,48 +50,22 @@ func _ready() -> void:
 	_ensure_slices()
 	is_new_save = not load_from_disk()
 
-	_autosave_timer = Timer.new()
-	_autosave_timer.wait_time = _autosave_interval
-	_autosave_timer.autostart = true
-	_autosave_timer.timeout.connect(save)
+	_check_timer = Timer.new()
+	_check_timer.wait_time = _check_seconds
+	_check_timer.autostart = true
+	_check_timer.timeout.connect(_save_if_changed)
 
-	add_child(_autosave_timer)
+	add_child(_check_timer)
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		save()
+		_save()
 
 
 ## Test seam that swaps the storage backend before _ready() or between operations.
 func set_storage(storage: SaveStorage) -> void:
 	_storage = storage
-
-
-# todo: #662 stamp schema_version and run the migration chain on load at v1.
-## Saves the game unless a pending clear or a save lock blocks it.
-func save() -> void:
-	if _write_blocked:
-		return
-
-	if _save_locks > 0:
-		return
-
-	saving.emit()
-
-	_write_to_disk()
-
-
-## Blocks saving until each lock is released with [method unlock_save].
-func lock_save() -> void:
-	_save_locks += 1
-
-
-## Releases one save lock taken by [method lock_save].
-func unlock_save() -> void:
-	assert(_save_locks > 0, "SaveManager: released a save lock that was never taken")
-
-	_save_locks = maxi(0, _save_locks - 1)
 
 
 ## Picks the first save that parses to a Dictionary, or null when none does.
@@ -115,6 +88,7 @@ func load_from_disk() -> bool:
 
 	var data: Dictionary = save_data
 	_dispatch_save_dict(data)
+	_saved_progress = _progress_text()
 
 	return true
 
@@ -122,9 +96,6 @@ func load_from_disk() -> bool:
 ## Clears progression and blocks writes until [method unblock_writes], run after a scene reload.
 func clear_save() -> void:
 	_write_blocked = true
-
-	if _autosave_timer != null:
-		_autosave_timer.stop()
 
 	for key: String in _slices:
 		_slices[key].clear()
@@ -136,16 +107,39 @@ func clear_save() -> void:
 	save_cleared.emit()
 
 
-## Lets saves write again and restarts autosave after [method clear_save].
+## Lets saves write again after [method clear_save].
 func unblock_writes() -> void:
 	_write_blocked = false
 
-	if _autosave_timer != null:
-		_autosave_timer.start()
+
+func _save_if_changed() -> void:
+	if _progress_text() != _saved_progress:
+		_save()
 
 
-func _write_to_disk() -> bool:
-	return _storage.write(JSON.stringify(_assemble_save_dict()))
+# todo: #662 stamp schema_version and run the migration chain on load at v1.
+func _save() -> void:
+	if _write_blocked:
+		return
+
+	saving.emit()
+
+	_write_to_disk()
+
+
+# A failed write leaves the last saved progress as it was, so the next check tries again.
+func _write_to_disk() -> void:
+	if _storage.write(JSON.stringify(_assemble_save_dict())):
+		_saved_progress = _progress_text()
+
+
+func _progress_text() -> String:
+	var progress: Dictionary = {}
+
+	for key: String in _slices:
+		progress[key] = _slices[key].progress()
+
+	return JSON.stringify(progress)
 
 
 func _assemble_save_dict() -> Dictionary:

@@ -106,18 +106,12 @@ func _release_balls_past(capacity: int) -> void:
 		if ball_key != "":
 			kept_keys.append(ball_key)
 
-	var released := false
-
 	for ball_key: String in BallManager.get_balls_in(Placement.Location.IN_KIT):
 		if kept_keys.has(ball_key):
 			continue
 
 		# Stored balls show nowhere, so a ball with no slot left goes loose where the player sees it.
 		BallManager.mark_loose_in_venue(ball_key)
-		released = true
-
-	if released:
-		SaveManager.save()
 
 
 func _add_slot(index: int) -> void:

@@ -14,6 +14,6 @@ func read() -> String:
 	return ""
 
 
-## Returns backup contents newest first, with an empty string for a slot holding none.
+## Returns other copies of the save newest first, with empty ones omitted.
 func read_fallbacks() -> Array[String]:
 	return []

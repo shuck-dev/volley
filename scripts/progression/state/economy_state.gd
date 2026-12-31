@@ -6,6 +6,9 @@ extends SaveSlice
 var soul_balance := 0
 var total_soul_earned := 0
 
+## Soul set aside for a purchase under way, left out of the save so an unfinished one costs nothing.
+var soul_reserved := 0
+
 
 ## Adds earned soul to the balance and to [member total_soul_earned].
 func earn(points: int) -> void:
@@ -13,19 +16,39 @@ func earn(points: int) -> void:
 	total_soul_earned += points
 
 
-## Returns spent soul to the balance without counting it as earned.
-func refund(points: int) -> void:
-	soul_balance += points
+## The soul that is not reserved.
+func available_soul() -> int:
+	return soul_balance - soul_reserved
 
 
-## Subtracts soul (clamped to zero).
+## Subtracts soul, never touching what is reserved.
 func spend(points: int) -> void:
-	soul_balance = maxi(0, soul_balance - points)
+	soul_balance = maxi(soul_reserved, soul_balance - points)
+
+
+## Sets available soul aside, returning how much there was to set aside.
+func reserve(points: int) -> int:
+	var reserved := mini(points, available_soul())
+	soul_reserved += reserved
+
+	return reserved
+
+
+## Makes reserved soul available again.
+func release(points: int) -> void:
+	soul_reserved = maxi(0, soul_reserved - points)
+
+
+## Subtracts soul that was reserved.
+func spend_reserved(points: int) -> void:
+	release(points)
+	spend(points)
 
 
 ## Zeroes the soul balance along with the lifetime total.
 func clear() -> void:
 	soul_balance = 0
+	soul_reserved = 0
 	total_soul_earned = 0
 
 
@@ -40,4 +63,5 @@ func to_save_dict() -> Dictionary:
 ## Restores the soul figures, reading an absent key as zero.
 func apply_save_dict(data: Dictionary) -> void:
 	soul_balance = read_int(data, "soul_balance")
+	soul_reserved = 0
 	total_soul_earned = read_int(data, "total_soul_earned")
