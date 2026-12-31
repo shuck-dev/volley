@@ -147,6 +147,7 @@ func _set_up_ball_tracker() -> void:
 	BallTracker.set_court(self)
 	BallTracker.restore_resting_balls()
 	BallTracker.ball_missed.connect(_on_ball_missed)
+	BallTracker.last_ball_left_play.connect(_volley_streak_tracker.end_rally)
 	BallTracker.ball_tier_advanced.connect(tier_reward_handler.on_tier_advanced)
 
 
@@ -170,12 +171,7 @@ func _on_paddle_hit(_hitting_ball: Ball) -> void:
 
 
 func _on_ball_missed(missed_ball: Ball) -> void:
-	_volley_streak_tracker.end_rally_unless_ball_in_play(BallTracker.has_ball_in_play())
 	miss_sound.play_impact(missed_ball.linear_velocity.length())
-
-
-func _on_drag_pickup_started(_ball_key: String) -> void:
-	_volley_streak_tracker.end_rally_unless_ball_in_play(BallTracker.has_ball_in_play())
 
 
 func _on_auto_play_changed(is_active: bool) -> void:

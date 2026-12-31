@@ -24,11 +24,8 @@ func record_hit() -> void:
 	volley_count_changed.emit(count)
 
 
-## Resets the streak and emits the new count, unless [param has_ball_in_play].
-func end_rally_unless_ball_in_play(has_ball_in_play: bool) -> void:
-	if has_ball_in_play:
-		return
-
+## Resets the streak to zero and emits it, keeping the rally's length as a best to beat.
+func end_rally() -> void:
 	_best_before_rally = maxi(_best_before_rally, count)
 	count = 0
 
