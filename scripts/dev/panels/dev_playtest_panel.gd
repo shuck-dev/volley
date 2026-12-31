@@ -7,6 +7,7 @@ const PATH_LABEL_WIDTH := 400
 const NO_FILE_TEXT := "No recording yet"
 const OPEN_FAILED_TEXT := "Could not open a file under user://playtest"
 
+## Writes the playtest CSV.
 @export var recorder: PlaytestRecorder
 
 var _checkbox: CheckBox

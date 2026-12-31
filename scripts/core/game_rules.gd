@@ -1,3 +1,5 @@
+## The game's shared limits and tunable resources.
+
 class_name GameRules
 extends RefCounted
 

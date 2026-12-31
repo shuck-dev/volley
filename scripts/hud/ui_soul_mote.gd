@@ -1,3 +1,5 @@
+## An animated soul mote drawn in the interface.
+
 class_name UiSoulMote
 extends Control
 
@@ -10,7 +12,10 @@ const TRAIL_STEP := 1.0 / 40.0
 ## How many positions the trail keeps.
 const TRAIL_LENGTH := 20
 
+## The glow that follows the core.
 @export var glow: Sprite2D
+
+## Colour of the core, trail and glow.
 @export var colour := Color.WHITE
 
 @export_group("Flight")

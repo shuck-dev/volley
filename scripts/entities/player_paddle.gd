@@ -1,3 +1,5 @@
+## Sam's paddle, steered by keys or a drag while [member input_blocked] is false.
+
 class_name PlayerPaddle
 extends Paddle
 

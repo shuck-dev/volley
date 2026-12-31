@@ -1,7 +1,10 @@
+## A ball that drifts toward the player and can turn back from a miss.
+
 class_name ComebackBall
 extends Ball
 
 
+## Whether a rescue is turning the ball, which way and how far.
 class RescueState:
 	var active := false
 	var swept_degrees := 0.0

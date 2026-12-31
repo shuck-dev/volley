@@ -1,3 +1,5 @@
+## Where the save text is kept.
+
 class_name SaveStorage
 extends RefCounted
 

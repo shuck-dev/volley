@@ -1,6 +1,9 @@
+## One level of an upgrade.
+
 class_name UpgradeLevel
 extends Resource
 
+## Soul this level costs.
 @export var cost: int
 
 ## Running total through this level, in the stat's own units.

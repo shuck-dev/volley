@@ -1,3 +1,5 @@
+## An area where an entering ball can count as missed.
+
 class_name MissZone
 extends Area2D
 

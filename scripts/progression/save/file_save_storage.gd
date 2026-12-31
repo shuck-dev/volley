@@ -1,3 +1,5 @@
+## Keeps the save in a file with rolling backups.
+
 class_name FileSaveStorage
 extends SaveStorage
 

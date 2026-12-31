@@ -1,5 +1,7 @@
 extends Node
 
+## Handles the shop unlock, partners, starting balls and pay for time closed.
+
 signal shop_unlocked_changed(is_unlocked: bool)
 signal partner_recruit_available(partner: PartnerDefinition)
 signal partner_recruited(partner_key: StringName)

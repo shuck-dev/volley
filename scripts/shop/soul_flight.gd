@@ -47,9 +47,11 @@ class FlyingMote:
 		flight = mote_flight
 		is_returning = is_heading_home
 
+	## The soul this mote holds.
 	func soul_value() -> int:
 		return flight.soul_value
 
+	## True once the field has landed this mote.
 	func has_landed() -> bool:
 		return field.has_landed(flight)
 

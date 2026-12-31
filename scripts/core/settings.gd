@@ -1,5 +1,7 @@
 extends Node
 
+## Holds the player's display and audio settings.
+
 const _CONFIG_PATH := "user://settings.cfg"
 const _SECTION_DISPLAY := "display"
 const _SECTION_AUDIO := "audio"

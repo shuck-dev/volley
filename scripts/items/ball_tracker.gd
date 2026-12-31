@@ -1,5 +1,7 @@
 extends Node
 
+## Tracks the balls in play or at rest and reports what happens to them.
+
 ## Emitted when a ball is moved into play.
 signal ball_added(ball: Ball)
 

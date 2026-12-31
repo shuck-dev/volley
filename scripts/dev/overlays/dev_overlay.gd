@@ -1,9 +1,18 @@
+## The dev drawings attached to one paddle.
+
 class_name DevOverlay
 extends Node2D
 
+## Outlines the paddle's racket hitbox.
 @export var racket_collider: RacketColliderOverlay
+
+## Draws the paddle's ground ray.
 @export var ray_overlay: GroundRayOverlay
+
+## Shows the paddle's animation name.
 @export var state_label: AnimationStateLabel
+
+## A see-through copy of the paddle's character at the reference size.
 @export var size_ghost: SizeGhostOverlay
 
 

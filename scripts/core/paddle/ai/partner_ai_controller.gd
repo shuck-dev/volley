@@ -1,3 +1,5 @@
+## Drives a partner's paddle.
+
 class_name PartnerAIController
 extends PaddleAIController
 

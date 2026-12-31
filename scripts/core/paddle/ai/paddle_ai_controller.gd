@@ -1,6 +1,9 @@
+## Drives a paddle to meet approaching balls.
+
 @abstract class_name PaddleAIController
 extends Node
 
+## How the paddle tracks and waits.
 @export var config: PaddleAIConfig
 
 ## The paddle this controller drives.

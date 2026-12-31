@@ -1,10 +1,15 @@
+## An upgrade as one card on the board.
+
 class_name UpgradeDefinition
 extends Resource
 
 ## The most levels one card holds, past which the line runs on in a continuation card.
 const MAX_LEVELS := 3
 
+## Identifies the upgrade in saves.
 @export var key: StringName
+
+## The upgrade's name as the player reads it.
 @export var display_name: String
 
 ## Text with [code]{per_level}[/code] and [code]{top}[/code] filled from [member stat_base_value].

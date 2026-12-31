@@ -1,3 +1,5 @@
+## Takes balls released in the venue.
+
 class_name VenueDropTarget
 extends DropTarget
 

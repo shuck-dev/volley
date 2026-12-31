@@ -1,6 +1,9 @@
+## A place to play, with its own shop.
+
 class_name Venue
 extends Node2D
 
+## The venue's shop.
 @export var shop: Shop
 
 

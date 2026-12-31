@@ -1,3 +1,5 @@
+## Takes balls released or thrown onto the court.
+
 class_name CourtDropTarget
 extends DropTarget
 

@@ -1,3 +1,5 @@
+## The star burst a ball shows on a tier advance.
+
 class_name ConsolidationCue
 extends CPUParticles2D
 

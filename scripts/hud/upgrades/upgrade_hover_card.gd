@@ -3,13 +3,23 @@
 class_name UpgradeHoverCard
 extends PanelContainer
 
+## Shows the upgrade's name.
 @export var name_label: Label
+
+## Shows the upgrade's description.
 @export var description_label: Label
+
+## The rule that shows along with the description.
 @export var divider: Control
+
+## Shows the level, or what a locked upgrade requires.
 @export var level_label: Label
 
 @export_group("Cost")
+## The row holding the next level's cost.
 @export var cost_row: Control
+
+## Shows the next level's cost in soul.
 @export var cost_label: Label
 
 ## The cost colour for a level the player cannot afford.

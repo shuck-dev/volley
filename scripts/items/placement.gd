@@ -1,3 +1,5 @@
+## The places an owned item can be.
+
 class_name Placement
 extends RefCounted
 

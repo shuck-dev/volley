@@ -1,3 +1,5 @@
+## The states the cursor ring can show.
+
 class_name CursorState
 extends RefCounted
 
