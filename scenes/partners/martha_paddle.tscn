@@ -50,7 +50,7 @@ collision = NodePath("Collision")
 shape = SubResource("RectangleShape2D_ts58t")
 
 [node name="GroundRay" type="RayCast2D" parent="." unique_id=253019722]
-position = Vector2(0, 39)
+position = Vector2(0, 42.4)
 target_position = Vector2(0, 10)
 
 [node name="HoverBob" type="Node" parent="." unique_id=1604417235 node_paths=PackedStringArray("sprite")]
