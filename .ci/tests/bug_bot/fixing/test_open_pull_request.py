@@ -39,6 +39,21 @@ class TextTests(unittest.TestCase):
         self.assertTrue(body.endswith("Closes #12.\n"))
 
 
+class PublishTests(unittest.TestCase):
+    def test_pushed_branch_is_deleted_when_pull_request_does_not_open(self) -> None:
+        with (
+            mock.patch.object(open_pull_request, "mint_installation_token", return_value="invented"),
+            mock.patch.object(open_pull_request, "mask_in_log"),
+            mock.patch.object(open_pull_request, "push"),
+            mock.patch.object(open_pull_request, "open_draft", side_effect=RuntimeError("boom")),
+            mock.patch.object(open_pull_request, "delete_branch") as delete_branch,
+            self.assertRaisesRegex(RuntimeError, "boom"),
+        ):
+            open_pull_request.publish("1", "key", "shuck-dev/volley", "bug/5-ball", "title", "body")
+
+        delete_branch.assert_called_once_with("invented", "shuck-dev/volley", "bug/5-ball")
+
+
 class DryRunTests(unittest.TestCase):
     def setUp(self) -> None:
         # A commit hook exports GIT_DIR and its index, which would point these commands at the real repository.

@@ -45,7 +45,7 @@ class ReportTests(unittest.TestCase):
         self.assertIn("scripts/ball.gd:42", body)
         self.assertIn("A headless test can reproduce it.", body)
 
-    def run_report(self, dry_run, records, write_error=None, drop=(), stage_result="success", move_error=None, current=None, title="Ball sticks", run_fields=None, pull_request="", first_attempt=None, second_owed=False):
+    def run_report(self, dry_run, records, write_error=None, drop=(), stage_result="success", move_error=None, current=None, title="Ball sticks", run_fields=None, pull_request="", first_attempt=None, second_owed=False, open_result="skipped", claim_error=None):
         """Run report.main in a temporary folder, returning its exit code, summary text and document writes.
 
         A raised error is kept on self.raised and the exit code is None."""
@@ -85,12 +85,13 @@ class ReportTests(unittest.TestCase):
                 "DRY_RUN": "true" if dry_run else "false",
                 "STAGE_RESULT": stage_result,
                 "SECOND_OWED": str(second_owed).lower(),
+                "OPEN_RESULT": open_result,
                 "LINEAR_API_KEY": "key",
                 "PULL_REQUEST": pull_request,
                 "RUN_URL": "https://example.test/run/1",
             }
 
-            with patch.dict(os.environ, environment), patch.object(report, "write_document", side_effect=write_error) as write_document, patch.object(report, "move_issue", side_effect=move_error) as move_issue, patch.object(report, "read_issue", return_value=current or (selection.DISPATCHED_STATE_ID, None)):
+            with patch.dict(os.environ, environment), patch.object(report, "write_document", side_effect=write_error) as write_document, patch.object(report, "move_issue", side_effect=move_error) as move_issue, patch.object(report, "read_issue", return_value=current or (selection.DISPATCHED_STATE_ID, None)), patch.object(report, "clear_claims", side_effect=claim_error) as self.clear_claims:
                 self.move_issue = move_issue
 
                 try:
@@ -212,6 +213,38 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("It needs a design decision.", write_document.call_args.args[4])
         self.move_issue.assert_called_once_with("key", "uuid-1", "state-ready")
+
+    def test_bug_can_be_picked_again_when_pull_request_fails_to_open(self) -> None:
+        code, _, write_document = self.run_report(dry_run=False, records=True, open_result="failure")
+
+        self.assertEqual(code, 1)
+        write_document.assert_not_called()
+        self.move_issue.assert_called_once_with("key", "uuid-1", "state-ready")
+
+    def test_claim_goes_once_bug_is_returned_linked_or_left_to_person(self) -> None:
+        cases = {
+            "returned": {},
+            "linked": {"pull_request": "https://github.com/shuck-dev/volley/pull/9"},
+            "left to a person": {"current": (selection.READY_STATE_ID, None)},
+        }
+
+        for name, options in cases.items():
+            with self.subTest(name), patch.object(report, "link_pull_request"):
+                self.run_report(dry_run=False, records=True, **options)
+
+                self.clear_claims.assert_called_once_with("key", "uuid-1")
+
+    def test_claim_stays_for_next_run_when_bug_could_not_be_returned(self) -> None:
+        self.run_report(dry_run=False, records=True, move_error=RuntimeError("boom"))
+
+        self.assertIsNotNone(self.raised)
+        self.clear_claims.assert_not_called()
+
+    def test_run_still_passes_when_claim_cannot_be_removed(self) -> None:
+        code, summary, _ = self.run_report(dry_run=False, records=True, claim_error=RuntimeError("boom"))
+
+        self.assertEqual(code, 0)
+        self.assertIn("the next run removes it", summary)
 
     def test_failed_diagnosis_leaves_document_and_returns_bug(self) -> None:
         cases = {

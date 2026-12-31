@@ -12,6 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
 import selection
+from claims import mark_claimed, return_stuck_bugs
 from issue_state import move_issue
 from raise_carnivals import post_graphql
 
@@ -181,6 +182,11 @@ def choose(api_key, wanted_identifier):
 def main():
     dry_run = os.environ["DRY_RUN"] == "true"
     wanted_identifier = os.environ.get("ISSUE", "").strip().upper()
+
+    if not dry_run:
+        for identifier in return_stuck_bugs(os.environ["LINEAR_API_KEY"]):
+            print(f"Returned {identifier}, which an earlier run left claimed.")
+
     issue = choose(os.environ["LINEAR_API_KEY"], wanted_identifier)
 
     if issue is None:
@@ -188,6 +194,8 @@ def main():
         return 1 if wanted_identifier else 0
 
     if not dry_run:
+        # The mark goes first, so a run that breaks between the two leaves nothing it cannot find again.
+        mark_claimed(os.environ["LINEAR_API_KEY"], issue, os.environ["RUN_URL"])
         move_issue(os.environ["LINEAR_API_KEY"], issue["id"], selection.DISPATCHED_STATE_ID)
 
     pick = {key: issue[key] for key in ("id", "identifier", "title")}

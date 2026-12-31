@@ -57,6 +57,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           DRY_RUN: ${{ inputs.dry_run }}
           ISSUE: ${{ inputs.issue }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           PICK_FILE: ${{ runner.temp }}/pick/pick.json
         run: |
           mkdir -p "$(dirname "$PICK_FILE")"
@@ -249,6 +250,7 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
           STAGE_RESULT: ${{ needs.root-cause.result }}
           SECOND_OWED: ${{ needs.first-fix.outputs.retry }}
+          OPEN_RESULT: ${{ needs.open-pull-request.result }}
           PULL_REQUEST: ${{ needs.open-pull-request.outputs.address }}
           LINEAR_API_KEY: ${{ !inputs.dry_run && secrets.LINEAR_API_KEY || '' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

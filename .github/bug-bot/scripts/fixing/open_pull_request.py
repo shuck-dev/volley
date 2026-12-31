@@ -152,6 +152,19 @@ def push(token, repository, branch):
     )
 
 
+def delete_branch(token, repository, branch):
+    """Delete a branch this run pushed. A failure only prints, so the error that led here is the one reported."""
+
+    completed = subprocess.run(
+        ["git", "push", f"https://github.com/{repository}.git", "--delete", f"refs/heads/{branch}"],
+        check=False,
+        env=push_environment(token),
+    )
+
+    if completed.returncode != 0:
+        print(f"::error::Could not delete the branch {branch}, so a person needs to.")
+
+
 def open_draft(token, repository, branch, title, body):
     """Open the draft pull request and return its address."""
 
@@ -168,7 +181,12 @@ def publish(app_id, app_key, repository, branch, title, body):
     mask_in_log(token)
     push(token, repository, branch)
 
-    return open_draft(token, repository, branch, title, body)
+    try:
+        return open_draft(token, repository, branch, title, body)
+    except Exception:
+        # A branch left behind would block the push when a later run fixes the same bug.
+        delete_branch(token, repository, branch)
+        raise
 
 
 def main():
