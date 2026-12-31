@@ -1,8 +1,15 @@
+## Pans across the venue between two anchors.
+
 class_name VenueCamera
 extends Camera2D
 
+## Pan speed in pixels per second.
 @export var pan_speed: float = 800.0
+
+## The view's left limit, with no clamp while either anchor is null.
 @export var left_anchor: Node2D
+
+## The view's right limit, with no clamp while either anchor is null.
 @export var right_anchor: Node2D
 
 

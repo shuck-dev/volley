@@ -1,5 +1,7 @@
 extends Node
 
+## Adds the dev HUD in debug builds.
+
 # Loaded by path string so release exports, which drop scenes/dev, still resolve this script.
 const DEV_HUD_PATH := "res://scenes/dev/dev_hud.tscn"
 

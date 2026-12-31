@@ -1,6 +1,9 @@
+## Opens the venue's shop once it is unlocked.
+
 class_name Venue
 extends Node2D
 
+## The venue's shop.
 @export var shop: Shop
 
 

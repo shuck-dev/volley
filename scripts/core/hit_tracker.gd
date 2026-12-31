@@ -1,3 +1,5 @@
+## Refuses a repeat hit during a short cooldown.
+
 class_name HitTracker
 extends Node
 

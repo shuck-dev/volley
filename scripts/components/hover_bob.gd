@@ -1,8 +1,15 @@
+## Bobs a sprite up and down while its flying ready animation plays.
+
 class_name HoverBob
 extends Node
 
+## The sprite that bobs.
 @export var sprite: AnimatedSprite2D
+
+## Pixels the sprite bobs each way.
 @export var amplitude: float = 10.0
+
+## Bobs per second, where 0 or less holds the sprite still.
 @export var frequency: float = 3.0
 
 var _tween: Tween
