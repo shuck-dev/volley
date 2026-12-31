@@ -3,7 +3,7 @@
 class_name PluckGlove
 extends CanvasLayer
 
-const LATE_CAPTURE_SECONDS: float = 0.5
+const CAPTURE_CHANGED_EVENT: String = "pointerlockchange"
 
 ## Carries the ball the player holds.
 @export var drag_controller: ItemDragController
@@ -29,10 +29,18 @@ const LATE_CAPTURE_SECONDS: float = 0.5
 
 var _is_pointer_inside: bool = true
 var _is_pointer_captured: bool = false
+var _web_page: JavaScriptObject
+var _capture_listener: JavaScriptObject
 
 
 func _ready() -> void:
 	_hide_pointer()
+
+	if OS.has_feature("web"):
+		_web_page = JavaScriptBridge.get_interface("document")
+		_capture_listener = JavaScriptBridge.create_callback(_on_capture_changed)
+
+		_web_page.call("addEventListener", CAPTURE_CHANGED_EVENT, _capture_listener)
 
 
 func _process(_delta: float) -> void:
@@ -84,6 +92,9 @@ func _notification(what: int) -> void:
 
 
 func _exit_tree() -> void:
+	if _web_page != null:
+		_web_page.call("removeEventListener", CAPTURE_CHANGED_EVENT, _capture_listener)
+
 	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -104,11 +115,14 @@ func _unlock_pointer() -> void:
 		_is_pointer_captured = false
 
 		_hide_pointer()
-
-		# A browser can grant the capture after a short payment is already over.
-		get_tree().create_timer(LATE_CAPTURE_SECONDS).timeout.connect(_hide_pointer)
 	elif Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 		# A SpinBox shows the pointer again after a drag.
+		_hide_pointer()
+
+
+func _on_capture_changed(_event_arguments: Array) -> void:
+	# A capture granted after its payment is over still reads as hidden, unlike a SpinBox's own.
+	if Input.mouse_mode == Input.MOUSE_MODE_HIDDEN:
 		_hide_pointer()
 
 
