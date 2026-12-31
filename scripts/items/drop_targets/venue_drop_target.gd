@@ -12,7 +12,7 @@ func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vecto
 	return _projection_clear(world_position, item.collision_shape())
 
 
-## Frees a temporary ball, which is unowned and cannot rest, and lets any other ball go at rest.
+## Discards a temporary ball and releases any other ball into the venue.
 func accept(item: HeldBall, world_position: Vector2, gesture_velocity: Vector2) -> bool:
 	if item.is_temporary():
 		item.discard()

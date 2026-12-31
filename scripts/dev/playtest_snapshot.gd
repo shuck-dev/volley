@@ -20,7 +20,7 @@ static func session(window_size: Vector2i) -> String:
 	)
 
 
-## The project's git commit and where the game runs from, with the commit known only in the editor.
+## Where the game runs from, and its git commit when in the editor.
 static func build() -> String:
 	var runs_from := "editor" if OS.has_feature("editor") else "export"
 
@@ -75,7 +75,7 @@ static func display() -> String:
 	)
 
 
-## Each owned upgrade as a key and level pair, separated by spaces.
+## The owned upgrades as key=level pairs with spaces between.
 static func upgrades() -> String:
 	var levels: PackedStringArray = []
 

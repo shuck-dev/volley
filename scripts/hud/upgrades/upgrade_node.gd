@@ -93,12 +93,12 @@ func get_look() -> Look:
 	return Look.OPEN
 
 
-## Centre of the face in the parent's space, where graph edges meet.
+## Centre of the face in the parent's space.
 func get_centre() -> Vector2:
 	return position + size / 2.0
 
 
-## Radius of the drawn circle, so edges stop at its rim.
+## Radius of the drawn circle in pixels.
 func get_radius() -> float:
 	return size.x * face_radius_ratio
 

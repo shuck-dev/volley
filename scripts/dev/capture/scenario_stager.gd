@@ -169,7 +169,7 @@ func stage_progress(scenario: CaptureScenario) -> void:
 		scenario.stage_progress.call()
 
 
-## Triggers the scenario on the live venue, through the game's own controls and signals.
+## Triggers the scenario on the live venue through the game's own controls and signals.
 func stage_events(scenario: CaptureScenario, venue: Node, is_filming: bool) -> void:
 	if scenario.stage_events.is_valid():
 		await scenario.stage_events.call(venue)

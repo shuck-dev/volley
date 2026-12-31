@@ -4,7 +4,7 @@ class_name PaddleAIConfig
 extends Resource
 
 @export_group("Tracking")
-## Movement speed as a multiplier of paddle speed, slower below 1.0 and faster above.
+## Movement speed as a multiplier of paddle speed.
 @export var speed_scale: float = 0.75
 
 @export_group("Prediction")

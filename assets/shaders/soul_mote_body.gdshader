@@ -1,3 +1,4 @@
+// Draws each soul mote's body on its quad in the mote field.
 shader_type canvas_item;
 render_mode skip_vertex_transform;
 

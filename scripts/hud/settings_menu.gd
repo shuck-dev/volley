@@ -13,13 +13,13 @@ extends Control
 @export var panel: Control
 
 @export_group("Tail")
-## The speech-bubble tail, placed at the panel's top-right corner to point up at the cog.
+## The speech-bubble tail pointing up at the cog.
 @export var tail: Node2D
 
 ## The outline of the tail.
 @export var tail_border: Polygon2D
 
-## The inside of the tail, coloured like the panel.
+## The inside of the tail.
 @export var tail_fill: Polygon2D
 
 @export_group("Cog")

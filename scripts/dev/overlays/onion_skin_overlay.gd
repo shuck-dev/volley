@@ -1,4 +1,4 @@
-## An older drawing of a character, held in the newer one's pose with their feet on one line.
+## An older drawing of a character laid over the newer one, to compare them.
 
 class_name OnionSkinOverlay
 extends AnimatedSprite2D

@@ -10,7 +10,7 @@ extends Resource
 ## Maximum return-angle magnitude (degrees off horizontal) when the ball strikes the paddle edge.
 @export_range(0.0, 90.0) var paddle_return_angle_max_degrees := 0.0
 
-## Dead-zone floor (degrees off horizontal), so bounces keep at least this angle off horizontal.
+## Smallest angle off horizontal a bounce can take, in degrees.
 @export_range(0.0, 30.0) var paddle_bounce_min_angle_degrees := 12.0
 
 @export_group("Swing")
@@ -28,5 +28,5 @@ extends Resource
 @export var flying_hold_seconds := 0.25
 
 @export_group("Free Hit")
-## Speed a swing gives a ball out of play, in pixels per second, added to its own motion.
+## Speed a swing adds to a ball out of play, in pixels per second.
 @export var free_hit_swing_speed := 1200.0

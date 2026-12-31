@@ -1,4 +1,4 @@
-## A magnified circle that grows out of a small spot, joined to it by leader lines.
+## A circular close-up of a small part of a machine, grown out of that spot.
 ## Its children draw what the circle magnifies.
 
 class_name DialInset
@@ -13,10 +13,10 @@ const _SPOT_RADIUS: float = 3.6
 ## The inset circle's radius in pixels.
 @export var radius: float = 54.0
 
-## The machine's panel, seen through the inset.
+## The machine's panel.
 @export var panel_colour: Color = Color(0.24, 0.28, 0.33)
 
-## The rim and leader lines.
+## The colour of the rim and leader lines.
 @export var ink_colour: Color = Color(0.16, 0.18, 0.23)
 
 @export_group("Motion")

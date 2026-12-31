@@ -1,6 +1,6 @@
 @tool
 
-## A row of pixel-art seven-segment digits at one layout size, scaling with the interface.
+## Shows a number in pixel-art seven-segment digits that scale with the interface.
 
 class_name SegmentDisplay
 extends Control
@@ -93,7 +93,7 @@ func _draw() -> void:
 				draw_rect(Rect2(run.position + origin, run.size), colour)
 
 
-## The segment bits to light for each digit, left to right, with leading digits left dark.
+## Which segments light in each place from the left, leaving leading places dark.
 static func segments_for(number: int, digits: int) -> Array[int]:
 	var largest := int(pow(10, digits)) - 1
 	var shown := clampi(number, 0, largest)

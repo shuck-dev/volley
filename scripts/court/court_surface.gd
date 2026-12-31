@@ -1,4 +1,4 @@
-## A court floor or wall that sounds when a ball bounces on it, harder the faster the ball meets it.
+## A court floor or wall that sounds louder the faster a ball bounces on it.
 
 class_name CourtSurface
 extends StaticBody2D

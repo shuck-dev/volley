@@ -1,4 +1,4 @@
-## How many balls Sam can levitate at once, which the Ball Levitation upgrade raises.
+## How many balls Sam can levitate at once.
 
 class_name LevitationCapacity
 extends RefCounted
@@ -9,7 +9,7 @@ static func is_full_at(levitating: int, extra_balls: float) -> bool:
 	return levitating >= 1 + roundi(extra_balls)
 
 
-## Whether Sam is at levitation capacity now, counting [param held_count] balls the player carries.
+## Whether Sam is at his limit of balls, counting [param held_count] the player is carrying.
 static func is_full(held_count: int) -> bool:
 	var levitating: int = held_count
 

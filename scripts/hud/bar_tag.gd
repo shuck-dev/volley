@@ -1,4 +1,4 @@
-## A tag that rises out from behind a control, and sinks back behind it.
+## A short message that rises from behind a control, holds, then sinks back.
 
 class_name BarTag
 extends PanelContainer

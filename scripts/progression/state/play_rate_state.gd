@@ -3,10 +3,10 @@
 class_name PlayRateState
 extends SaveSlice
 
-## Soul earned, faded with age.
+## Soul earned, counting recent play more.
 var soul_earned := 0.0
 
-## Seconds of play, faded with age.
+## Seconds played, counting recent play more.
 var seconds_played := 0.0
 
 ## Latest Unix time any save has read, in seconds, or zero before the first.

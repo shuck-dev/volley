@@ -1,4 +1,4 @@
-## A ball's speed and soul tunables, shared by every ball without stats of its own.
+## A ball's speed and soul tunables.
 
 class_name BaseBallStats
 extends Resource
@@ -10,7 +10,7 @@ extends Resource
 ## Fastest a ball may travel, in pixels per second.
 @export var ball_speed_max := 790.0
 
-## Fastest a ball out of play may travel, in pixels per second, as a swing or throw sends it.
+## Fastest a swing can send a ball that is out of play, in pixels per second.
 @export var free_ball_speed_max := 1400.0
 
 ## Speed added on each successful paddle hit, in pixels per second.

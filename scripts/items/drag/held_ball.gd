@@ -1,7 +1,8 @@
 class_name HeldBall
 extends RefCounted
 
-## A grab keeps only the key, so a drop spawns a fresh ball.
+## The ball the player is carrying on the cursor.
+## An owned ball is carried by key alone, so dropping it on the court or venue spawns a fresh one.
 
 const COLLISION_RADIUS: float = 7.2
 
@@ -24,7 +25,7 @@ func _init(ball_key: String, body: Node2D, temporary: bool, home: Node = null) -
 	_home = home
 
 
-## True for a ball an effect spawned, which is unowned and never saved.
+## True for a ball an effect spawned, so it is unowned and never saved.
 func is_temporary() -> bool:
 	return _is_temporary
 
@@ -59,7 +60,7 @@ func put_into_play(position: Vector2, velocity: Vector2) -> void:
 	BallTracker.bring_into_play(key, position, velocity)
 
 
-## Lets the ball go in the venue, as a throw while Sam has room to levitate it, and returns it.
+## Lets the ball go and returns it, thrown if there is room to levitate it.
 func release_at_rest(position: Vector2, velocity: Vector2) -> Ball:
 	_discard_body()
 
@@ -74,7 +75,7 @@ func release_at_rest(position: Vector2, velocity: Vector2) -> Ball:
 	return ball
 
 
-## Stows the ball as a static icon, freeing any body in the world.
+## Puts the ball away as a still icon and frees its body if it has one.
 func store() -> void:
 	_discard_body()
 	BallManager.clear_loose_in_venue(key)

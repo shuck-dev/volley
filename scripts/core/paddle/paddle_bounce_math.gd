@@ -31,7 +31,7 @@ static func bounce_direction(
 	)
 
 
-## A hit's direction along [param horizontal_sign], angled by contact, down at rest dead centre.
+## Returns a unit direction angled by contact point, downward for a level ball hit dead centre.
 static func return_direction(
 	horizontal_sign: float,
 	incoming_y_sign: float,

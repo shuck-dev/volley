@@ -167,7 +167,7 @@ func _draw() -> void:
 			break
 
 
-## Shows or hides the overlay, redrawing it when shown.
+## Shows or hides the overlay.
 func set_dev_visible(value: bool) -> void:
 	dev_visible = value
 	visible = value

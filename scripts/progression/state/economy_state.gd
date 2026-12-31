@@ -7,13 +7,13 @@ var soul_balance := 0
 var total_soul_earned := 0
 
 
-## Only earning path, incrementing [member total_soul_earned] so the shop unlock check holds.
+## Adds earned soul to the balance and to [member total_soul_earned].
 func earn(points: int) -> void:
 	soul_balance += points
 	total_soul_earned += points
 
 
-## Returns spent soul to the balance, leaving total soul earned as it was.
+## Returns spent soul to the balance without counting it as earned.
 func refund(points: int) -> void:
 	soul_balance += points
 

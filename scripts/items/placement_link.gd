@@ -7,7 +7,7 @@ extends Node
 var drag_controller: ItemDragController
 var aim_point: Vector2
 
-## The placer that stood the item, which knows the other items standing in the venue.
+## The placer that put the item in the venue.
 var placer: VenueItemPlacer
 
 

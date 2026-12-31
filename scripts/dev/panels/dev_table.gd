@@ -6,7 +6,7 @@ extends GridContainer
 ## The text at the top of each column.
 @export var headings: Array[String] = []
 
-## Which columns hold numbers, counted from 0, so that they line up on the right.
+## Which columns, counted from 0, are right-aligned because they hold numbers.
 @export var number_columns: Array[int] = []
 
 var _rows: Array[Array] = []

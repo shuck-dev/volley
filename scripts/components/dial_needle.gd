@@ -1,4 +1,4 @@
-## A needle drawn over a dial face painted in the art, pointing where a gauge's needle points.
+## Draws a needle on a painted dial face, pointing the same way as a [DialGauge]'s needle.
 
 class_name DialNeedle
 extends Node2D
@@ -6,7 +6,7 @@ extends Node2D
 ## The gauge whose needle this one follows.
 @export var gauge: DialGauge
 
-## Half the painted face's width and height, so the needle reaches across its oval.
+## Half the width and height of the painted oval face.
 @export var face_radii := Vector2(3.0, 3.6)
 
 ## The needle's length, as a fraction of the face's radii.

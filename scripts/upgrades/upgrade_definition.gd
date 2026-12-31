@@ -84,7 +84,7 @@ func get_owned_level_at(owned_level: int) -> UpgradeLevel:
 	return levels[capped_level - 1]
 
 
-## The icon's uid at [param owned_level], which is the card's own unless that level sets one.
+## The icon uid at [param owned_level], or the card's own when that level sets none.
 func get_icon_uid_at(owned_level: int) -> String:
 	var level := get_owned_level_at(owned_level)
 

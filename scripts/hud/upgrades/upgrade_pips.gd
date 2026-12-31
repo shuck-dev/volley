@@ -1,4 +1,4 @@
-## One dot per level, filled for each level owned.
+## Shows how many of an upgrade's levels are owned, one dot each.
 
 class_name UpgradePips
 extends Control

@@ -1,4 +1,4 @@
-## A see-through copy of a character at a reference size, standing on the same floor line.
+## A see-through reference-size copy of a character, to compare its size against.
 
 class_name SizeGhostOverlay
 extends AnimatedSprite2D

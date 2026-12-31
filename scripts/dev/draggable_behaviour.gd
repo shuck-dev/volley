@@ -1,6 +1,7 @@
 class_name DraggableBehaviour
 extends RefCounted
 
+## Drags a control with the mouse.
 ## Its [method update] must run in [method Node._input] to track a release outside the control.
 
 var _dragging: bool = false

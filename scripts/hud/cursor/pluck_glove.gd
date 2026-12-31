@@ -1,4 +1,4 @@
-## The glove the player's cursor wears, posed by what the cursor is over and closed around a ball.
+## The glove that stands in for the player's cursor.
 
 class_name PluckGlove
 extends CanvasLayer

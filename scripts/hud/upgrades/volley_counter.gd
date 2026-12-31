@@ -1,4 +1,4 @@
-## The scoreboard's volley readout, which also shows the personal best once that upgrade is owned.
+## Shows the volley, and the personal best once that upgrade is owned.
 
 class_name VolleyCounter
 extends UpgradeReadout

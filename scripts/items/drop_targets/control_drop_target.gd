@@ -1,9 +1,9 @@
 @abstract class_name ControlDropTarget
 extends Control
 
-## DropTarget's contract for a Control, which extends Control instead of DropTarget.
+## Does what [DropTarget] does, for a node that has to extend Control.
 
-## Lower wins when several targets accept the same release, see ItemDragController.
+## Lower wins when several targets accept the same release.
 @export var drop_priority: int = 0
 
 ## This target's face in the typed drop contract.
@@ -36,11 +36,11 @@ func _ready() -> void:
 	add_to_group(&"drop_targets")
 
 
-## Returns whether the target would take the item released here, without taking it.
+## Whether the target would take the item released here.
 @abstract
 func can_accept(_item: HeldBall, _world_position: Vector2, _screen_position: Vector2) -> bool
 
-## Returns true when the target actually took the item, so a refusal leaves it on the cursor.
+## Returns true if it takes the item, or false to leave it on the cursor.
 @abstract func accept(_item: HeldBall, _world_position: Vector2, _gesture_velocity: Vector2) -> bool
 
 

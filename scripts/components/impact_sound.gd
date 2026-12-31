@@ -4,10 +4,10 @@ class_name ImpactSound
 extends AudioStreamPlayer
 
 @export_group("Takes")
-## Recordings of gentle impacts, one picked for each, or none so the hard takes play at every speed.
+## Recordings of gentle impacts, or null so the hard takes play at every speed.
 @export var gentle_takes: AudioStreamRandomizer
 
-## Recordings of hard impacts, one picked for each impact.
+## Recordings of hard impacts.
 @export var hard_takes: AudioStreamRandomizer
 
 @export_group("Speed")
@@ -39,7 +39,7 @@ static func hardness_at(speed: float, all_gentle: float, all_hard: float) -> flo
 	return clampf((speed - all_gentle) / (all_hard - all_gentle), 0.0, 1.0)
 
 
-## Linear volumes for the gentle and hard takes, as x and y, at [param hardness].
+## The gentle take's volume in x and the hard one's in y at [param hardness], both linear.
 static func take_volumes(hardness: float, has_gentle_takes: bool, gentlest_db: float) -> Vector2:
 	var volume := db_to_linear(lerpf(gentlest_db, 0.0, hardness))
 

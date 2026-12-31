@@ -1,4 +1,4 @@
-## A ball shown as its icon, which the player presses to pick up or buy it.
+## A ball's icon, pressed to pick up or buy the ball.
 
 class_name BallSlot
 extends Control
@@ -6,7 +6,7 @@ extends Control
 ## Emitted when the player left-presses a slot showing a ball.
 signal pressed(ball_key: String)
 
-## Icon art loads on demand from this folder, keeping the boot path to the definitions.
+## Where the icon art is, loaded when needed so boot only loads the definitions.
 const ICON_DIR: String = "res://assets/balls/"
 
 ## The displayed ball's icon.
@@ -35,7 +35,7 @@ func set_displayed_key(ball_key: String) -> void:
 	_refresh()
 
 
-## Hides the icon while the ball is held elsewhere, the slot still keeping its ball.
+## Hides the icon while the ball is held elsewhere.
 func set_icon_hidden(is_hidden: bool) -> void:
 	_icon_hidden = is_hidden
 	_refresh()

@@ -8,7 +8,7 @@ signal personal_volley_best_changed(best: int)
 signal auto_play_changed(is_active: bool)
 signal partner_changed
 
-## Apex ceiling in pixels above the soul bound, passed to every ball this court spawns.
+## The highest an arc climbs above the soul bound, in pixels.
 @export var arc_height_max: float = 220.0
 
 @export_group("Controllers")
@@ -62,7 +62,7 @@ signal partner_changed
 ## The scene spawned as the player's paddle.
 @export var player_paddle_scene: PackedScene
 
-## Built on ready, before BallTracker reads it to hand to each ball.
+## The court's flight limits, built on ready.
 var bounds: CourtBounds
 
 var player_paddle: PlayerPaddle
@@ -112,7 +112,7 @@ func has_beaten_personal_best() -> bool:
 	return _volley_streak_tracker.has_beaten_best()
 
 
-## Returns the y of the court floor's top edge, where balls bounce.
+## Returns the world y of the court floor's top edge.
 func floor_top() -> float:
 	var floor_rectangle := floor_shape.shape as RectangleShape2D
 

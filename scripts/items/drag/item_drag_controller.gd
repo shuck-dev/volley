@@ -72,7 +72,7 @@ func _input(event: InputEvent) -> void:
 	attempt_release(_event_world_position(mouse_button), mouse_button.position)
 
 
-## Grabs an owned ball, freeing any live body so only the key is carried.
+## Picks up an owned ball by its key, freeing its body if it has one.
 func grab(ball_key: String) -> bool:
 	if _held != null:
 		return false
@@ -93,7 +93,7 @@ func grab(ball_key: String) -> bool:
 	return true
 
 
-## Grabs a tracker-temporary ball (e.g. a Goop split), which is carried rather than respawned.
+## Picks up a temporary ball and carries that same ball.
 func grab_temporary(ball: Ball) -> bool:
 	if _held != null or ball == null or not is_instance_valid(ball):
 		return false

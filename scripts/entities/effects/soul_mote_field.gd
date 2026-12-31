@@ -163,7 +163,7 @@ func launch(
 	return flight
 
 
-## Turns [param flight] from where it is drawn now and flies it to [param end], as launch does.
+## Returns a new flight from where [param flight] is now to [param end], dropping the old one.
 func redirect(
 	flight: SoulMoteInstance, end: Vector2, launch_angle: float, speed: float
 ) -> SoulMoteFlight:

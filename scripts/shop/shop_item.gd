@@ -1,4 +1,4 @@
-## A ball for sale on the shop table, with its price tag.
+## A ball for sale with its price tag.
 
 class_name ShopItem
 extends Control
@@ -27,7 +27,7 @@ signal unhovered(item: ShopItem)
 
 var ball_definition: BallDefinition
 
-## The controller that carries a paid-for ball, as it does any other.
+## The controller that carries a paid-for ball.
 var drag_controller: ItemDragController
 
 ## The bought ball's key while the drag controller carries it, empty otherwise.
@@ -129,13 +129,13 @@ func accept_payment() -> bool:
 	return true
 
 
-## The bought ball came to rest, so the purchase stands.
+## Makes the purchase final.
 func complete_purchase() -> void:
 	carried_key = ""
 	_is_paid = false
 
 
-## Settles the purchase and empties this item's slot, keeping its place in the row.
+## Settles the purchase and empties this item's slot.
 func mark_sold() -> void:
 	complete_purchase()
 

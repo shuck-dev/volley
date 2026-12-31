@@ -1,5 +1,5 @@
-// Curve flights pack start, end and time in the transform columns.
-// Steered flights pack position, trail tail and heading instead.
+// Places soul motes along their flight, for the shaders that draw them.
+// A mote's transform holds start, end and timing, or position, tail and heading if steered.
 
 const float SHORTEST_TANGENT = 0.0001;
 
