@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://b5bk7tx57bqwp" path="res://scripts/entities/ball/consolidation_cue.gd" id="5_cue"]
 [ext_resource type="Texture2D" uid="uid://cv278vwyo0awu" path="res://assets/ui/tier_cue_star.svg" id="6_star"]
 [ext_resource type="Script" uid="uid://bftf50muvimm" path="res://scripts/entities/ball/motion/ball_shake.gd" id="7_shake"]
+[ext_resource type="Script" uid="uid://ti7wtbbpj5ce" path="res://scripts/entities/ball/motion/ball_bounce.gd" id="8_bounce"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_n1dj2"]
 radius = 11.04536
@@ -67,5 +68,10 @@ scale_amount_max = 0.25
 color_ramp = SubResource("Gradient_cuefade")
 script = ExtResource("5_cue")
 
+[node name="BallBounce" type="Node" parent="." unique_id=1604417902 node_paths=PackedStringArray("ball")]
+script = ExtResource("8_bounce")
+ball = NodePath("..")
+
+[connection signal="body_entered" from="." to="BallBounce" method="_on_ball_body_entered"]
 [connection signal="tier_advanced" from="." to="BallShake" method="_on_ball_tier_advanced"]
 [connection signal="tier_advanced" from="." to="ConsolidationCue" method="_on_ball_tier_advanced"]
