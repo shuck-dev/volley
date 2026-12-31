@@ -1,3 +1,5 @@
+## Flies the soul for each purchase and refund.
+
 class_name SoulPurchaseHandler
 extends Node
 

@@ -1,3 +1,5 @@
+## The maths that prices a ball.
+
 class_name ShopPricing
 extends RefCounted
 
