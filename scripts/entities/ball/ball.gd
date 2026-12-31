@@ -1,4 +1,4 @@
-class_name Ball  # gdlint: disable=max-file-lines
+class_name Ball
 extends RigidBody2D
 
 signal missed(ball: Ball)
@@ -54,6 +54,9 @@ var is_temporary := false
 ## The ball's throw from the hand and its ease into the rally.
 var throw: BallThrow = BallThrow.new(self)
 
+## Which zone entries count as misses, and the ease that follows one.
+var miss: BallMiss = BallMiss.new(self)
+
 var play_state: PlayState = PlayState.PLAY_NORMAL
 
 ## Stats snapshot from the BallDefinition the tracker spawned this ball from, unset if keyless.
@@ -61,10 +64,6 @@ var stats: BaseBallStats
 
 ## Speed-tier ladder defining the ball's speed progression.
 var speed_tiers: SpeedTierTable
-
-var _suppress_miss_detection: bool = false
-
-var _miss_ease: Tween
 
 # Velocity going into each step, since a ball that does not bounce has stopped by the contact.
 var _velocity_before_step := Vector2.ZERO
@@ -154,7 +153,6 @@ func set_play_state(new_state: PlayState) -> void:
 
 ## Freezes the ball in storage, leaving its position to the caller.
 func enter_stored() -> void:
-	_suppress_miss_detection = false
 	STORED_CONFIG.apply(self)
 	linear_velocity = Vector2.ZERO
 	angular_velocity = 0.0
@@ -163,7 +161,6 @@ func enter_stored() -> void:
 
 ## Releases the ball into play, arcing when it starts above the soul bound.
 func enter_play() -> void:
-	_suppress_miss_detection = false
 	PLAY_ACTIVE_CONFIG.apply(self)
 
 	if global_position.y < court_bounds.soul_bound_y:
@@ -174,7 +171,6 @@ func enter_play() -> void:
 
 ## Rests the ball out of play with its speed climb reset.
 func enter_out_rest() -> void:
-	_suppress_miss_detection = false
 	OUT_REST_CONFIG.apply(self)
 
 	pace.reset()
@@ -182,9 +178,8 @@ func enter_out_rest() -> void:
 	set_play_state(PlayState.OUT_REST)
 
 
-## Freezes the ball as held, ignoring misses and leaving its position to whoever carries it.
+## Freezes the ball as held, leaving its position to whoever carries it.
 func enter_out_held() -> void:
-	_suppress_miss_detection = true
 	STORED_CONFIG.apply(self)
 	linear_velocity = Vector2.ZERO
 	angular_velocity = 0.0
@@ -243,11 +238,18 @@ func _enter_normal() -> void:
 
 
 func _on_miss_zone_body_entered(body: Node) -> void:
-	if _suppress_miss_detection or throw.is_in_flight():
+	if body != self or not miss.counts():
 		return
 
-	if body == self:
-		missed.emit(self)
+	if _intercepts_miss():
+		return
+
+	missed.emit(self)
+
+
+# A ball type overrides this to deal with a miss itself, where true keeps `missed` unsent.
+func _intercepts_miss() -> bool:
+	return false
 
 
 func _on_surface_reached(body: Node) -> void:
@@ -262,38 +264,9 @@ func _on_surface_reached(body: Node) -> void:
 func _on_missed(_ball: Ball) -> void:
 	rally.miss()
 	enter_out_rest()
-	_ease_out_of_miss()
 
-
-# Levitation lets go on a miss, so the ball sheds its rally speed over a moment, not in one frame.
-func _ease_out_of_miss() -> void:
-	var from_speed: float = linear_velocity.length()
-	var to_speed: float = get_stats().missed_ball_speed_cap
-
-	_end_miss_ease()
-
-	if from_speed <= to_speed:
-		return
-
-	_miss_ease = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	_miss_ease.tween_method(_limit_miss_speed, from_speed, to_speed, get_stats().miss_ease_seconds)
-	_miss_ease.finished.connect(_end_miss_ease)
-
-
-func _limit_miss_speed(speed_limit: float) -> void:
-	# A grab or a return to play takes the ball out of the miss, which ends the ease.
-	if play_state != PlayState.OUT_REST:
-		_end_miss_ease()
-
-		return
-
-	linear_velocity = linear_velocity.limit_length(speed_limit)
-
-
-func _end_miss_ease() -> void:
-	if _miss_ease != null:
-		_miss_ease.kill()
-		_miss_ease = null
+	# Levitation lets go on a miss, so the ball sheds its rally speed over a moment, not in one frame.
+	miss.ease_out()
 
 
 # The grab area takes clicks even while frozen, so a ball out of play or sight turns it off.
