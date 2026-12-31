@@ -1,4 +1,4 @@
-// Casts the warm light of the knob's sparks on the feeder's dial.
+// Casts a warm light around a point, such as the knob's sparks.
 shader_type canvas_item;
 
 uniform vec2 light_position;
