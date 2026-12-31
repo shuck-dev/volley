@@ -25,7 +25,7 @@ static func generate(item_type: String, existing_keys: Dictionary) -> String:
 	return "%s_%d" % [item_type, suffix]
 
 
-## Strips a trailing underscore and digits from an instance key, leaving any other key as it is.
+## Strips any trailing underscore and digits from [param instance_key].
 static func base_key(instance_key: String) -> String:
 	var result := _numeric_suffix.search(instance_key)
 

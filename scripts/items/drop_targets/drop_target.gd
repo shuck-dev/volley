@@ -1,7 +1,7 @@
 @abstract class_name DropTarget
 extends Area2D
 
-## Lower wins when several targets accept the same release, see ItemDragController.
+## Lower wins when several targets accept the same release.
 @export var drop_priority: int = 0
 
 ## This target's face in the typed drop contract.
@@ -36,15 +36,15 @@ func _ready() -> void:
 	add_to_group(&"drop_targets")
 
 
-## Returns whether the target would take the item released here, without taking it.
+## Whether the target would take the item released here.
 @abstract
 func can_accept(_item: HeldBall, _world_position: Vector2, _screen_position: Vector2) -> bool
 
-## Returns true when the target actually took the item, so a refusal leaves it on the cursor.
+## Takes the item, returning false to leave it on the cursor.
 @abstract func accept(_item: HeldBall, _world_position: Vector2, _gesture_velocity: Vector2) -> bool
 
 
-## A target with no rectangular collider contains nothing, so it accepts nothing.
+## False everywhere when the target has no rectangular collider.
 func contains_point(world_position: Vector2) -> bool:
 	return _local_rect().has_point(_to_local(world_position))
 

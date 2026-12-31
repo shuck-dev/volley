@@ -135,7 +135,7 @@ func get_ball_in_kit_slot(slot_index: int) -> String:
 	return ""
 
 
-## Sets a ball to on court, starting its effects.
+## Puts a ball on court and starts its effects.
 func activate(ball_key: String) -> bool:
 	if get_level(ball_key) <= 0:
 		return false
@@ -202,7 +202,7 @@ func get_owned_count(base_key: String) -> int:
 	return count
 
 
-## Mints a key without recording it, avoiding the issued-but-unregistered [param reserved] keys.
+## Mints an unrecorded key that also avoids the [param reserved] ones.
 func generate_instance_key(base_key: String, reserved: Dictionary = {}) -> String:
 	if reserved.is_empty():
 		return BallKey.generate(base_key, _state.ball_levels)
@@ -213,7 +213,7 @@ func generate_instance_key(base_key: String, reserved: Dictionary = {}) -> Strin
 	return BallKey.generate(base_key, issued)
 
 
-## Returns the definition for [param ball_key], asserting it exists.
+## Returns the definition for a [param ball_key] that must exist.
 func get_item(ball_key: String) -> BallDefinition:
 	var item := _get_item(ball_key)
 
