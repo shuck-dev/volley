@@ -37,5 +37,6 @@ func test_tracker_announces_once_when_last_of_two_balls_leaves_play() -> void:
 	assert_signal_not_emitted(BallTracker, "last_ball_left_play")
 
 	BallTracker.release_ball(removed_ball.ball_key)
+	BallTracker.release_ball(resting_ball.ball_key)
 
 	assert_signal_emit_count(BallTracker, "last_ball_left_play", 1)
