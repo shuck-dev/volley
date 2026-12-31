@@ -17,6 +17,8 @@ import patch
 
 PICK = {"id": "uuid-1", "identifier": "SH-1", "title": "Ball Sticks to the Wall", "github_issue": 12}
 RUN_URL = "https://example.test/run/1"
+HEADLINE = "Let the ball leave the wall."
+BULLET = "Freed a ball that touched the wall."
 
 
 class TextTests(unittest.TestCase):
@@ -27,16 +29,79 @@ class TextTests(unittest.TestCase):
         self.assertEqual(open_pull_request.commit_subject(PICK, "free the ball from the wall"), "fix: free the ball from the wall")
 
     def test_title_falls_back_to_issue_title_when_change_is_unsafe_or_long(self) -> None:
-        for change in ("", "ping @someone", "see #4", "fixes GH-12", "two\nlines", "a" * 46):
+        for change in ("", "ping @someone", "see www.example.com", "see #4","fixes GH-12", "two\nlines", "a" * 46):
             with self.subTest(change):
                 self.assertEqual(open_pull_request.commit_subject(PICK, change), "fix: ball sticks to the wall")
 
-    def test_body_fences_summary_and_ends_on_issue(self) -> None:
-        body = open_pull_request.pull_request_body(PICK, "Thanks @someone, fixes SH-99.", RUN_URL)
 
-        self.assertIn("```text\nThanks @someone, fixes SH 99.\n```", body)
-        self.assertIn(RUN_URL, body)
-        self.assertTrue(body.endswith("Closes #12.\n"))
+
+class BodyTests(unittest.TestCase):
+    def body(self, headline=HEADLINE, bullets=(BULLET,)):
+        return open_pull_request.pull_request_body(PICK, headline, list(bullets), RUN_URL)
+
+    def bullet_lines(self, body):
+        return [line for line in body.split("<ins>")[0].splitlines() if line.startswith("- ")]
+
+    def test_body_holds_headline_bullets_run_link_and_ends_on_issue(self) -> None:
+        self.assertEqual(
+            self.body(),
+            f"{HEADLINE}\n\n- {BULLET}\n\n<ins>Notes</ins>\n"
+            f"- A model wrote this description and nobody has checked it. The [bug bot run]({RUN_URL}) holds the proof."
+            "\n\nCloses #12.\n",
+        )
+
+    def test_sentence_with_code_name_is_published(self) -> None:
+        sentence = "Made `ShopSlot._input()` ignore the mouse, so the player's press isn't lost."
+
+        self.assertEqual(self.bullet_lines(self.body(bullets=[sentence])), [f"- {sentence}"])
+
+    def test_unsafe_sentence_is_left_out(self) -> None:
+        unsafe = (
+            "Thanked @someone.",
+            "Closed #4 too.",
+            "Fixes GH-12.",
+            "Fixes SH-99.",
+            "Read https://example.test/page.",
+            "Read www.example.test for more.",
+            "Read example.test for more.",
+            "Added <img src=x> here.",
+            "Added &commat;someone here.",
+            "Added [a link](there).",
+            "Added **bold** words.",
+            "Added a `broken code name.",
+            "Named `SH-99` in code.",
+            "Named `@someone` in code.",
+            "Added one line.\nCloses the other.",
+            "Added a line with no full stop",
+            "- Added a nested bullet.",
+            f"Added {'very ' * 30}long words.",
+            "",
+            None,
+        )
+
+        for sentence in unsafe:
+            with self.subTest(sentence):
+                self.assertEqual(self.bullet_lines(self.body(bullets=[sentence, BULLET])), [f"- {BULLET}"])
+
+    def test_unsafe_headline_gives_plain_body_without_bullets(self) -> None:
+        for headline in ("Thanked @someone.", "", None):
+            with self.subTest(headline):
+                body = self.body(headline=headline)
+
+                self.assertTrue(body.startswith(f"{open_pull_request.PLAIN_HEADLINE}\n\n<ins>Notes</ins>\n"))
+                self.assertTrue(body.endswith("Closes #12.\n"))
+
+    def test_body_keeps_at_most_five_bullets(self) -> None:
+        self.assertEqual(len(self.bullet_lines(self.body(bullets=[BULLET] * 6))), 5)
+
+    def test_bullets_over_body_limit_are_left_out_whole(self) -> None:
+        sentence = f"Added {'more ' * 27}words."
+
+        body = self.body(bullets=[sentence] * 5)
+
+        self.assertLessEqual(len(body), 800)
+        self.assertEqual(set(self.bullet_lines(body)), {f"- {sentence}"})
+        self.assertLess(len(self.bullet_lines(body)), 5)
 
 
 class PublishTests(unittest.TestCase):
@@ -145,7 +210,11 @@ class DryRunTests(unittest.TestCase):
 
         arguments = {
             "pick.json": json.dumps(PICK),
-            "run.json": json.dumps({"structured_output": {"change": "free the ball", "summary": summary}}),
+            "run.json": json.dumps({
+                "structured_output": {
+                    "change": "free the ball", "summary": summary, "headline": HEADLINE, "bullets": [BULLET],
+                },
+            }),
             "fix.patch": patch_text,
         }
 

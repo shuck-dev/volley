@@ -4,6 +4,8 @@
     "outcome",
     "summary",
     "change",
+    "headline",
+    "bullets",
     "proof_test_name",
     "expected_failure"
   ],
@@ -20,6 +22,17 @@
     "change": {
       "type": "string",
       "description": "the fix as a lowercase instruction of at most 45 characters, or empty when giving up"
+    },
+    "headline": {
+      "type": "string",
+      "description": "one plain sentence on what the fix changes, for the pull request's description, or empty when giving up"
+    },
+    "bullets": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "at most five plain past tense sentences, one for each change, or empty when giving up"
     },
     "proof_test_name": {
       "type": "string",

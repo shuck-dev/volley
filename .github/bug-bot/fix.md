@@ -15,4 +15,8 @@ You have no shell. The `run_tests` tool is the one way to run code: it runs the 
 
 Give up when no headless test can fail on the bug, the fix changes what the save file holds, or the fix needs a design decision. That is a normal outcome.
 
-Set `change` to what the fix does, as a lowercase instruction such as `start the volley counter when bought`. It becomes the pull request's title, so use at most 45 characters, with no digits or symbols. Keep `summary` under 120 words: the cause, the fix, the tests left behind and anything you could not confirm.
+Set `change` to what the fix does, as a lowercase instruction such as `start the volley counter when bought`. It becomes the pull request's title, so use at most 45 characters, with no digits or symbols.
+
+`headline` and `bullets` become the pull request's description. Set `headline` to one sentence on what the fix changes, such as `Let a court ball be picked up through an empty shop slot.` Set `bullets` to at most five sentences, each naming one change in the past tense, such as `Made a slot with no ball ignore the mouse.` Each sentence starts with a capital letter, ends with a full stop and is at most 150 characters. It holds only letters, spaces, commas, full stops, apostrophes and hyphens, with no digits. A code name may sit in backticks, such as `` `ShopSlot` `` or `` `_input()` ``. A sentence that breaks these rules is left out of the description.
+
+Keep `summary` under 120 words: the cause, the fix, the tests left behind and anything you could not confirm.

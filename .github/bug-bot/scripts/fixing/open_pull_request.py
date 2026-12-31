@@ -28,11 +28,20 @@ TITLE_PREFIX = "fix: "
 # The limit the pr skill sets on a title, counted without the issue number.
 TITLE_LIMIT = 50
 SLUG_WORDS = 5
-SUMMARY_LIMIT = 500
+# The limit the pr skill sets on a whole description.
+BODY_LIMIT = 800
+# The pr skill's count of bullets.
+BULLET_LIMIT = 5
+# A longer sentence is left out whole, so none is ever cut.
+SENTENCE_LIMIT = 150
+PLAIN_HEADLINE = "Fixed the bug that the linked issue reports."
+# GitHub links nothing in backticks, and with no digit Linear can read no identifier there.
+CODE_NAME = r"`[A-Za-z_][A-Za-z_.]*(?:\(\))?`"
+# No mention, link or markup fits, and a full stop inside a word could make a web address.
+PLAIN_SENTENCE = re.compile(rf"[A-Z](?:[A-Za-z ,'-]|\.(?= |$)|{CODE_NAME})*(?<=\.)")
 # Letters and plain punctuation, so a title holds no mention or markup.
-# A digit could name another issue, as in GH-12.
-PLAIN_CHANGE = re.compile(r"[a-z][A-Za-z ,.'-]*[A-Za-z]")
-ISSUE_IDENTIFIER = re.compile(r"\b(SH|GH)-([0-9])", re.IGNORECASE)
+# A digit could name another issue, as in GH-12, and a full stop inside a word could make an address.
+PLAIN_CHANGE = re.compile(r"[a-z](?:[A-Za-z ,'-]|\.(?= ))*[A-Za-z]")
 # Git's modes for a symbolic link and a submodule, either of which reaches outside the listed paths.
 LINK_MODES = ("120000", "160000")
 # Godot's alphabet for a uid, which leaves out z and 9.
@@ -63,16 +72,39 @@ def commit_subject(pick, change):
     return f"{TITLE_PREFIX}{plain_title}"[:TITLE_LIMIT].rstrip()
 
 
-def pull_request_body(pick, summary, run_url):
-    # Linear may read an identifier even inside a code fence, so the summary's lose their hyphen.
-    summary = ISSUE_IDENTIFIER.sub(r"\1 \2", summary)
+def is_publishable(sentence):
+    """Return whether the model's sentence is safe to publish as prose and short enough to keep whole."""
 
     return (
-        "The bug bot wrote this fix. A test of the bug fails without it, and the whole suite passes with it. "
-        f"That test stays in the [bug bot run]({run_url}).\n\n"
-        f"The bot's own summary, which nobody has checked:\n\n{fenced(summary, SUMMARY_LIMIT)}\n\n"
-        f"Closes #{pick['github_issue']}.\n"
+        isinstance(sentence, str)
+        and len(sentence) <= SENTENCE_LIMIT
+        and PLAIN_SENTENCE.fullmatch(sentence) is not None
     )
+
+
+def lay_out_body(pick, headline, bullets, run_url):
+    notes = f"<ins>Notes</ins>\n- A model wrote this description and nobody has checked it. The [bug bot run]({run_url}) holds the proof."
+    listed = "\n".join(f"- {bullet}" for bullet in bullets)
+    parts = [headline, listed, notes, f"Closes #{pick['github_issue']}."]
+
+    return "\n\n".join(filter(None, parts)) + "\n"
+
+
+def pull_request_body(pick, headline, bullets, run_url):
+    """Return the description, with a plain headline and no bullets when the model's headline cannot be used.
+
+    A bullet that cannot be used, or does not fit the limit, is left out."""
+
+    if not is_publishable(headline):
+        return lay_out_body(pick, PLAIN_HEADLINE, [], run_url)
+
+    kept = []
+
+    for bullet in filter(is_publishable, bullets if isinstance(bullets, list) else []):
+        if len(kept) < BULLET_LIMIT and len(lay_out_body(pick, headline, [*kept, bullet], run_url)) <= BODY_LIMIT:
+            kept.append(bullet)
+
+    return lay_out_body(pick, headline, kept, run_url)
 
 
 def new_uid():
@@ -234,9 +266,10 @@ def main():
     branch = branch_name(pick)
     subject = commit_subject(pick, output["change"])
     title = f"{subject} #{pick['github_issue']}"
-    body = pull_request_body(pick, output["summary"], os.environ["RUN_URL"])
+    body = pull_request_body(pick, output.get("headline"), output.get("bullets"), os.environ["RUN_URL"])
 
-    if holds_secret(f"{branch}\n{title}\n{body}", CANARY):
+    # The model's whole answer counts, so a secret in a sentence the body leaves out still stops the run.
+    if holds_secret(f"{branch}\n{title}\n{body}\n{json.dumps(output)}", CANARY):
         raise RuntimeError("the pull request's text holds something that looks like a secret")
 
     apply_fix(Path(sys.argv[3]).resolve())
