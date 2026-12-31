@@ -35,7 +35,7 @@ def find_marks(api_key, issue_id):
 def stopped_trying_text(run_url):
     return (
         f"The bug bot stopped trying this bug, because {BROKEN_RUN_LIMIT} of its runs broke before they finished with it. "
-        "A refusal, an over-long prompt, a job timeout, a cancelled run or an outage can break a run.\n\n"
+        "A refusal, an over-long prompt, a job timeout, a cancelled run, an outage or a failed document write can break a run.\n\n"
         f"[Last bug bot run]({run_url})\n\nDelete this document to have the bot try the bug again.\n"
     )
 

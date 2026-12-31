@@ -222,7 +222,7 @@ def main():
             write_document(os.environ["LINEAR_API_KEY"], pick, run, os.environ["RUN_URL"], all_attempts_text(attempts))
         except Exception:
             summary.write("\nLinear document write failed.\n")
-            release_bug(pick, summary, "The document write failed.")
+            release_broken_run(pick, summary, "The document write failed.")
             raise
 
         summary.write("\nLinear document written.\n")

@@ -298,15 +298,17 @@ class ReportTests(unittest.TestCase):
         self.clear_broken_runs.assert_called_once_with("key", "uuid-1", "SH-1")
         self.record_broken_run.assert_not_called()
 
-    def test_count_is_unchanged_on_dry_run_or_failed_document_write(self) -> None:
-        cases = {"dry run": {"dry_run": True}, "failed write": {"dry_run": False, "write_error": RuntimeError("boom")}}
+    def test_count_is_unchanged_on_dry_run(self) -> None:
+        self.run_report(dry_run=True, records=True)
 
-        for name, options in cases.items():
-            with self.subTest(name):
-                self.run_report(records=True, **options)
+        self.record_broken_run.assert_not_called()
+        self.clear_broken_runs.assert_not_called()
 
-                self.record_broken_run.assert_not_called()
-                self.clear_broken_runs.assert_not_called()
+    def test_run_is_counted_when_document_write_fails(self) -> None:
+        self.run_report(dry_run=False, records=True, write_error=RuntimeError("boom"))
+
+        self.record_broken_run.assert_called_once_with("key", "uuid-1", "SH-1", "https://example.test/run/1")
+        self.clear_broken_runs.assert_not_called()
 
     def test_failed_document_write_releases_bug_and_still_raises(self) -> None:
         _, summary, _ = self.run_report(dry_run=False, records=True, write_error=RuntimeError("boom"))

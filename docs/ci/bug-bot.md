@@ -39,13 +39,13 @@ When both accounts have spent their usage limit, the run fails, the bug goes bac
 
 ### A bug that keeps breaking runs
 
-A run breaks when it ends without finishing with its bug, such as on a refusal, an over-long prompt, a job timeout or a cancelled run. It leaves no document, so without a limit the same bug would come first every night. The bot counts each broken run as a Linear attachment named `Broken bug bot run`. At the third, it writes a bug bot document that says it stopped trying and links the last run, then removes the attachments. Deleting the document therefore starts the count again. A run that finishes with the bug and writes its document also removes them.
+A run breaks when it ends without finishing with its bug, such as on a refusal, an over-long prompt, a job timeout, a cancelled run or a failed document write. It leaves no document, so without a limit the same bug would come first every night. The bot counts each broken run as a Linear attachment named `Broken bug bot run`. At the third, it writes a bug bot document that says it stopped trying and links the last run, then removes the attachments. Deleting the document therefore starts the count again. A run that finishes with the bug and writes its document also removes them.
 
 The count is of runs since the last finished one, whether or not they were on consecutive nights. Runs started by hand count too. When the report job never ran, the next real run counts the broken run as it returns the bug.
 
 A run that both accounts' usage limit ended does not count. The job that hit the limit on the fallback account uploads a marker, and the report reads it. A limit that the run cannot recognise counts, as does a limit on a run whose report job never ran.
 
-An outage or a runner failure counts, because the bot cannot reliably tell one from a fault that the bug causes. A broken setup that fails every night can therefore stop the bot trying a bug that is not at fault. A run that fails to write its document or to link its pull request does not count. A failure to read or write the count is printed as a warning and leaves the run's outcome as it was.
+An outage or a runner failure counts, because the bot cannot reliably tell one from a fault that the bug causes. A broken setup that fails every night can therefore stop the bot trying a bug that is not at fault. A run that fails to write its document counts, or a bug whose document Linear always refuses would come first every night. A run that fails to link its pull request does not count. A failure to read or write the count is printed as a warning and leaves the run's outcome as it was.
 
 ## The fallback account
 
