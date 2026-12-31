@@ -41,7 +41,7 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 @export var break_spark: CPUParticles2D
 
 @export_group("Hopper")
-## The centre of the foot of the hopper's tubes.
+## The centre of the bottom row of balls in the hopper.
 @export var hopper_bottom: Marker2D
 
 ## The press area the player lifts a loaded ball out from.

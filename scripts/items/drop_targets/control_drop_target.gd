@@ -39,7 +39,7 @@ func _ready() -> void:
 @abstract
 func can_accept(_item: HeldBall, _world_position: Vector2, _screen_position: Vector2) -> bool
 
-## Returns true on taking the item, or false to leave it on the cursor.
+## Returns true if it takes the item, or false to leave it on the cursor.
 @abstract func accept(_item: HeldBall, _world_position: Vector2, _gesture_velocity: Vector2) -> bool
 
 
