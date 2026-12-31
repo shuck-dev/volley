@@ -9,7 +9,7 @@ const STANDING_ANIMATION := &"ready_grounded"
 # The ground ray reads as touching only once its tip is inside the floor.
 const FLOOR_OVERLAP := 1.0
 
-## The old sprite, drawn over the one on court.
+## The old sprite, to compare with the one on court.
 @export var onion_skin_scene: PackedScene
 
 @export_group("Sprites Shown")
