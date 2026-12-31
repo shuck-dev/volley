@@ -1,6 +1,6 @@
 # Ball
 
-What a ball does in a rally and out of one.
+What a ball does in a rally and out of one, and how it is built.
 
 ## In a rally
 
@@ -26,8 +26,8 @@ A paddle can hit a loose ball, which flies off and stays out of the rally.
 
 A ball in the Kit or the feeder has no body, only a key and an icon. Picking up an owned ball frees any body it had and makes a new one.
 
-### Adding to it
+### Adding a ball
 
-A new ball needs a scene that inherits `scenes/balls/ball.tscn`, a ball definition in `resources/items/` and its line in `BallManager`'s list. It needs a script only if it behaves differently. The [roster](roster.md) has the designs.
+A new ball needs a scene that inherits `scenes/balls/ball.tscn`, a ball definition in `resources/items/`, an icon at `assets/balls/<key>.png` and its line in `BallManager`'s list. It needs a script only if it behaves differently. The [roster](roster.md) has the designs.
 
-For where a new ball rule goes in the code, see [Best Practices](../../BEST_PRACTICES.md#a-new-ball-rule-goes-outside-ballgd).
+For where a new ball rule goes in the code, see [Best Practices](https://github.com/shuck-dev/volley/blob/main/BEST_PRACTICES.md#a-new-ball-rule-goes-outside-ballgd).
