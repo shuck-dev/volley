@@ -19,6 +19,7 @@ readout = NodePath("Readout")
 
 [node name="Title" type="Label" parent="."]
 layout_mode = 2
+theme_type_variation = &"DebugHeading"
 text = "Martha"
 
 [node name="SpriteRow" type="HBoxContainer" parent="."]

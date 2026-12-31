@@ -49,8 +49,6 @@ func _build_ui() -> void:
 	_add_checkbox("Show Size Ghost", _apply_size_ghost_visible)
 
 	_readout_label = Label.new()
-	_readout_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_readout_label.add_theme_color_override("font_color", Color(0.8, 1.0, 0.8))
 
 	add_child(_readout_label)
 

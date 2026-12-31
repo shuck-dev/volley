@@ -6,6 +6,7 @@
 [node name="PopWrapper" type="PanelContainer" unique_id=1391944039 node_paths=PackedStringArray("inner_box", "pop_label", "dock_button")]
 mouse_filter = 1
 theme = ExtResource("2_debug")
+theme_type_variation = &"DebugMenu"
 script = ExtResource("1_wrapper")
 inner_box = NodePath("InnerBox")
 pop_label = NodePath("InnerBox/PopBar/PopLabel")
@@ -22,7 +23,7 @@ mouse_filter = 2
 [node name="PopLabel" type="Label" parent="InnerBox/PopBar" unique_id=1947853976]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(1, 1, 0.6, 1)
+theme_type_variation = &"DebugHeading"
 text = "Panel"
 
 [node name="PopDockButton" type="Button" parent="InnerBox/PopBar" unique_id=1567857347]

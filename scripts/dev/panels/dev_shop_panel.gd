@@ -50,7 +50,7 @@ func _build_shell() -> void:
 	_content.add_child(_grid)
 
 	for header_text in HEADERS:
-		_grid.add_child(_make_cell(header_text, Color(0.7, 0.85, 1.0)))
+		_grid.add_child(_make_heading(header_text))
 
 	_add_soul_controls()
 
@@ -110,7 +110,7 @@ func _rebuild() -> void:
 			var row_cells: Array[Label] = []
 
 			for _column in COLUMN_COUNT:
-				var cell := _make_cell("", Color(0.85, 0.85, 0.85))
+				var cell := _make_cell("")
 
 				_grid.add_child(cell)
 
@@ -152,11 +152,17 @@ func _set_row(row_cells: Array, values: PackedStringArray) -> void:
 			cell.text = values[column_index]
 
 
-func _make_cell(text: String, colour: Color) -> Label:
+func _make_heading(text: String) -> Label:
+	var heading := _make_cell(text)
+	heading.theme_type_variation = &"DebugHeading"
+
+	return heading
+
+
+func _make_cell(text: String) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_color_override("font_color", colour)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	return label
