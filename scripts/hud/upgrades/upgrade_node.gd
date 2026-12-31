@@ -1,4 +1,4 @@
-## One upgrade on the board.
+## One upgrade on the board, which a press tries to buy.
 
 class_name UpgradeNode
 extends Control
@@ -30,7 +30,7 @@ const _SHAKE_SWINGS: Array[float] = [-1.0, 1.0, -0.5, 0.0]
 ## The face for an owned upgrade that is maxed or affordable.
 @export var owned_face: Texture2D
 
-## The face for an unbought upgrade the player can afford.
+## The face for an unlocked, unbought upgrade the player can afford.
 @export var open_face: Texture2D
 
 ## The face for a level the player cannot afford.

@@ -3,7 +3,7 @@
 class_name CursorStyle
 extends Resource
 
-## Ring colour in the default state, which draws no ring.
+## Ring colour for the default state, never drawn.
 @export var colour_default: Color = Color(1.0, 1.0, 1.0, 0.0)
 
 ## Ring colour where a drop is allowed.
