@@ -1,4 +1,4 @@
-## Runs a looping recording while switched on, fading in as it starts and out as it stops.
+## A looping recording that fades in when switched on and out when switched off.
 
 class_name LoopingSound
 extends AudioStreamPlayer

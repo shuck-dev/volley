@@ -1,5 +1,5 @@
-## A knob the player turns a notch at a time by click or scroll, its hand pointing at the setting.
-## A notch past the unlocked ones refuses to turn, jolting and throwing sparks off its hand.
+## A knob the player turns a notch at a time by click or scroll.
+## Turning past the unlocked notches jolts the hand and throws sparks.
 
 class_name Knob
 extends Node2D
@@ -29,14 +29,14 @@ static var _has_sparked: bool = false
 ## The knob's radius in pixels.
 @export var radius: float = 11.0
 
-## The knob's body.
+## The colour of the knob's body.
 @export var body_colour: Color = Color(0.36, 0.4, 0.47)
 
-## The rim.
+## The colour of the rim.
 @export var ink_colour: Color = Color(0.16, 0.18, 0.23)
 
 @export_group("Pointer")
-## The pointer line on the knob's face.
+## The colour of the pointer line.
 @export var pointer_colour: Color = Color(0.94, 0.89, 0.78)
 
 ## Where the pointer line starts, as a fraction of the radius.
@@ -49,7 +49,7 @@ static var _has_sparked: bool = false
 ## How far the hand reaches from the knob's centre, in pixels.
 @export var hand_length: float = 40.0
 
-## The hand that reaches out from the knob to the setting.
+## The colour of the hand that reaches out to the setting.
 @export var hand_colour: Color = Color(0.16, 0.18, 0.23)
 
 @export_group("Spark")
@@ -140,7 +140,7 @@ func turn_from_press(button: MouseButton, press_position: Vector2) -> bool:
 	return true
 
 
-## Turns the knob one notch up, refusing with a jolt when that notch is locked.
+## Turns the knob up a notch, or jolts when that notch is locked.
 func turn_up() -> void:
 	_turn(1)
 
@@ -150,7 +150,7 @@ func turn_down() -> void:
 	_turn(-1)
 
 
-## Snaps the knob back to its first notch, throwing sparks off its hand.
+## Snaps the knob back to its first notch and throws sparks.
 func spring_back() -> void:
 	var direction: float = -_clockwise_per_notch()
 

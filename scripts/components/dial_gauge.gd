@@ -1,9 +1,9 @@
-## A read-only gauge marked evenly from zero, with a needle for its reading.
+## A read-only needle gauge with evenly spaced marks from zero.
 
 class_name DialGauge
 extends Node2D
 
-## Emitted when the needle points somewhere new, from a new reading or new marks.
+## Emitted when a new reading or new marks move the needle.
 signal needle_moved
 
 const _SWEEP_START: float = PI * 0.8
@@ -13,10 +13,10 @@ const _SWEEP_END: float = PI * 2.2
 ## The gauge's radius in pixels.
 @export var radius: float = 38.0
 
-## The gauge's face.
+## The colour of the face.
 @export var face_colour: Color = Color(0.94, 0.89, 0.78)
 
-## The rim, ticks, numerals and caption.
+## The colour of the rim, ticks, numerals and caption.
 @export var ink_colour: Color = Color(0.16, 0.18, 0.23)
 
 @export_group("Ticks")
@@ -46,7 +46,7 @@ const _SWEEP_END: float = PI * 2.2
 ## The reading needle's length, as a fraction of the radius.
 @export var needle_ratio: float = 0.75
 
-## The reading needle.
+## The colour of the reading needle.
 @export var needle_colour: Color = Color(0.69, 0.23, 0.18)
 
 @export_group("Caption")
@@ -91,7 +91,7 @@ static func next_reading(current: float, target: float, max_rise: float) -> floa
 	return target if target <= current else minf(current + max_rise, target)
 
 
-## The way the reading needle points from the centre, as a unit vector.
+## A unit vector from the centre along the reading needle.
 func needle_direction() -> Vector2:
 	return _direction_of(reading)
 
