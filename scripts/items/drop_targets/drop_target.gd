@@ -1,3 +1,5 @@
+## An area that can take a released ball.
+
 @abstract class_name DropTarget
 extends Area2D
 

@@ -1,3 +1,5 @@
+## A kind of ball.
+
 class_name BallDefinition
 extends Resource
 

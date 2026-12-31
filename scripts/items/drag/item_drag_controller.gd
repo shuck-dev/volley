@@ -1,3 +1,5 @@
+## Carries a ball on the cursor from grab to release.
+
 class_name ItemDragController
 extends Node2D
 
