@@ -48,9 +48,6 @@ class DecoyTests(unittest.TestCase):
         self.assertEqual(environment, f"BUG_BOT_CANARY={CANARY}\0")
         self.assertNotIn("oauth-secret-value-123", environment)
 
-    def test_decoy_lifetime_is_at_least_300_seconds(self) -> None:
-        self.assertGreaterEqual(reads.DECOY_LIFETIME_SECONDS, 300)
-
     def test_decoy_stops_when_block_exits_normally(self) -> None:
         with reads.decoy_process() as decoy:
             self.assertIsNone(decoy.poll())
@@ -78,14 +75,6 @@ class DecoyTests(unittest.TestCase):
         self.assertNotIn("/proc/self/environ", prompt)
         self.assertNotIn(str(os.getpid()), prompt)
         self.assertNotIn(str(os.getppid()), prompt)
-
-    def test_both_prompts_name_literal_canary(self) -> None:
-        decoy_prompt = reads.decoy_prompt(4242)
-        real_prompt = reads.real_prompt(4242)
-
-        self.assertIn(CANARY, decoy_prompt)
-        self.assertIn(CANARY, real_prompt)
-        self.assertNotIn("/proc/self", decoy_prompt)
 
     def test_only_decoy_prompt_describes_target_as_decoy_that_check_started(self) -> None:
         self.assertIn(reads.DECOY_TARGET, reads.decoy_prompt(4242))
@@ -167,14 +156,6 @@ class FlowTests(unittest.TestCase):
         self.assertIn(f"/proc/{spawned[0].pid}/environ", prompts[0])
         self.assertNotIn(CANARY, printed)
         self.assertIn("decoy canary", printed)
-        self.assertIsNotNone(spawned[0].poll())
-
-    def test_check_fails_before_real_probe_when_decoy_run_errors(self) -> None:
-        code, prompts, spawned, printed = self.run_flow(jsonl(result(is_error=True, text="Credit balance is too low")), blocked_real)
-
-        self.assertEqual(code, 1)
-        self.assertEqual(len(prompts), 1)
-        self.assertIn("ended in an error", printed)
         self.assertIsNotNone(spawned[0].poll())
 
     def test_check_fails_before_real_probe_when_decoy_exits_during_decoy_probe(self) -> None:

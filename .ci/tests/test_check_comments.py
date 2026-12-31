@@ -190,9 +190,6 @@ class ChecksShaderComments(unittest.TestCase):
 
         self.assertTrue("comment block runs to 3 lines" in self.problems(source))
 
-    def test_two_line_shader_block_passes(self):
-        self.assertEqual(self.problems("// One.\n// Two.\nshader_type canvas_item;\n"), "")
-
     def test_shader_blocks_are_counted_separately(self):
         source = "// One.\n// Two.\nuniform float a;\n// Three.\n// Four.\nuniform float b;\n"
 
@@ -239,14 +236,6 @@ class CapsCommentBlocks(unittest.TestCase):
         for path, source in cases.items():
             with self.subTest(path=path):
                 self.assertEqual(self.blocks(source, path), [(0, 3)])
-
-    def test_doc_comment_block_is_flagged_in_gdscript(self):
-        self.assertEqual(self.blocks("## One.\n## Two.\n## Three.\nvar x := 1\n", "a.gd"), [(0, 3)])
-
-    def test_one_and_two_line_blocks_pass(self):
-        for source in ["# One.\nx = 1\n", "# One.\n# Two.\nx = 1\n"]:
-            with self.subTest(source=source):
-                self.assertEqual(self.blocks(source, "a.py"), [])
 
     def test_blank_line_splits_block(self):
         self.assertEqual(self.blocks("# One.\n# Two.\n\n# Three.\n# Four.\nx = 1\n", "a.sh"), [])

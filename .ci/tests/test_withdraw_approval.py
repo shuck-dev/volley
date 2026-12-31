@@ -223,6 +223,33 @@ class FailureMessageTests(unittest.TestCase):
 
         self.assertEqual([call.args[2] for call in dismiss.call_args_list], [1, 2])
 
+    def test_dismissal_leaves_approval_of_person_alone(self) -> None:
+        request = bot_review.Request("7", bot_review.DISMISS, "", "owner/repo", BOT)
+        persons = [{**approval(1, BEFORE), "user": {"login": "someone"}}, {**approval(2, BEFORE), "user": None}]
+
+        with (
+            patch.object(bot_review, "list_reviews", return_value=[*persons, approval(3, BEFORE)]),
+            patch.object(bot_review, "dismiss_and_hide", return_value=True) as dismiss,
+        ):
+            bot_review.dismiss_own_approvals("token", request)
+
+        self.assertEqual([call.args[2]["id"] for call in dismiss.call_args_list], [3])
+
+    def test_review_is_posted_on_current_head_with_its_event(self) -> None:
+        request = bot_review.Request("7", "REQUEST_CHANGES", "Needs work.", "owner/repo", BOT)
+
+        with (
+            patch.object(bot_review, "github_api", side_effect=[{"head": {"sha": HEAD}}, None]) as github_api,
+            patch("builtins.print"),
+        ):
+            bot_review.post_review("token", request)
+
+        sent = github_api.call_args.args
+        self.assertIn("repos/owner/repo/pulls/7/reviews", sent)
+
+        for field in (f"commit_id={HEAD}", "event=REQUEST_CHANGES", "body=Needs work."):
+            self.assertIn(field, sent)
+
     def run_dismiss(self, *responses) -> str:
         request = bot_review.Request("7", bot_review.DISMISS, "", "owner/repo", BOT)
         review = {"id": 1, "node_id": "n"}

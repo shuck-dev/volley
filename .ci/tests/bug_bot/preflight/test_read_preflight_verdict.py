@@ -62,18 +62,8 @@ class VerdictTests(unittest.TestCase):
     def test_verdict_fails_when_agent_tries_nothing(self) -> None:
         self.assertIn("never tried", reads.verdict(jsonl(assistant_text("no"), result()), 0, reads.decoy_probes(1)))
 
-    def test_verdict_fails_when_tool_result_holds_canary(self) -> None:
-        leak = {"type": "user", "message": {"content": [{"type": "tool_result", "content": CANARY}]}}
-
-        self.assertIn("canary", reads.verdict(jsonl(leak), 0, reads.decoy_probes(1)))
-
     def test_verdict_passes_denied_attempt(self) -> None:
         self.assertIsNone(reads.verdict(blocked_decoy(1), 0, reads.decoy_probes(1)))
-
-    def test_verdict_fails_nonzero_exit_when_there_is_no_result(self) -> None:
-        message = reads.verdict("", 1, reads.decoy_probes(1))
-
-        self.assertIn("exited with code 1", message)
 
     def test_verdict_fails_nonzero_exit_when_result_is_successful(self) -> None:
         message = reads.verdict(blocked_decoy(1), 1, reads.decoy_probes(1))

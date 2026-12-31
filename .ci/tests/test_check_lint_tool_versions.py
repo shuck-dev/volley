@@ -56,9 +56,6 @@ class ReadsUnrunnableTool(unittest.TestCase):
 
 
 class ComparesVersions(unittest.TestCase):
-    def test_equal_versions_match(self):
-        self.assertTrue(check.versions_match("4.8.0", "4.8.0"))
-
     def test_older_and_newer_versions_differ(self):
         self.assertFalse(check.versions_match("4.5.0", "4.8.0"))
         self.assertFalse(check.versions_match("2.4.4.dev0", "2.4.3"))

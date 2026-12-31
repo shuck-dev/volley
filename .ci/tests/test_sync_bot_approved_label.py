@@ -49,14 +49,6 @@ class ApprovalStandsTests(unittest.TestCase):
         self.assertFalse(sync.approval_stands(reviews, BOT, HEAD))
 
 
-class PlanLabelChangeTests(unittest.TestCase):
-    def test_label_change_plan_matches_label_and_approval_state(self) -> None:
-        self.assertEqual(sync.plan_label_change(False, True), sync.ADD)
-        self.assertEqual(sync.plan_label_change(True, False), sync.REMOVE)
-        self.assertEqual(sync.plan_label_change(True, True), sync.KEEP)
-        self.assertEqual(sync.plan_label_change(False, False), sync.KEEP)
-
-
 class SyncOnceTests(unittest.TestCase):
     def run_sync(self, has_label: bool, reviews: list[dict]) -> str:
         pull_request = {

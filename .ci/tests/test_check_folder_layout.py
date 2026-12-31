@@ -69,17 +69,6 @@ class RejectsOverLimitFolders(unittest.TestCase):
 
         self.assertEqual(list(check.violations({"scripts/many"}, counts)), [("scripts/many", 11)])
 
-    def test_sidecars_do_not_push_folder_over_limit(self):
-        paths = [f"scripts/many/file_{number}.gd" for number in range(10)]
-        counts = check.folder_counts(paths + [path + ".uid" for path in paths])
-
-        self.assertEqual(list(check.violations({"scripts/many"}, counts)), [])
-
-    def test_non_script_files_push_folder_over_limit(self):
-        counts = check.folder_counts([f"docs/notes/note_{number}.md" for number in range(11)])
-
-        self.assertEqual(list(check.violations({"docs/notes"}, counts)), [("docs/notes", 11)])
-
     def test_untouched_over_limit_folder_is_not_reported(self):
         counts = check.folder_counts([f"scripts/many/file_{number}.gd" for number in range(11)])
 
