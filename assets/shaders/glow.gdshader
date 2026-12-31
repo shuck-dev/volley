@@ -1,4 +1,4 @@
-// Casts a warm light around a point, such as the knob's sparks.
+// Lights its own surface around a point, such as the knob's sparks.
 shader_type canvas_item;
 
 uniform vec2 light_position;

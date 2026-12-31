@@ -1,4 +1,4 @@
-## A close-up view of a small part of a machine, grown out of that spot.
+## A circular close-up of a small part of a machine, grown out of that spot.
 ## Its children draw what the circle magnifies.
 
 class_name DialInset

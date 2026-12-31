@@ -2,7 +2,7 @@ class_name HeldBall
 extends RefCounted
 
 ## The ball the player is carrying on the cursor.
-## An owned ball is carried by key alone, so its drop spawns a fresh one.
+## An owned ball is carried by key alone, so dropping it on the court or venue spawns a fresh one.
 
 const COLLISION_RADIUS: float = 7.2
 

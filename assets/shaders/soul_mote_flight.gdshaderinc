@@ -1,5 +1,5 @@
 // Places soul motes along their flight, for the shaders that draw them.
-// Its transform holds start, end and time for a curve, or position, tail and heading if steered.
+// A mote's transform holds start, end and timing, or position, tail and heading if steered.
 
 const float SHORTEST_TANGENT = 0.0001;
 
