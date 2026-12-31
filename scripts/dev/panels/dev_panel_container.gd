@@ -19,10 +19,6 @@ const HINTS: Dictionary[StringName, String] = {
 	&"RecordingPanel": "Record a playtest to a file",
 }
 
-const CLEAR_SAVE_TEXT := "Clear Save"
-const CONFIRM_CLEAR_TEXT := "Click to wipe"
-const CLEAR_SAVE_WIDTH := 110.0
-
 ## The gap between the menu and a panel popped out of it, in pixels.
 const POP_OUT_GAP := 20.0
 
@@ -89,8 +85,9 @@ func _build_tab_row() -> void:
 
 	tab_row.add_child(VSeparator.new())
 
-	_clear_save_button = _add_button("", "Wipe the save and start again", _on_clear_save_pressed)
-	_clear_save_button.custom_minimum_size.x = CLEAR_SAVE_WIDTH
+	_clear_save_button = _add_button(
+		"Clear Save", "Click twice to wipe the save and start again", _on_clear_save_pressed
+	)
 
 	_stop_asking()
 	_apply_collapsed()
@@ -220,11 +217,9 @@ func _on_clear_save_pressed() -> void:
 
 func _ask_to_confirm_clear() -> void:
 	confirm_timer.start()
-	_clear_save_button.text = CONFIRM_CLEAR_TEXT
 	_clear_save_button.theme_type_variation = &"DebugDangerButton"
 
 
 func _stop_asking() -> void:
 	confirm_timer.stop()
-	_clear_save_button.text = CLEAR_SAVE_TEXT
 	_clear_save_button.theme_type_variation = &""
