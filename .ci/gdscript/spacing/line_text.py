@@ -8,7 +8,7 @@ MEMBER = re.compile(
 TREE_ENTRY = re.compile(r"^\s+(?:[\w.\[\]()]*\.)?(add_child|add_sibling|reparent)\(")
 EMIT = re.compile(r"^\s+[\w.\[\]]*\.emit\(")
 ASSERT = re.compile(r"^\s+assert\w*\(")
-VAR_LINE =re.compile(r"^\s+var\s")
+VAR_LINE = re.compile(r"^\s+var\s")
 ANNOTATION = re.compile(r"^\s+@\w+(\(.*\))?\s*$")
 STRINGS = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
 
