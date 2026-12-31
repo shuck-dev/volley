@@ -269,7 +269,7 @@ func _on_missed(_ball: Ball) -> void:
 	miss.ease_out()
 
 
-# The grab area takes clicks even while frozen, so a ball out of play or sight turns it off.
+# The grab area takes clicks even while frozen, so a stored, held or hidden ball turns it off.
 func _refresh_grabbable() -> void:
 	if grab_area == null:
 		return
