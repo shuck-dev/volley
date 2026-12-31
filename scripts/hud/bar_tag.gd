@@ -56,6 +56,7 @@ func _rise(text: String, over: Control) -> void:
 	var shown_y := ScreenPixelSnap.snapped_position(self, risen_target).y
 
 	_restart_tween()
+
 	(
 		_tween
 		. tween_property(self, "position:y", shown_y, travel_seconds)
@@ -85,6 +86,7 @@ func _sink_after_rise() -> void:
 		. set_trans(Tween.TRANS_CUBIC)
 		. set_ease(Tween.EASE_IN)
 	)
+
 	_tween.parallel().tween_property(self, "modulate:a", 0.0, travel_seconds)
 	_tween.tween_callback(hide)
 

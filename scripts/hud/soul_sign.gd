@@ -201,6 +201,7 @@ func _burn_out_all(old_text: String) -> void:
 func _burn_out(digit: int, index: int) -> void:
 	var stroke := FadingStroke.new()
 	stroke.line = _new_line()
+
 	stroke.line.points = LightScript.written_part(
 		_placed_stroke(digit, index), _write_progress[index]
 	)

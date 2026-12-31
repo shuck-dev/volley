@@ -27,6 +27,7 @@ func apply_save_dict(data: Dictionary) -> void:
 	recruit_offered_partners = _to_typed_string_name_array(
 		read_array(data, "recruit_offered_partners")
 	)
+
 	unlocked_partners = _to_typed_string_name_array(read_array(data, "unlocked_partners"))
 	active_partner = read_string_name(data, "active_partner")
 

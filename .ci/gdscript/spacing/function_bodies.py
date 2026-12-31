@@ -3,6 +3,8 @@
 import re
 
 from spacing.line_text import (
+    ASSERT,
+    EMIT,
     MEMBER,
     STRINGS,
     TREE_ENTRY,
@@ -13,8 +15,6 @@ from spacing.line_text import (
 )
 
 SPACED = re.compile(r"^\s+(if|for|while|match|return|await)\b")
-EMIT = re.compile(r"^\s+[\w.\[\]]*\.emit\(")
-ASSERT = re.compile(r"^\s+assert\w*\(")
 CONTINUATION = re.compile(r"^\s+(elif\b|else\s*:)")
 FUNCTION = re.compile(r"^\s*(static\s+)?func\s")
 GROUP = re.compile(r"^@export_(group|subgroup|category)\b")

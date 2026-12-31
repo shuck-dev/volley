@@ -67,6 +67,7 @@ func _ready() -> void:
 	bounds = CourtBounds.new(
 		soul_bound.global_position.y, arc_height_max, floor_top(), wall.face_x()
 	)
+
 	_start_volley_tracking()
 	_spawn_player_paddle()
 	_wire_paddle()
