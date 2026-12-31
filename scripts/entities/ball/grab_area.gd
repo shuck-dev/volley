@@ -64,9 +64,14 @@ func fit_to(sprite: Sprite2D) -> void:
 	if circle == null or sprite == null or sprite.texture == null:
 		return
 
+	var drawn_radius: float = _drawn_radius(sprite)
+
+	if drawn_radius <= 0.0:
+		return
+
 	# Duplicated so per-instance inflation leaves the shared shape alone.
 	var local_circle: CircleShape2D = circle.duplicate() as CircleShape2D
-	local_circle.radius = _drawn_radius(sprite) * hitbox_inflation
+	local_circle.radius = drawn_radius * hitbox_inflation
 	collision_shape.shape = local_circle
 
 
