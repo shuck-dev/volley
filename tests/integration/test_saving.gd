@@ -4,10 +4,6 @@ const SaveManagerScript: GDScript = preload("res://scripts/progression/save/save
 
 const TEST_PATH: String = "user://test_saving.json"
 
-const BACKUPS: Array[String] = [
-	"user://test_saving.1.json", "user://test_saving.2.json", "user://test_saving.3.json"
-]
-
 const CHECK_SECONDS: float = 0.05
 const SAVE_TIMEOUT_SECONDS: float = 1.0
 const KITTED_BALL_KEY: String = "ball_alpha_1"
@@ -64,6 +60,11 @@ func _restart_game() -> Node:
 
 
 func _remove_save_files() -> void:
-	for path: String in [TEST_PATH, TEST_PATH + ".tmp"] + BACKUPS:
+	var paths: Array[String] = [TEST_PATH, TEST_PATH + FileSaveStorage.NEW_SUFFIX]
+
+	for backup_index in range(1, FileSaveStorage.MAX_BACKUPS + 1):
+		paths.append("user://test_saving.%d.json" % backup_index)
+
+	for path in paths:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)
