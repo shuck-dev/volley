@@ -234,6 +234,10 @@ jobs:
     if: inputs.dry_run || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # The environment admits main alone, so a dry run names none and can start from any branch.
+    environment:
+      name: ${{ !inputs.dry_run && 'bug-bot' || '' }}
+      deployment: false
     permissions:
       contents: read
     outputs:

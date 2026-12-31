@@ -36,11 +36,13 @@ Before publishing, the bot checks the model's text and the issue title for the p
 
 Set the repository variable `BUG_BOT_VOLLEY_AI_REF` to a reviewed 40-character volley-ai commit sha first. The job fails without one, because the skills and agents it stages come from that checkout.
 
+Keep `BUG_BOT_APP_ID` and `BUG_BOT_APP_PRIVATE_KEY` as secrets of the `bug-bot` GitHub environment, whose deployment branch rule allows only `main`. Leave no repository-wide copy, because a workflow on any branch can read a repository secret.
+
 ## What the agent can reach
 
-Only the pick and report jobs hold `LINEAR_API_KEY`, and the report job holds it only on a real run. Only the Claude steps hold `CLAUDE_CODE_OAUTH_TOKEN`, and they sit in the root-cause job. The agent has no push credential and no Linear key. Only the job that opens the pull request holds the `volley-bug-bot` App's key, and only on a real run. That job checks the patch's paths again and never runs the code in it, so it does not start Godot either.
+Only the pick and report jobs hold `LINEAR_API_KEY`, and the report job holds it only on a real run. Only the Claude steps hold `CLAUDE_CODE_OAUTH_TOKEN`, and they sit in the root-cause job. The agent has no push credential and no Linear key. Only the job that opens the pull request holds the `volley-bug-bot` App's key, and only on a real run, through the `bug-bot` environment. That job checks the patch's paths again and never runs the code in it, so it does not start Godot either.
 
-The pick job's `LINEAR_API_KEY` now writes, because it moves the bug to Dispatched, and any account with write access to the repository can dispatch a branch that uses it. No environment gate guards it yet. The workflow runs on `workflow_dispatch` only and never on `pull_request`, because a pull request trigger would expose the secrets. `carnival-urgent.yml` stays off pull request for the same reason.
+The pick job's `LINEAR_API_KEY` now writes, because it moves the bug to Dispatched, and any account with write access to the repository can dispatch a branch that uses it. No environment guards that key yet. The workflow runs on `workflow_dispatch` only and never on `pull_request`, because a pull request trigger would expose the secrets. `carnival-urgent.yml` stays off pull request for the same reason.
 
 `stage.py` copies only what the bot may read into a folder called the staged folder. The file tools `Read`, `Grep` and `Glob` reach only the workspace and the staged folder. Reads of `/proc`, `/sys` and `/etc` are denied, and there is no shell. History can return in a sandboxed stage later.
 
