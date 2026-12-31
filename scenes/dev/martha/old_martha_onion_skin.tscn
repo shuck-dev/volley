@@ -8,5 +8,5 @@ texture_filter = 4
 scale = Vector2(0.28, 0.28)
 sprite_frames = ExtResource("2_frames")
 animation = &"ready_flying"
-offset = Vector2(-78, -347)
+offset = Vector2(0, 180)
 script = ExtResource("1_onion")
