@@ -33,6 +33,20 @@ class PreflightTests(unittest.TestCase):
             with patch.object(preflight_hooks, "SETTINGS", empty):
                 self.assertEqual(preflight_hooks.main(), 1)
 
+    def test_hook_preflight_passes_only_when_hook_refuses_known_bad_input(self) -> None:
+        cases = {"refuses": ('echo \'"deny"\'', 0), "lets it through": ("true", 1), "breaks": ("exit 1", 1)}
+
+        for name, (body, expected) in cases.items():
+            with self.subTest(name), tempfile.TemporaryDirectory() as folder:
+                hook = Path(folder) / "git-guards.py"
+                hook.write_text(f"#!/bin/sh\ncat > /dev/null\n{body}\n")
+                hook.chmod(0o755)
+                settings = Path(folder) / "settings.json"
+                settings.write_text(json.dumps({"hooks": {"PreToolUse": [{"hooks": [{"command": str(hook)}]}]}}))
+
+                with patch.object(preflight_hooks, "SETTINGS", settings):
+                    self.assertEqual(preflight_hooks.main(), expected)
+
     def test_every_hook_in_settings_has_known_bad_case(self) -> None:
         settings = json.loads(preflight_hooks.SETTINGS.read_text())
 

@@ -136,7 +136,7 @@ class DryRunTests(unittest.TestCase):
         patch.git("add", "--all")
         patch.git("-c", "user.name=Test", "-c", "user.email=test@example.test", "commit", "--quiet", "--message", "start")
 
-    def open_dry_run(self, patch_options=("--no-renames",)):
+    def open_dry_run(self, patch_options=("--no-renames",), summary="Wrong flag."):
         """Turn the edits made so far into a patch, put the checkout back and run the script on it."""
 
         patch.git("add", "--all")
@@ -145,7 +145,7 @@ class DryRunTests(unittest.TestCase):
 
         arguments = {
             "pick.json": json.dumps(PICK),
-            "run.json": json.dumps({"structured_output": {"change": "free the ball", "summary": "Wrong flag."}}),
+            "run.json": json.dumps({"structured_output": {"change": "free the ball", "summary": summary}}),
             "fix.patch": patch_text,
         }
 
@@ -171,12 +171,6 @@ class DryRunTests(unittest.TestCase):
         self.assertIn(f"Signed-off-by: {open_pull_request.BOT_NAME} <{open_pull_request.BOT_EMAIL}>", author)
         self.assertIn("nothing was pushed", self.summary.read_text())
 
-    def test_patch_without_proof_is_refused_again(self) -> None:
-        Path("scripts/kept.txt").write_text("after\n")
-
-        with self.assertRaisesRegex(RuntimeError, "it holds no proof test"):
-            self.open_dry_run()
-
     def test_patch_is_refused_when_it_renames_file_from_outside(self) -> None:
         Path("CODE_STYLE.md").write_text("A line long enough for git to see the rename.\n")
         patch.git("add", "--all")
@@ -196,6 +190,13 @@ class DryRunTests(unittest.TestCase):
 
         with self.assertRaisesRegex(RuntimeError, "it holds a link"):
             self.open_dry_run()
+
+    def test_pull_request_is_refused_when_its_text_holds_secret(self) -> None:
+        Path("scripts/kept.txt").write_text("after\n")
+        Path(patch.PROOF_TEST).write_text("extends GutTest\n")
+
+        with self.assertRaisesRegex(RuntimeError, "looks like a secret"):
+            self.open_dry_run(summary="Saw sk-ant-invented")
 
     def test_app_key_is_gone_from_environment_before_git_runs(self) -> None:
         Path("scripts/kept.txt").write_text("after\n")
