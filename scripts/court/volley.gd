@@ -18,9 +18,10 @@ func _ready() -> void:
 ## Counts a hit and offers the new count as a personal best.
 func record_hit() -> void:
 	_streak.record_hit()
-	SaveManager.records.record_volley(_streak.count)
 
 	count_changed.emit(_streak.count)
+
+	SaveManager.records.record_volley(_streak.count)
 
 
 ## True once the rally is longer than the personal best it started with.

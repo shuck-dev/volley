@@ -144,14 +144,7 @@ func _init() -> void:
 		),
 		CaptureScenario.opt_in("shop_long_price", _stage_long_price_shelf, _toggle_shop),
 		CaptureScenario.opt_in("refund_motes", _stage_refund_shelf, _stage_refund_purchase),
-		(
-			CaptureScenario
-			. opt_in(
-				"burst_with_sam_moving",
-				_unlock_shop,
-				_stage_soul_burst_while_sam_moves,
-			)
-		),
+		CaptureScenario.opt_in("burst_with_sam_moving", _unlock_shop, _stage_moving_burst),
 		CaptureScenario.opt_in("dog_catch", _stage_dog_progress, _lob_ball_ahead_of_dog),
 		CaptureScenario.opt_in(
 			"feeder_holding",
@@ -346,7 +339,7 @@ func _first_stocked_item(shop: Shop) -> ShopItem:
 	return first_item
 
 
-func _stage_soul_burst_while_sam_moves(venue: Node) -> void:
+func _stage_moving_burst(venue: Node) -> void:
 	var soul_burst_handler := venue.find_child("SoulBurstHandler", true, false) as SoulBurstHandler
 	var definition := BallManager.get_item(BURST_BALL_KEY)
 
