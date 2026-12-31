@@ -140,7 +140,8 @@ def settle_claim(pick, summary):
 def release_bug(pick, summary, reason):
     """Return a bug a real run claimed to the state it came from.
 
-    A person's change wins: the bug stays put unless it is still Dispatched and unassigned."""
+    A person's change wins: the bug stays put unless it is still Dispatched and unassigned.
+    Return False when a person's change left it put."""
 
     api_key = os.environ["LINEAR_API_KEY"]
 
@@ -151,7 +152,7 @@ def release_bug(pick, summary, reason):
             summary.write(f"\n{reason} {pick['identifier']} was changed by a person since the claim, so it was left as it is.\n")
             settle_claim(pick, summary)
 
-            return
+            return False
 
         move_issue(api_key, pick["id"], pick["prior_state_id"])
     except Exception:
@@ -161,11 +162,16 @@ def release_bug(pick, summary, reason):
     summary.write(f"\n{reason} {pick['identifier']} went back to its prior state.\n")
     settle_claim(pick, summary)
 
+    return True
+
 
 def release_broken_run(pick, summary, reason):
-    """Return a bug whose run broke before finishing with it, and count the run unless both accounts were spent."""
+    """Return a bug whose run broke before finishing with it, and count the run against it.
 
-    release_bug(pick, summary, reason)
+    A bug a person has taken is not counted, nor is a run ended by both accounts' usage limit."""
+
+    if not release_bug(pick, summary, reason):
+        return
 
     if Path(os.environ["LIMIT_SPENT_FILE"]).exists():
         summary.write("\nBoth accounts spent their usage limit, so the run does not count against the bug.\n")

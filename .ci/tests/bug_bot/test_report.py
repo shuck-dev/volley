@@ -292,6 +292,15 @@ class ReportTests(unittest.TestCase):
         self.move_issue.assert_called_once_with("key", "uuid-1", "state-ready")
         self.assertIn("does not count against the bug", summary)
 
+    def test_broken_run_is_not_counted_when_person_has_taken_bug(self) -> None:
+        cases = {"moved": (selection.READY_STATE_ID, None), "assigned": (selection.DISPATCHED_STATE_ID, "user-1")}
+
+        for name, current in cases.items():
+            with self.subTest(name):
+                self.run_report(dry_run=False, records=True, drop=("run.json",), current=current)
+
+                self.record_broken_run.assert_not_called()
+
     def test_finished_run_clears_count(self) -> None:
         self.run_report(dry_run=False, records=True)
 

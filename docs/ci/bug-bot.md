@@ -43,6 +43,8 @@ A run breaks when it ends without finishing with its bug, such as on a refusal, 
 
 The count is of runs since the last finished one, whether or not they were on consecutive nights. Runs started by hand count too. When the report job never ran, the next real run counts the broken run as it returns the bug.
 
+A broken run does not count when a person has moved or assigned the bug since the pick.
+
 A run that both accounts' usage limit ended does not count. The job that hit the limit on the fallback account uploads a marker, and the report reads it. A limit that the run cannot recognise counts, as does a limit on a run whose report job never ran.
 
 An outage or a runner failure counts, because the bot cannot reliably tell one from a fault that the bug causes. A broken setup that fails every night can therefore stop the bot trying a bug that is not at fault. A run that fails to write its document counts, or a bug whose document Linear always refuses would come first every night. A run that fails to link its pull request does not count. A failure to read or write the count is printed as a warning and leaves the run's outcome as it was.
