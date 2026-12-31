@@ -35,6 +35,19 @@ class FindsMissingClassDocs(unittest.TestCase):
             with self.subTest(lines=lines):
                 self.assertEqual(flagged(*lines), [])
 
+    def test_plain_comment_between_doc_and_class_name_keeps_the_doc(self):
+        self.assertEqual(flagged("## A ball.", "# gdlint: disable=max-file-lines", "class_name Ball"), [])
+
+    def test_warning_ignore_above_class_name_keeps_the_doc(self):
+        self.assertEqual(flagged("## A ball.", '@warning_ignore("unused_signal")', "class_name Ball"), [])
+
+    def test_wrapped_annotation_keeps_the_doc(self):
+        class_annotation = ["## A ball.", "@icon(", '\t"res://a).svg"', ")", "class_name Ball"]
+        member_annotation = ["## Serves.", "@warning_ignore(", '\t"unused"', ")", "func serve() -> void:"]
+
+        self.assertEqual(flagged(*class_annotation), [])
+        self.assertEqual(flagged_after_class_doc(*member_annotation), [])
+
     def test_script_without_class_doc_is_flagged_on_first_line(self):
         cases = [
             ["class_name Ball", "extends Node"],
@@ -82,8 +95,20 @@ class FindsMissingMemberDocs(unittest.TestCase):
     def test_plain_comment_does_not_count_as_docstring(self):
         self.assertEqual(flagged_after_class_doc("# Serves.", "func serve() -> void:"), [1])
 
-    def test_inner_class_needs_no_docstring_of_its_own(self):
-        self.assertEqual(flagged_after_class_doc("class Arrival:", "\tvar height := 0.0"), [])
+    def test_undocumented_inner_class_is_flagged(self):
+        for line in ["class Arrival:", "@abstract class Arrival:"]:
+            with self.subTest(line=line):
+                self.assertEqual(flagged_after_class_doc(line, "\tvar height := 0.0"), [0])
+
+    def test_documented_or_underscore_inner_class_passes(self):
+        for lines in [["## Where a ball lands.", "class Arrival:"], ["class _Arrival:"]]:
+            with self.subTest(lines=lines):
+                self.assertEqual(flagged_after_class_doc(*lines), [])
+
+    def test_declaration_with_brackets_is_not_read_as_an_annotation(self):
+        lines = ["## Where it starts.", "@export_range(0, 1) var start := Vector2(0, 0)", "func serve() -> void:"]
+
+        self.assertEqual(flagged_after_class_doc(*lines), [2])
 
 
 class ChecksGameScriptsOnly(unittest.TestCase):

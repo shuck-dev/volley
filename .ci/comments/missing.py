@@ -1,43 +1,95 @@
-"""Find game scripts whose class, exports or public functions lack a docstring."""
+"""Find game scripts whose classes, exports or public functions lack a docstring."""
 
 import re
+
+from comments.blocks import CLASS_ANNOTATION, CLASS_HEADER
 
 GAME_SCRIPT = re.compile(r"^(\./)?scripts/.*\.gd$")
 ANNOTATIONS = r"(@\w+(\([^)]*\))?\s+)*?"
 EXPORT = re.compile(r"^\s*" + ANNOTATIONS + r"@export(?!_(group|subgroup|category)\b)")
 PUBLIC_FUNCTION = re.compile(r"^\s*" + ANNOTATIONS + r"(static\s+)?func\s+(?!_)\w+")
-ANNOTATION_ONLY = re.compile(r"^\s*@(?!export_(group|subgroup|category)\b)\w+(\(.*\))?\s*$")
-# A blank line, a lone class annotation, or the extends or class_name line.
-CLASS_LINE = re.compile(r"^(@(tool|abstract|static_unload|icon\([^)]*\))\s*)*((class_name|extends)\b.*)?$")
+INNER_CLASS = re.compile(r"^\s*" + ANNOTATIONS + r"class\s+(?!_)\w+")
+STRING = re.compile(r"\"(\\.|[^\"\\])*\"|'(\\.|[^'\\])*'")
+# Its arguments hold strings and one level of brackets, so a declaration on the same line never matches.
+ARGUMENTS = r"(\((?:[^()\"']|" + STRING.pattern + r"|\([^()]*\))*\))?"
+ANNOTATION_ONLY = re.compile(r"^\s*@(?!export_(group|subgroup|category)\b)\w+" + ARGUMENTS + r"\s*$")
+LEADING_ANNOTATION = re.compile(CLASS_ANNOTATION.pattern + ARGUMENTS + r"\s*")
+PLAIN_COMMENT = re.compile(r"#(?!#)")
 
 NO_CLASS_DOC = "class has no ## doc, say what it is in one sentence above class_name or below extends, with a blank line after"
+NO_INNER_CLASS_DOC = "inner class has no ## doc, say what it is in one sentence above it, or prefix _ if only this script uses it"
 NO_EXPORT_DOC = "@export has no ## doc, say what it sets in one sentence on the line above"
 NO_FUNCTION_DOC = "public function has no ## doc, say what it does in one sentence above it, or prefix _ if only this script calls it"
 
+DECLARATIONS = (
+    (INNER_CLASS, NO_INNER_CLASS_DOC),
+    (EXPORT, NO_EXPORT_DOC),
+    (PUBLIC_FUNCTION, NO_FUNCTION_DOC),
+)
 
-def has_class_doc(lines):
+
+def open_brackets(line):
+    code = STRING.sub("", line).split("#")[0]
+
+    return code.count("(") - code.count(")")
+
+
+def join_wrapped_annotations(lines):
+    """Lines as (first line index, text), with an annotation wrapped over several lines made one."""
+    joined = []
     index = 0
 
-    while index < len(lines) and (CLASS_LINE.match(lines[index]) or re.match(r"#(?!#)", lines[index])):
+    while index < len(lines):
+        start = index
+        text = lines[index]
         index += 1
 
-    if index == len(lines) or not lines[index].startswith("##"):
+        if text.lstrip().startswith("@"):
+            while open_brackets(text) > 0 and index < len(lines):
+                text = f"{text} {lines[index].strip()}"
+                index += 1
+
+        joined.append((start, text))
+
+    return joined
+
+
+def is_class_line(line):
+    """Whether a line is blank, a class annotation, or the extends or class_name line."""
+
+    while annotation := LEADING_ANNOTATION.match(line):
+        line = line[annotation.end() :]
+
+    return line.strip() == "" or CLASS_HEADER.match(line) is not None
+
+
+def is_aside(line):
+    return PLAIN_COMMENT.match(line) is not None or ANNOTATION_ONLY.match(line) is not None
+
+
+def has_class_doc(texts):
+    index = 0
+
+    while index < len(texts) and (is_class_line(texts[index]) or is_aside(texts[index])):
+        index += 1
+
+    if index == len(texts) or not texts[index].startswith("##"):
         return False
 
-    while index < len(lines) and lines[index].startswith("##"):
+    while index < len(texts) and (texts[index].startswith("##") or is_aside(texts[index])):
         index += 1
 
     # A block that touches a member documents that member instead.
-    return index == len(lines) or CLASS_LINE.match(lines[index]) is not None
+    return index == len(texts) or is_class_line(texts[index])
 
 
-def has_doc_above(lines, index):
+def has_doc_above(texts, index):
     above = index - 1
 
-    while above >= 0 and ANNOTATION_ONLY.match(lines[above]):
+    while above >= 0 and ANNOTATION_ONLY.match(texts[above]):
         above -= 1
 
-    return above >= 0 and lines[above].lstrip().startswith("##")
+    return above >= 0 and texts[above].lstrip().startswith("##")
 
 
 def find_missing_docstrings(lines, path):
@@ -46,11 +98,13 @@ def find_missing_docstrings(lines, path):
     if not GAME_SCRIPT.match(path):
         return []
 
-    found = [] if has_class_doc(lines) else [(0, NO_CLASS_DOC)]
+    joined = join_wrapped_annotations(lines)
+    texts = [text for _start, text in joined]
+    found = [] if has_class_doc(texts) else [(0, NO_CLASS_DOC)]
 
-    for index, line in enumerate(lines):
-        for declaration, message in ((EXPORT, NO_EXPORT_DOC), (PUBLIC_FUNCTION, NO_FUNCTION_DOC)):
-            if declaration.match(line) and not has_doc_above(lines, index):
-                found.append((index, message))
+    for index, (start, text) in enumerate(joined):
+        for declaration, message in DECLARATIONS:
+            if declaration.match(text) and not has_doc_above(texts, index):
+                found.append((start, message))
 
     return found
