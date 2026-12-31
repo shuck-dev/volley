@@ -62,18 +62,21 @@ func _add_court_toggles() -> void:
 		"The line a ball crosses to earn soul",
 		soul_bound_overlay.set_dev_visible
 	)
+
 	_add_toggle(
 		court_column,
 		"Arc travel",
 		"The path a ball takes above the soul bound",
 		arc_travel_overlay.set_dev_visible
 	)
+
 	_add_toggle(
 		court_column,
 		"Bounce cone",
 		"The angles a paddle can return a ball at",
 		bounce_overlay.set_dev_visible
 	)
+
 	_add_toggle(
 		court_column,
 		"Cone at last hit",
@@ -86,6 +89,7 @@ func _add_ball_toggles() -> void:
 	_add_toggle(
 		balls_column, "Names", "Each ball's name beside it", ball_name_overlay.set_dev_visible
 	)
+
 	_add_toggle(
 		balls_column,
 		"Drop ring",
@@ -101,16 +105,19 @@ func _add_character_toggles() -> void:
 		func(overlay: DevOverlay, is_shown: bool) -> void:
 			overlay.set_racket_collider_visible(is_shown)
 	)
+
 	_add_paddle_toggle(
 		"Animation state",
 		"The name of the animation playing",
 		func(overlay: DevOverlay, is_shown: bool) -> void: overlay.set_state_label_visible(is_shown)
 	)
+
 	_add_paddle_toggle(
 		"Ground ray",
 		"The line that finds the floor",
 		func(overlay: DevOverlay, is_shown: bool) -> void: overlay.set_ground_ray_visible(is_shown)
 	)
+
 	_add_paddle_toggle(
 		"Size ghost",
 		"A see-through copy at the earlier size",

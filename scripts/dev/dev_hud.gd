@@ -32,7 +32,9 @@ func _ready() -> void:
 	overlays_panel.add_guide(
 		"Perspective", "The lines the venue is drawn along", _on_perspective_guide_toggled
 	)
+
 	overlays_panel.add_guide("Sketch", "The sketch the art follows", _on_sketch_reference_toggled)
+
 	overlays_panel.add_guide(
 		"Layout outlines", "A box around each part of the interface", _on_layout_outlines_toggled
 	)
