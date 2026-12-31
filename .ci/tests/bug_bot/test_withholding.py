@@ -1,3 +1,4 @@
+import contextlib
 import io
 import json
 import os
@@ -89,10 +90,14 @@ class StageRecordTests(unittest.TestCase):
         """Run run_stage.main over a stubbed claude run whose notes are text, returning its exit code and run record."""
 
         stream = jsonl(
-            {"type": "assistant", "message": {"content": [{"type": "text", "text": text}]}},
+            {"type": "assistant", "message": {"content": [
+                {"type": "tool_use", "name": "Read", "input": {"file_path": "scripts/ball.gd"}},
+                {"type": "text", "text": text},
+            ]}},
             {"type": "result", "subtype": "success", "is_error": False, "structured_output": {"summary": "Fine."}},
         )
-        completed = run_stage.subprocess.CompletedProcess([], 0, stdout=stream, stderr=stderr)
+        claude = "import sys; sys.stdout.write(sys.argv[1]); sys.stderr.write(sys.argv[2])"
+        command = [sys.executable, "-c", claude, stream, stderr]
 
         with tempfile.TemporaryDirectory() as folder:
             prompt = Path(folder) / "prompt.md"
@@ -102,10 +107,11 @@ class StageRecordTests(unittest.TestCase):
                 "MAX_BUDGET_USD": "1", "PROMPT_FILE": str(prompt), "VOLLEY_AI_DIR": folder, **(environment or {}),
             }
 
-            with patch.dict(os.environ, values), patch.object(run_stage, "build_command", return_value=[]), patch.object(run_stage.subprocess, "run", return_value=completed), patch.object(run_stage.sys, "stderr", new_callable=io.StringIO) as log:
+            with patch.dict(os.environ, values), patch.object(run_stage, "build_command", return_value=command), patch.object(run_stage.sys, "stderr", new_callable=io.StringIO) as log, contextlib.redirect_stdout(io.StringIO()) as output:
                 code = run_stage.main()
 
             self.log = log.getvalue()
+            self.output = output.getvalue()
 
             return code, json.loads((Path(folder) / "run.json").read_text())
 
@@ -115,6 +121,14 @@ class StageRecordTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertFalse(run["withheld"])
         self.assertEqual(run["partial_text"], "Likely in ball.gd")
+
+    def test_stage_shows_its_tool_call_before_its_outcome(self) -> None:
+        self.run_stage_main("Notes")
+
+        lines = self.output.splitlines()
+
+        self.assertEqual(lines[0], "[root-cause 1] Read scripts/ball.gd")
+        self.assertTrue(lines[1].startswith("success: "))
 
     def test_stderr_reaches_log_redacted(self) -> None:
         stderr = f"401 for invented-claude-value\nalso {TOKEN} and {secret_check.CANARY}\n"
@@ -127,12 +141,13 @@ class StageRecordTests(unittest.TestCase):
             self.assertNotIn(secret, self.log)
 
     def test_no_stderr_line_reads_as_workflow_command(self) -> None:
-        self.run_stage_main("Notes", stderr="::add-mask::x\n  ::error::fake\rok\r::stop-commands::y")
+        self.run_stage_main("Notes", stderr="::add-mask::x\n  ::error::fake\r##[error]fake\r::stop-commands::y")
 
         lines = self.log.splitlines()
 
         self.assertEqual(len(lines), 4)
         self.assertTrue(all(line.startswith("claude stderr: ") for line in lines))
+        self.assertNotIn("##[", self.log)
 
     def test_empty_stderr_logs_nothing(self) -> None:
         self.run_stage_main("Notes")

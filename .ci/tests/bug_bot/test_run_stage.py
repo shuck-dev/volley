@@ -8,6 +8,7 @@ sys.path.insert(0, str(TESTS))
 SCRIPTS = Path(__file__).resolve().parents[3] / ".github" / "bug-bot" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(SCRIPTS / "preflight"))
+sys.path.insert(0, str(SCRIPTS / "staging"))
 
 import reads as preflight_reads
 import run_stage
