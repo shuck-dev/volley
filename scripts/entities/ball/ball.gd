@@ -140,11 +140,6 @@ func register_miss_zone(zone: MissZone) -> void:
 		zone.body_entered.connect(_on_miss_zone_body_entered)
 
 
-## Override to deal with a miss that counts, returning true so [signal missed] stays unsent.
-func intercept_miss() -> bool:
-	return false
-
-
 ## Switches the play state and announces it, doing nothing when it is already that state.
 func set_play_state(new_state: PlayState) -> void:
 	if play_state == new_state:
@@ -250,10 +245,15 @@ func _on_miss_zone_body_entered(body: Node) -> void:
 	if body != self or not miss.counts():
 		return
 
-	if intercept_miss():
+	if _intercepts_miss():
 		return
 
 	missed.emit(self)
+
+
+## Override to deal with a miss that counts, returning true so [signal missed] stays unsent.
+func _intercepts_miss() -> bool:
+	return false
 
 
 func _on_surface_reached(body: Node) -> void:
