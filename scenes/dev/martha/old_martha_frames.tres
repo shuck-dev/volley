@@ -39,6 +39,14 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
+"texture": ExtResource("1_grounded")
+}],
+"loop": true,
+"name": &"ready_grounded_low",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": ExtResource("2_flying")
 }],
 "loop": false,
@@ -51,5 +59,13 @@ animations = [{
 }],
 "loop": false,
 "name": &"swing_grounded",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_grounded")
+}],
+"loop": false,
+"name": &"swing_grounded_low",
 "speed": 5.0
 }]
