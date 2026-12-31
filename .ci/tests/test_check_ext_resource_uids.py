@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "assets"))
 
@@ -15,6 +16,10 @@ import check_ext_resource_uids as check
 class KeepsPathsInsideProject(unittest.TestCase):
     def report_on(self, target_from):
         """Return the check's result and report for a scene whose resource lives outside the project."""
+
+        # A commit hook exports GIT_DIR and its index, which would point these commands at the real repository.
+        environment = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+        self.enterContext(mock.patch.dict(os.environ, environment, clear=True))
 
         with tempfile.TemporaryDirectory() as folder:
             outside = Path(folder).resolve() / "outside"
