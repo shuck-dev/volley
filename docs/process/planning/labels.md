@@ -109,6 +109,8 @@ The intent labels that also map from a title type (`feature`, `bug`, `refactor`,
 
 A PR lands in the first matching category only. Release categories, in order: Breaking Changes, Features, Tuning (`tune`, `perf`), Fixes, Assets (`asset`, `narrative`, `sfx`), Under the hood (`refactor`, `docs`, `maintenance`).
 
+The categories also set the draft's version. A Breaking Changes or Features PR raises the minor version, and any other PR raises the patch version. The maintainer sets a major version by hand at publish.
+
 ### AI review state
 
 The reviewer verdict is not a label. Specialist reviewers from `.claude/agents/` post inline findings. They report their verdict to the organiser. The organiser posts one bot synthesis review each round under `volley-reviewer[bot]` via `.github/workflows/bot-review.yml`: an approval on a clean pass, request-changes if any reviewer blocked. That review is an advisory signal, not a merge decision. A branch that conflicts with `main` gets a bot request-changes noting the conflict, not a label.
