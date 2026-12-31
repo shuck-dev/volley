@@ -46,6 +46,12 @@ class ProveFixTests(unittest.TestCase):
             with self.subTest(expected):
                 self.assertIn(expected, prove_fix.unfixed_problem(results, BUG_TEST))
 
+    def test_failure_details_hold_error_of_failed_test_only(self) -> None:
+        details = prove_fix.failure_details({BUG_TEST: FAILED, OTHER_TEST: result()})
+
+        self.assertEqual(details, f"\n\n{BUG_TEST}\n[3] expected to equal [4]")
+        self.assertEqual(prove_fix.failure_details(None), "")
+
     def test_fix_holds_when_bug_test_asserts_and_suite_passes(self) -> None:
         self.assertIsNone(prove_fix.fixed_problem({BUG_TEST: result()}, 0, BUG_TEST))
 

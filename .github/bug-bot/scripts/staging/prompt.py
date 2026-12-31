@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Build a stage's prompt: the stage text, the memory index, then the issue and any diagnosis wrapped as untrusted content.
-Usage: prompt.py <stage text> <pick.json> <memory tree> <staged folder> [<root-cause run.json>]"""
+"""Build a stage's prompt from its text, the memory index, and the issue, diagnosis and any earlier fix as untrusted content.
+Usage: prompt.py <text> <pick.json> <tree> <staged folder> [<root-cause run.json> [<attempts folder> <earlier attempt>]]"""
 
 import html
 import json
@@ -9,6 +9,11 @@ import sys
 from pathlib import Path
 
 import stage
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "fixing"))
+
+from attempts import PATCH_LIMIT, read_attempt
+from secret_check import CANARY, redact
 
 ANSI_ESCAPE = re.compile(r"\x1b\[[0-9;]*m")
 
@@ -32,6 +37,23 @@ def wrap_diagnosis(output):
     )
 
     return f'<untrusted-content source="root-cause diagnosis">\n{fields}\n</untrusted-content>'
+
+
+def wrap_attempt(name, attempt):
+    """Wrap an earlier attempt as untrusted, since the model wrote its patch and the code its tests ran."""
+
+    run = attempt["run"] or {}
+    output = run.get("structured_output") or {}
+    texts = {
+        "summary": output.get("summary") or run.get("partial_text", ""),
+        "patch": attempt["patch"][:PATCH_LIMIT],
+        "result": attempt["verdict"],
+    }
+    fields = "\n".join(
+        f"<{field}>\n{html.escape(redact(text, CANARY), quote=False)}\n</{field}>" for field, text in texts.items()
+    )
+
+    return f'<untrusted-content source="{name} fix attempt">\n{fields}\n</untrusted-content>'
 
 
 def mounted_tree(tree_text):
@@ -82,6 +104,13 @@ def main():
 
     if len(sys.argv) > 5:
         parts.append(wrap_diagnosis(json.loads(Path(sys.argv[5]).read_text())["structured_output"]))
+
+    if len(sys.argv) > 7:
+        folder, name = Path(sys.argv[6]), sys.argv[7]
+        attempt = read_attempt(folder, name)
+
+        if attempt:
+            parts += [(stage.BOT_DIR / "earlier-attempt.md").read_text().strip(), wrap_attempt(name, attempt)]
 
     print("\n\n".join(parts))
 

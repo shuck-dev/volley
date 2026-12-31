@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run one bug bot stage through `claude -p`, reading its settings from the environment bug-bot.yml sets.
+"""Run one bug bot stage through `claude -p`, reading its settings from the environment its workflow sets.
 A stage that hits its turn or budget cap still counts as a result, so its partial diagnosis is kept."""
 
 import json
@@ -114,8 +114,10 @@ def summarise_run(stream_text):
     result = results[-1]
     usage = result.get("usage") or {}
     first_turn = next((message for message in messages if message.get("type") == "assistant"), None)
+    start = next((message for message in messages if message.get("type") == "system" and "model" in message), {})
 
     return {
+        "model": start.get("model", "unknown model"),
         "subtype": result["subtype"],
         "failed": result["is_error"] and result["subtype"] not in CAP_SUBTYPES,
         "num_turns": result.get("num_turns", 0),
@@ -174,7 +176,8 @@ def main():
     # The run record is uploaded as an artifact, and only this job knows the Claude token's value.
     run = withhold_secrets(run)
     (out_dir / "run.json").write_text(json.dumps(run))
-    print(f"{run['subtype']}: {run['num_turns']} turns, {run['billable_tokens']} billable tokens, ${run['cost_usd']}.")
+    usage = f"{run['num_turns']} turns, {run['billable_tokens']} billable tokens, ${run['cost_usd']}"
+    print(f"{run['subtype']}: {usage}, {run['model']}.")
 
     if run["withheld"]:
         print("::error::The stage's text held something that looks like a secret, so it was withheld.")

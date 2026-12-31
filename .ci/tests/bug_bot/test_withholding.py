@@ -38,7 +38,7 @@ class PublishedTextTests(unittest.TestCase):
         return "".join((
             report.summary_text(pick, run, False),
             report.document_title(pick, run),
-            report.document_body(pick, run, "https://example.test/run/1"),
+            report.document_body(pick, run, "https://example.test/run/1", ""),
         ))
 
     def test_clean_text_is_published(self) -> None:

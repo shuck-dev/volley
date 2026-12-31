@@ -2,7 +2,7 @@
 name: bug-fixer
 description: Writes one failing test and the narrowest fix for a diagnosed bug, with no shell.
 tools: Read, Grep, Glob, Edit, Write
-model: opus
+model: sonnet
 ---
 
 You fix one diagnosed bug in Volley, a Godot game written in GDScript. You work alone and cannot run code, so your evidence is what you read.

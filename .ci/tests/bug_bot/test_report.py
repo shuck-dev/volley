@@ -13,6 +13,7 @@ sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(SCRIPTS / "preflight"))
 
 import report
+import run_record
 import selection
 
 
@@ -28,7 +29,7 @@ class ReportTests(unittest.TestCase):
         self.assertTrue(body.startswith("`````text\n"))
         self.assertTrue(body.endswith("\n`````"))
         self.assertIn("[cut]", body)
-        self.assertTrue(len(body) < report.TEXT_LIMIT + 40)
+        self.assertTrue(len(body) < run_record.TEXT_LIMIT + 40)
 
     def test_missing_answer_is_not_reported_as_budget_stop(self) -> None:
         body = report.diagnosis_body({"structured_output": None, "subtype": "success", "partial_text": "Notes"})
@@ -74,6 +75,7 @@ class ReportTests(unittest.TestCase):
                 "GITHUB_STEP_SUMMARY": str(summary),
                 "PICK_FILE": str(pick_file),
                 "RUN_FILE": str(run_file),
+                "ATTEMPTS_DIR": folder,
                 "DRY_RUN": "true" if dry_run else "false",
                 "STAGE_RESULT": stage_result,
                 "LINEAR_API_KEY": "key",
@@ -251,7 +253,7 @@ class DocumentTests(unittest.TestCase):
         }
         run = {"structured_output": output, "subtype": "success", "partial_text": "", "withheld": False}
 
-        body = report.document_body({"title": "Ball sticks"}, run, "https://example.test/run/1")
+        body = report.document_body({"title": "Ball sticks"}, run, "https://example.test/run/1", "")
 
         self.assertIn("scripts/ball.gd:42", body)
         self.assertIn("A headless test can reproduce it.", body)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Turn the fix stage's edits to the game's folders into a patch file, and show both in the job summary.
-Usage: patch.py <fix run.json> <patch file>, run from the edited checkout."""
+Usage: patch.py <fix folder>, run from the edited checkout. It adds fix.patch or verdict.txt beside run.json."""
 
 import json
 import os
@@ -10,11 +10,20 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from report import fenced
+from attempts import (
+    PATCH_FILE,
+    PATCH_LIMIT,
+    RUN_FILE,
+    VERDICT_FILE,
+    fix_summary,
+    is_fixed,
+    is_worth_another_attempt,
+)
+from run_record import bot_tried, fenced
 from secret_check import CANARY, holds_secret
 from stages import EDITABLE_FOLDERS, PROOF_TEST, PROTECTED_FOLDERS, TEST_FOLDER
 
-PATCH_LIMIT = 20000
+SECRET_REASON = "it holds something that looks like a secret"
 
 
 def is_inside(path, folders):
@@ -43,7 +52,7 @@ def refusal_reasons(paths, patch_text):
         (PROOF_TEST not in paths, "it holds no proof test"),
         (all(is_test(path) for path in paths), "it changes no game file"),
         ("GIT binary patch" in patch_text.splitlines(), "it holds a binary file, which nobody can read here"),
-        (holds_secret(patch_text, CANARY), "it holds something that looks like a secret"),
+        (holds_secret(patch_text, CANARY), SECRET_REASON),
     )
 
     return [reason for broken, reason in rules if broken]
@@ -70,32 +79,8 @@ def collect_edits():
     return split_paths(names), patch_text, split_paths(left_out)
 
 
-def is_fixed(run):
-    output = run["structured_output"]
-
-    return output is not None and output["outcome"] == "fixed"
-
-
-def fix_summary(run):
-    """Return what the fix stage said, or its last notes when it stopped without an answer."""
-
-    output = run["structured_output"]
-    tokens = f"Billable tokens: {run['billable_tokens']}."
-
-    if run["withheld"]:
-        return f"The fix stage's text held something that looks like a secret, so it was withheld.\n\n{tokens}"
-
-    if output is None:
-        return f"No fix ({run['subtype']}). Last notes:\n\n{fenced(run['partial_text'])}\n\n{tokens}"
-
-    if not is_fixed(run):
-        return f"The fix stage gave up:\n\n{fenced(output['summary'])}\n\n{tokens}"
-
-    return f"Summary:\n\n{fenced(output['summary'])}\n\nExpected failure:\n\n{fenced(output['expected_failure'])}\n\n{tokens}"
-
-
 def write_patch(patch_file, summary):
-    """Write the patch when it breaks no rule, and return whether it did."""
+    """Write the patch when it breaks no rule, and return the reasons it was refused."""
 
     paths, patch_text, left_out = collect_edits()
     reasons = refusal_reasons(paths, patch_text)
@@ -103,35 +88,58 @@ def write_patch(patch_file, summary):
     if left_out:
         summary.write(f"\nChanged but left out of the patch:\n\n{fenced(', '.join(map(repr, left_out)))}\n")
 
+    if not reasons:
+        patch_file.write_text(patch_text)
+        summary.write(f"\nPatch:\n\n{fenced(patch_text, PATCH_LIMIT)}\n")
+
+    return reasons
+
+
+def no_patch_verdict(run, reasons):
+    """Return why an attempt left no patch, for the next attempt and the report."""
+
     if reasons:
-        message = f"The patch was refused: {', and '.join(reasons)}."
-        print(f"::error::{message}")
-        summary.write(f"\n{fenced(message)}\n")
+        return f"The patch was refused: {', and '.join(reasons)}."
 
-        return False
+    if run is None:
+        return "The fix stage left no run record."
 
-    patch_file.write_text(patch_text)
-    summary.write(f"\nPatch:\n\n{fenced(patch_text, PATCH_LIMIT)}\n")
+    if run["structured_output"] is None:
+        return f"The fix stage stopped ({run['subtype']}) before it gave an answer."
 
-    return True
+    return "The fix stage gave up."
+
+
+def needs_a_person(run, reasons):
+    """Return whether a secret or an outage ended the attempt, which fails the job and earns no other attempt."""
+
+    return SECRET_REASON in reasons or (run is not None and (run["withheld"] or not bot_tried(run)))
 
 
 def main():
-    run_file = Path(sys.argv[1])
+    folder = Path(sys.argv[1])
+    run_file = folder / RUN_FILE
     run = json.loads(run_file.read_text()) if run_file.exists() else None
     fixed = run is not None and is_fixed(run)
-    patched = False
 
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
-        summary.write(f"## Fix\n\n{fix_summary(run) if run else 'The fix stage left no run record.'}\n")
+        summary.write(f"## Fix\n\n{fix_summary(run)}\n")
+        reasons = write_patch(folder / PATCH_FILE, summary) if fixed else []
+        patched = fixed and not reasons
 
-        if fixed:
-            patched = write_patch(Path(sys.argv[2]), summary)
+        if not patched:
+            verdict = no_patch_verdict(run, reasons)
+            (folder / VERDICT_FILE).write_text(f"{verdict}\n")
+            print(verdict)
+            summary.write(f"\n{fenced(verdict)}\n")
+
+    broken = needs_a_person(run, reasons)
+    retry = not patched and not broken and is_worth_another_attempt(run)
 
     with open(os.environ["GITHUB_OUTPUT"], "a") as output_file:
-        output_file.write(f"patched={str(patched).lower()}\n")
+        output_file.write(f"patched={str(patched).lower()}\nretry={str(retry).lower()}\n")
 
-    return 1 if fixed and not patched else 0
+    return 1 if broken else 0
 
 
 if __name__ == "__main__":
