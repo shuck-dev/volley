@@ -1,3 +1,5 @@
+## A ball, in a rally or out of play.
+
 class_name Ball  # gdlint: disable=max-file-lines
 extends RigidBody2D
 

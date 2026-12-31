@@ -1,10 +1,21 @@
+## A ball that veers off course at random.
+
 class_name CheaterBall
 extends Ball
 
+## Particle cue fired on every wobble.
 @export var wobble_cue: CPUParticles2D
+
+## Shortest time between wobbles, in seconds.
 @export var min_interval_seconds: float = 1.5
+
+## Longest time between wobbles, in seconds.
 @export var max_interval_seconds: float = 4.0
+
+## Smallest turn a wobble makes either way, in degrees.
 @export var wobble_angle_min_degrees: float = 5.0
+
+## Largest turn a wobble makes either way, in degrees.
 @export var wobble_angle_max_degrees: float = 15.0
 
 var _time_since_wobble := 0.0

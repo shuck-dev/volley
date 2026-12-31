@@ -1,3 +1,5 @@
+## A ball that drifts toward the player and can turn back from a miss.
+
 class_name ComebackBall
 extends Ball
 

@@ -1,3 +1,5 @@
+## A ball that splits off a temporary child on each tier advance.
+
 class_name GoopBall
 extends Ball
 
