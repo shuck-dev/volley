@@ -40,8 +40,8 @@ CODE_NAME = r"`[A-Za-z_][A-Za-z_.]*(?:\(\))?`"
 # No mention, link or markup fits, and a full stop inside a word could make a web address.
 PLAIN_SENTENCE = re.compile(rf"[A-Z](?:[A-Za-z ,'-]|\.(?= |$)|{CODE_NAME})*(?<=\.)")
 # Letters and plain punctuation, so a title holds no mention or markup.
-# A digit could name another issue, as in GH-12.
-PLAIN_CHANGE = re.compile(r"[a-z][A-Za-z ,.'-]*[A-Za-z]")
+# A digit could name another issue, as in GH-12, and a full stop inside a word could make an address.
+PLAIN_CHANGE = re.compile(r"[a-z](?:[A-Za-z ,'-]|\.(?= ))*[A-Za-z]")
 # Git's modes for a symbolic link and a submodule, either of which reaches outside the listed paths.
 LINK_MODES = ("120000", "160000")
 # Godot's alphabet for a uid, which leaves out z and 9.

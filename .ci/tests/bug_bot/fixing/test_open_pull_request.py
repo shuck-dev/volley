@@ -29,7 +29,7 @@ class TextTests(unittest.TestCase):
         self.assertEqual(open_pull_request.commit_subject(PICK, "free the ball from the wall"), "fix: free the ball from the wall")
 
     def test_title_falls_back_to_issue_title_when_change_is_unsafe_or_long(self) -> None:
-        for change in ("", "ping @someone", "see #4", "fixes GH-12", "two\nlines", "a" * 46):
+        for change in ("", "ping @someone", "see www.example.com", "see #4","fixes GH-12", "two\nlines", "a" * 46):
             with self.subTest(change):
                 self.assertEqual(open_pull_request.commit_subject(PICK, change), "fix: ball sticks to the wall")
 
