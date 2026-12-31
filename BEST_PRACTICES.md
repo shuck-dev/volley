@@ -31,18 +31,19 @@ Name each `@export_group` after the part it shapes, not a catch-all such as Look
 
 ```gdscript
 @export_group("Hand")
-@export var hand_length: float = 40.0
+@export var hand_length := 40.0
 
 @export_group("Spark")
-@export var jolt_angle: float = 0.2
+@export var jolt_angle := 0.2
 ```
 
 ### A `Resource` answers questions about its own fields
 
-A `Resource` may hold pure methods: they read its own fields, take any outside state as arguments and return an answer. Nodes, managers and `RefCounted` systems own the rest: strategy objects, actions on the game, autoload and scene-tree reads, signals and runtime state. `UpgradeDefinition.can_buy_at` is pure because the caller passes the balance in:
+A `Resource` may hold pure methods: they read its own fields, take any outside state as arguments and return an answer. Nodes, managers and `RefCounted` systems own the rest: strategy objects, actions on the game, autoload and scene-tree reads, signals and runtime state. `UpgradeDefinition.can_buy_at` is pure because the caller passes in the levels and the balance:
 
 ```gdscript
 func can_buy_at(owned_level: int, required_level: int, soul_balance: int) -> bool:
+	...
 ```
 
 Treat a loaded `Resource` as read-only. `load()` and `preload()` hand every holder the same cached instance, so a write reaches all of them ([Godot docs](https://docs.godotengine.org/en/stable/tutorials/best_practices/godot_interfaces.html)). Call `duplicate()` first when a copy needs separate state.
@@ -57,7 +58,7 @@ Wire child nodes through an `@export` of the node type or a `NodePath`, not `@on
 @export var collision: CollisionShape2D
 ```
 
-`@onready` is for deferring an expression until the node enters the tree, such as `base_damage * difficulty_multiplier`. Production code has none today. If an `@export` cannot cover your case, flag it in the PR thread.
+`@onready` is for deferring an expression until the node enters the tree, such as `base_damage * difficulty_multiplier`. Production code has none today, deferred expressions included, so you should not need one. If an `@export` cannot cover your case, flag it in the PR thread.
 
 ### Every export is a scene wire
 
@@ -84,6 +85,7 @@ A node group holds a set of nodes that code acts on together. `drop_targets` is 
 
 ```gdscript
 for target: Node in get_tree().get_nodes_in_group(&"drop_targets"):
+	...
 ```
 
 A group with one member, used to find that node from anywhere, is a singleton group. Reach a single node directly instead:
@@ -112,7 +114,7 @@ A shared base class cannot carry this contract, because each item already extend
 
 ### Cast once with `as` and a null guard
 
-Cast only when a value's type is genuinely dynamic, such as an `InputEvent` in `_input`, a body in a collision callback or another base-typed argument from the engine. `as` returns `null` for the wrong object type, so one cast replaces `is` plus a second cast:
+Cast when a value's type is genuinely dynamic, such as an `InputEvent` in `_input`, a body in a collision callback or a base-typed property like a collision shape's `shape`. `as` returns `null` for the wrong object type, so one cast replaces `is` plus a second cast:
 
 ```gdscript
 # Before
@@ -170,7 +172,7 @@ global_position.x = clampf(global_position.x, clamp_min, clamp_max)
 
 ### A small class or named enum for a record or a state
 
-Hold a record in a small inner class, not a string-keyed dictionary, where a mistyped key is a quiet `null` and reads need casts. With a class the typo is a parse error.
+Hold a record in a small inner class, not a string-keyed dictionary, where a mistyped key shows up only at runtime, if at all, and reads need casts. With a class the typo is a parse error.
 
 ```gdscript
 class CursorSample:
@@ -182,6 +184,7 @@ A state is a named enum, not a bare `int`. Keep explicit values on an enum saved
 
 ```gdscript
 func _derive_cursor_state(world_position: Vector2) -> CursorState.State:
+	...
 ```
 
 ### Let the engine drop connections when a node is freed
