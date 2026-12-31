@@ -10,7 +10,7 @@
 [ext_resource type="Script" uid="uid://bqb2k2jh41jwo" path="res://scripts/components/hover_bob.gd" id="9_bob"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ts58t"]
-size = Vector2(27.4, 74.3)
+size = Vector2(27.4, 90)
 
 [node name="MarthaPaddle" type="CharacterBody2D" unique_id=1428462700 node_paths=PackedStringArray("controller", "hit_sound", "sprite", "tracker", "racket_hitbox", "ground_ray")]
 collision_layer = 16
@@ -28,7 +28,13 @@ texture_filter = 4
 scale = Vector2(0.28, 0.28)
 sprite_frames = ExtResource("7_marthaframes")
 animation = &"ready_flying"
-offset = Vector2(-78, -347)
+offset = Vector2(0, 180)
+
+[node name="LowRacketAnchor" type="Marker2D" parent="." unique_id=1386204517]
+position = Vector2(0, 140)
+
+[node name="MidRacketAnchor" type="Marker2D" parent="." unique_id=1386204518]
+position = Vector2(0, 48)
 
 [node name="HitSound" parent="." unique_id=658437194 instance=ExtResource("2_hit_sound")]
 
@@ -39,18 +45,20 @@ script = ExtResource("3_tracker")
 script = ExtResource("4_ai")
 config = ExtResource("5_config")
 
-[node name="RacketHitbox" type="Area2D" parent="." unique_id=1340017728 node_paths=PackedStringArray("collision")]
+[node name="RacketHitbox" type="Area2D" parent="." unique_id=1340017728 node_paths=PackedStringArray("collision", "low_anchor", "mid_anchor")]
 collision_layer = 8
 collision_mask = 2
 monitorable = false
 script = ExtResource("8_rckthbx")
 collision = NodePath("Collision")
+low_anchor = NodePath("../LowRacketAnchor")
+mid_anchor = NodePath("../MidRacketAnchor")
 
 [node name="Collision" type="CollisionShape2D" parent="RacketHitbox" unique_id=994213533]
 shape = SubResource("RectangleShape2D_ts58t")
 
 [node name="GroundRay" type="RayCast2D" parent="." unique_id=253019722]
-position = Vector2(0, 42.4)
+position = Vector2(0, 190)
 target_position = Vector2(0, 10)
 
 [node name="HoverBob" type="Node" parent="." unique_id=1604417235 node_paths=PackedStringArray("sprite")]

@@ -70,9 +70,9 @@ func _physics_process(delta: float) -> void:
 	_try_anticipated_swing()
 
 
-## Height offset from the paddle at or below which a ball needs the low stance, INF for never.
+## Where the racket rests in mid stance, so a ball at or below that height needs the low stance.
 func low_stance_offset_y() -> float:
-	return INF
+	return racket_hitbox.mid_anchor.position.y
 
 
 ## Moves the paddle at [param velocity_y] pixels per second, never down through the ground.
@@ -113,16 +113,14 @@ func get_bottom_bound_y() -> float:
 	return BallTracker.get_floor_top() - ground_ray.position.y - ground_ray.target_position.y
 
 
-## Lowest and highest y offsets from the paddle centre its racket can strike at.
+## Lowest and highest y offsets from the paddle centre its racket can strike at while airborne.
 func get_racket_offset_bounds_y() -> Vector2:
-	var offset: float = racket_hitbox.position.y
-
-	return Vector2(offset, offset)
+	return racket_hitbox.get_airborne_offset_bounds_y()
 
 
 ## Lowest and highest y offsets from the paddle centre its racket can strike at while grounded.
 func get_grounded_racket_offset_bounds_y() -> Vector2:
-	return get_racket_offset_bounds_y()
+	return racket_hitbox.get_grounded_offset_bounds_y()
 
 
 ## Strikes the ball, launching one out of play and bouncing one in the rally.
@@ -212,13 +210,11 @@ func _on_racket_body_exited(body: Node) -> void:
 
 # A free ball takes a full hit but stays out of play, so the hit counts toward no volley.
 func _hit_free_ball(ball: Ball) -> void:
-	var direction := _free_hit_direction(ball)
-
 	var launch_velocity: Vector2 = (
 		PaddleBounceMath
 		. free_launch_velocity(
 			ball.linear_velocity,
-			direction,
+			_free_hit_direction(ball),
 			GameRules.PADDLE.free_hit_swing_speed,
 			ball.get_stats().free_ball_speed_max,
 		)
@@ -239,7 +235,7 @@ func _free_hit_direction(ball: Ball) -> Vector2:
 			PaddleBounceMath.court_facing_sign(_lane_x),
 			signf(ball.linear_velocity.y),
 			ball.global_position,
-			global_position,
+			_bounce_centre(),
 			get_half_height(),
 			get_return_angle_max_degrees(),
 			get_return_angle_floor_degrees(),
@@ -255,7 +251,7 @@ func _hit_ball(ball: Ball) -> void:
 		. bounce_direction(
 			ball.linear_velocity,
 			ball.global_position,
-			global_position,
+			_bounce_centre(),
 			get_half_height(),
 			get_return_angle_max_degrees(),
 			get_return_angle_floor_degrees(),
@@ -275,10 +271,16 @@ func _resolve_animation_state() -> void:
 
 
 func _is_crouching() -> bool:
-	return false
+	return is_grounded() and wants_low_stance
+
+
+func _bounce_centre() -> Vector2:
+	return global_position
 
 
 func _on_animation_state_changed(state: StringName) -> void:
+	racket_hitbox.hold_for(state)
+
 	if not _animation_controller.is_swing_pending():
 		sprite.speed_scale = 1.0
 		_early_swing_ball_id = 0
