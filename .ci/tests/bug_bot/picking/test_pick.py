@@ -6,9 +6,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-TESTS = Path(__file__).resolve().parents[1]
+TESTS = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(TESTS))
-SCRIPTS = Path(__file__).resolve().parents[3] / ".github" / "bug-bot" / "scripts"
+SCRIPTS = Path(__file__).resolve().parents[4] / ".github" / "bug-bot" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(SCRIPTS / "preflight"))
 
@@ -48,13 +48,14 @@ class PickTests(unittest.TestCase):
                 "DRY_RUN": "true" if dry_run else "false",
                 "LINEAR_API_KEY": "key",
                 "ISSUE": wanted,
+                "RUN_URL": "https://example.test/run/1",
                 "PICK_FILE": str(pick_file),
                 "GITHUB_OUTPUT": str(Path(folder) / "output"),
                 "GITHUB_STEP_SUMMARY": str(summary),
             }
 
             try:
-                with patch.dict(os.environ, environment), patch.object(pick, "post_graphql", fake_post_graphql), patch.object(issue_state, "post_graphql", fake_post_graphql), patch.object(pick, "count_open_bug_pull_requests", return_value=open_pull_requests):
+                with patch.dict(os.environ, environment), patch.object(pick, "post_graphql", fake_post_graphql), patch.object(issue_state, "post_graphql", fake_post_graphql), patch.object(pick, "count_open_bug_pull_requests", return_value=open_pull_requests), patch.object(pick, "return_stuck_bugs", return_value=[]) as self.return_stuck_bugs, patch.object(pick, "mark_claimed") as self.mark_claimed:
                     return pick.main()
             finally:
                 self.wrote_pick = pick_file.exists()
@@ -88,7 +89,15 @@ class PickTests(unittest.TestCase):
 
         self.assertEqual(code, 0)
         self.assertEqual(self.mutations, [])
+        self.return_stuck_bugs.assert_not_called()
+        self.mark_claimed.assert_not_called()
         self.assertTrue(self.wrote_pick)
+
+    def test_real_run_returns_stuck_bugs_and_marks_its_own(self) -> None:
+        self.run_pick(dry_run=False)
+
+        self.return_stuck_bugs.assert_called_once_with("key")
+        self.assertEqual(self.mark_claimed.call_args.args[1]["id"], "issue-7")
 
     def test_pick_sends_no_mutation_when_there_are_no_candidates(self) -> None:
         code = self.run_pick(dry_run=False, issues=[])

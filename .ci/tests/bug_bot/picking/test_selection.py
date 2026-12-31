@@ -2,9 +2,9 @@ import sys
 import unittest
 from pathlib import Path
 
-TESTS = Path(__file__).resolve().parents[1]
+TESTS = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(TESTS))
-SCRIPTS = Path(__file__).resolve().parents[3] / ".github" / "bug-bot" / "scripts"
+SCRIPTS = Path(__file__).resolve().parents[4] / ".github" / "bug-bot" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(SCRIPTS / "preflight"))
 

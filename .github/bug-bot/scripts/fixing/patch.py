@@ -24,6 +24,7 @@ from secret_check import CANARY, holds_secret
 from stages import EDITABLE_FOLDERS, PROOF_TEST, PROTECTED_FOLDERS, TEST_FOLDER
 
 SECRET_REASON = "it holds something that looks like a secret"
+LFS_POINTER = "version https://git-lfs.github.com/spec/"
 
 
 def is_inside(path, folders):
@@ -52,6 +53,8 @@ def refusal_reasons(paths, patch_text):
         (PROOF_TEST not in paths, "it holds no proof test"),
         (all(is_test(path) for path in paths), "it changes no game file"),
         ("GIT binary patch" in patch_text.splitlines(), "it holds a binary file, which nobody can read here"),
+        # The bot's push uploads nothing to Git LFS, so a pointer to a new file would lead nowhere.
+        (LFS_POINTER in patch_text, "it holds a file that Git LFS stores"),
         (holds_secret(patch_text, CANARY), SECRET_REASON),
     )
 

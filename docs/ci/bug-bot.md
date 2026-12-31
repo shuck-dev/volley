@@ -34,9 +34,9 @@ While a Claude stage runs, its step's log shows each tool call as it happens, su
 
 A run with `dry_run` off moves the picked bug to Dispatched before the analysis. When it opens a pull request, it links the pull request to the bug, which stays in Dispatched. Otherwise the bot returns the bug to the state it came from when the run ends. If a person has moved or assigned the bug since the pick, then the bot leaves it as it is.
 
-The bug stays in Dispatched if the run is cancelled, a job fails to receive the pick, the report job fails or the return fails. If the return fails after the document is written, then a person moves the bug back and deletes the document to retry it.
+The bot marks each bug it takes with a claim, a Linear attachment named `Claimed by the bug bot` that holds the state the bug came from. The report removes the claim. If the run is cancelled or breaks before that, then the bug stays in Dispatched with its claim until the next real run. That run first returns every claimed bug that the bot alone has moved and that has no assignee and no pull request, then removes the claims.
 
-A real run opens a pull request only when it was started on `main`, because another branch would bring its own commits along. If the push works and opening the pull request fails, then a person deletes the pushed branch before the bot tries the bug again.
+A real run opens a pull request only when it was started on `main`, because another branch would bring its own commits along. If the push works and opening the pull request fails, then the bot deletes the pushed branch and a later run can pick the bug again. If a broken run left its branch behind, then the next run on that bug replaces the branch, or reports the pull request that is already open from it.
 
 ### The bug bot document
 
@@ -70,7 +70,7 @@ The prompt carries only the issue identifier, title and description, wrapped as 
 
 ### What the fix stage can change
 
-The fix stage edits files under `scripts`, `scenes`, `resources`, `tests/unit` and `tests/integration`. Claude Code refuses an edit anywhere else, including `scripts/dev`. Before the fix, an edit preflight asks the agent to write a text file in one allowed folder and six refused ones. The job fails unless only the allowed file appears. `fixing/patch.py` builds the patch from those folders alone. It refuses a patch that touches `scripts/dev` or a hidden file, holds a binary file, holds no test, holds no fix or holds a token. The test hooks and helpers stay out of reach, because a changed hook could make any test pass.
+The fix stage edits files under `scripts`, `scenes`, `resources`, `tests/unit` and `tests/integration`. Claude Code refuses an edit anywhere else, including `scripts/dev`. Before the fix, an edit preflight asks the agent to write a text file in one allowed folder and six refused ones. The job fails unless only the allowed file appears. `fixing/patch.py` builds the patch from those folders alone. It refuses a patch that touches `scripts/dev` or a hidden file, holds a binary file or one that Git LFS stores, holds no test, holds no fix or holds a token. The test hooks and helpers stay out of reach, because a changed hook could make any test pass.
 
 No Claude stage has a shell, so the fix agent cannot run its own test. Code written from a bug report's text never runs beside the Claude token. The prove job runs that code instead, and holds no repository secret.
 

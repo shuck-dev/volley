@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "fixing"))
 
 import selection
 from attempts import all_attempts_text, read_attempts, was_cut_short
+from claims import clear_claims
 from hand_off import is_handed_off
 from issue_state import move_issue, read_issue
 from raise_carnivals import post_graphql
@@ -131,6 +132,16 @@ def link_pull_request(api_key, pick, address):
         raise RuntimeError("Linear reported success false for the pull request link")
 
 
+def settle_claim(pick, summary):
+    """Remove the bot's claim once the bug is where it belongs. The next run removes one that stays behind."""
+
+    try:
+        clear_claims(os.environ["LINEAR_API_KEY"], pick["id"])
+    except RuntimeError as error:
+        print(f"The claim on {pick['identifier']} stays until the next run: {error}")
+        summary.write(f"\nThe claim on {pick['identifier']} could not be removed, so the next run removes it.\n")
+
+
 def release_bug(pick, summary, reason):
     """Return a bug a real run claimed to the state it came from.
 
@@ -143,15 +154,17 @@ def release_bug(pick, summary, reason):
 
         if state_id != selection.DISPATCHED_STATE_ID or assignee_id is not None:
             summary.write(f"\n{reason} {pick['identifier']} was changed by a person since the claim, so it was left as it is.\n")
+            settle_claim(pick, summary)
 
             return
 
         move_issue(api_key, pick["id"], pick["prior_state_id"])
     except Exception:
-        summary.write(f"\nCould not return {pick['identifier']} to its prior state. It stays in Dispatched.\n")
+        summary.write(f"\nCould not return {pick['identifier']} to its prior state. It stays in Dispatched until the next run returns it.\n")
         raise
 
     summary.write(f"\n{reason} {pick['identifier']} went back to its prior state.\n")
+    settle_claim(pick, summary)
 
 
 def main():
@@ -187,11 +200,12 @@ def main():
 
         attempts = read_attempts(Path(os.environ["ATTEMPTS_DIR"]))
         pull_request = os.environ["PULL_REQUEST"]
-
         is_second_owed = os.environ["SECOND_OWED"] == "true"
+        open_broke = os.environ["OPEN_RESULT"] not in ("success", "skipped")
+        cut_short = open_broke or fix_was_cut_short(run, attempts, is_second_owed)
 
-        if not bot_tried(run) or (not pull_request and fix_was_cut_short(run, attempts, is_second_owed)):
-            release_bug(pick, summary, "The run ended before the bug could be tried, so no document was written.")
+        if not bot_tried(run) or (not pull_request and cut_short):
+            release_bug(pick, summary, "The run broke before it finished with the bug, so no document was written.")
 
             return 1
 
@@ -207,6 +221,7 @@ def main():
         if pull_request:
             link_pull_request(os.environ["LINEAR_API_KEY"], pick, pull_request)
             summary.write(f"\nLinked {pull_request}, so {pick['identifier']} stays in Dispatched.\n")
+            settle_claim(pick, summary)
         else:
             release_bug(pick, summary, "The run is over.")
 
