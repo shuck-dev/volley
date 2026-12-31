@@ -61,7 +61,7 @@ Each PNG has a sibling `.import` file committed to the repo. Import settings per
 | Class | Filter | Mipmaps | Fix alpha border | Notes |
 |---|---|---|---|---|
 | Characters | Linear | Off | On | The line must stay crisp; nearest-neighbour reads pixel-art, linear with mipmaps off reads drawn. The mipmaps-off bet is unverified at 1440p, where a character downscales a fractional 0.67x from the @2x master and may shimmer; check it against real art and flip mipmaps on for characters if it does. |
-| Surfaces (props, items, UI marks, signage) | Linear | Off | On | Same hand across world and HUD; render at roughly native scale, so mipmaps waste memory. |
+| Surfaces (props, items, UI marks, signage) | Linear | Off | On | Same hand across world and HUD; render at roughly native scale, so mipmaps waste memory. The cursor glove draws at half its size, so it keeps mipmaps on. |
 | Backgrounds | Linear | Off | On | Venue cameras sit at zoom 1, so layers draw at or above their size and mipmaps would only cost memory. A layer drawn well below its size needs mipmaps on and the node's Texture Filter set to Linear Mipmap; generating mipmaps without that filter changes nothing on screen. |
 
 Filter is **linear, never nearest**. Volley! is not pixel art, and nearest-neighbour hardens the drawn line into something mechanical the bible explicitly rejects.

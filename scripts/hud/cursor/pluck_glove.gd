@@ -1,0 +1,168 @@
+## The glove the player's cursor wears, posed by what the cursor is over and closed around a ball.
+
+class_name PluckGlove
+extends CanvasLayer
+
+const CAPTURE_CHANGED_EVENT: String = "pointerlockchange"
+
+## Carries the ball the player holds.
+@export var drag_controller: ItemDragController
+
+## The shop the player buys balls from.
+@export var shop: Shop
+
+@export_group("Hands")
+## Holds every pose of the hand.
+@export var hands: Node2D
+
+## The hand with nothing to do.
+@export var resting_hand: Sprite2D
+
+## The hand opened over a ball the player can take.
+@export var reaching_hand: Sprite2D
+
+## The hand closed around a ball.
+@export var holding_hand: Sprite2D
+
+## The hand pointing at a button or slider.
+@export var pointing_hand: Sprite2D
+
+var _is_pointer_inside: bool = true
+var _is_pointer_captured: bool = false
+var _web_page: JavaScriptObject
+var _capture_listener: JavaScriptObject
+
+
+func _ready() -> void:
+	_hide_pointer()
+
+	if OS.has_feature("web"):
+		_web_page = JavaScriptBridge.get_interface("document")
+		_capture_listener = JavaScriptBridge.create_callback(_on_capture_changed)
+
+		_web_page.call("addEventListener", CAPTURE_CHANGED_EVENT, _capture_listener)
+
+
+func _process(_delta: float) -> void:
+	var is_mouse: bool = not PointerTracker.is_touch()
+	var item: ShopItem = shop.item_being_paid_for() if is_mouse else null
+
+	hands.visible = is_mouse and (_is_pointer_inside or item != null)
+
+	if item != null:
+		_show_only(holding_hand)
+
+		hands.position = item.soul_target()
+		_lock_pointer(hands.position)
+
+		return
+
+	_unlock_pointer()
+
+	if not hands.visible:
+		return
+
+	_show_only(_current_hand())
+
+	hands.position = get_viewport().get_mouse_position()
+
+
+func _physics_process(_delta: float) -> void:
+	if PointerTracker.is_touch():
+		return
+
+	var pointer_position: Vector2 = PointerTracker.world_position(drag_controller)
+
+	var grabbable: Array[GrabArea] = GrabArea.pickable_at(
+		drag_controller.get_world_2d(), pointer_position
+	)
+
+	Input.set_default_cursor_shape(
+		Input.CURSOR_ARROW if grabbable.is_empty() else Input.CURSOR_POINTING_HAND
+	)
+
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_WM_MOUSE_ENTER:
+			_is_pointer_inside = true
+
+		NOTIFICATION_WM_MOUSE_EXIT:
+			_is_pointer_inside = false
+
+
+func _exit_tree() -> void:
+	if _web_page != null:
+		_web_page.call("removeEventListener", CAPTURE_CHANGED_EVENT, _capture_listener)
+
+	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _lock_pointer(viewport_position: Vector2) -> void:
+	# A browser can only capture the pointer, and capturing it on a desktop moves it to the centre.
+	if OS.has_feature("web"):
+		if not _is_pointer_captured:
+			_is_pointer_captured = true
+
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif get_window().has_focus():
+		get_viewport().warp_mouse(viewport_position)
+
+
+func _unlock_pointer() -> void:
+	if _is_pointer_captured:
+		_is_pointer_captured = false
+
+		_hide_pointer()
+	elif (
+		Input.mouse_mode == Input.MOUSE_MODE_VISIBLE
+		and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	):
+		# A SpinBox shows the pointer again after a drag, and may await its own capture during one.
+		_hide_pointer()
+
+
+func _on_capture_changed(_event_arguments: Array) -> void:
+	# A capture granted after its payment is over still reads as hidden, unlike a SpinBox's own.
+	if Input.mouse_mode == Input.MOUSE_MODE_HIDDEN:
+		_hide_pointer()
+
+
+func _hide_pointer() -> void:
+	if _is_pointer_captured:
+		return
+
+	# On the web only a change of mode lets a capture go, and a late one still reads as hidden.
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+
+
+func _current_hand() -> Sprite2D:
+	if drag_controller.is_holding():
+		return holding_hand
+
+	if _is_over_usable_control():
+		return pointing_hand
+
+	if Input.get_current_cursor_shape() == Input.CURSOR_POINTING_HAND:
+		return reaching_hand
+
+	return resting_hand
+
+
+func _is_over_usable_control() -> bool:
+	var hovered: Control = get_viewport().gui_get_hovered_control()
+	var button := hovered as BaseButton
+
+	if button != null:
+		return not button.disabled
+
+	var slider := hovered as Slider
+
+	return slider != null and slider.editable
+
+
+func _show_only(shown_hand: Sprite2D) -> void:
+	for hand: Sprite2D in [resting_hand, reaching_hand, holding_hand, pointing_hand]:
+		hand.visible = hand == shown_hand

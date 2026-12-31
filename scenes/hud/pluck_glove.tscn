@@ -1,0 +1,47 @@
+[gd_scene format=3 uid="uid://bfjbxuxsd2bao"]
+
+[ext_resource type="Script" uid="uid://c3g75q6gfmjuw" path="res://scripts/hud/cursor/pluck_glove.gd" id="1_glove"]
+[ext_resource type="Texture2D" uid="uid://byj4bg885be53" path="res://assets/ui/glove/glove_open.tmp.png" id="2_open"]
+[ext_resource type="Texture2D" uid="uid://w8kf2157ayrg" path="res://assets/ui/glove/glove_clasp.tmp.png" id="3_clasp"]
+[ext_resource type="Texture2D" uid="uid://cnrja1boky37b" path="res://assets/ui/glove/glove_closed.tmp.png" id="4_closed"]
+[ext_resource type="Texture2D" uid="uid://5r0knn2t4c0r" path="res://assets/ui/glove/glove_point.tmp.png" id="5_point"]
+
+[node name="PluckGlove" type="CanvasLayer" unique_id=1694001478 node_paths=PackedStringArray("hands", "resting_hand", "reaching_hand", "holding_hand", "pointing_hand")]
+physics_interpolation_mode = 2
+layer = 129
+script = ExtResource("1_glove")
+hands = NodePath("Hands")
+resting_hand = NodePath("Hands/Resting")
+reaching_hand = NodePath("Hands/Reaching")
+holding_hand = NodePath("Hands/Holding")
+pointing_hand = NodePath("Hands/Pointing")
+
+[node name="Hands" type="Node2D" parent="." unique_id=1694001479]
+texture_filter = 4
+
+[node name="Resting" type="Sprite2D" parent="Hands" unique_id=1694001483]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_open")
+centered = false
+offset = Vector2(-38, -54)
+
+[node name="Reaching" type="Sprite2D" parent="Hands" unique_id=1694001484]
+visible = false
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("3_clasp")
+centered = false
+offset = Vector2(-38, -54)
+
+[node name="Holding" type="Sprite2D" parent="Hands" unique_id=1694001485]
+visible = false
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("4_closed")
+centered = false
+offset = Vector2(-38, -54)
+
+[node name="Pointing" type="Sprite2D" parent="Hands" unique_id=1694001486]
+visible = false
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("5_point")
+centered = false
+offset = Vector2(-12, -10)

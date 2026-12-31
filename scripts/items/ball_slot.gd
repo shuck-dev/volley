@@ -14,6 +14,7 @@ const ICON_DIR: String = "res://assets/balls/"
 
 var _ball_key: String = ""
 var _icon_hidden: bool = false
+var _is_locked: bool = false
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -31,13 +32,19 @@ func _gui_input(event: InputEvent) -> void:
 ## Displays [param ball_key]'s icon, or clears the slot when [param ball_key] is empty.
 func set_displayed_key(ball_key: String) -> void:
 	_ball_key = ball_key
-	_apply_icon()
+	_refresh()
 
 
 ## Hides the icon while the ball is held elsewhere, the slot still keeping its ball.
 func set_icon_hidden(is_hidden: bool) -> void:
 	_icon_hidden = is_hidden
-	_apply_icon()
+	_refresh()
+
+
+## Sets whether the shown ball is out of the player's reach for now.
+func set_locked(is_locked: bool) -> void:
+	_is_locked = is_locked
+	_refresh()
 
 
 ## The icon art for [param ball_key]'s kind, or null when it has none.
@@ -47,10 +54,11 @@ static func icon_for(ball_key: String) -> Texture2D:
 	return load(path) if ResourceLoader.exists(path) else null
 
 
-func _apply_icon() -> void:
-	if _ball_key.is_empty() or _icon_hidden:
-		icon.texture = null
+func _refresh() -> void:
+	var is_shown: bool = not _ball_key.is_empty() and not _icon_hidden
 
-		return
+	icon.texture = icon_for(_ball_key) if is_shown else null
 
-	icon.texture = icon_for(_ball_key)
+	mouse_default_cursor_shape = (
+		Control.CURSOR_POINTING_HAND if is_shown and not _is_locked else Control.CURSOR_ARROW
+	)

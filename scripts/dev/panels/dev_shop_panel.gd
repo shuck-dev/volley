@@ -61,10 +61,10 @@ func _add_soul_controls() -> void:
 	_content.add_child(row)
 
 	var soul_input := SpinBox.new()
-	soul_input.value = 100
-	soul_input.min_value = 1
+	soul_input.min_value = 10
 	soul_input.max_value = 10000
 	soul_input.step = 10
+	soul_input.value = 1000
 	soul_input.focus_mode = Control.FOCUS_NONE
 	soul_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
