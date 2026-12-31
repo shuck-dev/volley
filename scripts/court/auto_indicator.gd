@@ -1,15 +1,16 @@
 ## Pops a tag out of the scoreboard each time the player switches autoplay on or off.
 
+class_name AutoplayIndicator
 extends Node
-
-## The autoplay whose switch pops the tag.
-@export var autoplay_controller: AutoplayController
 
 ## The tag that rises when autoplay switches.
 @export var tag: BarTag
 
 ## The control the tag rises above.
 @export var anchor: Control
+
+## The autoplay whose switch pops the tag, set before ready.
+var autoplay_controller: AutoplayController
 
 
 func _ready() -> void:

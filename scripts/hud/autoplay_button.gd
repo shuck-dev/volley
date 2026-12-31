@@ -1,9 +1,10 @@
 ## The interface button that turns autoplay on and off, shown once the Autoplay upgrade is owned.
 
+class_name AutoplayButton
 extends Button
 
-## The autoplay the button turns on and off.
-@export var autoplay_controller: AutoplayController
+## The autoplay the button turns on and off, set before ready.
+var autoplay_controller: AutoplayController
 
 
 func _ready() -> void:

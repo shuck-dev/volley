@@ -9,8 +9,8 @@ const KIT_SIZE_UPGRADE := &"kit_size"
 ## Holds the kit's slots.
 @export var slot_container: HBoxContainer
 
-## Carries a ball on the cursor from grab to release.
-@export var drag_controller: ItemDragController
+## Carries a ball on the cursor from grab to release, set before ready.
+var drag_controller: ItemDragController
 
 var _slots: Array[KitSlot] = []
 var _hidden_key: String = ""

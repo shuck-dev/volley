@@ -3,11 +3,11 @@
 class_name VolleyCounter
 extends UpgradeReadout
 
-## The volley whose hits the readout counts.
-@export var volley: Volley
-
 ## The lit face of the personal best's star.
 @export var lit_star: CanvasItem
+
+## The volley whose hits the readout counts, set before ready.
+var volley: Volley
 
 var _starting_digits := 0
 var _shown_count := 0
