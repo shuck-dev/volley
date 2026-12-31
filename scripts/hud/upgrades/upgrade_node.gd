@@ -1,4 +1,4 @@
-## One upgrade on the board, which a press tries to buy.
+## One upgrade on the board, with its face, icon and level pips.
 
 class_name UpgradeNode
 extends Control
