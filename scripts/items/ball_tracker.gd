@@ -12,7 +12,7 @@ signal ball_missed(ball: Ball)
 ## Emitted when a ball enters a new speed range.
 signal ball_tier_advanced(ball: Ball, new_tier: int)
 
-## Emitted when the balls in play go from some to none, however the last one left.
+## Emitted when the balls in play go from some to none, except on a save clear.
 signal last_ball_left_play
 
 ## Gap between stacked balls, and how far off the stack a ball still counts as on it.
@@ -140,7 +140,7 @@ func bring_into_play(ball_key: String, spawn_position: Vector2, initial_velocity
 	else:
 		ball = _create_ball(ball_key, spawn_position, initial_velocity)
 
-	_track_balls_in_play()
+	_check_last_ball_left_play()
 
 	return ball
 
@@ -210,7 +210,7 @@ func spawn_temporary(scene: PackedScene, spawn_position: Vector2, velocity: Vect
 	ball.linear_velocity = velocity
 
 	_register_ball(ball)
-	_track_balls_in_play()
+	_check_last_ball_left_play()
 
 	return ball
 
@@ -307,11 +307,10 @@ func _detach(old_ball: Ball) -> void:
 	if was_tracked:
 		ball_removed.emit(old_ball)
 
-		_track_balls_in_play()
+		_check_last_ball_left_play()
 
 
-# A new ball reads as in play until it is rested, so registering one is not counted here.
-func _track_balls_in_play() -> void:
+func _check_last_ball_left_play() -> void:
 	var had_ball_in_play := _had_ball_in_play
 	_had_ball_in_play = has_ball_in_play()
 
@@ -343,6 +342,7 @@ func _register_ball(ball: Ball) -> void:
 	if not ball.sleeping_state_changed.is_connected(on_settled):
 		ball.sleeping_state_changed.connect(on_settled)
 
+	# No play check here, since a new ball reads as in play even when its caller is about to rest it.
 	if not ball.play_state_changed.is_connected(_on_ball_play_state_changed):
 		ball.play_state_changed.connect(_on_ball_play_state_changed)
 
@@ -362,7 +362,7 @@ func _on_ball_missed(ball: Ball) -> void:
 
 
 func _on_ball_play_state_changed(_state: Ball.PlayState) -> void:
-	_track_balls_in_play()
+	_check_last_ball_left_play()
 
 
 func _on_ball_sleeping_state_changed(ball: Ball) -> void:

@@ -25,3 +25,17 @@ func test_in_play_count_excludes_resting_ball() -> void:
 	BallTracker.release_into_rest(ball_key, Vector2.ZERO, Vector2.ZERO)
 
 	assert_eq(BallTracker.count_balls_in_play(), 0)
+
+
+func test_tracker_announces_once_when_last_of_two_balls_leaves_play() -> void:
+	var resting_ball: Ball = BallTestHelpers.put_ball_in_play("ball_alpha", Vector2.ZERO)
+	var removed_ball: Ball = BallTestHelpers.put_ball_in_play("ball_alpha", Vector2.ZERO)
+	watch_signals(BallTracker)
+
+	BallTracker.release_into_rest(resting_ball.ball_key, Vector2.ZERO, Vector2.ZERO)
+
+	assert_signal_not_emitted(BallTracker, "last_ball_left_play")
+
+	BallTracker.release_ball(removed_ball.ball_key)
+
+	assert_signal_emit_count(BallTracker, "last_ball_left_play", 1)
