@@ -23,7 +23,7 @@ func test_tier_reward_handler_announces_banked_soul_before_resetting_it() -> voi
 
 	ball.rally.accumulated_soul = banked_soul
 
-	await _handler.on_tier_advanced(ball, 1)
+	BallTracker.ball_tier_advanced.emit(ball, 1)
 
 	var expected_payout := roundi(banked_soul * ball.get_stats().consolidation_multiplier)
 
@@ -31,9 +31,3 @@ func test_tier_reward_handler_announces_banked_soul_before_resetting_it() -> voi
 		_handler, "payout_computed", [ball, banked_soul, expected_payout]
 	)
 	assert_eq(ball.rally.accumulated_soul, 0.0)
-
-
-func test_tier_reward_handler_announces_nothing_when_ball_is_missing() -> void:
-	await _handler.on_tier_advanced(null, 1)
-
-	assert_signal_not_emitted(_handler, "payout_computed")

@@ -9,25 +9,43 @@ signal autoplay_toggled(autoplay: bool)
 const MAX_SPEED_SCALE := 1.0
 
 
-## Flips autoplay and announces the change.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"toggle_autoplay"):
+		toggle()
+
+
+## Takes the paddle to drive and turns autoplay on when its upgrade is owned.
+func setup(player_paddle: PlayerPaddle) -> void:
+	assert(player_paddle != null)
+
+	paddle = player_paddle
+	player_paddle.takeover_requested.connect(toggle)
+
+	if UpgradeManager.is_owned(UpgradeManager.AUTOPLAY_KEY):
+		_set_enabled(true)
+
+
+## Flips autoplay and announces the change when its upgrade is owned.
 func toggle() -> void:
-	set_enabled(not _enabled)
+	if not UpgradeManager.is_owned(UpgradeManager.AUTOPLAY_KEY):
+		return
+
+	_set_enabled(not _enabled)
 
 	autoplay_toggled.emit(_enabled)
-
-
-## Turns autoplay on or off and blocks the player's input while it is on.
-func set_enabled(value: bool) -> void:
-	_enabled = value
-	paddle.input_blocked = _enabled
-
-	if not _enabled:
-		_end_approach()
 
 
 ## Whether autoplay is enabled, with or without a ball in play.
 func is_enabled() -> bool:
 	return _enabled
+
+
+func _set_enabled(value: bool) -> void:
+	_enabled = value
+	paddle.input_blocked = _enabled
+
+	if not _enabled:
+		_end_approach()
 
 
 func _court_side_sign() -> float:

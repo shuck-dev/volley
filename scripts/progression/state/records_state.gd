@@ -3,7 +3,20 @@
 class_name RecordsState
 extends SaveSlice
 
+## Emitted when a rally passes the personal best.
+signal personal_volley_best_changed(best: int)
+
 var personal_volley_best := 0
+
+
+## Raises the personal best when [param volley_count] passes it.
+func record_volley(volley_count: int) -> void:
+	if volley_count <= personal_volley_best:
+		return
+
+	personal_volley_best = volley_count
+
+	personal_volley_best_changed.emit(personal_volley_best)
 
 
 ## Resets the personal best volley to zero.

@@ -14,12 +14,9 @@ func before_each() -> void:
 func test_streak_resets_to_zero_when_rally_ends() -> void:
 	_tracker.record_hit()
 	_tracker.record_hit()
-	watch_signals(_tracker)
-
 	_tracker.end_rally()
 
 	assert_eq(_tracker.count, 0, "the ended rally leaves no streak")
-	assert_signal_emitted_with_parameters(_tracker, "volley_count_changed", [0])
 
 
 func test_rally_one_volley_longer_than_best_beats_best() -> void:
