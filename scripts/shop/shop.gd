@@ -8,10 +8,10 @@ const BESIDE_GAP: float = 16.0
 ## The button that raises the table and lowers it again.
 @export var shop_button: Button
 
-## The sign the soul balance is written on, where motes leave for a bought ball.
+## The soul balance sign that purchase motes leave from.
 @export var soul_sign: SoulSign
 
-## The controls the table rises beside, standing just to their left wherever they sit.
+## The controls the table rises just left of.
 @export var beside: Control
 
 @export_group("Pricing")
@@ -83,7 +83,7 @@ func _ready() -> void:
 	_update_purchase_controls()
 
 
-## Slides the table open or shut, hiding its contents once it has slid away.
+## Slides the table open or shut and hides its contents once it is away.
 func toggle_table() -> void:
 	_is_open = not _is_open
 
@@ -103,7 +103,7 @@ func toggle_table() -> void:
 		_slide_tween.tween_callback(_show_table_contents.bind(false))
 
 
-## True while [param ball_key] is the ball being bought, carried by the drag controller.
+## True while the drag controller carries the bought [param ball_key].
 func is_carrying(ball_key: String) -> bool:
 	return _purchasing_item != null and _purchasing_item.carried_key == ball_key
 
@@ -116,7 +116,7 @@ func item_being_paid_for() -> ShopItem:
 	return _purchasing_item
 
 
-## Rolls a fresh offering onto the shelf, charging for every restock after the first.
+## Restocks the shelf and charges for every restock after the first.
 func restock() -> void:
 	if _purchasing_item != null:
 		return

@@ -2,7 +2,7 @@ class_name ShopPricing
 extends RefCounted
 
 
-## Prices the next copy of a ball, which rises with the copies already owned.
+## Prices the next copy of a ball by how many are owned.
 static func price_for(definition: BallDefinition) -> int:
 	var owned_count: int = BallManager.get_owned_count(definition.key)
 
