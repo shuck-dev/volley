@@ -13,13 +13,23 @@ const FLOOR_OVERLAP := 1.0
 @export var onion_skin_scene: PackedScene
 
 @export_group("Controls")
+## Shows and hides the old sprite.
 @export var onion_skin_toggle: CheckBox
+
+## Sets the scale of the sprite on court.
 @export var scale_slider: HSlider
+
+## The scale as a number, on the same value as the slider.
 @export var scale_box: SpinBox
+
+## Puts the scale on the clipboard.
 @export var copy_button: Button
+
+## Returns the scale and the ground ray to what the game ships with.
 @export var reset_button: Button
 
 @export_group("Readout")
+## Both drawn sizes and the ground ray's height.
 @export var readout: Label
 
 var _martha: Paddle
@@ -46,13 +56,13 @@ func _process(_delta: float) -> void:
 		_refresh_readout()
 
 
-## Sets the Martha on court, or null while there is none.
-func set_martha(martha: Paddle) -> void:
+## Sets the partner on court, with a [code]null[/code] paddle for none, and works on Martha alone.
+func set_partner(partner: Paddle, partner_key: StringName) -> void:
 	if is_instance_valid(_onion_skin):
 		_onion_skin.queue_free()
 
 	_onion_skin = null
-	_martha = martha
+	_martha = partner if partner_key == MARTHA_KEY else null
 
 	if _martha != null:
 		_shipped_scale = _martha.sprite.scale.y
@@ -67,6 +77,7 @@ func set_martha(martha: Paddle) -> void:
 func _add_onion_skin() -> void:
 	_onion_skin = onion_skin_scene.instantiate()
 	_onion_skin.character = _martha.sprite
+	_onion_skin.drawn_bounds = _drawn_bounds
 	_onion_skin.visible = onion_skin_toggle.button_pressed
 
 	_martha.add_child(_onion_skin)
@@ -93,7 +104,7 @@ func _refresh_readout() -> void:
 		return
 
 	var new_size: Vector2 = _drawn_bounds.measure_shown(_martha.sprite).size
-	var old_size: Vector2 = _onion_skin.drawn_size()
+	var old_size: Vector2 = _drawn_bounds.measure_shown(_onion_skin).size
 
 	readout.text = (
 		"New %.0f x %.0f px\nOld %.0f x %.0f px\nGround ray y %.1f"
@@ -121,8 +132,6 @@ func _move_ground_ray(ray_y: float) -> void:
 
 
 func _on_onion_skin_toggled(is_shown: bool) -> void:
-	_onion_skin.match_character()
-	_onion_skin.reset_physics_interpolation()
 	_onion_skin.visible = is_shown
 
 

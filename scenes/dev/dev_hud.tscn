@@ -101,7 +101,7 @@ theme_override_constants/separation = 2
 [node name="MarthaArtControls" parent="DevPanelContainer/ContentBody/ContentArea/DevArtPanel" instance=ExtResource("20_marthaart")]
 layout_mode = 2
 
-[node name="DevPlaytestPanel"type="VBoxContainer" parent="DevPanelContainer/ContentBody/ContentArea" unique_id=1944203110 node_paths=PackedStringArray("recorder")]
+[node name="DevPlaytestPanel" type="VBoxContainer" parent="DevPanelContainer/ContentBody/ContentArea" unique_id=1944203110 node_paths=PackedStringArray("recorder")]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 4

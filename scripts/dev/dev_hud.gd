@@ -5,8 +5,10 @@ const PADDLE_DEV_OVERLAY_SCENE := "res://scenes/dev/paddle_dev_overlay.tscn"
 
 @export var dev_panel_container: PanelContainer
 @export var art_panel: VBoxContainer
-@export var martha_art_controls: MarthaArtControls
 @export var player_sprite: PlayerSprite
+
+## The Art tab's section for Martha.
+@export var martha_art_controls: MarthaArtControls
 
 @export_group("Overlay")
 @export var dev_bounce_overlay: DevBounceOverlay
@@ -128,7 +130,7 @@ func _release_court() -> void:
 	_partner_overlay = null
 	_court = null
 	soul_bound_overlay.court = null
-	martha_art_controls.set_martha(null)
+	martha_art_controls.set_partner(null, &"")
 	_push_paddles()
 
 
@@ -174,9 +176,7 @@ func _on_partner_changed() -> void:
 	if _court.partner_paddle != null:
 		_partner_overlay = _attach_overlay(_court.partner_paddle)
 
-	var is_martha: bool = SaveManager.partners.active_partner == MarthaArtControls.MARTHA_KEY
-
-	martha_art_controls.set_martha(_court.partner_paddle if is_martha else null)
+	martha_art_controls.set_partner(_court.partner_paddle, SaveManager.partners.active_partner)
 	_push_paddles()
 
 
