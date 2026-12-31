@@ -38,7 +38,7 @@ signal partner_changed
 ## Where the player's paddle spawns.
 @export var player_spawn: Marker2D
 
-## Where the partner's paddle spawns.
+## Where a partner's paddle spawns.
 @export var partner_spawn: Marker2D
 
 @export_group("Ball Spawns")

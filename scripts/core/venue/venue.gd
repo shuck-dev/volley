@@ -1,4 +1,4 @@
-## Opens the venue's shop once it is unlocked.
+## A place to play with its own court, shop and camera.
 
 class_name Venue
 extends Node2D

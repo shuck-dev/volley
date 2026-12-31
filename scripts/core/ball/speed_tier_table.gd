@@ -3,7 +3,7 @@
 class_name SpeedTierTable
 extends Resource
 
-## The tiers, slowest first.
+## The tiers in the order a rally climbs them.
 @export var tiers: Array[SpeedTier] = []
 
 

@@ -1,9 +1,9 @@
-## The partner's paddle.
+## A paddle played by a partner.
 
 class_name PartnerPaddle
 extends Paddle
 
-## Drives the partner's paddle.
+## Drives a partner's paddle.
 @export var controller: PartnerAIController
 
 
