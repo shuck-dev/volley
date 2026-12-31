@@ -1,4 +1,4 @@
-// Soul's light is a tight halo and a wide one, white-hot at each stroke's centre.
+// Makes the soul sign's digits glow.
 shader_type canvas_item;
 render_mode blend_add;
 

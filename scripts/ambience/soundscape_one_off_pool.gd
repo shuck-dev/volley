@@ -1,4 +1,4 @@
-## Takes played one at a time from random points in an area.
+## A one-off ambience call, played now and then from random points in an area.
 
 class_name SoundscapeOneOffPool
 extends Resource

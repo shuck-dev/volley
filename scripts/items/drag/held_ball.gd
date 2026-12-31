@@ -1,7 +1,8 @@
 class_name HeldBall
 extends RefCounted
 
-## A grab keeps only the key, so a drop spawns a fresh ball.
+## The ball the player is carrying on the cursor.
+## An owned ball is carried by key alone, so its drop spawns a fresh one.
 
 const COLLISION_RADIUS: float = 7.2
 

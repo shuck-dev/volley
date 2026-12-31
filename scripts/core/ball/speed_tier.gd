@@ -1,6 +1,7 @@
 class_name SpeedTier
 extends Resource
 
+## One rung of the ball speed tier ladder.
 ## Bounds are fractions of the derived world max so widening the court rescales the whole ladder.
 
 ## The key this tier is looked up by.

@@ -1,6 +1,6 @@
 @tool
 
-## A row of pixel-art seven-segment digits that scales with the interface.
+## Shows a number in pixel-art seven-segment digits that scale with the interface.
 
 class_name SegmentDisplay
 extends Control
