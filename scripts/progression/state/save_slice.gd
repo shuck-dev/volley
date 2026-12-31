@@ -1,7 +1,7 @@
 @abstract class_name SaveSlice
 extends RefCounted
 
-## One section of the save file, which SaveManager clears, serialises and restores as a unit.
+## One section of the save file.
 
 
 ## Reads an Array, empty when the key is missing.
@@ -22,7 +22,7 @@ static func read_dict(data: Dictionary, key: String) -> Dictionary:
 @warning_ignore_start("unsafe_call_argument")
 
 
-## Reads an int, coercing a float or bool the way JSON round-trips deliver it.
+## Reads an int, even one JSON returned as a float or bool.
 static func read_int(data: Dictionary, key: String, default: int = 0) -> int:
 	return int(data.get(key, default))
 
@@ -32,12 +32,12 @@ static func read_float(data: Dictionary, key: String, default: float = 0.0) -> f
 	return float(data.get(key, default))
 
 
-## Reads a bool, coercing a number the way JSON round-trips deliver it.
+## Reads a bool, even one JSON returned as a number.
 static func read_bool(data: Dictionary, key: String, default: bool = false) -> bool:
 	return bool(data.get(key, default))
 
 
-## Reads a StringName, coercing a String.
+## Reads a StringName, also accepting a String.
 static func read_string_name(
 	data: Dictionary, key: String, default: StringName = &""
 ) -> StringName:

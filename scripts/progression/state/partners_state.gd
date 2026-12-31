@@ -22,7 +22,7 @@ func to_save_dict() -> Dictionary:
 	}
 
 
-## Restores the partners from the data, converting plain strings back to names.
+## Restores the partners, turning saved strings into StringNames.
 func apply_save_dict(data: Dictionary) -> void:
 	recruit_offered_partners = _to_typed_string_name_array(
 		read_array(data, "recruit_offered_partners")

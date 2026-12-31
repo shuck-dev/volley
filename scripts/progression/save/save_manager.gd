@@ -68,7 +68,7 @@ func set_storage(storage: SaveStorage) -> void:
 
 
 # todo: #662 stamp schema_version and run the migration chain on load at v1.
-## Saves the game, skipping while a pending clear blocks writes or a save lock is held.
+## Saves the game unless a pending clear or a save lock blocks it.
 func save() -> void:
 	if _write_blocked:
 		return
