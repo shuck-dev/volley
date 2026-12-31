@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://ce43fqg0u1yhu" path="res://scripts/dev/overlays/dev_bounce_overlay.gd" id="6_bounceover"]
 [ext_resource type="Theme" uid="uid://bsv1tc4laq7mr" path="res://resources/themes/debug_theme.tres" id="7_debug"]
 [ext_resource type="Script" uid="uid://dpuotehqr0bcy" path="res://scripts/dev/panels/sam_size_readout.gd" id="9_samsize"]
+[ext_resource type="Script" uid="uid://cdvdppsf7u46m" path="res://scripts/dev/panels/dev_table.gd" id="10_table"]
 [ext_resource type="Script" uid="uid://dyqpeklr0o4wn" path="res://scripts/dev/overlays/soul_bound_overlay.gd" id="13_hqk2e"]
 [ext_resource type="Script" uid="uid://08w53i5wkvn8" path="res://scripts/dev/overlays/arc_travel_overlay.gd" id="14_tmy36"]
 [ext_resource type="PackedScene" uid="uid://dq3kw7n8sh3a7" path="res://scenes/hud/ball_drop_overlay.tscn" id="15_qtjg3"]
@@ -28,7 +29,7 @@ soul_bound_overlay = NodePath("SoulBoundOverlay")
 [node name="DevBounceOverlay" type="Node2D" parent="." unique_id=1944203102]
 script = ExtResource("6_bounceover")
 
-[node name="DevPanelContainer" type="PanelContainer" parent="." unique_id=29274969 node_paths=PackedStringArray("tab_row", "content_area")]
+[node name="DevPanelContainer" type="PanelContainer" parent="." unique_id=29274969 node_paths=PackedStringArray("tab_row", "content_area", "confirm_timer")]
 offset_left = 10.0
 offset_top = 10.0
 offset_right = 450.0
@@ -39,6 +40,11 @@ theme_type_variation = &"DebugMenu"
 script = ExtResource("4_kihct")
 tab_row = NodePath("ContentBody/TabRow")
 content_area = NodePath("ContentBody/ContentArea")
+confirm_timer = NodePath("ConfirmTimer")
+
+[node name="ConfirmTimer" type="Timer" parent="DevPanelContainer"]
+wait_time = 3.0
+one_shot = true
 
 [node name="ContentBody" type="VBoxContainer" parent="DevPanelContainer" unique_id=332398289]
 layout_mode = 2
@@ -57,7 +63,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="OverlaysPanel" type="HBoxContainer" parent="DevPanelContainer/ContentBody/ContentArea" unique_id=1944203101 node_paths=PackedStringArray("bounce_overlay", "soul_bound_overlay", "arc_travel_overlay", "ball_name_overlay", "court_column", "balls_column", "characters_column", "guides_column")]
+[node name="OverlaysPanel" type="HBoxContainer" parent="DevPanelContainer/ContentBody/ContentArea" unique_id=1944203101 node_paths=PackedStringArray("bounce_overlay", "soul_bound_overlay", "arc_travel_overlay", "ball_name_overlay", "ball_drop_overlay", "court_column", "balls_column", "characters_column", "guides_column")]
 layout_mode = 2
 theme_override_constants/separation = 16
 script = ExtResource("5_overlays")
@@ -65,6 +71,7 @@ bounce_overlay = NodePath("../../../../DevBounceOverlay")
 soul_bound_overlay = NodePath("../../../../SoulBoundOverlay")
 arc_travel_overlay = NodePath("../../../../ArcTravelOverlay")
 ball_name_overlay = NodePath("../../../../BallNameOverlay")
+ball_drop_overlay = NodePath("../../../../BallDropOverlay")
 court_column = NodePath("Court")
 balls_column = NodePath("Balls")
 characters_column = NodePath("Characters")
@@ -115,6 +122,8 @@ visible = false
 layout_mode = 2
 theme_override_constants/h_separation = 16
 script = ExtResource("4_ballstate")
+headings = Array[String](["Ball", "State", "Tier", "Speed", "Position"])
+number_columns = Array[int]([2, 3, 4])
 
 [node name="SoulShopPanel" type="VBoxContainer" parent="DevPanelContainer/ContentBody/ContentArea" unique_id=25044506 node_paths=PackedStringArray("balance_label", "soul_amount", "add_button", "remove_button", "table")]
 visible = false
@@ -156,6 +165,9 @@ text = "Remove Soul"
 [node name="Table" type="GridContainer" parent="DevPanelContainer/ContentBody/ContentArea/SoulShopPanel"]
 layout_mode = 2
 theme_override_constants/h_separation = 16
+script = ExtResource("10_table")
+headings = Array[String](["Ball", "Owned", "Price", "Affordable"])
+number_columns = Array[int]([1, 2])
 
 [node name="CharacterArtPanel" type="HBoxContainer" parent="DevPanelContainer/ContentBody/ContentArea" unique_id=1644947380]
 visible = false

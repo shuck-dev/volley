@@ -16,6 +16,9 @@ extends HBoxContainer
 ## Each ball's name.
 @export var ball_name_overlay: BallNameOverlay
 
+## The ring that shows whether a held ball can be dropped.
+@export var ball_drop_overlay: BallDropOverlay
+
 @export_group("Columns")
 ## Checkboxes for the court.
 @export var court_column: VBoxContainer
@@ -44,7 +47,7 @@ func set_paddle_overlays(overlays: Array[DevOverlay]) -> void:
 	_paddle_overlays = overlays
 
 	for checkbox: CheckBox in _paddle_switches:
-		_show_on_paddles(checkbox.button_pressed, _paddle_switches[checkbox])
+		_set_on_paddles(checkbox.button_pressed, _paddle_switches[checkbox])
 
 
 ## Adds a drawing guide's checkbox, which calls [param handler] with whether it is ticked.
@@ -117,7 +120,7 @@ func _add_character_toggles() -> void:
 
 func _add_paddle_toggle(text: String, hint: String, switch: Callable) -> void:
 	var checkbox: CheckBox = _add_toggle(
-		characters_column, text, hint, _show_on_paddles.bind(switch)
+		characters_column, text, hint, _set_on_paddles.bind(switch)
 	)
 
 	_paddle_switches[checkbox] = switch
@@ -135,7 +138,7 @@ func _add_toggle(column: VBoxContainer, text: String, hint: String, handler: Cal
 	return checkbox
 
 
-func _show_on_paddles(is_shown: bool, switch: Callable) -> void:
+func _set_on_paddles(is_shown: bool, switch: Callable) -> void:
 	for overlay: DevOverlay in _paddle_overlays:
 		switch.call(overlay, is_shown)
 
@@ -146,5 +149,4 @@ func _on_cone_follow_toggled(is_following: bool) -> void:
 
 
 func _on_drop_ring_toggled(is_shown: bool) -> void:
-	if is_instance_valid(BallDropOverlay.instance):
-		BallDropOverlay.instance.dev_visible = is_shown
+	ball_drop_overlay.dev_visible = is_shown

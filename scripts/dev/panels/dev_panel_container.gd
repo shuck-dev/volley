@@ -26,14 +26,14 @@ const CLEAR_SAVE_WIDTH := 110.0
 ## The gap between the menu and a panel popped out of it, in pixels.
 const POP_OUT_GAP := 20.0
 
-## How long a first press on Clear Save waits for the second, in seconds.
-@export var confirm_seconds := 3.0
-
 ## The bar along the top.
 @export var tab_row: HBoxContainer
 
-## Holds every panel, the open tab's alone showing.
+## Where the docked panels sit.
 @export var content_area: VBoxContainer
+
+## Runs while a first press on Clear Save waits for the second.
+@export var confirm_timer: Timer
 
 var _drag := DraggableBehaviour.new()
 
@@ -44,20 +44,18 @@ var _tab_buttons: Array[Button] = []
 var _toggle_button: Button
 var _clear_save_button: Button
 var _is_collapsed := true
-var _is_clear_confirmed := false
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
 
 	_tab_order.assign(content_area.get_children())
-	_panels = _tab_order.duplicate()
 
 	_build_tab_row()
 	_open_tab(0)
-	_apply_collapsed()
 
 	content_area.minimum_size_changed.connect(_fit_to_content)
+	confirm_timer.timeout.connect(_stop_asking)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -71,6 +69,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _build_tab_row() -> void:
+	_panels = _tab_order.filter(_is_docked)
+
 	for child: Node in tab_row.get_children():
 		tab_row.remove_child(child)
 		child.queue_free()
@@ -93,6 +93,11 @@ func _build_tab_row() -> void:
 	_clear_save_button.custom_minimum_size.x = CLEAR_SAVE_WIDTH
 
 	_stop_asking()
+	_apply_collapsed()
+
+
+func _is_docked(panel: Control) -> bool:
+	return panel.get_parent() == content_area
 
 
 func _add_tab_buttons() -> void:
@@ -143,8 +148,8 @@ func _open_tab(index: int) -> void:
 
 
 func _apply_collapsed() -> void:
-	for tab: Control in tab_row.get_children():
-		tab.visible = tab == _toggle_button or not _is_collapsed
+	for child: Control in tab_row.get_children():
+		child.visible = child == _toggle_button or not _is_collapsed
 
 	content_area.visible = not _is_collapsed
 	theme_type_variation = &"DebugMenuClosed" if _is_collapsed else &"DebugMenu"
@@ -169,7 +174,6 @@ func _on_pop_out_pressed() -> void:
 
 	var panel: Control = _active_panel
 
-	_panels.erase(panel)
 	content_area.remove_child(panel)
 
 	_build_tab_row()
@@ -197,14 +201,12 @@ func _on_dock_pressed(panel: Control, wrapper: PopWrapper) -> void:
 
 	content_area.add_child(panel)
 
-	_panels = _tab_order.filter(func(tab: Control) -> bool: return tab.get_parent() == content_area)
-
 	_build_tab_row()
 	_open_tab(_panels.find(panel))
 
 
 func _on_clear_save_pressed() -> void:
-	if not _is_clear_confirmed:
+	if confirm_timer.is_stopped():
 		_ask_to_confirm_clear()
 
 		return
@@ -217,14 +219,12 @@ func _on_clear_save_pressed() -> void:
 
 
 func _ask_to_confirm_clear() -> void:
-	_is_clear_confirmed = true
+	confirm_timer.start()
 	_clear_save_button.text = CONFIRM_CLEAR_TEXT
 	_clear_save_button.theme_type_variation = &"DebugDangerButton"
 
-	get_tree().create_timer(confirm_seconds).timeout.connect(_stop_asking)
-
 
 func _stop_asking() -> void:
-	_is_clear_confirmed = false
+	confirm_timer.stop()
 	_clear_save_button.text = CLEAR_SAVE_TEXT
 	_clear_save_button.theme_type_variation = &""

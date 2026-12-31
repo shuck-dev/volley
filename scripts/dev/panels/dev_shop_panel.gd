@@ -3,11 +3,6 @@
 class_name DevShopPanel
 extends VBoxContainer
 
-const HEADINGS: Array[String] = ["Ball", "Owned", "Price", "Affordable"]
-
-# The columns between the ball and whether it is affordable hold numbers, lined up on the right.
-const NUMBER_COLUMNS: Array[int] = [1, 2]
-
 ## The soul the player holds.
 @export var balance_label: Label
 
@@ -21,19 +16,10 @@ const NUMBER_COLUMNS: Array[int] = [1, 2]
 @export var remove_button: Button
 
 ## The table of balls the shop knows.
-@export var table: GridContainer
-
-var _rows: Dictionary[String, Array] = {}
+@export var table: DevTable
 
 
 func _ready() -> void:
-	table.columns = HEADINGS.size()
-
-	for column_index: int in HEADINGS.size():
-		var heading: Label = _add_cell(column_index)
-		heading.text = HEADINGS[column_index]
-		heading.theme_type_variation = &"DebugHeading"
-
 	add_button.pressed.connect(_on_add_pressed)
 	remove_button.pressed.connect(_on_remove_pressed)
 
@@ -45,41 +31,24 @@ func _process(_delta: float) -> void:
 
 func _refresh() -> void:
 	var balance: int = EconomyManager.get_soul_balance()
-
-	balance_label.text = "Balance %d" % balance
+	var rows: Array[PackedStringArray] = []
 
 	for ball: BallDefinition in BallManager.items:
-		if not _rows.has(ball.key):
-			_rows[ball.key] = range(HEADINGS.size()).map(_add_cell)
+		rows.append(_describe(ball, balance))
 
-		_refresh_row(ball, balance)
+	balance_label.text = "Balance %d" % balance
+	table.show_rows(rows)
 
 
-func _refresh_row(ball: BallDefinition, balance: int) -> void:
+func _describe(ball: BallDefinition, balance: int) -> PackedStringArray:
 	var price: int = ShopPricing.price_for(ball)
 
-	var values: Array[String] = [
+	return [
 		ball.key,
 		str(BallManager.get_owned_count(ball.key)),
 		str(price),
 		"Yes" if balance >= price else "No",
 	]
-
-	for column_index: int in values.size():
-		var cell: Label = _rows[ball.key][column_index]
-		cell.text = values[column_index]
-
-
-func _add_cell(column_index: int) -> Label:
-	var cell := Label.new()
-	cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-
-	if column_index in NUMBER_COLUMNS:
-		cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-
-	table.add_child(cell)
-
-	return cell
 
 
 func _on_add_pressed() -> void:

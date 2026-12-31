@@ -1,23 +1,7 @@
 ## The debug menu's live table of the balls in the venue, one row each.
 
 class_name DevBallStatePanel
-extends GridContainer
-
-const HEADINGS: Array[String] = ["Ball", "State", "Tier", "Speed", "Position"]
-
-# The columns from here on hold numbers, which line up on the right.
-const FIRST_NUMBER_COLUMN := 2
-
-var _rows: Array[Array] = []
-
-
-func _ready() -> void:
-	columns = HEADINGS.size()
-
-	for column_index: int in HEADINGS.size():
-		var heading: Label = _add_cell(column_index)
-		heading.text = HEADINGS[column_index]
-		heading.theme_type_variation = &"DebugHeading"
+extends DevTable
 
 
 func _physics_process(_delta: float) -> void:
@@ -26,25 +10,18 @@ func _physics_process(_delta: float) -> void:
 
 
 func _refresh() -> void:
-	var balls: Array[Ball] = BallTracker.get_balls()
+	var rows: Array[PackedStringArray] = []
 
-	while _rows.size() < balls.size():
-		_rows.append(range(HEADINGS.size()).map(_add_cell))
+	for ball: Ball in BallTracker.get_balls():
+		rows.append(_describe(ball))
 
-	for row_index: int in _rows.size():
-		var has_ball: bool = row_index < balls.size()
-
-		for cell: Label in _rows[row_index]:
-			cell.visible = has_ball
-
-		if has_ball:
-			_fill_row(_rows[row_index], balls[row_index])
+	show_rows(rows)
 
 
-func _fill_row(cells: Array, ball: Ball) -> void:
+func _describe(ball: Ball) -> PackedStringArray:
 	var state_name: String = Ball.PlayState.find_key(ball.play_state)
 
-	var values: Array[String] = [
+	return [
 		ball.ball_key,
 		state_name.capitalize(),
 		(
@@ -54,19 +31,3 @@ func _fill_row(cells: Array, ball: Ball) -> void:
 		"%.0f" % ball.pace.speed,
 		"%.0f, %.0f" % [ball.position.x, ball.position.y],
 	]
-
-	for column_index: int in values.size():
-		var cell: Label = cells[column_index]
-		cell.text = values[column_index]
-
-
-func _add_cell(column_index: int) -> Label:
-	var cell := Label.new()
-	cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-
-	if column_index >= FIRST_NUMBER_COLUMN:
-		cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-
-	add_child(cell)
-
-	return cell
