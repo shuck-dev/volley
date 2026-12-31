@@ -35,7 +35,7 @@ Improve a name or split a function before writing a comment. A comment is one sh
 signal landed(soul_value: int)
 ```
 
-The class doc goes above `class_name`, or below `extends` with a blank line after it.
+The class doc goes above `class_name` or below `extends`, with a blank line after it.
 
 Write `##` in BBCode: `[param name]`, `[member x]`, `[method x]`, `[ClassName]` and `[code]...[/code]`. Use `[color=#7fd4ff]` only to show a fixed colour's real value.
 

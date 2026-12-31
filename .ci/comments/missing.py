@@ -10,7 +10,7 @@ ANNOTATION_ONLY = re.compile(r"^\s*@(?!export_(group|subgroup|category)\b)\w+(\(
 # A blank line, a lone class annotation, or the extends or class_name line.
 CLASS_LINE = re.compile(r"^(@(tool|abstract|static_unload|icon\([^)]*\))\s*)*((class_name|extends)\b.*)?$")
 
-NO_CLASS_DOC = "class has no ## doc, say what it is in one sentence above class_name, or below extends with a blank line after"
+NO_CLASS_DOC = "class has no ## doc, say what it is in one sentence above class_name or below extends, with a blank line after"
 NO_EXPORT_DOC = "@export has no ## doc, say what it sets in one sentence on the line above"
 NO_FUNCTION_DOC = "public function has no ## doc, say what it does in one sentence above it, or prefix _ if only this script calls it"
 
