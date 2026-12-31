@@ -1,57 +1,41 @@
 # Ball
 
-How a ball behaves from the moment it exists to the moment it rests. Court-bound mechanics live in [Court](../court/INDEX.md).
+What a ball does in a rally and out of one, and how it is built.
 
-## One node, many states
+## In a rally
 
-A ball is a single `Ball` node for its entire lifetime, across rack-stored, in-play, mid-arc, held, and resting phases. `Ball.play_state` drives physics and presentation. Transitions swap properties on the same body.
+A plain ball in a rally flies straight, with no gravity. Above the [soul bound](../court/bounds.md), it bends back down in an arc at the same speed. Hits speed it up through its [speed tiers](speed-tiers.md).
 
-```mermaid
-stateDiagram-v2
-    [*] --> STORED
+## Out of a rally
 
-    state PLAY {
-        NORMAL --> ARC: cross above bound
-        ARC --> NORMAL: cross below bound
-    }
+A missed ball slows, falls and rolls to rest in the venue. A Goop split is not owned, so it vanishes on a miss. The player can pick up an owned ball and drop it on the [court](../court/INDEX.md), in the [Kit](../kit/INDEX.md), in the feeder or loose in the venue. A ball dropped on the court joins the rally while Sam has room to levitate it.
 
-    state OUT {
-        REST
-        HELD
-    }
+A paddle can hit a loose ball, which flies off and stays out of the rally.
 
-    STORED --> PLAY: serve
-    PLAY --> REST: miss
-    PLAY --> HELD: mid-rally grab
-    REST --> HELD: rest pickup
-    REST --> PLAY: thrown onto the court
-    HELD --> REST: drop on floor
-    HELD --> PLAY: release into court
-    HELD --> STORED: release into rack
-```
+## How it is built
 
-**STORED.** Body frozen, collision off, positioned at the rack slot.
+`Ball` (`scripts/entities/ball/ball.gd`) is a physics body that is always in one state. The state sets its gravity, damping and collision.
 
-**PLAY-NORMAL** (at or below the friendship-bound). `gravity_scale = 0`, speed locked, damping off.
+- **Normal:** in a rally, flying flat.
+- **Arc:** in a rally, above the soul bound.
+- **Rest:** loose in the venue, under gravity.
+- **Held:** a Goop split on the cursor.
+- **Stored:** an owned ball on the cursor.
 
-**PLAY-ARC** (above the friendship-bound). `gravity_scale = 1`, speed-lock and damping off. Friendship pulls the ball back as engine gravity.
+`BallTracker` holds the balls in play or at rest. `BallManager` knows which balls the player owns and where each one is, and that is what gets saved.
 
-**OUT-REST.** Gravity engaged, damping engaged, REST physics-material. Rolls to rest on the venue floor.
+A ball in the Kit or the feeder has no body, only a key and an icon. Picking up an owned ball frees any body it had and makes a new one.
 
-**OUT-HELD.** Body frozen, collision and miss-detection suppressed. Drag controller drives position from the cursor.
+### Adding a ball
 
-## Ownership
+A new ball needs a scene that inherits `scenes/balls/ball.tscn`, a ball definition in `resources/items/`, an icon at `assets/balls/<key>.png` and its line in `BallManager`'s list. It needs a script only if it behaves differently. The [roster](roster.md) has the designs.
 
-`BallReconciler._balls_by_key` is the registry of balls. Membership means *the ball exists*. Removal means destruction. `BallTracker` re-emits `ball_added` / `ball_removed` to court-side consumers under the same invariant.
+### Where a new ball rule goes
 
-Court, Rack, and Venue query the registry by state:
+Every hit, miss and contact reaches `Ball`, so new rules tend to pile up there. Give a new rule the first home that fits:
 
-- Court renders and runs physics on `PLAY_NORMAL` and `PLAY_ARC` balls.
-- Rack renders `STORED` balls at slot positions.
-- Venue floor renders `OUT_REST` balls in their current world position.
-
-The reconciler is the scene-tree parent of every ball.
-
-## Drag and drop
-
-The drag controller drives `play_state` transitions. Release polls every drop target each physics frame; the first that accepts wins. Validation is a bounds check for containers and a body projection for the court. On acceptance the controller transitions the ball and sets its position and velocity from the gesture.
+1. **Another object's concern**, such as a reward: that object, listening to a ball signal.
+2. **The play state, or how the body is set up**: `Ball` itself.
+3. **Something every ball keeps between frames**: a `RefCounted` class, such as `BallMiss`.
+4. **Something drawn or heard**: a child node, such as `BallShake`.
+5. **Something one ball type does differently**: a hook that type overrides, such as `_intercepts_miss()`.

@@ -2,10 +2,6 @@
 
 Implementation spec for the wall-less court: friendship-bound replaces the top collider, lateral side bands replace the side wall colliders, the ground is unchanged. Drives SH-309.
 
-## Ball states
-
-Ball lifecycle and the per-state physics rules live in [`02-ball-lifecycle.md`](../ball/INDEX.md). This doc covers only the court-control mechanics that drive transitions: the friendship-bound crossing, the side-band miss, and the apex return.
-
 ## Friendship-bound apex return
 
 Both PLAY states run `gravity_scale = 0` with the speed locked: the magnitude is held at `speed` every tick, so the ball never gains or loses pace from the arc. PLAY-NORMAL (at or below the soul bound) flies straight. PLAY-ARC (above the bound) adds a computed downward acceleration to the velocity each tick; the speed-lock then re-asserts the magnitude, so the bend turns the direction without touching the speed. The path is a constant-speed arc, shaped, not integrated: there is no engine gravity above the bound.
@@ -18,7 +14,7 @@ The apex mechanism is a shaped bend, not a vertical-velocity flip. A flip reads 
 
 A ball whose centre crosses either lateral side band fires a miss: speed-lock releases, gravity engages, damping engages, the rally counter resets. The ball keeps its velocity at the moment of the crossing, falls under gravity, and rolls to rest on the venue floor. Past either side band there is no centripetal force, and player-side and partner-side are the same event. The miss is the only place engine gravity acts on the ball.
 
-The miss transitions the ball PLAY → OUT-REST; the state-transition handling itself lives in [`02-ball-lifecycle.md`](../ball/INDEX.md).
+The miss transitions the ball PLAY → OUT-REST.
 
 The friendship-bound height lives on `CourtConfig`; see Bound-height data shape below.
 

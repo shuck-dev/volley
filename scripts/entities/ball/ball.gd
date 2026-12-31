@@ -218,7 +218,7 @@ func get_radius() -> float:
 
 
 func _update_play_state() -> void:
-	if play_state != PlayState.PLAY_NORMAL and play_state != PlayState.PLAY_ARC:
+	if not is_in_play():
 		return
 
 	var above_bound: bool = global_position.y < court_bounds.soul_bound_y

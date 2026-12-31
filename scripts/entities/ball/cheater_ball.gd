@@ -36,7 +36,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _wobble(delta: float) -> void:
-	if play_state != PlayState.PLAY_NORMAL and play_state != PlayState.PLAY_ARC:
+	if not is_in_play():
 		return
 
 	_time_since_wobble += delta

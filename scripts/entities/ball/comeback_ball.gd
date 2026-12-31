@@ -43,7 +43,7 @@ func _physics_process(delta: float) -> void:
 	if linear_velocity == Vector2.ZERO:
 		return
 
-	if play_state == PlayState.PLAY_NORMAL or play_state == PlayState.PLAY_ARC:
+	if is_in_play():
 		_attract(delta)
 
 	super._physics_process(delta)
