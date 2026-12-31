@@ -1,7 +1,9 @@
 import contextlib
+import http.client
 import io
 import sys
 import unittest
+import urllib.request
 from pathlib import Path
 from unittest.mock import patch
 
@@ -119,6 +121,29 @@ class BrokenRunTests(unittest.TestCase):
 
                 self.assertIn("could not be counted", outcome)
                 self.assertIn("::warning::", self.output)
+
+    def test_count_is_reported_and_not_raised_when_linear_answer_is_cut_off_or_malformed(self) -> None:
+        cases = {
+            "cut off": {"side_effect": http.client.IncompleteRead(b"")},
+            "unusable key": {"side_effect": ValueError("Invalid header value b'invented-key'")},
+            "malformed": {"return_value": io.BytesIO(b'{"data": {"attachmentCreate": null}}')},
+        }
+        actions = {
+            "record": lambda: broken_runs.record_broken_run("key", "issue-1", "SH-1", run_url(1)),
+            "clear": lambda: broken_runs.clear_broken_runs("key", "issue-1", "SH-1"),
+        }
+
+        for case, answer in cases.items():
+            for name, action in actions.items():
+                with (
+                    self.subTest(f"{case} on {name}"),
+                    patch.object(urllib.request, "urlopen", **answer),
+                    contextlib.redirect_stdout(io.StringIO()) as output,
+                ):
+                    action()
+
+                    self.assertIn("::warning::", output.getvalue())
+                    self.assertNotIn("invented-key", output.getvalue())
 
     def test_count_stays_when_document_cannot_be_written_at_limit(self) -> None:
         linear = FakeLinear(failing=issue_state.DOCUMENT_MUTATION)

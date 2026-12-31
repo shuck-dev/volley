@@ -46,7 +46,7 @@ def clear_broken_runs(api_key, issue_id, identifier):
     try:
         for mark in find_marks(api_key, issue_id):
             delete_attachment(api_key, mark["id"], f"clearing a broken run on {identifier}")
-    except RuntimeError as error:
+    except (RuntimeError, KeyError, TypeError) as error:
         print(f"::warning::Could not clear the broken runs of {identifier}. {error}")
 
 
@@ -65,7 +65,7 @@ def record_broken_run(api_key, issue_id, identifier, run_url):
 
         title = f"{identifier}: stopped trying {selection.BOT_DOCUMENT_SUFFIX}"
         create_document(api_key, issue_id, title, stopped_trying_text(run_url))
-    except RuntimeError as error:
+    except (RuntimeError, KeyError, TypeError) as error:
         print(f"::warning::Could not count the broken run of {identifier}. {error}")
 
         return f"The broken run of {identifier} could not be counted."

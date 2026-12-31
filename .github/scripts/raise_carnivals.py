@@ -4,6 +4,7 @@
 Reads LINEAR_API_KEY from the environment and exits non-zero when any update fails.
 """
 
+import http.client
 import json
 import os
 import sys
@@ -17,6 +18,8 @@ LABEL_NAME = "carnival"
 OPEN_STATE_TYPES = ["backlog", "unstarted", "started"]
 URGENT = 1
 PAGE_SIZE = 100
+# A cut-off answer is no OSError, and an unusable header or undecodable body is a ValueError.
+TRANSPORT_ERRORS = (OSError, http.client.HTTPException, ValueError)
 
 OPEN_CARNIVALS_QUERY = """
 query($teamKey: String!, $labelName: String!, $stateTypes: [String!]!, $pageSize: Int!) {
@@ -41,7 +44,7 @@ mutation($id: String!, $priority: Int!) {
 def read_error_body(error):
     try:
         return error.read().decode()
-    except OSError:
+    except TRANSPORT_ERRORS:
         return ""
 
 
@@ -56,8 +59,9 @@ def post_graphql(api_key, query, variables):
             body = response.read().decode()
     except urllib.error.HTTPError as error:
         raise RuntimeError(f"Linear request failed: {error} {read_error_body(error)}") from error
-    except OSError as error:
-        raise RuntimeError(f"Linear request failed: {error}") from error
+    except TRANSPORT_ERRORS as error:
+        # Only the type is named, as an unusable header's message holds the key.
+        raise RuntimeError(f"Linear request failed: {type(error).__name__}") from error
 
     try:
         payload = json.loads(body)
