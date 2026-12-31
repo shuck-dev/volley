@@ -122,14 +122,14 @@ func _show_in_mouth(carried_ball: CarriedBall) -> void:
 	mouth_sprite.show()
 	snout.show()
 
-	mouth_grab.input_pickable = true
+	mouth_grab.set_grabbable(true)
 
 
 func _empty_mouth() -> void:
 	mouth_sprite.hide()
 	snout.hide()
 
-	mouth_grab.input_pickable = false
+	mouth_grab.set_grabbable(false)
 
 
 # A carried ball keeps its art, since its node is freed once the dog picks it up.

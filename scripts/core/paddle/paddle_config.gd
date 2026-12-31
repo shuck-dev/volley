@@ -10,14 +10,8 @@ extends Resource
 ## Maximum return-angle magnitude (degrees off horizontal) when the ball strikes the paddle edge.
 @export_range(0.0, 90.0) var paddle_return_angle_max_degrees := 0.0
 
-## Scales paddle vertical velocity into a bounce-angle bias (radians per pixel/sec).
-@export_range(0.0, 0.05) var paddle_english_coefficient := 0.0
-
 ## Smallest angle off horizontal a bounce can take, in degrees.
 @export_range(0.0, 30.0) var paddle_bounce_min_angle_degrees := 12.0
-
-## Ceiling (degrees off horizontal), so bounces keep at most this angle off horizontal.
-@export_range(0.0, 90.0) var paddle_bounce_max_angle_degrees := 87.0
 
 @export_group("Swing")
 ## Frames played before contact, 0 to the frame count, by swing animation name.

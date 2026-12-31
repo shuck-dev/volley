@@ -148,7 +148,7 @@ func set_play_state(new_state: PlayState) -> void:
 		return
 
 	play_state = new_state
-	_apply_grab_area_pickable()
+	_refresh_grabbable()
 
 	play_state_changed.emit(new_state)
 
@@ -194,7 +194,7 @@ func hide_art() -> void:
 		return
 
 	sprite.hide()
-	_apply_grab_area_pickable()
+	_refresh_grabbable()
 
 
 ## Sets the scaled speed from the base speed, overridden by a ball with its own speed rule.
@@ -271,42 +271,23 @@ func _on_missed(_ball: Ball) -> void:
 	miss.ease_out()
 
 
-# The grab area takes clicks even while frozen, so a ball out of play or sight turns it off.
-func _apply_grab_area_pickable() -> void:
+# The grab area takes clicks even while frozen, so a stored, held or hidden ball turns it off.
+func _refresh_grabbable() -> void:
 	if grab_area == null:
 		return
 
 	var in_sight: bool = sprite == null or sprite.visible
-
-	var grabbable: bool = (
-		play_state == PlayState.PLAY_NORMAL
-		or play_state == PlayState.PLAY_ARC
-		or play_state == PlayState.OUT_REST
-	)
-
-	grab_area.input_pickable = in_sight and grabbable
+	grab_area.set_grabbable(in_sight and (is_in_play() or play_state == PlayState.OUT_REST))
 
 
 func _wire_grab_area() -> void:
 	if grab_area == null:
 		return
 
-	grab_area.inflate_to(_baseline_collision_radius())
+	grab_area.fit_to(sprite)
 
 	if not grab_area.grabbed.is_connected(_on_grab_area_grabbed):
 		grab_area.grabbed.connect(_on_grab_area_grabbed)
-
-
-# Reads the visible sprite so the grab area tracks what the player sees, not the physics shape.
-func _baseline_collision_radius() -> float:
-	if sprite == null or sprite.texture == null:
-		return 0.0
-
-	var texture_size: Vector2 = sprite.texture.get_size()
-	var max_axis: float = maxf(texture_size.x, texture_size.y)
-	var max_scale: float = maxf(absf(sprite.scale.x), absf(sprite.scale.y))
-
-	return (max_axis * 0.5) * maxf(max_scale, 0.001)
 
 
 func _configure_physics_body() -> void:
