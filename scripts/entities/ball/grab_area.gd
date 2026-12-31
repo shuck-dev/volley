@@ -57,17 +57,30 @@ static func pickable_at(world: World2D, point: Vector2) -> Array[GrabArea]:
 	return hit_areas
 
 
-## Sets the grab circle to the authored radius scaled by [member hitbox_inflation].
-func inflate_to(authored_radius: float) -> void:
+## Sizes the grab circle to [param sprite] as drawn times [member hitbox_inflation].
+func fit_to(sprite: Sprite2D) -> void:
 	var circle: CircleShape2D = collision_shape.shape as CircleShape2D
 
-	if circle == null or authored_radius <= 0.0:
+	if circle == null or sprite == null or sprite.texture == null:
 		return
 
 	# Duplicated so per-instance inflation leaves the shared shape alone.
 	var local_circle: CircleShape2D = circle.duplicate() as CircleShape2D
-	local_circle.radius = authored_radius * hitbox_inflation
+	local_circle.radius = _drawn_radius(sprite) * hitbox_inflation
 	collision_shape.shape = local_circle
+
+
+## Turns presses on the area on or off.
+func set_grabbable(is_grabbable: bool) -> void:
+	input_pickable = is_grabbable
+
+
+func _drawn_radius(sprite: Sprite2D) -> float:
+	var texture_size: Vector2 = sprite.texture.get_size()
+	var max_axis: float = maxf(texture_size.x, texture_size.y)
+	var max_scale: float = maxf(absf(sprite.scale.x), absf(sprite.scale.y))
+
+	return (max_axis * 0.5) * maxf(max_scale, 0.001)
 
 
 func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> void:
