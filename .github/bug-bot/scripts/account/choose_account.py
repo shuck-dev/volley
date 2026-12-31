@@ -11,7 +11,7 @@ SCRIPTS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SCRIPTS))
 
 from run_stage import stage_environment
-from usage_limit import LIMIT_SPENT_EXIT, is_limit_spent
+from usage_limit import LIMIT_SPENT_EXIT, is_limit_spent, record_both_spent
 
 PROBE_SECONDS = 120
 PROBE_COMMAND = [
@@ -74,6 +74,9 @@ def main():
 
     if code == LIMIT_SPENT_EXIT and on_main:
         return switch_to_fallback()
+
+    if code == LIMIT_SPENT_EXIT:
+        record_both_spent()
 
     if on_main and not code:
         name_account("main")

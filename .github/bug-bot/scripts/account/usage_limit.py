@@ -1,5 +1,6 @@
 """Tell from a claude run's stream-json output whether the account had spent its usage limit."""
 
+import os
 import sys
 from pathlib import Path
 
@@ -12,6 +13,14 @@ LIMIT_SPENT_EXIT = 75
 TOO_MANY_REQUESTS = 429
 # A run that stopped at one of these was working until its own cap, whatever the account said.
 OWN_CAP_SUBTYPES = ("error_max_turns", "error_max_budget_usd")
+# The job uploads this file, so the report does not count a run the limit ended against its bug.
+SPENT_MARKER = "limit-spent"
+
+
+def record_both_spent():
+    """Leave the marker that says the fallback account, the last one, has spent its limit too."""
+
+    (Path(os.environ["RUNNER_TEMP"]) / SPENT_MARKER).touch()
 
 
 def is_rejection(event):

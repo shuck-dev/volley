@@ -33,6 +33,7 @@ class StageSwitchTests(unittest.TestCase):
             "ACCOUNT": account, "GITHUB_OUTPUT": str(self.output_file), "OUT_DIR": str(self.folder),
             "STAGED_DIR": str(self.folder), "STAGE": "root-cause", "MAX_TURNS": "1", "MAX_MINUTES": "1",
             "MAX_BUDGET_USD": "1", "PROMPT_FILE": str(self.folder / "prompt.md"), "VOLLEY_AI_DIR": str(self.folder),
+            "RUNNER_TEMP": str(self.folder),
         }
         finished = (subprocess.CompletedProcess([], 0, stream, ""), timed_out)
 
@@ -69,6 +70,12 @@ class StageSwitchTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertFalse(self.output_file.exists())
         self.assertFalse(run_record.bot_tried(self.record()))
+        self.assertTrue((self.folder / "limit-spent").exists())
+
+    def test_spent_main_account_leaves_no_spent_marker(self) -> None:
+        self.run_main("main", SPENT)
+
+        self.assertFalse((self.folder / "limit-spent").exists())
 
     def test_spent_run_cut_off_by_time_cap_counts_as_untried(self) -> None:
         self.run_main("fallback", jsonl(assistant_text("Looking."), REJECTED), timed_out=True)

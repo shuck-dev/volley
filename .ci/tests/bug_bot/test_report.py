@@ -11,7 +11,9 @@ sys.path.insert(0, str(TESTS))
 SCRIPTS = Path(__file__).resolve().parents[3] / ".github" / "bug-bot" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(SCRIPTS / "preflight"))
+sys.path.insert(0, str(SCRIPTS / "claiming"))
 
+import issue_state
 import report
 import run_record
 import selection
@@ -37,7 +39,7 @@ class ReportTests(unittest.TestCase):
         self.assertIn("without a structured answer", body)
         self.assertNotIn("budget", body)
 
-    def run_report(self, dry_run, records, write_error=None, drop=(), stage_result="success", move_error=None, current=None, title="Ball sticks", run_fields=None, pull_request="", first_attempt=None, second_owed=False, open_result="skipped", claim_error=None):
+    def run_report(self, dry_run, records, write_error=None, drop=(), stage_result="success", move_error=None, current=None, title="Ball sticks", run_fields=None, pull_request="", first_attempt=None, second_owed=False, open_result="skipped", claim_error=None, limit_spent=False):
         """Run report.main in a temporary folder, returning its exit code, summary text and document writes.
 
         A raised error is kept on self.raised and the exit code is None."""
@@ -69,6 +71,9 @@ class ReportTests(unittest.TestCase):
             for name in drop:
                 (Path(folder) / name).unlink()
 
+            if limit_spent:
+                (Path(folder) / "limit-spent").touch()
+
             environment = {
                 "GITHUB_STEP_SUMMARY": str(summary),
                 "PICK_FILE": str(pick_file),
@@ -81,9 +86,10 @@ class ReportTests(unittest.TestCase):
                 "LINEAR_API_KEY": "key",
                 "PULL_REQUEST": pull_request,
                 "RUN_URL": "https://example.test/run/1",
+                "LIMIT_SPENT_FILE": str(Path(folder) / "limit-spent"),
             }
 
-            with patch.dict(os.environ, environment), patch.object(report, "write_document", side_effect=write_error) as write_document, patch.object(report, "move_issue", side_effect=move_error) as move_issue, patch.object(report, "read_issue", return_value=current or (selection.DISPATCHED_STATE_ID, None)), patch.object(report, "clear_claims", side_effect=claim_error) as self.clear_claims:
+            with patch.dict(os.environ, environment), patch.object(report, "record_broken_run", return_value="counted") as self.record_broken_run, patch.object(report, "clear_broken_runs") as self.clear_broken_runs, patch.object(report, "write_document", side_effect=write_error) as write_document, patch.object(report, "move_issue", side_effect=move_error) as move_issue, patch.object(report, "read_issue", return_value=current or (selection.DISPATCHED_STATE_ID, None)), patch.object(report, "clear_claims", side_effect=claim_error) as self.clear_claims:
                 self.move_issue = move_issue
 
                 try:
@@ -270,6 +276,49 @@ class ReportTests(unittest.TestCase):
         self.move_issue.assert_not_called()
         self.assertIn("changed by a person", summary)
 
+    def test_run_that_breaks_is_counted_with_its_link(self) -> None:
+        cases = {"no run record": {"drop": ("run.json",)}, "pull request failed to open": {"open_result": "failure"}}
+
+        for name, options in cases.items():
+            with self.subTest(name):
+                self.run_report(dry_run=False, records=True, **options)
+
+                self.record_broken_run.assert_called_once_with("key", "uuid-1", "SH-1", "https://example.test/run/1")
+
+    def test_run_is_not_counted_when_both_accounts_are_spent(self) -> None:
+        _, summary, _ = self.run_report(dry_run=False, records=True, drop=("run.json",), limit_spent=True)
+
+        self.record_broken_run.assert_not_called()
+        self.move_issue.assert_called_once_with("key", "uuid-1", "state-ready")
+        self.assertIn("does not count against the bug", summary)
+
+    def test_broken_run_is_not_counted_when_person_has_taken_bug(self) -> None:
+        cases = {"moved": (selection.READY_STATE_ID, None), "assigned": (selection.DISPATCHED_STATE_ID, "user-1")}
+
+        for name, current in cases.items():
+            with self.subTest(name):
+                self.run_report(dry_run=False, records=True, drop=("run.json",), current=current)
+
+                self.record_broken_run.assert_not_called()
+
+    def test_finished_run_clears_count(self) -> None:
+        self.run_report(dry_run=False, records=True)
+
+        self.clear_broken_runs.assert_called_once_with("key", "uuid-1", "SH-1")
+        self.record_broken_run.assert_not_called()
+
+    def test_count_is_unchanged_on_dry_run(self) -> None:
+        self.run_report(dry_run=True, records=True)
+
+        self.record_broken_run.assert_not_called()
+        self.clear_broken_runs.assert_not_called()
+
+    def test_run_is_counted_when_document_write_fails(self) -> None:
+        self.run_report(dry_run=False, records=True, write_error=RuntimeError("boom"))
+
+        self.record_broken_run.assert_called_once_with("key", "uuid-1", "SH-1", "https://example.test/run/1")
+        self.clear_broken_runs.assert_not_called()
+
     def test_failed_document_write_releases_bug_and_still_raises(self) -> None:
         _, summary, _ = self.run_report(dry_run=False, records=True, write_error=RuntimeError("boom"))
 
@@ -313,7 +362,7 @@ class DocumentTests(unittest.TestCase):
         run = {"structured_output": None, "subtype": "success", "partial_text": "Notes", "withheld": False}
         pick = {"id": "uuid-1", "identifier": "SH-1", "title": "Ball sticks"}
 
-        with patch.object(report, "post_graphql", return_value={"documentCreate": {"success": True}}) as post_graphql:
+        with patch.object(issue_state, "post_graphql", return_value={"documentCreate": {"success": True}}) as post_graphql:
             report.write_document("key", pick, run, "https://example.test/run/1", "")
 
         sent = post_graphql.call_args.args[2]["input"]

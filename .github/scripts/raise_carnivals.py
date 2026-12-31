@@ -4,6 +4,7 @@
 Reads LINEAR_API_KEY from the environment and exits non-zero when any update fails.
 """
 
+import http.client
 import json
 import os
 import sys
@@ -17,6 +18,8 @@ LABEL_NAME = "carnival"
 OPEN_STATE_TYPES = ["backlog", "unstarted", "started"]
 URGENT = 1
 PAGE_SIZE = 100
+# A cut-off answer is no OSError, and an unusable header or undecodable body is a ValueError.
+TRANSPORT_ERRORS = (OSError, http.client.HTTPException, ValueError)
 
 OPEN_CARNIVALS_QUERY = """
 query($teamKey: String!, $labelName: String!, $stateTypes: [String!]!, $pageSize: Int!) {
@@ -41,8 +44,24 @@ mutation($id: String!, $priority: Int!) {
 def read_error_body(error):
     try:
         return error.read().decode()
-    except OSError:
+    except TRANSPORT_ERRORS:
         return ""
+
+
+def without_key(text, api_key):
+    return text.replace(api_key, "[redacted]") if api_key else text
+
+
+def describe_failure(error, api_key):
+    """Return the error's type, with its message only when that cannot hold the key in escaped form."""
+
+    name = type(error).__name__
+
+    # Some classes are an OSError and one of these too, so these are ruled out first.
+    if isinstance(error, (ValueError, http.client.HTTPException)):
+        return name
+
+    return f"{name} {without_key(str(error), api_key)}"
 
 
 def post_graphql(api_key, query, variables):
@@ -51,18 +70,22 @@ def post_graphql(api_key, query, variables):
         data=json.dumps({"query": query, "variables": variables}).encode(),
         headers={"Authorization": api_key, "Content-Type": "application/json"},
     )
+    # No cause is chained and every echo is redacted, as a traceback reaches a public log.
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
             body = response.read().decode()
     except urllib.error.HTTPError as error:
-        raise RuntimeError(f"Linear request failed: {error} {read_error_body(error)}") from error
-    except OSError as error:
-        raise RuntimeError(f"Linear request failed: {error}") from error
+        answer = without_key(f"{error} {read_error_body(error)}", api_key)
+        raise RuntimeError(f"Linear request failed: {answer}") from None
+    except TRANSPORT_ERRORS as error:
+        raise RuntimeError(f"Linear request failed: {describe_failure(error, api_key)}") from None
+
+    body = without_key(body, api_key)
 
     try:
         payload = json.loads(body)
-    except json.JSONDecodeError as error:
-        raise RuntimeError(f"Linear returned unreadable JSON: {body!r}") from error
+    except json.JSONDecodeError:
+        raise RuntimeError(f"Linear returned unreadable JSON: {body!r}") from None
 
     if isinstance(payload, dict) and payload.get("errors"):
         raise RuntimeError(f"Linear returned errors: {body}")

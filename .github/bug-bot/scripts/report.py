@@ -8,21 +8,20 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parent / "fixing"))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "claiming"))
 
 import selection
 from attempts import all_attempts_text, read_attempts, was_cut_short
+from broken_runs import clear_broken_runs, record_broken_run
 from claims import clear_claims
 from hand_off import is_handed_off
-from issue_state import move_issue, read_issue
+from issue_state import create_document, move_issue, read_issue
 from raise_carnivals import post_graphql
 from run_record import bot_tried, fenced
 from secret_check import CANARY, holds_secret
 from stages import CAP_SUBTYPES
 
 WITHHELD_NOTE = "The model or issue text held something that looks like a secret, so it was withheld."
-DOCUMENT_MUTATION = """
-mutation($input: DocumentCreateInput!) { documentCreate(input: $input) { success } }
-"""
 # The closes kind moves the bug along with its pull request, to Completed when that merges.
 LINK_MUTATION = """
 mutation($issueId: String!, $url: String!) {
@@ -118,11 +117,7 @@ def document_body(pick, run, run_url, attempts):
 
 def write_document(api_key, pick, run, run_url, attempts):
     content = document_body(pick, run, run_url, attempts)
-    fields = {"issueId": pick["id"], "title": document_title(pick, run), "content": content}
-    data = post_graphql(api_key, DOCUMENT_MUTATION, {"input": fields})
-
-    if data["documentCreate"]["success"] is not True:
-        raise RuntimeError("Linear reported success false for the document")
+    create_document(api_key, pick["id"], document_title(pick, run), content)
 
 
 def link_pull_request(api_key, pick, address):
@@ -145,7 +140,8 @@ def settle_claim(pick, summary):
 def release_bug(pick, summary, reason):
     """Return a bug a real run claimed to the state it came from.
 
-    A person's change wins: the bug stays put unless it is still Dispatched and unassigned."""
+    A person's change wins: the bug stays put unless it is still Dispatched and unassigned.
+    Return False when a person's change left it put."""
 
     api_key = os.environ["LINEAR_API_KEY"]
 
@@ -156,7 +152,7 @@ def release_bug(pick, summary, reason):
             summary.write(f"\n{reason} {pick['identifier']} was changed by a person since the claim, so it was left as it is.\n")
             settle_claim(pick, summary)
 
-            return
+            return False
 
         move_issue(api_key, pick["id"], pick["prior_state_id"])
     except Exception:
@@ -165,6 +161,25 @@ def release_bug(pick, summary, reason):
 
     summary.write(f"\n{reason} {pick['identifier']} went back to its prior state.\n")
     settle_claim(pick, summary)
+
+    return True
+
+
+def release_broken_run(pick, summary, reason):
+    """Return a bug whose run broke before finishing with it, and count the run against it.
+
+    A bug a person has taken is not counted, nor is a run ended by both accounts' usage limit."""
+
+    if not release_bug(pick, summary, reason):
+        return
+
+    if Path(os.environ["LIMIT_SPENT_FILE"]).exists():
+        summary.write("\nBoth accounts spent their usage limit, so the run does not count against the bug.\n")
+
+        return
+
+    outcome = record_broken_run(os.environ["LINEAR_API_KEY"], pick["id"], pick["identifier"], os.environ["RUN_URL"])
+    summary.write(f"\n{outcome}\n")
 
 
 def main():
@@ -183,7 +198,7 @@ def main():
                 return 0
 
             if pick_file.exists():
-                release_bug(json.loads(pick_file.read_text()), summary, "The stage produced no run record.")
+                release_broken_run(json.loads(pick_file.read_text()), summary, "The stage produced no run record.")
 
             return 1
 
@@ -205,7 +220,7 @@ def main():
         cut_short = open_broke or fix_was_cut_short(run, attempts, is_second_owed)
 
         if not bot_tried(run) or (not pull_request and cut_short):
-            release_bug(pick, summary, "The run broke before it finished with the bug, so no document was written.")
+            release_broken_run(pick, summary, "The run broke before it finished with the bug, so no document was written.")
 
             return 1
 
@@ -213,10 +228,11 @@ def main():
             write_document(os.environ["LINEAR_API_KEY"], pick, run, os.environ["RUN_URL"], all_attempts_text(attempts))
         except Exception:
             summary.write("\nLinear document write failed.\n")
-            release_bug(pick, summary, "The document write failed.")
+            release_broken_run(pick, summary, "The document write failed.")
             raise
 
         summary.write("\nLinear document written.\n")
+        clear_broken_runs(os.environ["LINEAR_API_KEY"], pick["id"], pick["identifier"])
 
         if pull_request:
             link_pull_request(os.environ["LINEAR_API_KEY"], pick, pull_request)
