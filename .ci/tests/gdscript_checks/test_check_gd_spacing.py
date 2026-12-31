@@ -21,7 +21,17 @@ class SpacedSpreadStatements(unittest.TestCase):
     def test_spacing_check_separates_bunched_multiline_calls(self):
         found = body_inserts("add_toggle(", "\tfirst,", ")", "add_toggle(", "\tsecond,", ")")
 
-        self.assertEqual(found, [4, 4])
+        self.assertEqual(found, [4])
+
+    def test_spacing_check_separates_top_level_multiline_const(self):
+        source = "const FIRST := 1\nconst SPREAD := [\n\t1,\n]\nconst LAST := 2"
+
+        self.assertEqual(inserts(source), [1, 4])
+
+    def test_one_line_if_with_multiline_call_takes_no_blank(self):
+        found = body_inserts("step()", "if ready: call(", "\t1,", ")", "step()")
+
+        self.assertEqual(found, [])
 
     def test_spacing_check_separates_multiline_assignment_and_return(self):
         cases = ["total = sum(", "total += sum(", "return sum("]
