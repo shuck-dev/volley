@@ -114,7 +114,7 @@ func _draw_cone(paddle: Paddle) -> void:
 	var requested_rad: float = deg_to_rad(max_degrees)
 	var reachable: float = clampf(requested_rad, floor_rad, ceil_rad)
 
-	var origin_world: Vector2 = paddle.global_position
+	var origin_world: Vector2 = paddle.get_bounce_centre()
 
 	if follow_last_hit and _last_hits.has(paddle):
 		var hit: LastHit = _last_hits[paddle]
@@ -138,11 +138,9 @@ func _draw_last_hit(paddle: Paddle) -> void:
 
 	var hit: LastHit = _last_hits[paddle]
 
-	var contact_y_world: float = (
-		paddle.global_position.y + hit.offset_norm * paddle.get_half_height()
-	)
+	var world_contact: Vector2 = paddle.get_bounce_centre()
+	world_contact.y += hit.offset_norm * paddle.get_half_height()
 
-	var world_contact := Vector2(paddle.global_position.x, contact_y_world)
 	var contact: Vector2 = _project_to_canvas(world_contact)
 	var direction := Vector2(hit.horizontal_sign * cos(hit.target_angle), sin(hit.target_angle))
 	var tip: Vector2 = contact + direction * MARKER_ARROW_LENGTH
@@ -173,7 +171,7 @@ func _on_paddle_hit(ball: Ball, struck_paddle: Paddle) -> void:
 		PaddleBounceMath
 		. contact_placement(
 			ball.global_position,
-			struck_paddle.global_position,
+			struck_paddle.get_bounce_centre(),
 			struck_paddle.get_half_height(),
 			return_angle_max_degrees,
 		)

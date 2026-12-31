@@ -15,8 +15,8 @@ func low_stance_offset_y() -> float:
 	return (racket_hitbox.mid_anchor.position.y + racket_hitbox.low_anchor.position.y) * 0.5
 
 
-# On the ground the racket sits well below the paddle's centre, which would steepen every bounce.
-func _bounce_centre() -> Vector2:
+## The racket's centre, since it sits far enough below the paddle's to make ground bounces steep.
+func get_bounce_centre() -> Vector2:
 	return racket_hitbox.global_position
 
 
