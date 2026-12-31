@@ -1,80 +1,48 @@
-## Keeps the save in a file with rolling backups.
+## Keeps the save in a file, with backups that reach further back the older they are.
 
 class_name FileSaveStorage
 extends SaveStorage
 
-const TEMP_SUFFIX := ".tmp"
-const INCOMING_SUFFIX := ".incoming"
-const MAX_BACKUPS := 3
+const NEW_SUFFIX := ".tmp"
+const MAX_BACKUPS := 5
+
+## How many times longer each backup is kept than the one before it.
+const BACKUP_GAP_GROWTH := 10.0
 
 var _path: String
-var _backup_gap_msec: int
-var _next_backup_msec := 0
+var _first_backup_gap: float
 
 
-## Keeps a replaced save as a backup at most once every [param backup_gap_seconds].
-func _init(path: String = "user://save_data.json", backup_gap_seconds: float = 10.0) -> void:
+## Keeps the newest backup for [param first_backup_gap] seconds before replacing it.
+func _init(path: String = "user://save_data.json", first_backup_gap: float = 10.0) -> void:
 	_path = path
-	_backup_gap_msec = roundi(backup_gap_seconds * 1000.0)
+	_first_backup_gap = first_backup_gap
 
 
-## Writes atomically with rolling backups, keeping the prior save and backups if the write fails.
+## Replaces the save, keeping the old one when the new one cannot be written whole.
 func write(content: String) -> bool:
-	var temp_path: String = _path + TEMP_SUFFIX
-	var file := FileAccess.open(temp_path, FileAccess.WRITE)
+	var new_path: String = _path + NEW_SUFFIX
 
-	if file == null:
-		return false
-
-	file.store_string(content)
-	file.flush()
-
-	var write_error: Error = file.get_error()
-	file.close()
-
-	if write_error != OK and write_error != ERR_FILE_EOF:
-		DirAccess.remove_absolute(temp_path)
+	if not _store(new_path, content):
+		DirAccess.remove_absolute(new_path)
 
 		return false
 
-	var incoming_path: String = _path + INCOMING_SUFFIX
-	var primary_parked: bool = false
+	if FileAccess.file_exists(_path) and _make_room_for_backup(1):
+		DirAccess.copy_absolute(_path, _backup_path(1))
 
-	if FileAccess.file_exists(_path):
-		var park_error: int = DirAccess.rename_absolute(_path, incoming_path)
-
-		if park_error != OK:
-			DirAccess.remove_absolute(temp_path)
-
-			return false
-
-		primary_parked = true
-
-	var commit_error: int = DirAccess.rename_absolute(temp_path, _path)
-
-	if commit_error != OK:
-		DirAccess.remove_absolute(temp_path)
-
-		if primary_parked:
-			DirAccess.rename_absolute(incoming_path, _path)
-
-		return false
-
-	if primary_parked:
-		_back_up(incoming_path)
-
-	return true
+	return DirAccess.rename_absolute(new_path, _path) == OK
 
 
-## Returns the primary save file's text, empty when it is missing or unreadable.
+## Returns the save file's text, empty when it is missing or unreadable.
 func read() -> String:
 	return _read_path(_path)
 
 
-## Older saves newest first, with empty ones omitted.
+## Other copies of the save newest first, with empty ones omitted.
 func read_fallbacks() -> Array[String]:
-	# A game that closes mid-write can leave the last save here and none in its place.
-	var paths: Array[String] = [_path + INCOMING_SUFFIX]
+	# Windows removes the old save before the new one takes its name, so a crash can leave only this.
+	var paths: Array[String] = [_path + NEW_SUFFIX]
 
 	for backup_index in range(1, MAX_BACKUPS + 1):
 		paths.append(_backup_path(backup_index))
@@ -90,6 +58,24 @@ func read_fallbacks() -> Array[String]:
 	return contents
 
 
+## Seconds the backup at [param backup_index] is kept, counting from 1.
+static func backup_gap(backup_index: int, first_gap: float) -> float:
+	return first_gap * pow(BACKUP_GAP_GROWTH, backup_index - 1)
+
+
+# Reads the file back, since Godot can report a write to a full disk as a success.
+func _store(path: String, content: String) -> bool:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+
+	if file == null:
+		return false
+
+	file.store_string(content)
+	file.close()
+
+	return _read_path(path) == content
+
+
 func _read_path(path: String) -> String:
 	var file := FileAccess.open(path, FileAccess.READ)
 
@@ -99,32 +85,25 @@ func _read_path(path: String) -> String:
 	return file.get_as_text()
 
 
-# Saves can come every second, so without a gap the backups would all be moments old.
-func _back_up(replaced_path: String) -> void:
-	var now_msec := Time.get_ticks_msec()
+# A backup moves on only once its own gap is up, so a run of saves cannot push the old ones out.
+func _make_room_for_backup(backup_index: int) -> bool:
+	var path: String = _backup_path(backup_index)
 
-	if now_msec < _next_backup_msec:
-		DirAccess.remove_absolute(replaced_path)
+	if not FileAccess.file_exists(path):
+		return true
 
-		return
+	if _seconds_since_written(path) < backup_gap(backup_index, _first_backup_gap):
+		return false
 
-	_next_backup_msec = now_msec + _backup_gap_msec
+	if backup_index < MAX_BACKUPS and _make_room_for_backup(backup_index + 1):
+		DirAccess.rename_absolute(path, _backup_path(backup_index + 1))
 
-	_rotate_backups()
-	DirAccess.rename_absolute(replaced_path, _backup_path(1))
+	return true
 
 
-func _rotate_backups() -> void:
-	var oldest: String = _backup_path(MAX_BACKUPS)
-
-	if FileAccess.file_exists(oldest):
-		DirAccess.remove_absolute(oldest)
-
-	for backup_index in range(MAX_BACKUPS - 1, 0, -1):
-		var current_path: String = _backup_path(backup_index)
-
-		if FileAccess.file_exists(current_path):
-			DirAccess.rename_absolute(current_path, _backup_path(backup_index + 1))
+# Counts either way, so a clock moved back does not stop backups until it catches up.
+func _seconds_since_written(path: String) -> float:
+	return absf(Time.get_unix_time_from_system() - FileAccess.get_modified_time(path))
 
 
 func _backup_path(backup_index: int) -> String:
