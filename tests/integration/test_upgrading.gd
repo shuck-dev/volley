@@ -72,24 +72,25 @@ func test_buy_pluck_and_take_ball_out_of_rally() -> void:
 
 	assert_eq(BallTracker.count_balls_in_play(), 1, "a ball in play stays in its rally")
 
-	await InputTestHelpers.click_at(self, _centre_of(venue, "UpgradesButton"))
-
 	var pluck_node: UpgradeNode = VenueTestHelpers.find_in_venue(venue, "PluckNode")
 
-	await InputTestHelpers.click_at(self, pluck_node.face.get_global_rect().get_center())
+	await _click(VenueTestHelpers.find_in_venue(venue, "UpgradesButton"))
 
-	await InputTestHelpers.click_at(self, menu.close_button.get_global_rect().get_center())
+	await _click(pluck_node.face)
+
+	await _click(menu.close_button)
+
+	assert_eq(BallTracker.count_balls_in_play(), 1, "the ball is still in its rally")
 
 	await InputTestHelpers.drag_ball(self, BallTracker.get_ball_for_key(ball_key), beside_court)
 
-	assert_eq(BallTracker.count_balls_in_play(), 0, "Pluck takes the ball out of its rally")
-	assert_not_null(BallTracker.get_ball_for_key(ball_key), "the ball rests in the venue")
+	var plucked_ball: Ball = BallTracker.get_ball_for_key(ball_key)
+
+	assert_eq(plucked_ball.play_state, Ball.PlayState.OUT_REST, "Pluck takes it out of the rally")
 
 
-func _centre_of(venue: Venue, control_name: String) -> Vector2:
-	var control: Control = VenueTestHelpers.find_in_venue(venue, control_name)
-
-	return control.get_global_rect().get_center()
+func _click(control: Control) -> void:
+	await InputTestHelpers.click_at(self, control.get_global_rect().get_center())
 
 
 # Owning the whole path at top level keeps the test true whatever order the board takes.
