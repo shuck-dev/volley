@@ -124,7 +124,11 @@ def find_script_inserts(lines, python):
 
         starts_step = previous_code is not None and not opens_script_block(previous_code, python)
 
-        if starts_step and not continues_script_statement(previous_code, python) and keyword.match(code):
+        if (
+            starts_step
+            and not continues_script_statement(previous_code, python)
+            and keyword.match(code)
+        ):
             inserts.add(index if comment_start is None else comment_start)
 
         previous_code = code

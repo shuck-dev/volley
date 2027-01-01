@@ -59,9 +59,12 @@ class SyncOnceTests(unittest.TestCase):
             "labels": [{"name": sync.LABEL_NAME}] if has_label else [],
         }
 
-        with patch.object(sync, "fetch_pull_request", return_value=pull_request), patch.object(
-            sync, "fetch_reviews", return_value=reviews
-        ), patch.object(sync, "add_label") as add, patch.object(sync, "remove_label") as remove:
+        with (
+            patch.object(sync, "fetch_pull_request", return_value=pull_request),
+            patch.object(sync, "fetch_reviews", return_value=reviews),
+            patch.object(sync, "add_label") as add,
+            patch.object(sync, "remove_label") as remove,
+        ):
             change = sync.sync_once("token", "owner/repo", "7", BOT)
 
         if change == sync.ADD:
@@ -93,8 +96,9 @@ class RemoveLabelTests(unittest.TestCase):
     def remove(self, labels: list[dict]) -> None:
         refusal = call_github.GithubError("HTTP 404: Label does not exist")
 
-        with patch.object(sync, "github_api", side_effect=refusal), patch.object(
-            sync, "fetch_pull_request", return_value={"labels": labels}
+        with (
+            patch.object(sync, "github_api", side_effect=refusal),
+            patch.object(sync, "fetch_pull_request", return_value={"labels": labels}),
         ):
             sync.remove_label("token", "owner/repo", "7")
 

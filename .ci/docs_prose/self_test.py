@@ -17,7 +17,16 @@ def rules(path, lines, changed=None):
 def git_glue_failures(main):
     """Run the staged and base modes against a throwaway repository and return what went wrong."""
     failures = []
-    quiet = ["-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false", "-c", "user.name=test", "-c", "user.email=test@example.com"]
+    quiet = [
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-c",
+        "commit.gpgsign=false",
+        "-c",
+        "user.name=test",
+        "-c",
+        "user.email=test@example.com",
+    ]
     saved_environment = dict(os.environ)
     saved_directory = os.getcwd()
 
@@ -59,14 +68,20 @@ def git_glue_failures(main):
             git("commit", "-q", "-m", "change")
             base_code, base_output = captured(["--base", "HEAD^1"])
 
-            for mode, mode_code, text in (("staged", code, staged_output), ("base", base_code, base_output)):
+            for mode, mode_code, text in (
+                ("staged", code, staged_output),
+                ("base", base_code, base_output),
+            ):
                 if mode_code != 1:
                     failures.append(f"{mode} mode exit code")
 
                 if "docs/a.md:2: hidden-effect-verb" not in text or "docs/a.md:1" in text:
                     failures.append(f"{mode} mode changed lines only")
 
-                if f"{spike}:1: spike-name" not in text or f"{spike}:2: meta-commentary" not in text:
+                if (
+                    f"{spike}:1: spike-name" not in text
+                    or f"{spike}:2: meta-commentary" not in text
+                ):
                     failures.append(f"{mode} mode non-ASCII path")
 
             moved = "docs/spikes/2026-12-01-moved.md"
@@ -79,9 +94,14 @@ def git_glue_failures(main):
             staged_result = captured(["--staged", "docs/a.md", moved])
             git("commit", "-q", "-m", "move")
 
-            for mode, result in (("staged", staged_result), ("base", captured(["--base", "HEAD^1"]))):
+            for mode, result in (
+                ("staged", staged_result),
+                ("base", captured(["--base", "HEAD^1"])),
+            ):
                 if result != (0, ""):
-                    failures.append(f"{mode} mode passes moved text when a new page takes the old path")
+                    failures.append(
+                        f"{mode} mode passes moved text when a new page takes the old path"
+                    )
     finally:
         os.chdir(saved_directory)
         os.environ.clear()
@@ -92,36 +112,133 @@ def git_glue_failures(main):
 
 def self_test(main):
     spike = "docs/spikes/2026-12-08-demo.md"
-    good = ["# Demo", "", "## TL;DR", "", "Ship it.", "", "## Problem", "", "## Answer", "", "## Why", "", "## Alternatives", "", "## Open Questions"]
+    good = [
+        "# Demo",
+        "",
+        "## TL;DR",
+        "",
+        "Ship it.",
+        "",
+        "## Problem",
+        "",
+        "## Answer",
+        "",
+        "## Why",
+        "",
+        "## Alternatives",
+        "",
+        "## Open Questions",
+    ]
     cases = [
         ("bad spike name", rules("docs/spikes/Demo.md", ["x"]), ("block", "spike-name")),
-        ("section order", rules(spike, [line.replace("Problem", "Answer", 1) if line == "## Problem" else line for line in good]), ("block", "spike-sections")),
-        ("missing section", rules(spike, [line for line in good if line != "## Why"]), ("block", "spike-sections")),
+        (
+            "section order",
+            rules(
+                spike,
+                [
+                    line.replace("Problem", "Answer", 1) if line == "## Problem" else line
+                    for line in good
+                ],
+            ),
+            ("block", "spike-sections"),
+        ),
+        (
+            "missing section",
+            rules(spike, [line for line in good if line != "## Why"]),
+            ("block", "spike-sections"),
+        ),
         ("open questions not last", rules(spike, good + ["## Extra"]), ("block", "spike-sections")),
-        ("meta-commentary", rules("docs/a.md", ["This spike covers it."]), ("block", "meta-commentary")),
-        ("meta across lines", rules("docs/a.md", ["It works", "out well."]), ("block", "meta-commentary")),
-        ("hidden verb", rules("docs/a.md", ["The shop takes care of it."]), ("block", "hidden-effect-verb")),
+        (
+            "meta-commentary",
+            rules("docs/a.md", ["This spike covers it."]),
+            ("block", "meta-commentary"),
+        ),
+        (
+            "meta across lines",
+            rules("docs/a.md", ["It works", "out well."]),
+            ("block", "meta-commentary"),
+        ),
+        (
+            "hidden verb",
+            rules("docs/a.md", ["The shop takes care of it."]),
+            ("block", "hidden-effect-verb"),
+        ),
         ("long sentence", rules("docs/a.md", ["word " * 40 + "end."]), ("warn", "long-sentence")),
         ("sentence at the limit", rules("docs/a.md", ["word " * 39 + "end."]), None),
-        ("long paragraph", rules("docs/a.md", ["One. Two. Three. Four. Five. Six. Seven."]), ("warn", "long-paragraph")),
-        ("vague quantifier", rules("docs/a.md", ["A few balls fall."]), ("warn", "vague-quantifier")),
+        (
+            "long paragraph",
+            rules("docs/a.md", ["One. Two. Three. Four. Five. Six. Seven."]),
+            ("warn", "long-paragraph"),
+        ),
+        (
+            "vague quantifier",
+            rules("docs/a.md", ["A few balls fall."]),
+            ("warn", "vague-quantifier"),
+        ),
         ("phrasal verb", rules("docs/a.md", ["We come up with a plan."]), ("warn", "phrasal-verb")),
         ("two semicolons", rules("docs/a.md", ["One; two; three."]), ("warn", "semicolons")),
-        ("two semicolons changed", rules("docs/a.md", ["One; two", "and three; four."], {2}), ("warn", "semicolons")),
-        ("one semicolon passes", rules("docs/a.md", ["One; two &amp; `a;b;c`", "", "| x;y;z |", "", "## a;b;c"]), None),
+        (
+            "two semicolons changed",
+            rules("docs/a.md", ["One; two", "and three; four."], {2}),
+            ("warn", "semicolons"),
+        ),
+        (
+            "one semicolon passes",
+            rules("docs/a.md", ["One; two &amp; `a;b;c`", "", "| x;y;z |", "", "## a;b;c"]),
+            None,
+        ),
         ("terms last", rules(spike, good + ["## Terms"]), None),
-        ("terms before open questions", rules(spike, good[:-1] + ["## Terms", "## Open Questions"]), ("block", "spike-sections")),
-        ("non-ASCII spike name", rules("docs/spikes/2026-12-09-café.md", ["x"]), ("block", "spike-name")),
-        ("changed line flagged", rules("docs/a.md", ["Old text handles it.", "New text is fine."], {1}), ("block", "hidden-effect-verb")),
-        ("text after a short fence", rules("docs/a.md", ["````", "```", "inner", "```", "This spike is meta.", "````"]), None),
-        ("text after a long fence", rules("docs/a.md", ["````", "```", "```", "````", "This spike is meta."]), ("block", "meta-commentary")),
+        (
+            "terms before open questions",
+            rules(spike, good[:-1] + ["## Terms", "## Open Questions"]),
+            ("block", "spike-sections"),
+        ),
+        (
+            "non-ASCII spike name",
+            rules("docs/spikes/2026-12-09-café.md", ["x"]),
+            ("block", "spike-name"),
+        ),
+        (
+            "changed line flagged",
+            rules("docs/a.md", ["Old text handles it.", "New text is fine."], {1}),
+            ("block", "hidden-effect-verb"),
+        ),
+        (
+            "text after a short fence",
+            rules("docs/a.md", ["````", "```", "inner", "```", "This spike is meta.", "````"]),
+            None,
+        ),
+        (
+            "text after a long fence",
+            rules("docs/a.md", ["````", "```", "```", "````", "This spike is meta."]),
+            ("block", "meta-commentary"),
+        ),
     ]
-    failures = [name for name, found, expected in cases if (expected not in found if expected else found)]
-    clean = ["`handles` and `explores` stay in code.", "", "```", "This spike handles it.", "```", "", "| handles | some |", "", "## This section", "", "[ok](https://x/handles)"]
+    failures = [
+        name for name, found, expected in cases if (expected not in found if expected else found)
+    ]
+    clean = [
+        "`handles` and `explores` stay in code.",
+        "",
+        "```",
+        "This spike handles it.",
+        "```",
+        "",
+        "| handles | some |",
+        "",
+        "## This section",
+        "",
+        "[ok](https://x/handles)",
+    ]
     legacy = ["Old text handles it.", "New text is fine."]
     old_spike = ["# Old", "## Whatever"]
 
-    if rules(spike, good) or rules("docs/a.md", clean) or rules("docs/spikes/2026-12-06-old.md", old_spike) or rules("docs/spikes/INDEX.md", ["x"]):
+    if (
+        rules(spike, good)
+        or rules("docs/a.md", clean)
+        or rules("docs/spikes/2026-12-06-old.md", old_spike)
+        or rules("docs/spikes/INDEX.md", ["x"])
+    ):
         failures.append("allowed files must pass")
 
     if rules("docs/a.md", legacy, {2}):

@@ -93,12 +93,7 @@ class SpacedLocalSpreadDeclarations(unittest.TestCase):
 
     def test_spacing_check_adds_blank_above_multiline_declaration_when_short_var_precedes(self):
         source = (
-            "func _ready() -> void:\n"
-            "\tvar short := 1\n"
-            "\tvar spread := [\n"
-            "\t\t1,\n"
-            "\t]\n"
-            "\treturn"
+            "func _ready() -> void:\n\tvar short := 1\n\tvar spread := [\n\t\t1,\n\t]\n\treturn"
         )
 
         self.assertEqual(inserts(source), [2, 5])
@@ -116,46 +111,24 @@ class SpacedLocalSpreadDeclarations(unittest.TestCase):
                 self.assertEqual(inserts(source), [2])
 
     def test_first_line_of_block_needs_no_blank_above(self):
-        source = (
-            "func _ready() -> void:\n"
-            "\tvar spread := [\n"
-            "\t\t1,\n"
-            "\t]\n"
-            "\treturn"
-        )
+        source = "func _ready() -> void:\n\tvar spread := [\n\t\t1,\n\t]\n\treturn"
 
         self.assertEqual(inserts(source), [4])
 
     def test_no_blank_is_added_above_comment_when_comment_opens_block(self):
-        source = (
-            "func _ready() -> void:\n"
-            "\t# explained\n"
-            "\tvar spread := [\n"
-            "\t\t1,\n"
-            "\t]\n"
-            "\treturn"
-        )
+        source = "func _ready() -> void:\n\t# explained\n\tvar spread := [\n\t\t1,\n\t]\n\treturn"
 
         self.assertEqual(inserts(source), [5])
 
     def test_no_blank_is_added_before_dedent(self):
         source = (
-            "func _ready() -> void:\n"
-            "\tif ready:\n"
-            "\t\tvar spread := [\n"
-            "\t\t\t1,\n"
-            "\t\t]\n"
-            "\treturn"
+            "func _ready() -> void:\n\tif ready:\n\t\tvar spread := [\n\t\t\t1,\n\t\t]\n\treturn"
         )
 
         self.assertEqual(inserts(source), [])
 
     def test_no_blank_is_added_between_consecutive_short_vars(self):
-        source = (
-            "func _ready() -> void:\n"
-            "\tvar first := 1\n"
-            "\tvar second := 2"
-        )
+        source = "func _ready() -> void:\n\tvar first := 1\n\tvar second := 2"
 
         self.assertEqual(inserts(source), [])
 
@@ -180,22 +153,9 @@ class GroupedAwaits(unittest.TestCase):
 
 class FixesLocalSpreadDeclarations(unittest.TestCase):
     def test_fix_inserts_blank_line_once_when_run_twice(self):
-        source = (
-            "func _ready() -> void:\n"
-            "\tvar spread := _make(\n"
-            "\t\t1,\n"
-            "\t)\n"
-            "\tspread.use()\n"
-            "\n"
-        )
+        source = "func _ready() -> void:\n\tvar spread := _make(\n\t\t1,\n\t)\n\tspread.use()\n\n"
         expected = (
-            "func _ready() -> void:\n"
-            "\tvar spread := _make(\n"
-            "\t\t1,\n"
-            "\t)\n"
-            "\n"
-            "\tspread.use()\n"
-            "\n"
+            "func _ready() -> void:\n\tvar spread := _make(\n\t\t1,\n\t)\n\n\tspread.use()\n\n"
         )
 
         with tempfile.TemporaryDirectory() as directory:

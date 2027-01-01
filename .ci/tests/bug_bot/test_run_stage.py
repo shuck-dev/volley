@@ -22,15 +22,24 @@ from bug_bot.support import jsonl
 def flag_values(command, flag):
     values = command[command.index(flag) + 1 :]
 
-    return values[: next((index for index, value in enumerate(values) if value.startswith("--")), len(values))]
+    return values[
+        : next((index for index, value in enumerate(values) if value.startswith("--")), len(values))
+    ]
 
 
 class RunStageTests(unittest.TestCase):
     def test_finished_run_reports_usage_and_structured_output(self) -> None:
         text = jsonl(
             {"type": "assistant", "message": {"content": [], "usage": {"input_tokens": 7}}},
-            {"type": "result", "subtype": "success", "is_error": False, "num_turns": 3, "total_cost_usd": 0.5,
-             "usage": {"input_tokens": 100, "output_tokens": 50}, "structured_output": {"outcome": "diagnosis"}},
+            {
+                "type": "result",
+                "subtype": "success",
+                "is_error": False,
+                "num_turns": 3,
+                "total_cost_usd": 0.5,
+                "usage": {"input_tokens": 100, "output_tokens": 50},
+                "structured_output": {"outcome": "diagnosis"},
+            },
         )
 
         run = run_stage.summarise_run(text)
@@ -41,7 +50,13 @@ class RunStageTests(unittest.TestCase):
 
     def test_capped_run_keeps_last_notes(self) -> None:
         text = jsonl(
-            {"type": "assistant", "message": {"content": [{"type": "text", "text": "Likely in ball.gd"}], "usage": {}}},
+            {
+                "type": "assistant",
+                "message": {
+                    "content": [{"type": "text", "text": "Likely in ball.gd"}],
+                    "usage": {},
+                },
+            },
             {"type": "result", "subtype": "error_max_budget_usd", "is_error": False, "usage": {}},
         )
 
@@ -51,14 +66,24 @@ class RunStageTests(unittest.TestCase):
         self.assertEqual(run["partial_text"], "Likely in ball.gd")
 
     def test_run_out_of_time_is_stopped_and_keeps_its_notes(self) -> None:
-        notes = jsonl({"type": "assistant", "message": {"content": [{"type": "text", "text": "Likely in ball.gd"}]}})
+        notes = jsonl(
+            {
+                "type": "assistant",
+                "message": {"content": [{"type": "text", "text": "Likely in ball.gd"}]},
+            }
+        )
         script = f"import time; print({notes!r}, flush=True); print('cut off', end='', flush=True); time.sleep(60)"
 
         with tempfile.TemporaryDirectory() as folder:
             prompt = Path(folder) / "prompt.md"
             prompt.write_text("prompt")
             completed, timed_out = run_stage.run_claude(
-                [sys.executable, "-c", script], prompt, dict(os.environ), folder, lambda line: None, 1
+                [sys.executable, "-c", script],
+                prompt,
+                dict(os.environ),
+                folder,
+                lambda line: None,
+                1,
             )
 
         run = run_stage.summarise_run(completed.stdout, timed_out)
@@ -68,7 +93,9 @@ class RunStageTests(unittest.TestCase):
         self.assertEqual(run["partial_text"], "Likely in ball.gd")
 
     def test_run_counts_as_failed_when_time_ran_out_before_it_said_anything(self) -> None:
-        run = run_stage.summarise_run(jsonl({"type": "system", "subtype": "init", "model": "claude"}), timed_out=True)
+        run = run_stage.summarise_run(
+            jsonl({"type": "system", "subtype": "init", "model": "claude"}), timed_out=True
+        )
 
         self.assertEqual((run["subtype"], run["failed"]), ("stalled", True))
 
@@ -101,7 +128,9 @@ class StageTests(unittest.TestCase):
         self.assertNotIn("Bash", stage.stage_tools())
 
     def test_dispatcher_path_points_at_staged_folder(self) -> None:
-        text = stage.point_at_staged_copy("read /home/josh/gamedev/volley-ai/ai/godot-quirks.md", Path("/staged"))
+        text = stage.point_at_staged_copy(
+            "read /home/josh/gamedev/volley-ai/ai/godot-quirks.md", Path("/staged")
+        )
 
         self.assertEqual(text, "read /staged/ai/godot-quirks.md")
 
@@ -120,7 +149,9 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(flag_values(command, "--permission-prompts"), ["none"])
         self.assertEqual(flag_values(command, "--setting-sources"), ["user,project"])
         self.assertEqual(flag_values(command, "--add-dir"), [str(Path(folder))])
-        self.assertEqual(flag_values(command, "--settings"), [str(run_stage.BOT_DIR / "settings.json")])
+        self.assertEqual(
+            flag_values(command, "--settings"), [str(run_stage.BOT_DIR / "settings.json")]
+        )
 
     def test_only_fix_stage_starts_tool_server_on_its_workspace(self) -> None:
         self.assertEqual(run_stage.server_flags("root-cause", Path("/checkout")), [])

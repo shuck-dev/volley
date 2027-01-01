@@ -95,12 +95,17 @@ def apply_patch(patch_file, *options):
 def run_suite():
     """Run every test and return the results, None when none were written, the exit code and the end of the output."""
 
-    subprocess.run(["godot", "--headless", "--path", ".", "--import"], check=False, capture_output=True)
+    subprocess.run(
+        ["godot", "--headless", "--path", ".", "--import"], check=False, capture_output=True
+    )
 
     with tempfile.TemporaryDirectory() as folder:
         results_file = Path(folder) / "results.xml"
         completed = subprocess.run(
-            ["./.ci/run_gut.sh", f"-gjunit_xml_file={results_file}"], check=False, stdout=subprocess.PIPE, text=True
+            ["./.ci/run_gut.sh", f"-gjunit_xml_file={results_file}"],
+            check=False,
+            stdout=subprocess.PIPE,
+            text=True,
         )
         results = read_results(results_file.read_text()) if results_file.exists() else None
 
@@ -154,7 +159,9 @@ def prove(patch_file, bug_test):
 
 
 def main():
-    checkout, run_file, patch_file, verdict_file = (Path(argument).resolve() for argument in sys.argv[1:5])
+    checkout, run_file, patch_file, verdict_file = (
+        Path(argument).resolve() for argument in sys.argv[1:5]
+    )
     output = json.loads(run_file.read_text())["structured_output"]
     os.chdir(checkout)
     problem = prove(patch_file, f"{PROOF_TEST}:{output['proof_test_name']}")

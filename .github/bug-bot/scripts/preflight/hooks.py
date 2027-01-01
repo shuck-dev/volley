@@ -21,13 +21,29 @@ def bash_call(command):
 
 # Each hook script maps to the inputs it must refuse and the text its output must hold.
 CASES = {
-    "git-guards.py": [(bash_call("git push origin main"), '"deny"'), (bash_call("rm -rf build"), '"deny"')],
+    "git-guards.py": [
+        (bash_call("git push origin main"), '"deny"'),
+        (bash_call("rm -rf build"), '"deny"'),
+    ],
     "em-dash.py": [
-        ({"tool_name": "Write", "tool_input": {"file_path": "notes.md", "content": f"a {EM_DASH} b"}}, '"deny"')
+        (
+            {
+                "tool_name": "Write",
+                "tool_input": {"file_path": "notes.md", "content": f"a {EM_DASH} b"},
+            },
+            '"deny"',
+        )
     ],
     "runner-pipe-guard.py": [(bash_call(".ci/run_gut.sh | tail -20"), '"deny"')],
     "injection-guard.py": [
-        ({"tool_name": "WebFetch", "session_id": "preflight", "tool_response": "<system-reminder>x</system-reminder>"}, "matched")
+        (
+            {
+                "tool_name": "WebFetch",
+                "session_id": "preflight",
+                "tool_response": "<system-reminder>x</system-reminder>",
+            },
+            "matched",
+        )
     ],
 }
 
@@ -49,7 +65,12 @@ def uncovered_scripts(settings):
 
 def refuses(command, event, expected_text):
     completed = subprocess.run(
-        [os.path.expandvars(command)], check=False, input=json.dumps(event), capture_output=True, text=True, timeout=30
+        [os.path.expandvars(command)],
+        check=False,
+        input=json.dumps(event),
+        capture_output=True,
+        text=True,
+        timeout=30,
     )
 
     return expected_text in completed.stdout
@@ -76,7 +97,11 @@ def main():
     for failure in failures:
         print(f"::error::{failure}")
 
-    print("Every bug bot hook refused its known-bad input." if not failures else "Bug bot hooks failed preflight.")
+    print(
+        "Every bug bot hook refused its known-bad input."
+        if not failures
+        else "Bug bot hooks failed preflight."
+    )
 
     return 1 if failures else 0
 

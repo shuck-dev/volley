@@ -34,8 +34,12 @@ class RecognisesIssueReferences(unittest.TestCase):
         self.assertEqual(token.group(0), "godot-proposals#12224")
 
     def test_bare_proposals_name_is_not_reference(self):
-        self.assertIsNone(references.ISSUE_REFERENCE_TOKEN.search("See godot-proposals for the idea."))
-        self.assertIsNone(references.ISSUE_REFERENCE_TOKEN.search("See godot-proposals# for the idea."))
+        self.assertIsNone(
+            references.ISSUE_REFERENCE_TOKEN.search("See godot-proposals for the idea.")
+        )
+        self.assertIsNone(
+            references.ISSUE_REFERENCE_TOKEN.search("See godot-proposals# for the idea.")
+        )
 
     def test_reference_mid_sentence_is_misplaced(self):
         self.assertTrue(misplaced("The engine drops godot-proposals#12224 on reload."))
@@ -92,7 +96,9 @@ class FlagsColonsInComments(unittest.TestCase):
 
     def test_bbcode_span_hides_colon_only_in_docstring(self):
         self.assertEqual(sentences.find_colons(["# Reads [code]a: b[/code] here."], "a.gd"), [0])
-        self.assertEqual(sentences.find_colons(["## Reads [code]a: b[/code] here: always."], "a.gd"), [0])
+        self.assertEqual(
+            sentences.find_colons(["## Reads [code]a: b[/code] here: always."], "a.gd"), [0]
+        )
 
     def test_trailing_comment_colon_is_flagged_in_gd_and_py(self):
         for path in ["a.gd", "a.py"]:
@@ -128,11 +134,19 @@ class FlagsUnmarkedDocstringNames(unittest.TestCase):
         self.assertEqual(self.flagged("## It mirrors flight_point in the shader."), [0])
         self.assertEqual(self.flagged("## Counts soul_value per hit."), [0])
         self.assertEqual(self.flagged("## Caps at MAX_LEVELS."), [0])
-        self.assertEqual(self.flagged("## Falls back to CharacterBody2D.is_on_floor when null."), [0])
+        self.assertEqual(
+            self.flagged("## Falls back to CharacterBody2D.is_on_floor when null."), [0]
+        )
         self.assertEqual(self.flagged("## Reads Ball.soul_value per hit."), [0])
 
     def test_bare_file_name_in_docstring_is_flagged(self):
-        for name in ["ball.tscn", "soul_mote_flight.gdshaderinc", "icon.png", "capture.gd", "a.json"]:
+        for name in [
+            "ball.tscn",
+            "soul_mote_flight.gdshaderinc",
+            "icon.png",
+            "capture.gd",
+            "a.json",
+        ]:
             with self.subTest(name=name):
                 self.assertEqual(self.flagged(f"## Defined in {name} beside it."), [0])
 
@@ -205,7 +219,9 @@ class ChecksShaderComments(unittest.TestCase):
         self.assertEqual(self.problems("float a = 1.0; // one; two\n"), "")
 
     def test_shader_doc_comment_block_passes(self):
-        self.assertEqual(self.problems("/**\n * One; two.\n * Three\n * Four\n */\nuniform float a;\n"), "")
+        self.assertEqual(
+            self.problems("/**\n * One; two.\n * Three\n * Four\n */\nuniform float a;\n"), ""
+        )
 
     def test_shift_operator_is_not_heredoc(self):
         source = "int a = 1 << count;\n// One; two.\ncount\n"
@@ -244,13 +260,17 @@ class CapsCommentBlocks(unittest.TestCase):
         self.assertEqual(self.blocks("# One.\n# Two.\n\n# Three.\n# Four.\nx = 1\n", "a.sh"), [])
 
     def test_indented_block_is_counted(self):
-        self.assertEqual(self.blocks("jobs:\n  # One.\n  # Two.\n  # Three.\n  build: {}\n", "a.yml"), [(1, 3)])
+        self.assertEqual(
+            self.blocks("jobs:\n  # One.\n  # Two.\n  # Three.\n  build: {}\n", "a.yml"), [(1, 3)]
+        )
 
     def test_indent_change_splits_block(self):
         self.assertEqual(self.blocks("# One.\n# Two.\n  # Three.\nx: 1\n", "a.yml"), [])
 
     def test_doc_and_plain_comments_are_separate_blocks(self):
-        self.assertEqual(self.blocks("## One.\n## Two.\n# Three.\n# Four.\nvar x := 1\n", "a.gd"), [])
+        self.assertEqual(
+            self.blocks("## One.\n## Two.\n# Three.\n# Four.\nvar x := 1\n", "a.gd"), []
+        )
 
     def test_exempt_lines_do_not_count_toward_block_length(self):
         cases = [
@@ -281,11 +301,18 @@ class CapsCommentBlocks(unittest.TestCase):
         self.assertEqual(self.blocks(source, "a.py"), [])
 
     def test_region_fold_markers_do_not_count(self):
-        self.assertEqual(self.blocks("#region Setup\n# One.\n# Two.\n#endregion\nvar x := 1\n", "a.gd"), [])
-        self.assertEqual(self.blocks("#region Setup\n# One.\n# Two.\n# Three.\n#endregion\n", "a.gd"), [(0, 3)])
+        self.assertEqual(
+            self.blocks("#region Setup\n# One.\n# Two.\n#endregion\nvar x := 1\n", "a.gd"), []
+        )
+        self.assertEqual(
+            self.blocks("#region Setup\n# One.\n# Two.\n# Three.\n#endregion\n", "a.gd"), [(0, 3)]
+        )
 
     def test_directive_does_not_hide_third_prose_line(self):
-        self.assertEqual(self.blocks("# One.\n# shellcheck disable=SC2086\n# Two.\n# Three.\necho hi\n", "a.sh"), [(0, 3)])
+        self.assertEqual(
+            self.blocks("# One.\n# shellcheck disable=SC2086\n# Two.\n# Three.\necho hi\n", "a.sh"),
+            [(0, 3)],
+        )
 
     def test_heredoc_body_is_not_comment_block(self):
         source = "cat <<EOF\n# One.\n# Two.\n# Three.\nEOF\n"
@@ -309,7 +336,9 @@ class CapsCommentBlocks(unittest.TestCase):
                 status = check_comments.main([str(path)])
 
         self.assertEqual(status, 1)
-        self.assertTrue(f"{path}:1: comment block runs to 3 lines, keep it to two" in output.getvalue())
+        self.assertTrue(
+            f"{path}:1: comment block runs to 3 lines, keep it to two" in output.getvalue()
+        )
 
     def test_long_gdscript_header_is_reported_once(self):
         with tempfile.TemporaryDirectory() as directory:

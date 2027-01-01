@@ -12,8 +12,7 @@ EXCLUDED_PREFIX = "addons/"
 SECTION = "CODE_STYLE.md, Python"
 LIST_LOCATION = ".ci/gdscript/check_python_file_length.py"
 # Adding a file or raising a number is for the reviewer to refuse.
-OVER_CAP = {
-}
+OVER_CAP = {}
 
 
 def read_line_cap(gdlintrc_text):
@@ -43,7 +42,9 @@ def violations(line_counts, cap, ceilings):
             messages.append(f"{path}: {count} lines, over the {cap} line cap, see {SECTION}")
 
     for path in sorted(set(ceilings) - set(line_counts)):
-        messages.append(f"{path}: listed in {LIST_LOCATION} but not tracked, remove it from the list")
+        messages.append(
+            f"{path}: listed in {LIST_LOCATION} but not tracked, remove it from the list"
+        )
 
     return messages
 
@@ -52,13 +53,17 @@ def listed_file_messages(path, count, cap, ceiling):
     """Return the messages for a file in OVER_CAP whose length is not its ceiling, or is not over the cap."""
 
     if count <= cap:
-        return [f"{path}: {count} lines, at or under the {cap} line cap, remove it from the list in {LIST_LOCATION}"]
+        return [
+            f"{path}: {count} lines, at or under the {cap} line cap, remove it from the list in {LIST_LOCATION}"
+        ]
 
     if count > ceiling:
         return [f"{path}: {count} lines, over its ceiling of {ceiling}, a listed file may not grow"]
 
     if count < ceiling:
-        return [f"{path}: {count} lines, under its ceiling of {ceiling}, lower its ceiling to {count}"]
+        return [
+            f"{path}: {count} lines, under its ceiling of {ceiling}, lower its ceiling to {count}"
+        ]
 
     return []
 

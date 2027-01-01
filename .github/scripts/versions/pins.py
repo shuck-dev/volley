@@ -14,9 +14,7 @@ ADDON_REPOSITORIES = {
     "gdfxr": "timothyqiu/gdfxr",
 }
 
-GODOT_BUMP_NOTE = (
-    "Also bump the GODOT_*_SHA256 values and `config/features` in project.godot."
-)
+GODOT_BUMP_NOTE = "Also bump the GODOT_*_SHA256 values and `config/features` in project.godot."
 BUTLER_BUMP_NOTE = "Also bump BUTLER_SHA256."
 
 
@@ -113,9 +111,7 @@ def build_pins(root: Path) -> list[Pin]:
         directory = plugin_file.parent.name
 
         if directory not in ADDON_REPOSITORIES:
-            raise RuntimeError(
-                f"addons/{directory} has no upstream in ADDON_REPOSITORIES"
-            )
+            raise RuntimeError(f"addons/{directory} has no upstream in ADDON_REPOSITORIES")
 
         pins.append(
             Pin(

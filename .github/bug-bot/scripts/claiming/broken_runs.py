@@ -23,11 +23,15 @@ def mark_address(run_url):
 def is_mark(attachment):
     """Return whether the bot made the attachment, since anyone can give one the same title."""
 
-    return attachment["title"] == BROKEN_RUN_TITLE and attachment["url"].startswith(selection.RUN_ADDRESS_START)
+    return attachment["title"] == BROKEN_RUN_TITLE and attachment["url"].startswith(
+        selection.RUN_ADDRESS_START
+    )
 
 
 def find_marks(api_key, issue_id):
-    attachments = post_graphql(api_key, MARKS_QUERY, {"issueId": issue_id})["issue"]["attachments"]["nodes"]
+    attachments = post_graphql(api_key, MARKS_QUERY, {"issueId": issue_id})["issue"]["attachments"][
+        "nodes"
+    ]
 
     return [attachment for attachment in attachments if is_mark(attachment)]
 

@@ -32,4 +32,9 @@ def parse_changed_lines(diff_text):
 
 
 def git_output(arguments):
-    return subprocess.run(["git", "-c", "core.quotepath=false", *arguments], capture_output=True, text=True, check=True).stdout
+    return subprocess.run(
+        ["git", "-c", "core.quotepath=false", *arguments],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout

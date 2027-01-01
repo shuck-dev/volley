@@ -43,7 +43,9 @@ def fix_summary(run):
         return f"The fix stage's text held something that looks like a secret, so it was withheld.\n\n{tokens}"
 
     if output is None:
-        return f"No fix ({run['subtype']}). Last notes:\n\n{fenced(run['partial_text'])}\n\n{tokens}"
+        return (
+            f"No fix ({run['subtype']}). Last notes:\n\n{fenced(run['partial_text'])}\n\n{tokens}"
+        )
 
     if not is_fixed(run):
         return f"The fix stage gave up:\n\n{fenced(output['summary'])}\n\n{tokens}"

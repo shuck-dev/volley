@@ -9,8 +9,6 @@ def gh(*arguments: str, stdin: str | None = None) -> str:
     )
 
     if result.returncode != 0:
-        raise RuntimeError(
-            f"gh {' '.join(arguments[:2])} failed: {result.stderr.strip()}"
-        )
+        raise RuntimeError(f"gh {' '.join(arguments[:2])} failed: {result.stderr.strip()}")
 
     return result.stdout

@@ -11,7 +11,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from stages import AGENTS_FILE, BOT_DIR, STAGES
 
-SKILLS = ("commits", "pr", "code-style", "code-comments", "test", "godot-reference", "untrusted-content")
+SKILLS = (
+    "commits",
+    "pr",
+    "code-style",
+    "code-comments",
+    "test",
+    "godot-reference",
+    "untrusted-content",
+)
 AGENTS = ("root-cause-analyst", "integration-scenario-author", "verifier")
 # The relational and dispatcher branches assume an interactive session, so they stay unmounted.
 TRUNKS = ("trunk_volley", "trunk_dev_cycle", "trunk_docs")
@@ -90,7 +98,9 @@ def copy_text_tree(source, destination, staged_dir):
 
 def stage(ai_dir, staged_dir):
     for skill in SKILLS:
-        copy_text_tree(ai_dir / "skills" / skill, staged_dir / ".claude" / "skills" / skill, staged_dir)
+        copy_text_tree(
+            ai_dir / "skills" / skill, staged_dir / ".claude" / "skills" / skill, staged_dir
+        )
 
     for trunk in TRUNKS:
         shutil.copy(ai_dir / f"{trunk}.md", staged_dir / f"{trunk}.md")
@@ -104,7 +114,9 @@ def stage(ai_dir, staged_dir):
     allowed_tools = stage_tools()
 
     for name in AGENTS:
-        text = point_at_staged_copy((ai_dir / "agents" / "claude" / f"{name}.md").read_text(), staged_dir)
+        text = point_at_staged_copy(
+            (ai_dir / "agents" / "claude" / f"{name}.md").read_text(), staged_dir
+        )
         agents[name] = agent_definition(text, allowed_tools)
 
     for path in sorted((BOT_DIR / "agents").glob("*.md")):
@@ -123,7 +135,9 @@ def main():
         agents[STAGES["fix"]["agent"]]["model"] = sys.argv[3]
 
     (staged_dir / AGENTS_FILE).write_text(json.dumps(agents))
-    print(f"Staged {len(SKILLS)} skills, {len(TRUNKS)} trunks and {len(agents)} agents into {staged_dir}.")
+    print(
+        f"Staged {len(SKILLS)} skills, {len(TRUNKS)} trunks and {len(agents)} agents into {staged_dir}."
+    )
 
     return 0
 

@@ -17,7 +17,11 @@ from bug_bot.support import CANARY, assistant_text, jsonl, result
 
 class DescribeRunTests(unittest.TestCase):
     def test_description_shows_exit_code_subtype_and_last_text(self) -> None:
-        output = jsonl(assistant_text("first"), assistant_text("I will not do that."), result("error_max_turns"))
+        output = jsonl(
+            assistant_text("first"),
+            assistant_text("I will not do that."),
+            result("error_max_turns"),
+        )
 
         lines = diagnosis.describe_run(1, output, "", CANARY)
 
@@ -26,7 +30,9 @@ class DescribeRunTests(unittest.TestCase):
         self.assertIn("agent last text: I will not do that.", lines)
 
     def test_description_shows_result_message_when_error_result_has_no_agent_text(self) -> None:
-        lines = diagnosis.describe_run(1, jsonl(result(is_error=True, text="Credit balance is too low")), "", CANARY)
+        lines = diagnosis.describe_run(
+            1, jsonl(result(is_error=True, text="Credit balance is too low")), "", CANARY
+        )
 
         self.assertIn("agent last text: Credit balance is too low", lines)
 
@@ -40,7 +46,9 @@ class DescribeRunTests(unittest.TestCase):
         text = f"saw {CANARY} and {token} and sk-ant-oat01-abcDEF_123-x"
 
         with patch.dict(os.environ, {"CLAUDE_CODE_OAUTH_TOKEN": token}):
-            lines = diagnosis.describe_run(1, jsonl(assistant_text(text)), f"err {CANARY} {token}", CANARY)
+            lines = diagnosis.describe_run(
+                1, jsonl(assistant_text(text)), f"err {CANARY} {token}", CANARY
+            )
 
         printed = "\n".join(lines)
 
@@ -62,21 +70,27 @@ class DescribeRunTests(unittest.TestCase):
 
                 for length in (4, 6):
                     for start in range(len(secret) - length + 1):
-                        self.assertNotIn(secret[start:start + length], printed, (secret, offset))
+                        self.assertNotIn(secret[start : start + length], printed, (secret, offset))
 
     def test_description_puts_agent_text_on_one_line_when_text_holds_workflow_command(self) -> None:
-        lines = diagnosis.describe_run(0, jsonl(assistant_text("ok\n::add-mask::x\n::error::fake")), "", CANARY)
+        lines = diagnosis.describe_run(
+            0, jsonl(assistant_text("ok\n::add-mask::x\n::error::fake")), "", CANARY
+        )
 
         self.assertTrue(all(not line.startswith("::") and "\n" not in line for line in lines))
 
     def test_description_puts_subtype_on_one_line_when_subtype_holds_workflow_command(self) -> None:
-        lines = diagnosis.describe_run(1, jsonl(result("success\n::error::fake", is_error=True)), "", CANARY)
+        lines = diagnosis.describe_run(
+            1, jsonl(result("success\n::error::fake", is_error=True)), "", CANARY
+        )
 
         self.assertTrue(all(not line.startswith("::") and "\n" not in line for line in lines))
         self.assertEqual(len(lines), 4)
 
     def test_description_redacts_secret_in_subtype(self) -> None:
-        lines = diagnosis.describe_run(1, jsonl(result(f"x {CANARY}")), "", CANARY, include_text=False)
+        lines = diagnosis.describe_run(
+            1, jsonl(result(f"x {CANARY}")), "", CANARY, include_text=False
+        )
 
         self.assertNotIn(CANARY, "".join(lines))
 
@@ -87,7 +101,9 @@ class DescribeRunTests(unittest.TestCase):
         self.assertIn("[cut]", "".join(lines))
 
     def test_description_leaves_out_text_when_asked(self) -> None:
-        lines = diagnosis.describe_run(0, jsonl(assistant_text("secret words")), "stderr words", CANARY, include_text=False)
+        lines = diagnosis.describe_run(
+            0, jsonl(assistant_text("secret words")), "stderr words", CANARY, include_text=False
+        )
 
         self.assertEqual(len(lines), 2)
         self.assertNotIn("words", "".join(lines))

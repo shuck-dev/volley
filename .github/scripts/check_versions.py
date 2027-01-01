@@ -51,9 +51,7 @@ def read_compat(
     if job_result is not None and job_result != "success":
         return godot_compat.CompatResult(godot_compat.COULD_NOT_RUN)
 
-    if tested_godot is not None and clean_version(tested_godot) != clean_version(
-        latest
-    ):
+    if tested_godot is not None and clean_version(tested_godot) != clean_version(latest):
         return godot_compat.CompatResult(godot_compat.COULD_NOT_RUN)
 
     return godot_compat.decode_result(compat_text)
@@ -76,13 +74,9 @@ def run(
 
     for result in results:
         state = (
-            "ERROR " + result.error
-            if result.error
-            else ("behind" if result.behind else "current")
+            "ERROR " + result.error if result.error else ("behind" if result.behind else "current")
         )
-        print(
-            f"{result.pin.name}: ours {result.ours}, latest {result.latest or '?'}, {state}"
-        )
+        print(f"{result.pin.name}: ours {result.ours}, latest {result.latest or '?'}, {state}")
 
     support = []
     godot = next(result for result in results if result.pin.name == "Godot")

@@ -21,7 +21,9 @@ from run_record import bot_tried, fenced
 from secret_check import CANARY, holds_secret
 from stages import CAP_SUBTYPES
 
-WITHHELD_NOTE = "The model or issue text held something that looks like a secret, so it was withheld."
+WITHHELD_NOTE = (
+    "The model or issue text held something that looks like a secret, so it was withheld."
+)
 # The closes kind moves the bug along with its pull request, to Completed when that merges.
 LINK_MUTATION = """
 mutation($issueId: String!, $url: String!) {
@@ -31,7 +33,11 @@ mutation($issueId: String!, $url: String!) {
 
 
 def reproduction_verdict(output):
-    return "A headless test can reproduce it." if output["headless_reproducible"] else "No headless test can reproduce it."
+    return (
+        "A headless test can reproduce it."
+        if output["headless_reproducible"]
+        else "No headless test can reproduce it."
+    )
 
 
 def diagnosis_body(run):
@@ -39,7 +45,9 @@ def diagnosis_body(run):
 
     if output is None:
         if run["subtype"] in CAP_SUBTYPES:
-            reason = f"Stopped at its turn, budget or time cap ({run['subtype']}) before a final answer."
+            reason = (
+                f"Stopped at its turn, budget or time cap ({run['subtype']}) before a final answer."
+            )
         else:
             reason = f"Finished ({run['subtype']}) without a structured answer."
 
@@ -134,7 +142,9 @@ def settle_claim(pick, summary):
         clear_claims(os.environ["LINEAR_API_KEY"], pick["id"])
     except RuntimeError as error:
         print(f"The claim on {pick['identifier']} stays until the next run: {error}")
-        summary.write(f"\nThe claim on {pick['identifier']} could not be removed, so the next run removes it.\n")
+        summary.write(
+            f"\nThe claim on {pick['identifier']} could not be removed, so the next run removes it.\n"
+        )
 
 
 def release_bug(pick, summary, reason):
@@ -149,14 +159,18 @@ def release_bug(pick, summary, reason):
         state_id, assignee_id = read_issue(api_key, pick["id"])
 
         if state_id != selection.DISPATCHED_STATE_ID or assignee_id is not None:
-            summary.write(f"\n{reason} {pick['identifier']} was changed by a person since the claim, so it was left as it is.\n")
+            summary.write(
+                f"\n{reason} {pick['identifier']} was changed by a person since the claim, so it was left as it is.\n"
+            )
             settle_claim(pick, summary)
 
             return False
 
         move_issue(api_key, pick["id"], pick["prior_state_id"])
     except Exception:
-        summary.write(f"\nCould not return {pick['identifier']} to its prior state. It stays in Dispatched until the next run returns it.\n")
+        summary.write(
+            f"\nCould not return {pick['identifier']} to its prior state. It stays in Dispatched until the next run returns it.\n"
+        )
         raise
 
     summary.write(f"\n{reason} {pick['identifier']} went back to its prior state.\n")
@@ -174,11 +188,15 @@ def release_broken_run(pick, summary, reason):
         return
 
     if Path(os.environ["LIMIT_SPENT_FILE"]).exists():
-        summary.write("\nBoth accounts spent their usage limit, so the run does not count against the bug.\n")
+        summary.write(
+            "\nBoth accounts spent their usage limit, so the run does not count against the bug.\n"
+        )
 
         return
 
-    outcome = record_broken_run(os.environ["LINEAR_API_KEY"], pick["id"], pick["identifier"], os.environ["RUN_URL"])
+    outcome = record_broken_run(
+        os.environ["LINEAR_API_KEY"], pick["id"], pick["identifier"], os.environ["RUN_URL"]
+    )
     summary.write(f"\n{outcome}\n")
 
 
@@ -192,13 +210,17 @@ def main():
         missing = [file.name for file in (pick_file, run_file) if not file.exists()]
 
         if missing:
-            summary.write(f"{heading(dry_run)}\n\nThe stage produced no run record, so there is no diagnosis. Missing: {', '.join(missing)}.\n")
+            summary.write(
+                f"{heading(dry_run)}\n\nThe stage produced no run record, so there is no diagnosis. Missing: {', '.join(missing)}.\n"
+            )
 
             if dry_run:
                 return 0
 
             if pick_file.exists():
-                release_broken_run(json.loads(pick_file.read_text()), summary, "The stage produced no run record.")
+                release_broken_run(
+                    json.loads(pick_file.read_text()), summary, "The stage produced no run record."
+                )
 
             return 1
 
@@ -220,12 +242,22 @@ def main():
         cut_short = open_broke or fix_was_cut_short(run, attempts, is_second_owed)
 
         if not bot_tried(run) or (not pull_request and cut_short):
-            release_broken_run(pick, summary, "The run broke before it finished with the bug, so no document was written.")
+            release_broken_run(
+                pick,
+                summary,
+                "The run broke before it finished with the bug, so no document was written.",
+            )
 
             return 1
 
         try:
-            write_document(os.environ["LINEAR_API_KEY"], pick, run, os.environ["RUN_URL"], all_attempts_text(attempts))
+            write_document(
+                os.environ["LINEAR_API_KEY"],
+                pick,
+                run,
+                os.environ["RUN_URL"],
+                all_attempts_text(attempts),
+            )
         except Exception:
             summary.write("\nLinear document write failed.\n")
             release_broken_run(pick, summary, "The document write failed.")
@@ -236,7 +268,9 @@ def main():
 
         if pull_request:
             link_pull_request(os.environ["LINEAR_API_KEY"], pick, pull_request)
-            summary.write(f"\nLinked {pull_request}, so {pick['identifier']} stays in Dispatched.\n")
+            summary.write(
+                f"\nLinked {pull_request}, so {pick['identifier']} stays in Dispatched.\n"
+            )
             settle_claim(pick, summary)
         else:
             release_bug(pick, summary, "The run is over.")

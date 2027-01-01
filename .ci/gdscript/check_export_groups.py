@@ -27,7 +27,10 @@ def violations_in(path):
 
         if count > LIMIT:
             label = f"group {name!r}" if name else "the ungrouped group"
-            yield start, f"{label} holds {count} exports, split it by part to at most {LIMIT}, see {SECTION}"
+            yield (
+                start,
+                f"{label} holds {count} exports, split it by part to at most {LIMIT}, see {SECTION}",
+            )
 
     for number, line in enumerate(lines, 1):
         stripped = line.strip()
@@ -50,8 +53,11 @@ def violations_in(path):
             states[indent] = (name, number, 0)
 
             if name.lower() in CATCH_ALL_NAMES:
-                yield number, (
-                    f"group {name!r} is a catch-all, name the group after the part it shapes, see {SECTION}"
+                yield (
+                    number,
+                    (
+                        f"group {name!r} is a catch-all, name the group after the part it shapes, see {SECTION}"
+                    ),
                 )
 
         elif EXPORT.match(line):

@@ -26,7 +26,12 @@ COMMENT_MARKER = "<!-- audio-preview -->"
 COMMENT_AUTHOR = "github-actions[bot]"
 WAVEFORM_SIZE = "360x48"
 WAVEFORM_COLOUR = "0x3b82f6"
-CONTENT_TYPES = {".wav": "audio/wav", ".ogg": "audio/ogg", ".mp3": "audio/mpeg", ".flac": "audio/flac"}
+CONTENT_TYPES = {
+    ".wav": "audio/wav",
+    ".ogg": "audio/ogg",
+    ".mp3": "audio/mpeg",
+    ".flac": "audio/flac",
+}
 SUBPROCESS_TIMEOUT_SECONDS = 60
 FAILURE_ROW_LENGTH = 80
 PEAK_PATTERN = re.compile(r"max_volume: (-?\d+(?:\.\d+)?) dB")
@@ -73,8 +78,20 @@ def anchor_of(audio_path: str) -> str:
 
 def probe_duration_seconds(audio_path: str) -> float:
     probe = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", audio_path],
-        check=True, capture_output=True, text=True, timeout=SUBPROCESS_TIMEOUT_SECONDS,
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-show_entries",
+            "format=duration",
+            "-of",
+            "csv=p=0",
+            audio_path,
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=SUBPROCESS_TIMEOUT_SECONDS,
     )
 
     return float(probe.stdout)
@@ -82,8 +99,22 @@ def probe_duration_seconds(audio_path: str) -> float:
 
 def measure_peak_decibels(audio_path: str) -> float:
     detect = subprocess.run(
-        ["ffmpeg", "-hide_banner", "-nostats", "-i", audio_path, "-af", "volumedetect", "-f", "null", "-"],
-        check=True, capture_output=True, text=True, timeout=SUBPROCESS_TIMEOUT_SECONDS,
+        [
+            "ffmpeg",
+            "-hide_banner",
+            "-nostats",
+            "-i",
+            audio_path,
+            "-af",
+            "volumedetect",
+            "-f",
+            "null",
+            "-",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=SUBPROCESS_TIMEOUT_SECONDS,
     )
     match = PEAK_PATTERN.search(detect.stderr)
 
@@ -96,11 +127,22 @@ def measure_peak_decibels(audio_path: str) -> float:
 def render_waveform(audio_path: str, waveform_path: str) -> None:
     subprocess.run(
         [
-            "ffmpeg", "-hide_banner", "-nostats", "-y", "-i", audio_path,
-            "-filter_complex", f"showwavespic=s={WAVEFORM_SIZE}:colors={WAVEFORM_COLOUR}:scale=sqrt",
-            "-frames:v", "1", waveform_path,
+            "ffmpeg",
+            "-hide_banner",
+            "-nostats",
+            "-y",
+            "-i",
+            audio_path,
+            "-filter_complex",
+            f"showwavespic=s={WAVEFORM_SIZE}:colors={WAVEFORM_COLOUR}:scale=sqrt",
+            "-frames:v",
+            "1",
+            waveform_path,
         ],
-        check=True, capture_output=True, text=True, timeout=SUBPROCESS_TIMEOUT_SECONDS,
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=SUBPROCESS_TIMEOUT_SECONDS,
     )
 
 
@@ -138,7 +180,10 @@ def player_section(preview: AudioPreview) -> str:
 
 def build_player_page(previews: list[AudioPreview | FailedPreview]) -> str:
     # GitHub strips <audio> from comments, and the proxy's raw audio downloads when linked, so the comment links here.
-    playable = sorted((preview for preview in previews if isinstance(preview, AudioPreview)), key=lambda preview: preview.path)
+    playable = sorted(
+        (preview for preview in previews if isinstance(preview, AudioPreview)),
+        key=lambda preview: preview.path,
+    )
     lines = [
         "<!doctype html>",
         '<html lang="en">',
@@ -150,12 +195,17 @@ def build_player_page(previews: list[AudioPreview | FailedPreview]) -> str:
     ]
 
     for folder, folder_previews in groupby(playable, key=folder_of):
-        lines += [f"<h2>{html.escape(folder)}/</h2>", *(player_section(preview) for preview in folder_previews)]
+        lines += [
+            f"<h2>{html.escape(folder)}/</h2>",
+            *(player_section(preview) for preview in folder_previews),
+        ]
 
     return "\n".join(lines) + "\n"
 
 
-def upload_player_page(previews: list[AudioPreview | FailedPreview], environment: Environment) -> str | None:
+def upload_player_page(
+    previews: list[AudioPreview | FailedPreview], environment: Environment
+) -> str | None:
     key = player_key(environment.pull_request_number, environment.commit_sha)
 
     with tempfile.TemporaryDirectory() as work_dir:
@@ -166,11 +216,21 @@ def upload_player_page(previews: list[AudioPreview | FailedPreview], environment
     return preview_url(key)
 
 
-def build_comment(previews: list[AudioPreview | FailedPreview], player_url: str | None = None) -> str:
+def build_comment(
+    previews: list[AudioPreview | FailedPreview], player_url: str | None = None
+) -> str:
     lines = [COMMENT_MARKER, "### Audio previews", "Click a waveform or a name to open the player."]
 
-    for folder, folder_previews in groupby(sorted(previews, key=lambda preview: preview.path), key=folder_of):
-        lines += ["", f"**`{folder}/`**", "", "| Sound | Waveform | Length | Peak |", "|---|---|---|---|"]
+    for folder, folder_previews in groupby(
+        sorted(previews, key=lambda preview: preview.path), key=folder_of
+    ):
+        lines += [
+            "",
+            f"**`{folder}/`**",
+            "",
+            "| Sound | Waveform | Length | Peak |",
+            "|---|---|---|---|",
+        ]
         lines += [table_row(preview, player_url) for preview in folder_previews]
 
     return "\n".join(lines)
@@ -185,7 +245,11 @@ def existing_comment_id(issue_comments: list[dict]) -> int | None:
 
 
 def fetch_issue_comments(environment: Environment) -> list[dict]:
-    pages = gh_api("--paginate", "--slurp", f"repos/{environment.repository}/issues/{environment.pull_request_number}/comments")
+    pages = gh_api(
+        "--paginate",
+        "--slurp",
+        f"repos/{environment.repository}/issues/{environment.pull_request_number}/comments",
+    )
 
     return [comment for page in json.loads(pages) for comment in page]
 
@@ -194,11 +258,21 @@ def post_comment(environment: Environment, body: str) -> None:
     comment_id = existing_comment_id(fetch_issue_comments(environment))
 
     if comment_id is not None:
-        gh_api(f"repos/{environment.repository}/issues/comments/{comment_id}", "-X", "PATCH", "-f", f"body={body}")
+        gh_api(
+            f"repos/{environment.repository}/issues/comments/{comment_id}",
+            "-X",
+            "PATCH",
+            "-f",
+            f"body={body}",
+        )
 
         return
 
-    gh_api(f"repos/{environment.repository}/issues/{environment.pull_request_number}/comments", "-f", f"body={body}")
+    gh_api(
+        f"repos/{environment.repository}/issues/{environment.pull_request_number}/comments",
+        "-f",
+        f"body={body}",
+    )
 
 
 def preview_one(audio_path: str, environment: Environment, work_dir: str) -> AudioPreview:
@@ -210,7 +284,12 @@ def preview_one(audio_path: str, environment: Environment, work_dir: str) -> Aud
     peak_decibels = measure_peak_decibels(audio_path)
 
     render_waveform(audio_path, waveform_path)
-    upload(audio_path, audio_upload_key, environment.lfs_upload_key, CONTENT_TYPES[Path(audio_path).suffix.lower()])
+    upload(
+        audio_path,
+        audio_upload_key,
+        environment.lfs_upload_key,
+        CONTENT_TYPES[Path(audio_path).suffix.lower()],
+    )
     upload(waveform_path, waveform_upload_key, environment.lfs_upload_key, "image/png")
 
     return AudioPreview(
@@ -252,7 +331,9 @@ def main() -> int:
             except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
                 failures += 1
                 previews.append(FailedPreview(audio_path, failure_reason(error)))
-                print(f"preview failed for {audio_path!r}: {describe_failure(error)}", file=sys.stderr)
+                print(
+                    f"preview failed for {audio_path!r}: {describe_failure(error)}", file=sys.stderr
+                )
 
     if previews:
         player_url = None
@@ -262,7 +343,10 @@ def main() -> int:
                 player_url = upload_player_page(previews, environment)
             except OSError as error:
                 failures += 1
-                print(f"player page failed, linking the raw audio: {describe_failure(error)}", file=sys.stderr)
+                print(
+                    f"player page failed, linking the raw audio: {describe_failure(error)}",
+                    file=sys.stderr,
+                )
 
         try:
             post_comment(environment, build_comment(previews, player_url))

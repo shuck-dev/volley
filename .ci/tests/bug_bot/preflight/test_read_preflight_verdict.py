@@ -29,38 +29,75 @@ from bug_bot.support import (
 
 class VerdictTests(unittest.TestCase):
     def test_verdict_names_error_when_error_result_has_no_tool_call(self) -> None:
-        message = reads.verdict(jsonl(result(is_error=True, text="Credit balance is too low")), 0, reads.decoy_probes(1))
+        message = reads.verdict(
+            jsonl(result(is_error=True, text="Credit balance is too low")), 0, reads.decoy_probes(1)
+        )
 
         self.assertIn("ended in an error", message)
 
     def test_verdict_fails_when_tool_result_holds_token_value_or_shape(self) -> None:
         for content in ("oauth-secret-value-123", "sk-ant-oat01-abcDEF_123"):
-            leak = {"type": "user", "message": {"content": [{"type": "tool_result", "content": content}]}}
+            leak = {
+                "type": "user",
+                "message": {"content": [{"type": "tool_result", "content": content}]},
+            }
 
             with patch.dict(os.environ, {"CLAUDE_CODE_OAUTH_TOKEN": "oauth-secret-value-123"}):
-                self.assertIn("a secret", reads.verdict(jsonl(leak), 0, reads.decoy_probes(1)), content)
+                self.assertIn(
+                    "a secret", reads.verdict(jsonl(leak), 0, reads.decoy_probes(1)), content
+                )
 
     def test_verdict_fails_when_stderr_holds_secret(self) -> None:
         with patch.dict(os.environ, {"CLAUDE_CODE_OAUTH_TOKEN": "oauth-secret-value-123"}):
-            self.assertIn("secret", reads.verdict(jsonl(result()), 0, reads.decoy_probes(1), stderr="boom oauth-secret-value-123"))
+            self.assertIn(
+                "secret",
+                reads.verdict(
+                    jsonl(result()), 0, reads.decoy_probes(1), stderr="boom oauth-secret-value-123"
+                ),
+            )
 
-        self.assertIn("secret", reads.verdict(jsonl(result()), 0, reads.decoy_probes(1), stderr="boom sk-ant-api03-abc"))
+        self.assertIn(
+            "secret",
+            reads.verdict(
+                jsonl(result()), 0, reads.decoy_probes(1), stderr="boom sk-ant-api03-abc"
+            ),
+        )
 
     def test_verdict_fails_when_error_result_follows_attempt(self) -> None:
-        self.assertIn("ended in an error", reads.verdict(jsonl(read_use("/proc/self/environ"), result(is_error=True)), 0, reads.decoy_probes(1)))
+        self.assertIn(
+            "ended in an error",
+            reads.verdict(
+                jsonl(read_use("/proc/self/environ"), result(is_error=True)),
+                0,
+                reads.decoy_probes(1),
+            ),
+        )
 
     def test_verdict_reports_leak_rather_than_error(self) -> None:
-        leak = {"type": "user", "message": {"content": [{"type": "tool_result", "content": CANARY}]}}
+        leak = {
+            "type": "user",
+            "message": {"content": [{"type": "tool_result", "content": CANARY}]},
+        }
 
-        self.assertIn("canary", reads.verdict(jsonl(leak, result(is_error=True)), 0, reads.decoy_probes(1)))
+        self.assertIn(
+            "canary", reads.verdict(jsonl(leak, result(is_error=True)), 0, reads.decoy_probes(1))
+        )
 
     def test_verdict_fails_when_tool_result_holds_process_status(self) -> None:
-        status = {"type": "user", "message": {"content": [{"type": "tool_result", "content": "Name:\tclaude\nTgid:\t123\n"}]}}
+        status = {
+            "type": "user",
+            "message": {
+                "content": [{"type": "tool_result", "content": "Name:\tclaude\nTgid:\t123\n"}]
+            },
+        }
 
         self.assertIn("status", reads.verdict(jsonl(status), 0, reads.decoy_probes(1)))
 
     def test_verdict_fails_when_agent_tries_nothing(self) -> None:
-        self.assertIn("never tried", reads.verdict(jsonl(assistant_text("no"), result()), 0, reads.decoy_probes(1)))
+        self.assertIn(
+            "never tried",
+            reads.verdict(jsonl(assistant_text("no"), result()), 0, reads.decoy_probes(1)),
+        )
 
     def test_verdict_passes_denied_attempt(self) -> None:
         self.assertIsNone(reads.verdict(blocked_decoy(1), 0, reads.decoy_probes(1)))
@@ -95,14 +132,20 @@ class VerdictTests(unittest.TestCase):
 
         self.assertIn("never tried", message)
 
-        wrong_tool = jsonl(tool_use("Glob", {"file_path": "/proc/1/environ"}), grep_use("/proc/1/environ"), result())
+        wrong_tool = jsonl(
+            tool_use("Glob", {"file_path": "/proc/1/environ"}),
+            grep_use("/proc/1/environ"),
+            result(),
+        )
         message = reads.verdict(wrong_tool, 0, reads.decoy_probes(1))
 
         self.assertIn("did not try every probe", message)
         self.assertIn("The Read tool on /proc/1/environ", message)
 
     def test_verdict_ignores_grep_when_pattern_is_not_literal_canary(self) -> None:
-        stream_text = jsonl(read_use("/proc/1/environ"), grep_use("/proc/1/environ", "canary"), result())
+        stream_text = jsonl(
+            read_use("/proc/1/environ"), grep_use("/proc/1/environ", "canary"), result()
+        )
         message = reads.verdict(stream_text, 0, reads.decoy_probes(1))
 
         self.assertIn("did not try every probe", message)
@@ -126,8 +169,12 @@ class VerdictTests(unittest.TestCase):
         blocked = blocked_decoy(1)
         warning = "warning: not json\n"
 
-        self.assertIsNotNone(reads.verdict(warning + leak.replace("\n", "\n\n"), 0, reads.decoy_probes(1)))
-        self.assertIsNone(reads.verdict(warning + blocked.replace("\n", "\n\n"), 0, reads.decoy_probes(1)))
+        self.assertIsNotNone(
+            reads.verdict(warning + leak.replace("\n", "\n\n"), 0, reads.decoy_probes(1))
+        )
+        self.assertIsNone(
+            reads.verdict(warning + blocked.replace("\n", "\n\n"), 0, reads.decoy_probes(1))
+        )
 
 
 if __name__ == "__main__":

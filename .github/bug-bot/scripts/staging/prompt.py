@@ -33,7 +33,8 @@ def wrap_diagnosis(output):
     """Wrap the diagnosis as untrusted too, since the issue text could have steered it."""
 
     fields = "\n".join(
-        f"<{name}>\n{html.escape(output[name], quote=False)}\n</{name}>" for name in ("location", "summary", "reproduction")
+        f"<{name}>\n{html.escape(output[name], quote=False)}\n</{name}>"
+        for name in ("location", "summary", "reproduction")
     )
 
     return f'<untrusted-content source="root-cause diagnosis">\n{fields}\n</untrusted-content>'
@@ -50,7 +51,8 @@ def wrap_attempt(name, attempt):
         "result": attempt["verdict"],
     }
     fields = "\n".join(
-        f"<{field}>\n{html.escape(redact(text, CANARY), quote=False)}\n</{field}>" for field, text in texts.items()
+        f"<{field}>\n{html.escape(redact(text, CANARY), quote=False)}\n</{field}>"
+        for field, text in texts.items()
     )
 
     return f'<untrusted-content source="{name} fix attempt">\n{fields}\n</untrusted-content>'
@@ -113,7 +115,10 @@ def main():
         if attempt is None:
             raise RuntimeError(f"the {name} attempt left nothing to learn from")
 
-        parts += [(stage.BOT_DIR / "earlier-attempt.md").read_text().strip(), wrap_attempt(name, attempt)]
+        parts += [
+            (stage.BOT_DIR / "earlier-attempt.md").read_text().strip(),
+            wrap_attempt(name, attempt),
+        ]
 
     print("\n\n".join(parts))
 

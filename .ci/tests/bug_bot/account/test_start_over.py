@@ -31,7 +31,11 @@ class StartOverTests(unittest.TestCase):
 
         identity = ("-c", "user.name=Test", "-c", "user.email=test@example.test")
 
-        for arguments in (("init", "--quiet"), ("add", "--all"), ("commit", "--quiet", "--message", "start")):
+        for arguments in (
+            ("init", "--quiet"),
+            ("add", "--all"),
+            ("commit", "--quiet", "--message", "start"),
+        ):
             workspace_edits.run("git", *identity, *arguments, folder=self.workspace)
 
     def start_over(self):

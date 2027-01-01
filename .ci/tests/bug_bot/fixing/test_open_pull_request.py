@@ -15,7 +15,12 @@ sys.path.insert(0, str(SCRIPTS / "fixing"))
 import open_pull_request
 import patch
 
-PICK = {"id": "uuid-1", "identifier": "SH-1", "title": "Ball Sticks to the Wall", "github_issue": 12}
+PICK = {
+    "id": "uuid-1",
+    "identifier": "SH-1",
+    "title": "Ball Sticks to the Wall",
+    "github_issue": 12,
+}
 RUN_URL = "https://example.test/run/1"
 HEADLINE = "Let the ball leave the wall."
 BULLET = "Freed a ball that touched the wall."
@@ -26,13 +31,25 @@ class TextTests(unittest.TestCase):
         self.assertEqual(open_pull_request.branch_name(PICK), "bug/12-ball-sticks-to-the-wall")
 
     def test_title_uses_change_when_it_is_plain_and_short(self) -> None:
-        self.assertEqual(open_pull_request.commit_subject(PICK, "free the ball from the wall"), "fix: free the ball from the wall")
+        self.assertEqual(
+            open_pull_request.commit_subject(PICK, "free the ball from the wall"),
+            "fix: free the ball from the wall",
+        )
 
     def test_title_falls_back_to_issue_title_when_change_is_unsafe_or_long(self) -> None:
-        for change in ("", "ping @someone", "see www.example.com", "see #4","fixes GH-12", "two\nlines", "a" * 46):
+        for change in (
+            "",
+            "ping @someone",
+            "see www.example.com",
+            "see #4",
+            "fixes GH-12",
+            "two\nlines",
+            "a" * 46,
+        ):
             with self.subTest(change):
-                self.assertEqual(open_pull_request.commit_subject(PICK, change), "fix: ball sticks to the wall")
-
+                self.assertEqual(
+                    open_pull_request.commit_subject(PICK, change), "fix: ball sticks to the wall"
+                )
 
 
 class BodyTests(unittest.TestCase):
@@ -81,14 +98,18 @@ class BodyTests(unittest.TestCase):
 
         for sentence in unsafe:
             with self.subTest(sentence):
-                self.assertEqual(self.bullet_lines(self.body(bullets=[sentence, BULLET])), [f"- {BULLET}"])
+                self.assertEqual(
+                    self.bullet_lines(self.body(bullets=[sentence, BULLET])), [f"- {BULLET}"]
+                )
 
     def test_unsafe_headline_gives_plain_body_without_bullets(self) -> None:
         for headline in ("Thanked @someone.", "", None):
             with self.subTest(headline):
                 body = self.body(headline=headline)
 
-                self.assertTrue(body.startswith(f"{open_pull_request.PLAIN_HEADLINE}\n\n<ins>Notes</ins>\n"))
+                self.assertTrue(
+                    body.startswith(f"{open_pull_request.PLAIN_HEADLINE}\n\n<ins>Notes</ins>\n")
+                )
                 self.assertTrue(body.endswith("Closes #12.\n"))
 
     def test_body_keeps_at_most_five_bullets(self) -> None:
@@ -119,10 +140,22 @@ class PublishTests(unittest.TestCase):
             if "/matching-refs/" in path:
                 longer_name = {"ref": "refs/heads/bug/5-ball-two", "object": {"sha": "other"}}
 
-                return [longer_name, *([{"ref": "refs/heads/bug/5-ball", "object": {"sha": "old"}}] if branch_author else [])]
+                return [
+                    longer_name,
+                    *(
+                        [{"ref": "refs/heads/bug/5-ball", "object": {"sha": "old"}}]
+                        if branch_author
+                        else []
+                    ),
+                ]
 
             if "/commits/" in path:
-                return {"commit": {"author": {"email": branch_author}, "committer": {"email": branch_committer or branch_author}}}
+                return {
+                    "commit": {
+                        "author": {"email": branch_author},
+                        "committer": {"email": branch_committer or branch_author},
+                    }
+                }
 
             self.steps.append("open")
 
@@ -140,12 +173,16 @@ class PublishTests(unittest.TestCase):
             return mock.Mock(returncode=0)
 
         with (
-            mock.patch.object(open_pull_request, "mint_installation_token", return_value="invented"),
+            mock.patch.object(
+                open_pull_request, "mint_installation_token", return_value="invented"
+            ),
             mock.patch.object(open_pull_request, "mask_in_log"),
             mock.patch.object(open_pull_request, "github_api", fake_github_api),
             mock.patch.object(open_pull_request.subprocess, "run", fake_run),
         ):
-            return open_pull_request.publish("1", "key", "shuck-dev/volley", "bug/5-ball", "title", "body")
+            return open_pull_request.publish(
+                "1", "key", "shuck-dev/volley", "bug/5-ball", "title", "body"
+            )
 
     def test_fix_is_pushed_and_opened(self) -> None:
         self.assertEqual(self.publish(), "https://example.test/pull/2")
@@ -166,7 +203,8 @@ class PublishTests(unittest.TestCase):
         cases = {
             "own work": {"branch_author": "someone@example.test"},
             "reworked bot commit": {
-                "branch_author": open_pull_request.BOT_EMAIL, "branch_committer": "someone@example.test",
+                "branch_author": open_pull_request.BOT_EMAIL,
+                "branch_committer": "someone@example.test",
             },
         }
 
@@ -177,21 +215,27 @@ class PublishTests(unittest.TestCase):
                 self.assertEqual(self.steps, ["push", "open"])
 
     def test_pull_request_already_open_is_reported_and_left_alone(self) -> None:
-        self.assertEqual(self.publish(address="https://example.test/pull/1"), "https://example.test/pull/1")
+        self.assertEqual(
+            self.publish(address="https://example.test/pull/1"), "https://example.test/pull/1"
+        )
         self.assertEqual(self.steps, [])
 
 
 class DryRunTests(unittest.TestCase):
     def setUp(self) -> None:
         # A commit hook exports GIT_DIR and its index, which would point these commands at the real repository.
-        clean_environment = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+        clean_environment = {
+            name: value for name, value in os.environ.items() if not name.startswith("GIT_")
+        }
         folder = self.enterContext(tempfile.TemporaryDirectory())
         self.records = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.summary = self.records / "summary.md"
         settings = {"DRY_RUN": "true", "RUN_URL": RUN_URL, "GITHUB_STEP_SUMMARY": str(self.summary)}
 
         self.enterContext(contextlib.chdir(folder))
-        self.enterContext(mock.patch.dict(os.environ, {**clean_environment, **settings}, clear=True))
+        self.enterContext(
+            mock.patch.dict(os.environ, {**clean_environment, **settings}, clear=True)
+        )
 
         for editable in patch.EDITABLE_FOLDERS:
             Path(editable).mkdir(parents=True)
@@ -199,7 +243,16 @@ class DryRunTests(unittest.TestCase):
 
         patch.git("init", "--quiet")
         patch.git("add", "--all")
-        patch.git("-c", "user.name=Test", "-c", "user.email=test@example.test", "commit", "--quiet", "--message", "start")
+        patch.git(
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.test",
+            "commit",
+            "--quiet",
+            "--message",
+            "start",
+        )
 
     def open_dry_run(self, patch_options=("--no-renames",), summary="Wrong flag."):
         """Turn the edits made so far into a patch, put the checkout back and run the script on it."""
@@ -210,18 +263,25 @@ class DryRunTests(unittest.TestCase):
 
         arguments = {
             "pick.json": json.dumps(PICK),
-            "run.json": json.dumps({
-                "structured_output": {
-                    "change": "free the ball", "summary": summary, "headline": HEADLINE, "bullets": [BULLET],
-                },
-            }),
+            "run.json": json.dumps(
+                {
+                    "structured_output": {
+                        "change": "free the ball",
+                        "summary": summary,
+                        "headline": HEADLINE,
+                        "bullets": [BULLET],
+                    },
+                }
+            ),
             "fix.patch": patch_text,
         }
 
         for name, text in arguments.items():
             (self.records / name).write_text(text)
 
-        with mock.patch.object(sys, "argv", ["script", *(str(self.records / name) for name in arguments)]):
+        with mock.patch.object(
+            sys, "argv", ["script", *(str(self.records / name) for name in arguments)]
+        ):
             return open_pull_request.main()
 
     def test_commit_holds_fix_and_new_uid_but_not_proof(self) -> None:
@@ -234,21 +294,40 @@ class DryRunTests(unittest.TestCase):
         author = patch.git("log", "-1", "--format=%an%n%B")
 
         self.assertEqual(code, 0)
-        self.assertEqual(committed, ["scripts/kept.gd", "tests/unit/test_added.gd", "tests/unit/test_added.gd.uid"])
-        self.assertRegex(Path("tests/unit/test_added.gd.uid").read_text(), re.compile(r"\Auid://[a-y0-8]{1,13}\n\Z"))
+        self.assertEqual(
+            committed,
+            ["scripts/kept.gd", "tests/unit/test_added.gd", "tests/unit/test_added.gd.uid"],
+        )
+        self.assertRegex(
+            Path("tests/unit/test_added.gd.uid").read_text(),
+            re.compile(r"\Auid://[a-y0-8]{1,13}\n\Z"),
+        )
         self.assertTrue(author.startswith(f"{open_pull_request.BOT_NAME}\nfix: free the ball\n"))
-        self.assertIn(f"Signed-off-by: {open_pull_request.BOT_NAME} <{open_pull_request.BOT_EMAIL}>", author)
+        self.assertIn(
+            f"Signed-off-by: {open_pull_request.BOT_NAME} <{open_pull_request.BOT_EMAIL}>", author
+        )
         self.assertIn("nothing was pushed", self.summary.read_text())
 
     def test_patch_is_refused_when_it_renames_file_from_outside(self) -> None:
         Path("CODE_STYLE.md").write_text("A line long enough for git to see the rename.\n")
         patch.git("add", "--all")
-        patch.git("-c", "user.name=Test", "-c", "user.email=test@example.test", "commit", "--quiet", "--message", "add")
+        patch.git(
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.test",
+            "commit",
+            "--quiet",
+            "--message",
+            "add",
+        )
 
         Path("CODE_STYLE.md").rename("scripts/moved.gd")
         Path(patch.PROOF_TEST).write_text("extends GutTest\n")
 
-        with self.assertRaisesRegex(RuntimeError, "outside the editable folders \\('CODE_STYLE.md'\\)"):
+        with self.assertRaisesRegex(
+            RuntimeError, "outside the editable folders \\('CODE_STYLE.md'\\)"
+        ):
             self.open_dry_run(patch_options=("--find-renames",))
 
         self.assertFalse(Path("scripts/moved.gd").exists())

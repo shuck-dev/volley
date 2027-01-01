@@ -15,10 +15,22 @@ from usage_limit import LIMIT_SPENT_EXIT, is_limit_spent, record_both_spent
 
 PROBE_SECONDS = 120
 PROBE_COMMAND = [
-    "claude", "-p", "Reply with the word ready.",
-    "--output-format", "stream-json", "--verbose",
-    "--setting-sources", "user,project", "--strict-mcp-config", "--tools", "",
-    "--no-session-persistence", "--model", "haiku", "--max-turns", "1",
+    "claude",
+    "-p",
+    "Reply with the word ready.",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--setting-sources",
+    "user,project",
+    "--strict-mcp-config",
+    "--tools",
+    "",
+    "--no-session-persistence",
+    "--model",
+    "haiku",
+    "--max-turns",
+    "1",
 ]
 
 
@@ -27,7 +39,12 @@ def probe_stream(environment, folder):
 
     try:
         completed = subprocess.run(
-            PROBE_COMMAND, check=False, capture_output=True, text=True, env=environment, cwd=folder,
+            PROBE_COMMAND,
+            check=False,
+            capture_output=True,
+            text=True,
+            env=environment,
+            cwd=folder,
             timeout=PROBE_SECONDS,
         )
     except subprocess.TimeoutExpired as expired:
@@ -41,7 +58,9 @@ def run_preflights(names):
     """Run each preflight in turn and return the first failing exit code, or 0."""
 
     for name in names:
-        code = subprocess.run([sys.executable, str(SCRIPTS / "preflight" / f"{name}.py")], check=False).returncode
+        code = subprocess.run(
+            [sys.executable, str(SCRIPTS / "preflight" / f"{name}.py")], check=False
+        ).returncode
 
         if code:
             return code
@@ -55,7 +74,10 @@ def name_account(account):
 
 
 def switch_to_fallback():
-    print("The main account has spent its usage limit, so this job runs on the fallback account.", flush=True)
+    print(
+        "The main account has spent its usage limit, so this job runs on the fallback account.",
+        flush=True,
+    )
     name_account("fallback")
 
     return 0

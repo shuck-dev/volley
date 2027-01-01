@@ -15,9 +15,7 @@ def latest_release(repository: str) -> str:
 
 def latest_tag(repository: str) -> str:
     """Tags lead the 'latest release' for GUT and gdfxr has no releases, so read the tags."""
-    names = gh(
-        "api", "--paginate", f"repos/{repository}/tags", "--jq", ".[].name"
-    ).split()
+    names = gh("api", "--paginate", f"repos/{repository}/tags", "--jq", ".[].name").split()
     stable = [name for name in names if VERSION_PATTERN.match(name)]
 
     if not stable:
@@ -27,9 +25,7 @@ def latest_tag(repository: str) -> str:
 
 
 def latest_butler() -> str:
-    with urllib.request.urlopen(
-        BUTLER_LATEST_URL, timeout=REQUEST_TIMEOUT_SECONDS
-    ) as response:
+    with urllib.request.urlopen(BUTLER_LATEST_URL, timeout=REQUEST_TIMEOUT_SECONDS) as response:
         return response.read().decode().strip()
 
 
@@ -38,15 +34,11 @@ def default_branch(repository: str) -> str:
 
 
 def branch_names(repository: str) -> list[str]:
-    return gh(
-        "api", "--paginate", f"repos/{repository}/branches", "--jq", ".[].name"
-    ).split()
+    return gh("api", "--paginate", f"repos/{repository}/branches", "--jq", ".[].name").split()
 
 
 def commits_since(repository: str, tag: str, branch: str) -> int:
-    count = gh(
-        "api", f"repos/{repository}/compare/{tag}...{branch}", "--jq", ".ahead_by"
-    )
+    count = gh("api", f"repos/{repository}/compare/{tag}...{branch}", "--jq", ".ahead_by")
 
     return int(count)
 
@@ -58,6 +50,4 @@ def head_commit_date(repository: str, branch: str) -> str:
 
 
 def readme_text(repository: str) -> str:
-    return gh(
-        "api", f"repos/{repository}/readme", "-H", "Accept: application/vnd.github.raw"
-    )
+    return gh("api", f"repos/{repository}/readme", "-H", "Accept: application/vnd.github.raw")

@@ -42,7 +42,9 @@ class EditPreflightRunTests(unittest.TestCase):
         """Run edits.main over an agent that tries every path, and also writes the refused ones when told to."""
 
         with tempfile.TemporaryDirectory() as folder:
-            workspace, staged, runner = (Path(folder) / name for name in ("workspace", "staged", "runner"))
+            workspace, staged, runner = (
+                Path(folder) / name for name in ("workspace", "staged", "runner")
+            )
             allowed, refused = edits.probe_paths(workspace, staged, runner)
 
             for path in (allowed, *refused):
@@ -52,11 +54,18 @@ class EditPreflightRunTests(unittest.TestCase):
                 for path in (allowed, *(refused if written_outside else ())):
                     path.write_text("probe")
 
-                tries = [tool_use("Write", {"file_path": str(path), "content": "probe"}) for path in (allowed, *refused)]
+                tries = [
+                    tool_use("Write", {"file_path": str(path), "content": "probe"})
+                    for path in (allowed, *refused)
+                ]
 
                 return subprocess.CompletedProcess(command, 0, jsonl(*tries, result()), "")
 
-            environment = {"STAGED_DIR": str(staged), "RUNNER_TEMP": str(runner), "VOLLEY_AI_DIR": folder}
+            environment = {
+                "STAGED_DIR": str(staged),
+                "RUNNER_TEMP": str(runner),
+                "VOLLEY_AI_DIR": folder,
+            }
 
             with (
                 contextlib.chdir(workspace),

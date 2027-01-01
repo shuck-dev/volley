@@ -46,7 +46,10 @@ def is_claim(attachment):
 
     prior_state_id = (attachment["metadata"] or {}).get("prior_state_id")
 
-    return attachment["url"].startswith(selection.RUN_ADDRESS_START) and prior_state_id in selection.ELIGIBLE_STATE_IDS
+    return (
+        attachment["url"].startswith(selection.RUN_ADDRESS_START)
+        and prior_state_id in selection.ELIGIBLE_STATE_IDS
+    )
 
 
 def find_claims(api_key):
@@ -113,7 +116,9 @@ def return_stuck_bugs(api_key):
 
                 # A bug holding a document was finished with, and only its return failed.
                 if not selection.has_bot_document(claim["issue"]):
-                    print(record_broken_run(api_key, claim["issue"]["id"], identifier, claim["url"]))
+                    print(
+                        record_broken_run(api_key, claim["issue"]["id"], identifier, claim["url"])
+                    )
 
             delete_claim(api_key, claim)
         except RuntimeError as error:

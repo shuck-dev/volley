@@ -49,7 +49,11 @@ def find_unended_comments(lines, path):
 
         following = candidates[index + 1] if index + 1 < len(candidates) else None
 
-        if following is not None and following.group(1) == candidate.group(1) and following.group(2) == candidate.group(2):
+        if (
+            following is not None
+            and following.group(1) == candidate.group(1)
+            and following.group(2) == candidate.group(2)
+        ):
             continue
 
         found.append(index)

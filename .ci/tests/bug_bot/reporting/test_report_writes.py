@@ -46,7 +46,9 @@ class ReportWriteTests(ReportRunner, unittest.TestCase):
         write_document.assert_not_called()
 
     def test_failed_document_write_is_reported_and_raised(self) -> None:
-        _, summary, _ = self.run_report(dry_run=False, records=True, write_error=RuntimeError("boom"))
+        _, summary, _ = self.run_report(
+            dry_run=False, records=True, write_error=RuntimeError("boom")
+        )
 
         self.assertIsNotNone(self.raised)
         self.assertIn("Linear document write failed", summary)
@@ -58,14 +60,18 @@ class ReportWriteTests(ReportRunner, unittest.TestCase):
         self.assertIn("Linear document written", summary)
 
     def test_secret_found_only_by_report_fails_run(self) -> None:
-        code, summary, write_document = self.run_report(dry_run=False, records=True, title="Leak sk-ant-invented")
+        code, summary, write_document = self.run_report(
+            dry_run=False, records=True, title="Leak sk-ant-invented"
+        )
 
         self.assertEqual(code, 1)
         write_document.assert_called_once()
         self.assertNotIn("sk-ant-invented", summary)
 
     def test_dry_run_that_withholds_text_fails(self) -> None:
-        code, summary, write_document = self.run_report(dry_run=True, records=True, title="Leak sk-ant-invented")
+        code, summary, write_document = self.run_report(
+            dry_run=True, records=True, title="Leak sk-ant-invented"
+        )
 
         self.assertEqual(code, 1)
         self.assertIn(report.WITHHELD_NOTE, summary)

@@ -16,16 +16,11 @@ def godot_status(
     A compat of None means no suite was expected, as in a local run. A suite that did not
     run is blocking, because Ready on an unrun check fails open.
     """
-    blockers = [
-        f"{addon.name} ({addon.declared})" for addon in support if not addon.supported
-    ]
+    blockers = [f"{addon.name} ({addon.declared})" for addon in support if not addon.supported]
     status = None if compat is None else compat.status
 
     if status == "passed" and blockers:
-        verdict = (
-            "Ready (suite passes; addons do not declare support): "
-            f"{', '.join(blockers)}."
-        )
+        verdict = f"Ready (suite passes; addons do not declare support): {', '.join(blockers)}."
     elif status in (None, "passed") and not blockers:
         verdict = f"Ready: every addon supports Godot {target_text}."
     else:
@@ -64,9 +59,7 @@ def render_body(
         files = ", ".join(f"`{file}`" for file in result.pin.files)
 
         if result.error:
-            lines.append(
-                f"| {result.pin.name} | {result.ours} | could not check | {files} | |"
-            )
+            lines.append(f"| {result.pin.name} | {result.ours} | could not check | {files} | |")
 
             continue
 
@@ -75,9 +68,7 @@ def render_body(
         if result.pin.name == "Godot":
             note = f"{godot_status(support, result.latest, compat)} {note}"
 
-        lines.append(
-            f"| {result.pin.name} | {result.ours} | {result.latest} | {files} | {note} |"
-        )
+        lines.append(f"| {result.pin.name} | {result.ours} | {result.latest} | {files} | {note} |")
 
     if support:
         godot = next(result for result in results if result.pin.name == "Godot")

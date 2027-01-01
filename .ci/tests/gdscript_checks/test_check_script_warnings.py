@@ -39,7 +39,7 @@ class FindsDiagnostics(unittest.TestCase):
         lines = [
             "ERROR: Failed loading resource: res://assets/lawn.png",
             "WARNING: something unrelated",
-            "ERROR: Failed to load script \"res://addons/gut/gut.gd\" with error \"Parse error\".",
+            'ERROR: Failed to load script "res://addons/gut/gut.gd" with error "Parse error".',
             "USER ERROR: noise",
             "USER WARNING: noise",
         ]

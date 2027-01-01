@@ -24,9 +24,7 @@ class AddonSupport:
 
 def normalise_range(cell: str) -> str:
     """Reduce a README cell to '4.3 - 4.4' or '4.7', so no upstream text reaches the issue."""
-    bounds = sorted(
-        tuple(int(part) for part in match) for match in MAJOR_MINOR.findall(cell)
-    )
+    bounds = sorted(tuple(int(part) for part in match) for match in MAJOR_MINOR.findall(cell))
 
     if not bounds:
         return ""
@@ -58,9 +56,7 @@ def declared_godot_range(readme: str, addon_version: str) -> str:
 
 def range_covers(declared: str, target: tuple[int, int]) -> bool:
     """True when a declared range such as '4.3.x - 4.4.x' or '4.7.x' includes target."""
-    bounds = [
-        tuple(int(part) for part in match) for match in MAJOR_MINOR.findall(declared)
-    ]
+    bounds = [tuple(int(part) for part in match) for match in MAJOR_MINOR.findall(declared)]
 
     if not bounds:
         return False
@@ -104,22 +100,16 @@ def describe_activity(result: Result) -> tuple[str, str]:
         version_branch = "none"
 
         if branch:
-            version_branch = (
-                f"`{branch}`: {describe_commits(repository, result, branch)}"
-            )
+            version_branch = f"`{branch}`: {describe_commits(repository, result, branch)}"
 
-        default_activity = describe_commits(
-            repository, result, upstream.default_branch(repository)
-        )
+        default_activity = describe_commits(repository, result, upstream.default_branch(repository))
     except (RuntimeError, ValueError):
         return "could not check", "could not check"
 
     return version_branch, default_activity
 
 
-def check_addon_support(
-    results: list[Result], target: tuple[int, int]
-) -> list[AddonSupport]:
+def check_addon_support(results: list[Result], target: tuple[int, int]) -> list[AddonSupport]:
     support = []
 
     for result in results:
@@ -134,9 +124,7 @@ def check_addon_support(
         try:
             readme = upstream.readme_text(result.pin.repository)
         except RuntimeError:
-            support.append(
-                AddonSupport(result.pin.name, result.latest, "could not check", False)
-            )
+            support.append(AddonSupport(result.pin.name, result.latest, "could not check", False))
 
             continue
 

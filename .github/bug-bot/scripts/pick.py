@@ -26,7 +26,8 @@ ISSUE_FIELDS = """
       documents(first: 1, filter: { title: { endsWith: $botDocumentSuffix } }) { nodes { id } }
 """
 
-CANDIDATES_QUERY = """
+CANDIDATES_QUERY = (
+    """
 query($teamKey: String!, $stateIds: [ID!]!, $bugLabel: String!, $botDocumentSuffix: String!, $after: String) {
   issues(first: 100, after: $after, filter: {
     team: { key: { eq: $teamKey } },
@@ -34,19 +35,26 @@ query($teamKey: String!, $stateIds: [ID!]!, $bugLabel: String!, $botDocumentSuff
     labels: { some: { name: { eqIgnoreCase: $bugLabel } } }
   }) {
     pageInfo { hasNextPage endCursor }
-    nodes {""" + ISSUE_FIELDS + """    }
+    nodes {"""
+    + ISSUE_FIELDS
+    + """    }
   }
 }
 """
+)
 
 # A named bug is fetched without the candidate filters, so each rule it fails can be reported.
-NAMED_QUERY = """
+NAMED_QUERY = (
+    """
 query($teamKey: String!, $number: Float!, $botDocumentSuffix: String!) {
   issues(first: 1, filter: { team: { key: { eq: $teamKey } }, number: { eq: $number } }) {
-    nodes {""" + ISSUE_FIELDS + """    }
+    nodes {"""
+    + ISSUE_FIELDS
+    + """    }
   }
 }
 """
+)
 
 IDENTIFIER_SHAPE = re.compile(rf"{selection.TEAM_KEY}-([0-9]+)")
 
@@ -155,8 +163,17 @@ def count_open_bug_pull_requests():
 
     listing = subprocess.run(
         [
-            "gh", "pr", "list", "--state", "open", "--label", selection.BUG_LABEL,
-            "--limit", str(selection.OPEN_PULL_REQUEST_LIMIT), "--json", "number",
+            "gh",
+            "pr",
+            "list",
+            "--state",
+            "open",
+            "--label",
+            selection.BUG_LABEL,
+            "--limit",
+            str(selection.OPEN_PULL_REQUEST_LIMIT),
+            "--json",
+            "number",
         ],
         check=True,
         capture_output=True,

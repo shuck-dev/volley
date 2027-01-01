@@ -32,7 +32,11 @@ def last_agent_text(events):
         body = event.get("message")
 
         if event.get("type") == "assistant" and isinstance(body, dict):
-            blocks = [block for block in body.get("content") or [] if isinstance(block, dict) and block.get("type") == "text"]
+            blocks = [
+                block
+                for block in body.get("content") or []
+                if isinstance(block, dict) and block.get("type") == "text"
+            ]
             text = blocks[-1].get("text", "") if blocks else text
 
         if event.get("type") == "result" and not text:
@@ -60,7 +64,9 @@ def describe_run(exit_code, stdout, stderr, canary, include_text=True):
     events = list(stream_events(stdout))
     results = [event for event in events if event.get("type") == "result"]
     result = results[-1] if results else {}
-    outcome = one_line(f"subtype {result.get('subtype')}, is_error {result.get('is_error')}", canary)
+    outcome = one_line(
+        f"subtype {result.get('subtype')}, is_error {result.get('is_error')}", canary
+    )
     lines = [f"claude exit code: {exit_code}", f"result: {outcome}"]
 
     if include_text:

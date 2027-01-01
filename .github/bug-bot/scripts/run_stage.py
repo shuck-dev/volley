@@ -37,13 +37,23 @@ def permission_flags(stage_name, workspace):
     edits = [f"Edit(/{workspace}/{folder}/**)" for folder in stage["editable"]]
     protected = [f"Edit(/{workspace}/{folder}/**)" for folder in PROTECTED_FOLDERS]
     # A hidden file or folder could hold settings that git or another tool obeys.
-    protected += [f"Edit(/{workspace}/{folder}/**/{name})" for folder in stage["editable"] for name in (".*", ".*/**")]
+    protected += [
+        f"Edit(/{workspace}/{folder}/**/{name})"
+        for folder in stage["editable"]
+        for name in (".*", ".*/**")
+    ]
 
     return [
-        "--tools", stage["tools"],
-        "--allowedTools", *stage["allowed"], *edits,
-        "--disallowedTools", *DENIED, *protected,
-        "--permission-prompts", "none",
+        "--tools",
+        stage["tools"],
+        "--allowedTools",
+        *stage["allowed"],
+        *edits,
+        "--disallowedTools",
+        *DENIED,
+        *protected,
+        "--permission-prompts",
+        "none",
     ]
 
 
@@ -55,7 +65,9 @@ def server_flags(stage_name, workspace):
     if server is None:
         return []
 
-    configuration = {"mcpServers": {SERVER_NAME: {"command": "python3", "args": [str(server), str(workspace)]}}}
+    configuration = {
+        "mcpServers": {SERVER_NAME: {"command": "python3", "args": [str(server), str(workspace)]}}
+    }
 
     return ["--mcp-config", json.dumps(configuration)]
 
@@ -64,21 +76,34 @@ def build_command(stage_name, staged, workspace, max_turns, max_budget):
     stage = STAGES[stage_name]
 
     return [
-        "claude", "-p",
-        "--output-format", "stream-json", "--verbose",
+        "claude",
+        "-p",
+        "--output-format",
+        "stream-json",
+        "--verbose",
         # The staged folder is the working folder, so its project skills load and the checkout's settings stay out.
-        "--setting-sources", "user,project",
-        "--settings", str(BOT_DIR / "settings.json"),
-        "--strict-mcp-config", *server_flags(stage_name, workspace),
-        "--add-dir", str(workspace),
-        "--agents", (staged / AGENTS_FILE).read_text(),
-        "--agent", stage["agent"],
-        "--append-system-prompt-file", str(BOT_DIR / "rules.md"),
+        "--setting-sources",
+        "user,project",
+        "--settings",
+        str(BOT_DIR / "settings.json"),
+        "--strict-mcp-config",
+        *server_flags(stage_name, workspace),
+        "--add-dir",
+        str(workspace),
+        "--agents",
+        (staged / AGENTS_FILE).read_text(),
+        "--agent",
+        stage["agent"],
+        "--append-system-prompt-file",
+        str(BOT_DIR / "rules.md"),
         *permission_flags(stage_name, workspace),
-        "--json-schema", stage["schema"].read_text(),
+        "--json-schema",
+        stage["schema"].read_text(),
         "--no-session-persistence",
-        "--max-turns", max_turns,
-        "--max-budget-usd", max_budget,
+        "--max-turns",
+        max_turns,
+        "--max-budget-usd",
+        max_budget,
     ]
 
 
@@ -111,7 +136,13 @@ def run_claude(command, prompt_file, environment, folder, show_line, seconds):
     # A file takes stderr, as a full pipe that nobody reads would stall the run.
     with open(prompt_file) as prompt, tempfile.TemporaryFile("w+") as errors:
         with subprocess.Popen(
-            command, stdin=prompt, stdout=subprocess.PIPE, stderr=errors, text=True, env=environment, cwd=folder,
+            command,
+            stdin=prompt,
+            stdout=subprocess.PIPE,
+            stderr=errors,
+            text=True,
+            env=environment,
+            cwd=folder,
             # Its own group lets the limit end every process claude started, any of which could hold the stream open.
             start_new_session=True,
         ) as process:
@@ -126,7 +157,9 @@ def run_claude(command, prompt_file, environment, folder, show_line, seconds):
                 limit.cancel()
 
         errors.seek(0)
-        completed = subprocess.CompletedProcess(command, process.returncode, "".join(lines), errors.read())
+        completed = subprocess.CompletedProcess(
+            command, process.returncode, "".join(lines), errors.read()
+        )
 
     return completed, timed_out.is_set()
 
@@ -134,7 +167,10 @@ def run_claude(command, prompt_file, environment, folder, show_line, seconds):
 def billable_tokens(usage):
     """Count the tokens that draw on the subscription, leaving out cheap cache reads."""
 
-    return sum(usage.get(field, 0) for field in ("input_tokens", "output_tokens", "cache_creation_input_tokens"))
+    return sum(
+        usage.get(field, 0)
+        for field in ("input_tokens", "output_tokens", "cache_creation_input_tokens")
+    )
 
 
 def last_assistant_text(messages):
@@ -142,7 +178,9 @@ def last_assistant_text(messages):
         if message.get("type") != "assistant":
             continue
 
-        texts = [block["text"] for block in message["message"]["content"] if block.get("type") == "text"]
+        texts = [
+            block["text"] for block in message["message"]["content"] if block.get("type") == "text"
+        ]
 
         if texts:
             return "\n".join(texts)
@@ -179,12 +217,17 @@ def summarise_run(stream_text, timed_out=False):
     result = results[-1] if results else unfinished
     usage = result.get("usage") or {}
     first_turn = next((message for message in messages if message.get("type") == "assistant"), None)
-    start = next((message for message in messages if message.get("type") == "system" and "model" in message), {})
+    start = next(
+        (message for message in messages if message.get("type") == "system" and "model" in message),
+        {},
+    )
 
     return {
         "model": start.get("model", "unknown model"),
         "failed_servers": [
-            server["name"] for server in start.get("mcp_servers") or [] if server.get("status") == "failed"
+            server["name"]
+            for server in start.get("mcp_servers") or []
+            if server.get("status") == "failed"
         ],
         "subtype": result["subtype"],
         "failed": result["is_error"] and result["subtype"] not in CAP_SUBTYPES,
@@ -209,13 +252,19 @@ def withhold_secrets(run):
 def loggable(stderr):
     """Return stderr redacted for the public log, each line prefixed so none is a workflow command."""
 
-    return "".join(f"claude stderr: {public_line(line)}\n" for line in redact(stderr, CANARY).splitlines())
+    return "".join(
+        f"claude stderr: {public_line(line)}\n" for line in redact(stderr, CANARY).splitlines()
+    )
 
 
 def lacks_answer(run):
     """Return whether an uncapped, error-free run ended without its structured answer."""
 
-    return not run["failed"] and run["subtype"] not in CAP_SUBTYPES and run["structured_output"] is None
+    return (
+        not run["failed"]
+        and run["subtype"] not in CAP_SUBTYPES
+        and run["structured_output"] is None
+    )
 
 
 def leave_to_fallback():
@@ -224,7 +273,9 @@ def leave_to_fallback():
     with open(os.environ["GITHUB_OUTPUT"], "a") as output_file:
         output_file.write("account_spent=true\n")
 
-    print("This account has spent its usage limit, so the stage starts again on the fallback account.")
+    print(
+        "This account has spent its usage limit, so the stage starts again on the fallback account."
+    )
 
     return 0
 
@@ -234,7 +285,11 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     staged = Path(os.environ["STAGED_DIR"])
     command = build_command(
-        os.environ["STAGE"], staged, Path.cwd(), os.environ["MAX_TURNS"], os.environ["MAX_BUDGET_USD"]
+        os.environ["STAGE"],
+        staged,
+        Path.cwd(),
+        os.environ["MAX_TURNS"],
+        os.environ["MAX_BUDGET_USD"],
     )
     completed, timed_out = run_claude(
         command,
@@ -274,16 +329,22 @@ def main():
     if run["failed_servers"]:
         print("::error::The run_tests tool did not start, so the agent could not run its tests.")
 
-    usage = f"{run['num_turns']} turns, {run['billable_tokens']} billable tokens, ${run['cost_usd']}"
+    usage = (
+        f"{run['num_turns']} turns, {run['billable_tokens']} billable tokens, ${run['cost_usd']}"
+    )
     print(f"{run['subtype']}: {usage}, {run['model']}.")
 
     if run["withheld"]:
-        print("::error::The stage's text held something that looks like a secret, so it was withheld.")
+        print(
+            "::error::The stage's text held something that looks like a secret, so it was withheld."
+        )
 
         return 1
 
     if lacks_answer(run):
-        print("::error::The stage finished without a structured answer, so there is nothing to report.")
+        print(
+            "::error::The stage finished without a structured answer, so there is nothing to report."
+        )
 
         return 1
 

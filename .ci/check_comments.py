@@ -43,39 +43,57 @@ def main(arguments):
 
         for index in find_split_sentences(lines, path):
             failed = True
-            print(f"{path}:{index + 1}: comment line ends mid-sentence, keep whole sentences per line: {lines[index].strip()}")
+            print(
+                f"{path}:{index + 1}: comment line ends mid-sentence, keep whole sentences per line: {lines[index].strip()}"
+            )
 
         for index in find_unended_comments(lines, path):
             failed = True
-            print(f"{path}:{index + 1}: comment line does not end with a full stop, end the sentence: {lines[index].strip()}")
+            print(
+                f"{path}:{index + 1}: comment line does not end with a full stop, end the sentence: {lines[index].strip()}"
+            )
 
         for index in find_misplaced_issue_references(lines, path):
             failed = True
-            print(f"{path}:{index + 1}: issue reference goes last before the full stop, after a comma, or right after todo: {lines[index].strip()}")
+            print(
+                f"{path}:{index + 1}: issue reference goes last before the full stop, after a comma, or right after todo: {lines[index].strip()}"
+            )
 
         for index in find_unnumbered_todos(lines, path):
             failed = True
-            print(f"{path}:{index + 1}: todo carries an issue number, write todo: #N and what is left: {lines[index].strip()}")
+            print(
+                f"{path}:{index + 1}: todo carries an issue number, write todo: #N and what is left: {lines[index].strip()}"
+            )
 
         for index in find_shouty_todos(lines, path):
             failed = True
-            print(f"{path}:{index + 1}: todo is lowercase, write todo: #N and what is left: {lines[index].strip()}")
+            print(
+                f"{path}:{index + 1}: todo is lowercase, write todo: #N and what is left: {lines[index].strip()}"
+            )
 
         for index in find_linear_ids(lines, path):
             failed = True
-            print(f"{path}:{index + 1}: comment names a Linear id, cite the GitHub issue as #N instead: {lines[index].strip()}")
+            print(
+                f"{path}:{index + 1}: comment names a Linear id, cite the GitHub issue as #N instead: {lines[index].strip()}"
+            )
 
         for index in find_semicolons(lines, path):
             failed = True
-            print(f"{path}:{index + 1}: comment uses a semicolon, split it into sentences: {lines[index].strip()}")
+            print(
+                f"{path}:{index + 1}: comment uses a semicolon, split it into sentences: {lines[index].strip()}"
+            )
 
         for index in find_colons(lines, path):
             failed = True
-            print(f"{path}:{index + 1}: comment uses a colon, say it as a plain sentence: {lines[index].strip()}")
+            print(
+                f"{path}:{index + 1}: comment uses a colon, say it as a plain sentence: {lines[index].strip()}"
+            )
 
         for index in find_long_multi_sentence(lines, path):
             failed = True
-            print(f"{path}:{index + 1}: long comment holds several sentences, give each its own line: {lines[index].strip()}")
+            print(
+                f"{path}:{index + 1}: long comment holds several sentences, give each its own line: {lines[index].strip()}"
+            )
 
         for index in find_multiline_var_docs(lines, path):
             failed = True
@@ -95,11 +113,15 @@ def main(arguments):
 
         for index in find_section_dividers(lines, path):
             failed = True
-            print(f"{path}:{index + 1}: section divider, let the names do the grouping: {lines[index].strip()}")
+            print(
+                f"{path}:{index + 1}: section divider, let the names do the grouping: {lines[index].strip()}"
+            )
 
         for index in find_test_headers(lines, path):
             failed = True
-            print(f"{path}:{index + 1}: test header comment, attach a why to the line it explains or drop it: {lines[index].strip()}")
+            print(
+                f"{path}:{index + 1}: test header comment, attach a why to the line it explains or drop it: {lines[index].strip()}"
+            )
 
         header_starts = set()
 

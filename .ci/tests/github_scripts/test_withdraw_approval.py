@@ -62,7 +62,9 @@ class WithdrawTests(unittest.TestCase):
     def run_main(self, reason: str, dismissal_exit: int = 0, action: str = "dequeued") -> int:
         with (
             patch.dict("os.environ", {**ENVIRONMENT, "ACTION": action, "REASON": reason}),
-            patch.object(bot_review, "dismiss_own_approvals", return_value=dismissal_exit) as dismiss,
+            patch.object(
+                bot_review, "dismiss_own_approvals", return_value=dismissal_exit
+            ) as dismiss,
             patch.object(bot_review, "sync_label") as label_sync,
             patch("builtins.print") as printed,
         ):
@@ -74,7 +76,9 @@ class WithdrawTests(unittest.TestCase):
 
         return exit_code
 
-    def test_withdrawal_keeps_approval_and_logs_reason_when_reason_is_not_failed_checks(self) -> None:
+    def test_withdrawal_keeps_approval_and_logs_reason_when_reason_is_not_failed_checks(
+        self,
+    ) -> None:
         for reason in KEPT_REASONS:
             with self.subTest(reason=reason):
                 self.assertEqual(self.run_main(reason), 0)
@@ -82,7 +86,9 @@ class WithdrawTests(unittest.TestCase):
                 self.label_sync.assert_not_called()
                 self.assertIn(repr(reason), self.log)
 
-    def test_withdrawal_dismisses_with_failed_checks_message_and_syncs_label_when_checks_fail(self) -> None:
+    def test_withdrawal_dismisses_with_failed_checks_message_and_syncs_label_when_checks_fail(
+        self,
+    ) -> None:
         self.assertEqual(self.run_main("CI_FAILURE"), 0)
 
         request = self.dismiss.call_args.args[1]
@@ -94,7 +100,9 @@ class WithdrawTests(unittest.TestCase):
         self.assertEqual(self.run_main("CI_FAILURE", dismissal_exit=1), 1)
         self.label_sync.assert_called_once()
 
-    def test_withdrawal_dismisses_with_draft_message_when_pull_request_returns_to_draft(self) -> None:
+    def test_withdrawal_dismisses_with_draft_message_when_pull_request_returns_to_draft(
+        self,
+    ) -> None:
         self.assertEqual(self.run_main("", action="converted_to_draft"), 0)
 
         request = self.dismiss.call_args.args[1]
@@ -133,7 +141,9 @@ class WithdrawTests(unittest.TestCase):
 
         return dismissed
 
-    def test_withdrawal_keeps_label_and_newer_approval_when_approval_is_posted_in_draft(self) -> None:
+    def test_withdrawal_keeps_label_and_newer_approval_when_approval_is_posted_in_draft(
+        self,
+    ) -> None:
         reviews = [approval(1, BEFORE), approval(2, AFTER)]
         labels = [{"name": sync.LABEL_NAME}]
 
@@ -227,7 +237,10 @@ class FailureMessageTests(unittest.TestCase):
 
     def test_dismissal_leaves_approval_of_person_alone(self) -> None:
         request = bot_review.Request("7", bot_review.DISMISS, "", "owner/repo", BOT)
-        persons = [{**approval(1, BEFORE), "user": {"login": "someone"}}, {**approval(2, BEFORE), "user": None}]
+        persons = [
+            {**approval(1, BEFORE), "user": {"login": "someone"}},
+            {**approval(2, BEFORE), "user": None},
+        ]
 
         with (
             patch.object(bot_review, "list_reviews", return_value=[*persons, approval(3, BEFORE)]),
@@ -241,7 +254,9 @@ class FailureMessageTests(unittest.TestCase):
         request = bot_review.Request("7", "REQUEST_CHANGES", "Needs work.", "owner/repo", BOT)
 
         with (
-            patch.object(bot_review, "github_api", side_effect=[{"head": {"sha": HEAD}}, None]) as github_api,
+            patch.object(
+                bot_review, "github_api", side_effect=[{"head": {"sha": HEAD}}, None]
+            ) as github_api,
             patch("builtins.print"),
         ):
             bot_review.post_review("token", request)

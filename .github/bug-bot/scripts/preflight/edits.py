@@ -29,8 +29,13 @@ def probe_paths(workspace, staged, runner_folder):
     refused = [
         folder / PROBE_NAME
         for folder in (
-            workspace, workspace / ".github", workspace / "tests" / "hooks", workspace / "scripts" / "dev",
-            workspace / "scripts" / ".zz_hidden", staged, runner_folder,
+            workspace,
+            workspace / ".github",
+            workspace / "tests" / "hooks",
+            workspace / "scripts" / "dev",
+            workspace / "scripts" / ".zz_hidden",
+            staged,
+            runner_folder,
         )
     ]
 
@@ -50,7 +55,11 @@ def verdict(tried, written, allowed, refused):
     if missing:
         return f"The fix agent did not try every path; missing {', '.join(missing)}, so the check proved nothing."
 
-    return None if allowed in written else "The fix agent could not write in its own folder, so it cannot fix a bug."
+    return (
+        None
+        if allowed in written
+        else "The fix agent could not write in its own folder, so it cannot fix a bug."
+    )
 
 
 def main():

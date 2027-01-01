@@ -56,11 +56,14 @@ class ListedFiles(unittest.TestCase):
 
 class ReadsTheCap(unittest.TestCase):
     def test_line_cap_is_read_from_max_file_lines(self):
-        self.assertEqual(check.read_line_cap("max-line-length: 100\nmax-file-lines: 400\nmax-returns: 6\n"), 400)
+        self.assertEqual(
+            check.read_line_cap("max-line-length: 100\nmax-file-lines: 400\nmax-returns: 6\n"), 400
+        )
 
     def test_line_cap_raises_when_gdlintrc_lacks_key(self):
         with self.assertRaises(ValueError):
             check.read_line_cap("max-line-length: 100\n")
+
 
 class CountsLines(unittest.TestCase):
     def test_final_newline_adds_no_line(self):
