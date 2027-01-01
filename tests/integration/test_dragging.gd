@@ -2,7 +2,11 @@ extends GutTest
 
 const COURT_OFFSET: Vector2 = Vector2(50, -25)
 const BESIDE_COURT_OFFSET: Vector2 = Vector2(1200, 0)
+const SECOND_BALL_OFFSET: Vector2 = Vector2(150, 0)
 const LANDING_TOLERANCE: Vector2 = Vector2(5, 5)
+
+# The furthest from the cursor that a held ball sits, in pixels.
+const HAND_REACH: float = 30.0
 
 var _venue: Venue
 var _court: Court
@@ -66,6 +70,35 @@ func test_drag_ball_to_court_twice() -> void:
 	)
 
 	assert_eq(balls_for_key.size(), 1)
+
+
+func test_sweep_up_second_ball_and_drop_both_in_venue() -> void:
+	VenueTestHelpers.own_upgrades([UpgradeManager.PLUCK_CAPACITY_KEY] as Array[StringName])
+
+	var first_key: String = _put_ball_in_play_at_court_centre().ball_key
+
+	var second_ball: Ball = BallTestHelpers.put_ball_in_play(
+		"ball_alpha", _court_position(SECOND_BALL_OFFSET), Vector2.ZERO
+	)
+
+	var second_key: String = second_ball.ball_key
+
+	await InputTestHelpers.press_at(self, _screen_position_beside_court(Vector2.ZERO))
+
+	InputTestHelpers.move_to(_screen_position_beside_court(SECOND_BALL_OFFSET))
+
+	await get_tree().process_frame
+
+	await InputTestHelpers.release_at(self, _screen_position_beside_court(BESIDE_COURT_OFFSET))
+
+	for ball_key: String in [first_key, second_key]:
+		var resting: Ball = BallTracker.get_ball_for_key(ball_key)
+
+		assert_not_null(resting, "both balls leave the hand")
+		assert_eq(resting.play_state, Ball.PlayState.OUT_REST)
+		assert_almost_eq(
+			resting.global_position.x, _court_position(BESIDE_COURT_OFFSET).x, HAND_REACH
+		)
 
 
 func _put_ball_in_play_at_court_centre() -> Ball:
