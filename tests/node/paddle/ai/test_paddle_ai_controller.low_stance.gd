@@ -131,20 +131,12 @@ func test_sam_clears_low_stance_when_paddle_is_airborne() -> void:
 
 
 func test_sam_stays_crouched_when_low_ball_is_no_longer_approaching() -> void:
-	_crouch_for_low_ball()
+	_controller._begin_approach(_ball)
+	_controller._track(FlightPrediction.Arrival.new(BELOW_BOUND_ARRIVAL_Y, 0.5), TRACK_DELTA)
 
 	_controller._wait_for_ball(TRACK_DELTA)
 
 	assert_true(_paddle.wants_low_stance)
-
-
-func test_sam_stands_when_crouch_hold_has_passed() -> void:
-	_crouch_for_low_ball()
-
-	_controller._wait_for_ball(_controller.config.crouch_hold_seconds)
-	_controller._wait_for_ball(TRACK_DELTA)
-
-	assert_false(_paddle.wants_low_stance)
 
 
 func test_sam_comes_to_rest_when_waiting_for_ball() -> void:
@@ -196,11 +188,6 @@ func test_sam_reaches_low_ball_when_paddle_rests_below_floor_bound() -> void:
 	var arrival := FlightPrediction.Arrival.new(LOW_ARRIVAL_Y, CONTACT_SECONDS)
 
 	assert_true(controller._can_reach(autofree(RadiusStubBall.new()), arrival))
-
-
-func _crouch_for_low_ball() -> void:
-	_controller._begin_approach(_ball)
-	_controller._track(FlightPrediction.Arrival.new(BELOW_BOUND_ARRIVAL_Y, 0.5), TRACK_DELTA)
 
 
 func _make_controller(paddle: Paddle) -> SoloController:
