@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fails non-zero when any staged (or diff-listed) binary file exceeds the threshold.
+# Rejects staged (or diff-listed) source art files, and binary files over the size limit.
 # Called by the lefthook pre-commit command and the CI workflow.
 
 set -euo pipefail
@@ -16,11 +16,23 @@ if [[ "${1:-}" == "--diff" ]]; then
 fi
 
 get_files() {
+    # -z keeps git from quoting a non-ASCII name, which would hide its extension.
     if [[ "$mode" == "staged" ]]; then
-        git diff --cached --name-only --diff-filter=d
+        git diff --cached --name-only -z --diff-filter=d
     else
-        git diff --name-only --diff-filter=d "${base_reference}...HEAD"
+        git diff --name-only -z --diff-filter=d "${base_reference}...HEAD"
     fi
+}
+
+is_source_art() {
+    local lowercase_path
+    lowercase_path=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')
+
+    case "$lowercase_path" in
+        *.psd | *.psb | *.ase | *.aseprite | *.kra | *.clip | *.procreate | *.xcf) return 0 ;;
+    esac
+
+    return 1
 }
 
 is_lfs_pointer() {
@@ -46,15 +58,23 @@ get_size() {
     fi
 }
 
-failed=0
+found_source_art=0
+found_large_file=0
 
-while IFS= read -r file; do
+while IFS= read -r -d '' file; do
     [[ -z "$file" ]] && continue
 
     case "$file" in
         *.import)  continue ;;
         addons/*)  continue ;;
     esac
+
+    # Runs before the pointer skip, since source art in LFS is rejected too.
+    if is_source_art "$file"; then
+        printf 'error: %s is a source art file\n' "$file" >&2
+        found_source_art=1
+        continue
+    fi
 
     if is_lfs_pointer "$file"; then
         continue
@@ -65,13 +85,20 @@ while IFS= read -r file; do
     if (( size > THRESHOLD_BYTES )); then
         size_kb=$(( size / 1024 ))
         printf 'error: %s is %dKB, exceeds %dKB limit\n' "$file" "$size_kb" "$THRESHOLD_KB" >&2
-        failed=1
+        found_large_file=1
     fi
 done < <(get_files)
 
-if (( failed )); then
+if (( found_source_art )); then
+    printf '\nSource art stays out of the repo and goes on Proton Drive.\n' >&2
+    printf 'See "Source files" in docs/process/art/tech-pipeline.md.\n' >&2
+fi
+
+if (( found_large_file )); then
     printf '\nLarge binaries must be tracked via Git LFS, not committed directly.\n' >&2
     printf 'Run: git lfs track <pattern>\n' >&2
+fi
 
+if (( found_source_art || found_large_file )); then
     exit 1
 fi
