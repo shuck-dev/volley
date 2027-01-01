@@ -13,7 +13,7 @@ Cloudflare Worker). One backend, two directory-keyed classes. The repo holds LFS
 | Class | Directory | Needed to run the game? | Fetched by default? |
 |---|---|---|---|
 | Assets | `assets/` (sprites, audio, imported game content) | Yes | Yes, on build/run/CI |
-| Concepts | `concepts/` (concept art, reference, PSDs) | No | No, opt-in only |
+| Concepts | `concepts/` (concept art, reference) | No | No, opt-in only |
 
 - **Assets** pull transparently via `git lfs pull` on the run/build path. CI fetches them as a build step.
 - **Concepts** are excluded from the default fetch; pulled only on demand with
