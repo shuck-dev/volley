@@ -20,7 +20,7 @@ extends Control
 ## The volley count on the scoreboard.
 @export var volley_counter: VolleyCounter
 
-## Lets the player play as Sam.
+## Turns Helping Hand on and off.
 @export var helping_hand_button: HelpingHandButton
 
 ## Pops a tag when who plays Sam changes.

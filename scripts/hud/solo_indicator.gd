@@ -24,4 +24,4 @@ func setup(solo_controller: SoloController) -> void:
 
 
 func _on_solo_toggled(is_alone: bool) -> void:
-	tag.pop("Sam plays alone" if is_alone else "You play as Sam", anchor)
+	tag.pop("Helping Hand off" if is_alone else "Helping Hand on", anchor)

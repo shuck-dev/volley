@@ -1,4 +1,4 @@
-## The interface button that lets the player play as Sam, pressed in while they do.
+## The button that turns Helping Hand on and off, pressed in while it is on.
 
 class_name HelpingHandButton
 extends Button

@@ -19,7 +19,7 @@ func after_each() -> void:
 	await get_tree().process_frame
 
 
-func test_press_helping_hand_key_and_see_tag_say_who_plays_sam() -> void:
+func test_press_helping_hand_key_and_see_tag_say_on_then_off() -> void:
 	VenueTestHelpers.own_upgrades([UpgradeManager.HELPING_HAND_KEY])
 
 	var tag: BarTag = VenueTestHelpers.find_in_venue(_venue, "SoloTag")
@@ -27,11 +27,11 @@ func test_press_helping_hand_key_and_see_tag_say_who_plays_sam() -> void:
 	await InputTestHelpers.hold_key(self, KEY_SPACE, 1)
 
 	assert_true(tag.visible)
-	assert_eq(tag.label.text, "You play as Sam")
+	assert_eq(tag.label.text, "Helping Hand on")
 
 	await InputTestHelpers.hold_key(self, KEY_SPACE, 1)
 
-	assert_eq(tag.label.text, "Sam plays alone")
+	assert_eq(tag.label.text, "Helping Hand off")
 
 
 func test_serve_ball_and_see_sam_return_it() -> void:

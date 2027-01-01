@@ -116,7 +116,7 @@ size_flags_vertical = 4
 focus_mode = 0
 theme_type_variation = &"BarButton"
 toggle_mode = true
-text = "Play as Sam"
+text = "Helping Hand"
 script = ExtResource("29_helping_hand_button")
 
 [node name="RecruitPanel" parent="ActionZone" unique_id=1288823691 instance=ExtResource("18_recruit")]
