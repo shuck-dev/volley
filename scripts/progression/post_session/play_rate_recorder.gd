@@ -17,7 +17,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	var ball_count: int = BallTracker.count_owned_balls_in_play()
 
-	# Unless the dog refills the feeder, time away skips idle time, so counting it cuts pay twice.
+	# The rate is soul per second of play, so idle time stays out of it.
 	if ball_count == 0:
 		return
 
