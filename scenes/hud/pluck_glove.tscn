@@ -67,8 +67,8 @@ offset = Vector2(-38, -54)
 
 [node name="HeldHalo" type="Node2D" parent="Hands/HaloHand" unique_id=1694001489]
 show_behind_parent = true
-position = Vector2(-30, -14)
-rotation = -0.35
+position = Vector2(-24, 10)
+rotation = -0.15
 script = ExtResource("6_halo")
 ring_radii = Vector2(34, 11)
 band_width = 6.0
