@@ -100,7 +100,7 @@ Sister to the Practice Ball. Both teach reading an unpredictable ball: the Pract
 ## Pluck
 
 Role: cursor gear
-Zach's glove, worn by the cursor.
+Zach's glove, worn by the cursor. Pluck lets the player take a ball out of a rally by hand. The rest of this ladder is planned.
 
 ```mermaid
 graph TD

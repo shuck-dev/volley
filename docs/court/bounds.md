@@ -32,7 +32,7 @@ Balls can rest anywhere on the venue floor. The shop, workshop, and kit zones ab
 
 ## Drag-out distinguished from miss
 
-A live ball pulled mid-rally back onto the rack is not a miss; the ball enters the inactive state cleanly and the rally continues with whatever balls remain. A live ball dropped outside the court without landing on the rack also drops cleanly: it becomes a throw, and the rally counter is unchanged. It rejoins the rally on reaching the court and otherwise rests on the venue floor. Only crossing a side band fires a miss.
+Where the player owns Pluck, they can pull a live ball out of a rally. A live ball pulled mid-rally back onto the rack is not a miss; the ball enters the inactive state cleanly and the rally continues with whatever balls remain. A live ball dropped outside the court without landing on the rack also drops cleanly: it becomes a throw, and the rally counter is unchanged. It rejoins the rally on reaching the court and otherwise rests on the venue floor. Only crossing a side band fires a miss.
 
 ## Temporary balls
 
