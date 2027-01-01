@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Post the volley-reviewer bot's synthesis review on a PR, or with DISMISS dismiss and hide its own APPROVED reviews.
-# Inputs come from the environment as its workflows set them. --dry-run plans, --withdraw takes approval back.
+# Post the volley-reviewer bot's review on a PR, or with DISMISS dismiss and hide its APPROVED ones.
+# Workflows set the inputs in the environment. --dry-run plans, --withdraw takes approval back.
 import json
 import os
 import re

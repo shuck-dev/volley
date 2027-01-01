@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Reject a tracked Python file longer than the line cap gdlintrc sets for GDScript.
-A file in OVER_CAP carries its current length, so a change in length fails until the number is updated."""
+A file in OVER_CAP carries its current length,
+so a change in length fails until the number is updated."""
 
 import re
 import subprocess
@@ -50,11 +51,15 @@ def violations(line_counts, cap, ceilings):
 
 
 def listed_file_messages(path, count, cap, ceiling):
-    """Return the messages for a file in OVER_CAP whose length is not its ceiling, or is not over the cap."""
+    """Return the messages for a file in OVER_CAP whose
+    length is not its ceiling, or is not over the cap."""
 
     if count <= cap:
         return [
-            f"{path}: {count} lines, at or under the {cap} line cap, remove it from the list in {LIST_LOCATION}"
+            (
+                f"{path}: {count} lines, at or under the {cap} line "
+                f"cap, remove it from the list in {LIST_LOCATION}"
+            )
         ]
 
     if count > ceiling:

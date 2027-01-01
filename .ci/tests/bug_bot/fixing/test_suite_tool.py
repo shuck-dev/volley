@@ -95,7 +95,7 @@ class ServerTests(unittest.TestCase):
 
 class ProveEditsTests(unittest.TestCase):
     def setUp(self) -> None:
-        # A commit hook exports GIT_DIR and its index, which would point these commands at the real repository.
+        # A commit hook's GIT_DIR and index would point these commands at the real repository.
         clean = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
         workspace = self.enterContext(tempfile.TemporaryDirectory())
         self.records = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -181,8 +181,10 @@ class ProveEditsTests(unittest.TestCase):
 class ReadableTests(unittest.TestCase):
     def test_lefthook_lines_are_dropped_and_findings_kept(self) -> None:
         output = (
-            "│  gut (skip) name\nscripts/a.gd:3: add a blank line above: if x:\n\nexit status 1│  ruff (skip) no files\n"
-            "  ────────\nsummary: (done in 0.85 seconds)\n✓ gdlint (0.20 seconds)\n✗ blank-lines (0.02 seconds)\n"
+            "│  gut (skip) name\nscripts/a.gd:3: add a blank line "
+            "above: if x:\n\nexit status 1│  ruff (skip) no files\n"
+            "  ────────\nsummary: (done in 0.85 seconds)\n"
+            "✓ gdlint (0.20 seconds)\n✗ blank-lines (0.02 seconds)\n"
         )
 
         self.assertEqual(

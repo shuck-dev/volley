@@ -1,5 +1,7 @@
 line-length = 100
 
 [lint]
+# Catches what ruff format leaves long, such as strings and comments.
+extend-select = ["E501"]
 # The stop-word lists read better as one string than as a quoted list.
 ignore = ["SIM905"]

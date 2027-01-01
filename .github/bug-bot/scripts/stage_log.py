@@ -1,4 +1,5 @@
-"""Describe a stage's tool calls for the public log, leaving out the model's words and any file contents."""
+"""Describe a stage's tool calls for the public log,
+leaving out the model's words and any file contents."""
 
 import json
 
@@ -19,7 +20,8 @@ MAX_CALL_LENGTH = 200
 
 
 def public_line(text):
-    """Return the text as one redacted line that the runner cannot read as a workflow command once prefixed."""
+    """Return the text as one redacted line that the runner
+    cannot read as a workflow command once prefixed."""
 
     printable = "".join(
         character if character.isprintable() else " " for character in redact(text, CANARY)
@@ -62,7 +64,8 @@ class StageLog:
         self.call_count = 0
 
     def show(self, line):
-        """Print the line's tool calls, passing over a line of any other shape so the log never ends a run."""
+        """Print the line's tool calls, passing over a line
+        of any other shape so the log never ends a run."""
 
         try:
             descriptions = [describe_call(call, self.workspace) for call in tool_calls(line)]

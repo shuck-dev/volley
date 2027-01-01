@@ -1,5 +1,6 @@
 """Judge and describe the bot's attempts at a fix, from the files the fix and prove jobs leave.
-A folder of attempts holds a folder for each, named after it, with the files of both jobs side by side."""
+A folder of attempts holds a folder for each,
+named after it, with the files of both jobs side by side."""
 
 import json
 import sys
@@ -12,7 +13,7 @@ from run_record import bot_tried, fenced
 ATTEMPT_NAMES = ("first", "second")
 RUN_FILE = "run.json"
 PATCH_FILE = "fix.patch"
-# The fix job writes the verdict when it has no patch, and the prove job writes the proof when it has one.
+# The fix job writes the verdict when it has no patch, and the prove job the proof when it has one.
 VERDICT_FILE = "verdict.txt"
 PROOF_FILE = "proof.txt"
 PATCH_LIMIT = 20000
@@ -25,7 +26,8 @@ def is_fixed(run):
 
 
 def is_worth_another_attempt(run):
-    """Return whether a fresh attempt could do better than one with no usable patch, unless it gave up for a reason."""
+    """Return whether a fresh attempt could do better than one
+    with no usable patch, unless it gave up for a reason."""
 
     return run is None or run["structured_output"] is None or is_fixed(run)
 
@@ -40,7 +42,10 @@ def fix_summary(run):
     tokens = f"Billable tokens: {run['billable_tokens']}."
 
     if run["withheld"]:
-        return f"The fix stage's text held something that looks like a secret, so it was withheld.\n\n{tokens}"
+        return (
+            "The fix stage's text held something that looks "
+            f"like a secret, so it was withheld.\n\n{tokens}"
+        )
 
     if output is None:
         return (
@@ -50,7 +55,10 @@ def fix_summary(run):
     if not is_fixed(run):
         return f"The fix stage gave up:\n\n{fenced(output['summary'])}\n\n{tokens}"
 
-    return f"Summary:\n\n{fenced(output['summary'])}\n\nExpected failure:\n\n{fenced(output['expected_failure'])}\n\n{tokens}"
+    return (
+        f"Summary:\n\n{fenced(output['summary'])}\n\nExpected failure:\n"
+        f"\n{fenced(output['expected_failure'])}\n\n{tokens}"
+    )
 
 
 def read_optional(path):
@@ -84,7 +92,8 @@ def read_attempts(folder):
 
 
 def was_cut_short(attempt):
-    """Return whether an attempt ended on a fault of its job or an outage, and so says nothing about the bug."""
+    """Return whether an attempt ended on a fault of its job or an outage,
+    and so says nothing about the bug."""
 
     run = attempt["run"]
 

@@ -3,7 +3,8 @@
 import re
 
 MEMBER = re.compile(
-    r"^\s*(signal|enum|const|var|func|class|static|@export\w*|@rpc\w*|@warning_ignore\w*|@onready)\b"
+    r"^\s*(signal|enum|const|var|func|class|static"
+    r"|@export\w*|@rpc\w*|@warning_ignore\w*|@onready)\b"
 )
 TREE_ENTRY = re.compile(r"^\s+(?:[\w.\[\]()]*\.)?(add_child|add_sibling|reparent)\(")
 EMIT = re.compile(r"^\s+[\w.\[\]]*\.emit\(")

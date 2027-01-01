@@ -37,7 +37,8 @@ def comment_block_end(lines, start):
 
 
 def find_test_headers(lines, path):
-    """The first line of each comment block in a test file's header area: any block ahead of the first extends or class_name, and later a block a blank line cuts off from what follows."""
+    """The first line of each comment block in a test file's header area: any block ahead of the
+    first extends or class_name, and later a block a blank line cuts off from what follows."""
 
     if TEST_FILE.search(path) is None:
         return []
@@ -119,7 +120,8 @@ def find_long_file_headers(lines, path):
 
 
 def counts_toward_block(match):
-    """Whether a comment line is text, so it counts toward the block cap. Bullets, numbered lines and `#a` lines count."""
+    """Whether a comment line is text, so it counts toward the block cap. Bullets,
+    numbered lines and `#a` lines count."""
     text = match.group(3)
 
     if (
@@ -134,9 +136,11 @@ def counts_toward_block(match):
 
 
 def find_long_comment_blocks(lines, path):
-    """Comment blocks as (first line index, text line count) where a run of whole-line comments passes MAX_BLOCK_LINES.
+    """Comment blocks as
+    (first line index, text line count) where a run of whole-line comments passes MAX_BLOCK_LINES.
     A run shares one indent and one marker, so `##` and `#` lines make separate blocks.
-    A shebang, directive, region marker, commented-out code, divider or bare `#` line sits in the run but is not counted, and a blank, code, heredoc or docstring line ends it.
+    A shebang, directive, region marker, commented-out code, divider or bare `#` line sits
+    in the run but is not counted, and a blank, code, heredoc or docstring line ends it.
     """
     matches = comment_candidates(lines, path, keep_exempt=True)
     found = []

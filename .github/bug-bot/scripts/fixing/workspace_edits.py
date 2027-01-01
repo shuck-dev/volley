@@ -1,5 +1,6 @@
 """Turn the agent's edits into a patch without running git or a lint tool where the agent can write.
-A folder it made could hold settings that make such a tool run its commands, so its game files are copied out first."""
+A folder it made could hold settings that make such a tool run its commands,
+so its game files are copied out first."""
 
 import os
 import subprocess
@@ -39,13 +40,15 @@ def run(*command, folder):
 
 
 def clone_clean(workspace, destination):
-    """Copy the workspace's last commit. It reads only the repository's own .git folder, which the agent cannot edit."""
+    """Copy the workspace's last commit. It reads only the
+    repository's own .git folder, which the agent cannot edit."""
 
     run("git", "clone", "--quiet", str(workspace), str(destination), folder="/")
 
 
 def editable_entries(root):
-    """Return every file and link under the editable folders, and each hidden folder as one entry."""
+    """Return every file and link under the editable folders,
+    and each hidden folder as one entry."""
 
     entries = set()
 
@@ -63,7 +66,8 @@ def editable_entries(root):
 
 
 def copy_edits(workspace, edited):
-    """Bring the clean copy to the state of the workspace, and return the changes that are no game file, left out."""
+    """Bring the clean copy to the state of the workspace,
+    and return the changes that are no game file, left out."""
 
     kept = editable_entries(workspace)
     refused = []
@@ -91,7 +95,8 @@ def copy_edits(workspace, edited):
 
 
 def format_scripts(edited):
-    """Format each staged script as the commit hook would. One that does not parse is left for the proof to refuse."""
+    """Format each staged script as the commit hook would. One
+    that does not parse is left for the proof to refuse."""
 
     names = run(
         "git",
@@ -117,7 +122,8 @@ def format_scripts(edited):
 
 
 def collect_edits(workspace, edited):
-    """Return the paths the agent changed, their formatted patch, and the changes that are no game file.
+    """Return the paths the agent changed,
+    their formatted patch, and the changes that are no game file.
 
     The edited folder is made as a clean copy of the workspace that holds its game files."""
 

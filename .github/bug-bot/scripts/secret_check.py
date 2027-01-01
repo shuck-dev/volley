@@ -1,4 +1,5 @@
-"""Spot a secret in text before it is logged or published, for the read preflight and the stage scripts."""
+"""Spot a secret in text before it is logged or published,
+for the read preflight and the stage scripts."""
 
 import os
 import re
@@ -9,7 +10,8 @@ TOKEN_SHAPE = re.compile(r"sk-ant-[A-Za-z0-9_-]+")
 
 
 def clean_environment(**settings):
-    """Return this process's environment without the secrets, for a command that needs none of them."""
+    """Return this process's environment without the secrets,
+    for a command that needs none of them."""
 
     kept = {name: value for name, value in os.environ.items() if name not in SECRET_VARIABLES}
 

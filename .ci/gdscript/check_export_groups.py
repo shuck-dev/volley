@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Reject a GDScript export group that holds more than five exports or that carries a catch-all name.
-The ungrouped exports count as one group, a subgroup or category starts a new one, and an inner class counts on its own."""
+"""Reject a GDScript export group that holds more
+than five exports or that carries a catch-all name.
+The ungrouped exports count as one group,
+a subgroup or category starts a new one, and an inner class counts on its own."""
 
 import re
 import sys
@@ -29,7 +31,10 @@ def violations_in(path):
             label = f"group {name!r}" if name else "the ungrouped group"
             yield (
                 start,
-                f"{label} holds {count} exports, split it by part to at most {LIMIT}, see {SECTION}",
+                (
+                    f"{label} holds {count} exports, split it "
+                    f"by part to at most {LIMIT}, see {SECTION}"
+                ),
             )
 
     for number, line in enumerate(lines, 1):
@@ -56,7 +61,8 @@ def violations_in(path):
                 yield (
                     number,
                     (
-                        f"group {name!r} is a catch-all, name the group after the part it shapes, see {SECTION}"
+                        f"group {name!r} is a catch-all, name the "
+                        f"group after the part it shapes, see {SECTION}"
                     ),
                 )
 

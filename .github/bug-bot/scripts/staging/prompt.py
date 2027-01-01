@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Build a stage's prompt from its text, the memory index, and the issue, diagnosis and any earlier fix as untrusted content.
-Usage: prompt.py <text> <pick.json> <tree> <staged folder> [<root-cause run.json> [<attempts folder> <earlier attempt>]]"""
+"""Build a stage's prompt from its text, the memory index,
+and the issue, diagnosis and any earlier fix as untrusted content.
+Usage: prompt.py <text> <pick.json> <tree> <staged folder>
+[<root-cause run.json> [<attempts folder> <earlier attempt>]]"""
 
 import html
 import json
@@ -41,7 +43,8 @@ def wrap_diagnosis(output):
 
 
 def wrap_attempt(name, attempt):
-    """Wrap an earlier attempt as untrusted, since the model wrote its patch and the code its tests ran."""
+    """Wrap an earlier attempt as untrusted,
+    since the model wrote its patch and the code its tests ran."""
 
     run = attempt["run"] or {}
     output = run.get("structured_output") or {}
@@ -59,7 +62,8 @@ def wrap_attempt(name, attempt):
 
 
 def mounted_tree(tree_text):
-    """Keep the tree lines under the mounted trunks, dropping ANSI colour and the unmounted trunks."""
+    """Keep the tree lines under the mounted trunks,
+    dropping ANSI colour and the unmounted trunks."""
 
     kept = []
     inside_mounted_trunk = False
@@ -86,7 +90,8 @@ def trunk_summaries(staged):
 
 def memory_index(tree_text, staged):
     return (
-        f"## Memory index\n\nThe memory forest is mounted at {staged}. Each name below is a file there: "
+        "## Memory index\n\nThe memory forest is mounted "
+        f"at {staged}. Each name below is a file there: "
         f"a trunk is {staged}/<name>.md and a branch or leaf is {staged}/<trunk>/<name>.md. "
         "Open a node only when the work touches its subject.\n\n"
         f"{trunk_summaries(staged)}\n\n```\n{mounted_tree(tree_text)}\n```"

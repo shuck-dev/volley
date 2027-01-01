@@ -126,7 +126,10 @@ def main() -> int:
     )
     parser.add_argument(
         "--tested-godot",
-        help="the Godot release the compat job installed; a release other than the latest reads as could not run",
+        help=(
+            "the Godot release the compat job installed; a "
+            "release other than the latest reads as could not run"
+        ),
     )
     arguments = parser.parse_args()
 

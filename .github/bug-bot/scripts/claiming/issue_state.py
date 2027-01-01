@@ -26,7 +26,8 @@ mutation($input: DocumentCreateInput!) { documentCreate(input: $input) { success
 
 
 def read_issue(api_key, issue_id):
-    """Return the issue's current state id and assignee id, the assignee being None when unassigned."""
+    """Return the issue's current state id and assignee id,
+    the assignee being None when unassigned."""
 
     issue = post_graphql(api_key, READ_QUERY, {"id": issue_id})["issue"]
 

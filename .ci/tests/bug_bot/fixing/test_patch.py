@@ -33,7 +33,10 @@ class PatchTests(unittest.TestCase):
                 self.assertEqual(
                     reasons,
                     [
-                        f"it changes files that are not the game's own, or outside the editable folders ('{path}')"
+                        (
+                            "it changes files that are not the game's own, "
+                            f"or outside the editable folders ('{path}')"
+                        )
                     ],
                 )
 

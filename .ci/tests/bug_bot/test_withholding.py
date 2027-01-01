@@ -114,7 +114,8 @@ class DocumentTitleTests(unittest.TestCase):
 
 class StageRecordTests(unittest.TestCase):
     def run_stage_main(self, text, environment=None, stderr=""):
-        """Run run_stage.main over a stubbed claude run whose notes are text, returning its exit code and run record."""
+        """Run run_stage.main over a stubbed claude run whose notes are text,
+        returning its exit code and run record."""
 
         stream = jsonl(
             {

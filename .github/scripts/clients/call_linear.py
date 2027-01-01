@@ -23,7 +23,8 @@ def without_key(text, api_key):
 
 
 def describe_failure(error, api_key):
-    """Return the error's type, with its message only when that cannot hold the key in escaped form."""
+    """Return the error's type, with its message only
+    when that cannot hold the key in escaped form."""
 
     name = type(error).__name__
 

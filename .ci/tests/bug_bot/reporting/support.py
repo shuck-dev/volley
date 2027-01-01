@@ -36,7 +36,8 @@ class ReportRunner:
         claim_error=None,
         limit_spent=False,
     ):
-        """Run report.main in a temporary folder, returning its exit code, summary text and document writes.
+        """Run report.main in a temporary folder,
+        returning its exit code, summary text and document writes.
 
         A raised error is kept on self.raised and the exit code is None."""
 

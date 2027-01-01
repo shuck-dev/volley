@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Upload a WebP render of each changed PNG per head commit, and point one file-level review comment at it.
-# Reads PR_NUMBER, COMMIT_SHA, REPOSITORY, LFS_UPLOAD_KEY and GH_TOKEN from the environment, and PNG paths from argv[1].
+# Reads PNG paths from the file named by argv[1], and posts a WebP of each per head commit.
+# Takes PR_NUMBER, COMMIT_SHA, REPOSITORY, LFS_UPLOAD_KEY and GH_TOKEN from the environment.
 import base64
 import json
 import os

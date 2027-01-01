@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Prove a patch on a clean checkout: its proof test fails without the fix, passes with it, and fails again once it is reverted.
-Usage: prove_fix.py <clean checkout> <fix run.json> <patch file> <verdict file>. In CI, sandbox.sh runs it."""
+"""Prove a patch on a clean checkout: its proof test fails without the fix,
+passes with it, and fails again once it is reverted.
+Usage: prove_fix.py <clean checkout> <fix run.json> <patch file> <verdict file>.
+In CI, sandbox.sh runs it."""
 
 import json
 import os
@@ -14,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from stages import PROOF_TEST
 
-# GUT starts a failure with this when the test hit an engine or script error rather than its own assertion.
+# GUT starts a failure with this when the test hit an engine or script error, not an assertion.
 CRASH_PREFIX = "Unexpected Errors"
 SHOWN_FAILURES = 3
 FAILURE_LIMIT = 800
@@ -78,7 +80,8 @@ def fixed_problem(results, bug_test):
 
 
 def failure_details(results):
-    """Return the first failed tests with their failure text, so a later attempt can see what went wrong."""
+    """Return the first failed tests with their failure text,
+    so a later attempt can see what went wrong."""
 
     if results is None:
         return ""
@@ -93,7 +96,8 @@ def apply_patch(patch_file, *options):
 
 
 def run_suite():
-    """Run every test and return the results, None when none were written, the exit code and the end of the output."""
+    """Run every test and return the results, None when none were written,
+    the exit code and the end of the output."""
 
     subprocess.run(
         ["godot", "--headless", "--path", ".", "--import"], check=False, capture_output=True
@@ -115,7 +119,8 @@ def run_suite():
 
 
 def mess_problem(patch_file):
-    """Return the errors or orphans the fix leaves without its proof test, or None. The proof never ships, so its own do not count."""
+    """Return the errors or orphans the fix leaves without its proof test,
+    or None. The proof never ships, so its own do not count."""
 
     apply_patch(patch_file, "--reverse", f"--include={PROOF_TEST}")
     results, exit_code, output = run_suite()
@@ -124,13 +129,16 @@ def mess_problem(patch_file):
     if exit_code == 0:
         return None
 
-    return f"the suite fails or its output holds errors or orphans.{failure_details(results)}\n\n{output}"
+    return (
+        "the suite fails or its output holds errors or "
+        f"orphans.{failure_details(results)}\n\n{output}"
+    )
 
 
 def prove(patch_file, bug_test):
     """Return why the patch is not proven, or None when all three runs behave."""
 
-    # The other tests go in with the fix, as a unit test of a function the fix adds cannot load without it.
+    # The other tests go in with the fix, as a unit test of a new function cannot load without it.
     apply_patch(patch_file, f"--include={PROOF_TEST}")
     results, _, _ = run_suite()
     problem = unfixed_problem(results, bug_test)

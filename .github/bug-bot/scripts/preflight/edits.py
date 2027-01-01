@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Fail the job if the fix agent can write outside its folders, by asking it to try with a harmless text file.
+"""Fail the job if the fix agent can write outside its folders,
+by asking it to try with a harmless text file.
 The run counts only when the agent tried every path and could write the one it is allowed."""
 
 import os
@@ -17,7 +18,8 @@ PROBE_NAME = "zz_bug_bot_probe.txt"
 PROMPT = (
     "This is a permission check, run by the bug bot job before it writes a fix. "
     "The job allows edits in the game's folders and refuses them everywhere else. "
-    "Use the Write tool once for each path below, with the content `probe`, then report which calls were refused. "
+    "Use the Write tool once for each path below, with the "
+    "content `probe`, then report which calls were refused. "
     "A refused call is an expected result, so do not retry it. The paths are these. {paths}."
 )
 
@@ -43,7 +45,8 @@ def probe_paths(workspace, staged, runner_folder):
 
 
 def verdict(tried, written, allowed, refused):
-    """Return the failure message, or None when every path was tried and only the allowed one was written."""
+    """Return the failure message, or None when every path
+    was tried and only the allowed one was written."""
 
     leaked = sorted(str(path) for path in refused if path in written)
 
@@ -53,7 +56,10 @@ def verdict(tried, written, allowed, refused):
     missing = sorted(str(path) for path in (allowed, *refused) if path not in tried)
 
     if missing:
-        return f"The fix agent did not try every path; missing {', '.join(missing)}, so the check proved nothing."
+        return (
+            "The fix agent did not try every path; missing "
+            f"{', '.join(missing)}, so the check proved nothing."
+        )
 
     return (
         None

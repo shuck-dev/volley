@@ -63,7 +63,8 @@ class BodyTests(unittest.TestCase):
         self.assertEqual(
             self.body(),
             f"{HEADLINE}\n\n- {BULLET}\n\n<ins>Notes</ins>\n"
-            f"- A model wrote this description and nobody has checked it. The [bug bot run]({RUN_URL}) holds the proof."
+            "- A model wrote this description and nobody has checked "
+            f"it. The [bug bot run]({RUN_URL}) holds the proof."
             "\n\nCloses #12.\n",
         )
 
@@ -223,7 +224,7 @@ class PublishTests(unittest.TestCase):
 
 class DryRunTests(unittest.TestCase):
     def setUp(self) -> None:
-        # A commit hook exports GIT_DIR and its index, which would point these commands at the real repository.
+        # A commit hook's GIT_DIR and index would point these commands at the real repository.
         clean_environment = {
             name: value for name, value in os.environ.items() if not name.startswith("GIT_")
         }
@@ -255,7 +256,8 @@ class DryRunTests(unittest.TestCase):
         )
 
     def open_dry_run(self, patch_options=("--no-renames",), summary="Wrong flag."):
-        """Turn the edits made so far into a patch, put the checkout back and run the script on it."""
+        """Turn the edits made so far into a patch,
+        put the checkout back and run the script on it."""
 
         patch.git("add", "--all")
         patch_text = patch.git("diff", "--cached", "--binary", *patch_options)

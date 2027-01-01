@@ -38,10 +38,14 @@ def find_multi_sentence_docstrings(lines, path):
 
 
 def unmarked_name_problem(text):
-    """What a docstring line's text leaves unmarked, as a short message, or None when every code name sits in BBCode."""
+    """What a docstring line's text leaves unmarked,
+    as a short message, or None when every code name sits in BBCode."""
 
     if "`" in text:
-        return "docstring is BBCode, drop the backticks and wrap the name in [code] or a cross-reference tag"
+        return (
+            "docstring is BBCode, drop the backticks and "
+            "wrap the name in [code] or a cross-reference tag"
+        )
 
     prose = BBCODE_TAG.sub("", BBCODE_SPAN.sub("", URL.sub("", text)))
 
@@ -49,13 +53,17 @@ def unmarked_name_problem(text):
         return "docstring names a file bare, wrap it in [code]"
 
     if SNAKE_CASE_NAME.search(prose):
-        return "docstring names a code identifier bare, wrap it in [code] or a cross-reference tag such as [member x] or [method x]"
+        return (
+            "docstring names a code identifier bare, wrap it in [code] "
+            "or a cross-reference tag such as [member x] or [method x]"
+        )
 
     return None
 
 
 def docstring_prose(line, pattern):
-    """A docstring line's prose after any leading doc tag, or None when it is not a docstring line."""
+    """A docstring line's prose after any leading doc tag,
+    or None when it is not a docstring line."""
     match = pattern.match(line)
 
     if match is None or match.group(2) != "##" or not match.group(3).startswith(" "):
@@ -74,7 +82,8 @@ def docstring_prose(line, pattern):
 
 
 def find_unmarked_docstring_names(lines, path):
-    """Docstring lines in a .gd file as (line index, message) where a code name sits outside BBCode."""
+    """Docstring lines in a .gd file
+    as (line index, message) where a code name sits outside BBCode."""
     found = []
 
     if not path.endswith(".gd"):

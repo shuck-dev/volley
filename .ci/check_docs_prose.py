@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Check docs prose: spike names and sections, meta-commentary, effect-hiding verbs, and style warnings.
-Blocking rules exit non-zero, WARN rules print and exit zero. Modes: files (whole), --staged, --base REF, --self-test.
+"""Check docs prose: spike names and sections,
+meta-commentary, effect-hiding verbs, and style warnings.
+Blocking rules exit non-zero, WARN rules print and exit zero.
+Modes: files (whole), --staged, --base REF, --self-test.
 """
 
 import sys

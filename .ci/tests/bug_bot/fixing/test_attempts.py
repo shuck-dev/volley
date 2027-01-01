@@ -35,7 +35,8 @@ def make_run(output=FIXED, **overrides):
 
 class PatchOutcomeTests(unittest.TestCase):
     def collect(self, run, refusals=()):
-        """Run patch.main on a run record, returning its exit code, its two outputs and the verdict it left."""
+        """Run patch.main on a run record, returning its exit code,
+        its two outputs and the verdict it left."""
 
         with tempfile.TemporaryDirectory() as folder:
             fix = Path(folder) / "fix"
