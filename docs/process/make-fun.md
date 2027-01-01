@@ -29,7 +29,7 @@ After spending friendship and upgrading, the player feels the change immediately
 Run each session with fresh eyes, no dev shortcuts.
 
 ### Session A, Cold start (10 minutes active)
-Start a fresh save and buy Helping Hand, which lets the player control Sam. Then play actively for 10 minutes without buying anything else.
+Start a fresh save. Buy Consolidation Amount, then Helping Hand, which lets the player control Sam. Then play actively for 10 minutes without buying anything else.
 
 What to observe:
 - Is the starting difficulty appropriate? Can a new player keep a 5+ volley streak in the first minute?
