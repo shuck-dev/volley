@@ -36,15 +36,6 @@
 [ext_resource type="Resource" uid="uid://bwg7uikhrfbp3" path="res://resources/upgrades/sam/ball_levitation_3.tres" id="ball_levitation_3"]
 [ext_resource type="PackedScene" uid="uid://byjpf1depjr7c" path="res://scenes/hud/upgrade_hover_card.tscn" id="20_card"]
 
-[sub_resource type="Gradient" id="Gradient_ground"]
-colors = PackedColorArray(0.973, 0.949, 0.89, 1, 0.91, 0.867, 0.769, 1)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_ground"]
-gradient = SubResource("Gradient_ground")
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1.1, 1.1)
-
 [node name="UpgradeMenu" type="Control" unique_id=410774462 node_paths=PackedStringArray("close_button", "screen", "soul_label")]
 layout_mode = 3
 anchors_preset = 15
@@ -68,7 +59,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Ground" type="TextureRect" parent="Screen" unique_id=2053172820]
+[node name="Ground" type="Panel" parent="Screen" unique_id=2053172820]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -76,8 +67,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = SubResource("GradientTexture2D_ground")
-expand_mode = 1
+theme_type_variation = &"UpgradeGround"
 
 [node name="Graph" type="Control" parent="Screen" unique_id=930965534 node_paths=PackedStringArray("board", "hover_card")]
 clip_contents = true

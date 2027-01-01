@@ -8,6 +8,9 @@
 [ext_resource type="PackedScene" uid="uid://c8mtxr1p6vwyf" path="res://scenes/items/kit_slot.tscn" id="6_slot"]
 [ext_resource type="PackedScene" uid="uid://pk4rev1g2m1n" path="res://scenes/shop/shop_item.tscn" id="7_item"]
 [ext_resource type="PackedScene" uid="uid://byjpf1depjr7c" path="res://scenes/hud/upgrade_hover_card.tscn" id="8_card"]
+[ext_resource type="PackedScene" uid="uid://bgexfb0hxs30v" path="res://scenes/hud/boards/soul_sign.tscn" id="9_soul"]
+[ext_resource type="PackedScene" uid="uid://hvh6q02lrntj" path="res://scenes/shop/shop.tscn" id="10_shop"]
+[ext_resource type="Script" uid="uid://ddo3h77danynw" path="res://scripts/items/drag/item_drag_controller.gd" id="11_drag"]
 
 [sub_resource type="Shader" id="Shader_checks"]
 code = "// Fills the sheet with grey checks.
@@ -38,7 +41,7 @@ shader = SubResource("Shader_checks")
 [node name="ThemePreview" type="ColorRect" unique_id=1291840371]
 material = SubResource("ShaderMaterial_checks")
 offset_right = 840.0
-offset_bottom = 408.0
+offset_bottom = 426.0
 theme = ExtResource("1_theme")
 
 [node name="UpgradeHeader" type="Control" parent="." unique_id=1291840372]
@@ -47,7 +50,7 @@ layout_mode = 0
 offset_left = 20.0
 offset_top = 20.0
 offset_right = 820.0
-offset_bottom = 108.0
+offset_bottom = 124.0
 
 [node name="UpgradeMenu" parent="UpgradeHeader" unique_id=1291840373 node_paths=PackedStringArray("open_button") instance=ExtResource("2_upgrades")]
 layout_mode = 1
@@ -88,6 +91,37 @@ offset_left = 640.0
 offset_top = 134.0
 offset_right = 671.0
 offset_bottom = 165.0
+
+[node name="SoulBoard" parent="." unique_id=1291840382 instance=ExtResource("9_soul")]
+layout_mode = 0
+offset_left = 730.0
+offset_top = 150.0
+offset_right = 776.0
+offset_bottom = 184.0
+
+[node name="ItemDragController" type="Node2D" parent="." unique_id=1291840383 node_paths=PackedStringArray("held_layer")]
+script = ExtResource("11_drag")
+held_layer = NodePath("HeldLayer")
+
+[node name="HeldLayer" type="CanvasLayer" parent="ItemDragController" unique_id=1291840384]
+
+[node name="Shop" parent="." unique_id=1291840385 node_paths=PackedStringArray("shop_button", "soul_sign", "beside", "drag_controller") instance=ExtResource("10_shop")]
+layout_mode = 0
+anchors_preset = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 300.0
+offset_top = 216.0
+offset_right = 680.0
+offset_bottom = 406.0
+grow_horizontal = 1
+grow_vertical = 1
+shop_button = NodePath("../RecruitPanel/RecruitButton")
+soul_sign = NodePath("../SoulBoard/Content/SoulSign")
+beside = NodePath("../SoulBoard")
+drag_controller = NodePath("../ItemDragController")
 
 [node name="HoverCard" parent="." unique_id=1291840379 instance=ExtResource("8_card")]
 layout_mode = 0
