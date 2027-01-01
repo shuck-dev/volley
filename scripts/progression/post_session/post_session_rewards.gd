@@ -10,7 +10,7 @@ const _CONFIG: PostSessionConfig = preload("res://resources/post_session_config.
 static func pay() -> int:
 	var play_rate: PlayRateState = SaveManager.play_rate
 
-	if not UpgradeManager.is_owned(UpgradeManager.AUTOPLAY_KEY) or not play_rate.has_saved():
+	if not play_rate.has_saved():
 		return 0
 
 	var now: float = Time.get_unix_time_from_system()

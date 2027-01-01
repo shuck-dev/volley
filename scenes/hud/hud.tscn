@@ -2,16 +2,16 @@
 
 [ext_resource type="PackedScene" uid="uid://dqk1c8m7lwrvj" path="res://scenes/items/ball_kit.tscn" id="9_ballkit"]
 [ext_resource type="Theme" uid="uid://drdkx1tyfocn0" path="res://resources/themes/daylight_theme.tres" id="14_theme"]
-[ext_resource type="Script" uid="uid://bbrvypfsmukn" path="res://scripts/hud/autoplay_indicator.gd" id="17_auto"]
+[ext_resource type="Script" uid="uid://bbrvypfsmukn" path="res://scripts/hud/solo_indicator.gd" id="17_auto"]
 [ext_resource type="PackedScene" uid="uid://kyv43r8jy2b" path="res://scenes/hud/recruit_panel.tscn" id="18_recruit"]
 [ext_resource type="PackedScene" uid="uid://bgexfb0hxs30v" path="res://scenes/hud/boards/soul_sign.tscn" id="19_soul_sign"]
 [ext_resource type="PackedScene" uid="uid://c4fy6f3iju06s" path="res://scenes/hud/boards/bar_tag.tscn" id="22_tag"]
-[ext_resource type="Script" uid="uid://gm7fse6d47m5" path="res://scripts/hud/autoplay_button.gd" id="29_autoplay_button"]
+[ext_resource type="Script" uid="uid://gm7fse6d47m5" path="res://scripts/hud/helping_hand_button.gd" id="29_helping_hand_button"]
 [ext_resource type="Script" uid="uid://b7mcb18fq4bnx" path="res://scripts/progression/post_session/return_notice.gd" id="31_return_notice"]
 [ext_resource type="Script" uid="uid://f7d31573ndjg" path="res://scripts/hud/hud.gd" id="33_hud"]
 [ext_resource type="PackedScene" uid="uid://bbuxvox645eg0" path="res://scenes/hud/boards/scoreboard.tscn" id="34_scoreboard"]
 
-[node name="Hud" type="Control" unique_id=1730548261 node_paths=PackedStringArray("ball_kit", "volley_counter", "autoplay_button", "autoplay_indicator")]
+[node name="Hud" type="Control" unique_id=1730548261 node_paths=PackedStringArray("ball_kit", "volley_counter", "helping_hand_button", "solo_indicator")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -22,8 +22,8 @@ mouse_filter = 2
 script = ExtResource("33_hud")
 ball_kit = NodePath("KitZone/BallKit")
 volley_counter = NodePath("Readouts/Scoreboard/VolleyCount")
-autoplay_button = NodePath("ActionZone/AutoplayButton")
-autoplay_indicator = NodePath("AutoplayIndicator")
+helping_hand_button = NodePath("ActionZone/HelpingHandButton")
+solo_indicator = NodePath("SoloIndicator")
 
 [node name="ReturnTagEdge" type="Control" parent="." unique_id=325078025]
 layout_mode = 1
@@ -43,12 +43,12 @@ script = ExtResource("31_return_notice")
 tag = NodePath("../ReturnTag")
 anchor = NodePath("../ReturnTagEdge")
 
-[node name="AutoplayTag" parent="." unique_id=325078023 node_paths=PackedStringArray("rises_from") instance=ExtResource("22_tag")]
+[node name="SoloTag" parent="." unique_id=325078023 node_paths=PackedStringArray("rises_from") instance=ExtResource("22_tag")]
 rises_from = NodePath("../Readouts")
 
-[node name="AutoplayIndicator" type="Node" parent="." unique_id=171294256 node_paths=PackedStringArray("tag", "anchor")]
+[node name="SoloIndicator" type="Node" parent="." unique_id=171294256 node_paths=PackedStringArray("tag", "anchor")]
 script = ExtResource("17_auto")
-tag = NodePath("../AutoplayTag")
+tag = NodePath("../SoloTag")
 anchor = NodePath("../Readouts/Scoreboard")
 
 [node name="KitZone" type="HBoxContainer" parent="." unique_id=570275472]
@@ -109,15 +109,15 @@ mouse_filter = 2
 theme = ExtResource("14_theme")
 theme_override_constants/separation = 16
 
-[node name="AutoplayButton" type="Button" parent="ActionZone" unique_id=1729046611]
+[node name="HelpingHandButton" type="Button" parent="ActionZone" unique_id=1729046611]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0
 theme_type_variation = &"BarButton"
 toggle_mode = true
-text = "Autoplay"
-script = ExtResource("29_autoplay_button")
+text = "Helping Hand"
+script = ExtResource("29_helping_hand_button")
 
 [node name="RecruitPanel" parent="ActionZone" unique_id=1288823691 instance=ExtResource("18_recruit")]
 layout_mode = 2

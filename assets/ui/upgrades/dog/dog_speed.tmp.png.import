@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dvh85fw758uf2"
-path="res://.godot/imported/node_open.tmp.png-5f07c8fcb1bd0dbe482d8cc9fb82211e.ctex"
+uid="uid://cxt6wo4gvgf2p"
+path="res://.godot/imported/dog_speed.tmp.png-2711e18e1637ff2f46707fbffddee3ee.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/upgrades/node_open.tmp.png"
-dest_files=["res://.godot/imported/node_open.tmp.png-5f07c8fcb1bd0dbe482d8cc9fb82211e.ctex"]
+source_file="res://assets/ui/upgrades/dog/dog_speed.tmp.png"
+dest_files=["res://.godot/imported/dog_speed.tmp.png-2711e18e1637ff2f46707fbffddee3ee.ctex"]
 
 [params]
 

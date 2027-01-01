@@ -24,11 +24,7 @@ static func load_balls(court: Court) -> void:
 	var beside_sam: Array[String] = BallManager.get_balls_in(Placement.Location.STORED)
 	var loose: Array[String] = BallManager.get_balls_in(Placement.Location.LOOSE_IN_VENUE)
 
-	# Without autoplay, nobody would be ready to hit a ball already in play.
-	if UpgradeManager.is_owned(UpgradeManager.AUTOPLAY_KEY):
-		_bring_into_play(in_play, court)
-	else:
-		beside_sam = in_play + beside_sam
+	_bring_into_play(in_play, court)
 
 	if UpgradeManager.does_dog_refill_feeder():
 		_load_into_feeder(beside_sam + loose)

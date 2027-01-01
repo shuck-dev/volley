@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d0verd7ol3mw1"
-path="res://.godot/imported/dot_grid.tmp.png-9c20f8e539ca07f3c214a5cb0ee3deb4.ctex"
+uid="uid://b2l4eqp6spqvs"
+path="res://.godot/imported/pluck_capacity.tmp.png-cb8b524fccd1125e267ec9e30a843233.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/upgrades/dot_grid.tmp.png"
-dest_files=["res://.godot/imported/dot_grid.tmp.png-9c20f8e539ca07f3c214a5cb0ee3deb4.ctex"]
+source_file="res://assets/ui/upgrades/hand/pluck_capacity.tmp.png"
+dest_files=["res://.godot/imported/pluck_capacity.tmp.png-cb8b524fccd1125e267ec9e30a843233.ctex"]
 
 [params]
 

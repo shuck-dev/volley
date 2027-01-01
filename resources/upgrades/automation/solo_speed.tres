@@ -3,27 +3,27 @@
 [ext_resource type="Script" uid="uid://co8js53j400t4" path="res://scripts/upgrades/upgrade_definition.gd" id="1_upgdef"]
 [ext_resource type="Script" uid="uid://2pjv5h4r2ls1" path="res://scripts/upgrades/upgrade_level.gd" id="2_upglvl"]
 
-[sub_resource type="Resource" id="UpgradeLevel_autoplay_speed1"]
+[sub_resource type="Resource" id="UpgradeLevel_solo_speed1"]
 script = ExtResource("2_upglvl")
-cost = 3000
+cost = 500
 total_bonus = 0.075
 
-[sub_resource type="Resource" id="UpgradeLevel_autoplay_speed2"]
+[sub_resource type="Resource" id="UpgradeLevel_solo_speed2"]
 script = ExtResource("2_upglvl")
 cost = 10000
 total_bonus = 0.15
 
-[sub_resource type="Resource" id="UpgradeLevel_autoplay_speed3"]
+[sub_resource type="Resource" id="UpgradeLevel_solo_speed3"]
 script = ExtResource("2_upglvl")
 cost = 20000
 total_bonus = 0.225
 
 [resource]
 script = ExtResource("1_upgdef")
-key = &"autoplay_speed"
-display_name = "Autoplay Speed"
-description = "+{per_level}% autoplay speed"
+key = &"solo_speed"
+display_name = "Solo Speed"
+description = "+{per_level}% speed when Sam plays alone"
 icon_uid = "uid://c4oqapp5pcb2m"
 stat_base_value = 0.75
-levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_autoplay_speed1"), SubResource("UpgradeLevel_autoplay_speed2"), SubResource("UpgradeLevel_autoplay_speed3")])
-required_upgrade = &"autoplay"
+levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_solo_speed1"), SubResource("UpgradeLevel_solo_speed2"), SubResource("UpgradeLevel_solo_speed3")])
+required_upgrade = &"consolidation_amount"

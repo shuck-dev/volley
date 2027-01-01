@@ -14,6 +14,7 @@ var _paddle: PlayerPaddle
 
 func before_each() -> void:
 	VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
+	VenueTestHelpers.own_upgrades([UpgradeManager.HELPING_HAND_KEY])
 	VenueTestHelpers.own_upgrades([&"volley_count_readout", UpgradeManager.PERSONAL_BEST_KEY])
 
 	_venue = await VenueTestHelpers.open_venue(self)
@@ -62,6 +63,10 @@ func test_hover_scoreboard_and_see_personal_best() -> void:
 
 
 func test_return_ball_then_miss_it_and_see_scoreboard_start_again() -> void:
+	await InputTestHelpers.hold_key(self, KEY_SPACE, 1)
+
+	assert_false(_paddle.input_blocked, "precondition: the player plays Sam")
+
 	var ball: Ball = _serve_at_paddle()
 
 	var returned: bool = await wait_until(

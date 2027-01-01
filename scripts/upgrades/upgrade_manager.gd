@@ -12,8 +12,8 @@ const FETCHER_DOG_KEY: StringName = &"fetcher_dog"
 const FEEDER_CAPACITY_KEY: StringName = &"feeder_capacity"
 const DOG_SPEED_KEY: StringName = &"dog_speed"
 const DOG_CAPACITY_KEY: StringName = &"dog_capacity"
-const AUTOPLAY_KEY: StringName = &"autoplay"
-const AUTOPLAY_SPEED_KEY: StringName = &"autoplay_speed"
+const HELPING_HAND_KEY: StringName = &"helping_hand"
+const SOLO_SPEED_KEY: StringName = &"solo_speed"
 const SHOP_COPIES_KEY: StringName = &"shop_copies"
 const BALL_LEVITATION_KEY: StringName = &"ball_levitation"
 const FEED_RATE_KEY: StringName = &"feed_rate"
@@ -47,8 +47,8 @@ const _DEFINITION_PATHS: Array[String] = [
 	"res://resources/upgrades/automation/fetcher_dog.tres",
 	"res://resources/upgrades/automation/dog_speed.tres",
 	"res://resources/upgrades/automation/dog_capacity.tres",
-	"res://resources/upgrades/automation/autoplay.tres",
-	"res://resources/upgrades/automation/autoplay_speed.tres",
+	"res://resources/upgrades/hand/helping_hand.tres",
+	"res://resources/upgrades/automation/solo_speed.tres",
 	"res://resources/upgrades/kit/shop_copies.tres",
 	"res://resources/upgrades/sam/ball_levitation.tres",
 	"res://resources/upgrades/sam/ball_levitation_2.tres",

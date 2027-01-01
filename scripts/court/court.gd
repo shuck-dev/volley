@@ -12,8 +12,8 @@ signal partner_changed
 @export var volley: Volley
 
 @export_group("Controllers")
-## Drives the player's paddle while autoplay is on.
-@export var autoplay_controller: AutoplayController
+## Plays Sam's paddle while he plays alone.
+@export var solo_controller: SoloController
 
 ## The field whose burst motes fly to the player's paddle.
 @export var soul_mote_field: SoulMoteField
@@ -118,7 +118,7 @@ func _spawn_player_paddle() -> void:
 func _wire_paddle() -> void:
 	soul_mote_field.catcher = player_paddle.soul_catcher
 	player_paddle.paddle_hit.connect(volley.record_hit.unbind(1))
-	autoplay_controller.setup(player_paddle)
+	solo_controller.setup(player_paddle)
 
 
 func _set_up_ball_tracker() -> void:

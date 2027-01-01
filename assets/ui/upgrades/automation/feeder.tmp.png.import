@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dsgfnhs6unnmv"
-path="res://.godot/imported/lock.tmp.png-c289ae6db70139c46f9df1754d5d49d4.ctex"
+uid="uid://bq5dog7qh3r43"
+path="res://.godot/imported/feeder.tmp.png-d47fb9814d98b15cb07e5ace7f589d7e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/upgrades/lock.tmp.png"
-dest_files=["res://.godot/imported/lock.tmp.png-c289ae6db70139c46f9df1754d5d49d4.ctex"]
+source_file="res://assets/ui/upgrades/automation/feeder.tmp.png"
+dest_files=["res://.godot/imported/feeder.tmp.png-d47fb9814d98b15cb07e5ace7f589d7e.ctex"]
 
 [params]
 

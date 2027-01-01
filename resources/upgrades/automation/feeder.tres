@@ -16,5 +16,5 @@ display_name = "Feeder"
 description = "Serves loaded balls onto the court"
 icon_uid = "uid://bq5dog7qh3r43"
 levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_feeder1")])
-required_upgrade = &"autoplay"
+required_upgrade = &"solo_speed"
 scene = ExtResource("3_scene")

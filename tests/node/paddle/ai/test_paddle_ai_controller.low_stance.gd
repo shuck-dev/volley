@@ -28,7 +28,7 @@ var arrival_cases: Array = (
 )
 
 var _paddle: StubPaddle
-var _controller: AutoplayController
+var _controller: SoloController
 var _ball: Ball
 
 
@@ -109,9 +109,7 @@ func before_each() -> void:
 	_controller = _make_controller(_paddle)
 
 
-func test_autoplay_sets_low_stance_for_ball_arrival_height(
-	row = use_parameters(arrival_cases)
-) -> void:
+func test_sam_sets_low_stance_for_ball_arrival_height(row = use_parameters(arrival_cases)) -> void:
 	_controller._begin_approach(_ball)
 
 	_controller._track(FlightPrediction.Arrival.new(row.arrival_y, 0.5), TRACK_DELTA)
@@ -119,7 +117,7 @@ func test_autoplay_sets_low_stance_for_ball_arrival_height(
 	assert_eq(_paddle.wants_low_stance, row.requests_low_stance)
 
 
-func test_autoplay_clears_low_stance_when_paddle_is_airborne() -> void:
+func test_sam_clears_low_stance_when_paddle_is_airborne() -> void:
 	_controller._begin_approach(_ball)
 	_paddle.grounded = false
 	_paddle.wants_low_stance = true
@@ -129,7 +127,7 @@ func test_autoplay_clears_low_stance_when_paddle_is_airborne() -> void:
 	assert_false(_paddle.wants_low_stance)
 
 
-func test_autoplay_descends_to_ground_and_crouches_for_below_bound_arrival() -> void:
+func test_sam_descends_to_ground_and_crouches_for_below_bound_arrival() -> void:
 	var paddle: DescendingStubPaddle = autofree(DescendingStubPaddle.new())
 	paddle.position = Vector2.ZERO
 
@@ -142,10 +140,10 @@ func test_autoplay_descends_to_ground_and_crouches_for_below_bound_arrival() -> 
 	for _frame in DESCENT_FRAMES:
 		controller._track(FlightPrediction.Arrival.new(BELOW_BOUND_ARRIVAL_Y, 2.0), TRACK_DELTA)
 
-	assert_true(paddle.wants_low_stance, "autoplay grounds and crouches for a below-bound arrival")
+	assert_true(paddle.wants_low_stance, "Sam grounds and crouches for a below-bound arrival")
 
 
-func test_autoplay_reaches_low_ball_when_paddle_rests_0_4_pixels_below_floor_bound() -> void:
+func test_sam_reaches_low_ball_when_paddle_rests_below_floor_bound() -> void:
 	var paddle: FloorStubPaddle = autofree(FloorStubPaddle.new())
 	paddle.position = Vector2(0.0, RESTING_OVERSHOOT_Y)
 
@@ -156,8 +154,8 @@ func test_autoplay_reaches_low_ball_when_paddle_rests_0_4_pixels_below_floor_bou
 	assert_true(controller._can_reach(autofree(RadiusStubBall.new()), arrival))
 
 
-func _make_controller(paddle: Paddle) -> AutoplayController:
-	var controller := AutoplayController.new()
+func _make_controller(paddle: Paddle) -> SoloController:
+	var controller := SoloController.new()
 	controller.config = PaddleAIConfig.new()
 	controller.paddle = paddle
 	controller.set_physics_process(false)

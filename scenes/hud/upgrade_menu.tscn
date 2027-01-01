@@ -5,7 +5,7 @@
 [ext_resource type="Script" uid="uid://dxa2jvxahd6w3" path="res://scripts/hud/upgrades/upgrade_graph.gd" id="3_graph"]
 [ext_resource type="Script" uid="uid://doc5lo0vj4mb5" path="res://scripts/hud/upgrades/upgrade_board.gd" id="4_board"]
 [ext_resource type="PackedScene" uid="uid://4jy78pw3ocbn" path="res://scenes/hud/upgrade_node.tscn" id="6_node"]
-[ext_resource type="Texture2D" uid="uid://d0verd7ol3mw1" path="res://assets/ui/upgrades/dot_grid.tmp.png" id="7_dots"]
+[ext_resource type="Texture2D" uid="uid://d0verd7ol3mw1" path="res://assets/ui/upgrades/board/dot_grid.tmp.png" id="7_dots"]
 [ext_resource type="PackedScene" uid="uid://oufjh3hs5t6f" path="res://scenes/hud/ui_soul_mote.tscn" id="8_mote"]
 [ext_resource type="Resource" uid="uid://b7m2upgmvspd1" path="res://resources/upgrades/sam/movement_speed.tres" id="u0_movement_speed"]
 [ext_resource type="Resource" uid="uid://damkwpknll5y0" path="res://resources/upgrades/sam/return_angle.tres" id="u1_return_angle"]
@@ -17,8 +17,8 @@
 [ext_resource type="Resource" uid="uid://b43i3h77ad4jt" path="res://resources/upgrades/automation/feeder_capacity.tres" id="u7_feeder_capacity"]
 [ext_resource type="Resource" uid="uid://vegukwajymq" path="res://resources/upgrades/automation/dog_speed.tres" id="u8_dog_speed"]
 [ext_resource type="Resource" uid="uid://bvoivj44rfve3" path="res://resources/upgrades/automation/dog_capacity.tres" id="u9_dog_capacity"]
-[ext_resource type="Resource" uid="uid://w7hja5oeh0a2" path="res://resources/upgrades/automation/autoplay.tres" id="u10_autoplay"]
-[ext_resource type="Resource" uid="uid://brnurj7wkere1" path="res://resources/upgrades/automation/autoplay_speed.tres" id="u11_autoplay_speed"]
+[ext_resource type="Resource" uid="uid://w7hja5oeh0a2" path="res://resources/upgrades/hand/helping_hand.tres" id="helping_hand"]
+[ext_resource type="Resource" uid="uid://brnurj7wkere1" path="res://resources/upgrades/automation/solo_speed.tres" id="u11_solo_speed"]
 [ext_resource type="Resource" uid="uid://wd3k0yr5hfwn" path="res://resources/upgrades/kit/shop_copies.tres" id="u12_shop_copies"]
 [ext_resource type="Resource" uid="uid://gomiu3j8bug" path="res://resources/upgrades/sam/ball_levitation.tres" id="u13_ball_levitation"]
 [ext_resource type="Resource" uid="uid://br4e7sh8rvu1j" path="res://resources/upgrades/automation/feed_rate.tres" id="u14_feed_rate"]
@@ -192,13 +192,13 @@ upgrade = ExtResource("u8_dog_speed")
 layout_mode = 0
 upgrade = ExtResource("u9_dog_capacity")
 
-[node name="AutoplayNode" parent="Screen/Graph/Board" unique_id=1873526104 instance=ExtResource("6_node")]
+[node name="HelpingHandNode" parent="Screen/Graph/Board" unique_id=1873526104 instance=ExtResource("6_node")]
 layout_mode = 0
-upgrade = ExtResource("u10_autoplay")
+upgrade = ExtResource("helping_hand")
 
-[node name="AutoplaySpeedNode" parent="Screen/Graph/Board" unique_id=910817911 instance=ExtResource("6_node")]
+[node name="SoloSpeedNode" parent="Screen/Graph/Board" unique_id=910817911 instance=ExtResource("6_node")]
 layout_mode = 0
-upgrade = ExtResource("u11_autoplay_speed")
+upgrade = ExtResource("u11_solo_speed")
 
 [node name="ShopCopiesNode" parent="Screen/Graph/Board" unique_id=970929260 instance=ExtResource("6_node")]
 layout_mode = 0

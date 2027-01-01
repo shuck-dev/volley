@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c4oqapp5pcb2m"
-path="res://.godot/imported/autoplay_speed.tmp.png-fe70169e75273b0e1fa0ccdb22df57d2.ctex"
+uid="uid://c8waiigtpn371"
+path="res://.godot/imported/halo.tmp.png-978cb943958bf97c3cadfba86500f10f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/upgrades/autoplay_speed.tmp.png"
-dest_files=["res://.godot/imported/autoplay_speed.tmp.png-fe70169e75273b0e1fa0ccdb22df57d2.ctex"]
+source_file="res://assets/ui/upgrades/board/halo.tmp.png"
+dest_files=["res://.godot/imported/halo.tmp.png-978cb943958bf97c3cadfba86500f10f.ctex"]
 
 [params]
 
