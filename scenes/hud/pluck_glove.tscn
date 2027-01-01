@@ -23,6 +23,7 @@ texture_filter = 4
 
 [node name="Halo" type="Node2D" parent="Hands" unique_id=1694001487]
 position = Vector2(9, 1)
+rotation = 0.35
 script = ExtResource("6_halo")
 ring_radii = Vector2(12, 3.5)
 band_width = 2.5
