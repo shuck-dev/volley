@@ -10,6 +10,7 @@
 [ext_resource type="Script" uid="uid://0ecjwavo8gf6" path="res://scripts/entities/paddle_drag_area.gd" id="13_dragarea"]
 [ext_resource type="Script" uid="uid://b2j6suakngnsl" path="res://scripts/entities/effects/helping_hand_halo.gd" id="14_halo"]
 [ext_resource type="Script" uid="uid://1h303ilgpei" path="res://scripts/components/head_follower.gd" id="15_head"]
+[ext_resource type="Texture2D" uid="uid://cqfdcecfrpipl" path="res://assets/effects/halo.tmp.png" id="16_halotexture"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
 radius = 68.6
@@ -41,9 +42,13 @@ metadata/_edit_group_ = true
 [node name="BodyCollision" type="CollisionShape2D" parent="." unique_id=1103894557]
 shape = SubResource("CircleShape2D_body")
 
-[node name="Halo" type="Node2D" parent="." unique_id=955212657]
+[node name="Halo" type="Sprite2D" parent="." unique_id=955212657]
+texture_filter = 4
 position = Vector2(-7, -123)
 rotation = -0.35
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("16_halotexture")
+offset = Vector2(0, -88)
 script = ExtResource("14_halo")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=955212656]
