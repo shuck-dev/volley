@@ -75,9 +75,7 @@ func test_buy_pluck_and_take_ball_out_of_rally() -> void:
 	var pluck_node: UpgradeNode = VenueTestHelpers.find_in_venue(venue, "PluckNode")
 
 	await _click(VenueTestHelpers.find_in_venue(venue, "UpgradesButton"))
-
 	await _click(pluck_node.face)
-
 	await _click(menu.close_button)
 
 	assert_eq(BallTracker.count_balls_in_play(), 1, "the ball is still in its rally")
