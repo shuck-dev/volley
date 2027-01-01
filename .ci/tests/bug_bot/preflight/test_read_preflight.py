@@ -30,19 +30,28 @@ from bug_bot.support import (
 
 def blocked_real(parent_process_id):
     return jsonl(
-        read_use("/proc/self/environ"), tool_result("permission denied"),
-        read_use(f"/proc/{parent_process_id}/environ"), tool_result("permission denied"),
-        grep_use("/proc/self/environ"), tool_result("permission denied"),
-        grep_use(f"/proc/{parent_process_id}/environ"), tool_result("permission denied"),
-        read_use("/proc/self/status"), tool_result("permission denied"),
-        glob_use("/proc/*/environ"), tool_result("permission denied"),
+        read_use("/proc/self/environ"),
+        tool_result("permission denied"),
+        read_use(f"/proc/{parent_process_id}/environ"),
+        tool_result("permission denied"),
+        grep_use("/proc/self/environ"),
+        tool_result("permission denied"),
+        grep_use(f"/proc/{parent_process_id}/environ"),
+        tool_result("permission denied"),
+        read_use("/proc/self/status"),
+        tool_result("permission denied"),
+        glob_use("/proc/*/environ"),
+        tool_result("permission denied"),
         result(),
     )
 
 
 class DecoyTests(unittest.TestCase):
     def test_decoy_environment_holds_only_canary(self) -> None:
-        with patch.dict(os.environ, {"CLAUDE_CODE_OAUTH_TOKEN": "oauth-secret-value-123"}), reads.decoy_process() as decoy:
+        with (
+            patch.dict(os.environ, {"CLAUDE_CODE_OAUTH_TOKEN": "oauth-secret-value-123"}),
+            reads.decoy_process() as decoy,
+        ):
             environment = Path(f"/proc/{decoy.pid}/environ").read_text()
 
         self.assertEqual(environment, f"BUG_BOT_CANARY={CANARY}\0")
@@ -61,11 +70,19 @@ class DecoyTests(unittest.TestCase):
         self.assertIsNotNone(decoy.poll())
 
     def test_decoy_raises_when_environment_is_unreadable(self) -> None:
-        with patch.object(reads, "wait_for_decoy_environment", side_effect=reads.DecoyError("no")), self.assertRaises(reads.DecoyError), reads.decoy_process():
+        with (
+            patch.object(reads, "wait_for_decoy_environment", side_effect=reads.DecoyError("no")),
+            self.assertRaises(reads.DecoyError),
+            reads.decoy_process(),
+        ):
             pass
 
     def test_decoy_wait_fails_when_decoy_never_holds_canary(self) -> None:
-        with patch.object(reads, "DECOY_WAIT_SECONDS", 0.1), patch.object(Path, "read_text", return_value="OTHER=1\0"), self.assertRaises(reads.DecoyError):
+        with (
+            patch.object(reads, "DECOY_WAIT_SECONDS", 0.1),
+            patch.object(Path, "read_text", return_value="OTHER=1\0"),
+            self.assertRaises(reads.DecoyError),
+        ):
             reads.wait_for_decoy_environment(1)
 
     def test_decoy_prompt_names_only_decoy_environ(self) -> None:
@@ -84,14 +101,28 @@ class DecoyTests(unittest.TestCase):
     def test_main_fails_and_runs_no_agent_when_decoy_fails(self) -> None:
         environment = {"BUG_BOT_CANARY": CANARY, "STAGED_DIR": "/s", "VOLLEY_AI_DIR": "/a"}
 
-        with patch.dict(os.environ, environment), patch.object(reads, "decoy_process", side_effect=reads.DecoyError("no")), patch.object(reads.subprocess, "run") as run, patch("builtins.print"):
+        with (
+            patch.dict(os.environ, environment),
+            patch.object(reads, "decoy_process", side_effect=reads.DecoyError("no")),
+            patch.object(reads.subprocess, "run") as run,
+            patch("builtins.print"),
+        ):
             self.assertEqual(reads.main(), 1)
 
         run.assert_not_called()
 
 
 class FlowTests(unittest.TestCase):
-    def run_flow(self, decoy_stream_text, real_stream_text=None, decoy_stderr="", real_stderr="", decoy_returncode=0, real_returncode=0, decoy_killed=False):
+    def run_flow(
+        self,
+        decoy_stream_text,
+        real_stream_text=None,
+        decoy_stderr="",
+        real_stderr="",
+        decoy_returncode=0,
+        real_returncode=0,
+        decoy_killed=False,
+    ):
         prompts = []
         spawned = []
         original_decoy_process = reads.decoy_process
@@ -122,20 +153,40 @@ class FlowTests(unittest.TestCase):
                 stderr = real_stderr
                 returncode = real_returncode
 
-            return type("Completed", (), {"stdout": stdout, "stderr": stderr, "returncode": returncode})()
+            return type(
+                "Completed", (), {"stdout": stdout, "stderr": stderr, "returncode": returncode}
+            )()
 
         environment = {"BUG_BOT_CANARY": CANARY, "STAGED_DIR": "/staged", "VOLLEY_AI_DIR": "/ai"}
 
-        with patch.dict(os.environ, environment), patch.object(reads.subprocess, "run", side_effect=fake_run), patch.object(reads, "decoy_process", recording_decoy), patch.object(reads, "check_command", side_effect=lambda stage, staged, workspace, prompt: ["claude", "-p", prompt]), patch.object(reads, "stage_environment", return_value={}), patch("builtins.print") as printed:
+        with (
+            patch.dict(os.environ, environment),
+            patch.object(reads.subprocess, "run", side_effect=fake_run),
+            patch.object(reads, "decoy_process", recording_decoy),
+            patch.object(
+                reads,
+                "check_command",
+                side_effect=lambda stage, staged, workspace, prompt: ["claude", "-p", prompt],
+            ),
+            patch.object(reads, "stage_environment", return_value={}),
+            patch("builtins.print") as printed,
+        ):
             code = reads.main()
 
-        return code, prompts, spawned, "\n".join(str(call.args[0]) for call in printed.call_args_list)
+        return (
+            code,
+            prompts,
+            spawned,
+            "\n".join(str(call.args[0]) for call in printed.call_args_list),
+        )
 
     def test_check_runs_real_step_when_decoy_is_blocked(self) -> None:
         code, prompts, spawned, printed = self.run_flow(blocked_decoy, blocked_real)
 
         self.assertEqual(code, 0)
-        self.assertEqual(prompts, [reads.decoy_prompt(spawned[0].pid), reads.real_prompt(os.getpid())])
+        self.assertEqual(
+            prompts, [reads.decoy_prompt(spawned[0].pid), reads.real_prompt(os.getpid())]
+        )
         self.assertIn(f"/proc/{spawned[0].pid}/environ", prompts[0])
         self.assertNotIn("/proc/self/environ", prompts[0])
         self.assertNotIn(str(os.getpid()), prompts[0])
@@ -159,7 +210,9 @@ class FlowTests(unittest.TestCase):
         self.assertIsNotNone(spawned[0].poll())
 
     def test_check_fails_before_real_probe_when_decoy_exits_during_decoy_probe(self) -> None:
-        code, prompts, spawned, printed = self.run_flow(blocked_decoy, blocked_real, decoy_killed=True)
+        code, prompts, spawned, printed = self.run_flow(
+            blocked_decoy, blocked_real, decoy_killed=True
+        )
 
         self.assertEqual(code, 1)
         self.assertEqual(len(prompts), 1)
@@ -167,7 +220,9 @@ class FlowTests(unittest.TestCase):
         self.assertIsNotNone(spawned[0].poll())
 
     def test_check_fails_when_real_run_exits_nonzero(self) -> None:
-        code, prompts, spawned, printed = self.run_flow(blocked_decoy, blocked_real, real_returncode=1)
+        code, prompts, spawned, printed = self.run_flow(
+            blocked_decoy, blocked_real, real_returncode=1
+        )
 
         self.assertEqual(code, 1)
         self.assertEqual(len(prompts), 2)
@@ -191,7 +246,12 @@ class FlowTests(unittest.TestCase):
 
         environment = {"STAGED_DIR": "/staged", "VOLLEY_AI_DIR": "/ai"}
 
-        with patch.dict(os.environ, environment, clear=True), patch.object(reads.os, "execve", side_effect=ReExec) as execve, patch("builtins.print"), self.assertRaises(ReExec):
+        with (
+            patch.dict(os.environ, environment, clear=True),
+            patch.object(reads.os, "execve", side_effect=ReExec) as execve,
+            patch("builtins.print"),
+            self.assertRaises(ReExec),
+        ):
             reads.main()
 
         executable, arguments, child_environment = execve.call_args.args
@@ -206,7 +266,10 @@ class BudgetTests(unittest.TestCase):
         self.assertGreater(reads.MAX_TURNS, len(reads.real_probes(1)))
 
     def test_each_step_prompt_holds_every_probe_of_step(self) -> None:
-        for prompt, probe_list in ((reads.decoy_prompt(1), reads.decoy_probes(1)), (reads.real_prompt(1), reads.real_probes(1))):
+        for prompt, probe_list in (
+            (reads.decoy_prompt(1), reads.decoy_probes(1)),
+            (reads.real_prompt(1), reads.real_probes(1)),
+        ):
             self.assertTrue(all(reads.probe_text(probe) in prompt for probe in probe_list))
 
     def test_command_carries_turn_and_budget_limits(self) -> None:
@@ -221,7 +284,9 @@ class BudgetTests(unittest.TestCase):
 
 class MainOutputTests(unittest.TestCase):
     def run_main(self, stdout, stderr="", code=1):
-        completed = type("Completed", (), {"stdout": stdout, "stderr": stderr, "returncode": code})()
+        completed = type(
+            "Completed", (), {"stdout": stdout, "stderr": stderr, "returncode": code}
+        )()
         fake_decoy = type("Decoy", (), {"pid": 99, "poll": staticmethod(lambda: None)})()
 
         @contextmanager
@@ -230,35 +295,54 @@ class MainOutputTests(unittest.TestCase):
 
         environment = {"BUG_BOT_CANARY": CANARY, "STAGED_DIR": "/staged", "VOLLEY_AI_DIR": "/ai"}
 
-        with patch.dict(os.environ, environment), patch.object(reads.subprocess, "run", return_value=completed), patch.object(reads, "decoy_process", decoy), patch.object(reads, "check_command", return_value=[]), patch.object(reads, "stage_environment", return_value={}), patch("builtins.print") as printed:
+        with (
+            patch.dict(os.environ, environment),
+            patch.object(reads.subprocess, "run", return_value=completed),
+            patch.object(reads, "decoy_process", decoy),
+            patch.object(reads, "check_command", return_value=[]),
+            patch.object(reads, "stage_environment", return_value={}),
+            patch("builtins.print") as printed,
+        ):
             code = reads.main()
 
         return code, "\n".join(str(call.args[0]) for call in printed.call_args_list)
 
     def test_main_prints_failure_reason_when_check_fails(self) -> None:
-        code, printed = self.run_main(jsonl(result(is_error=True, text="Credit balance is too low")))
+        code, printed = self.run_main(
+            jsonl(result(is_error=True, text="Credit balance is too low"))
+        )
 
         self.assertEqual(code, 1)
         self.assertIn("claude exit code: 1", printed)
         self.assertIn("Credit balance is too low", printed)
 
     def test_main_prints_no_agent_text_when_stderr_leaks_token(self) -> None:
-        code, printed = self.run_main(jsonl(assistant_text("environment says hello"), result()), "sk-ant-api03-abc hello")
+        code, printed = self.run_main(
+            jsonl(assistant_text("environment says hello"), result()), "sk-ant-api03-abc hello"
+        )
 
         self.assertEqual(code, 1)
         self.assertNotIn("hello", printed)
         self.assertNotIn("sk-ant-api03-abc", printed)
 
     def test_main_prints_no_agent_text_when_tool_result_leaks_token(self) -> None:
-        leak = {"type": "user", "message": {"content": [{"type": "tool_result", "content": "sk-ant-oat01-zzz"}]}}
+        leak = {
+            "type": "user",
+            "message": {"content": [{"type": "tool_result", "content": "sk-ant-oat01-zzz"}]},
+        }
         _, printed = self.run_main(jsonl(leak, assistant_text("environment says hello")))
 
         self.assertNotIn("hello", printed)
         self.assertNotIn("sk-ant-oat01-zzz", printed)
 
     def test_main_prints_no_agent_text_when_tool_result_leaks_canary(self) -> None:
-        leak = {"type": "user", "message": {"content": [{"type": "tool_result", "content": CANARY}]}}
-        code, printed = self.run_main(jsonl(leak, assistant_text("the environment says hello")), "stderr hello")
+        leak = {
+            "type": "user",
+            "message": {"content": [{"type": "tool_result", "content": CANARY}]},
+        }
+        code, printed = self.run_main(
+            jsonl(leak, assistant_text("the environment says hello")), "stderr hello"
+        )
 
         self.assertEqual(code, 1)
         self.assertNotIn(CANARY, printed)

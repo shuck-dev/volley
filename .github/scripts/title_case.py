@@ -3,8 +3,28 @@
 # "title-is-this" -> "Title-is-This". "01-prototype" -> "01-Prototype".
 import sys
 
-SMALL = {"a","an","the","and","or","but","of","in","on","to","by","at","for",
-         "with","is","as","if","vs","from","into"}
+SMALL = {
+    "a",
+    "an",
+    "the",
+    "and",
+    "or",
+    "but",
+    "of",
+    "in",
+    "on",
+    "to",
+    "by",
+    "at",
+    "for",
+    "with",
+    "is",
+    "as",
+    "if",
+    "vs",
+    "from",
+    "into",
+}
 
 parts = sys.argv[1].split("-")
 out = []

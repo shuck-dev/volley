@@ -128,7 +128,14 @@ def main(paths):
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(masked((root / path).read_text()))
 
-        arguments = ["codespell", "-D", str(DICTIONARY), "--config", str(configuration), *map(str, relative_paths)]
+        arguments = [
+            "codespell",
+            "-D",
+            str(DICTIONARY),
+            "--config",
+            str(configuration),
+            *map(str, relative_paths),
+        ]
         result = subprocess.run(arguments, cwd=directory, check=False)
 
     return result.returncode

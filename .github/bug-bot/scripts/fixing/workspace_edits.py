@@ -16,14 +16,21 @@ GAME_SUFFIXES = (".gd", ".tres", ".tscn", ".uid")
 
 
 def is_game_file(path):
-    return Path(path).suffix in GAME_SUFFIXES and not any(part.startswith(".") for part in Path(path).parts)
+    return Path(path).suffix in GAME_SUFFIXES and not any(
+        part.startswith(".") for part in Path(path).parts
+    )
 
 
 def run(*command, folder):
     """Run a command in a folder with no secret and no input, and return its output."""
 
     completed = subprocess.run(
-        command, check=True, cwd=folder, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+        command,
+        check=True,
+        cwd=folder,
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
         # The art stays as pointers, as it does in the prove job's checkout.
         env=clean_environment(GIT_LFS_SKIP_SMUDGE="1"),
     )
@@ -47,7 +54,10 @@ def editable_entries(root):
             hidden = [name for name in folders if name.startswith(".")]
             links = [name for name in folders if (Path(parent) / name).is_symlink()]
             folders[:] = [name for name in folders if name not in hidden]
-            entries |= {(Path(parent) / name).relative_to(root).as_posix() for name in (*files, *hidden, *links)}
+            entries |= {
+                (Path(parent) / name).relative_to(root).as_posix()
+                for name in (*files, *hidden, *links)
+            }
 
     return entries
 
@@ -83,12 +93,25 @@ def copy_edits(workspace, edited):
 def format_scripts(edited):
     """Format each staged script as the commit hook would. One that does not parse is left for the proof to refuse."""
 
-    names = run("git", "diff", "--cached", "--name-only", "--no-renames", "--diff-filter=d", "-z", folder=edited)
+    names = run(
+        "git",
+        "diff",
+        "--cached",
+        "--name-only",
+        "--no-renames",
+        "--diff-filter=d",
+        "-z",
+        folder=edited,
+    )
     scripts = [name for name in names.split("\0") if name.endswith(".gd")]
 
     if scripts:
         subprocess.run(
-            ["gdformat", *scripts], check=False, cwd=edited, stdin=subprocess.DEVNULL, capture_output=True,
+            ["gdformat", *scripts],
+            check=False,
+            cwd=edited,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
             env=clean_environment(),
         )
 
@@ -104,6 +127,15 @@ def collect_edits(workspace, edited):
     format_scripts(edited)
     run("git", "add", "--all", folder=edited)
     names = run("git", "diff", "--cached", "--name-only", "--no-renames", "-z", folder=edited)
-    patch_text = run("git", "diff", "--cached", "--binary", "--no-renames", "--no-ext-diff", "--no-textconv", folder=edited)
+    patch_text = run(
+        "git",
+        "diff",
+        "--cached",
+        "--binary",
+        "--no-renames",
+        "--no-ext-diff",
+        "--no-textconv",
+        folder=edited,
+    )
 
     return [name for name in names.split("\0") if name], patch_text, refused

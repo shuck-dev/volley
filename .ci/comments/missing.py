@@ -13,7 +13,9 @@ ANNOTATIONS = r"(@\w+" + ARGUMENTS + r"\s+)*?"
 EXPORT = re.compile(r"^\s*" + ANNOTATIONS + r"@export(?!_(group|subgroup|category)\b)")
 PUBLIC_FUNCTION = re.compile(r"^\s*" + ANNOTATIONS + r"(static\s+)?func\s+(?!_)\w+")
 INNER_CLASS = re.compile(r"^\s*" + ANNOTATIONS + r"class\s+(?!_)\w+")
-ANNOTATION_ONLY = re.compile(r"^\s*@(?!export_(group|subgroup|category)\b)\w+" + ARGUMENTS + r"\s*$")
+ANNOTATION_ONLY = re.compile(
+    r"^\s*@(?!export_(group|subgroup|category)\b)\w+" + ARGUMENTS + r"\s*$"
+)
 LEADING_ANNOTATION = re.compile(CLASS_ANNOTATION.pattern + ARGUMENTS + r"\s*")
 PLAIN_COMMENT = re.compile(r"#(?!#)")
 
@@ -79,13 +81,17 @@ def is_comment_or_annotation(line):
 def has_class_doc(texts):
     index = 0
 
-    while index < len(texts) and (is_class_line(texts[index]) or is_comment_or_annotation(texts[index])):
+    while index < len(texts) and (
+        is_class_line(texts[index]) or is_comment_or_annotation(texts[index])
+    ):
         index += 1
 
     if index == len(texts) or not texts[index].startswith("##"):
         return False
 
-    while index < len(texts) and (texts[index].startswith("##") or is_comment_or_annotation(texts[index])):
+    while index < len(texts) and (
+        texts[index].startswith("##") or is_comment_or_annotation(texts[index])
+    ):
         index += 1
 
     # A block that touches a member documents that member instead.

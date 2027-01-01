@@ -30,16 +30,22 @@ FAILED = result("fail", failure="[3] expected to equal [4]")
 
 class ProveFixTests(unittest.TestCase):
     def test_results_give_status_assertions_and_failure_of_each_test(self) -> None:
-        self.assertEqual(prove_fix.read_results(RESULTS), {BUG_TEST: FAILED, OTHER_TEST: result(assertions=2)})
+        self.assertEqual(
+            prove_fix.read_results(RESULTS), {BUG_TEST: FAILED, OTHER_TEST: result(assertions=2)}
+        )
 
     def test_bug_is_reproduced_when_only_its_test_fails_on_assertion(self) -> None:
-        self.assertIsNone(prove_fix.unfixed_problem({BUG_TEST: FAILED, OTHER_TEST: result()}, BUG_TEST))
+        self.assertIsNone(
+            prove_fix.unfixed_problem({BUG_TEST: FAILED, OTHER_TEST: result()}, BUG_TEST)
+        )
 
     def test_bug_is_not_reproduced_when_failure_proves_nothing(self) -> None:
         cases = {
             "wrote no results": None,
             "did not fail": {BUG_TEST: result()},
-            "crashed": {BUG_TEST: result("fail", failure="Unexpected Errors:\n[1] <engine-2>Invalid access")},
+            "crashed": {
+                BUG_TEST: result("fail", failure="Unexpected Errors:\n[1] <engine-2>Invalid access")
+            },
             "other tests failed": {BUG_TEST: FAILED, OTHER_TEST: FAILED},
         }
 
@@ -73,7 +79,9 @@ class ProveFixTests(unittest.TestCase):
 
         for name, results in unproven.items():
             with self.subTest(name):
-                self.assertIn("did not pass on an assertion", prove_fix.fixed_problem(results, BUG_TEST))
+                self.assertIn(
+                    "did not pass on an assertion", prove_fix.fixed_problem(results, BUG_TEST)
+                )
 
 
 REPRODUCED = ({BUG_TEST: FAILED}, 1, "")

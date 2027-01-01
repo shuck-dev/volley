@@ -36,7 +36,11 @@ def is_inside(path, folders):
 def is_editable(path):
     """Return whether the fix may change this path. Any other type of file could hold settings that a tool obeys."""
 
-    return is_game_file(path) and is_inside(path, EDITABLE_FOLDERS) and not is_inside(path, PROTECTED_FOLDERS)
+    return (
+        is_game_file(path)
+        and is_inside(path, EDITABLE_FOLDERS)
+        and not is_inside(path, PROTECTED_FOLDERS)
+    )
 
 
 def is_test(path):
@@ -49,10 +53,16 @@ def refusal_reasons(paths, patch_text):
     # The repr keeps a line break in a file name from starting a workflow command.
     outside = [repr(path) for path in sorted(paths) if not is_editable(path)]
     rules = (
-        (bool(outside), f"it changes files that are not the game's own, or outside the editable folders ({', '.join(outside)})"),
+        (
+            bool(outside),
+            f"it changes files that are not the game's own, or outside the editable folders ({', '.join(outside)})",
+        ),
         (PROOF_TEST not in paths, "it holds no proof test"),
         (all(is_test(path) for path in paths), "it changes no game file"),
-        ("GIT binary patch" in patch_text.splitlines(), "it holds a binary file, which nobody can read here"),
+        (
+            "GIT binary patch" in patch_text.splitlines(),
+            "it holds a binary file, which nobody can read here",
+        ),
         # The bot's push uploads nothing to Git LFS, so a pointer to a new file would lead nowhere.
         (LFS_POINTER in patch_text, "it holds a file that Git LFS stores"),
         (holds_secret(patch_text, CANARY), SECRET_REASON),

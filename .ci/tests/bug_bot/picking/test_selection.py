@@ -22,7 +22,9 @@ class SelectionTests(unittest.TestCase):
         self.assertFalse(selection.is_eligible(make_issue(assignee={"id": "someone"})))
         self.assertFalse(selection.is_eligible(make_issue(attachments=pull_request)))
         self.assertFalse(selection.is_eligible(make_issue(labels=art_bug)))
-        self.assertFalse(selection.is_eligible(make_issue(state={"id": selection.DISPATCHED_STATE_ID})))
+        self.assertFalse(
+            selection.is_eligible(make_issue(state={"id": selection.DISPATCHED_STATE_ID}))
+        )
 
     def test_bug_holding_bot_document_is_skipped(self) -> None:
         tried = make_issue("tried", priority=1, documents={"nodes": [{"id": "document-1"}]})

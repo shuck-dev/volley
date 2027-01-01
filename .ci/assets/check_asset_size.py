@@ -20,7 +20,9 @@ def changed_files(base):
     """Return the mode, object id and path of each added or changed file."""
 
     compared = "--cached" if base is None else f"{base}...HEAD"
-    output = git("diff", "--raw", "-z", "--no-abbrev", "--no-renames", "--diff-filter=d", compared, "--")
+    output = git(
+        "diff", "--raw", "-z", "--no-abbrev", "--no-renames", "--diff-filter=d", compared, "--"
+    )
     fields = output.split(b"\0")[:-1]
     files = []
 
@@ -95,7 +97,9 @@ def main(arguments):
         print('See "Source files" in docs/process/art/tech-pipeline.md.', file=sys.stderr)
 
     if found_large_file:
-        print("\nLarge binaries must be tracked via Git LFS, not committed directly.", file=sys.stderr)
+        print(
+            "\nLarge binaries must be tracked via Git LFS, not committed directly.", file=sys.stderr
+        )
         print("Run: git lfs track <pattern>", file=sys.stderr)
 
     return 1 if found_source_art or found_large_file or found_unreadable_file else 0

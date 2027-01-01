@@ -38,7 +38,11 @@ class FakeLinear:
 
         if query == issue_state.ATTACH_MUTATION:
             fields = variables["input"]
-            self.attachments[fields["url"]] = {"id": fields["url"], "title": fields["title"], "url": fields["url"]}
+            self.attachments[fields["url"]] = {
+                "id": fields["url"],
+                "title": fields["title"],
+                "url": fields["url"],
+            }
 
             return {"attachmentCreate": {"success": True}}
 
@@ -66,7 +70,9 @@ class BrokenRunTests(unittest.TestCase):
         return result
 
     def record(self, linear, number):
-        return self.call(linear, lambda: broken_runs.record_broken_run("key", "issue-1", "SH-1", run_url(number)))
+        return self.call(
+            linear, lambda: broken_runs.record_broken_run("key", "issue-1", "SH-1", run_url(number))
+        )
 
     def test_broken_run_is_counted_and_leaves_no_document(self) -> None:
         linear = FakeLinear()
@@ -107,14 +113,19 @@ class BrokenRunTests(unittest.TestCase):
 
     def test_count_ignores_attachment_bot_did_not_make(self) -> None:
         address = "https://example.test/invented"
-        linear = FakeLinear([{"id": address, "title": broken_runs.BROKEN_RUN_TITLE, "url": address}])
+        linear = FakeLinear(
+            [{"id": address, "title": broken_runs.BROKEN_RUN_TITLE, "url": address}]
+        )
 
         outcome = self.record(linear, 1)
 
         self.assertEqual(outcome, "SH-1 has 1 of 3 broken runs.")
 
     def test_count_that_cannot_be_read_or_written_is_reported_and_not_raised(self) -> None:
-        for name, query in {"write": issue_state.ATTACH_MUTATION, "read": broken_runs.MARKS_QUERY}.items():
+        for name, query in {
+            "write": issue_state.ATTACH_MUTATION,
+            "read": broken_runs.MARKS_QUERY,
+        }.items():
             with self.subTest(name):
                 linear = FakeLinear(failing=query)
 
@@ -123,7 +134,9 @@ class BrokenRunTests(unittest.TestCase):
                 self.assertIn("could not be counted", outcome)
                 self.assertIn("::warning::", self.output)
 
-    def test_count_is_reported_and_not_raised_when_linear_answer_is_cut_off_or_malformed(self) -> None:
+    def test_count_is_reported_and_not_raised_when_linear_answer_is_cut_off_or_malformed(
+        self,
+    ) -> None:
         cases = {
             "cut off": {"side_effect": http.client.IncompleteRead(b"")},
             "unusable key": {"side_effect": ValueError("Invalid header value b'invented-key'")},

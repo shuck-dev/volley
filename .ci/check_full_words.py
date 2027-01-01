@@ -54,7 +54,9 @@ FULL_WORDS = {
     "vel": "velocity",
 }
 BRITISH_DICTIONARY = Path(__file__).resolve().parent / "spelling" / "dictionary_en_gb.txt"
-AMERICAN_WORDS = dict(line.split("->") for line in BRITISH_DICTIONARY.read_text().splitlines() if "->" in line)
+AMERICAN_WORDS = dict(
+    line.split("->") for line in BRITISH_DICTIONARY.read_text().splitlines() if "->" in line
+)
 ABBREVIATIONS = {word: full for short, full in FULL_WORDS.items() for word in (short, short + "s")}
 
 # Names a file must declare as the engine spells them.
@@ -115,7 +117,9 @@ SH_FLAG_ARGUMENTS = {
     "mapfile": {"-d", "-n", "-O", "-s", "-u", "-C", "-c"},
     "readarray": {"-d", "-n", "-O", "-s", "-u", "-C", "-c"},
 }
-SH_FUNCTION = re.compile(rf"(?:^|[;&|(]\s*)(?:function\s+)?({NAME})\s*\(\s*\)|\bfunction\s+({NAME})")
+SH_FUNCTION = re.compile(
+    rf"(?:^|[;&|(]\s*)(?:function\s+)?({NAME})\s*\(\s*\)|\bfunction\s+({NAME})"
+)
 SH_LOOP = re.compile(rf"\bfor\s+({NAME})\s+in\b")
 
 
@@ -227,7 +231,11 @@ def python_names(path):
             yield node.lineno, node.arg
         elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
             yield node.lineno, node.id
-        elif isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store) and is_self(node.value):
+        elif (
+            isinstance(node, ast.Attribute)
+            and isinstance(node.ctx, ast.Store)
+            and is_self(node.value)
+        ):
             yield node.lineno, node.attr
         elif isinstance(node, ast.alias) and node.asname:
             yield node.lineno, node.asname
@@ -344,11 +352,15 @@ def main(paths):
 
             for word in words_in(name, allowed, ABBREVIATIONS):
                 failed = True
-                print(f"{path}:{line_number}: spell out `{word}` as `{ABBREVIATIONS[word]}` in `{name}`")
+                print(
+                    f"{path}:{line_number}: spell out `{word}` as `{ABBREVIATIONS[word]}` in `{name}`"
+                )
 
             for word in words_in(name, allowed, AMERICAN_WORDS):
                 failed = True
-                print(f"{path}:{line_number}: spell `{word}` as `{AMERICAN_WORDS[word]}` in `{name}`")
+                print(
+                    f"{path}:{line_number}: spell `{word}` as `{AMERICAN_WORDS[word]}` in `{name}`"
+                )
 
     return 1 if failed else 0
 

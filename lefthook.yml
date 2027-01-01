@@ -42,6 +42,13 @@ pre-commit:
         - "addons/**"
       run: gdformat {staged_files}
       stage_fixed: true
+    ruff-format:
+      priority: 1
+      glob: "*.py"
+      exclude:
+        - "addons/**"
+      run: command -v ruff >/dev/null || { echo "ruff not installed, skipping" >&2; exit 0; }; ruff format {staged_files}
+      stage_fixed: true
     gdlint:
       glob: "*.gd"
       exclude:

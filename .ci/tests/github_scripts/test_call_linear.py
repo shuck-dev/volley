@@ -25,7 +25,10 @@ def echoing_http_error():
 
 class LinearRequestTests(unittest.TestCase):
     def failure_message(self, error):
-        with patch.object(urllib.request, "urlopen", side_effect=error), self.assertRaises(RuntimeError) as raised:
+        with (
+            patch.object(urllib.request, "urlopen", side_effect=error),
+            self.assertRaises(RuntimeError) as raised,
+        ):
             call_linear.post_graphql(KEY, "query", {})
 
         return str(raised.exception)

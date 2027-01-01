@@ -25,7 +25,9 @@ def main():
     with open(os.environ["GITHUB_OUTPUT"], "a") as output_file:
         output_file.write(f"handed_off={str(handed_off).lower()}\n")
 
-    print("Handed to the fix stage." if handed_off else "Diagnosis only, so there is nothing to fix.")
+    print(
+        "Handed to the fix stage." if handed_off else "Diagnosis only, so there is nothing to fix."
+    )
 
     return 0
 

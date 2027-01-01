@@ -18,7 +18,9 @@ import run_stage
 from bug_bot.support import assistant_text, jsonl, result
 
 REJECTED = {"type": "rate_limit_event", "rate_limit_info": {"status": "rejected"}}
-SPENT = jsonl(assistant_text("Looking."), REJECTED, {**result(is_error=True), "api_error_status": 429})
+SPENT = jsonl(
+    assistant_text("Looking."), REJECTED, {**result(is_error=True), "api_error_status": 429}
+)
 FINISHED = jsonl(assistant_text("Done."), {**result(), "structured_output": {"summary": "Fine."}})
 
 
@@ -30,9 +32,16 @@ class StageSwitchTests(unittest.TestCase):
 
     def run_main(self, account, stream, timed_out=False):
         values = {
-            "ACCOUNT": account, "GITHUB_OUTPUT": str(self.output_file), "OUT_DIR": str(self.folder),
-            "STAGED_DIR": str(self.folder), "STAGE": "root-cause", "MAX_TURNS": "1", "MAX_MINUTES": "1",
-            "MAX_BUDGET_USD": "1", "PROMPT_FILE": str(self.folder / "prompt.md"), "VOLLEY_AI_DIR": str(self.folder),
+            "ACCOUNT": account,
+            "GITHUB_OUTPUT": str(self.output_file),
+            "OUT_DIR": str(self.folder),
+            "STAGED_DIR": str(self.folder),
+            "STAGE": "root-cause",
+            "MAX_TURNS": "1",
+            "MAX_MINUTES": "1",
+            "MAX_BUDGET_USD": "1",
+            "PROMPT_FILE": str(self.folder / "prompt.md"),
+            "VOLLEY_AI_DIR": str(self.folder),
             "RUNNER_TEMP": str(self.folder),
         }
         finished = (subprocess.CompletedProcess([], 0, stream, ""), timed_out)

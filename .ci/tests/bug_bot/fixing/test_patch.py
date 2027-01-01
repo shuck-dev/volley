@@ -18,15 +18,24 @@ class PatchTests(unittest.TestCase):
 
     def test_patch_is_refused_when_it_leaves_editable_folders(self) -> None:
         paths = (
-            ".github/workflows/bug-bot.yml", "project.godot", "tests/hooks/pre_run.gd", "scripts_other/a.gd",
-            "scripts/dev/capture/capture.sh", "scripts/.gitattributes",
+            ".github/workflows/bug-bot.yml",
+            "project.godot",
+            "tests/hooks/pre_run.gd",
+            "scripts_other/a.gd",
+            "scripts/dev/capture/capture.sh",
+            "scripts/.gitattributes",
         )
 
         for path in paths:
             with self.subTest(path):
                 reasons = patch.refusal_reasons([GAME_FILE, TEST_FILE, path], "a clean patch")
 
-                self.assertEqual(reasons, [f"it changes files that are not the game's own, or outside the editable folders ('{path}')"])
+                self.assertEqual(
+                    reasons,
+                    [
+                        f"it changes files that are not the game's own, or outside the editable folders ('{path}')"
+                    ],
+                )
 
     def test_refused_file_name_cannot_start_workflow_command(self) -> None:
         reasons = patch.refusal_reasons([GAME_FILE, TEST_FILE, "a\n::error::fake"], "a clean patch")
@@ -50,6 +59,7 @@ class PatchTests(unittest.TestCase):
 
                 self.assertEqual(len(reasons), 1)
                 self.assertIn(expected, reasons[0])
+
 
 if __name__ == "__main__":
     unittest.main()

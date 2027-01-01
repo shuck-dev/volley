@@ -94,11 +94,7 @@ def encode_result(result: CompatResult) -> str:
 
 
 def is_count(value: object) -> bool:
-    return (
-        isinstance(value, int)
-        and not isinstance(value, bool)
-        and 0 <= value <= MAX_COUNT
-    )
+    return isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= MAX_COUNT
 
 
 def decode_result(text: str) -> CompatResult:
@@ -113,9 +109,7 @@ def decode_result(text: str) -> CompatResult:
             and is_count(data["failing"])
             and isinstance(names, list)
             and len(names) <= MAX_NAMES
-            and all(
-                isinstance(name, str) and IDENTIFIER.fullmatch(name) for name in names
-            )
+            and all(isinstance(name, str) and IDENTIFIER.fullmatch(name) for name in names)
         )
     except (ValueError, TypeError, KeyError):
         return CompatResult(COULD_NOT_RUN)

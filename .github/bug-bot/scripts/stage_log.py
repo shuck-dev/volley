@@ -21,7 +21,9 @@ MAX_CALL_LENGTH = 200
 def public_line(text):
     """Return the text as one redacted line that the runner cannot read as a workflow command once prefixed."""
 
-    printable = "".join(character if character.isprintable() else " " for character in redact(text, CANARY))
+    printable = "".join(
+        character if character.isprintable() else " " for character in redact(text, CANARY)
+    )
 
     # The runner finds this older command form anywhere in a line, so a prefix does not stop it.
     return " ".join(printable.split()).replace("##[", "## [")

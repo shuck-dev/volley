@@ -84,14 +84,15 @@ def is_approval_by(review: dict, bot_login: str) -> bool:
 
 def own_approvals(token: str, request: Request, submitted_by: str | None) -> list[dict]:
     approvals = [
-        review for review in list_reviews(token, request) if is_approval_by(review, request.bot_login)
+        review
+        for review in list_reviews(token, request)
+        if is_approval_by(review, request.bot_login)
     ]
 
     if submitted_by is None:
         return approvals
 
     for review in approvals:
-
         if review["submitted_at"] > submitted_by:
             print(
                 f"Spared review {review['id']} on PR #{request.pr}, "

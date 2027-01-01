@@ -8,7 +8,9 @@ import sys
 
 def main():
     if not re.fullmatch(r"[0-9a-f]{40}", os.environ.get("VOLLEY_AI_REF", "")):
-        print("::error::Set the repository variable BUG_BOT_VOLLEY_AI_REF to a full 40-character volley-ai commit sha.")
+        print(
+            "::error::Set the repository variable BUG_BOT_VOLLEY_AI_REF to a full 40-character volley-ai commit sha."
+        )
 
         return 1
 

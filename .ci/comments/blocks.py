@@ -57,7 +57,9 @@ def find_test_headers(lines, path):
         elif line.lstrip().startswith("#"):
             end = comment_block_end(lines, index)
             detached = end >= len(lines) or lines[end].strip() == ""
-            pragma_only = all(TEST_COMMENT_ALLOWED.match(block_line.lstrip()) for block_line in lines[index:end])
+            pragma_only = all(
+                TEST_COMMENT_ALLOWED.match(block_line.lstrip()) for block_line in lines[index:end]
+            )
 
             if (detached or not seen_class_header) and not pragma_only:
                 found.append(index)
@@ -120,7 +122,12 @@ def counts_toward_block(match):
     """Whether a comment line is text, so it counts toward the block cap. Bullets, numbered lines and `#a` lines count."""
     text = match.group(3)
 
-    if text.startswith("!") or DIRECTIVE.match(text) or REGION_MARKER.match(text) or COMMENTED_CODE.match(text):
+    if (
+        text.startswith("!")
+        or DIRECTIVE.match(text)
+        or REGION_MARKER.match(text)
+        or COMMENTED_CODE.match(text)
+    ):
         return False
 
     return BLOCK_EXEMPT.match(text) is None
@@ -144,7 +151,11 @@ def find_long_comment_blocks(lines, path):
         count = 0
         kind = matches[index].group(1, 2)
 
-        while index < len(matches) and matches[index] is not None and matches[index].group(1, 2) == kind:
+        while (
+            index < len(matches)
+            and matches[index] is not None
+            and matches[index].group(1, 2) == kind
+        ):
             if counts_toward_block(matches[index]):
                 count += 1
 

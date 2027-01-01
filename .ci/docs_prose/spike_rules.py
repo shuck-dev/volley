@@ -44,20 +44,45 @@ def check_sections(path, lines):
             sections.append((number, line[3:].strip()))
 
     names = [name for _, name in sections]
-    expected = "## " + ", ## ".join(REQUIRED_SECTIONS) + ", then optional ## Alternatives, then optional ## Open Questions, then optional ## Terms last"
+    expected = (
+        "## "
+        + ", ## ".join(REQUIRED_SECTIONS)
+        + ", then optional ## Alternatives, then optional ## Open Questions, then optional ## Terms last"
+    )
 
     for index, wanted_name in enumerate(REQUIRED_SECTIONS):
         if index >= len(names):
-            return [("block", sections[-1][0] if sections else 1, "spike-sections", f"missing ## {wanted_name}, expected {expected}")]
+            return [
+                (
+                    "block",
+                    sections[-1][0] if sections else 1,
+                    "spike-sections",
+                    f"missing ## {wanted_name}, expected {expected}",
+                )
+            ]
 
         if names[index] != wanted_name:
-            return [("block", sections[index][0], "spike-sections", f"found ## {names[index]} where ## {wanted_name} belongs, expected {expected}")]
+            return [
+                (
+                    "block",
+                    sections[index][0],
+                    "spike-sections",
+                    f"found ## {names[index]} where ## {wanted_name} belongs, expected {expected}",
+                )
+            ]
 
     position = 0
 
     for offset, name in enumerate(names[len(REQUIRED_SECTIONS) :]):
         if name not in OPTIONAL_SECTIONS or OPTIONAL_SECTIONS.index(name) < position:
-            return [("block", sections[len(REQUIRED_SECTIONS) + offset][0], "spike-sections", f"## {name} is extra or out of order, expected {expected}")]
+            return [
+                (
+                    "block",
+                    sections[len(REQUIRED_SECTIONS) + offset][0],
+                    "spike-sections",
+                    f"## {name} is extra or out of order, expected {expected}",
+                )
+            ]
 
         position = OPTIONAL_SECTIONS.index(name) + 1
 

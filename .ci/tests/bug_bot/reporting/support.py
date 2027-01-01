@@ -18,7 +18,24 @@ import selection
 class ReportRunner:
     """Runs report.main for a report test case."""
 
-    def run_report(self, dry_run, records, write_error=None, drop=(), stage_result="success", move_error=None, current=None, title="Ball sticks", run_fields=None, pull_request="", first_attempt=None, second_owed=False, open_result="skipped", claim_error=None, limit_spent=False):
+    def run_report(
+        self,
+        dry_run,
+        records,
+        write_error=None,
+        drop=(),
+        stage_result="success",
+        move_error=None,
+        current=None,
+        title="Ball sticks",
+        run_fields=None,
+        pull_request="",
+        first_attempt=None,
+        second_owed=False,
+        open_result="skipped",
+        claim_error=None,
+        limit_spent=False,
+    ):
         """Run report.main in a temporary folder, returning its exit code, summary text and document writes.
 
         A raised error is kept on self.raised and the exit code is None."""
@@ -31,15 +48,36 @@ class ReportRunner:
             run_file = Path(folder) / "run.json"
 
             if records:
-                pick_file.write_text(json.dumps({"id": "uuid-1", "identifier": "SH-1", "title": title, "prior_state_id": "state-ready"}))
-                run_file.write_text(json.dumps({
-                    "structured_output": {
-                        "summary": "Wrong flag.", "reproduction": "Throw twice.",
-                        "location": "scripts/ball.gd:42", "headless_reproducible": True, "outcome": "diagnosis",
-                    },
-                    "subtype": "success", "billable_tokens": 1, "first_turn_usage": {}, "partial_text": "",
-                    "failed": False, "withheld": False, **(run_fields or {}),
-                }))
+                pick_file.write_text(
+                    json.dumps(
+                        {
+                            "id": "uuid-1",
+                            "identifier": "SH-1",
+                            "title": title,
+                            "prior_state_id": "state-ready",
+                        }
+                    )
+                )
+                run_file.write_text(
+                    json.dumps(
+                        {
+                            "structured_output": {
+                                "summary": "Wrong flag.",
+                                "reproduction": "Throw twice.",
+                                "location": "scripts/ball.gd:42",
+                                "headless_reproducible": True,
+                                "outcome": "diagnosis",
+                            },
+                            "subtype": "success",
+                            "billable_tokens": 1,
+                            "first_turn_usage": {},
+                            "partial_text": "",
+                            "failed": False,
+                            "withheld": False,
+                            **(run_fields or {}),
+                        }
+                    )
+                )
 
             if first_attempt:
                 attempt = Path(folder) / "first"
@@ -68,7 +106,21 @@ class ReportRunner:
                 "LIMIT_SPENT_FILE": str(Path(folder) / "limit-spent"),
             }
 
-            with patch.dict(os.environ, environment), patch.object(report, "record_broken_run", return_value="counted") as self.record_broken_run, patch.object(report, "clear_broken_runs") as self.clear_broken_runs, patch.object(report, "write_document", side_effect=write_error) as write_document, patch.object(report, "move_issue", side_effect=move_error) as move_issue, patch.object(report, "read_issue", return_value=current or (selection.DISPATCHED_STATE_ID, None)), patch.object(report, "clear_claims", side_effect=claim_error) as self.clear_claims:
+            with (
+                patch.dict(os.environ, environment),
+                patch.object(
+                    report, "record_broken_run", return_value="counted"
+                ) as self.record_broken_run,
+                patch.object(report, "clear_broken_runs") as self.clear_broken_runs,
+                patch.object(report, "write_document", side_effect=write_error) as write_document,
+                patch.object(report, "move_issue", side_effect=move_error) as move_issue,
+                patch.object(
+                    report,
+                    "read_issue",
+                    return_value=current or (selection.DISPATCHED_STATE_ID, None),
+                ),
+                patch.object(report, "clear_claims", side_effect=claim_error) as self.clear_claims,
+            ):
                 self.move_issue = move_issue
 
                 try:

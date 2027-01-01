@@ -101,7 +101,10 @@ def pull_request_body(pick, headline, bullets, run_url):
     kept = []
 
     for bullet in filter(is_publishable, bullets if isinstance(bullets, list) else []):
-        if len(kept) < BULLET_LIMIT and len(lay_out_body(pick, headline, [*kept, bullet], run_url)) <= BODY_LIMIT:
+        if (
+            len(kept) < BULLET_LIMIT
+            and len(lay_out_body(pick, headline, [*kept, bullet], run_url)) <= BODY_LIMIT
+        ):
             kept.append(bullet)
 
     return lay_out_body(pick, headline, kept, run_url)
@@ -159,7 +162,17 @@ def apply_fix(patch_file):
 
 def commit_fix(branch, subject):
     git("switch", "--create", branch)
-    git("-c", f"user.name={BOT_NAME}", "-c", f"user.email={BOT_EMAIL}", "commit", "--quiet", "--signoff", "--message", subject)
+    git(
+        "-c",
+        f"user.name={BOT_NAME}",
+        "-c",
+        f"user.email={BOT_EMAIL}",
+        "commit",
+        "--quiet",
+        "--signoff",
+        "--message",
+        subject,
+    )
 
 
 def push_environment(token):
@@ -199,7 +212,9 @@ def is_left_by_bot(token, repository, branch):
     """Return whether the branch exists and ends on the bot's own commit, so a person's branch is never replaced."""
 
     matches = github_api(token, f"repos/{repository}/git/matching-refs/heads/{branch}")
-    commits = [match["object"]["sha"] for match in matches if match["ref"] == f"refs/heads/{branch}"]
+    commits = [
+        match["object"]["sha"] for match in matches if match["ref"] == f"refs/heads/{branch}"
+    ]
 
     if not commits:
         return False
@@ -227,8 +242,20 @@ def open_draft(token, repository, branch, title, body):
     """Open the draft pull request and return its address."""
 
     created = github_api(
-        token, "--method", "POST", f"repos/{repository}/pulls",
-        "-f", f"title={title}", "-f", f"head={branch}", "-f", f"base={BASE_BRANCH}", "-f", f"body={body}", "-F", "draft=true",
+        token,
+        "--method",
+        "POST",
+        f"repos/{repository}/pulls",
+        "-f",
+        f"title={title}",
+        "-f",
+        f"head={branch}",
+        "-f",
+        f"base={BASE_BRANCH}",
+        "-f",
+        f"body={body}",
+        "-F",
+        "draft=true",
     )
 
     return created["html_url"]
@@ -266,7 +293,9 @@ def main():
     branch = branch_name(pick)
     subject = commit_subject(pick, output["change"])
     title = f"{subject} #{pick['github_issue']}"
-    body = pull_request_body(pick, output.get("headline"), output.get("bullets"), os.environ["RUN_URL"])
+    body = pull_request_body(
+        pick, output.get("headline"), output.get("bullets"), os.environ["RUN_URL"]
+    )
 
     # The model's whole answer counts, so a secret in a sentence the body leaves out still stops the run.
     if holds_secret(f"{branch}\n{title}\n{body}\n{json.dumps(output)}", CANARY):
@@ -276,11 +305,12 @@ def main():
     commit_fix(branch, subject)
 
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
-
         if dry_run:
             files = git("show", "--stat", "--format=", "HEAD")
             shown = f"{branch}\n{title}\n\n{body}\n{files}"
-            summary.write(f"## Pull request\n\nDry run: nothing was pushed. A real run would open this draft:\n\n{fenced(shown)}\n")
+            summary.write(
+                f"## Pull request\n\nDry run: nothing was pushed. A real run would open this draft:\n\n{fenced(shown)}\n"
+            )
 
             return 0
 

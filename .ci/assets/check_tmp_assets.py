@@ -47,7 +47,9 @@ def find_references(files, uids):
 
         with open(path, encoding="utf-8", errors="replace") as handle:
             for number, line in enumerate(handle, 1):
-                if TEMPORARY_PATH.search(line) or any(uid in uids for uid in UID_REFERENCE.findall(line)):
+                if TEMPORARY_PATH.search(line) or any(
+                    uid in uids for uid in UID_REFERENCE.findall(line)
+                ):
                     found.append(f"{path}:{number}: {line.strip()}")
 
     return found
@@ -74,7 +76,9 @@ def main():
             print(f"  {reference}")
 
     if release and references:
-        print("Release blocked: replace the temporary art, then drop its references.", file=sys.stderr)
+        print(
+            "Release blocked: replace the temporary art, then drop its references.", file=sys.stderr
+        )
 
         return 1
 

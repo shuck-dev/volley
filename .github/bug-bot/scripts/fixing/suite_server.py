@@ -31,7 +31,10 @@ TOOL = {
         "type": "object",
         "required": ["proof_test_name"],
         "properties": {
-            "proof_test_name": {"type": "string", "description": "name of the one test function in the proof script"}
+            "proof_test_name": {
+                "type": "string",
+                "description": "name of the one test function in the proof script",
+            }
         },
     },
 }
@@ -51,14 +54,21 @@ def prove_edits(proof_test_name):
 
         fix.mkdir()
         (fix / "fix.patch").write_text(patch_text)
-        (fix / "run.json").write_text(json.dumps({"structured_output": {"proof_test_name": proof_test_name}}))
+        (fix / "run.json").write_text(
+            json.dumps({"structured_output": {"proof_test_name": proof_test_name}})
+        )
         clone_clean(Path.cwd(), checkout)
         completed = subprocess.run(
             ["bash", str(SANDBOX), str(fix), str(verdict_file)],
-            check=False, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+            check=False,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
             env=clean_environment(
-                RUNNER_TEMP=folder, GITHUB_WORKSPACE=str(checkout),
-                GITHUB_OUTPUT=str(root / "output.txt"), GITHUB_STEP_SUMMARY=str(root / "summary.md"),
+                RUNNER_TEMP=folder,
+                GITHUB_WORKSPACE=str(checkout),
+                GITHUB_OUTPUT=str(root / "output.txt"),
+                GITHUB_STEP_SUMMARY=str(root / "summary.md"),
             ),
         )
 
@@ -67,7 +77,11 @@ def prove_edits(proof_test_name):
 
         rules = broken_rules(checkout, fix / "fix.patch")
         parts = [verdict_file.read_text(errors="replace").strip()]
-        parts.append(f"The fix breaks these code rules.\n\n{rules}" if rules else "The fix breaks no code rule.")
+        parts.append(
+            f"The fix breaks these code rules.\n\n{rules}"
+            if rules
+            else "The fix breaks no code rule."
+        )
 
         return redact("\n\n".join(parts), CANARY)
 
@@ -93,7 +107,10 @@ class SuiteServer:
             verdict = prove_edits(name)
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             # The server outlives a broken run, as the agent has no other way to run code.
-            verdict = redact(f"The run broke, so it says nothing about your edits. {type(error).__name__}: {error}", CANARY)
+            verdict = redact(
+                f"The run broke, so it says nothing about your edits. {type(error).__name__}: {error}",
+                CANARY,
+            )
 
         return f"{verdict}\n\nRuns left: {MAX_RUNS - self.runs}."
 
@@ -135,7 +152,11 @@ def main():
             continue
 
         result = server.answer(request)
-        reply = {"result": result} if result is not None else {"error": {"code": -32601, "message": "Unknown method"}}
+        reply = (
+            {"result": result}
+            if result is not None
+            else {"error": {"code": -32601, "message": "Unknown method"}}
+        )
         print(json.dumps({"jsonrpc": "2.0", "id": request["id"], **reply}), flush=True)
 
     return 0
