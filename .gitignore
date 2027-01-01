@@ -50,7 +50,7 @@ docs/research/drafts/
 AGENTS.md
 CLAUDE.md
 
-# Art-app autosaves and temp files (commit the source masters, not the crash recovery)
+# Art-app autosaves and temp files
 *-autosave.kra
 *.kra~
 *.psd~
