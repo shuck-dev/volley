@@ -197,6 +197,7 @@ class ChecksFilesSinceBase(RepositoryCase):
         result = self.check("--diff", "no-such-ref")
 
         self.assertNotEqual(result.returncode, 0)
+        self.assertIn("no-such-ref", result.stderr)
 
     def test_check_fails_when_base_is_empty(self):
         self.commit("large.bin", LARGE)
@@ -204,6 +205,7 @@ class ChecksFilesSinceBase(RepositoryCase):
         result = self.check("--diff", "")
 
         self.assertNotEqual(result.returncode, 0)
+        self.assertIn("--diff requires a base ref", result.stderr)
 
 
 if __name__ == "__main__":
