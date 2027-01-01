@@ -46,10 +46,14 @@ class RepositoryCase(unittest.TestCase):
     def check(self, *arguments):
         command = [sys.executable, str(SCRIPT), *arguments]
 
-        environment = self.environment
-
         return subprocess.run(
-            command, check=False, cwd=self.repository, env=environment, capture_output=True, text=True, encoding="utf-8"
+            command,
+            check=False,
+            cwd=self.repository,
+            env=self.environment,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
         )
 
 
@@ -82,6 +86,14 @@ class ChecksStagedFiles(RepositoryCase):
         result = self.check()
 
         self.assertEqual((result.returncode, result.stderr), (0, ""))
+
+    def test_file_over_500_kb_is_rejected_when_first_line_is_lfs_pointer_line(self):
+        self.stage("padded.bin", POINTER + LARGE)
+
+        result = self.check()
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("error: padded.bin is 500KB, exceeds 500KB limit", result.stderr)
 
     def test_file_passes_when_exactly_500_kb(self):
         self.stage("limit.bin", b"x" * LIMIT_BYTES)

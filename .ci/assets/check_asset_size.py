@@ -9,7 +9,6 @@ import sys
 LIMIT_KB = 500
 LIMIT_BYTES = LIMIT_KB * 1024
 SOURCE_ART = (".psd", ".psb", ".ase", ".aseprite", ".kra", ".clip", ".procreate", ".xcf")
-LFS_POINTER = b"version https://git-lfs.github.com/spec/v1"
 SUBMODULE_MODE = "160000"
 
 
@@ -38,10 +37,6 @@ def is_skipped(path):
 
 def is_source_art(path):
     return path.lower().endswith(SOURCE_ART)
-
-
-def is_lfs_pointer(object_id):
-    return git("cat-file", "blob", object_id).split(b"\n", 1)[0] == LFS_POINTER
 
 
 def size_of(object_id):
@@ -74,7 +69,7 @@ def main(arguments):
         if is_skipped(path):
             continue
 
-        # Runs before the pointer skip, since source art in LFS is rejected too.
+        # The name alone decides, so source art stored in LFS is rejected too.
         if is_source_art(path):
             print(f"error: {path} is a source art file", file=sys.stderr)
             found_source_art = True
@@ -91,7 +86,7 @@ def main(arguments):
             found_unreadable_file = True
             continue
 
-        if size > LIMIT_BYTES and not is_lfs_pointer(object_id):
+        if size > LIMIT_BYTES:
             print(f"error: {path} is {size // 1024}KB, exceeds {LIMIT_KB}KB limit", file=sys.stderr)
             found_large_file = True
 
