@@ -9,11 +9,37 @@
 [ext_resource type="PackedScene" uid="uid://pk4rev1g2m1n" path="res://scenes/shop/shop_item.tscn" id="7_item"]
 [ext_resource type="PackedScene" uid="uid://byjpf1depjr7c" path="res://scenes/hud/upgrade_hover_card.tscn" id="8_card"]
 
+[sub_resource type="Shader" id="Shader_checks"]
+code = "// Fills the sheet with grey checks.
+
+shader_type canvas_item;
+
+uniform vec4 light_check : source_color = vec4(0.56, 0.56, 0.56, 1.0);
+uniform vec4 dark_check : source_color = vec4(0.48, 0.48, 0.48, 1.0);
+uniform float check_size = 16.0;
+
+varying vec2 sheet_position;
+
+void vertex() {
+	sheet_position = VERTEX;
+}
+
+void fragment() {
+	vec2 check = floor(sheet_position / check_size);
+	float is_dark = mod(check.x + check.y, 2.0);
+
+	COLOR = mix(light_check, dark_check, is_dark);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_checks"]
+shader = SubResource("Shader_checks")
+
 [node name="ThemePreview" type="ColorRect" unique_id=1291840371]
+material = SubResource("ShaderMaterial_checks")
 offset_right = 840.0
 offset_bottom = 408.0
 theme = ExtResource("1_theme")
-color = Color(0.5, 0.5, 0.5, 1)
 
 [node name="UpgradeHeader" type="Control" parent="." unique_id=1291840372]
 clip_contents = true
