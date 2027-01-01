@@ -4,11 +4,6 @@
 [ext_resource type="Script" uid="uid://c5hnlr1s4bh6p" path="res://scripts/hud/upgrades/upgrade_hover_card.gd" id="5_card"]
 [ext_resource type="PackedScene" uid="uid://oufjh3hs5t6f" path="res://scenes/hud/ui_soul_mote.tscn" id="8_mote"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_divider"]
-content_margin_top = 1.0
-content_margin_bottom = 1.0
-bg_color = Color(0.369, 0.553, 0.545, 1)
-
 [node name="HoverCard" type="PanelContainer" unique_id=429122785 node_paths=PackedStringArray("name_label", "description_label", "divider", "level_label", "cost_row", "cost_label")]
 offset_right = 240.0
 offset_bottom = 120.0
@@ -44,7 +39,7 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_divider")
+theme_type_variation = &"CardDivider"
 
 [node name="Footer" type="HBoxContainer" parent="Content" unique_id=1641939361]
 layout_mode = 2

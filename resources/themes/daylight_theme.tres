@@ -7,54 +7,6 @@
 [ext_resource type="Texture2D" uid="uid://bsf0uuwgvvwvk" path="res://assets/ui/interface_bar/bar_button_pressed.tmp.png" id="6_plank_pressed"]
 [ext_resource type="Texture2D" uid="uid://5cuh4sr7wnwd" path="res://assets/ui/interface_bar/well.tmp.png" id="7_well"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_accent_hover"]
-content_margin_left = 18.0
-content_margin_top = 8.0
-content_margin_right = 18.0
-content_margin_bottom = 8.0
-bg_color = Color(0.945, 0.737, 0.408, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.71, 0.475, 0.122, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_accent_normal"]
-content_margin_left = 18.0
-content_margin_top = 8.0
-content_margin_right = 18.0
-content_margin_bottom = 8.0
-bg_color = Color(0.906, 0.663, 0.282, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.71, 0.475, 0.122, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_accent_pressed"]
-content_margin_left = 18.0
-content_margin_top = 9.0
-content_margin_right = 18.0
-content_margin_bottom = 7.0
-bg_color = Color(0.82, 0.58, 0.22, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.71, 0.475, 0.122, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
 [sub_resource type="FontVariation" id="FontVariation_body_bold"]
 base_font = ExtResource("1_nunito")
 variation_opentype = {
@@ -99,9 +51,6 @@ base_font = ExtResource("1_nunito")
 variation_opentype = {
 2003265652: 500
 }
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bar_text"]
-content_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_tag"]
 content_margin_left = 16.0
@@ -211,12 +160,6 @@ bg_color = Color(0.2714, 0.46, 0.4506, 1)
 border_width_bottom = 2
 border_color = Color(0.09, 0.161, 0.157, 1)
 
-[sub_resource type="FontVariation" id="FontVariation_display"]
-base_font = ExtResource("2_fraunces")
-variation_opentype = {
-2003265652: 600
-}
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_price_tag"]
 content_margin_left = 6.0
 content_margin_top = 1.0
@@ -254,13 +197,51 @@ shadow_color = Color(0, 0, 0, 0.3)
 shadow_size = 2
 shadow_offset = Vector2(0, 2)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_divider"]
+content_margin_top = 1.0
+content_margin_bottom = 1.0
+bg_color = Color(0.369, 0.553, 0.545, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_soul_plate"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.08, 0.06, 0.11, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.8, 0.74, 0.86, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+expand_margin_top = 2.0
+expand_margin_bottom = 5.0
+shadow_color = Color(0, 0, 0, 0.3)
+shadow_size = 2
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_shop_table_front"]
+bg_color = Color(0.45, 0.28, 0.15, 1)
+border_width_left = 12
+border_width_top = 10
+border_width_right = 12
+border_width_bottom = 10
+border_color = Color(0.35, 0.2, 0.1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_shop_table_top"]
+bg_color = Color(0.55, 0.35, 0.2, 1)
+border_width_bottom = 4
+border_color = Color(0.65, 0.45, 0.25, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_upgrade_ground"]
+bg_color = Color(0.973, 0.949, 0.89, 1)
+
 [resource]
 default_font = SubResource("FontVariation_body")
 default_font_size = 16
-AccentButton/base_type = &"Button"
-AccentButton/styles/hover = SubResource("StyleBoxFlat_accent_hover")
-AccentButton/styles/normal = SubResource("StyleBoxFlat_accent_normal")
-AccentButton/styles/pressed = SubResource("StyleBoxFlat_accent_pressed")
 BarButton/base_type = &"Button"
 BarButton/colors/font_color = Color(1, 0.96, 0.88, 1)
 BarButton/colors/font_focus_color = Color(1, 0.96, 0.88, 1)
@@ -273,26 +254,12 @@ BarButton/fonts/font = SubResource("FontVariation_body_bold")
 BarButton/styles/hover = SubResource("StyleBoxTexture_bar_button_hover")
 BarButton/styles/normal = SubResource("StyleBoxTexture_bar_button_normal")
 BarButton/styles/pressed = SubResource("StyleBoxTexture_bar_button_pressed")
-BarCaptionLabel/base_type = &"Label"
-BarCaptionLabel/colors/font_color = Color(1, 0.96, 0.88, 0.85)
-BarCaptionLabel/colors/font_outline_color = Color(0.29, 0.17, 0.09, 0.85)
-BarCaptionLabel/constants/outline_size = 5
-BarCaptionLabel/font_sizes/font_size = 20
-BarCaptionLabel/fonts/font = SubResource("FontVariation_body")
-BarCaptionLabel/styles/normal = SubResource("StyleBoxEmpty_bar_text")
 BarTag/base_type = &"PanelContainer"
 BarTag/styles/panel = SubResource("StyleBoxFlat_bar_tag")
 BarTagLabel/base_type = &"Label"
 BarTagLabel/colors/font_color = Color(0.29, 0.17, 0.09, 1)
 BarTagLabel/font_sizes/font_size = 18
 BarTagLabel/fonts/font = SubResource("FontVariation_body_bold")
-BarValueLabel/base_type = &"Label"
-BarValueLabel/colors/font_color = Color(1, 0.96, 0.88, 1)
-BarValueLabel/colors/font_outline_color = Color(0.29, 0.17, 0.09, 1)
-BarValueLabel/constants/outline_size = 5
-BarValueLabel/font_sizes/font_size = 24
-BarValueLabel/fonts/font = SubResource("FontVariation_body_bold")
-BarValueLabel/styles/normal = SubResource("StyleBoxEmpty_bar_text")
 BarWell/base_type = &"Panel"
 BarWell/styles/panel = SubResource("StyleBoxTexture_bar_well")
 Button/colors/font_color = Color(0.133, 0.227, 0.224, 1)
@@ -304,6 +271,8 @@ Button/styles/focus = SubResource("StyleBoxEmpty_focus")
 Button/styles/hover = SubResource("StyleBoxFlat_quiet_hover")
 Button/styles/normal = SubResource("StyleBoxFlat_quiet_normal")
 Button/styles/pressed = SubResource("StyleBoxFlat_quiet_hover")
+CardDivider/base_type = &"Panel"
+CardDivider/styles/panel = SubResource("StyleBoxFlat_divider")
 CardPanel/base_type = &"PanelContainer"
 CardPanel/styles/panel = SubResource("StyleBoxFlat_card")
 DarkHeadingLabel/base_type = &"Label"
@@ -324,9 +293,6 @@ DarkTitleLabel/font_sizes/font_size = 32
 DarkTitleLabel/fonts/font = SubResource("FontVariation_display_on_dark")
 HeaderBar/base_type = &"PanelContainer"
 HeaderBar/styles/panel = SubResource("StyleBoxFlat_header")
-HeadingLabel/base_type = &"Label"
-HeadingLabel/font_sizes/font_size = 19
-HeadingLabel/fonts/font = SubResource("FontVariation_display")
 Label/colors/font_color = Color(0.133, 0.227, 0.224, 1)
 PriceTagLabel/base_type = &"Label"
 PriceTagLabel/font_sizes/font_size = 15
@@ -338,11 +304,11 @@ ScoreboardCaptionLabel/base_type = &"Label"
 ScoreboardCaptionLabel/colors/font_color = Color(0.96, 0.95, 0.92, 1)
 ScoreboardCaptionLabel/font_sizes/font_size = 12
 ScoreboardCaptionLabel/fonts/font = SubResource("FontVariation_body_bold")
-SoftLabel/base_type = &"Label"
-SoftLabel/colors/font_color = Color(0.373, 0.447, 0.439, 1)
-SoftLabel/font_sizes/font_size = 14
-StrongLabel/base_type = &"Label"
-StrongLabel/fonts/font = SubResource("FontVariation_body_bold")
-TitleLabel/base_type = &"Label"
-TitleLabel/font_sizes/font_size = 32
-TitleLabel/fonts/font = SubResource("FontVariation_display")
+ShopTableFront/base_type = &"Panel"
+ShopTableFront/styles/panel = SubResource("StyleBoxFlat_shop_table_front")
+ShopTableTop/base_type = &"Panel"
+ShopTableTop/styles/panel = SubResource("StyleBoxFlat_shop_table_top")
+SoulBoard/base_type = &"PanelContainer"
+SoulBoard/styles/panel = SubResource("StyleBoxFlat_soul_plate")
+UpgradeGround/base_type = &"Panel"
+UpgradeGround/styles/panel = SubResource("StyleBoxFlat_upgrade_ground")
