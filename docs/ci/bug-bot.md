@@ -31,7 +31,7 @@ The Linear comment and the independent review come next.
 
 ## The nightly run
 
-The workflow starts every night at 04:07 UK time, in summer and winter. It starts seven minutes after the hour because GitHub delays scheduled runs the most at the start of an hour. GitHub can still start a run late, and at very busy times it can drop one. A scheduled run is always a real run of the next eligible bug.
+The workflow starts every night at 23:07 UK time, in summer and winter. It starts seven minutes after the hour because GitHub delays scheduled runs the most at the start of an hour. It starts at eleven so that a start hours late still falls in the night. GitHub can still start a run late, and at very busy times it can drop one. A scheduled run is always a real run of the next eligible bug.
 
 A run takes one bug and the schedule starts one run, so the bot takes at most one bug a night. Runs started by hand do not count towards that. There is no nightly token cap, because each stage has its own budget. A night with no eligible bug, or with five bug pull requests already open, passes without taking one.
 
