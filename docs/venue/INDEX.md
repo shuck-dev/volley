@@ -12,7 +12,11 @@ The player can pan the view left and right, up to the garden's edges.
 
 The HUD stays in place as the view pans. The [Kit](../kit/INDEX.md) sits in the bottom-left corner. The soul board sits at the bottom centre, and the scoreboard joins it once bought. The buttons sit in the bottom-right corner, where the Helping Hand and shop buttons appear once bought. The settings cog sits in the top-right corner.
 
-When the player turns Helping Hand on or off, a tag rises from the scoreboard. Until the scoreboard is bought, the tag rises from the soul board. When a rally passes the largest number the scoreboard holds, it shows all nines.
+While Helping Hand is on, Sam and the glove that stands in for the cursor each wear a halo. Both halos fade out when the player turns Helping Hand off.
+
+If the player leaves the mouse unused for a while, then the glove fades until the mouse is used again. The glove stays while the player holds a ball or a button.
+
+When a rally passes the largest number the scoreboard holds, the scoreboard shows all nines.
 
 The [shop](../shop/INDEX.md) is a table that rises from the bottom edge, beside the buttons.
 

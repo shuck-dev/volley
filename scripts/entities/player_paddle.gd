@@ -12,6 +12,9 @@ signal takeover_requested
 ## The area a press drags Sam from.
 @export var drag_area: PaddleDragArea
 
+## The halo over Sam's head.
+@export var halo: HelpingHandHalo
+
 ## How far below a grounded Sam a drag must reach before he crouches, in pixels.
 @export var drag_crouch_depth := 6.0
 

@@ -5,6 +5,7 @@ const SERVE_VELOCITY: Vector2 = Vector2(-600, 0)
 const LOW_SERVE_POSITION: Vector2 = Vector2(-200, 200)
 const LOW_SERVE_VELOCITY: Vector2 = Vector2(-564, 205)
 const RETURN_TIMEOUT_SECONDS: float = 5.0
+const HALO_TIMEOUT_SECONDS: float = 2.0
 
 var _venue: Venue
 
@@ -19,19 +20,33 @@ func after_each() -> void:
 	await get_tree().process_frame
 
 
-func test_press_helping_hand_key_and_see_tag_say_on_then_off() -> void:
+func test_press_helping_hand_key_and_see_halos_light_then_fade() -> void:
 	VenueTestHelpers.own_upgrades([UpgradeManager.HELPING_HAND_KEY])
 
-	var tag: BarTag = VenueTestHelpers.find_in_venue(_venue, "SoloTag")
+	var court: Court = VenueTestHelpers.find_in_venue(_venue, "Court")
+	var glove: PluckGlove = VenueTestHelpers.find_in_venue(_venue, "PluckGlove")
+	var sam_halo: HelpingHandHalo = court.player_paddle.halo
+
+	assert_eq(sam_halo.modulate.a, 0.0, "Sam's halo is dark while he plays alone")
+	assert_eq(glove.halo.modulate.a, 0.0, "the glove's halo is dark with it")
 
 	await InputTestHelpers.hold_key(self, KEY_SPACE, 1)
 
-	assert_true(tag.visible)
-	assert_eq(tag.label.text, "Helping Hand on")
+	var lit: bool = await wait_until(
+		func() -> bool: return sam_halo.modulate.a == 1.0 and glove.halo.modulate.a == 1.0,
+		HALO_TIMEOUT_SECONDS
+	)
+
+	assert_true(lit, "both halos light when the player steps in")
 
 	await InputTestHelpers.hold_key(self, KEY_SPACE, 1)
 
-	assert_eq(tag.label.text, "Helping Hand off")
+	var faded: bool = await wait_until(
+		func() -> bool: return sam_halo.modulate.a == 0.0 and glove.halo.modulate.a == 0.0,
+		HALO_TIMEOUT_SECONDS
+	)
+
+	assert_true(faded, "both halos fade when Sam plays alone again")
 
 
 func test_serve_ball_and_see_sam_return_it() -> void:

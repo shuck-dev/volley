@@ -11,6 +11,19 @@ const CAPTURE_CHANGED_EVENT: String = "pointerlockchange"
 ## The shop the player buys balls from.
 @export var shop: Shop
 
+## Switches who plays Sam.
+@export var solo_controller: SoloController
+
+## The halo over the glove.
+@export var halo: HelpingHandHalo
+
+@export_group("Fading")
+## Seconds the glove stays shown after the mouse was last used.
+@export var shown_seconds := 3.0
+
+## Seconds the glove takes to fade out.
+@export var fade_seconds := 0.5
+
 @export_group("Hands")
 ## Holds every pose of the hand.
 @export var hands: Node2D
@@ -29,12 +42,14 @@ const CAPTURE_CHANGED_EVENT: String = "pointerlockchange"
 
 var _is_pointer_inside: bool = true
 var _is_pointer_captured: bool = false
+var _seconds_since_use := 0.0
 var _web_page: JavaScriptObject
 var _capture_listener: JavaScriptObject
 
 
 func _ready() -> void:
 	_hide_pointer()
+	halo.setup(solo_controller)
 
 	if OS.has_feature("web"):
 		_web_page = JavaScriptBridge.get_interface("document")
@@ -43,14 +58,28 @@ func _ready() -> void:
 		_web_page.call("addEventListener", CAPTURE_CHANGED_EVENT, _capture_listener)
 
 
-func _process(_delta: float) -> void:
+func _input(event: InputEvent) -> void:
+	# Godot sends a mouse motion of its own whenever the cursor's shape changes.
+	if event is InputEventMouse and event.device == InputEvent.DEVICE_ID_MOUSE:
+		_seconds_since_use = 0.0
+
+
+func _process(delta: float) -> void:
 	var is_mouse: bool = not PointerTracker.is_touch()
 	var item: ShopItem = shop.item_being_paid_for() if is_mouse else null
 
 	hands.visible = is_mouse and (_is_pointer_inside or item != null)
 
+	var is_busy: bool = (
+		item != null
+		or drag_controller.is_holding()
+		or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	)
+
+	_fade_when_unused(delta, is_busy)
+
 	if item != null:
-		_show_only(holding_hand)
+		_show_hand(holding_hand)
 
 		hands.position = item.soul_target()
 		_lock_pointer(hands.position)
@@ -62,7 +91,7 @@ func _process(_delta: float) -> void:
 	if not hands.visible:
 		return
 
-	_show_only(_current_hand())
+	_show_hand(_current_hand())
 
 	hands.position = get_viewport().get_mouse_position()
 
@@ -97,6 +126,12 @@ func _exit_tree() -> void:
 
 	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _fade_when_unused(delta: float, is_busy: bool) -> void:
+	_seconds_since_use = 0.0 if is_busy else _seconds_since_use + delta
+
+	hands.modulate.a = 1.0 - smoothstep(0.0, fade_seconds, _seconds_since_use - shown_seconds)
 
 
 func _lock_pointer(viewport_position: Vector2) -> void:
@@ -163,6 +198,8 @@ func _is_over_usable_control() -> bool:
 	return slider != null and slider.editable
 
 
-func _show_only(shown_hand: Sprite2D) -> void:
+func _show_hand(shown_hand: Sprite2D) -> void:
 	for hand: Sprite2D in [resting_hand, reaching_hand, holding_hand, pointing_hand]:
 		hand.visible = hand == shown_hand
+
+	halo.position = shown_hand.transform * shown_hand.get_rect().get_center()

@@ -8,6 +8,8 @@
 [ext_resource type="Script" uid="uid://bqb2k2jh41jwo" path="res://scripts/components/hover_bob.gd" id="11_lx3j3"]
 [ext_resource type="Script" uid="uid://dfc28jj4bws1v" path="res://scripts/entities/racket_hitbox.gd" id="12_rckthbx"]
 [ext_resource type="Script" uid="uid://0ecjwavo8gf6" path="res://scripts/entities/paddle_drag_area.gd" id="13_dragarea"]
+[ext_resource type="Script" uid="uid://b2j6suakngnsl" path="res://scripts/entities/effects/helping_hand_halo.gd" id="14_halo"]
+[ext_resource type="Script" uid="uid://1h303ilgpei" path="res://scripts/components/head_follower.gd" id="15_head"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
 radius = 68.6
@@ -21,12 +23,13 @@ radius = 126.7
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_drag"]
 size = Vector2(274, 366)
 
-[node name="PlayerPaddle" type="CharacterBody2D" unique_id=1437655624 node_paths=PackedStringArray("soul_catcher", "drag_area", "hit_sound", "sprite", "tracker", "racket_hitbox", "ground_ray", "swing_zone")]
+[node name="PlayerPaddle" type="CharacterBody2D" unique_id=1437655624 node_paths=PackedStringArray("soul_catcher", "drag_area", "halo", "hit_sound", "sprite", "tracker", "racket_hitbox", "ground_ray", "swing_zone")]
 collision_layer = 4
 collision_mask = 0
 script = ExtResource("1_mo4dg")
 soul_catcher = NodePath("SoulCatcher")
 drag_area = NodePath("DragArea")
+halo = NodePath("Halo")
 hit_sound = NodePath("HitSound")
 sprite = NodePath("Sprite")
 tracker = NodePath("HitTracker")
@@ -37,6 +40,11 @@ metadata/_edit_group_ = true
 
 [node name="BodyCollision" type="CollisionShape2D" parent="." unique_id=1103894557]
 shape = SubResource("CircleShape2D_body")
+
+[node name="Halo" type="Node2D" parent="." unique_id=955212657]
+position = Vector2(-7, -123)
+rotation = -0.35
+script = ExtResource("14_halo")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=955212656]
 texture_filter = 4
@@ -86,6 +94,21 @@ target_position = Vector2(0, 10)
 [node name="HoverBob" type="Node" parent="." unique_id=519261022 node_paths=PackedStringArray("sprite")]
 script = ExtResource("11_lx3j3")
 sprite = NodePath("../Sprite")
+
+[node name="HeadFollower" type="Node" parent="." unique_id=519261023 node_paths=PackedStringArray("sprite", "follower")]
+script = ExtResource("15_head")
+sprite = NodePath("../Sprite")
+follower = NodePath("../Halo")
+head_positions = Dictionary[StringName, PackedVector2Array]({
+&"flying_down": PackedVector2Array(-7, -463, -13, -464, -14, -461),
+&"flying_up": PackedVector2Array(-32, -468, -34, -469, -28, -467),
+&"ready_flying": PackedVector2Array(-26, -441, -26, -439, -21, -439, -26, -440),
+&"ready_grounded": PackedVector2Array(92, -277, 136, -291, 164, -283, 136, -291),
+&"ready_grounded_low": PackedVector2Array(-18, -34),
+&"swing_flying": PackedVector2Array(-14, -411, -1, -415, -66, -413, -34, -415, -26, -410),
+&"swing_grounded": PackedVector2Array(39, -275, 42, -277, 68, -287),
+&"swing_grounded_low": PackedVector2Array(-26, -26)
+})
 
 [node name="SoulCatcher" type="Marker2D" parent="." unique_id=862465815]
 script = ExtResource("7_8ruhj")
