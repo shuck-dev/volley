@@ -130,7 +130,7 @@ func test_sam_clears_low_stance_when_paddle_is_airborne() -> void:
 	assert_false(_paddle.wants_low_stance)
 
 
-func test_sam_stays_crouched_when_low_ball_has_just_been_hit() -> void:
+func test_sam_stays_crouched_when_low_ball_is_no_longer_approaching() -> void:
 	_crouch_for_low_ball()
 
 	_controller._wait_for_ball(TRACK_DELTA)

@@ -103,7 +103,7 @@ func _approach_first_arrival(approaching: Array[Ball], delta: float) -> void:
 
 
 func _wait_for_ball(delta: float) -> void:
-	# Standing up at once would cut the low swing short.
+	# The crouch outlasts contact so the player sees the low hit.
 	if paddle.wants_low_stance and _crouch_seconds_left > 0.0:
 		_approach = null
 		_crouch_seconds_left -= delta

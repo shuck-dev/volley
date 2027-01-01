@@ -21,7 +21,7 @@ extends Resource
 ## Pixels from its target at which the paddle comes to rest.
 @export var snap_threshold: float = 8.0
 
-## Seconds the paddle stays crouched after a low ball, unless another one approaches.
+## Seconds a low crouch lasts once the paddle has no ball to approach.
 @export var crouch_hold_seconds := 0.6
 
 @export_group("Waiting")
