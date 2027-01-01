@@ -3,27 +3,56 @@
 class_name SavedBallLoader
 extends RefCounted
 
+## Gap between the centres of balls set down side by side, just over a ball's width.
+const SPREAD_GAP := 24.0
 
-## Brings back every ball left on the court or in the venue.
-static func load_balls(starting_ball_point: Vector2) -> void:
-	var stacked_keys: Array[String] = BallManager.get_balls_in(Placement.Location.ON_COURT)
-	var loose_keys: Array[String] = BallManager.get_balls_in(Placement.Location.LOOSE_IN_VENUE)
+## How many missed balls lie side by side before the next row.
+const SPREAD_COLUMNS := 5
+
+## Gap between the heights that balls come back into play at, so they do not touch.
+const SERVE_GAP := 60.0
+
+
+## Brings back every saved ball, each in play, at rest or in the feeder.
+static func load_balls(court: Court) -> void:
+	var in_play: Array[String] = BallManager.get_balls_in(Placement.Location.ON_COURT)
+
+	# A new save's court loads before any play, so its starting balls wait for the player.
+	if SaveManager.is_new_save:
+		_stack(in_play, court.starting_ball_point())
+
+		return
+
+	_bring_into_play(in_play, court.global_position)
 
 	# Grabbing a loose ball stores it and drops its spot, so a save made mid-grab keeps it stored.
-	stacked_keys.append_array(BallManager.get_balls_in(Placement.Location.STORED))
-
-	# A new save's court loads before any play, so only starting balls are on it.
-	var stack_bottom: Vector2 = (
-		starting_ball_point if SaveManager.is_new_save else BallTracker.get_ball_drop_point()
-	)
+	var stored: Array[String] = BallManager.get_balls_in(Placement.Location.STORED)
+	var loose: Array[String] = BallManager.get_balls_in(Placement.Location.LOOSE_IN_VENUE)
 
 	if UpgradeManager.does_dog_refill_feeder():
-		_load_into_feeder(stacked_keys + loose_keys)
+		_load_into_feeder(stored + loose)
 	elif UpgradeManager.is_owned(UpgradeManager.FETCHER_DOG_KEY):
-		_stack(stacked_keys + loose_keys, stack_bottom)
+		_stack(stored + loose, BallTracker.get_ball_drop_point())
 	else:
-		_stack(stacked_keys, stack_bottom)
-		_rest_where_left(loose_keys)
+		_stack(stored, BallTracker.get_ball_drop_point())
+		_rest_where_left(loose, court.missed_ball_point())
+
+
+## Where the ball at [param index] lies when balls are spread in rows around [param centre].
+static func spread_position(centre: Vector2, index: int, count: int) -> Vector2:
+	var row: int = floori(float(index) / SPREAD_COLUMNS)
+	var column: int = index % SPREAD_COLUMNS
+	var columns_in_row: int = mini(count - row * SPREAD_COLUMNS, SPREAD_COLUMNS)
+	var columns_from_centre: float = column - (columns_in_row - 1) * 0.5
+
+	return centre + Vector2(columns_from_centre, -row) * SPREAD_GAP
+
+
+static func _bring_into_play(keys: Array[String], court_centre: Vector2) -> void:
+	for index in keys.size():
+		var position: Vector2 = court_centre + Vector2(0.0, -SERVE_GAP * index)
+
+		BallTracker.bring_into_play(keys[index], position, BallManager.get_serve_velocity())
 
 
 static func _load_into_feeder(keys: Array[String]) -> void:
@@ -33,17 +62,23 @@ static func _load_into_feeder(keys: Array[String]) -> void:
 
 static func _stack(keys: Array[String], bottom: Vector2) -> void:
 	for stack_index in keys.size():
-		var key: String = keys[stack_index]
-		var position: Vector2 = BallTracker.stack_position(bottom, stack_index)
-
-		BallManager.mark_loose_in_venue(key, position)
-		BallTracker.release_into_rest(key, position, Vector2.ZERO)
+		_rest_at(keys[stack_index], BallTracker.stack_position(bottom, stack_index))
 
 
-static func _rest_where_left(keys: Array[String]) -> void:
-	var fallback: Vector2 = BallTracker.get_ball_drop_point()
+# A ball missed while the game was closed, or still rolling as it closed, has no spot of its own.
+static func _rest_where_left(keys: Array[String], missed_ball_point: Vector2) -> void:
+	var missed: Array[String] = []
 
 	for key in keys:
-		var position: Vector2 = BallManager.get_venue_position(key, fallback)
+		if BallManager.has_venue_position(key):
+			_rest_at(key, BallManager.get_venue_position(key))
+		else:
+			missed.append(key)
 
-		BallTracker.release_into_rest(key, position, Vector2.ZERO)
+	for index in missed.size():
+		_rest_at(missed[index], spread_position(missed_ball_point, index, missed.size()))
+
+
+static func _rest_at(key: String, position: Vector2) -> void:
+	BallManager.mark_loose_in_venue(key, position)
+	BallTracker.release_into_rest(key, position, Vector2.ZERO)

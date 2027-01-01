@@ -9,6 +9,9 @@ var seconds_played := 0.0
 ## Loaded balls the feeder serves while the game is closed.
 var loaded_used := 0
 
+## Balls Sam misses while the game is closed.
+var misses := 0
+
 
 ## Plays [param seconds] out at the average rate in [param miss_record].
 func _init(miss_record: MissRecord, seconds: float, balls_in_play: int, loaded_count: int) -> void:
@@ -27,6 +30,7 @@ func _init(miss_record: MissRecord, seconds: float, balls_in_play: int, loaded_c
 			return
 
 		seconds_played += seconds_to_miss
+		misses += 1
 
 		if loaded_used < loaded_count:
 			loaded_used += 1
