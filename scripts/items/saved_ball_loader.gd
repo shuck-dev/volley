@@ -12,9 +12,6 @@ const SPREAD_COLUMNS := 3
 ## The widest gap between balls coming back into play, so they reach Sam in turn.
 const SERVE_GAP_MAX := 160.0
 
-## The stretch of court that balls coming back into play share, all of it ahead of Sam.
-const SERVE_SPAN := 1100.0
-
 
 ## Brings back every ball saved on the court or in the venue.
 static func load_balls(court: Court) -> void:
@@ -32,7 +29,7 @@ static func load_balls(court: Court) -> void:
 
 	# Without autoplay, nobody would be ready to hit a ball already in play.
 	if UpgradeManager.is_owned(UpgradeManager.AUTOPLAY_KEY):
-		_bring_into_play(in_play, court.returning_ball_spawn.global_position)
+		_bring_into_play(in_play, court)
 	else:
 		beside_sam = in_play + beside_sam
 
@@ -56,8 +53,10 @@ static func spread_position(centre: Vector2, index: int, count: int) -> Vector2:
 
 
 # Serves head for the wall, so a ball further from it comes back to Sam later.
-static func _bring_into_play(keys: Array[String], first_position: Vector2) -> void:
-	var gap: float = minf(SERVE_GAP_MAX, SERVE_SPAN / maxi(keys.size(), 1))
+static func _bring_into_play(keys: Array[String], court: Court) -> void:
+	var first_position: Vector2 = court.returning_ball_spawn.global_position
+	var distance_to_sam: float = first_position.x - court.player_spawn.global_position.x
+	var gap: float = minf(SERVE_GAP_MAX, distance_to_sam / maxi(keys.size(), 1))
 
 	for index in keys.size():
 		var position: Vector2 = first_position + Vector2.LEFT * gap * index
