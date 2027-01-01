@@ -61,11 +61,6 @@ func _init() -> void:
 			func(venue: Node) -> void: _count_volleys(venue, STAGED_PERSONAL_BEST + 1),
 		),
 		CaptureScenario.new(
-			"solo_tag",
-			_stage_helping_hand_progress,
-			func(venue: Node) -> void: _court(venue).solo_controller.solo_toggled.emit(true),
-		),
-		CaptureScenario.new(
 			"halos",
 			_stage_helping_hand_progress,
 			func(venue: Node) -> void: _court(venue).solo_controller.toggle(),

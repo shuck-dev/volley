@@ -14,8 +14,15 @@ const CAPTURE_CHANGED_EVENT: String = "pointerlockchange"
 ## Switches who plays Sam.
 @export var solo_controller: SoloController
 
-## The halo behind the glove.
+## The halo over the glove.
 @export var halo: HelpingHandHalo
+
+@export_group("Fading")
+## Seconds the glove stays shown after it stops moving.
+@export var still_seconds := 3.0
+
+## Seconds the glove takes to fade out.
+@export var fade_seconds := 0.5
 
 @export_group("Hands")
 ## Holds every pose of the hand.
@@ -35,6 +42,7 @@ const CAPTURE_CHANGED_EVENT: String = "pointerlockchange"
 
 var _is_pointer_inside: bool = true
 var _is_pointer_captured: bool = false
+var _seconds_since_use := 0.0
 var _web_page: JavaScriptObject
 var _capture_listener: JavaScriptObject
 
@@ -50,11 +58,17 @@ func _ready() -> void:
 		_web_page.call("addEventListener", CAPTURE_CHANGED_EVENT, _capture_listener)
 
 
-func _process(_delta: float) -> void:
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouse:
+		_seconds_since_use = 0.0
+
+
+func _process(delta: float) -> void:
 	var is_mouse: bool = not PointerTracker.is_touch()
 	var item: ShopItem = shop.item_being_paid_for() if is_mouse else null
 
 	hands.visible = is_mouse and (_is_pointer_inside or item != null)
+	_fade_when_still(delta, item != null or drag_controller.is_holding())
 
 	if item != null:
 		_show_only(holding_hand)
@@ -104,6 +118,12 @@ func _exit_tree() -> void:
 
 	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _fade_when_still(delta: float, is_busy: bool) -> void:
+	_seconds_since_use = 0.0 if is_busy else _seconds_since_use + delta
+
+	hands.modulate.a = 1.0 - smoothstep(0.0, fade_seconds, _seconds_since_use - still_seconds)
 
 
 func _lock_pointer(viewport_position: Vector2) -> void:

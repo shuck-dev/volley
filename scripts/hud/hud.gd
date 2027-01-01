@@ -23,13 +23,9 @@ extends Control
 ## Turns Helping Hand on and off.
 @export var helping_hand_button: HelpingHandButton
 
-## Pops a tag when who plays Sam changes.
-@export var solo_indicator: SoloIndicator
-
 
 # A child is ready before its parent, so waiting for ready would be too late for the pieces.
 func _enter_tree() -> void:
 	volley_counter.setup(volley)
 	helping_hand_button.setup(solo_controller)
-	solo_indicator.setup(solo_controller)
 	ball_kit.setup(drag_controller)
