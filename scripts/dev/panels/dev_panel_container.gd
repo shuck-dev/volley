@@ -144,7 +144,6 @@ func _add_gap() -> void:
 func _add_commit_label() -> void:
 	_commit_label = Label.new()
 	_commit_label.text = BuildCommit.read()
-	_commit_label.theme_type_variation = &"DebugCommitLabel"
 
 	tab_row.add_child(_commit_label)
 
@@ -166,6 +165,11 @@ func _apply_collapsed() -> void:
 		child.visible = child in [_toggle_button, _commit_label] or not _is_collapsed
 
 	content_area.visible = not _is_collapsed
+
+	_commit_label.theme_type_variation = (
+		&"DebugCommitChip" if _is_collapsed else &"DebugCommitLabel"
+	)
+
 	theme_type_variation = &"DebugMenuClosed" if _is_collapsed else &"DebugMenu"
 
 	_fit_to_content()
