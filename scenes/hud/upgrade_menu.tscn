@@ -4,7 +4,6 @@
 [ext_resource type="Theme" uid="uid://drdkx1tyfocn0" path="res://resources/themes/daylight_theme.tres" id="2_theme"]
 [ext_resource type="Script" uid="uid://dxa2jvxahd6w3" path="res://scripts/hud/upgrades/upgrade_graph.gd" id="3_graph"]
 [ext_resource type="Script" uid="uid://doc5lo0vj4mb5" path="res://scripts/hud/upgrades/upgrade_board.gd" id="4_board"]
-[ext_resource type="Script" uid="uid://c5hnlr1s4bh6p" path="res://scripts/hud/upgrades/upgrade_hover_card.gd" id="5_card"]
 [ext_resource type="PackedScene" uid="uid://4jy78pw3ocbn" path="res://scenes/hud/upgrade_node.tscn" id="6_node"]
 [ext_resource type="Texture2D" uid="uid://d0verd7ol3mw1" path="res://assets/ui/upgrades/dot_grid.tmp.png" id="7_dots"]
 [ext_resource type="PackedScene" uid="uid://oufjh3hs5t6f" path="res://scenes/hud/ui_soul_mote.tscn" id="8_mote"]
@@ -35,6 +34,7 @@
 [ext_resource type="Resource" uid="uid://bvxdk8xfawvxl" path="res://resources/upgrades/scoreboard/scoreboard_digits_3.tres" id="scoreboard_digits_3"]
 [ext_resource type="Resource" uid="uid://bcnrd61veow8e" path="res://resources/upgrades/sam/ball_levitation_2.tres" id="ball_levitation_2"]
 [ext_resource type="Resource" uid="uid://bwg7uikhrfbp3" path="res://resources/upgrades/sam/ball_levitation_3.tres" id="ball_levitation_3"]
+[ext_resource type="PackedScene" uid="uid://byjpf1depjr7c" path="res://scenes/hud/upgrade_hover_card.tscn" id="20_card"]
 
 [sub_resource type="Gradient" id="Gradient_ground"]
 colors = PackedColorArray(0.973, 0.949, 0.89, 1, 0.91, 0.867, 0.769, 1)
@@ -44,11 +44,6 @@ gradient = SubResource("Gradient_ground")
 fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1.1, 1.1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_divider"]
-content_margin_top = 1.0
-content_margin_bottom = 1.0
-bg_color = Color(0.369, 0.553, 0.545, 1)
 
 [node name="UpgradeMenu" type="Control" unique_id=410774462 node_paths=PackedStringArray("close_button", "screen", "soul_label")]
 layout_mode = 3
@@ -220,64 +215,9 @@ upgrade = ExtResource("ball_levitation_3")
 layout_mode = 0
 upgrade = ExtResource("u14_feed_rate")
 
-[node name="HoverCard" type="PanelContainer" parent="Screen/Graph" unique_id=429122785 node_paths=PackedStringArray("name_label", "description_label", "divider", "level_label", "cost_row", "cost_label")]
+[node name="HoverCard" parent="Screen/Graph" unique_id=429122786 instance=ExtResource("20_card")]
 visible = false
 layout_mode = 0
-offset_right = 240.0
-offset_bottom = 120.0
-mouse_filter = 2
-theme_type_variation = &"CardPanel"
-script = ExtResource("5_card")
-name_label = NodePath("Content/NameLabel")
-description_label = NodePath("Content/DescriptionLabel")
-divider = NodePath("Content/Divider")
-level_label = NodePath("Content/Footer/LevelLabel")
-cost_row = NodePath("Content/Footer/CostRow")
-cost_label = NodePath("Content/Footer/CostRow/CostLabel")
-
-[node name="Content" type="VBoxContainer" parent="Screen/Graph/HoverCard" unique_id=1321820792]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="NameLabel" type="Label" parent="Screen/Graph/HoverCard/Content" unique_id=1629887207]
-layout_mode = 2
-theme_type_variation = &"DarkHeadingLabel"
-
-[node name="DescriptionLabel" type="Label" parent="Screen/Graph/HoverCard/Content" unique_id=2140687647]
-custom_minimum_size = Vector2(208, 0)
-layout_mode = 2
-theme_type_variation = &"DarkSoftLabel"
-autowrap_mode = 3
-
-[node name="Divider" type="Panel" parent="Screen/Graph/HoverCard/Content" unique_id=1598188537]
-custom_minimum_size = Vector2(0, 2)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_divider")
-
-[node name="Footer" type="HBoxContainer" parent="Screen/Graph/HoverCard/Content" unique_id=1641939361]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="LevelLabel" type="Label" parent="Screen/Graph/HoverCard/Content/Footer" unique_id=16091427]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"DarkStrongLabel"
-
-[node name="CostRow" type="HBoxContainer" parent="Screen/Graph/HoverCard/Content/Footer" unique_id=1098604045]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="CostMote" parent="Screen/Graph/HoverCard/Content/Footer/CostRow" unique_id=392362533 instance=ExtResource("8_mote")]
-custom_minimum_size = Vector2(22, 22)
-layout_mode = 2
-size_flags_vertical = 4
-
-[node name="CostLabel" type="Label" parent="Screen/Graph/HoverCard/Content/Footer/CostRow" unique_id=306548706]
-layout_mode = 2
-theme_type_variation = &"DarkStrongLabel"
 
 [node name="Header" type="PanelContainer" parent="Screen" unique_id=1835245720]
 layout_mode = 1

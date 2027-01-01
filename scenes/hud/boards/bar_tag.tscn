@@ -13,4 +13,5 @@ label = NodePath("Label")
 [node name="Label" type="Label" parent="." unique_id=1433070002]
 layout_mode = 2
 theme_type_variation = &"BarTagLabel"
+text = "A short message"
 horizontal_alignment = 1

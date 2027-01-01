@@ -1,0 +1,97 @@
+[gd_scene format=3 uid="uid://b3f5na8njluk8"]
+
+[ext_resource type="Theme" uid="uid://drdkx1tyfocn0" path="res://resources/themes/daylight_theme.tres" id="1_theme"]
+[ext_resource type="PackedScene" uid="uid://8io0ud3icrww" path="res://scenes/hud/upgrade_menu.tscn" id="2_upgrades"]
+[ext_resource type="PackedScene" uid="uid://bbuxvox645eg0" path="res://scenes/hud/boards/scoreboard.tscn" id="3_scoreboard"]
+[ext_resource type="PackedScene" uid="uid://kyv43r8jy2b" path="res://scenes/hud/recruit_panel.tscn" id="4_recruit"]
+[ext_resource type="PackedScene" uid="uid://c4fy6f3iju06s" path="res://scenes/hud/boards/bar_tag.tscn" id="5_tag"]
+[ext_resource type="PackedScene" uid="uid://c8mtxr1p6vwyf" path="res://scenes/items/kit_slot.tscn" id="6_slot"]
+[ext_resource type="PackedScene" uid="uid://pk4rev1g2m1n" path="res://scenes/shop/shop_item.tscn" id="7_item"]
+[ext_resource type="PackedScene" uid="uid://byjpf1depjr7c" path="res://scenes/hud/upgrade_hover_card.tscn" id="8_card"]
+
+[sub_resource type="Shader" id="Shader_checks"]
+code = "// Fills the sheet with grey checks.
+
+shader_type canvas_item;
+
+uniform vec4 light_check : source_color = vec4(0.56, 0.56, 0.56, 1.0);
+uniform vec4 dark_check : source_color = vec4(0.48, 0.48, 0.48, 1.0);
+uniform float check_size = 16.0;
+
+varying vec2 sheet_position;
+
+void vertex() {
+	sheet_position = VERTEX;
+}
+
+void fragment() {
+	vec2 check = floor(sheet_position / check_size);
+	float is_dark = mod(check.x + check.y, 2.0);
+
+	COLOR = mix(light_check, dark_check, is_dark);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_checks"]
+shader = SubResource("Shader_checks")
+
+[node name="ThemePreview" type="ColorRect" unique_id=1291840371]
+material = SubResource("ShaderMaterial_checks")
+offset_right = 840.0
+offset_bottom = 408.0
+theme = ExtResource("1_theme")
+
+[node name="UpgradeHeader" type="Control" parent="." unique_id=1291840372]
+clip_contents = true
+layout_mode = 0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 820.0
+offset_bottom = 108.0
+
+[node name="UpgradeMenu" parent="UpgradeHeader" unique_id=1291840373 node_paths=PackedStringArray("open_button") instance=ExtResource("2_upgrades")]
+layout_mode = 1
+open_button = NodePath("../../RecruitPanel/RecruitButton")
+
+[node name="Scoreboard" parent="." unique_id=1291840374 instance=ExtResource("3_scoreboard")]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 140.0
+offset_right = 113.0
+offset_bottom = 194.0
+
+[node name="RecruitPanel" parent="." unique_id=1291840375 instance=ExtResource("4_recruit")]
+layout_mode = 0
+offset_left = 160.0
+offset_top = 143.0
+offset_right = 270.0
+offset_bottom = 191.0
+
+[node name="BarTag" parent="." unique_id=1291840376 node_paths=PackedStringArray("rises_from") instance=ExtResource("5_tag")]
+layout_mode = 0
+offset_left = 310.0
+offset_top = 146.0
+offset_right = 482.0
+offset_bottom = 188.0
+rises_from = NodePath("../Scoreboard")
+
+[node name="KitSlot" parent="." unique_id=1291840377 instance=ExtResource("6_slot")]
+layout_mode = 0
+offset_left = 530.0
+offset_top = 143.0
+offset_right = 584.0
+offset_bottom = 191.0
+
+[node name="ShopItem" parent="." unique_id=1291840378 instance=ExtResource("7_item")]
+layout_mode = 0
+offset_left = 640.0
+offset_top = 134.0
+offset_right = 671.0
+offset_bottom = 165.0
+
+[node name="HoverCard" parent="." unique_id=1291840379 instance=ExtResource("8_card")]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 240.0
+offset_right = 260.0
+offset_bottom = 388.0
