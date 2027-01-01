@@ -6,6 +6,15 @@ extends RefCounted
 
 const COLLISION_RADIUS: float = 7.2
 
+# Three in a row with two above, so a full hand held just over the floor still clears it.
+const HAND_PLACES: Array[Vector2] = [
+	Vector2(0.0, 0.0),
+	Vector2(-1.0, 0.0),
+	Vector2(1.0, 0.0),
+	Vector2(-0.5, -0.87),
+	Vector2(0.5, -0.87),
+]
+
 # Shared placement footprint, a static var because consts cannot hold a Resource.
 static var _collision_shape: CircleShape2D = _make_collision_shape()
 
@@ -23,6 +32,11 @@ func _init(ball_key: String, body: Node2D, temporary: bool, home: Node = null) -
 	_held_node = body
 	_is_temporary = temporary
 	_home = home
+
+
+## Where the ball at [param index] in the hand sits from the cursor, [param spacing] pixels apart.
+static func hand_offset(index: int, spacing: float) -> Vector2:
+	return HAND_PLACES[index] * spacing
 
 
 ## True for a ball an effect spawned, so it is unowned and never saved.

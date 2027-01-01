@@ -18,6 +18,7 @@ const SHOP_COPIES_KEY: StringName = &"shop_copies"
 const BALL_LEVITATION_KEY: StringName = &"ball_levitation"
 const FEED_RATE_KEY: StringName = &"feed_rate"
 const PLUCK_KEY: StringName = &"pluck"
+const PLUCK_CAPACITY_KEY: StringName = &"pluck_capacity"
 
 const CONSOLIDATION_AMOUNT_KEY: StringName = &"consolidation_amount"
 const MULTIPLIER_CAP_KEY: StringName = &"multiplier_cap"
@@ -54,6 +55,8 @@ const _DEFINITION_PATHS: Array[String] = [
 	"res://resources/upgrades/sam/ball_levitation_3.tres",
 	"res://resources/upgrades/automation/feed_rate.tres",
 	"res://resources/upgrades/hand/pluck.tres",
+	"res://resources/upgrades/hand/pluck_capacity.tres",
+	"res://resources/upgrades/hand/pluck_capacity_2.tres",
 ]
 
 var definitions: Dictionary[StringName, UpgradeDefinition] = {}
