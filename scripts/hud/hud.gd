@@ -7,7 +7,7 @@ extends Control
 ## The volley the scoreboard counts.
 @export var volley: Volley
 
-## Plays Sam alone until the player steps in.
+## Switches who plays Sam.
 @export var solo_controller: SoloController
 
 ## Carries a ball grabbed from the kit.

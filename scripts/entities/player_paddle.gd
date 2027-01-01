@@ -90,7 +90,7 @@ func _on_drag_area_pressed(press_position: Vector2) -> void:
 	_drag_grip_y = press_position.y - global_position.y
 
 
-# A key already held as Sam goes back to playing alone is no new press.
+# A key still held when Sam goes back to playing alone must not take over again.
 func _is_steering_just_pressed() -> bool:
 	return (
 		Input.is_action_just_pressed(&"paddle_up") or Input.is_action_just_pressed(&"paddle_down")

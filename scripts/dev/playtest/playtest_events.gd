@@ -255,8 +255,8 @@ func _on_personal_volley_best_changed(best: int) -> void:
 	record("personal_best", "best=%d" % best)
 
 
-func _on_solo_toggled(is_active: bool) -> void:
-	record("solo_changed", "enabled=%s" % is_active)
+func _on_solo_toggled(is_alone: bool) -> void:
+	record("solo_changed", "is_alone=%s" % is_alone)
 
 
 func _on_payout_computed(ball: Ball, banked_soul: float, payout: int) -> void:
