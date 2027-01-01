@@ -137,6 +137,17 @@ class ChecksStagedFiles(RepositoryCase):
 
         self.assertEqual((result.returncode, result.stderr), (0, ""))
 
+    def test_renamed_large_file_and_source_art_are_rejected_under_own_paths(self):
+        self.commit("large.bin", LARGE)
+        self.git("mv", "large.bin", "moved.bin")
+        self.stage("sam.psd", b"art")
+
+        result = self.check()
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("error: moved.bin is 500KB, exceeds 500KB limit", result.stderr)
+        self.assertIn("error: sam.psd is a source art file", result.stderr)
+
     def test_staged_large_file_is_rejected_when_shrunk_on_disk_only(self):
         self.stage("large.bin", LARGE)
         self.write("large.bin", b"small")
