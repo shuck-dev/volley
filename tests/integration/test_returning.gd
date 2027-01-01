@@ -6,7 +6,6 @@ const TAG_TIMEOUT_SECONDS: float = 1.0
 
 func before_each() -> void:
 	VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
-	VenueTestHelpers.own_upgrades([UpgradeManager.HELPING_HAND_KEY])
 
 	# The test run starts from a cleared save, which counts as new.
 	SaveManager.is_new_save = false
