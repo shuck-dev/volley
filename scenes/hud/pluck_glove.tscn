@@ -7,11 +7,12 @@
 [ext_resource type="Texture2D" uid="uid://5r0knn2t4c0r" path="res://assets/ui/glove/glove_point.tmp.png" id="5_point"]
 [ext_resource type="Script" uid="uid://b2j6suakngnsl" path="res://scripts/entities/effects/helping_hand_halo.gd" id="6_halo"]
 
-[node name="PluckGlove" type="CanvasLayer" unique_id=1694001478 node_paths=PackedStringArray("halo", "hands", "resting_hand", "reaching_hand", "holding_hand", "pointing_hand")]
+[node name="PluckGlove" type="CanvasLayer" unique_id=1694001478 node_paths=PackedStringArray("halo", "halo_hand", "hands", "resting_hand", "reaching_hand", "holding_hand", "pointing_hand")]
 physics_interpolation_mode = 2
 layer = 129
 script = ExtResource("1_glove")
 halo = NodePath("Hands/Halo")
+halo_hand = NodePath("Hands/HaloHand")
 hands = NodePath("Hands")
 resting_hand = NodePath("Hands/Resting")
 reaching_hand = NodePath("Hands/Reaching")
@@ -56,3 +57,20 @@ scale = Vector2(0.5, 0.5)
 texture = ExtResource("5_point")
 centered = false
 offset = Vector2(-12, -10)
+
+[node name="HaloHand" type="Sprite2D" parent="Hands" unique_id=1694001488]
+visible = false
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("4_closed")
+centered = false
+offset = Vector2(-38, -54)
+
+[node name="HeldHalo" type="Node2D" parent="Hands/HaloHand" unique_id=1694001489]
+show_behind_parent = true
+position = Vector2(-30, -14)
+rotation = -0.35
+script = ExtResource("6_halo")
+ring_radii = Vector2(34, 11)
+band_width = 6.0
+outline_width = 2.0
+ring_offset = Vector2(0, 0)

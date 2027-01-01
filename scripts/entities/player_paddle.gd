@@ -33,6 +33,12 @@ func get_return_angle_floor_degrees() -> float:
 	return maxf(super() - UpgradeManager.get_bonus(&"return_angle"), 0.0)
 
 
+## True while the cursor is over Sam or dragging him.
+func is_under_cursor() -> bool:
+	# A quick drag leaves Sam behind, as he only moves at his own speed.
+	return _is_dragged or drag_area.is_hovered()
+
+
 ## Steering in [code]-1..1[/code] that closes at most [param offset_y] in one [param step].
 static func drag_direction(offset_y: float, step: float) -> float:
 	if step <= 0.0:

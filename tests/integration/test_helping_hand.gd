@@ -49,6 +49,30 @@ func test_press_helping_hand_key_and_see_halos_light_then_fade() -> void:
 	assert_true(faded, "both halos fade when Sam plays alone again")
 
 
+func test_hover_sam_and_see_hand_hold_halo() -> void:
+	VenueTestHelpers.own_upgrades([UpgradeManager.HELPING_HAND_KEY])
+
+	var court: Court = VenueTestHelpers.find_in_venue(_venue, "Court")
+	var glove: PluckGlove = VenueTestHelpers.find_in_venue(_venue, "PluckGlove")
+	var sam_position: Vector2 = court.player_paddle.global_position
+
+	InputTestHelpers.move_to(InputTestHelpers.screen_position_of(self, sam_position))
+
+	var is_held: bool = await wait_until(
+		func() -> bool: return glove.halo_hand.visible, HALO_TIMEOUT_SECONDS
+	)
+
+	assert_true(is_held, "the hand holds the halo over Sam")
+
+	InputTestHelpers.move_to(InputTestHelpers.PARK_POSITION)
+
+	var is_resting: bool = await wait_until(
+		func() -> bool: return glove.resting_hand.visible, HALO_TIMEOUT_SECONDS
+	)
+
+	assert_true(is_resting, "the hand goes back to rest away from Sam")
+
+
 func test_serve_ball_and_see_sam_return_it() -> void:
 	var ball: Ball = BallTestHelpers.put_ball_in_play("ball_alpha", SERVE_POSITION, SERVE_VELOCITY)
 

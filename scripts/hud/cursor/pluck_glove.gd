@@ -11,11 +11,15 @@ const CAPTURE_CHANGED_EVENT: String = "pointerlockchange"
 ## The shop the player buys balls from.
 @export var shop: Shop
 
-## Switches who plays Sam.
-@export var solo_controller: SoloController
+## The court Sam plays on.
+@export var court: Court
 
+@export_group("Helping Hand")
 ## The halo over the glove.
 @export var halo: HelpingHandHalo
+
+## The hand closed around a lit halo, shown over Sam.
+@export var halo_hand: Sprite2D
 
 @export_group("Fading")
 ## Seconds the glove stays shown after the mouse was last used.
@@ -49,7 +53,7 @@ var _capture_listener: JavaScriptObject
 
 func _ready() -> void:
 	_hide_pointer()
-	halo.setup(solo_controller)
+	halo.setup(court.solo_controller)
 
 	if OS.has_feature("web"):
 		_web_page = JavaScriptBridge.get_interface("document")
@@ -183,7 +187,14 @@ func _current_hand() -> Sprite2D:
 	if Input.get_current_cursor_shape() == Input.CURSOR_POINTING_HAND:
 		return reaching_hand
 
+	if UpgradeManager.is_owned(UpgradeManager.HELPING_HAND_KEY) and _is_over_sam():
+		return halo_hand
+
 	return resting_hand
+
+
+func _is_over_sam() -> bool:
+	return court.player_paddle.is_under_cursor()
 
 
 func _is_over_usable_control() -> bool:
@@ -199,7 +210,8 @@ func _is_over_usable_control() -> bool:
 
 
 func _show_hand(shown_hand: Sprite2D) -> void:
-	for hand: Sprite2D in [resting_hand, reaching_hand, holding_hand, pointing_hand]:
+	for hand: Sprite2D in [resting_hand, reaching_hand, holding_hand, pointing_hand, halo_hand]:
 		hand.visible = hand == shown_hand
 
+	halo.visible = shown_hand != halo_hand
 	halo.position = shown_hand.transform * shown_hand.get_rect().get_center()
