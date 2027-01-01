@@ -6,6 +6,9 @@ extends RefCounted
 ## Ranks this site against others accepting the same release, the lowest number winning.
 @abstract func priority() -> int
 
+## Where the site takes a ball that sits [param hand_offset] from the cursor.
+@abstract func landing_point(cursor_position: Vector2, hand_offset: Vector2) -> Vector2
+
 ## Whether the site would take the item released here.
 @abstract func can_accept(item: HeldBall, world_position: Vector2, screen_position: Vector2) -> bool
 

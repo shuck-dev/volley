@@ -79,6 +79,19 @@ func fit_to(sprite: Sprite2D) -> void:
 	collision_shape.shape = local_circle
 
 
+## Whether a cursor moving from [param from] to [param to] touches the area while it is pickable.
+func is_crossed_by(from: Vector2, to: Vector2) -> bool:
+	var circle: CircleShape2D = collision_shape.shape as CircleShape2D
+
+	if not input_pickable or circle == null:
+		return false
+
+	var centre: Vector2 = collision_shape.global_position
+	var nearest: Vector2 = Geometry2D.get_closest_point_to_segment(centre, from, to)
+
+	return nearest.distance_to(centre) <= circle.radius
+
+
 ## Turns presses on the area on or off.
 func set_grabbable(is_grabbable: bool) -> void:
 	input_pickable = is_grabbable

@@ -11,7 +11,6 @@ const KIT_SIZE_UPGRADE := &"kit_size"
 
 var _drag_controller: ItemDragController
 var _slots: Array[KitSlot] = []
-var _hidden_key: String = ""
 
 
 func _ready() -> void:
@@ -20,8 +19,8 @@ func _ready() -> void:
 	SaveManager.save_cleared.connect(_sync_slots)
 	_sync_slots()
 
-	_drag_controller.pickup_started.connect(_on_pickup_started)
-	_drag_controller.drop_completed.connect(_on_drop_completed)
+	_drag_controller.pickup_started.connect(_refresh.unbind(1))
+	_drag_controller.drop_completed.connect(_refresh.unbind(2))
 
 
 ## Takes what carries a ball grabbed from the kit, before this node is ready.
@@ -34,18 +33,6 @@ func setup(drag_controller: ItemDragController) -> void:
 ## The number of slots the player has bought.
 func get_capacity() -> int:
 	return int(UpgradeManager.get_bonus(KIT_SIZE_UPGRADE))
-
-
-func _on_pickup_started(ball_key: String) -> void:
-	_hide_slot_ball(ball_key)
-
-
-func _on_drop_completed(ball_key: String, _release_position: Vector2) -> void:
-	# Loose-in-venue items have no home slot to show again.
-	if BallManager.is_loose_in_venue(ball_key):
-		return
-
-	_show_slot_ball(ball_key)
 
 
 func _on_state_changed() -> void:
@@ -64,21 +51,9 @@ func _refresh() -> void:
 		var slot: KitSlot = _slots[index]
 		var ball_key: String = BallManager.get_ball_in_kit_slot(index)
 		slot.ball_slot.set_displayed_key(ball_key)
-		slot.ball_slot.set_icon_hidden(ball_key == _hidden_key and ball_key != "")
 
-
-# Hides the held ball's icon so the player sees one item, the held body.
-func _hide_slot_ball(ball_key: String) -> void:
-	_hidden_key = ball_key
-	_refresh()
-
-
-func _show_slot_ball(ball_key: String) -> void:
-	if _hidden_key != ball_key:
-		return
-
-	_hidden_key = ""
-	_refresh()
+		# The held ball's icon hides so the player sees one item, the held body.
+		slot.ball_slot.set_icon_hidden(_drag_controller.is_carrying(ball_key))
 
 
 func _sync_slots() -> void:

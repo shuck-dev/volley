@@ -250,7 +250,7 @@ func _on_carried_pressed() -> void:
 
 	var drag_controller: ItemDragController = placement_link.drag_controller
 
-	if drag_controller == null or not drag_controller.grab(carried.mouth_ball_key()):
+	if drag_controller == null or not drag_controller.grab_pressed(carried.mouth_ball_key()):
 		return
 
 	carried.release_mouth_ball()

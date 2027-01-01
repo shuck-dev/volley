@@ -23,6 +23,10 @@ class ControlSite:
 	func priority() -> int:
 		return _target.drop_priority
 
+	## Takes every ball at the cursor, since a control places the ball itself.
+	func landing_point(cursor_position: Vector2, _hand_offset: Vector2) -> Vector2:
+		return cursor_position
+
 	## Asks the wrapped target whether it would take the item at these positions.
 	func can_accept(item: HeldBall, world_position: Vector2, screen_position: Vector2) -> bool:
 		return _target.can_accept(item, world_position, screen_position)

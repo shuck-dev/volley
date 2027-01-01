@@ -85,7 +85,6 @@ const _INSET_CLOSE_DELAY_SECONDS: float = 0.35
 
 var _hopper := HopperLayout.new()
 var _painter := HopperPainter.new()
-var _held_key: String = ""
 var _seconds_since_hovered: float = INF
 var _is_shut_until_left: bool = false
 var _is_serve_due: bool = false
@@ -202,10 +201,15 @@ func _draw() -> void:
 
 ## Whether an owned ball released over the feeder fits, or is the one lifted out of it.
 func can_accept(item: HeldBall, world_position: Vector2, _screen_position: Vector2) -> bool:
-	var is_returning: bool = item.key == _held_key
+	var is_returning: bool = BallManager.get_balls_in(Placement.Location.IN_FEEDER).has(item.key)
 	var has_room: bool = is_returning or room() > 0
 
 	return not item.is_temporary() and has_room and contains_point(world_position)
+
+
+## Takes every ball at the cursor, so a handful loads together.
+func landing_point(cursor_position: Vector2, _hand_offset: Vector2) -> Vector2:
+	return cursor_position
 
 
 ## Returns how many balls the feeder can hold, counting capacity upgrades.
@@ -215,14 +219,17 @@ func capacity() -> int:
 	return starting_capacity + added_tubes * balls_per_tube
 
 
-## How many more balls fit before the feeder is full.
+## How many more balls fit, counting a lifted ball's place as taken.
 func room() -> int:
-	return maxi(capacity() - _loaded_balls().size(), 0)
+	return maxi(capacity() - BallManager.get_balls_in(Placement.Location.IN_FEEDER).size(), 0)
 
 
 ## Loads the released ball into the feeder, returning whether the feeder kept it.
 func accept(item: HeldBall, _world_position: Vector2, _gesture_velocity: Vector2) -> bool:
 	item.store()
+
+	# A ball lifted out and put back changes no placement, so nothing else asks for this redraw.
+	queue_redraw()
 
 	return BallManager.load_into_feeder(item.key)
 
@@ -258,10 +265,15 @@ func serve_interval() -> float:
 func _loaded_balls() -> Array[String]:
 	var loaded: Array[String] = BallManager.get_balls_in(Placement.Location.IN_FEEDER)
 
-	# A ball lifted out stays loaded until its drop lands, so the hopper skips it meanwhile.
-	loaded.erase(_held_key)
+	var drag_controller: ItemDragController = placement_link.drag_controller
 
-	return loaded
+	if drag_controller == null:
+		return loaded
+
+	# A ball lifted out stays loaded until its drop lands, so the hopper skips it meanwhile.
+	return loaded.filter(
+		func(ball_key: String) -> bool: return not drag_controller.is_carrying(ball_key)
+	)
 
 
 # A save from before the cap can hold more balls than fit, so the stack shows only the capacity.
@@ -283,22 +295,8 @@ func _on_hopper_grabbed(press_position: Vector2) -> void:
 	if pressed_index < 0:
 		return
 
-	var pressed_key: String = loaded[pressed_index]
-	var drag_controller: ItemDragController = placement_link.drag_controller
-
-	if not drag_controller.grab(pressed_key):
-		return
-
-	_held_key = pressed_key
-	drag_controller.drop_completed.connect(_on_drop_completed, CONNECT_ONE_SHOT)
-
-	queue_redraw()
-
-
-func _on_drop_completed(_ball_key: String, _release_position: Vector2) -> void:
-	_held_key = ""
-
-	queue_redraw()
+	if placement_link.drag_controller.grab_pressed(loaded[pressed_index]):
+		queue_redraw()
 
 
 func _notch_weights() -> Array[float]:
@@ -310,15 +308,11 @@ func _notch_weights() -> Array[float]:
 	return weights
 
 
-# A ball the player carries is still Sam's, so it holds one of his levitation slots.
+# Each ball the player carries is still Sam's, so it holds one of his levitation slots.
 func _held_count() -> int:
 	var drag_controller: ItemDragController = placement_link.drag_controller
 
-	var is_holding_own_ball: bool = (
-		drag_controller != null and drag_controller.is_holding_own_ball()
-	)
-
-	return 1 if is_holding_own_ball else 0
+	return 0 if drag_controller == null else drag_controller.count_own_balls()
 
 
 # A restarted countdown is a jump up, so the needle swings back to it rather than snapping.

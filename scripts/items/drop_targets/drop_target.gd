@@ -25,6 +25,10 @@ class WorldSite:
 	func priority() -> int:
 		return _target.drop_priority
 
+	## Asks the wrapped target where a ball held this far from the cursor lands.
+	func landing_point(cursor_position: Vector2, hand_offset: Vector2) -> Vector2:
+		return _target.landing_point(cursor_position, hand_offset)
+
 	## Asks the wrapped target whether it would take the item at these positions.
 	func can_accept(item: HeldBall, world_position: Vector2, screen_position: Vector2) -> bool:
 		return _target.can_accept(item, world_position, screen_position)
@@ -45,6 +49,11 @@ func can_accept(_item: HeldBall, _world_position: Vector2, _screen_position: Vec
 
 ## Returns true if it takes the item, or false to leave it on the cursor.
 @abstract func accept(_item: HeldBall, _world_position: Vector2, _gesture_velocity: Vector2) -> bool
+
+
+## Where a ball held [param hand_offset] from the cursor lands.
+func landing_point(cursor_position: Vector2, hand_offset: Vector2) -> Vector2:
+	return cursor_position + hand_offset
 
 
 ## Whether [param world_position] is inside the rectangular collider, false when there is none.
