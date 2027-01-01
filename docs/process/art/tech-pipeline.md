@@ -295,7 +295,7 @@ Frame indexing is two-digit zero-padded (`_01`, `_02`, …, `_99`). If an animat
 Source files (`.psd`, `.psb`, `.ase`, `.aseprite`, `.kra`, `.clip`, `.procreate`, `.xcf`) live on Proton Drive. The asset check rejects them from the repo.
 
 - `Source/` mirrors the folders of `assets/`: `Source/sprites/sam/` holds the source for `assets/sprites/sam/`. Source for concept art goes in `Source/concepts/`.
-- A source file has the same name as its export.
+- A source file takes the name its PNG has in the repo, without the delivery prefix: `martha_idle_01.psd` for `martha_idle_01.png`.
 - `Source` is invite only. A guest gets a link to their folder in `Inbox`, and an accepted file moves from there to `Source`.
 - A maintainer keeps a local copy of `Source`. The copy gains new files and never deletes any.
 
