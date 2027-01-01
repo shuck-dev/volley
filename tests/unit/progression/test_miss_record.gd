@@ -36,7 +36,7 @@ func test_record_has_no_misses_when_nothing_was_played() -> void:
 	assert_eq(_record.misses_per_second(THREE_BALLS), 0.0)
 
 
-func test_record_uses_nearest_number_of_balls_when_asked_for_one_never_played() -> void:
+func test_record_uses_rate_of_nearest_ball_count_when_exact_count_was_never_played() -> void:
 	_record.record_time(ONE_BALL, 100.0, HALF_LIFE)
 	_record.record_time(THREE_BALLS, 100.0, HALF_LIFE)
 	_record.record_miss(THREE_BALLS)
