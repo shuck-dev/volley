@@ -18,7 +18,7 @@ const CAPTURE_CHANGED_EVENT: String = "pointerlockchange"
 ## The halo over the glove.
 @export var halo: HelpingHandHalo
 
-## The hand closed around a lit halo, shown over Sam.
+## The hand closed around Sam's halo.
 @export var halo_hand: Sprite2D
 
 @export_group("Fading")
@@ -35,10 +35,10 @@ const CAPTURE_CHANGED_EVENT: String = "pointerlockchange"
 ## The hand with nothing to do.
 @export var resting_hand: Sprite2D
 
-## The hand opened over a ball the player can take.
+## The hand opened over a ball or Sam when the player can take them.
 @export var reaching_hand: Sprite2D
 
-## The hand closed around a ball.
+## The hand closed around a ball or Sam.
 @export var holding_hand: Sprite2D
 
 ## The hand pointing at a button or slider.
@@ -81,6 +81,9 @@ func _process(delta: float) -> void:
 	)
 
 	_fade_when_unused(delta, is_busy)
+
+	# Sam keeps his halo unless a hand in full view holds it.
+	court.player_paddle.halo.visible = true
 
 	if item != null:
 		_show_hand(holding_hand)
@@ -181,18 +184,31 @@ func _current_hand() -> Sprite2D:
 	if drag_controller.is_holding():
 		return holding_hand
 
+	if court.player_paddle.is_dragged():
+		return _hand_for_sam()
+
 	if _is_over_usable_control():
 		return pointing_hand
 
 	if Input.get_current_cursor_shape() == Input.CURSOR_POINTING_HAND:
 		return reaching_hand
 
-	var is_over_sam: bool = court.player_paddle.is_hovered_or_dragged()
+	return _hand_for_sam()
 
-	if is_over_sam and UpgradeManager.is_owned(UpgradeManager.HELPING_HAND_KEY):
+
+func _hand_for_sam() -> Sprite2D:
+	var sam: PlayerPaddle = court.player_paddle
+
+	if not UpgradeManager.is_owned(UpgradeManager.HELPING_HAND_KEY):
+		return resting_hand
+
+	if sam.is_halo_in_reach():
 		return halo_hand
 
-	return resting_hand
+	if sam.is_dragged():
+		return holding_hand
+
+	return reaching_hand if sam.is_hovered() else resting_hand
 
 
 func _is_over_usable_control() -> bool:
@@ -211,5 +227,9 @@ func _show_hand(shown_hand: Sprite2D) -> void:
 	for hand: Sprite2D in [resting_hand, reaching_hand, holding_hand, pointing_hand, halo_hand]:
 		hand.visible = hand == shown_hand
 
-	halo.visible = shown_hand != halo_hand
+	var is_holding_halo: bool = shown_hand == halo_hand
+
+	court.player_paddle.halo.visible = not is_holding_halo or hands.modulate.a < 1.0
+
+	halo.visible = not is_holding_halo
 	halo.position = shown_hand.transform * shown_hand.get_rect().get_center()

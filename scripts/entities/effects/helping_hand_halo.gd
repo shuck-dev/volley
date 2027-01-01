@@ -18,6 +18,9 @@ const RING_POINTS := 64
 ## Where the ring floats from this node, in pixels.
 @export var ring_offset := Vector2(0.0, -44.0)
 
+## How far past the ring a press still counts as on it, in pixels.
+@export var press_margin := 16.0
+
 @export_group("Colours")
 ## The ring's band.
 @export var light_colour := Color(1.0, 0.92, 0.6)
@@ -59,6 +62,14 @@ func setup(solo_controller: SoloController) -> void:
 	modulate.a = 0.0 if solo_controller.is_enabled() else 1.0
 
 	solo_controller.solo_toggled.connect(_on_solo_toggled)
+
+
+## True when [param world_position] is on the ring, inside it or within its press margin.
+func contains_point(world_position: Vector2) -> bool:
+	var from_centre: Vector2 = to_local(world_position) - ring_offset
+	var press_radii: Vector2 = ring_radii + Vector2.ONE * press_margin
+
+	return (from_centre / press_radii).length() <= 1.0
 
 
 func _on_solo_toggled(is_alone: bool) -> void:

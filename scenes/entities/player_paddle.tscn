@@ -21,7 +21,7 @@ size = Vector2(24, 146.4)
 radius = 126.7
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_drag"]
-size = Vector2(274, 366)
+size = Vector2(274, 400)
 
 [node name="PlayerPaddle" type="CharacterBody2D" unique_id=1437655624 node_paths=PackedStringArray("soul_catcher", "drag_area", "halo", "hit_sound", "sprite", "tracker", "racket_hitbox", "ground_ray", "swing_zone")]
 collision_layer = 4
@@ -115,7 +115,7 @@ script = ExtResource("7_8ruhj")
 metadata/_custom_type_script = "uid://rjwckeufs7oj"
 
 [node name="DragArea" type="Area2D" parent="." unique_id=1785203917]
-position = Vector2(-45.7, 0)
+position = Vector2(-45.7, -17)
 monitoring = false
 monitorable = false
 script = ExtResource("13_dragarea")
