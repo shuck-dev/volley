@@ -11,6 +11,12 @@ const CAPTURE_CHANGED_EVENT: String = "pointerlockchange"
 ## The shop the player buys balls from.
 @export var shop: Shop
 
+## Switches who plays Sam.
+@export var solo_controller: SoloController
+
+## The halo behind the glove.
+@export var halo: HelpingHandHalo
+
 @export_group("Hands")
 ## Holds every pose of the hand.
 @export var hands: Node2D
@@ -35,6 +41,7 @@ var _capture_listener: JavaScriptObject
 
 func _ready() -> void:
 	_hide_pointer()
+	halo.setup(solo_controller)
 
 	if OS.has_feature("web"):
 		_web_page = JavaScriptBridge.get_interface("document")
@@ -166,3 +173,5 @@ func _is_over_usable_control() -> bool:
 func _show_only(shown_hand: Sprite2D) -> void:
 	for hand: Sprite2D in [resting_hand, reaching_hand, holding_hand, pointing_hand]:
 		hand.visible = hand == shown_hand
+
+	halo.position = shown_hand.transform * shown_hand.get_rect().get_center()

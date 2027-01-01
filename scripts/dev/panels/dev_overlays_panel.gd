@@ -124,6 +124,13 @@ func _add_character_toggles() -> void:
 		func(overlay: DevOverlay, is_shown: bool) -> void: overlay.set_size_ghost_visible(is_shown)
 	)
 
+	_add_toggle(
+		characters_column,
+		"Classic halo",
+		"The oval above Sam and the glove, in place of the stitched ring",
+		_on_classic_halo_toggled
+	)
+
 
 func _add_paddle_toggle(text: String, hint: String, switch: Callable) -> void:
 	var checkbox: CheckBox = _add_toggle(
@@ -153,6 +160,14 @@ func _set_on_paddles(is_shown: bool, switch: Callable) -> void:
 func _on_cone_follow_toggled(is_following: bool) -> void:
 	bounce_overlay.follow_last_hit = is_following
 	bounce_overlay.queue_redraw()
+
+
+func _on_classic_halo_toggled(is_classic: bool) -> void:
+	get_tree().call_group(
+		HelpingHandHalo.GROUP,
+		&"set_style",
+		HelpingHandHalo.Style.CLASSIC if is_classic else HelpingHandHalo.Style.STITCHED
+	)
 
 
 func _on_drop_ring_toggled(is_shown: bool) -> void:

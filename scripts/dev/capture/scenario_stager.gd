@@ -65,6 +65,11 @@ func _init() -> void:
 			_stage_helping_hand_progress,
 			func(venue: Node) -> void: _court(venue).solo_controller.solo_toggled.emit(true),
 		),
+		CaptureScenario.new(
+			"halos",
+			_stage_helping_hand_progress,
+			func(venue: Node) -> void: _court(venue).solo_controller.toggle(),
+		),
 		CaptureScenario.new("return_tag", _stage_return_progress),
 		CaptureScenario.new("shop_open", _unlock_shop, _toggle_shop),
 		CaptureScenario.new(

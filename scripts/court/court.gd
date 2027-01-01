@@ -119,6 +119,7 @@ func _wire_paddle() -> void:
 	soul_mote_field.catcher = player_paddle.soul_catcher
 	player_paddle.paddle_hit.connect(volley.record_hit.unbind(1))
 	solo_controller.setup(player_paddle)
+	player_paddle.halo.setup(solo_controller)
 
 
 func _set_up_ball_tracker() -> void:
