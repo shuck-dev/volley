@@ -6,7 +6,7 @@ extends Node2D
 signal pickup_started(ball_key: String)
 signal drop_completed(ball_key: String, release_position: Vector2)
 
-const DEFAULT_LAYOUT: HandLayout = preload("res://resources/items/hand_layout.tres")
+const DEFAULT_LAYOUT: HandLayout = preload("res://resources/hand_layout.tres")
 
 ## Carries the held balls above the ball kit's layer.
 @export var held_layer: CanvasLayer
@@ -225,8 +225,8 @@ func _adopt(ball: HeldBall) -> void:
 	if not is_holding():
 		_restart_motion(_cursor_position())
 
-	# A new ball starts beside the others, so a quick release drops them apart.
-	ball.hand_offset = hand_layout.still_place(_held.size())
+	# A later ball starts beside the cursor, so a quick release drops it clear of the first.
+	ball.hand_offset = hand_layout.still_place(mini(_held.size(), 1))
 
 	_held.append(ball)
 	_rearrange_hand()

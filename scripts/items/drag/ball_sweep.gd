@@ -18,7 +18,7 @@ func start_from(cursor_position: Vector2) -> void:
 		_balls_under_cursor.append(ball.get_instance_id())
 
 
-## The balls newly reached on the way to [param cursor_position], the first reached first.
+## The balls newly reached on the way to [param cursor_position], nearest the start first.
 func reached(cursor_position: Vector2) -> Array[Ball]:
 	var balls: Array[Ball] = _touched(_last_position, cursor_position).filter(
 		func(ball: Ball) -> bool: return not _balls_under_cursor.has(ball.get_instance_id())

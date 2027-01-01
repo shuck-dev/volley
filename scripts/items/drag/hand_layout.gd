@@ -6,7 +6,7 @@ extends Resource
 ## The gap between balls held still, in pixels, wide enough that they land apart.
 @export var still_spacing := 24.0
 
-## How much of its way to a new place a ball covers, per second.
+## How fast a ball closes on a new place, as an exponential rate per second.
 @export var settle_rate := 25.0
 
 @export_group("Juggle")
