@@ -5,7 +5,7 @@ import urllib.error
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / ".github" / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / ".github" / "scripts"))
 
 import post_audio_previews as previews_module
 from post_audio_previews import AudioPreview, Environment, FailedPreview

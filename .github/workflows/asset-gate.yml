@@ -30,4 +30,4 @@ jobs:
           else
             base_sha="${{ github.event.pull_request.base.sha }}"
           fi
-          bash .ci/assets/check_asset_size.sh --diff "$base_sha"
+          python3 .ci/assets/check_asset_size.py --diff "$base_sha"
