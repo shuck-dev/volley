@@ -143,7 +143,7 @@ func test_sam_descends_to_ground_and_crouches_for_below_bound_arrival() -> void:
 	assert_true(paddle.wants_low_stance, "Sam grounds and crouches for a below-bound arrival")
 
 
-func test_sam_reaches_low_ball_when_paddle_rests_0_4_pixels_below_floor_bound() -> void:
+func test_sam_reaches_low_ball_when_paddle_rests_below_floor_bound() -> void:
 	var paddle: FloorStubPaddle = autofree(FloorStubPaddle.new())
 	paddle.position = Vector2(0.0, RESTING_OVERSHOOT_Y)
 
