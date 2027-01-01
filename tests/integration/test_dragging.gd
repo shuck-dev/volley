@@ -97,7 +97,9 @@ func test_sweep_up_second_ball_and_drop_both_in_venue() -> void:
 
 	assert_not_null(first, "the first ball leaves the hand")
 	assert_not_null(second, "the second ball leaves the hand")
+	assert_eq(first.play_state, Ball.PlayState.OUT_REST)
 	assert_eq(second.play_state, Ball.PlayState.OUT_REST)
+	assert_almost_eq(first.global_position.x, _court_position(BESIDE_COURT_OFFSET).x, HAND_REACH)
 	assert_almost_eq(second.global_position.x, _court_position(BESIDE_COURT_OFFSET).x, HAND_REACH)
 	assert_gt(
 		absf(second.global_position.x - first.global_position.x),

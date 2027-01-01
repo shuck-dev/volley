@@ -23,10 +23,8 @@ const HAND_PLACES: Array[Vector2] = [
 
 var _held: Array[HeldBall] = []
 var _cursor_motion := CursorMotion.new()
+var _sweep := BallSweep.new()
 var _mouse_button_down: bool = false
-
-# Instance ids of balls the sweep skips until the cursor leaves them.
-var _balls_under_cursor: Array[int] = []
 
 # INF means no press is waiting, either none yet or the last one already chose its ball.
 var _press_world_position: Vector2 = Vector2.INF
@@ -84,7 +82,7 @@ func _input(event: InputEvent) -> void:
 	attempt_release(_event_world_position(mouse_button), mouse_button.position)
 
 
-## Picks up an owned ball that the player pressed, false when that press already took a ball.
+## Picks up an owned ball for the waiting press, returning whether it was taken.
 func grab_pressed(ball_key: String) -> bool:
 	return _press_world_position != Vector2.INF and grab(ball_key)
 
@@ -241,7 +239,7 @@ func _adopt(ball: HeldBall) -> void:
 
 	_held.append(ball)
 
-	# One press takes one ball, though the hopper, the dog and a loose ball can all hear it.
+	# Any pickup uses up the press, which the hopper, the dog and a loose ball can all hear.
 	_press_world_position = Vector2.INF
 
 	# A shop purchase is adopted once its price streams in, by which time the button may be up.
@@ -263,7 +261,7 @@ func _let_go(ball: HeldBall, release_position: Vector2) -> void:
 func _restart_motion(cursor_position: Vector2) -> void:
 	_cursor_motion.clear()
 	_cursor_motion.track(cursor_position, _elapsed_seconds)
-	_note_balls_under(cursor_position)
+	_sweep.skip_under(cursor_position)
 
 
 func _carry_to(cursor_position: Vector2) -> void:
@@ -271,42 +269,16 @@ func _carry_to(cursor_position: Vector2) -> void:
 		_held[index].follow(cursor_position + HAND_PLACES[index] * held_ball_spacing)
 
 
-# Tests the whole path since the last frame, so a fast cursor skips no ball.
 func _sweep_up_balls(cursor_position: Vector2) -> void:
 	var previous_position: Vector2 = _cursor_motion.last_position(cursor_position)
-	var crossed: Array[Ball] = _balls_crossed(previous_position, cursor_position)
 
-	# The ball the cursor reached first takes the last place in the hand.
-	crossed.sort_custom(
-		func(first: Ball, second: Ball) -> bool:
-			return (
-				first.global_position.distance_squared_to(previous_position)
-				< second.global_position.distance_squared_to(previous_position)
-			)
-	)
-
-	for ball: Ball in crossed:
+	for ball: Ball in _sweep.reached(previous_position, cursor_position):
 		if not has_room():
 			break
 
-		if not _balls_under_cursor.has(ball.get_instance_id()):
-			_grab_live(ball)
+		_grab_live(ball)
 
-	_note_balls_under(cursor_position)
-
-
-func _note_balls_under(cursor_position: Vector2) -> void:
-	_balls_under_cursor.clear()
-
-	for ball: Ball in _balls_crossed(cursor_position, cursor_position):
-		_balls_under_cursor.append(ball.get_instance_id())
-
-
-func _balls_crossed(from: Vector2, to: Vector2) -> Array[Ball]:
-	return BallTracker.get_balls().filter(
-		func(ball: Ball) -> bool:
-			return ball.grab_area != null and ball.grab_area.is_crossed_by(from, to)
-	)
+	_sweep.skip_under(cursor_position)
 
 
 func _cursor_position() -> Vector2:

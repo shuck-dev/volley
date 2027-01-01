@@ -219,7 +219,7 @@ func capacity() -> int:
 	return starting_capacity + added_tubes * balls_per_tube
 
 
-## How many more balls fit while a lifted ball keeps its place.
+## How many more balls fit, counting a lifted ball's place as taken.
 func room() -> int:
 	return maxi(capacity() - BallManager.get_balls_in(Placement.Location.IN_FEEDER).size(), 0)
 
