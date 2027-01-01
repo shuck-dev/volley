@@ -29,6 +29,9 @@ const RING_POINTS := 64
 ## Seconds the flicker takes as the light comes on.
 @export var flicker_seconds := 0.3
 
+## The brightness the flicker passes through, ending fully lit at 1.
+@export var flicker_levels: Array[float] = [0.8, 0.25, 1.0]
+
 ## Seconds the light takes to fade out.
 @export var fade_seconds := 0.4
 
@@ -49,7 +52,7 @@ func _draw() -> void:
 	_draw_shine_lines()
 
 
-## Lights the halo from now on while the player controls Sam.
+## Lights the halo while the player controls Sam.
 func setup(solo_controller: SoloController) -> void:
 	assert(solo_controller != null)
 
@@ -69,11 +72,10 @@ func _on_solo_toggled(is_alone: bool) -> void:
 
 		return
 
-	var flicker_step := flicker_seconds / 3.0
-
-	_switch_tween.tween_property(self, "modulate:a", 0.8, flicker_step)
-	_switch_tween.tween_property(self, "modulate:a", 0.25, flicker_step)
-	_switch_tween.tween_property(self, "modulate:a", 1.0, flicker_step)
+	for brightness: float in flicker_levels:
+		_switch_tween.tween_property(
+			self, "modulate:a", brightness, flicker_seconds / flicker_levels.size()
+		)
 
 
 func _draw_shine_lines() -> void:

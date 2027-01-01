@@ -13,11 +13,15 @@ extends Node
 @export var head_positions: Dictionary[StringName, PackedVector2Array]
 
 
+func _ready() -> void:
+	for animation: StringName in sprite.sprite_frames.get_animation_names():
+		var frame_count := sprite.sprite_frames.get_frame_count(animation)
+		var positions: PackedVector2Array = head_positions.get(animation, PackedVector2Array())
+
+		assert(positions.size() == frame_count, "%s needs a head position a frame" % animation)
+
+
 func _physics_process(_delta: float) -> void:
-	if not head_positions.has(sprite.animation):
-		return
+	var head_position: Vector2 = head_positions[sprite.animation][sprite.frame]
 
-	var frames: PackedVector2Array = head_positions[sprite.animation]
-	var frame_index := mini(sprite.frame, frames.size() - 1)
-
-	follower.position = sprite.position + frames[frame_index] * sprite.scale
+	follower.position = sprite.position + head_position * sprite.scale
