@@ -147,7 +147,7 @@ position = Vector2(-865, 385)
 position = Vector2(0, 379)
 
 [node name="MissedBallSpawn" type="Marker2D" parent="." unique_id=1407397037]
-position = Vector2(-916, 379)
+position = Vector2(-845, 379)
 
 [node name="ReturningBallSpawn" type="Marker2D" parent="." unique_id=1407397038]
 position = Vector2(480, 0)

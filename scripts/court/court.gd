@@ -42,7 +42,7 @@ signal partner_changed
 ## Where the ball given with a new game waits for the player.
 @export var starting_ball_spawn: Marker2D
 
-## The middle of the floor behind Sam where balls missed between sessions lie.
+## The near end of the floor behind Sam where balls missed between sessions lie.
 @export var missed_ball_spawn: Marker2D
 
 ## Where the first ball still in play starts when the game opens.
@@ -100,7 +100,7 @@ func starting_ball_point() -> Vector2:
 	return Vector2(starting_ball_spawn.global_position.x, floor_top() - resting_ball_height)
 
 
-## Returns the middle of where balls missed between sessions lie, just above the floor top.
+## Returns the near end of where balls missed between sessions lie, just above the floor top.
 func missed_ball_point() -> Vector2:
 	return Vector2(missed_ball_spawn.global_position.x, floor_top() - resting_ball_height)
 

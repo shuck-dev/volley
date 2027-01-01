@@ -3,11 +3,8 @@
 class_name SavedBallLoader
 extends RefCounted
 
-## Gap between the centres of balls set down side by side, just over a ball's width.
-const SPREAD_GAP := 24.0
-
-## How many balls lie side by side before the next row.
-const SPREAD_COLUMNS := 3
+## The stretch of floor that missed balls scatter over, in pixels from the missed ball point.
+const MISSED_SPREAD := 200.0
 
 ## The widest gap between balls coming back into play, so they reach Sam in turn.
 const SERVE_GAP_MAX := 160.0
@@ -39,17 +36,7 @@ static func load_balls(court: Court) -> void:
 		_stack(beside_sam + loose, BallTracker.get_ball_drop_point())
 	else:
 		_stack(beside_sam, BallTracker.get_ball_drop_point())
-		_rest_where_left(loose, court.missed_ball_point())
-
-
-## Where the ball at [param index] lies when balls are spread in rows around [param centre].
-static func spread_position(centre: Vector2, index: int, count: int) -> Vector2:
-	var row: int = floori(float(index) / SPREAD_COLUMNS)
-	var column: int = index % SPREAD_COLUMNS
-	var columns_in_row: int = mini(count - row * SPREAD_COLUMNS, SPREAD_COLUMNS)
-	var columns_from_centre: float = column - (columns_in_row - 1) * 0.5
-
-	return centre + Vector2(columns_from_centre, -row) * SPREAD_GAP
+		_rest_where_left(loose, court.missed_ball_point(), beside_sam.size())
 
 
 # Serves head for the wall, so a ball further from it comes back to Sam later.
@@ -75,7 +62,9 @@ static func _stack(keys: Array[String], bottom: Vector2) -> void:
 
 
 # A ball missed while the game was closed, or still rolling as it closed, has no spot of its own.
-static func _rest_where_left(keys: Array[String], missed_ball_point: Vector2) -> void:
+static func _rest_where_left(
+	keys: Array[String], missed_ball_point: Vector2, stacked_count: int
+) -> void:
 	var unplaced: Array[String] = []
 
 	for key in keys:
@@ -84,8 +73,12 @@ static func _rest_where_left(keys: Array[String], missed_ball_point: Vector2) ->
 		else:
 			unplaced.append(key)
 
+	# Each lands at random in a stretch of its own, from above the last so none starts inside another.
 	for index in unplaced.size():
-		_rest_at(unplaced[index], spread_position(missed_ball_point, index, unplaced.size()))
+		var distance: float = (index + randf()) * MISSED_SPREAD / unplaced.size()
+		var landing: Vector2 = missed_ball_point + Vector2.LEFT * distance
+
+		_rest_at(unplaced[index], BallTracker.stack_position(landing, stacked_count + index))
 
 
 static func _rest_at(key: String, position: Vector2) -> void:
