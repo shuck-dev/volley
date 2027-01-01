@@ -1,29 +1,7 @@
 ## A ring of light worn while Helping Hand is on.
 
 class_name HelpingHandHalo
-extends Node2D
-
-const RING_POINTS := 64
-
-@export_group("Ring")
-## Half the width and height of the ring, in pixels.
-@export var ring_radii := Vector2(32.0, 9.0)
-
-## Width of the ring's band, in pixels.
-@export var band_width := 6.0
-
-## Width of the line on each side of the band, in pixels.
-@export var outline_width := 1.5
-
-## Where the ring floats from this node, in pixels.
-@export var ring_offset := Vector2(0.0, -44.0)
-
-@export_group("Colours")
-## The ring's band.
-@export var light_colour := Color(1.0, 0.92, 0.6)
-
-## The line around the band and the shine lines.
-@export var outline_colour := Color(0.3, 0.2, 0.12)
+extends Sprite2D
 
 @export_group("Switching")
 ## Seconds the flicker takes as the light comes on.
@@ -36,20 +14,6 @@ const RING_POINTS := 64
 @export var fade_seconds := 0.4
 
 var _switch_tween: Tween
-
-
-func _draw() -> void:
-	var ring := PackedVector2Array()
-
-	for point_index in RING_POINTS + 1:
-		var direction := Vector2.from_angle(TAU * point_index / RING_POINTS)
-
-		ring.append(ring_offset + direction * ring_radii)
-
-	draw_polyline(ring, outline_colour, band_width + outline_width * 2.0, true)
-	draw_polyline(ring, light_colour, band_width, true)
-
-	_draw_shine_lines()
 
 
 ## Lights the halo while the player controls Sam.
@@ -76,12 +40,3 @@ func _on_solo_toggled(is_alone: bool) -> void:
 		_switch_tween.tween_property(
 			self, "modulate:a", brightness, flicker_seconds / flicker_levels.size()
 		)
-
-
-func _draw_shine_lines() -> void:
-	for side: float in [-1.0, 1.0]:
-		for tilt: float in [-0.5, 0.0]:
-			var direction := Vector2(side, tilt).normalized()
-			var start := ring_offset + direction * (ring_radii + Vector2.ONE * band_width)
-
-			draw_line(start, start + direction * band_width, outline_colour, outline_width, true)
