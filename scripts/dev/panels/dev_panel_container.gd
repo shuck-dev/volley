@@ -39,6 +39,7 @@ var _active_panel: Control = null
 var _tab_buttons: Array[Button] = []
 var _toggle_button: Button
 var _clear_save_button: Button
+var _commit_label: Label
 var _is_collapsed := true
 
 
@@ -76,6 +77,7 @@ func _build_tab_row() -> void:
 
 	_add_tab_buttons()
 	_add_spacer()
+	_add_commit_label()
 
 	var pop_out_button: Button = _add_button(
 		"", "Move this tab into a window of its own", _on_pop_out_pressed
@@ -132,6 +134,14 @@ func _add_spacer() -> void:
 	tab_row.add_child(spacer)
 
 
+func _add_commit_label() -> void:
+	_commit_label = Label.new()
+	_commit_label.text = BuildCommit.read()
+	_commit_label.theme_type_variation = &"DebugCommitLabel"
+
+	tab_row.add_child(_commit_label)
+
+
 func _open_tab(index: int) -> void:
 	_active_panel = _panels[index] if index < _panels.size() else null
 
@@ -146,7 +156,7 @@ func _open_tab(index: int) -> void:
 
 func _apply_collapsed() -> void:
 	for child: Control in tab_row.get_children():
-		child.visible = child == _toggle_button or not _is_collapsed
+		child.visible = child in [_toggle_button, _commit_label] or not _is_collapsed
 
 	content_area.visible = not _is_collapsed
 	theme_type_variation = &"DebugMenuClosed" if _is_collapsed else &"DebugMenu"
