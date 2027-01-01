@@ -22,7 +22,7 @@ Player-side and partner-side share the same event. The ball got past a paddle, r
 
 A ball rolled out of the court sits visibly on the venue floor wherever it stopped. Rested balls stay put across rallies, saves, and scene reloads, unless the dog fetches them.
 
-A ball in play when the game closes is in play when it opens again. If Sam missed it between sessions, then it lies on the floor behind him with any others he missed.
+With autoplay, a ball in play when the game closes is in play when it opens again. If Sam missed it between sessions, then it lies on the floor behind him with any others he missed. Without autoplay, it rests next to Sam.
 
 To put a rested ball back into play, the player drags it onto the court for a manual serve, throws it onto the court, or drags it onto the rack to re-enter the auto-serve loop.
 

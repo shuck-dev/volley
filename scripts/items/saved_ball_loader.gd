@@ -23,18 +23,22 @@ static func load_balls(court: Court) -> void:
 
 		return
 
-	_bring_into_play(in_play, court.global_position)
-
 	# Grabbing a loose ball stores it and drops its spot, so a save made mid-grab keeps it stored.
-	var stored: Array[String] = BallManager.get_balls_in(Placement.Location.STORED)
+	var beside_sam: Array[String] = BallManager.get_balls_in(Placement.Location.STORED)
 	var loose: Array[String] = BallManager.get_balls_in(Placement.Location.LOOSE_IN_VENUE)
 
-	if UpgradeManager.does_dog_refill_feeder():
-		_load_into_feeder(stored + loose)
-	elif UpgradeManager.is_owned(UpgradeManager.FETCHER_DOG_KEY):
-		_stack(stored + loose, BallTracker.get_ball_drop_point())
+	# Without autoplay, nobody would be ready to hit a ball already in play.
+	if UpgradeManager.is_owned(UpgradeManager.AUTOPLAY_KEY):
+		_bring_into_play(in_play, court.global_position)
 	else:
-		_stack(stored, BallTracker.get_ball_drop_point())
+		beside_sam = in_play + beside_sam
+
+	if UpgradeManager.does_dog_refill_feeder():
+		_load_into_feeder(beside_sam + loose)
+	elif UpgradeManager.is_owned(UpgradeManager.FETCHER_DOG_KEY):
+		_stack(beside_sam + loose, BallTracker.get_ball_drop_point())
+	else:
+		_stack(beside_sam, BallTracker.get_ball_drop_point())
 		_rest_where_left(loose, court.missed_ball_point())
 
 
