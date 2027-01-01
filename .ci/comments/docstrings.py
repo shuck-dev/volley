@@ -82,8 +82,8 @@ def docstring_prose(line, pattern):
 
 
 def find_unmarked_docstring_names(lines, path):
-    """Docstring lines in a .gd file as (line index,
-    message) where a code name sits outside BBCode."""
+    """Docstring lines in a .gd file
+    as (line index, message) where a code name sits outside BBCode."""
     found = []
 
     if not path.endswith(".gd"):

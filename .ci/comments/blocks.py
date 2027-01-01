@@ -136,8 +136,8 @@ def counts_toward_block(match):
 
 
 def find_long_comment_blocks(lines, path):
-    """Comment blocks as (first line index,
-    text line count) where a run of whole-line comments passes MAX_BLOCK_LINES.
+    """Comment blocks as
+    (first line index, text line count) where a run of whole-line comments passes MAX_BLOCK_LINES.
     A run shares one indent and one marker, so `##` and `#` lines make separate blocks.
     A shebang, directive, region marker, commented-out code, divider or bare `#` line sits
     in the run but is not counted, and a blank, code, heredoc or docstring line ends it.

@@ -147,7 +147,7 @@ def run_claude(command, prompt_file, environment, folder, show_line, seconds):
             text=True,
             env=environment,
             cwd=folder,
-            # Its own group lets the limit end claude's children, which could hold the stream open.
+            # Its own group lets the limit end all claude started, which could hold the stream open.
             start_new_session=True,
         ) as process:
             limit = threading.Timer(seconds, stop, [process])

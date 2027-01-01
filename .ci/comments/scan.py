@@ -94,8 +94,8 @@ def comment_candidates(lines, path, skip_commented_code=False, keep_exempt=False
 
 
 def trailing_comments(lines, path):
-    """Comments that follow code on their line, as (line index,
-    text from the hash), in .gd and .py files."""
+    """Comments that follow code on their line,
+    as (line index, text from the hash), in .gd and .py files."""
 
     if path.endswith(".gd"):
         return [
