@@ -38,7 +38,7 @@ func _init() -> void:
 		CaptureScenario.new("fresh", Callable()),
 		CaptureScenario.new(
 			"full_hud",
-			_stage_autoplay_progress,
+			_stage_solo_progress,
 			func(venue: Node) -> void:
 				_count_volleys(venue, STAGED_VOLLEY_COUNT)
 
@@ -61,10 +61,9 @@ func _init() -> void:
 			func(venue: Node) -> void: _count_volleys(venue, STAGED_PERSONAL_BEST + 1),
 		),
 		CaptureScenario.new(
-			"autoplay_tag",
-			_stage_autoplay_progress,
-			func(venue: Node) -> void:
-				_court(venue).autoplay_controller.autoplay_toggled.emit(true),
+			"solo_tag",
+			_stage_solo_progress,
+			func(venue: Node) -> void: _court(venue).solo_controller.solo_toggled.emit(true),
 		),
 		CaptureScenario.new("return_tag", _stage_return_progress),
 		CaptureScenario.new("shop_open", _unlock_shop, _toggle_shop),
@@ -197,10 +196,10 @@ func _stage_kit_progress() -> void:
 	_stage_kit()
 
 
-func _stage_autoplay_progress() -> void:
+func _stage_solo_progress() -> void:
 	_stage_kit_progress()
 
-	SaveManager.upgrades.levels[UpgradeManager.AUTOPLAY_KEY] = 1
+	SaveManager.upgrades.levels[UpgradeManager.HELPING_HAND_KEY] = 1
 
 
 func _stage_feeder_progress(capacity_levels: int, loaded_balls: int) -> void:
@@ -218,7 +217,7 @@ func _stage_feeder_progress(capacity_levels: int, loaded_balls: int) -> void:
 
 
 func _stage_return_progress() -> void:
-	_stage_autoplay_progress()
+	_stage_solo_progress()
 
 	ProgressionManager.soul_earned_while_closed = STAGED_RETURN_SOUL
 

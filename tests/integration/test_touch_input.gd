@@ -81,9 +81,9 @@ func test_tap_buys_upgrade() -> void:
 	assert_eq(UpgradeManager.get_level(UpgradeManager.FEEDER_KEY), 0, "the first tap buys nothing")
 	assert_eq(EconomyManager.get_soul_balance(), balance_before)
 
-	var autoplay_node: UpgradeNode = VenueTestHelpers.find_in_venue(venue, "AutoplayNode")
+	var helping_hand_node: UpgradeNode = VenueTestHelpers.find_in_venue(venue, "HelpingHandNode")
 
-	await InputTestHelpers.tap_at(self, autoplay_node.face.get_global_rect().get_center())
+	await InputTestHelpers.tap_at(self, helping_hand_node.face.get_global_rect().get_center())
 
 	await InputTestHelpers.tap_at(self, feeder_node.face.get_global_rect().get_center())
 
@@ -289,6 +289,7 @@ func test_touch_drag_takes_feeder_ball_to_court() -> void:
 
 func test_touch_drag_sam_up_and_down() -> void:
 	VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
+	VenueTestHelpers.own_upgrades([UpgradeManager.HELPING_HAND_KEY])
 
 	var venue: Venue = await VenueTestHelpers.open_venue(self)
 	var court: Court = VenueTestHelpers.find_in_venue(venue, "Court")

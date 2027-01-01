@@ -22,9 +22,9 @@ When more than one ball is incoming, she picks the first to arrive among those s
 
 Martha's top speed is higher than the base speed of Sam's racket. Upgrades to Sam's speed leave Martha's speed unchanged.
 
-## Sam and Martha under autoplay
+## Sam playing alone
 
-Under autoplay, [Sam](../characters/protagonist.md) reads incoming balls as Martha does. Upgrades raise Sam's speed under autoplay, up to the speed of Sam's racket. While no incoming ball is within reach, where Sam waits depends on what is on the far side:
+Sam plays alone from the start of a new game. Buying Helping Hand lets the player step in and play as Sam, then hand back. While Sam plays alone, [he](../characters/protagonist.md) reads incoming balls as Martha does. Solo Speed raises how fast he moves alone, up to the speed the player can move him. While no incoming ball is within reach, where Sam waits depends on what is on the far side:
 
 | On the far side | Sam waits |
 |---|---|

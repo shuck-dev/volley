@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://ctjs62ui6cpso"]
 
 [ext_resource type="Script" uid="uid://glw3v53y7eyu" path="res://scripts/court/court.gd" id="1_tbgi4"]
-[ext_resource type="Script" uid="uid://dpq2mxc834vw4" path="res://scripts/core/paddle/ai/autoplay_controller.gd" id="7_tipki"]
-[ext_resource type="Resource" uid="uid://bgop07op1bnc7" path="res://resources/autoplay_config.tres" id="8_85g3d"]
+[ext_resource type="Script" uid="uid://dpq2mxc834vw4" path="res://scripts/core/paddle/ai/solo_controller.gd" id="7_tipki"]
+[ext_resource type="Resource" uid="uid://bgop07op1bnc7" path="res://resources/solo_config.tres" id="8_85g3d"]
 [ext_resource type="PackedScene" uid="uid://pglvgky7ryvi" path="res://scenes/entities/player_paddle.tscn" id="9_0tnpc"]
 [ext_resource type="PackedScene" uid="uid://3l88siilc0hu" path="res://scenes/shop/shipment_mat.tscn" id="10_5mv5b"]
 [ext_resource type="PackedScene" uid="uid://cj2clab5ot6aj" path="res://scenes/entities/miss_zone.tscn" id="10_miss_zone"]
@@ -30,11 +30,11 @@ size = Vector2(3800, 1440)
 
 [sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_consolidation"]
 
-[node name="Court" type="Node2D" unique_id=75800363 node_paths=PackedStringArray("volley", "autoplay_controller", "soul_mote_field", "soul_bound", "floor_shape", "wall", "player_spawn", "partner_spawn", "court_ball_spawn", "starting_ball_spawn", "missed_ball_spawn", "returning_ball_spawn")]
+[node name="Court" type="Node2D" unique_id=75800363 node_paths=PackedStringArray("volley", "solo_controller", "soul_mote_field", "soul_bound", "floor_shape", "wall", "player_spawn", "partner_spawn", "court_ball_spawn", "starting_ball_spawn", "missed_ball_spawn", "returning_ball_spawn")]
 script = ExtResource("1_tbgi4")
 arc_height_max = 120.0
 volley = NodePath("Volley")
-autoplay_controller = NodePath("AutoplayController")
+solo_controller = NodePath("SoloController")
 soul_mote_field = NodePath("SoulMoteField")
 soul_bound = NodePath("Bounds/SoulBound")
 floor_shape = NodePath("Bounds/CourtFloor/CollisionShape2D")
@@ -82,7 +82,7 @@ position = Vector2(0, -400)
 [node name="Volley" type="Node" parent="." unique_id=1467720935]
 script = ExtResource("44_volley")
 
-[node name="AutoplayController" type="Node" parent="." unique_id=280970194]
+[node name="SoloController" type="Node" parent="." unique_id=280970194]
 script = ExtResource("7_tipki")
 config = ExtResource("8_85g3d")
 

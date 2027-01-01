@@ -11,7 +11,6 @@ var _venue: Venue
 
 func before_each() -> void:
 	VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
-	VenueTestHelpers.own_upgrades([UpgradeManager.AUTOPLAY_KEY])
 
 	_venue = await VenueTestHelpers.open_venue(self)
 
@@ -20,23 +19,19 @@ func after_each() -> void:
 	await get_tree().process_frame
 
 
-func test_open_game_and_see_autoplay_on() -> void:
-	var button: Button = VenueTestHelpers.find_in_venue(_venue, "AutoplayButton")
+func test_press_helping_hand_key_and_see_tag_say_who_plays_sam() -> void:
+	VenueTestHelpers.own_upgrades([UpgradeManager.HELPING_HAND_KEY])
 
-	assert_true(button.button_pressed, "the button shows autoplay on")
-
-
-func test_press_autoplay_key_and_see_tag_say_off_then_on() -> void:
-	var tag: BarTag = VenueTestHelpers.find_in_venue(_venue, "AutoplayTag")
+	var tag: BarTag = VenueTestHelpers.find_in_venue(_venue, "SoloTag")
 
 	await InputTestHelpers.hold_key(self, KEY_SPACE, 1)
 
 	assert_true(tag.visible)
-	assert_eq(tag.label.text, "Autoplay off")
+	assert_eq(tag.label.text, "You play as Sam")
 
 	await InputTestHelpers.hold_key(self, KEY_SPACE, 1)
 
-	assert_eq(tag.label.text, "Autoplay on")
+	assert_eq(tag.label.text, "Sam plays alone")
 
 
 func test_serve_ball_and_see_sam_return_it() -> void:
@@ -47,7 +42,7 @@ func test_serve_ball_and_see_sam_return_it() -> void:
 		RETURN_TIMEOUT_SECONDS
 	)
 
-	assert_true(returned, "Sam sends the ball back without the player moving")
+	assert_true(returned, "Sam sends the ball back before the player owns any upgrade")
 
 
 func test_serve_low_ball_and_see_sam_return_it() -> void:

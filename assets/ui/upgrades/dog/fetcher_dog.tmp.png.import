@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ca43tn1dsq4en"
-path="res://.godot/imported/autoplay.tmp.png-a36ed3a92da104020bd0925c74edd06e.ctex"
+uid="uid://386o1ltltgsb"
+path="res://.godot/imported/fetcher_dog.tmp.png-64f92afaae2acbee89fbc43c90ca0367.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/upgrades/autoplay.tmp.png"
-dest_files=["res://.godot/imported/autoplay.tmp.png-a36ed3a92da104020bd0925c74edd06e.ctex"]
+source_file="res://assets/ui/upgrades/dog/fetcher_dog.tmp.png"
+dest_files=["res://.godot/imported/fetcher_dog.tmp.png-64f92afaae2acbee89fbc43c90ca0367.ctex"]
 
 [params]
 

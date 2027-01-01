@@ -62,7 +62,7 @@ Wire child nodes through an `@export` of the node type or a `NodePath`, not `@on
 
 ### Every export is a scene wire
 
-The scene must wire every exported node or resource reference: `tests/smoke/test_scene_wiring.gd` instantiates each root scene and fails on a null one. A reference that code assigns at runtime, such as the paddle the court gives its autoplay controller, is a plain `var`.
+The scene must wire every exported node or resource reference: `tests/smoke/test_scene_wiring.gd` instantiates each root scene and fails on a null one. A reference that code assigns at runtime, such as the paddle the court gives its solo controller, is a plain `var`.
 
 A reference a scene may leave empty goes in `@export_group("Optional")`, placed last so it needs no closing reset.
 

@@ -7,8 +7,8 @@ extends Control
 ## The volley the scoreboard counts.
 @export var volley: Volley
 
-## The autoplay the button switches and the tag announces.
-@export var autoplay_controller: AutoplayController
+## Plays Sam alone until the player steps in.
+@export var solo_controller: SoloController
 
 ## Carries a ball grabbed from the kit.
 @export var drag_controller: ItemDragController
@@ -20,16 +20,16 @@ extends Control
 ## The volley count on the scoreboard.
 @export var volley_counter: VolleyCounter
 
-## Turns autoplay on and off.
-@export var autoplay_button: AutoplayButton
+## Lets the player play as Sam.
+@export var helping_hand_button: HelpingHandButton
 
-## Pops a tag when autoplay switches.
-@export var autoplay_indicator: AutoplayIndicator
+## Pops a tag when who plays Sam changes.
+@export var solo_indicator: SoloIndicator
 
 
 # A child is ready before its parent, so waiting for ready would be too late for the pieces.
 func _enter_tree() -> void:
 	volley_counter.setup(volley)
-	autoplay_button.setup(autoplay_controller)
-	autoplay_indicator.setup(autoplay_controller)
+	helping_hand_button.setup(solo_controller)
+	solo_indicator.setup(solo_controller)
 	ball_kit.setup(drag_controller)

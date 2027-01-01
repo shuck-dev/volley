@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ctqwdxu0fsy28"
-path="res://.godot/imported/pluck.tmp.png-7efae25c7351126d12432a2fc8f3058f.ctex"
+uid="uid://c4oqapp5pcb2m"
+path="res://.godot/imported/solo_speed.tmp.png-9880d1ffccf6813dcd5904d9a82ea964.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/upgrades/pluck/pluck.tmp.png"
-dest_files=["res://.godot/imported/pluck.tmp.png-7efae25c7351126d12432a2fc8f3058f.ctex"]
+source_file="res://assets/ui/upgrades/automation/solo_speed.tmp.png"
+dest_files=["res://.godot/imported/solo_speed.tmp.png-9880d1ffccf6813dcd5904d9a82ea964.ctex"]
 
 [params]
 

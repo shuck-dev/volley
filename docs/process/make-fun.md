@@ -50,7 +50,7 @@ What to observe:
 Leave the game running for 30 minutes (active window, no input). Return and review.
 
 What to observe:
-- Is the auto-play AI competent enough to earn friendship but not so good it trivialises active play?
+- Is Sam playing alone competent enough to earn friendship but not so good it trivialises active play?
 - Is the friendship earned in 30 minutes idle proportionate to active play?
 - Does the gap between idle friendship rate and active friendship rate create a reason to jump in?
 
@@ -76,7 +76,7 @@ These are the numbers most likely to need adjustment. Change one at a time, repl
 | Item effect values | `ItemDefinition` / `ItemEffect` | Upgrade impact | Too small: player can't feel the difference. Too large: game becomes trivial fast. |
 | Idle friendship rate (% of active) | `idle_play.gd` | Reason to play actively | Too high: active play not worth it. Too low: idle feels pointless. |
 | Offline earnings cap (hours) | `progression_data.gd` | Return reward size | Too high: feels broken. Too low: returning after a day feels bad. |
-| Auto-play miss rate | AI constants | Idle streak length | Too accurate: idle earns too much. Too clumsy: idle feels broken. |
+| Sam's miss rate alone | AI constants | Idle streak length | Too accurate: idle earns too much. Too clumsy: idle feels broken. |
 
 ---
 

@@ -3,16 +3,16 @@
 [ext_resource type="Script" uid="uid://co8js53j400t4" path="res://scripts/upgrades/upgrade_definition.gd" id="1_upgdef"]
 [ext_resource type="Script" uid="uid://2pjv5h4r2ls1" path="res://scripts/upgrades/upgrade_level.gd" id="2_upglvl"]
 
-[sub_resource type="Resource" id="UpgradeLevel_autoplay1"]
+[sub_resource type="Resource" id="UpgradeLevel_helping_hand1"]
 script = ExtResource("2_upglvl")
-cost = 400
+cost = 100
 total_bonus = 1.0
 
 [resource]
 script = ExtResource("1_upgdef")
-key = &"autoplay"
-display_name = "Autoplay"
-description = "Sam plays the rally alone"
+key = &"helping_hand"
+display_name = "Helping Hand"
+description = "Step in and play as Sam"
 icon_uid = "uid://ca43tn1dsq4en"
-levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_autoplay1")])
+levels = Array[ExtResource("2_upglvl")]([SubResource("UpgradeLevel_helping_hand1")])
 required_upgrade = &"consolidation_amount"

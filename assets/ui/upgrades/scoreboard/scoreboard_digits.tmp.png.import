@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bwgx1qq7i5hfu"
-path="res://.godot/imported/node_owned.tmp.png-23a976196e16fbc212e5ae5d4483dcc4.ctex"
+uid="uid://8wvfeep4qi32"
+path="res://.godot/imported/scoreboard_digits.tmp.png-b17e2441f9bf9b52c41f692fc9f350ed.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/upgrades/node_owned.tmp.png"
-dest_files=["res://.godot/imported/node_owned.tmp.png-23a976196e16fbc212e5ae5d4483dcc4.ctex"]
+source_file="res://assets/ui/upgrades/scoreboard/scoreboard_digits.tmp.png"
+dest_files=["res://.godot/imported/scoreboard_digits.tmp.png-b17e2441f9bf9b52c41f692fc9f350ed.ctex"]
 
 [params]
 

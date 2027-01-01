@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://386o1ltltgsb"
-path="res://.godot/imported/fetcher_dog.tmp.png-5f0c67d3936da7347eea9302e63c5ab7.ctex"
+uid="uid://ca43tn1dsq4en"
+path="res://.godot/imported/helping_hand.tmp.png-0ca3d9b64ff1a575c48152c064df5d3d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/upgrades/fetcher_dog.tmp.png"
-dest_files=["res://.godot/imported/fetcher_dog.tmp.png-5f0c67d3936da7347eea9302e63c5ab7.ctex"]
+source_file="res://assets/ui/upgrades/hand/helping_hand.tmp.png"
+dest_files=["res://.godot/imported/helping_hand.tmp.png-0ca3d9b64ff1a575c48152c064df5d3d.ctex"]
 
 [params]
 

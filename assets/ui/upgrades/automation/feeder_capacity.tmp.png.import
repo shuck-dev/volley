@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dpcm8fsci76dn"
-path="res://.godot/imported/dog_capacity.tmp.png-678d97c5158eb7e198c92aa4e7583f19.ctex"
+uid="uid://dhvfqi1nbdsxn"
+path="res://.godot/imported/feeder_capacity.tmp.png-d7d9a9db8a3f7b546c8ef6d86c8ce10c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/upgrades/dog_capacity.tmp.png"
-dest_files=["res://.godot/imported/dog_capacity.tmp.png-678d97c5158eb7e198c92aa4e7583f19.ctex"]
+source_file="res://assets/ui/upgrades/automation/feeder_capacity.tmp.png"
+dest_files=["res://.godot/imported/feeder_capacity.tmp.png-d7d9a9db8a3f7b546c8ef6d86c8ce10c.ctex"]
 
 [params]
 

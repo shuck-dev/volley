@@ -1,41 +1,40 @@
-## Drives the player's paddle while autoplay is on.
+## Plays Sam's paddle while he plays alone.
 
-class_name AutoplayController
+class_name SoloController
 extends PaddleAIController
 
-signal autoplay_toggled(autoplay: bool)
+signal solo_toggled(is_alone: bool)
 
-## Autoplay moves at most at the player's own paddle speed, however many speed levels are bought.
+## Sam alone moves at most at the speed the player can move him.
 const MAX_SPEED_SCALE := 1.0
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"toggle_autoplay"):
+	if event.is_action_pressed(&"toggle_helping_hand"):
 		toggle()
 
 
-## Takes the paddle to drive and turns autoplay on when its upgrade is owned.
+## Takes Sam's paddle and starts him playing alone.
 func setup(player_paddle: PlayerPaddle) -> void:
 	assert(player_paddle != null)
 
 	paddle = player_paddle
 	player_paddle.takeover_requested.connect(toggle)
 
-	if UpgradeManager.is_owned(UpgradeManager.AUTOPLAY_KEY):
-		_set_enabled(true)
+	_set_enabled(true)
 
 
-## Flips autoplay and announces the change when its upgrade is owned.
+## Switches between Sam alone and the player, doing nothing until Helping Hand is owned.
 func toggle() -> void:
-	if not UpgradeManager.is_owned(UpgradeManager.AUTOPLAY_KEY):
+	if not UpgradeManager.is_owned(UpgradeManager.HELPING_HAND_KEY):
 		return
 
 	_set_enabled(not _enabled)
 
-	autoplay_toggled.emit(_enabled)
+	solo_toggled.emit(_enabled)
 
 
-## Whether autoplay is enabled, with or without a ball in play.
+## Whether Sam plays alone, with or without a ball in play.
 func is_enabled() -> bool:
 	return _enabled
 
@@ -62,7 +61,7 @@ func _has_opponent() -> bool:
 
 func _speed_scale() -> float:
 	var upgraded_scale: float = (
-		config.speed_scale + UpgradeManager.get_bonus(UpgradeManager.AUTOPLAY_SPEED_KEY)
+		config.speed_scale + UpgradeManager.get_bonus(UpgradeManager.SOLO_SPEED_KEY)
 	)
 
 	return minf(upgraded_scale, MAX_SPEED_SCALE)

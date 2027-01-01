@@ -68,10 +68,10 @@ right_anchor = NodePath("../VenueRightBound")
 
 [node name="InterfaceLayer" type="CanvasLayer" parent="." unique_id=2057578900]
 
-[node name="Hud" parent="InterfaceLayer" unique_id=1730548262 node_paths=PackedStringArray("volley", "autoplay_controller", "drag_controller") instance=ExtResource("33_hud")]
+[node name="Hud" parent="InterfaceLayer" unique_id=1730548262 node_paths=PackedStringArray("volley", "solo_controller", "drag_controller") instance=ExtResource("33_hud")]
 layout_mode = 3
 volley = NodePath("../../Court/Volley")
-autoplay_controller = NodePath("../../Court/AutoplayController")
+solo_controller = NodePath("../../Court/SoloController")
 drag_controller = NodePath("../../ItemDragController")
 
 [node name="SettingsMenu" parent="InterfaceLayer" unique_id=1904417300 instance=ExtResource("28_settings")]
