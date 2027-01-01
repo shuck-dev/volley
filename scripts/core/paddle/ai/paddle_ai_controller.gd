@@ -102,13 +102,20 @@ func _approach_first_arrival(approaching: Array[Ball], delta: float) -> void:
 
 
 func _wait_for_ball(delta: float) -> void:
+	# Standing up at once would cut the low swing short.
+	if paddle.is_swinging_low():
+		_approach = null
+		paddle.drive(0.0)
+
+		return
+
 	_end_approach()
 
 	if BallTracker.get_balls().is_empty():
 		return
 
 	_look_for_next_return(delta)
-	_drift_to(_waiting_y)
+	_drift_to(_waiting_y, delta)
 
 
 func _look_for_next_return(delta: float) -> void:
@@ -250,17 +257,20 @@ func _max_speed() -> float:
 	return _get_paddle_speed() * _speed_scale()
 
 
-func _drift_to(target_y: float) -> void:
-	var difference: float = target_y - paddle.position.y
-
-	var drift_speed: float = _max_speed() * config.waiting_drift_scale
-	var drift_velocity: float = clampf(difference, -drift_speed, drift_speed)
-
-	var smoothed_velocity: float = lerpf(
-		paddle.velocity.y, drift_velocity, config.waiting_drift_smoothing
+func _drift_to(target_y: float, delta: float) -> void:
+	var drift_velocity: float = (
+		PaddleAIMath
+		. approach_velocity(
+			paddle.velocity.y,
+			target_y - paddle.position.y,
+			_max_speed() * config.waiting_drift_scale,
+			config.waiting_acceleration,
+			_settle_distance(target_y),
+			delta,
+		)
 	)
 
-	paddle.drive(smoothed_velocity)
+	paddle.drive(drift_velocity)
 
 
 func _predict_arrival(approaching_ball: Ball) -> FlightPrediction.Arrival:

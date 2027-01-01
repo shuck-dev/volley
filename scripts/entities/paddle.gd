@@ -109,6 +109,11 @@ func is_grounded() -> bool:
 	return ground_ray.is_colliding()
 
 
+## True while the crouched swing is playing.
+func is_swinging_low() -> bool:
+	return sprite.animation == &"swing_grounded_low" and sprite.is_playing()
+
+
 ## Returns how fast the paddle moves in pixels per second, as last read from the stats.
 func get_speed() -> float:
 	return _paddle_speed
