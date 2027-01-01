@@ -1,6 +1,8 @@
 extends GutTest
 
 const BOARD_TIMEOUT_SECONDS: float = 2.0
+const COURT_OFFSET: Vector2 = Vector2(50, -25)
+const BESIDE_COURT_OFFSET: Vector2 = Vector2(1200, 0)
 
 
 func before_each() -> void:
@@ -38,6 +40,56 @@ func test_open_upgrade_board_and_buy_feeder() -> void:
 	assert_eq(EconomyManager.get_soul_balance(), balance_before_feeder - feeder_price)
 	assert_not_null(feeder, "the feeder stands in the venue")
 	assert_true(feeder.is_visible_in_tree())
+
+
+func test_buy_pluck_and_take_ball_out_of_rally() -> void:
+	_own_path_to(UpgradeManager.PLUCK_KEY)
+
+	var venue: Venue = await VenueTestHelpers.open_venue(self)
+	var menu: UpgradeMenu = VenueTestHelpers.find_in_venue(venue, "UpgradeMenu")
+	var court: Court = VenueTestHelpers.find_in_venue(venue, "Court")
+	var ball_key: String = BallManager.take("ball_alpha")
+
+	BallManager.activate(ball_key)
+
+	var resting_ball: Ball = BallTracker.release_into_rest(
+		ball_key, court.global_position, Vector2.ZERO
+	)
+
+	var on_court: Vector2 = InputTestHelpers.screen_position_of(
+		self, court.global_position + COURT_OFFSET
+	)
+
+	var beside_court: Vector2 = InputTestHelpers.screen_position_of(
+		self, court.global_position + BESIDE_COURT_OFFSET
+	)
+
+	await InputTestHelpers.drag_ball(self, resting_ball, on_court)
+
+	assert_eq(BallTracker.count_balls_in_play(), 1, "a resting ball can be picked up")
+
+	await InputTestHelpers.drag_ball(self, BallTracker.get_ball_for_key(ball_key), beside_court)
+
+	assert_eq(BallTracker.count_balls_in_play(), 1, "a ball in play stays in its rally")
+
+	await InputTestHelpers.click_at(self, _centre_of(venue, "UpgradesButton"))
+
+	var pluck_node: UpgradeNode = VenueTestHelpers.find_in_venue(venue, "PluckNode")
+
+	await InputTestHelpers.click_at(self, pluck_node.face.get_global_rect().get_center())
+
+	await InputTestHelpers.click_at(self, menu.close_button.get_global_rect().get_center())
+
+	await InputTestHelpers.drag_ball(self, BallTracker.get_ball_for_key(ball_key), beside_court)
+
+	assert_eq(BallTracker.count_balls_in_play(), 0, "Pluck takes the ball out of its rally")
+	assert_not_null(BallTracker.get_ball_for_key(ball_key), "the ball rests in the venue")
+
+
+func _centre_of(venue: Venue, control_name: String) -> Vector2:
+	var control: Control = VenueTestHelpers.find_in_venue(venue, control_name)
+
+	return control.get_global_rect().get_center()
 
 
 # Owning the whole path at top level keeps the test true whatever order the board takes.

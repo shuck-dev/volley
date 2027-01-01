@@ -10,6 +10,7 @@ var _court: Court
 
 func before_each() -> void:
 	VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
+	VenueTestHelpers.own_upgrades([UpgradeManager.PLUCK_KEY] as Array[StringName])
 
 	_venue = await VenueTestHelpers.open_venue(self)
 	_court = VenueTestHelpers.find_in_venue(_venue, "Court")
@@ -97,7 +98,10 @@ class TestKit:
 
 		# One slot, as a new player's kit size upgrade grants.
 		VenueTestHelpers.prepare_world(self, items)
-		VenueTestHelpers.own_upgrades([BallKit.KIT_SIZE_UPGRADE] as Array[StringName])
+
+		VenueTestHelpers.own_upgrades(
+			[BallKit.KIT_SIZE_UPGRADE, UpgradeManager.PLUCK_KEY] as Array[StringName]
+		)
 
 		_venue = await VenueTestHelpers.open_venue(self)
 		_court = VenueTestHelpers.find_in_venue(_venue, "Court")
@@ -182,6 +186,7 @@ class TestGoop:
 
 	func before_each() -> void:
 		VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
+		VenueTestHelpers.own_upgrades([UpgradeManager.PLUCK_KEY] as Array[StringName])
 
 		_venue = await VenueTestHelpers.open_venue(self)
 		_court = VenueTestHelpers.find_in_venue(_venue, "Court")

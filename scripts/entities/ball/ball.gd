@@ -75,6 +75,7 @@ func _ready() -> void:
 	_configure_physics_body()
 	_connect_ball_signals()
 	_wire_grab_area()
+	_refresh_grabbable()
 
 	# A caller that stored the ball before it entered the tree keeps that state.
 	# Only a ball that is still at its default serves itself on ready.
@@ -260,7 +261,9 @@ func _refresh_grabbable() -> void:
 		return
 
 	var in_sight: bool = sprite == null or sprite.visible
-	grab_area.set_grabbable(in_sight and (is_in_play() or play_state == PlayState.OUT_REST))
+	var can_pluck: bool = is_in_play() and UpgradeManager.is_owned(UpgradeManager.PLUCK_KEY)
+
+	grab_area.set_grabbable(in_sight and (can_pluck or play_state == PlayState.OUT_REST))
 
 
 func _wire_grab_area() -> void:
@@ -286,10 +289,18 @@ func _connect_ball_signals() -> void:
 	if not missed.is_connected(_on_missed):
 		missed.connect(_on_missed)
 
+	if not UpgradeManager.upgrade_level_changed.is_connected(_on_upgrade_level_changed):
+		UpgradeManager.upgrade_level_changed.connect(_on_upgrade_level_changed)
+
 
 func _serve() -> void:
 	enter_play()
 	linear_velocity = SERVE_HEADING.normalized() * pace.speed
+
+
+func _on_upgrade_level_changed(upgrade_key: StringName, _level: int) -> void:
+	if upgrade_key == UpgradeManager.PLUCK_KEY:
+		_refresh_grabbable()
 
 
 func _on_grab_area_grabbed(_press_position: Vector2) -> void:

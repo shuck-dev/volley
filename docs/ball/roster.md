@@ -1,6 +1,6 @@
 # Starter Items
 
-The player begins with an old ball. The ball shop carries 5 ball items and Pluck (cursor gear).
+The player begins with an old ball. The ball shop carries 5 ball items. Pluck (cursor gear) is on the upgrade board.
 
 ## Economy
 
@@ -16,9 +16,6 @@ Balls are not unique. Duplicates work identically to the first copy. All duplica
 | Comeback | 100 |
 | Clockwork Ball | 100 |
 | Practice Ball | 120 |
-| Pluck | 60 |
-
-Pluck is unique, one purchase.
 
 ## Ball upgrade model
 
