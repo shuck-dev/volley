@@ -12,7 +12,10 @@ var _drag: ItemDragController
 
 func before_each() -> void:
 	VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
-	VenueTestHelpers.own_upgrades([UpgradeManager.FEEDER_KEY] as Array[StringName])
+
+	VenueTestHelpers.own_upgrades(
+		[UpgradeManager.FEEDER_KEY, UpgradeManager.PLUCK_KEY] as Array[StringName]
+	)
 
 	_venue = await VenueTestHelpers.open_venue(self)
 	_court = VenueTestHelpers.find_in_venue(_venue, "Court")

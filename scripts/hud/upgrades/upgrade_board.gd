@@ -5,7 +5,7 @@ extends Control
 
 @export_group("Ring")
 ## Distance in pixels between one ring of the graph and the next.
-@export var ring_spacing := 170.0
+@export var ring_spacing := 220.0
 
 @export_group("Live edge")
 ## Colour of an edge from an owned upgrade to an unlocked one.

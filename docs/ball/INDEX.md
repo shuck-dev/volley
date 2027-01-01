@@ -8,7 +8,7 @@ A plain ball in a rally flies straight, with no gravity. Above the [soul bound](
 
 ## Out of a rally
 
-A missed ball slows, falls and rolls to rest in the venue. A Goop split is not owned, so it vanishes on a miss. The player can pick up an owned ball and drop it on the [court](../court/INDEX.md), in the [Kit](../kit/INDEX.md), in the feeder or loose in the venue. A ball dropped on the court joins the rally while Sam has room to levitate it.
+A missed ball slows, falls and rolls to rest in the venue. A Goop split is not owned, so it vanishes on a miss. The player can pick up an owned ball that is out of play. Where the player owns [Pluck](roster.md#pluck), they can also take a ball out of a rally by hand. The player can drop a held ball on the [court](../court/INDEX.md), in the [Kit](../kit/INDEX.md), in the feeder or loose in the venue. A ball dropped on the court joins the rally while Sam has room to levitate it.
 
 A paddle can hit a loose ball, which flies off and stays out of the rally.
 

@@ -63,7 +63,7 @@ GDScript carries the fuller rule. Leave a blank line:
 	if total == 0:
 ```
 
-Two exceptions: the first line inside a block needs no blank line above it, and `elif` / `else` follow their block directly. Consecutive `var` declarations stay together as one group.
+Two exceptions: the first line inside a block needs no blank line above it, and `elif` / `else` follow their block directly. Consecutive `var` declarations stay together as one group. Consecutive one-line `await` calls may stay together when they make up one step, such as three clicks that buy an upgrade.
 
 ```gdscript
 func buy(upgrade_key: StringName) -> bool:

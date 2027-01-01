@@ -15,11 +15,19 @@ from spacing.line_text import (
 )
 
 SPACED = re.compile(r"^\s+(if|for|while|match|return|await)\b")
+AWAIT = re.compile(r"^\s+await\b")
 CONTINUATION = re.compile(r"^\s+(elif\b|else\s*:)")
 FUNCTION = re.compile(r"^\s*(static\s+)?func\s")
 GROUP = re.compile(r"^@export_(group|subgroup|category)\b")
 REGION = re.compile(r"^#(end)?region\b")
 CONTINUED = (",", "(", "[", "{", "\\")
+
+
+def continues_awaits(line, previous):
+    if not AWAIT.match(line) or not AWAIT.match(previous):
+        return False
+
+    return indent_of(previous) == indent_of(line)
 
 
 def needs_blank(line, previous, head=None):
@@ -46,6 +54,9 @@ def needs_blank(line, previous, head=None):
 
     if TREE_ENTRY.match(head or previous):
         return True
+
+    if continues_awaits(line, head or previous):
+        return False
 
     if SPACED.match(line):
         return True
