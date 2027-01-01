@@ -12,6 +12,9 @@ var seconds_played := 0.0
 ## Latest Unix time any save has read, in seconds, or zero before the first.
 var saved_at := 0.0
 
+## How often Sam has lately missed.
+var misses := MissRecord.new()
+
 
 ## Fades the earlier record by half per [param half_life] seconds, then counts [param elapsed] more.
 func record_time(elapsed: float, half_life: float) -> void:
@@ -59,6 +62,7 @@ func clear() -> void:
 	soul_earned = 0.0
 	seconds_played = 0.0
 	saved_at = 0.0
+	misses.clear()
 
 
 ## Writes the measurements as plain data.
@@ -67,6 +71,7 @@ func to_save_dict() -> Dictionary:
 		"soul_earned": soul_earned,
 		"seconds_played": seconds_played,
 		"saved_at": saved_at,
+		"misses": misses.to_save_dict(),
 	}
 
 
@@ -75,3 +80,4 @@ func apply_save_dict(data: Dictionary) -> void:
 	soul_earned = read_float(data, "soul_earned")
 	seconds_played = read_float(data, "seconds_played")
 	saved_at = read_float(data, "saved_at")
+	misses.apply_save_dict(read_dict(data, "misses"))
