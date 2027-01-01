@@ -14,7 +14,9 @@ from comments.sentences import BBCODE_SPAN, SENTENCE_BREAK, URL
 
 BBCODE_TAG = re.compile(r"\[[^\]]*\]")
 SNAKE_CASE_NAME = re.compile(r"(?<!\w)_?[A-Za-z0-9]+(?:_[A-Za-z0-9]+)+(?![\w])")
-CODE_FILE_NAME = re.compile(r"(?<![\w.])[\w/-]*\w\.(?:gd|tscn|tres|gdshaderinc|gdshader|png|svg|json|cfg)\b")
+CODE_FILE_NAME = re.compile(
+    r"(?<![\w.])[\w/-]*\w\.(?:gd|tscn|tres|gdshaderinc|gdshader|png|svg|json|cfg)\b"
+)
 DOC_TAG = re.compile(r"^\s@(?:tutorial(?:\([^)]*\))?|deprecated|experimental):?\s*")
 VAR_DECLARATION = re.compile(r"^\s*(@\w+(\([^)]*\))?\s+)*(static\s+)?var\s")
 

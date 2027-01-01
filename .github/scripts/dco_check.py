@@ -54,9 +54,7 @@ class Commit:
 
 def git(*args: str) -> str:
     try:
-        result = subprocess.run(
-            ["git", *args], check=True, capture_output=True, text=True
-        )
+        result = subprocess.run(["git", *args], check=True, capture_output=True, text=True)
     except subprocess.CalledProcessError as error:
         print(f"::error::git {args[0]} failed: {error.stderr.strip()}")
         sys.exit(1)
@@ -134,15 +132,11 @@ def parse_args() -> argparse.Namespace:
         default=os.environ.get("BASE_BRANCH"),
         help="PR base branch name, e.g. main",
     )
-    parser.add_argument(
-        "--head-sha", default=os.environ.get("HEAD_SHA"), help="PR head commit"
-    )
+    parser.add_argument("--head-sha", default=os.environ.get("HEAD_SHA"), help="PR head commit")
     args = parser.parse_args()
 
     if not args.base_branch or not args.head_sha:
-        parser.error(
-            "--base-branch and --head-sha (or BASE_BRANCH and HEAD_SHA) are required"
-        )
+        parser.error("--base-branch and --head-sha (or BASE_BRANCH and HEAD_SHA) are required")
 
     return args
 

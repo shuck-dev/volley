@@ -44,8 +44,14 @@ def broken_rules(checkout, patch_file):
     (checkout / "lefthook-local.yml").write_text(LOCAL_SETTINGS)
     completed = subprocess.run(
         ["lefthook", "run", "pre-commit", "--no-auto-install"],
-        check=False, stdin=subprocess.DEVNULL, capture_output=True, text=True, cwd=checkout,
-        env=clean_environment(LEFTHOOK_EXCLUDE=",".join(RUNS_THE_CODE + OBEYS_SETTINGS + NOT_NEEDED), NO_COLOR="1"),
+        check=False,
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        cwd=checkout,
+        env=clean_environment(
+            LEFTHOOK_EXCLUDE=",".join(RUNS_THE_CODE + OBEYS_SETTINGS + NOT_NEEDED), NO_COLOR="1"
+        ),
     )
 
     if completed.returncode == 0:

@@ -12,7 +12,9 @@ from call_github import GithubError, github_api
 
 LABEL_NAME = "zaphod-approved"
 LABEL_COLOUR = "0e8a16"
-LABEL_DESCRIPTION = "volley-reviewer's approval stands on the current head; informational, not required"
+LABEL_DESCRIPTION = (
+    "volley-reviewer's approval stands on the current head; informational, not required"
+)
 
 # A COMMENTED review leaves an earlier approval standing, as GitHub treats it.
 # A dismissed review is a verdict with state DISMISSED, so it replaces any earlier approval.
@@ -98,7 +100,14 @@ def ensure_label(token: str, repo: str) -> None:
 
 def add_label(token: str, repo: str, pr: str) -> None:
     ensure_label(token, repo)
-    github_api(token, "--method", "POST", f"repos/{repo}/issues/{pr}/labels", "-f", f"labels[]={LABEL_NAME}")
+    github_api(
+        token,
+        "--method",
+        "POST",
+        f"repos/{repo}/issues/{pr}/labels",
+        "-f",
+        f"labels[]={LABEL_NAME}",
+    )
 
 
 def has_label_now(token: str, repo: str, pr: str) -> bool:

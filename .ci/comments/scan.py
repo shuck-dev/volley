@@ -6,7 +6,9 @@ import tokenize
 
 CODE_SPAN = re.compile(r"`[^`]*`")
 NOT_PROSE = re.compile(r"^\s*([-*+]\s|\d+[.)]\s|@|[^\w\s]*$|[-=#_*~]{3})")
-DIRECTIVE = re.compile(r"^\s*((shellcheck|noqa|yamllint|nosec|pragma|gdlint|gdformat)\b|(type|pylint|mypy|pyright|ruff|fmt):)")
+DIRECTIVE = re.compile(
+    r"^\s*((shellcheck|noqa|yamllint|nosec|pragma|gdlint|gdformat)\b|(type|pylint|mypy|pyright|ruff|fmt):)"
+)
 COMMENTED_CODE = re.compile(r"^ {2,}\S")
 DOC_LINE = re.compile(r"^\s*##")
 HEREDOC_START = re.compile(r"(?<!<)<<-?\s*[\"']?(\w+)[\"']?")
@@ -53,7 +55,11 @@ def comment_candidates(lines, path, skip_commented_code=False, keep_exempt=False
             candidates.append(None)
             continue
 
-        toggled = [quote for quote in TRIPLE_QUOTES if line.count(quote) % 2 == 1 and open_triple_quote in (None, quote)]
+        toggled = [
+            quote
+            for quote in TRIPLE_QUOTES
+            if line.count(quote) % 2 == 1 and open_triple_quote in (None, quote)
+        ]
 
         if path.endswith(".py") and toggled:
             open_triple_quote = None if open_triple_quote else toggled[0]
@@ -66,12 +72,22 @@ def comment_candidates(lines, path, skip_commented_code=False, keep_exempt=False
 
         started = HEREDOC_START.search(line)
 
-        is_shell_command = started is not None and not line.lstrip().startswith("#") and not path.endswith((".gd", ".py", *SHADER_SUFFIXES))
+        is_shell_command = (
+            started is not None
+            and not line.lstrip().startswith("#")
+            and not path.endswith((".gd", ".py", *SHADER_SUFFIXES))
+        )
 
-        if is_shell_command and any(later.strip() == started.group(1) for later in lines[index + 1 :]):
+        if is_shell_command and any(
+            later.strip() == started.group(1) for later in lines[index + 1 :]
+        ):
             heredoc_end = started.group(1)
 
-        candidates.append(pattern.match(line) if keep_exempt else comment_prose(line, pattern, skip_commented_code))
+        candidates.append(
+            pattern.match(line)
+            if keep_exempt
+            else comment_prose(line, pattern, skip_commented_code)
+        )
 
     return candidates
 
@@ -80,7 +96,11 @@ def trailing_comments(lines, path):
     """Comments that follow code on their line, as (line index, text from the hash), in .gd and .py files."""
 
     if path.endswith(".gd"):
-        return [(index, text) for index, text in gdscript_comments(lines) if not lines[index].lstrip().startswith("#")]
+        return [
+            (index, text)
+            for index, text in gdscript_comments(lines)
+            if not lines[index].lstrip().startswith("#")
+        ]
 
     if not path.endswith(".py"):
         return []
@@ -93,7 +113,8 @@ def trailing_comments(lines, path):
     return [
         (token.start[0] - 1, token.string)
         for token in tokens
-        if token.type == tokenize.COMMENT and lines[token.start[0] - 1][: token.start[1]].strip() != ""
+        if token.type == tokenize.COMMENT
+        and lines[token.start[0] - 1][: token.start[1]].strip() != ""
     ]
 
 

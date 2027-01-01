@@ -6,7 +6,9 @@ from comments.scan import CODE_SPAN, comment_candidates
 
 ISSUE_REFERENCE = r"(?:godot(?:-proposals)?#\d+|#\d{1,5})\b"
 ISSUE_REFERENCE_TOKEN = re.compile(r"(?<![\w/&#])" + ISSUE_REFERENCE)
-TRAILING_REFERENCES = re.compile(r",\s+" + ISSUE_REFERENCE + r"(?:\s+" + ISSUE_REFERENCE + r")*(?=[.!?][)\]}\"'`]*$)")
+TRAILING_REFERENCES = re.compile(
+    r",\s+" + ISSUE_REFERENCE + r"(?:\s+" + ISSUE_REFERENCE + r")*(?=[.!?][)\]}\"'`]*$)"
+)
 TODO_REFERENCE = re.compile(r"^\s*todo:\s+" + ISSUE_REFERENCE + r"(?=\s)", re.IGNORECASE)
 TODO_MARKER = re.compile(r"^\s*todo:(?=\s|$)", re.IGNORECASE)
 TODO_LOWERCASE = re.compile(r"^\s*todo:")

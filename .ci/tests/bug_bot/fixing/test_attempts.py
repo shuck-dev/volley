@@ -13,14 +13,23 @@ sys.path.insert(0, str(SCRIPTS / "fixing"))
 import attempts
 import patch
 
-FIXED = {"outcome": "fixed", "summary": "The slot took the press.", "expected_failure": "assert_true(picked_up)"}
+FIXED = {
+    "outcome": "fixed",
+    "summary": "The slot took the press.",
+    "expected_failure": "assert_true(picked_up)",
+}
 GAVE_UP = {"outcome": "gave_up", "summary": "It needs a design decision.", "expected_failure": ""}
 
 
 def make_run(output=FIXED, **overrides):
     return {
-        "structured_output": output, "partial_text": "", "subtype": "success", "failed": False, "withheld": False,
-        "billable_tokens": 1, **overrides,
+        "structured_output": output,
+        "partial_text": "",
+        "subtype": "success",
+        "failed": False,
+        "withheld": False,
+        "billable_tokens": 1,
+        **overrides,
     }
 
 
@@ -36,7 +45,10 @@ class PatchOutcomeTests(unittest.TestCase):
             if run is not None:
                 (fix / "run.json").write_text(json.dumps(run))
 
-            environment = {"GITHUB_STEP_SUMMARY": str(Path(folder) / "summary.md"), "GITHUB_OUTPUT": str(output_file)}
+            environment = {
+                "GITHUB_STEP_SUMMARY": str(Path(folder) / "summary.md"),
+                "GITHUB_OUTPUT": str(output_file),
+            }
 
             with (
                 mock.patch.dict(os.environ, environment),
@@ -48,7 +60,11 @@ class PatchOutcomeTests(unittest.TestCase):
 
             verdict = fix / "verdict.txt"
 
-            return code, output_file.read_text().split(), verdict.read_text() if verdict.exists() else None
+            return (
+                code,
+                output_file.read_text().split(),
+                verdict.read_text() if verdict.exists() else None,
+            )
 
     def test_usable_patch_goes_to_proof_and_leaves_no_verdict(self) -> None:
         self.assertEqual(self.collect(make_run()), (0, ["patched=true", "retry=false"], None))
@@ -57,7 +73,10 @@ class PatchOutcomeTests(unittest.TestCase):
         cases = {
             "no run record": (None, ()),
             "stopped": (make_run(None, subtype="error_max_turns"), ()),
-            "no valid answer": (make_run(None, subtype="error_max_structured_output_retries", failed=True), ()),
+            "no valid answer": (
+                make_run(None, subtype="error_max_structured_output_retries", failed=True),
+                (),
+            ),
             "refused: it holds no proof test": (make_run(), ("it holds no proof test",)),
         }
 
@@ -100,15 +119,31 @@ class AttemptTextTests(unittest.TestCase):
 
     def test_text_holds_each_attempt_with_its_patch_and_result(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
-            first_files = {"run.json": json.dumps(make_run()), "fix.patch": "+first change", "proof.txt": "Not proven. A freed ball."}
+            first_files = {
+                "run.json": json.dumps(make_run()),
+                "fix.patch": "+first change",
+                "proof.txt": "Not proven. A freed ball.",
+            }
             self.write(folder, "first", first_files)
-            self.write(folder, "second", {"run.json": json.dumps(make_run(GAVE_UP)), "verdict.txt": "The fix stage gave up."})
+            self.write(
+                folder,
+                "second",
+                {
+                    "run.json": json.dumps(make_run(GAVE_UP)),
+                    "verdict.txt": "The fix stage gave up.",
+                },
+            )
 
             text = attempts.all_attempts_text(attempts.read_attempts(Path(folder)))
 
         first, second = text.split("## Second fix attempt")
 
-        for expected in ("## First fix attempt", "The slot took the press.", "+first change", "A freed ball."):
+        for expected in (
+            "## First fix attempt",
+            "The slot took the press.",
+            "+first change",
+            "A freed ball.",
+        ):
             self.assertIn(expected, first)
 
         self.assertIn("It needs a design decision.", second)

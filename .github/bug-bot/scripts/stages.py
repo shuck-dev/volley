@@ -14,7 +14,13 @@ GAVE_UP_SUBTYPES = ("error_max_structured_output_retries",)
 DENIED = ["Read(//proc/**)", "Read(//sys/**)", "Read(//etc/**)"]
 TEST_FOLDER = "tests"
 # The test hooks and helpers stay out, since a patch that changed them could make any test pass.
-EDITABLE_FOLDERS = ("scripts", "scenes", "resources", f"{TEST_FOLDER}/unit", f"{TEST_FOLDER}/integration")
+EDITABLE_FOLDERS = (
+    "scripts",
+    "scenes",
+    "resources",
+    f"{TEST_FOLDER}/unit",
+    f"{TEST_FOLDER}/integration",
+)
 # The one test that shows the bug, kept out of the pull request so it can cover a fringe case.
 PROOF_TEST = f"{TEST_FOLDER}/integration/test_zz_bug_proof.gd"
 # Developers run these scripts on their own machines, and no player meets them.

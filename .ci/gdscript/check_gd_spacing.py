@@ -3,7 +3,6 @@
 Shell and Python files get the shorter rule: a blank line above a control keyword that follows another statement in its block.
 """
 
-
 import sys
 
 from spacing.build_use import find_build_use_inserts

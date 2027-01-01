@@ -31,7 +31,15 @@ class WorkspaceEditsTests(unittest.TestCase):
         self.commit()
 
     def git(self, *arguments):
-        workspace_edits.run("git", "-c", "user.name=Test", "-c", "user.email=test@example.test", *arguments, folder=self.workspace)
+        workspace_edits.run(
+            "git",
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.test",
+            *arguments,
+            folder=self.workspace,
+        )
 
     def commit(self):
         self.git("add", "--all")
@@ -45,7 +53,9 @@ class WorkspaceEditsTests(unittest.TestCase):
     def collect(self):
         self.edited_copies += 1
 
-        return workspace_edits.collect_edits(self.workspace, self.root / f"edited-{self.edited_copies}")
+        return workspace_edits.collect_edits(
+            self.workspace, self.root / f"edited-{self.edited_copies}"
+        )
 
     def test_patch_holds_added_changed_and_removed_game_files(self) -> None:
         self.write("scripts/kept.gd", "var kept: int = 2\n")
@@ -74,7 +84,10 @@ class WorkspaceEditsTests(unittest.TestCase):
         self.write(f"{nested}/HEAD", head)
         self.write(f"{nested}/refs/heads/main", head)
         self.write(f"{nested}/objects/info/alternates", f"{self.workspace}/.git/objects\n")
-        self.write(f"{nested}/config", f'[core]\n\trepositoryformatversion = 0\n\tfsmonitor = "touch {marker}; false"\n')
+        self.write(
+            f"{nested}/config",
+            f'[core]\n\trepositoryformatversion = 0\n\tfsmonitor = "touch {marker}; false"\n',
+        )
 
         for _ in range(2):
             _, _, not_game = self.collect()
@@ -95,7 +108,13 @@ class WorkspaceEditsTests(unittest.TestCase):
         self.assertEqual((paths, patch_text), ([], ""))
         self.assertEqual(
             not_game,
-            ["resources/link.tres", "resources/linked", "scenes/.gitattributes", "scripts/ruff.toml", "scripts/tool.py"],
+            [
+                "resources/link.tres",
+                "resources/linked",
+                "scenes/.gitattributes",
+                "scripts/ruff.toml",
+                "scripts/tool.py",
+            ],
         )
         self.assertIn("'scripts/ruff.toml'", patch.refusal_reasons(not_game, "")[0])
 

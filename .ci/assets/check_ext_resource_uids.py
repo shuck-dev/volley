@@ -6,13 +6,17 @@ import re
 import subprocess
 import sys
 
-EXT_RESOURCE = re.compile(r'^\[ext_resource\b[^\n]*?\buid="(uid://[^"]+)"[^\n]*?\bpath="(res://[^"]+)"', re.MULTILINE)
+EXT_RESOURCE = re.compile(
+    r'^\[ext_resource\b[^\n]*?\buid="(uid://[^"]+)"[^\n]*?\bpath="(res://[^"]+)"', re.MULTILINE
+)
 HEADER_UID = re.compile(r'^\[gd_(?:scene|resource)\b[^\n]*?\buid="(uid://[^"]+)"')
 IMPORT_UID = re.compile(r'^uid="(uid://[^"]+)"', re.MULTILINE)
 
 
 def tracked_files():
-    result = subprocess.run(["git", "ls-files", "-z", "*.tscn", "*.tres"], capture_output=True, text=True, check=True)
+    result = subprocess.run(
+        ["git", "ls-files", "-z", "*.tscn", "*.tres"], capture_output=True, text=True, check=True
+    )
 
     paths = [path for path in result.stdout.split("\0") if path and not path.startswith("addons/")]
 

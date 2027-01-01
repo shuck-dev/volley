@@ -46,7 +46,12 @@ def prose_blocks(lines):
             yield from flush()
             continue
 
-        if HEADING.match(line) or TABLE_ROW.match(line) or LINK_DEFINITION.match(line) or not line.strip():
+        if (
+            HEADING.match(line)
+            or TABLE_ROW.match(line)
+            or LINK_DEFINITION.match(line)
+            or not line.strip()
+        ):
             yield from flush()
             continue
 

@@ -94,7 +94,11 @@ def classify(lines):
             path = failed_loading.group(1)
 
             # A standalone Failed-loading ERROR (a broken .tres, a missing scene) still fails the gate.
-            if path not in cold_paths and path not in missing_art_users and not MEDIA_PATH.search(path):
+            if (
+                path not in cold_paths
+                and path not in missing_art_users
+                and not MEDIA_PATH.search(path)
+            ):
                 findings.errors.append((number, line))
 
             continue
@@ -140,7 +144,9 @@ def run_gate(lines, github):
         report(findings.errors, "Errors in test output", "error", github)
 
     if findings.orphans:
-        report(findings.orphans, "Per-test orphans detected (nodes left in the tree)", "error", github)
+        report(
+            findings.orphans, "Per-test orphans detected (nodes left in the tree)", "error", github
+        )
 
     if findings.errors or findings.orphans:
         return 1
@@ -169,7 +175,9 @@ def read_lines(path):
 def parse_arguments(argv):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("output", nargs="?", help="GUT output file; stdin when omitted")
-    parser.add_argument("--github", action="store_true", help="print ::warning:: and ::error:: annotations")
+    parser.add_argument(
+        "--github", action="store_true", help="print ::warning:: and ::error:: annotations"
+    )
     parser.add_argument(
         "--step-summary",
         action="store_true",

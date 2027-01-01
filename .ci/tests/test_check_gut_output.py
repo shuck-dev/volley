@@ -14,9 +14,18 @@ COLD_UID = (
     "WARNING: res://ui/theme.tres:3 - ext_resource, invalid UID: uid://abc - "
     "using text path instead: res://assets/ui/panel.png"
 )
-FAILED_LOADING = "ERROR: Failed loading resource: res://ui/theme.tres. Make sure resources have been imported."
+FAILED_LOADING = (
+    "ERROR: Failed loading resource: res://ui/theme.tres. Make sure resources have been imported."
+)
 ORPHANS = "    3 Orphans"
-SUMMARY = ["Run Summary", "Scripts   12", "Tests     340", "Asserts   900", "Time      1.2s", "All tests passed"]
+SUMMARY = [
+    "Run Summary",
+    "Scripts   12",
+    "Tests     340",
+    "Asserts   900",
+    "Time      1.2s",
+    "All tests passed",
+]
 
 
 def errors_of(*lines):
@@ -56,7 +65,10 @@ class FiltersColdCacheUids(unittest.TestCase):
         self.assertEqual(errors_of(COLD_UID, FAILED_LOADING), [FAILED_LOADING])
 
     def test_gate_fails_load_error_when_uid_warning_follows(self):
-        self.assertEqual(errors_of(FAILED_LOADING, COLD_UID.replace("assets/ui/panel.png", "ui/theme.tres")), [FAILED_LOADING])
+        self.assertEqual(
+            errors_of(FAILED_LOADING, COLD_UID.replace("assets/ui/panel.png", "ui/theme.tres")),
+            [FAILED_LOADING],
+        )
 
 
 class FiltersMissingArt(unittest.TestCase):
@@ -87,7 +99,9 @@ class FiltersMissingArt(unittest.TestCase):
     def test_gate_passes_media_load_error(self):
         for extension in ("png", "wav", "svg"):
             with self.subTest(extension=extension):
-                self.assertEqual(errors_of(f"ERROR: Failed loading resource: res://assets/a.{extension}."), [])
+                self.assertEqual(
+                    errors_of(f"ERROR: Failed loading resource: res://assets/a.{extension}."), []
+                )
 
     def test_gate_fails_missing_scene_reference(self):
         line = (
@@ -107,7 +121,12 @@ class FiltersMissingImportedAudio(unittest.TestCase):
     def test_gate_passes_both_audio_errors_when_audio_file_has_no_import(self):
         path = "res://.godot/imported/hit.wav-0123abcdef.sample"
 
-        self.assertEqual(errors_of(f"ERROR: Cannot open file '{path}'.", f"ERROR: Failed loading resource: {path}."), [])
+        self.assertEqual(
+            errors_of(
+                f"ERROR: Cannot open file '{path}'.", f"ERROR: Failed loading resource: {path}."
+            ),
+            [],
+        )
 
     def test_gate_fails_load_error_for_imported_non_audio_file(self):
         line = "ERROR: Failed loading resource: res://.godot/imported/ball.tscn-0123abcdef.scn."
@@ -183,7 +202,9 @@ class ReadsOutput(unittest.TestCase):
     def test_gate_strips_colour_codes_when_reading_file(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "out.txt"
-            path.write_text("\x1b[31mERROR: broke\x1b[0m\n\x1b[1mTests     3\x1b[0m\n", encoding="utf-8")
+            path.write_text(
+                "\x1b[31mERROR: broke\x1b[0m\n\x1b[1mTests     3\x1b[0m\n", encoding="utf-8"
+            )
 
             self.assertEqual(gate.read_lines(path), ["ERROR: broke", "Tests     3"])
 

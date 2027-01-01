@@ -49,7 +49,9 @@ def preview_url(key: str) -> str:
 
 
 def render_webp(png_path: str, webp_path: str) -> None:
-    subprocess.run(["cwebp", "-q", "80", "-m", "6", "-mt", png_path, "-o", webp_path, "-quiet"], check=True)
+    subprocess.run(
+        ["cwebp", "-q", "80", "-m", "6", "-mt", png_path, "-o", webp_path, "-quiet"], check=True
+    )
 
 
 def upload(file_path: str, key: str, upload_key: str, content_type: str = "image/webp") -> None:
@@ -74,7 +76,11 @@ def gh_api(*args: str) -> str:
 
 
 def fetch_review_comments(environment: Environment) -> list[dict]:
-    pages = gh_api("--paginate", "--slurp", f"repos/{environment.repository}/pulls/{environment.pull_request_number}/comments")
+    pages = gh_api(
+        "--paginate",
+        "--slurp",
+        f"repos/{environment.repository}/pulls/{environment.pull_request_number}/comments",
+    )
 
     return [comment for page in json.loads(pages) for comment in page]
 
@@ -87,24 +93,38 @@ def existing_comment_id(review_comments: list[dict], png_path: str) -> int | Non
     return None
 
 
-def post_comment(environment: Environment, review_comments: list[dict], png_path: str, body: str) -> None:
+def post_comment(
+    environment: Environment, review_comments: list[dict], png_path: str, body: str
+) -> None:
     comment_id = existing_comment_id(review_comments, png_path)
 
     if comment_id is not None:
-        gh_api(f"repos/{environment.repository}/pulls/comments/{comment_id}", "-X", "PATCH", "-f", f"body={body}")
+        gh_api(
+            f"repos/{environment.repository}/pulls/comments/{comment_id}",
+            "-X",
+            "PATCH",
+            "-f",
+            f"body={body}",
+        )
 
         return
 
     gh_api(
         f"repos/{environment.repository}/pulls/{environment.pull_request_number}/comments",
-        "-f", f"commit_id={environment.commit_sha}",
-        "-f", f"path={png_path}",
-        "-f", f"body={body}",
-        "-F", "subject_type=file",
+        "-f",
+        f"commit_id={environment.commit_sha}",
+        "-f",
+        f"path={png_path}",
+        "-f",
+        f"body={body}",
+        "-F",
+        "subject_type=file",
     )
 
 
-def preview_one(png_path: str, environment: Environment, review_comments: list[dict], work_dir: str) -> None:
+def preview_one(
+    png_path: str, environment: Environment, review_comments: list[dict], work_dir: str
+) -> None:
     key = preview_key(environment.pull_request_number, environment.commit_sha, png_path)
     webp_path = str(Path(work_dir) / "preview.webp")
 

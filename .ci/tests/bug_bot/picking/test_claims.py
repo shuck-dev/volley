@@ -27,16 +27,30 @@ BOT_MOVE = move("2026-01-01T12:00:01.000Z")
 EDIT = {"createdAt": "2026-01-01T13:00:00.000Z", "toState": None}
 
 
-def make_claim(number=1, url=RUN_URL, prior_state_id=selection.VAULT_STATE_ID, history=(EDIT, BOT_MOVE, EARLIER_MOVE), **overrides):
+def make_claim(
+    number=1,
+    url=RUN_URL,
+    prior_state_id=selection.VAULT_STATE_ID,
+    history=(EDIT, BOT_MOVE, EARLIER_MOVE),
+    **overrides,
+):
     issue = {
-        "id": f"issue-{number}", "identifier": f"SH-{number}", "state": {"id": selection.DISPATCHED_STATE_ID},
-        "assignee": None, "attachments": {"nodes": []}, "history": {"nodes": list(history)},
-        "documents": {"nodes": []}, **overrides,
+        "id": f"issue-{number}",
+        "identifier": f"SH-{number}",
+        "state": {"id": selection.DISPATCHED_STATE_ID},
+        "assignee": None,
+        "attachments": {"nodes": []},
+        "history": {"nodes": list(history)},
+        "documents": {"nodes": []},
+        **overrides,
     }
 
     return {
-        "id": f"claim-{number}", "url": url, "createdAt": "2026-01-01T12:00:00.000Z",
-        "metadata": {"prior_state_id": prior_state_id}, "issue": issue,
+        "id": f"claim-{number}",
+        "url": url,
+        "createdAt": "2026-01-01T12:00:00.000Z",
+        "metadata": {"prior_state_id": prior_state_id},
+        "issue": issue,
     }
 
 
@@ -59,7 +73,9 @@ class ClaimTests(unittest.TestCase):
             patch.object(claims, "post_graphql", fake_post_graphql),
             patch.object(issue_state, "post_graphql", fake_post_graphql),
             patch.object(claims, "move_issue", side_effect=move_error) as move_issue,
-            patch.object(claims, "record_broken_run", return_value="counted") as self.record_broken_run,
+            patch.object(
+                claims, "record_broken_run", return_value="counted"
+            ) as self.record_broken_run,
             contextlib.redirect_stdout(io.StringIO()) as output,
         ):
             result = action()
@@ -116,7 +132,9 @@ class ClaimTests(unittest.TestCase):
         cases = {
             "moved away": make_claim(state={"id": selection.READY_STATE_ID}),
             "moved away and back": make_claim(history=(back, away, BOT_MOVE)),
-            "moved by a person after the bot broke before its move": make_claim(history=(back, EARLIER_MOVE)),
+            "moved by a person after the bot broke before its move": make_claim(
+                history=(back, EARLIER_MOVE)
+            ),
             "assigned": make_claim(assignee={"id": "someone"}),
             "pull request": make_claim(attachments={"nodes": [PULL_REQUEST]}),
         }
@@ -142,7 +160,9 @@ class ClaimTests(unittest.TestCase):
                 self.assertEqual(self.sent, [])
 
     def test_bug_that_could_not_be_moved_keeps_claim_and_others_go_back(self) -> None:
-        returned, _ = self.return_stuck(make_claim(1), make_claim(2), move_error=[RuntimeError("boom"), None])
+        returned, _ = self.return_stuck(
+            make_claim(1), make_claim(2), move_error=[RuntimeError("boom"), None]
+        )
 
         self.assertEqual(returned, ["SH-2"])
         self.assertEqual(self.sent, [{"id": "claim-2"}])

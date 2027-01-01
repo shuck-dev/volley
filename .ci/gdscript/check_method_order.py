@@ -20,7 +20,9 @@ ENGINE_CALLBACKS = frozenset(
 )
 TEST_CALLBACKS = frozenset(["before_all", "before_each", "after_each", "after_all"])
 GROUP_NAMES = ("engine callback", "public", "private")
-DEFINITION = re.compile(r"^(\t*)(?:@\w+(?:\(.*?\))?\s+)*(?:(class)\s+\w+|(?:static\s+)?func\s+(\w+))")
+DEFINITION = re.compile(
+    r"^(\t*)(?:@\w+(?:\(.*?\))?\s+)*(?:(class)\s+\w+|(?:static\s+)?func\s+(\w+))"
+)
 TRIPLE_QUOTE = '"""'
 
 

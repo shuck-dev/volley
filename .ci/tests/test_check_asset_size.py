@@ -8,7 +8,9 @@ from pathlib import Path
 SCRIPT = Path(__file__).resolve().parents[1] / "assets" / "check_asset_size.py"
 LIMIT_BYTES = 500 * 1024
 LARGE = b"x" * (LIMIT_BYTES + 1)
-POINTER = b"version https://git-lfs.github.com/spec/v1\noid sha256:" + b"0" * 64 + b"\nsize 2000000\n"
+POINTER = (
+    b"version https://git-lfs.github.com/spec/v1\noid sha256:" + b"0" * 64 + b"\nsize 2000000\n"
+)
 MISSING_OBJECT = "1" * 40
 
 
@@ -19,10 +21,14 @@ class RepositoryCase(unittest.TestCase):
         self.repository = Path(folder.name)
 
         # A commit hook exports GIT_DIR and its index, which would point these commands at the real repository.
-        self.environment = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+        self.environment = {
+            name: value for name, value in os.environ.items() if not name.startswith("GIT_")
+        }
         self.environment.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
         self.environment.update(GIT_AUTHOR_NAME="Test", GIT_AUTHOR_EMAIL="test@example.invalid")
-        self.environment.update(GIT_COMMITTER_NAME="Test", GIT_COMMITTER_EMAIL="test@example.invalid")
+        self.environment.update(
+            GIT_COMMITTER_NAME="Test", GIT_COMMITTER_EMAIL="test@example.invalid"
+        )
 
         self.git("init", "-q", "-b", "main")
         self.git("commit", "-q", "--allow-empty", "-m", "start")

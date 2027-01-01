@@ -3,9 +3,7 @@
 import re
 
 # Only stable versions match, like "v9.7.1", "4.8-stable" and "15.32.0".
-VERSION_PATTERN = re.compile(
-    r"^v?([0-9]+)\.([0-9]+)(?:\.([0-9]+))?(?:-stable)?$", re.ASCII
-)
+VERSION_PATTERN = re.compile(r"^v?([0-9]+)\.([0-9]+)(?:\.([0-9]+))?(?:-stable)?$", re.ASCII)
 
 
 def parse_version(text: str) -> tuple[int, int, int]:

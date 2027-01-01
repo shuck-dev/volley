@@ -5,7 +5,14 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SANDBOX = Path(__file__).resolve().parents[4] / ".github" / "bug-bot" / "scripts" / "fixing" / "sandbox.sh"
+SANDBOX = (
+    Path(__file__).resolve().parents[4]
+    / ".github"
+    / "bug-bot"
+    / "scripts"
+    / "fixing"
+    / "sandbox.sh"
+)
 # Stands in for docker, recording its arguments and acting out the proof the test asks for.
 FAKE_DOCKER = """#!/usr/bin/env bash
 echo "$*" >> "$RECORDS/docker.txt"
@@ -34,13 +41,21 @@ class SandboxTests(unittest.TestCase):
             (root / "private.txt").write_text("a file on the runner")
             output, verdict = root / "output.txt", root / "proof" / "proof.txt"
             environment = {
-                "PATH": f"{root / 'bin'}:{os.environ['PATH']}", "RECORDS": folder, "PROOF": proof, "LEFTOVER": str(leftover),
-                "RUNNER_TEMP": str(root / "runner"), "GITHUB_WORKSPACE": str(root / "game"),
-                "GITHUB_OUTPUT": str(output), "GITHUB_STEP_SUMMARY": str(root / "summary.md"),
+                "PATH": f"{root / 'bin'}:{os.environ['PATH']}",
+                "RECORDS": folder,
+                "PROOF": proof,
+                "LEFTOVER": str(leftover),
+                "RUNNER_TEMP": str(root / "runner"),
+                "GITHUB_WORKSPACE": str(root / "game"),
+                "GITHUB_OUTPUT": str(output),
+                "GITHUB_STEP_SUMMARY": str(root / "summary.md"),
             }
             completed = subprocess.run(
                 ["bash", str(SANDBOX), str(root / "fix"), str(verdict)],
-                check=False, capture_output=True, text=True, env=environment,
+                check=False,
+                capture_output=True,
+                text=True,
+                env=environment,
             )
             self.docker = (root / "docker.txt").read_text().replace(folder, "")
             self.log = completed.stdout
@@ -83,18 +98,25 @@ class SandboxTests(unittest.TestCase):
         self.assertIn(f"::{marker}::", after)
 
     def test_verdict_is_read_only_after_container_is_removed(self) -> None:
-        _, _, verdict = self.run_sandbox('echo "Not proven." > "$RUNNER_TEMP/sandbox/verdict.txt"; exit 1')
+        _, _, verdict = self.run_sandbox(
+            'echo "Not proven." > "$RUNNER_TEMP/sandbox/verdict.txt"; exit 1'
+        )
 
         self.assertEqual(verdict, "Not proven.\nRead after removal.\n")
 
     def test_verdict_that_links_to_runner_file_is_not_read(self) -> None:
-        code, output, verdict = self.run_sandbox('ln -s "$RECORDS/private.txt" "$RUNNER_TEMP/sandbox/verdict.txt"; exit 1')
+        code, output, verdict = self.run_sandbox(
+            'ln -s "$RECORDS/private.txt" "$RUNNER_TEMP/sandbox/verdict.txt"; exit 1'
+        )
 
         self.assertEqual((code, output), (0, "proven=false"))
         self.assertNotIn("a file on the runner", verdict)
 
     def test_job_fails_when_container_cannot_start_or_is_still_running(self) -> None:
-        for name, options in {"cannot start": {"proof": "exit 125"}, "still running": {"proof": "exit 0", "leftover": 0}}.items():
+        for name, options in {
+            "cannot start": {"proof": "exit 125"},
+            "still running": {"proof": "exit 0", "leftover": 0},
+        }.items():
             with self.subTest(name):
                 code, output, _ = self.run_sandbox(**options)
 

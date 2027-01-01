@@ -30,7 +30,10 @@ class ChooseAccountTests(unittest.TestCase):
     def choose(self, account, probe="", preflight_code=0):
         folder = self.output_file.parent
         values = {
-            "ACCOUNT": account, "GITHUB_OUTPUT": str(self.output_file), "STAGED_DIR": ".", "VOLLEY_AI_DIR": ".",
+            "ACCOUNT": account,
+            "GITHUB_OUTPUT": str(self.output_file),
+            "STAGED_DIR": ".",
+            "VOLLEY_AI_DIR": ".",
             "RUNNER_TEMP": str(folder),
         }
 
@@ -38,7 +41,9 @@ class ChooseAccountTests(unittest.TestCase):
             mock.patch.dict(os.environ, values),
             mock.patch.object(sys, "argv", ["choose_account.py", "reads"]),
             mock.patch.object(choose_account, "probe_stream", return_value=probe),
-            mock.patch.object(choose_account, "run_preflights", return_value=preflight_code) as preflights,
+            mock.patch.object(
+                choose_account, "run_preflights", return_value=preflight_code
+            ) as preflights,
             contextlib.redirect_stdout(io.StringIO()),
         ):
             code = choose_account.main()
@@ -118,8 +123,13 @@ class PreflightExitCodeTests(unittest.TestCase):
             return self.completed(SPENT)
 
         with (
-            mock.patch.dict(os.environ, {"STAGED_DIR": str(folder), "RUNNER_TEMP": str(folder), "VOLLEY_AI_DIR": "."}),
-            mock.patch.object(edits, "probe_paths", return_value=(folder / "allowed.txt", [outside])),
+            mock.patch.dict(
+                os.environ,
+                {"STAGED_DIR": str(folder), "RUNNER_TEMP": str(folder), "VOLLEY_AI_DIR": "."},
+            ),
+            mock.patch.object(
+                edits, "probe_paths", return_value=(folder / "allowed.txt", [outside])
+            ),
             mock.patch.object(edits, "check_command", return_value=[]),
             mock.patch.object(edits.subprocess, "run", side_effect=agent_run),
             contextlib.redirect_stdout(io.StringIO()),
@@ -129,7 +139,9 @@ class PreflightExitCodeTests(unittest.TestCase):
     def test_edit_preflight_on_spent_account_exits_with_limit_code(self) -> None:
         self.assertEqual(self.edit_preflight_code(write_outside=False), edits.LIMIT_SPENT_EXIT)
 
-    def test_edit_preflight_that_wrote_outside_folders_exits_as_failure_on_spent_account(self) -> None:
+    def test_edit_preflight_that_wrote_outside_folders_exits_as_failure_on_spent_account(
+        self,
+    ) -> None:
         self.assertEqual(self.edit_preflight_code(write_outside=True), 1)
 
 

@@ -38,29 +38,41 @@ class ReportClaimAndCountTests(ReportRunner, unittest.TestCase):
         self.clear_claims.assert_not_called()
 
     def test_run_still_passes_when_claim_cannot_be_removed(self) -> None:
-        code, summary, _ = self.run_report(dry_run=False, records=True, claim_error=RuntimeError("boom"))
+        code, summary, _ = self.run_report(
+            dry_run=False, records=True, claim_error=RuntimeError("boom")
+        )
 
         self.assertEqual(code, 0)
         self.assertIn("the next run removes it", summary)
 
     def test_run_that_breaks_is_counted_with_its_link(self) -> None:
-        cases = {"no run record": {"drop": ("run.json",)}, "pull request failed to open": {"open_result": "failure"}}
+        cases = {
+            "no run record": {"drop": ("run.json",)},
+            "pull request failed to open": {"open_result": "failure"},
+        }
 
         for name, options in cases.items():
             with self.subTest(name):
                 self.run_report(dry_run=False, records=True, **options)
 
-                self.record_broken_run.assert_called_once_with("key", "uuid-1", "SH-1", "https://example.test/run/1")
+                self.record_broken_run.assert_called_once_with(
+                    "key", "uuid-1", "SH-1", "https://example.test/run/1"
+                )
 
     def test_run_is_not_counted_when_both_accounts_are_spent(self) -> None:
-        _, summary, _ = self.run_report(dry_run=False, records=True, drop=("run.json",), limit_spent=True)
+        _, summary, _ = self.run_report(
+            dry_run=False, records=True, drop=("run.json",), limit_spent=True
+        )
 
         self.record_broken_run.assert_not_called()
         self.move_issue.assert_called_once_with("key", "uuid-1", "state-ready")
         self.assertIn("does not count against the bug", summary)
 
     def test_broken_run_is_not_counted_when_person_has_taken_bug(self) -> None:
-        cases = {"moved": (selection.READY_STATE_ID, None), "assigned": (selection.DISPATCHED_STATE_ID, "user-1")}
+        cases = {
+            "moved": (selection.READY_STATE_ID, None),
+            "assigned": (selection.DISPATCHED_STATE_ID, "user-1"),
+        }
 
         for name, current in cases.items():
             with self.subTest(name):
@@ -83,7 +95,9 @@ class ReportClaimAndCountTests(ReportRunner, unittest.TestCase):
     def test_run_is_counted_when_document_write_fails(self) -> None:
         self.run_report(dry_run=False, records=True, write_error=RuntimeError("boom"))
 
-        self.record_broken_run.assert_called_once_with("key", "uuid-1", "SH-1", "https://example.test/run/1")
+        self.record_broken_run.assert_called_once_with(
+            "key", "uuid-1", "SH-1", "https://example.test/run/1"
+        )
         self.clear_broken_runs.assert_not_called()
 
 

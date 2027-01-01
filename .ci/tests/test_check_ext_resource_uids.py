@@ -18,7 +18,9 @@ class KeepsPathsInsideProject(unittest.TestCase):
         """Return the check's result and report for a scene whose resource lives outside the project."""
 
         # A commit hook exports GIT_DIR and its index, which would point these commands at the real repository.
-        environment = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+        environment = {
+            name: value for name, value in os.environ.items() if not name.startswith("GIT_")
+        }
         self.enterContext(mock.patch.dict(os.environ, environment, clear=True))
 
         with tempfile.TemporaryDirectory() as folder:

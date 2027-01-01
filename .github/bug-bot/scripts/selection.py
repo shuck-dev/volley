@@ -25,7 +25,8 @@ GITHUB_ISSUE_ADDRESS = re.compile(r"https://github\.com/shuck-dev/volley/issues/
 
 def has_bug_label(issue):
     return any(
-        label["name"].lower() == BUG_LABEL and (label.get("parent") or {}).get("name", "").lower() == BUG_LABEL_GROUP
+        label["name"].lower() == BUG_LABEL
+        and (label.get("parent") or {}).get("name", "").lower() == BUG_LABEL_GROUP
         for label in issue["labels"]["nodes"]
     )
 
@@ -37,7 +38,10 @@ def has_linked_pull_request(issue):
 def github_issue_number(issue):
     """Return the number of the GitHub issue Linear syncs this one to, or None when it has none."""
 
-    matches = (GITHUB_ISSUE_ADDRESS.fullmatch(attachment["url"]) for attachment in issue["attachments"]["nodes"])
+    matches = (
+        GITHUB_ISSUE_ADDRESS.fullmatch(attachment["url"])
+        for attachment in issue["attachments"]["nodes"]
+    )
 
     return next((int(match[1]) for match in matches if match), None)
 
@@ -57,7 +61,10 @@ def refusal_reasons(issue):
         (not has_bug_label(issue), f"has no `{BUG_LABEL}` label in the `{BUG_LABEL_GROUP}` group"),
         (has_linked_pull_request(issue), "has a linked pull request"),
         (github_issue_number(issue) is None, "has no GitHub issue for a pull request to name"),
-        (has_bot_document(issue), "holds a bug bot document (delete the document to allow a retry)"),
+        (
+            has_bot_document(issue),
+            "holds a bug bot document (delete the document to allow a retry)",
+        ),
     )
 
     return [reason for failed, reason in rules if failed]
@@ -81,4 +88,3 @@ def order_candidates(issues):
     eligible = [issue for issue in issues if is_eligible(issue)]
 
     return sorted(eligible, key=lambda issue: (priority_rank(issue), issue["createdAt"]))
-

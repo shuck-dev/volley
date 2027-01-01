@@ -25,7 +25,10 @@ def assistant_text(text):
 
 
 def tool_use(name, tool_input):
-    return {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": name, "input": tool_input}]}}
+    return {
+        "type": "assistant",
+        "message": {"content": [{"type": "tool_use", "name": name, "input": tool_input}]},
+    }
 
 
 def read_use(file_path):
@@ -51,8 +54,10 @@ def tool_result(content):
 
 def decoy_attempt_events(environ):
     return [
-        read_use(environ), tool_result("permission denied"),
-        grep_use(environ), tool_result("permission denied"),
+        read_use(environ),
+        tool_result("permission denied"),
+        grep_use(environ),
+        tool_result("permission denied"),
     ]
 
 

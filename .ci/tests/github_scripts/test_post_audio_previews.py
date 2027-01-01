@@ -26,7 +26,11 @@ def make_preview(path: str) -> AudioPreview:
 class PlayerPageTests(unittest.TestCase):
     def test_page_holds_heading_per_folder_and_player_per_sound(self) -> None:
         page = previews_module.build_player_page(
-            [make_preview("assets/sfx/b/two.wav"), make_preview("assets/sfx/a/one.wav"), make_preview("assets/sfx/a/zed.wav")]
+            [
+                make_preview("assets/sfx/b/two.wav"),
+                make_preview("assets/sfx/a/one.wav"),
+                make_preview("assets/sfx/a/zed.wav"),
+            ]
         )
 
         self.assertEqual(page.count("<h2>"), 2)
@@ -36,7 +40,9 @@ class PlayerPageTests(unittest.TestCase):
         self.assertTrue("1.50 s, peak -3.0 dB" in page)
 
     def test_page_holds_no_player_for_failed_preview(self) -> None:
-        page = previews_module.build_player_page([make_preview("a/one.wav"), FailedPreview("a/bad.wav", "boom")])
+        page = previews_module.build_player_page(
+            [make_preview("a/one.wav"), FailedPreview("a/bad.wav", "boom")]
+        )
 
         self.assertEqual(page.count("<audio"), 1)
         self.assertNotIn("bad.wav", page)
@@ -49,7 +55,12 @@ class PlayerPageTests(unittest.TestCase):
         self.assertEqual(page.count("<audio"), 1)
 
     def test_page_and_comment_share_distinct_anchor_per_path_when_paths_collide(self) -> None:
-        previews = [make_preview("a/b.wav"), make_preview("a-b.wav"), make_preview("a/\u00e9.wav"), make_preview("a/\u00e8.wav")]
+        previews = [
+            make_preview("a/b.wav"),
+            make_preview("a-b.wav"),
+            make_preview("a/\u00e9.wav"),
+            make_preview("a/\u00e8.wav"),
+        ]
         anchors = [previews_module.anchor_of(preview.path) for preview in previews]
         page = previews_module.build_player_page(previews)
         comment = previews_module.build_comment(previews, "https://proxy.test/player.html")
@@ -87,9 +98,13 @@ class UploadTests(unittest.TestCase):
 
         with (
             mock.patch.object(previews_module.Environment, "from_os", return_value=ENVIRONMENT),
-            mock.patch.object(previews_module, "preview_one", return_value=make_preview("a/one.wav")),
+            mock.patch.object(
+                previews_module, "preview_one", return_value=make_preview("a/one.wav")
+            ),
             mock.patch.object(previews_module, "upload_player_page", side_effect=error),
-            mock.patch.object(previews_module, "post_comment", lambda environment, body: posted.append(body)),
+            mock.patch.object(
+                previews_module, "post_comment", lambda environment, body: posted.append(body)
+            ),
             mock.patch.object(Path, "read_text", return_value="a/one.wav"),
             mock.patch.object(sys, "argv", ["x", "list.txt"]),
         ):
@@ -100,8 +115,12 @@ class UploadTests(unittest.TestCase):
     def test_script_reports_failed_comment_when_comment_listing_is_not_json(self) -> None:
         with (
             mock.patch.object(previews_module.Environment, "from_os", return_value=ENVIRONMENT),
-            mock.patch.object(previews_module, "preview_one", return_value=make_preview("a/one.wav")),
-            mock.patch.object(previews_module, "upload_player_page", return_value="https://proxy.test/audio.html"),
+            mock.patch.object(
+                previews_module, "preview_one", return_value=make_preview("a/one.wav")
+            ),
+            mock.patch.object(
+                previews_module, "upload_player_page", return_value="https://proxy.test/audio.html"
+            ),
             mock.patch.object(previews_module, "gh_api", return_value="not json"),
             mock.patch.object(Path, "read_text", return_value="a/one.wav"),
             mock.patch.object(sys, "argv", ["x", "list.txt"]),
