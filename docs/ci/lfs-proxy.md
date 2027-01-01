@@ -105,7 +105,7 @@ time. It cannot route by size; size is invisible to the filter. The asset policy
 LFS, small files stay in plain git") is therefore expressed as two cooperating mechanisms:
 
 - **`.gitattributes` tracks the large-by-nature paths** (concept art wholesale, and the large asset
-  formats: source art, audio, sprite sheets). Because `.gitattributes` is committed and git honours it
+  formats: audio, sprite sheets, video). Because `.gitattributes` is committed and git honours it
   on every machine with no setup, it protects even a cloner who never installed the local hooks. This
   is the cloner-proof routing.
 - **The size gate (SH-488) is the backstop.** Its local pre-commit hook catches a large plain file
