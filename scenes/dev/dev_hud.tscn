@@ -14,7 +14,7 @@
 [ext_resource type="PackedScene" uid="uid://dq3kw7n8sh3a7" path="res://scenes/hud/ball_drop_overlay.tscn" id="15_qtjg3"]
 [ext_resource type="Script" uid="uid://1wacrtyp4x0b" path="res://scripts/dev/overlays/ball_name_overlay.gd" id="17_ballname"]
 [ext_resource type="Script" uid="uid://ofjn858dcjb3" path="res://scripts/dev/panels/dev_playtest_panel.gd" id="18_playtestpnl"]
-[ext_resource type="Script" uid="uid://ccv7hhu5p1q04" path="res://scripts/dev/playtest_recorder.gd" id="19_playtestrec"]
+[ext_resource type="Script" uid="uid://ccv7hhu5p1q04" path="res://scripts/dev/playtest/playtest_recorder.gd" id="19_playtestrec"]
 [ext_resource type="PackedScene" uid="uid://fefaow0iu0en" path="res://scenes/dev/martha/martha_art_controls.tscn" id="20_marthaart"]
 
 [node name="DevHUD" type="CanvasLayer" unique_id=466042378 node_paths=PackedStringArray("overlays_panel", "sam_size_readout", "martha_art_controls", "dev_bounce_overlay", "soul_bound_overlay")]
