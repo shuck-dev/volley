@@ -12,7 +12,7 @@ The player can pan the view left and right, up to the garden's edges.
 
 The HUD stays in place as the view pans. The [Kit](../kit/INDEX.md) sits in the bottom-left corner. The soul board sits at the bottom centre, and the scoreboard joins it once bought. The buttons sit in the bottom-right corner, where the autoplay and shop buttons appear once bought. The settings cog sits in the top-right corner.
 
-When autoplay switches on or off, a tag rises from the scoreboard, or from the soul board until the scoreboard is bought. When a rally passes the largest number the scoreboard holds, it shows all nines.
+When autoplay switches on or off, a tag rises from the scoreboard. Until the scoreboard is bought, the tag rises from the soul board. When a rally passes the largest number the scoreboard holds, it shows all nines.
 
 The [shop](../shop/INDEX.md) is a table that rises from the bottom edge, beside the buttons.
 
@@ -26,4 +26,4 @@ An item is an upgrade with a scene, and it needs its line in `UpgradeManager`'s 
 
 ### Adding a piece to the HUD
 
-Give the piece a scene of its own and place it in `scenes/hud/hud.tscn`. If it needs something from the venue, give `Hud` an export for the piece and one for what it needs, which `venue.tscn` sets. `Hud` then passes it to the piece's `setup()`. This happens in `_enter_tree`, because a piece is ready before the HUD is.
+Give the piece a scene of its own and place it in `scenes/hud/hud.tscn`. If it needs something from the venue, give `Hud` an export for the piece and one for that thing. `venue.tscn` sets the second, and `Hud` passes it to the piece's `setup()`. This happens in `_enter_tree`, because a piece is ready before the HUD is.
