@@ -8,14 +8,18 @@ func before_each() -> void:
 	VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
 	VenueTestHelpers.own_upgrades([UpgradeManager.AUTOPLAY_KEY])
 
+	# The test run starts from a cleared save, which counts as new.
+	SaveManager.is_new_save = false
+
 
 func after_each() -> void:
 	ProgressionManager.soul_earned_while_closed = 0
+	SaveManager.is_new_save = true
 
 	await get_tree().process_frame
 
 
-func test_reopen_game_and_see_soul_earned_while_closed() -> void:
+func test_reopen_game_and_see_soul_earned_while_closed_and_ball_in_play() -> void:
 	BallManager.activate(BallManager.take("ball_alpha"))
 
 	# One soul a second, so the soul paid is the seconds away.
@@ -31,3 +35,4 @@ func test_reopen_game_and_see_soul_earned_while_closed() -> void:
 
 	assert_true(risen, "the tag rises")
 	assert_eq(tag.label.text, "+600 soul while you were away", "it says what was earned")
+	assert_true(BallTracker.has_ball_in_play(), "the ball Sam never missed is still in play")

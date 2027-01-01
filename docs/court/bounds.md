@@ -22,6 +22,8 @@ Player-side and partner-side share the same event. The ball got past a paddle, r
 
 A ball rolled out of the court sits visibly on the venue floor wherever it stopped. Rested balls stay put across rallies, saves, and scene reloads, unless the dog fetches them.
 
+With autoplay, a ball in play when the game closes is in play when it opens again, unless Sam missed it between sessions. Missed balls lie on the floor behind him. Without autoplay, a ball that was in play rests next to Sam.
+
 To put a rested ball back into play, the player drags it onto the court for a manual serve, throws it onto the court, or drags it onto the rack to re-enter the auto-serve loop.
 
 A throw is a ball the player lets go outside the court, at any speed, while Sam has room to levitate another ball. While Sam still has room, a thrown ball joins the rally as it comes over the court and eases into the rally by the time it reaches the middle. A rising throw keeps its angle and the arc above the soul bound bends it, while a falling one levels out. A ball let go over the court, anywhere above its floor, joins and eases in the same way from where it is let go. A throw that lands outside the court, or reaches the court once Sam is full, comes to rest.
@@ -42,4 +44,4 @@ The fetcher dog is an upgrade that brings resting balls to the feeder, or to Sam
 
 The dog walks along the floor to the nearest settled ball, picks it up and carries it to its drop-off. With a feeder, the dog loads the ball into it. Without a feeder, the dog stacks the ball next to Sam, and leaves balls already resting next to Sam where they are. With nothing to fetch, the dog walks back to its spot and lies down.
 
-The dog also fetches between sessions. If it is bought, every ball left out at the last save starts in the feeder. Without a feeder, they wait next to Sam.
+The dog also fetches between sessions. If it is bought, every ball not in play when the game opens starts in the feeder. Without a feeder, they wait next to Sam.

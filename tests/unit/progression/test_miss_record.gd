@@ -44,6 +44,14 @@ func test_miss_rate_comes_from_nearest_ball_count_when_exact_count_has_no_record
 	assert_eq(_record.misses_per_second(5), 0.01)
 
 
+func test_miss_rate_comes_from_fewer_balls_when_two_counts_are_equally_near() -> void:
+	_record.record_time(THREE_BALLS, 100.0, HALF_LIFE)
+	_record.record_time(ONE_BALL, 100.0, HALF_LIFE)
+	_record.record_miss(ONE_BALL)
+
+	assert_eq(_record.misses_per_second(2), 0.01)
+
+
 func test_record_survives_save_text() -> void:
 	_record.record_time(THREE_BALLS, 100.0, HALF_LIFE)
 	_record.record_miss(THREE_BALLS)

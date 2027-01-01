@@ -17,6 +17,7 @@ func test_predicts_loaded_ball_used_for_each_miss() -> void:
 	var prediction := AbsencePrediction.new(_miss_record, 250.0, ONE_BALL, 5)
 
 	assert_eq(prediction.loaded_used, 2)
+	assert_eq(prediction.misses, 2)
 	assert_eq(prediction.seconds_played, 250.0)
 
 
@@ -24,6 +25,7 @@ func test_predicts_play_stops_when_last_ball_is_missed() -> void:
 	var prediction := AbsencePrediction.new(_miss_record, 1000.0, ONE_BALL, 2)
 
 	assert_eq(prediction.loaded_used, 2)
+	assert_eq(prediction.misses, 3)
 	assert_eq(prediction.seconds_played, 300.0)
 
 

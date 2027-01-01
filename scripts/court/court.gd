@@ -42,11 +42,18 @@ signal partner_changed
 ## Where the ball given with a new game waits for the player.
 @export var starting_ball_spawn: Marker2D
 
+## The near end of the floor behind Sam where balls missed between sessions lie.
+@export var missed_ball_spawn: Marker2D
+
+## Where the first ball still in play starts when the game opens.
+@export var returning_ball_spawn: Marker2D
+
+@export_group("Ball Heights")
 ## How far above the floor top a dropped ball's centre starts.
 @export var ball_drop_height: float = 5.0
 
-## How far above the floor top the starting ball's centre rests.
-@export var starting_ball_height: float = 11.0
+## How far above the floor top a resting ball's centre is placed.
+@export var resting_ball_height: float = 11.0
 
 @export_group("Scenes")
 ## The scene spawned as the player's paddle.
@@ -90,7 +97,12 @@ func ball_drop_point() -> Vector2:
 
 ## Returns where a new game's ball rests on the floor.
 func starting_ball_point() -> Vector2:
-	return Vector2(starting_ball_spawn.global_position.x, floor_top() - starting_ball_height)
+	return Vector2(starting_ball_spawn.global_position.x, floor_top() - resting_ball_height)
+
+
+## Returns the near end of where balls missed between sessions lie, just above the floor top.
+func missed_ball_point() -> Vector2:
+	return Vector2(missed_ball_spawn.global_position.x, floor_top() - resting_ball_height)
 
 
 func _spawn_player_paddle() -> void:
@@ -113,7 +125,7 @@ func _set_up_ball_tracker() -> void:
 	BallTracker.set_court(self)
 
 	# The rest of the scene loads first, so the balls land among it.
-	SavedBallLoader.load_balls.call_deferred(starting_ball_point())
+	SavedBallLoader.load_balls.call_deferred(self)
 
 
 func _restore_partner() -> void:

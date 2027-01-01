@@ -34,11 +34,19 @@ static func pay() -> int:
 
 		seconds_paid = prediction.seconds_played
 
-		for ball_key: String in loaded.slice(0, prediction.loaded_used):
-			BallManager.activate(ball_key)
+		_leave_balls(in_play + loaded.slice(0, prediction.loaded_used), prediction.misses)
 
 	var soul: int = roundi(play_rate.soul_per_second() * seconds_paid)
 
 	EconomyManager.add_soul(soul)
 
 	return soul
+
+
+# Balls already in play come before the ones the feeder served, so the misses fall on them first.
+static func _leave_balls(played: Array[String], misses: int) -> void:
+	for index in played.size():
+		if index < misses:
+			BallManager.mark_loose_in_venue(played[index])
+		else:
+			BallManager.activate(played[index])

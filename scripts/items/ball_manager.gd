@@ -96,6 +96,11 @@ func is_on_court(ball_key: String) -> bool:
 	return _get_placement(ball_key) == Placement.Location.ON_COURT
 
 
+## Whether the spot a loose ball was left at is recorded.
+func has_venue_position(ball_key: String) -> bool:
+	return _state.ball_venue_position.has(ball_key)
+
+
 ## Where a loose ball was left, or [param fallback] if it has no recorded spot.
 func get_venue_position(ball_key: String, fallback: Vector2 = Vector2.ZERO) -> Vector2:
 	return _state.ball_venue_position.get(ball_key, fallback)
