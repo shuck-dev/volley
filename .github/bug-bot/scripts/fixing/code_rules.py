@@ -17,7 +17,7 @@ from workspace_edits import run
 # These start Godot on the patch's code, which only the sealed container may do.
 RUNS_THE_CODE = ("gut", "script-warnings")
 # Ruff and shellcheck obey settings beside the files they read, and a hostile one could name any file on the machine.
-OBEYS_SETTINGS = ("ruff", "shellcheck")
+OBEYS_SETTINGS = ("ruff", "ruff-format", "shellcheck")
 # These check files no fix can change, or need a tool this job does not install.
 NOT_NEEDED = ("ci-tests", "gitleaks", "pip-audit")
 # Without this, lefthook stops at the first broken rule.
