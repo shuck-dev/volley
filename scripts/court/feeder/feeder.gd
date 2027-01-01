@@ -219,9 +219,9 @@ func capacity() -> int:
 	return starting_capacity + added_tubes * balls_per_tube
 
 
-## How many more balls fit before the feeder is full.
+## How many more balls fit while a lifted ball keeps its place.
 func room() -> int:
-	return maxi(capacity() - _loaded_balls().size(), 0)
+	return maxi(capacity() - BallManager.get_balls_in(Placement.Location.IN_FEEDER).size(), 0)
 
 
 ## Loads the released ball into the feeder, returning whether the feeder kept it.
@@ -295,7 +295,7 @@ func _on_hopper_grabbed(press_position: Vector2) -> void:
 	if pressed_index < 0:
 		return
 
-	if placement_link.drag_controller.grab(loaded[pressed_index]):
+	if placement_link.drag_controller.grab_pressed(loaded[pressed_index]):
 		queue_redraw()
 
 

@@ -8,8 +8,12 @@ const SAMPLE_WINDOW_SECONDS: float = 0.08
 
 ## Where the cursor was at one moment.
 class CursorSample:
-	var time := 0.0
-	var position := Vector2.ZERO
+	var time: float
+	var position: Vector2
+
+	func _init(sample_time: float, sample_position: Vector2) -> void:
+		time = sample_time
+		position = sample_position
 
 
 var _samples: Array[CursorSample] = []
@@ -22,11 +26,7 @@ func clear() -> void:
 
 ## Records the cursor at [param position] and drops samples older than the window.
 func track(position: Vector2, elapsed_seconds: float) -> void:
-	var sample := CursorSample.new()
-	sample.time = elapsed_seconds
-	sample.position = position
-
-	_samples.append(sample)
+	_samples.append(CursorSample.new(elapsed_seconds, position))
 
 	while _samples.size() > 1 and elapsed_seconds - _samples[0].time > SAMPLE_WINDOW_SECONDS:
 		_samples.remove_at(0)

@@ -6,6 +6,15 @@ extends Node2D
 signal pickup_started(ball_key: String)
 signal drop_completed(ball_key: String, release_position: Vector2)
 
+# Three in a row with two above, so a full hand held just over the floor still clears it.
+const HAND_PLACES: Array[Vector2] = [
+	Vector2(0.0, 0.0),
+	Vector2(-1.0, 0.0),
+	Vector2(1.0, 0.0),
+	Vector2(-0.5, -0.87),
+	Vector2(0.5, -0.87),
+]
+
 ## Carries the held balls above the ball kit's layer.
 @export var held_layer: CanvasLayer
 
@@ -66,15 +75,23 @@ func _input(event: InputEvent) -> void:
 	if mouse_button.pressed:
 		_press_world_position = _event_world_position(mouse_button)
 
+		# A touch can land far from the last one, and the sweep must not cross the gap between them.
+		_restart_motion(_press_world_position)
+
 		return
 
 	# Use the event position so a Camera2D in the venue doesn't break hit-testing.
 	attempt_release(_event_world_position(mouse_button), mouse_button.position)
 
 
+## Picks up an owned ball that the player pressed, false when that press already took a ball.
+func grab_pressed(ball_key: String) -> bool:
+	return _press_world_position != Vector2.INF and grab(ball_key)
+
+
 ## Picks up an owned ball by its key, freeing its body if it has one.
 func grab(ball_key: String) -> bool:
-	if not has_room():
+	if not has_room() or is_carrying(ball_key):
 		return false
 
 	if BallManager.get_level(ball_key) <= 0:
@@ -121,7 +138,7 @@ func attempt_release(release_position: Vector2, screen_position: Vector2 = Vecto
 
 	for index in released.size():
 		var ball: HeldBall = released[index]
-		var hand_offset: Vector2 = HeldBall.hand_offset(index, held_ball_spacing)
+		var hand_offset: Vector2 = HAND_PLACES[index] * held_ball_spacing
 
 		var site: DropSite = _find_accepting_site(
 			ball, release_position, hand_offset, resolved_screen_position
@@ -151,7 +168,9 @@ func has_room() -> bool:
 
 ## How many balls the hand holds at once, one plus each extra one bought.
 func capacity() -> int:
-	return 1 + roundi(UpgradeManager.get_bonus(UpgradeManager.PLUCK_CAPACITY_KEY))
+	var bought: int = roundi(UpgradeManager.get_bonus(UpgradeManager.PLUCK_CAPACITY_KEY))
+
+	return mini(1 + bought, HAND_PLACES.size())
 
 
 ## How many of Sam's own balls are in the hand, leaving out an effect's temporary ones.
@@ -218,11 +237,12 @@ func _build_proxy(definition: BallDefinition, ball_key: String) -> Node2D:
 
 func _adopt(ball: HeldBall) -> void:
 	if not is_holding():
-		_cursor_motion.clear()
-		_cursor_motion.track(_cursor_position(), _elapsed_seconds)
-		_note_balls_under(_cursor_position())
+		_restart_motion(_cursor_position())
 
 	_held.append(ball)
+
+	# One press takes one ball, though the hopper, the dog and a loose ball can all hear it.
+	_press_world_position = Vector2.INF
 
 	# A shop purchase is adopted once its price streams in, by which time the button may be up.
 	_mouse_button_down = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
@@ -240,15 +260,30 @@ func _let_go(ball: HeldBall, release_position: Vector2) -> void:
 	drop_completed.emit(ball.key, release_position)
 
 
+func _restart_motion(cursor_position: Vector2) -> void:
+	_cursor_motion.clear()
+	_cursor_motion.track(cursor_position, _elapsed_seconds)
+	_note_balls_under(cursor_position)
+
+
 func _carry_to(cursor_position: Vector2) -> void:
 	for index in _held.size():
-		_held[index].follow(cursor_position + HeldBall.hand_offset(index, held_ball_spacing))
+		_held[index].follow(cursor_position + HAND_PLACES[index] * held_ball_spacing)
 
 
 # Tests the whole path since the last frame, so a fast cursor skips no ball.
 func _sweep_up_balls(cursor_position: Vector2) -> void:
 	var previous_position: Vector2 = _cursor_motion.last_position(cursor_position)
 	var crossed: Array[Ball] = _balls_crossed(previous_position, cursor_position)
+
+	# The ball the cursor reached first takes the last place in the hand.
+	crossed.sort_custom(
+		func(first: Ball, second: Ball) -> bool:
+			return (
+				first.global_position.distance_squared_to(previous_position)
+				< second.global_position.distance_squared_to(previous_position)
+			)
+	)
 
 	for ball: Ball in crossed:
 		if not has_room():
@@ -300,12 +335,16 @@ func _screen_position() -> Vector2:
 
 
 func _update_cursor_state(cursor_position: Vector2) -> void:
-	var site: DropSite = _find_accepting_site(
-		_held[0], cursor_position, Vector2.ZERO, _screen_position()
+	var can_drop_any: bool = _held.any(
+		func(ball: HeldBall) -> bool:
+			return (
+				_find_accepting_site(ball, cursor_position, Vector2.ZERO, _screen_position())
+				!= null
+			)
 	)
 
 	_set_cursor_state(
-		CursorState.State.FORBIDDEN if site == null else CursorState.State.CAN_DROP, cursor_position
+		CursorState.State.CAN_DROP if can_drop_any else CursorState.State.FORBIDDEN, cursor_position
 	)
 
 
@@ -324,8 +363,6 @@ func _on_live_ball_grabbed(ball: Ball, _ball_key: String) -> void:
 		return
 
 	var target: Ball = _nearest_ball_under(_press_world_position, ball)
-
-	_press_world_position = Vector2.INF
 
 	if not _grab_live(target) and target != ball:
 		_grab_live(ball)
