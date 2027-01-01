@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Gate a GUT run on its output: fail on errors and per-test orphans, report warnings, print the summary.
+"""Gate a GUT run on its output: fail on errors and per-test orphans, report warnings, \
+print the summary.
 
 Reads the output from a file or stdin. Local runs (run_gut.sh) and CI (test.yml) both call this, so
-they accept and reject the same output. --github adds workflow annotations, --step-summary writes the
-run summary to the GitHub step summary instead of gating."""
+they accept and reject the same output. --github adds workflow annotations,
+--step-summary writes the run summary to the GitHub step summary instead of gating."""
 
 import argparse
 import os
@@ -19,25 +20,29 @@ MEDIA_EXTENSIONS = (
     "png|webp|exr|hdr|gif|apng|wav|ogg|mp3|flac|mp4|webm|mov|ogv|psd|aseprite|ase|kra|svg"
 )
 
-# The cold-cache UID warning class, see godotengine/godot#101677, godotengine/godot#115205 and godotengine/godot#109636.
+# The cold-cache UID warning class.
+# See godotengine/godot#101677, godotengine/godot#115205 and godotengine/godot#109636.
 COLD_UID_WARNING = re.compile(
     r"^WARNING: .* ext_resource, invalid UID: .* using text path instead: (res://[^ ]+)"
 )
 # A scene or theme names a resource Godot could not find, as the file and then the missing resource.
 MISSING_REFERENCE = re.compile(
-    r"^ERROR: (res://[^ :]+):[0-9]+ - Parse Error: \[ext_resource\] referenced non-existent resource at: (res://[^ ]+?)\.?$"
+    r"^ERROR: (res://[^ :]+):[0-9]+ - Parse Error: \[ext_resource\] "
+    r"referenced non-existent resource at: (res://[^ ]+?)\.?$"
 )
 FAILED_LOADING = re.compile(r"^ERROR: Failed loading resource: (res://[^ ]+)\.")
 MEDIA_PATH = re.compile(rf"\.({MEDIA_EXTENSIONS})$")
 # Audio that is an LFS pointer has no imported copy, which Godot reports besides the file itself.
 MISSING_IMPORTED_AUDIO = re.compile(
-    r"^ERROR: (Cannot open file .|Failed loading resource: )res://\.godot/imported/[^ ]+\.(wav|ogg|mp3|flac)-[0-9a-f]+\.[a-z0-9]+"
+    r"^ERROR: (Cannot open file .|Failed loading resource: )"
+    r"res://\.godot/imported/[^ ]+\.(wav|ogg|mp3|flac)-[0-9a-f]+\.[a-z0-9]+"
 )
 WARNING_LINE = re.compile(r"^(WARNING|USER WARNING):")
 ERROR_LINE = re.compile(r"^(ERROR|SCRIPT ERROR|USER ERROR):")
 ORPHAN_LINE = re.compile(r"^\s+[1-9][0-9]* Orphans")
 SUMMARY_LINE = re.compile(
-    r"Run Summary|^Scripts|^Tests|Passing Tests|Failing Tests|^Asserts|^Time|All tests passed|failing tests"
+    r"Run Summary|^Scripts|^Tests|Passing Tests|Failing Tests"
+    r"|^Asserts|^Time|All tests passed|failing tests"
 )
 
 NO_SUMMARY_TEXT = "No summary output found"
@@ -77,7 +82,7 @@ def classify(lines):
         if missing:
             user, target = missing.groups()
 
-            # A theme or scene that references missing art fails whole, and so does whatever references it.
+            # A theme or scene with missing art fails whole, and so does whatever references it.
             if is_missing_art(target) or target in missing_art_users:
                 missing_art_users.add(user)
             else:
@@ -93,7 +98,7 @@ def classify(lines):
         if failed_loading:
             path = failed_loading.group(1)
 
-            # A standalone Failed-loading ERROR (a broken .tres, a missing scene) still fails the gate.
+            # A lone Failed-loading ERROR (a broken .tres, a missing scene) still fails the gate.
             if (
                 path not in cold_paths
                 and path not in missing_art_users
@@ -193,7 +198,7 @@ def main(argv=None):
     try:
         lines = read_lines(arguments.output)
     except OSError as problem:
-        # A missing output file means the run died before GUT started, so the summary has nothing to show.
+        # A missing output file means the run died before GUT started, so there is nothing to show.
         if not arguments.step_summary:
             print(f"ci gate: cannot read test output: {problem}", file=sys.stderr)
 

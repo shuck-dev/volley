@@ -11,7 +11,8 @@ TRIPLE_QUOTES = ('"""', "'''")
 
 
 def scan_script(lines, python):
-    """Return a (code, inside_string) pair per line: code without comments, and whether the line starts in a string or bracket."""
+    """Return a (code, inside_string) pair per line: code without comments,
+    and whether the line starts in a string or bracket."""
     results = []
     quote = None
     depth = 0

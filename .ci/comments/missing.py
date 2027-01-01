@@ -7,7 +7,8 @@ from comments.scan import comment_start
 
 GAME_SCRIPT = re.compile(r"^(\./)?scripts/.*\.gd$")
 STRING = re.compile(r"\"(\\.|[^\"\\])*\"|'(\\.|[^'\\])*'")
-# An annotation's arguments hold strings and one level of brackets, so a declaration on the same line never matches.
+# An annotation's arguments hold strings and one level of brackets.
+# So a declaration on the same line never matches.
 ARGUMENTS = r"(\((?:[^()\"']|" + STRING.pattern + r"|\([^()]*\))*\))?"
 ANNOTATIONS = r"(@\w+" + ARGUMENTS + r"\s+)*?"
 EXPORT = re.compile(r"^\s*" + ANNOTATIONS + r"@export(?!_(group|subgroup|category)\b)")
@@ -19,10 +20,19 @@ ANNOTATION_ONLY = re.compile(
 LEADING_ANNOTATION = re.compile(CLASS_ANNOTATION.pattern + ARGUMENTS + r"\s*")
 PLAIN_COMMENT = re.compile(r"#(?!#)")
 
-NO_CLASS_DOC = "class has no ## doc, say what it is in one sentence above class_name or below extends, with a blank line after"
-NO_INNER_CLASS_DOC = "inner class has no ## doc, say what it is in one sentence above it, or prefix _ if only this script uses it"
+NO_CLASS_DOC = (
+    "class has no ## doc, say what it is in one sentence above "
+    "class_name or below extends, with a blank line after"
+)
+NO_INNER_CLASS_DOC = (
+    "inner class has no ## doc, say what it is in one sentence "
+    "above it, or prefix _ if only this script uses it"
+)
 NO_EXPORT_DOC = "@export has no ## doc, say what it sets in one sentence on the line above"
-NO_FUNCTION_DOC = "public function has no ## doc, say what it does in one sentence above it, or prefix _ if only this script calls it"
+NO_FUNCTION_DOC = (
+    "public function has no ## doc, say what it does in one "
+    "sentence above it, or prefix _ if only this script calls it"
+)
 
 DECLARATIONS = (
     (INNER_CLASS, NO_INNER_CLASS_DOC),

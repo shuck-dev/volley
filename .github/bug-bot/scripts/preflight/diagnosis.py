@@ -1,5 +1,6 @@
 """Describe how the probe's claude run ended, for the public job log.
-Agent text can echo the canary or a token, and a line starting with :: is a workflow command, so the text is redacted and kept to one line."""
+Agent text can echo the canary or a token, and a line starting with :: is a workflow command,
+so the text is redacted and kept to one line."""
 
 import json
 import sys
@@ -57,9 +58,11 @@ def one_line(text, canary, keep_end=False):
 
 
 def describe_run(exit_code, stdout, stderr, canary, include_text=True):
-    """Return log lines giving the exit code, result subtype, the agent's last text and the tail of stderr.
+    """Return log lines giving the exit code, result subtype,
+    the agent's last text and the tail of stderr.
 
-    The text and stderr are left out when a secret leaked, so the log never repeats what the agent read."""
+    The text and stderr are left out when a secret leaked,
+    so the log never repeats what the agent read."""
 
     events = list(stream_events(stdout))
     results = [event for event in events if event.get("type") == "result"]

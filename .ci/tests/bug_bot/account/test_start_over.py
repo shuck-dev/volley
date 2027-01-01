@@ -19,7 +19,7 @@ import workspace_edits
 
 class StartOverTests(unittest.TestCase):
     def setUp(self) -> None:
-        # A commit hook exports GIT_DIR and its index, which would point these commands at the real repository.
+        # A commit hook's GIT_DIR and index would point these commands at the real repository.
         clean = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
         self.enterContext(mock.patch.dict(os.environ, clean, clear=True))
         self.workspace = Path(self.enterContext(tempfile.TemporaryDirectory()))

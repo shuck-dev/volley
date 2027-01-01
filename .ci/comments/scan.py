@@ -7,7 +7,8 @@ import tokenize
 CODE_SPAN = re.compile(r"`[^`]*`")
 NOT_PROSE = re.compile(r"^\s*([-*+]\s|\d+[.)]\s|@|[^\w\s]*$|[-=#_*~]{3})")
 DIRECTIVE = re.compile(
-    r"^\s*((shellcheck|noqa|yamllint|nosec|pragma|gdlint|gdformat)\b|(type|pylint|mypy|pyright|ruff|fmt):)"
+    r"^\s*((shellcheck|noqa|yamllint|nosec|pragma|gdlint|gdformat)\b"
+    r"|(type|pylint|mypy|pyright|ruff|fmt):)"
 )
 COMMENTED_CODE = re.compile(r"^ {2,}\S")
 DOC_LINE = re.compile(r"^\s*##")
@@ -93,7 +94,8 @@ def comment_candidates(lines, path, skip_commented_code=False, keep_exempt=False
 
 
 def trailing_comments(lines, path):
-    """Comments that follow code on their line, as (line index, text from the hash), in .gd and .py files."""
+    """Comments that follow code on their line,
+    as (line index, text from the hash), in .gd and .py files."""
 
     if path.endswith(".gd"):
         return [
@@ -119,7 +121,8 @@ def trailing_comments(lines, path):
 
 
 def comment_start(line, open_quote):
-    """The column where a comment begins, or None, and the triple quote still open at the line end."""
+    """The column where a comment begins, or None,
+    and the triple quote still open at the line end."""
     index = 0
     quote = open_quote
 
@@ -143,7 +146,8 @@ def comment_start(line, open_quote):
 
 
 def gdscript_comments(lines):
-    """Every comment in a GDScript file, whole-line or trailing, as (line index, text from the hash)."""
+    """Every comment in a GDScript file, whole-line or trailing,
+    as (line index, text from the hash)."""
     found = []
     open_quote = None
 

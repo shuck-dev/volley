@@ -39,7 +39,8 @@ class EditPreflightTests(unittest.TestCase):
 
 class EditPreflightRunTests(unittest.TestCase):
     def run_check(self, written_outside):
-        """Run edits.main over an agent that tries every path, and also writes the refused ones when told to."""
+        """Run edits.main over an agent that tries every path,
+        and also writes the refused ones when told to."""
 
         with tempfile.TemporaryDirectory() as folder:
             workspace, staged, runner = (

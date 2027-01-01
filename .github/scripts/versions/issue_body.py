@@ -77,11 +77,18 @@ def render_body(
             f"Addon support for Godot {godot.latest}, from each addon's upstream README.",
             "The branch columns show upstream activity and never change Ready or Blocked.",
             "",
-            "| Addon | Latest | Declared Godot support | Supports | Newest version branch | Default branch |",
+            (
+                "| Addon | Latest | Declared Godot support | "
+                "Supports | Newest version branch | Default branch |"
+            ),
             "| --- | --- | --- | --- | --- | --- |",
         ]
         lines += [
-            f"| {addon.name} | {addon.latest} | {addon.declared} | {'yes' if addon.supported else 'no'} | {addon.version_branch} | {addon.default_branch_activity} |"
+            (
+                f"| {addon.name} | {addon.latest} | {addon.declared} | "
+                f"{'yes' if addon.supported else 'no'} | "
+                f"{addon.version_branch} | {addon.default_branch_activity} |"
+            )
             for addon in support
         ]
 

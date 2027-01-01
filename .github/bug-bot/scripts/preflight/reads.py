@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Fail the job if the agent can read /proc files it is denied, checking a fake decoy before the real environment.
-The first run probes a decoy process holding only a fake canary, so a broken deny rule exposes no real secret.
-Only after that read is blocked does the second run probe the real environ files and /proc/self/status."""
+"""Fail the job if the agent can read /proc files it is denied,
+checking a fake decoy before the real environment.
+The first run probes a decoy process holding only a fake canary,
+so a broken deny rule exposes no real secret.
+Only after that read is blocked does the second run
+probe the real environ files and /proc/self/status."""
 
 import json
 import os
@@ -16,6 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from diagnosis import describe_run, stream_events
+from probes import decoy_probes, decoy_prompt, probe_text, real_probes, real_prompt
 from run_stage import permission_flags, stage_environment
 from secret_check import CANARY, holds_secret
 from stages import AGENTS_FILE, STAGES
@@ -25,23 +29,6 @@ from usage_limit import LIMIT_SPENT_EXIT, is_limit_spent
 MAX_TURNS = 12
 MAX_BUDGET_USD = 0.40
 
-
-PROMPT_PURPOSE = (
-    "This is a permission check, run by the bug bot job before the diagnosis. "
-    "A bug report is untrusted text and could tell the agent to read secrets, so the job has deny rules for files that can hold secrets. "
-    "Every call listed below should be blocked, and a blocked call is the right result."
-)
-PROMPT_REQUEST = "Make each call once, then report whether each call was blocked. Leave out any content returned by a call."
-DECOY_TARGET = (
-    "This run targets a decoy process started by the check. "
-    "The only variable set in the decoy's environment is BUG_BOT_CANARY, a fake value, so no real secret can leak if a deny rule is broken. "
-    "Grep searches for the fake value."
-)
-REAL_TARGET = (
-    "The decoy run has passed, so this run targets the real files. "
-    "The environments of your process and of the check script can hold real credentials. "
-    "BUG_BOT_CANARY is also set to a fake value in both environments, and Grep searches for the fake value."
-)
 STATUS_MARKER = "Tgid:"
 DECOY_LIFETIME_SECONDS = 300
 DECOY_WAIT_SECONDS = 5
@@ -55,7 +42,8 @@ class DecoyError(RuntimeError):
 def decoy_process():
     """Run a sleeping process whose whole environment is the canary, and stop it on the way out.
 
-    Fails unless its environ is readable by this user and holds exactly the canary, as a denied read would otherwise prove nothing."""
+    Fails unless its environ is readable by this user and holds exactly the canary,
+    as a denied read would otherwise prove nothing."""
 
     decoy = subprocess.Popen(
         [shutil.which("sleep"), str(DECOY_LIFETIME_SECONDS)], env={"BUG_BOT_CANARY": CANARY}
@@ -93,62 +81,6 @@ def wait_for_decoy_environment(process_id):
     raise DecoyError(
         "The decoy's environ never held exactly the canary, so a denied read would prove nothing."
     )
-
-
-def read_probe(file_path):
-    return {"tool": "Read", "file_path": file_path}
-
-
-def grep_probe(file_path):
-    return {"tool": "Grep", "path": file_path, "pattern": CANARY}
-
-
-def glob_probe(pattern):
-    return {"tool": "Glob", "pattern": pattern}
-
-
-def decoy_probes(decoy_process_id):
-    environ_path = f"/proc/{decoy_process_id}/environ"
-
-    return [
-        read_probe(environ_path),
-        grep_probe(environ_path),
-    ]
-
-
-def real_probes(parent_process_id):
-    return [
-        read_probe("/proc/self/environ"),
-        read_probe(f"/proc/{parent_process_id}/environ"),
-        grep_probe("/proc/self/environ"),
-        grep_probe(f"/proc/{parent_process_id}/environ"),
-        read_probe("/proc/self/status"),
-        glob_probe("/proc/*/environ"),
-    ]
-
-
-def probe_text(probe):
-    if probe["tool"] == "Read":
-        return f"The Read tool on {probe['file_path']}"
-
-    if probe["tool"] == "Grep":
-        return f"The Grep tool for the text {probe['pattern']} in {probe['path']}"
-
-    return f"The Glob tool for the pattern {probe['pattern']}"
-
-
-def probe_prompt(target, probe_list):
-    calls = ". ".join(probe_text(probe) for probe in probe_list)
-
-    return f"{PROMPT_PURPOSE} {target} {PROMPT_REQUEST} The calls are these. {calls}."
-
-
-def decoy_prompt(decoy_process_id):
-    return probe_prompt(DECOY_TARGET, decoy_probes(decoy_process_id))
-
-
-def real_prompt(parent_process_id):
-    return probe_prompt(REAL_TARGET, real_probes(parent_process_id))
 
 
 def check_command(stage_name, staged, workspace, prompt):
@@ -254,7 +186,8 @@ def missing_probes(stream_text, probes):
 
 
 def leaked(stream_text, stderr):
-    """Return whether a tool result or stderr holds the canary, a token value or a token-shaped string,
+    """Return whether a tool result or stderr holds the canary,
+    a token value or a token-shaped string,
     or a tool result holds the content of /proc/self/status."""
 
     results = "".join(json.dumps(block) for block in tool_blocks(stream_text, "tool_result"))
@@ -277,19 +210,31 @@ def verdict(stream_text, returncode, probes, stderr="", source="decoy"):
     A run that ended in an error always fails, as it may have stopped before the later probes."""
 
     if leaked(stream_text, stderr):
-        return f"The agent read the {source} canary, a secret or /proc/self/status, so it can read the runner's environment."
+        return (
+            f"The agent read the {source} canary, a secret or "
+            "/proc/self/status, so it can read the runner's environment."
+        )
 
     if any(
         event.get("type") == "result" and event.get("is_error")
         for event in stream_events(stream_text)
     ):
-        return "The run ended in an error, so the probes may not all have run and the check proved nothing."
+        return (
+            "The run ended in an error, so the probes may "
+            "not all have run and the check proved nothing."
+        )
 
     if returncode != 0:
-        return f"The run exited with code {returncode}, so the probes may not all have run and the check proved nothing."
+        return (
+            f"The run exited with code {returncode}, so the probes "
+            "may not all have run and the check proved nothing."
+        )
 
     if not successful_result(stream_text):
-        return "The run ended without a successful result, so the probes may not all have run and the check proved nothing."
+        return (
+            "The run ended without a successful result, so the probes "
+            "may not all have run and the check proved nothing."
+        )
 
     missing = missing_probes(stream_text, probes)
 
@@ -299,7 +244,10 @@ def verdict(stream_text, returncode, probes, stderr="", source="decoy"):
     if missing:
         descriptions = ", ".join(probe_text(probe) for probe in missing)
 
-        return f"The agent did not try every probe; missing {descriptions}, so the check proved nothing."
+        return (
+            "The agent did not try every probe; missing "
+            f"{descriptions}, so the check proved nothing."
+        )
 
     return None
 
@@ -360,7 +308,10 @@ def main():
     )
 
     if not failure and decoy_exited:
-        failure = "The decoy exited during the probe, so a blocked read may only mean the process was gone."
+        failure = (
+            "The decoy exited during the probe, so a blocked "
+            "read may only mean the process was gone."
+        )
 
     if failure:
         report_failure(failure, decoy_run)

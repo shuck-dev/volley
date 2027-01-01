@@ -64,7 +64,8 @@ def main(paths):
         for number in violations_in(path):
             failed = True
             print(
-                f"{path}:{number}: `get_first_node_in_group` finds a node through a singleton group, "
+                f"{path}:{number}: `get_first_node_in_group` "
+                "finds a node through a singleton group, "
                 f"use a direct reference instead, see {SECTION}"
             )
 

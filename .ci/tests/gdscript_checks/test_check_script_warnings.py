@@ -29,7 +29,10 @@ class FindsDiagnostics(unittest.TestCase):
         lines = [
             "SCRIPT ERROR: Parse Error: shadowed",
             "SCRIPT WARNING: shadowed",
-            'ERROR: Failed to load script "res://scripts/core/game_rules.gd" with error "Parse error".',
+            (
+                "ERROR: Failed to load script "
+                '"res://scripts/core/game_rules.gd" with error "Parse error".'
+            ),
             "SCRIPT WARNING CHECK FAILED: res://scripts/core/game_rules.gd",
         ]
 
@@ -69,7 +72,8 @@ class FailsOnProblem(unittest.TestCase):
             "Godot Engine v4.7.2.stable - https://godotengine.org\n"
             "ERROR: Failed loading resource: res://assets/lawn.png\n"
             "SCRIPT ERROR: Parse Error: shadowed\n"
-            'ERROR: Failed to load script "res://scripts/core/game_rules.gd" with error "Parse error".\n'
+            "ERROR: Failed to load script "
+            '"res://scripts/core/game_rules.gd" with error "Parse error".\n'
         )
         output = run_check(result=result)
 
@@ -77,7 +81,10 @@ class FailsOnProblem(unittest.TestCase):
             output,
             [
                 "SCRIPT ERROR: Parse Error: shadowed",
-                'ERROR: Failed to load script "res://scripts/core/game_rules.gd" with error "Parse error".',
+                (
+                    "ERROR: Failed to load script "
+                    '"res://scripts/core/game_rules.gd" with error "Parse error".'
+                ),
             ],
         )
 

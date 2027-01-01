@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Turn the fix stage's edits to the game's folders into a patch file, and show both in the job summary.
-Usage: patch.py <fix folder>, run from the edited checkout. It adds fix.patch or verdict.txt beside run.json."""
+"""Turn the fix stage's edits to the game's folders
+into a patch file, and show both in the job summary.
+Usage: patch.py <fix folder>, run from the edited checkout.
+It adds fix.patch or verdict.txt beside run.json."""
 
 import json
 import os
@@ -34,7 +36,8 @@ def is_inside(path, folders):
 
 
 def is_editable(path):
-    """Return whether the fix may change this path. Any other type of file could hold settings that a tool obeys."""
+    """Return whether the fix may change this path. Any other
+    type of file could hold settings that a tool obeys."""
 
     return (
         is_game_file(path)
@@ -55,7 +58,10 @@ def refusal_reasons(paths, patch_text):
     rules = (
         (
             bool(outside),
-            f"it changes files that are not the game's own, or outside the editable folders ({', '.join(outside)})",
+            (
+                "it changes files that are not the game's own, or "
+                f"outside the editable folders ({', '.join(outside)})"
+            ),
         ),
         (PROOF_TEST not in paths, "it holds no proof test"),
         (all(is_test(path) for path in paths), "it changes no game file"),
@@ -110,7 +116,8 @@ def no_patch_verdict(run, reasons):
 
 
 def needs_a_person(run, reasons):
-    """Return whether a secret or an outage ended the attempt, which fails the job and earns no other attempt."""
+    """Return whether a secret or an outage ended the attempt,
+    which fails the job and earns no other attempt."""
 
     return SECRET_REASON in reasons or (run is not None and (run["withheld"] or not bot_tried(run)))
 

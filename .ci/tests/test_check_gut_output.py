@@ -73,7 +73,8 @@ class FiltersColdCacheUids(unittest.TestCase):
 
 class FiltersMissingArt(unittest.TestCase):
     PARSE_ERROR = (
-        "ERROR: res://ui/theme.tres:7 - Parse Error: [ext_resource] referenced non-existent resource at: "
+        "ERROR: res://ui/theme.tres:7 - Parse Error: "
+        "[ext_resource] referenced non-existent resource at: "
         "res://assets/ui/panel.png"
     )
 
@@ -82,7 +83,8 @@ class FiltersMissingArt(unittest.TestCase):
 
     def test_gate_passes_reference_to_theme_when_theme_failed_on_missing_art(self):
         scene = (
-            "ERROR: res://scenes/shop.tscn:21 - Parse Error: [ext_resource] referenced non-existent resource at: "
+            "ERROR: res://scenes/shop.tscn:21 - Parse Error: "
+            "[ext_resource] referenced non-existent resource at: "
             "res://ui/theme.tres."
         )
 
@@ -90,7 +92,8 @@ class FiltersMissingArt(unittest.TestCase):
 
     def test_gate_fails_resource_reference_when_no_art_failure_precedes(self):
         scene = (
-            "ERROR: res://scenes/shop.tscn:21 - Parse Error: [ext_resource] referenced non-existent resource at: "
+            "ERROR: res://scenes/shop.tscn:21 - Parse Error: "
+            "[ext_resource] referenced non-existent resource at: "
             "res://ui/theme.tres."
         )
 
@@ -105,7 +108,8 @@ class FiltersMissingArt(unittest.TestCase):
 
     def test_gate_fails_missing_scene_reference(self):
         line = (
-            "ERROR: res://levels/a.tscn:4 - Parse Error: [ext_resource] referenced non-existent resource at: "
+            "ERROR: res://levels/a.tscn:4 - Parse Error: "
+            "[ext_resource] referenced non-existent resource at: "
             "res://levels/b.tscn"
         )
 

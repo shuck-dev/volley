@@ -28,7 +28,8 @@ ISSUE_FIELDS = """
 
 CANDIDATES_QUERY = (
     """
-query($teamKey: String!, $stateIds: [ID!]!, $bugLabel: String!, $botDocumentSuffix: String!, $after: String) {
+query($teamKey: String!, $stateIds: [ID!]!, $bugLabel: String!, $botDocumentSuffix: String!, \
+$after: String) {
   issues(first: 100, after: $after, filter: {
     team: { key: { eq: $teamKey } },
     state: { id: { in: $stateIds } },
@@ -93,7 +94,8 @@ def find_candidates(api_key):
 
 
 def find_named(api_key, identifier):
-    """Return the issue with this identifier whether or not it is eligible, or None when there is none."""
+    """Return the issue with this identifier whether or
+    not it is eligible, or None when there is none."""
 
     match = IDENTIFIER_SHAPE.fullmatch(identifier)
 
@@ -159,7 +161,8 @@ def choose_next(api_key):
 
 
 def count_open_bug_pull_requests():
-    """Return how many open pull requests carry the bug label, counting no further than the limit."""
+    """Return how many open pull requests carry the bug label,
+    counting no further than the limit."""
 
     listing = subprocess.run(
         [
@@ -212,7 +215,7 @@ def main():
         return 1 if wanted_identifier else 0
 
     if not dry_run:
-        # The mark goes first, so a run that breaks between the two leaves nothing it cannot find again.
+        # The mark goes first, so a run that breaks between the two leaves nothing it cannot find.
         mark_claimed(os.environ["LINEAR_API_KEY"], issue, os.environ["RUN_URL"])
         move_issue(os.environ["LINEAR_API_KEY"], issue["id"], selection.DISPATCHED_STATE_ID)
 

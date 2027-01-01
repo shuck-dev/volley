@@ -30,7 +30,9 @@ class ReadsInstalledVersion(unittest.TestCase):
     def test_version_is_read_from_each_tool_output(self):
         outputs = {
             "gdlint 4.8.0\n": "4.8.0",
-            "ShellCheck - shell script analysis tool\nversion: 0.11.0\nlicense: GNU GPL\n": "0.11.0",
+            (
+                "ShellCheck - shell script analysis tool\nversion: 0.11.0\nlicense: GNU GPL\n"
+            ): "0.11.0",
             "2.4.3+dev\n": "2.4.3",
             "ruff 0.17.6\n": "0.17.6",
         }

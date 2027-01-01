@@ -244,7 +244,10 @@ def self_test(main):
     if rules("docs/a.md", legacy, {2}):
         failures.append("unchanged lines must be skipped")
 
-    diff = "diff --git a/docs/a.md b/docs/a.md\n--- a/docs/a.md\n+++ b/docs/a.md\n@@ -1,0 +2,2 @@\n+++ x\n+b\n@@ -5 +9 @@\n"
+    diff = (
+        "diff --git a/docs/a.md b/docs/a.md\n--- a/docs/a.md\n"
+        "+++ b/docs/a.md\n@@ -1,0 +2,2 @@\n+++ x\n+b\n@@ -5 +9 @@\n"
+    )
 
     if parse_changed_lines(diff) != {"docs/a.md": {2, 3, 9}}:
         failures.append("diff parsing")

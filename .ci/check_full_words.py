@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Reject abbreviated words and American spellings in the names .gd, .py and .sh files declare, so names are spelled out in full.
+"""Reject abbreviated words and American spellings in the names .gd,
+.py and .sh files declare, so names are spelled out in full.
 No file may declare a single-letter name, a loop index or lambda parameter included.
 Names a file only uses, such as engine calls or names declared elsewhere, are not checked.
 The allowed short forms id, url, ui and ms are simply absent from FULL_WORDS."""
@@ -353,7 +354,8 @@ def main(paths):
             for word in words_in(name, allowed, ABBREVIATIONS):
                 failed = True
                 print(
-                    f"{path}:{line_number}: spell out `{word}` as `{ABBREVIATIONS[word]}` in `{name}`"
+                    f"{path}:{line_number}: spell out `{word}` "
+                    f"as `{ABBREVIATIONS[word]}` in `{name}`"
                 )
 
             for word in words_in(name, allowed, AMERICAN_WORDS):

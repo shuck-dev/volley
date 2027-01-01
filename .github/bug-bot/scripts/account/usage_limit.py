@@ -24,7 +24,8 @@ def record_both_spent():
 
 
 def is_rejection(event):
-    """Return whether the event says the limit stopped the account, so paid extra usage is not carrying it on."""
+    """Return whether the event says the limit stopped the account,
+    so paid extra usage is not carrying it on."""
 
     info = event.get("rate_limit_info")
 

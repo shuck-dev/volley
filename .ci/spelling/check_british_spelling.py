@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Run codespell with the British dictionary over markdown prose, with code, links, URLs and quotations masked out.
+"""Run codespell with the British dictionary over markdown prose,
+with code, links, URLs and quotations masked out.
 A proper name or title that keeps its American spelling goes in british_spelling_phrases.txt.
 """
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Load every script with Godot and fail on GDScript errors or warnings that project.godot gates as errors."""
+"""Load every script with Godot and fail on GDScript
+errors or warnings that project.godot gates as errors."""
 
 import os
 import re

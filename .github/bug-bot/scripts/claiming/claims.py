@@ -87,7 +87,8 @@ def was_moved_by_bot_alone(claim):
 
 
 def is_stuck(claim):
-    """Return whether the claimed bug still waits where the bot left it, so a person's change or a pull request wins."""
+    """Return whether the claimed bug still waits where the bot left it,
+    so a person's change or a pull request wins."""
 
     issue = claim["issue"]
 
@@ -100,7 +101,8 @@ def is_stuck(claim):
 
 
 def return_stuck_bugs(api_key):
-    """Return every bug an earlier run left claimed, and give their identifiers. Only one run goes at a time.
+    """Return every bug an earlier run left claimed,
+    and give their identifiers. Only one run goes at a time.
 
     A bug that fails keeps its claim for the next run, and does not hold up the rest."""
 

@@ -26,7 +26,8 @@ esac
 
 class SandboxTests(unittest.TestCase):
     def run_sandbox(self, proof, leftover=1):
-        """Run sandbox.sh over a stubbed docker, returning its exit code, its output line and the verdict it left."""
+        """Run sandbox.sh over a stubbed docker, returning its exit code,
+        its output line and the verdict it left."""
 
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
