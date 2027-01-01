@@ -6,6 +6,9 @@ extends Paddle
 ## Emitted when the player presses up, down or Sam himself while [member input_blocked] is true.
 signal takeover_requested
 
+## Emitted when the player clicks Sam's halo to let him play alone.
+signal hand_back_requested
+
 ## What soul motes land on to be collected by the player.
 @export var soul_catcher: SoulCatcher
 
@@ -18,8 +21,20 @@ signal takeover_requested
 ## How far below a grounded Sam a drag must reach before he crouches, in pixels.
 @export var drag_crouch_depth := 6.0
 
+@export_group("Halo Click")
+## How far a press on the halo may move and still be a click, in pixels.
+@export var click_travel := 10.0
+
+## Seconds a press on the halo may last and still be a click.
+@export var click_seconds := 0.3
+
+## Seconds after a click on the halo before a press on Sam takes over again.
+@export var takeover_pause_seconds := 0.3
+
 var _is_dragged := false
 var _drag_grip_y := 0.0
+var _halo_click: ClickGesture
+var _seconds_since_hand_back := INF
 
 
 func _ready() -> void:
@@ -33,6 +48,27 @@ func get_return_angle_floor_degrees() -> float:
 	return maxf(super() - UpgradeManager.get_bonus(&"return_angle"), 0.0)
 
 
+## True while the cursor is over Sam.
+func is_hovered() -> bool:
+	return drag_area.is_hovered()
+
+
+## True while the player drags Sam, even with the cursor ahead of him.
+func is_dragged() -> bool:
+	return _is_dragged
+
+
+## True while the cursor is over the lit halo, or has pressed it and may still click it.
+func is_halo_in_reach() -> bool:
+	if input_blocked:
+		return false
+
+	if _is_dragged:
+		return _halo_click != null and _halo_click.is_click()
+
+	return is_hovered() and halo.contains_point(PointerTracker.world_position(self))
+
+
 ## Steering in [code]-1..1[/code] that closes at most [param offset_y] in one [param step].
 static func drag_direction(offset_y: float, step: float) -> float:
 	if step <= 0.0:
@@ -42,8 +78,12 @@ static func drag_direction(offset_y: float, step: float) -> float:
 
 
 func _physics_move(delta: float) -> void:
+	_seconds_since_hand_back += delta
+
 	if input_blocked and _is_steering_just_pressed():
 		takeover_requested.emit()
+
+	_follow_drag(delta)
 
 	if input_blocked:
 		_is_dragged = false
@@ -86,11 +126,40 @@ func _is_crouching() -> bool:
 
 
 func _on_drag_area_pressed(press_position: Vector2) -> void:
+	# The second press of a double click on the halo would take Sam straight back.
+	if _seconds_since_hand_back < takeover_pause_seconds:
+		return
+
+	# Only a press made while the player has Sam can hand him back.
+	var is_on_halo: bool = not input_blocked and halo.contains_point(press_position)
+
+	_halo_click = (
+		ClickGesture.new(press_position, click_travel, click_seconds) if is_on_halo else null
+	)
+
 	if input_blocked:
 		takeover_requested.emit()
 
 	_is_dragged = true
 	_drag_grip_y = press_position.y - global_position.y
+
+
+func _follow_drag(delta: float) -> void:
+	if not _is_dragged:
+		return
+
+	if _halo_click != null:
+		_halo_click.advance(PointerTracker.world_position(self), delta)
+
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		return
+
+	_is_dragged = false
+
+	if _halo_click != null and _halo_click.is_click():
+		_seconds_since_hand_back = 0.0
+
+		hand_back_requested.emit()
 
 
 # A key still held when Sam goes back to playing alone must not take over again.
@@ -101,9 +170,6 @@ func _is_steering_just_pressed() -> bool:
 
 
 func _steering_direction(delta: float) -> float:
-	if _is_dragged and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-		_is_dragged = false
-
 	if _is_dragged:
 		return drag_direction(_drag_offset_y(), _paddle_speed * delta)
 

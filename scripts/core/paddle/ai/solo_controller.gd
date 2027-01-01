@@ -20,6 +20,7 @@ func setup(player_paddle: PlayerPaddle) -> void:
 
 	paddle = player_paddle
 	player_paddle.takeover_requested.connect(toggle)
+	player_paddle.hand_back_requested.connect(toggle)
 
 	_set_enabled(true)
 

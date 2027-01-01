@@ -6,9 +6,18 @@ extends Area2D
 ## Emitted with the world position of a press that should drag the paddle.
 signal pressed(press_position: Vector2)
 
+var _is_hovered := false
+
 
 func _ready() -> void:
 	input_event.connect(_on_input_event)
+	mouse_entered.connect(func() -> void: _is_hovered = true)
+	mouse_exited.connect(func() -> void: _is_hovered = false)
+
+
+## True while the mouse is over this area.
+func is_hovered() -> bool:
+	return _is_hovered
 
 
 func _on_input_event(_viewport: Node, event: InputEvent, _shape_index: int) -> void:
