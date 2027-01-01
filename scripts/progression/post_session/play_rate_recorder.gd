@@ -17,7 +17,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	var ball_count: int = BallTracker.count_owned_balls_in_play()
 
-	# Time away is paid only while a ball is in play, so idle time here would count against it twice.
+	# Time away is paid for play, so idle time here would lower the pay twice.
 	if ball_count == 0:
 		return
 
@@ -30,7 +30,7 @@ func _on_soul_earned(points: int) -> void:
 
 
 func _on_ball_missed(ball: Ball) -> void:
-	# A ball already missed can cross the line again, and by then it is loose.
+	# A ball already missed can cross the miss zone again, and by then it is loose.
 	if ball.is_temporary or not BallManager.is_on_court(ball.ball_key):
 		return
 

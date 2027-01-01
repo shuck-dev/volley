@@ -316,13 +316,14 @@ func _on_ball_missed(ball: Ball) -> void:
 	if not _balls.has(ball):
 		return
 
+	# Listeners tell a first miss by the ball still being on the court, so it is moved off after.
 	ball_missed.emit(ball)
 
 	if ball.is_temporary:
 		free_temporary.call_deferred(ball)
 	else:
-		# Waiting for it to settle would save a missed ball as still in play.
-		BallManager.mark_loose_in_venue(ball.ball_key, ball.global_position)
+		# Its spot is recorded once it settles, since here it can still be in the air.
+		BallManager.mark_loose_in_venue(ball.ball_key)
 
 
 func _on_ball_play_state_changed(_state: Ball.PlayState) -> void:

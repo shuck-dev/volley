@@ -16,14 +16,9 @@ var saved_at := 0.0
 var misses := MissRecord.new()
 
 
-## The share of an earlier record that still counts after [param elapsed] more seconds.
-static func kept_share(elapsed: float, half_life: float) -> float:
-	return pow(0.5, elapsed / half_life)
-
-
 ## Fades the earlier record by half per [param half_life] seconds, then counts [param elapsed] more.
 func record_time(elapsed: float, half_life: float) -> void:
-	var kept: float = kept_share(elapsed, half_life)
+	var kept: float = MissRecord.kept_share(elapsed, half_life)
 
 	soul_earned *= kept
 	seconds_played = seconds_played * kept + elapsed

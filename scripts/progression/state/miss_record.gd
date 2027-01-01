@@ -7,9 +7,14 @@ var _seconds: Dictionary[int, float] = {}
 var _misses: Dictionary[int, float] = {}
 
 
+## The share of an earlier record that still counts after [param elapsed] more seconds.
+static func kept_share(elapsed: float, half_life: float) -> float:
+	return pow(0.5, elapsed / half_life)
+
+
 ## Fades what is known for [param ball_count] by half per [param half_life], then counts the time.
 func record_time(ball_count: int, elapsed: float, half_life: float) -> void:
-	var kept: float = PlayRateState.kept_share(elapsed, half_life)
+	var kept: float = kept_share(elapsed, half_life)
 
 	_seconds[ball_count] = _seconds.get(ball_count, 0.0) * kept + elapsed
 	_misses[ball_count] = _misses.get(ball_count, 0.0) * kept
@@ -22,9 +27,14 @@ func record_miss(ball_count: int) -> void:
 
 ## Misses per second at the measured count nearest [param ball_count], zero with none measured.
 func misses_per_second(ball_count: int) -> float:
+	var measured_counts: Array[int] = _seconds.keys()
+
+	# Sorting settles a tie on fewer balls, where a dictionary's order can change on a reload.
+	measured_counts.sort()
+
 	var nearest_count := 0
 
-	for measured_count: int in _seconds:
+	for measured_count in measured_counts:
 		if (
 			nearest_count == 0
 			or absi(measured_count - ball_count) < absi(nearest_count - ball_count)
