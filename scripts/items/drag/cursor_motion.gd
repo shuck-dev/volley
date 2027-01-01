@@ -32,11 +32,6 @@ func track(position: Vector2, elapsed_seconds: float) -> void:
 		_samples.remove_at(0)
 
 
-## The last position recorded, or [param fallback] when there is none.
-func last_position(fallback: Vector2) -> Vector2:
-	return fallback if _samples.is_empty() else _samples[-1].position
-
-
 ## The cursor's speed and direction over the window, zero when it is still.
 func velocity() -> Vector2:
 	if _samples.size() < 2:

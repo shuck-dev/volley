@@ -6,32 +6,17 @@ extends Node2D
 signal pickup_started(ball_key: String)
 signal drop_completed(ball_key: String, release_position: Vector2)
 
-## The fewest balls the hand juggles.
-const FEWEST_JUGGLED: int = 3
+const DEFAULT_LAYOUT: HandLayout = preload("res://resources/items/hand_layout.tres")
 
 ## Carries the held balls above the ball kit's layer.
 @export var held_layer: CanvasLayer
 
-## The gap between two balls held still, in pixels, wide enough that they land apart.
-@export var held_ball_spacing: float = 24.0
-
-@export_group("Juggle")
-## The time between one throw and the next, in seconds.
-@export var juggle_beat_seconds: float = 0.28
-
-## How far apart the hand throws and catches, in pixels.
-@export var juggle_width: float = 60.0
-
-## The pull on a thrown ball, in pixels per second squared.
-@export var juggle_gravity: float = 980.0
-
-## How quickly a ball moves to its place in the loop when the number of balls changes.
-@export var juggle_settle_rate: float = 25.0
+## Where each ball belongs in the hand, and how the hand juggles.
+@export var hand_layout: HandLayout = DEFAULT_LAYOUT
 
 var _held: Array[HeldBall] = []
 var _cursor_motion := CursorMotion.new()
 var _sweep := BallSweep.new()
-var _juggle: HandJuggle
 var _mouse_button_down: bool = false
 
 # INF means no press is waiting, either none yet or the last one already chose its ball.
@@ -42,8 +27,6 @@ var _elapsed_seconds: float = 0.0
 
 
 func _ready() -> void:
-	_juggle = HandJuggle.new(juggle_beat_seconds, juggle_width, juggle_gravity)
-
 	if not BallTracker.ball_added.is_connected(_on_tracker_ball_added):
 		BallTracker.ball_added.connect(_on_tracker_ball_added)
 
@@ -242,7 +225,11 @@ func _adopt(ball: HeldBall) -> void:
 	if not is_holding():
 		_restart_motion(_cursor_position())
 
+	# A new ball starts beside the others, so a quick release drops them apart.
+	ball.hand_offset = hand_layout.still_place(_held.size())
+
 	_held.append(ball)
+	_rearrange_hand()
 
 	# Any pickup uses up the press, which the hopper, the dog and a loose ball can all hear.
 	_press_world_position = Vector2.INF
@@ -255,6 +242,7 @@ func _adopt(ball: HeldBall) -> void:
 
 func _let_go(ball: HeldBall, release_position: Vector2) -> void:
 	_held.erase(ball)
+	_rearrange_hand()
 
 	if not is_holding():
 		_cursor_motion.clear()
@@ -266,40 +254,35 @@ func _let_go(ball: HeldBall, release_position: Vector2) -> void:
 func _restart_motion(cursor_position: Vector2) -> void:
 	_cursor_motion.clear()
 	_cursor_motion.track(cursor_position, _elapsed_seconds)
-	_sweep.skip_under(cursor_position)
+	_sweep.start_from(cursor_position)
+
+
+# A ball that joins or leaves moves every place in the hand, so the balls ease across.
+func _rearrange_hand() -> void:
+	for index in _held.size():
+		_held[index].head_for(_place_in_hand(index))
 
 
 func _carry_to(cursor_position: Vector2, delta: float) -> void:
-	for index in _held.size():
-		_move_in_hand(index, delta)
+	var share_left: float = exp(-hand_layout.settle_rate * delta)
 
+	for index in _held.size():
+		_held[index].keep_to(_place_in_hand(index), share_left)
 		_held[index].follow(cursor_position + _held[index].hand_offset)
 
 
-func _move_in_hand(index: int, delta: float) -> void:
-	var ball: HeldBall = _held[index]
-
-	if _held.size() < FEWEST_JUGGLED:
-		ball.hand_offset = Vector2.LEFT * held_ball_spacing * index
-
-		return
-
-	var place: Vector2 = _juggle.offset_at(index, _held.size(), _elapsed_seconds)
-
-	# A ball that joins or leaves moves every place in the loop, so the balls ease across.
-	ball.hand_offset = ball.hand_offset.lerp(place, 1.0 - exp(-juggle_settle_rate * delta))
+func _place_in_hand(index: int) -> Vector2:
+	return hand_layout.place_at(index, _held.size(), _elapsed_seconds)
 
 
 func _sweep_up_balls(cursor_position: Vector2) -> void:
-	var previous_position: Vector2 = _cursor_motion.last_position(cursor_position)
-
-	for ball: Ball in _sweep.reached(previous_position, cursor_position):
+	for ball: Ball in _sweep.reached(cursor_position):
 		if not has_room():
 			break
 
 		_grab_live(ball)
 
-	_sweep.skip_under(cursor_position)
+	_sweep.start_from(cursor_position)
 
 
 func _cursor_position() -> Vector2:

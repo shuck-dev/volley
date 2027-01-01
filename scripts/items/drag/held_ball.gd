@@ -14,6 +14,9 @@ var key: String
 ## Where the ball sits from the cursor, in pixels.
 var hand_offset := Vector2.ZERO
 
+# The way the ball still has to go to its place in the hand, shrinking to zero.
+var _way_left := Vector2.ZERO
+
 var _held_node: Node2D
 var _is_temporary: bool
 
@@ -36,6 +39,17 @@ func is_temporary() -> bool:
 ## Footprint a target uses to check the ball would fit where it is being dropped.
 func collision_shape() -> Shape2D:
 	return _collision_shape
+
+
+## Sends the ball from where it sits towards a new [param place] in the hand.
+func head_for(place: Vector2) -> void:
+	_way_left = hand_offset - place
+
+
+## Keeps to a moving [param place] and shrinks the way left by [param share_left].
+func keep_to(place: Vector2, share_left: float) -> void:
+	_way_left *= share_left
+	hand_offset = place + _way_left
 
 
 ## Moves the held ball to the position, doing nothing once it has been freed.

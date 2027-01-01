@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="HandLayout" format=3 uid="uid://bqnd5gdok6vby"]
+
+[ext_resource type="Script" uid="uid://csbcs6gc3re66" path="res://scripts/items/drag/hand_layout.gd" id="1_layout"]
+
+[resource]
+script = ExtResource("1_layout")

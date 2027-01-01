@@ -6,26 +6,29 @@ extends RefCounted
 # Instance ids of balls the sweep skips until the cursor leaves them.
 var _balls_under_cursor: Array[int] = []
 
+var _last_position: Vector2
 
-## Skips the balls under [param cursor_position], in place of any skipped before.
-func skip_under(cursor_position: Vector2) -> void:
+
+## Starts the next sweep from [param cursor_position], skipping the balls already under it.
+func start_from(cursor_position: Vector2) -> void:
+	_last_position = cursor_position
 	_balls_under_cursor.clear()
 
 	for ball: Ball in _touched(cursor_position, cursor_position):
 		_balls_under_cursor.append(ball.get_instance_id())
 
 
-## The balls newly reached between two cursor positions, nearest to [param from] first.
-func reached(from: Vector2, to: Vector2) -> Array[Ball]:
-	var balls: Array[Ball] = _touched(from, to).filter(
+## The balls newly reached on the way to [param cursor_position], the first reached first.
+func reached(cursor_position: Vector2) -> Array[Ball]:
+	var balls: Array[Ball] = _touched(_last_position, cursor_position).filter(
 		func(ball: Ball) -> bool: return not _balls_under_cursor.has(ball.get_instance_id())
 	)
 
 	balls.sort_custom(
 		func(first: Ball, second: Ball) -> bool:
 			return (
-				first.global_position.distance_squared_to(from)
-				< second.global_position.distance_squared_to(from)
+				first.global_position.distance_squared_to(_last_position)
+				< second.global_position.distance_squared_to(_last_position)
 			)
 	)
 
