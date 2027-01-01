@@ -112,6 +112,9 @@ jobs:
       - name: ruff
         run: git ls-files -z '*.py' ':(exclude)addons' | xargs -0 ruff check
 
+      - name: ruff format
+        run: git ls-files -z '*.py' ':(exclude)addons' | xargs -0 ruff format --check
+
       - name: blank line rules for shell and python
         run: git ls-files -z '*.sh' '*.py' ':(exclude)addons' | xargs -0 python3 .ci/gdscript/check_gd_spacing.py
 
