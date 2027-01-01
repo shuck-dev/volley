@@ -10,6 +10,9 @@ const HIGH_ARRIVAL_Y := 100.0
 const TRACK_DELTA := 1.0 / 60.0
 const PADDLE_SPEED := 560.0
 const DESCENT_FRAMES := 90
+const WAITING_START_Y := 100.0
+const WAITING_FRAMES := 300
+const LANDED_Y := BOTTOM_BOUND_Y + 0.14
 const FLOOR_BOUND_Y := 265.0
 const RESTING_OVERSHOOT_Y := FLOOR_BOUND_Y + 0.4
 const LOW_ARRIVAL_Y := 361.3
@@ -125,6 +128,39 @@ func test_sam_clears_low_stance_when_paddle_is_airborne() -> void:
 	_controller._track(FlightPrediction.Arrival.new(BELOW_BOUND_ARRIVAL_Y, 0.5), TRACK_DELTA)
 
 	assert_false(_paddle.wants_low_stance)
+
+
+func test_sam_stays_crouched_when_low_ball_is_no_longer_approaching() -> void:
+	_controller._begin_approach(_ball)
+	_controller._track(FlightPrediction.Arrival.new(BELOW_BOUND_ARRIVAL_Y, 0.5), TRACK_DELTA)
+
+	_controller._wait_for_ball(TRACK_DELTA)
+
+	assert_true(_paddle.wants_low_stance)
+
+
+func test_sam_comes_to_rest_when_waiting_for_ball() -> void:
+	var paddle: DescendingStubPaddle = autofree(DescendingStubPaddle.new())
+	paddle.position = Vector2(0.0, WAITING_START_Y)
+
+	var controller := _make_controller(paddle)
+
+	for _frame in WAITING_FRAMES:
+		controller._drift_to(0.0, TRACK_DELTA)
+
+	assert_lt(paddle.position.y, WAITING_START_Y, "Sam leaves his starting height")
+	assert_eq(paddle.velocity.y, 0.0, "Sam stops at his waiting spot")
+
+
+func test_sam_stays_on_ground_when_waiting_spot_is_floor() -> void:
+	var paddle: DescendingStubPaddle = autofree(DescendingStubPaddle.new())
+	paddle.position = Vector2(0.0, LANDED_Y)
+
+	var controller := _make_controller(paddle)
+
+	controller._drift_to(BOTTOM_BOUND_Y, TRACK_DELTA)
+
+	assert_true(paddle.is_grounded())
 
 
 func test_sam_descends_to_ground_and_crouches_for_below_bound_arrival() -> void:

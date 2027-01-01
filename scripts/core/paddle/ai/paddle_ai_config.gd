@@ -18,8 +18,11 @@ extends Resource
 ## How fast the paddle gains or sheds speed while tracking, in pixels per second squared.
 @export_range(1.0, 10000.0, 1.0, "or_greater") var tracking_acceleration: float = 1000.0
 
-## Pixels from its target at which a tracking paddle comes to rest.
+## Pixels from its target at which the paddle comes to rest.
 @export var snap_threshold: float = 8.0
+
+## Seconds a low crouch lasts once the paddle has no ball to approach.
+@export var crouch_hold_seconds := 1.0
 
 @export_group("Waiting")
 ## Seconds of a ball's flight across the court and back followed to choose where to wait for it.
@@ -31,5 +34,5 @@ extends Resource
 ## Speed of the drift to the waiting spot, as a fraction of tracking speed.
 @export var waiting_drift_scale: float = 0.25
 
-## Lerp factor for drift velocity changes.
-@export_range(0.01, 1.0) var waiting_drift_smoothing: float = 0.025
+## How fast the drift gains or sheds speed, in pixels per second squared.
+@export_range(1.0, 10000.0, 1.0, "or_greater") var waiting_acceleration: float = 600.0
