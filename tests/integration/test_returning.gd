@@ -19,7 +19,7 @@ func after_each() -> void:
 	await get_tree().process_frame
 
 
-func test_reopen_game_and_see_soul_earned_while_closed() -> void:
+func test_reopen_game_and_see_soul_earned_while_closed_and_ball_in_play() -> void:
 	BallManager.activate(BallManager.take("ball_alpha"))
 
 	# One soul a second, so the soul paid is the seconds away.

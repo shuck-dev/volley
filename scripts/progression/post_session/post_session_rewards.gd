@@ -43,7 +43,7 @@ static func pay() -> int:
 	return soul
 
 
-# The balls are in the order Sam played them, so the first ones are those he missed.
+# Balls already in play come before the ones the feeder served, so the misses fall on them first.
 static func _leave_balls(played: Array[String], misses: int) -> void:
 	for index in played.size():
 		if index < misses:

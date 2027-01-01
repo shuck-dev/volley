@@ -17,7 +17,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	var ball_count: int = BallTracker.count_owned_balls_in_play()
 
-	# Without the dog, time away is paid for play, so idle time here would lower the pay twice.
+	# Time away mostly pays for play alone, so idle time here would lower the pay twice.
 	if ball_count == 0:
 		return
 
