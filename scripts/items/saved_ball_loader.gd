@@ -6,14 +6,17 @@ extends RefCounted
 ## Gap between the centres of balls set down side by side, just over a ball's width.
 const SPREAD_GAP := 24.0
 
-## How many missed balls lie side by side before the next row.
-const SPREAD_COLUMNS := 5
+## How many balls lie side by side before the next row.
+const SPREAD_COLUMNS := 3
 
-## Gap between the heights that balls come back into play at, so they do not touch.
-const SERVE_GAP := 60.0
+## The widest gap between balls coming back into play, so they reach Sam in turn.
+const SERVE_GAP_MAX := 160.0
+
+## The stretch of court that balls coming back into play share, all of it ahead of Sam.
+const SERVE_SPAN := 1100.0
 
 
-## Brings back every saved ball, each in play, at rest or in the feeder.
+## Brings back every ball saved on the court or in the venue.
 static func load_balls(court: Court) -> void:
 	var in_play: Array[String] = BallManager.get_balls_in(Placement.Location.ON_COURT)
 
@@ -29,7 +32,7 @@ static func load_balls(court: Court) -> void:
 
 	# Without autoplay, nobody would be ready to hit a ball already in play.
 	if UpgradeManager.is_owned(UpgradeManager.AUTOPLAY_KEY):
-		_bring_into_play(in_play, court.global_position)
+		_bring_into_play(in_play, court.returning_ball_spawn.global_position)
 	else:
 		beside_sam = in_play + beside_sam
 
@@ -52,9 +55,12 @@ static func spread_position(centre: Vector2, index: int, count: int) -> Vector2:
 	return centre + Vector2(columns_from_centre, -row) * SPREAD_GAP
 
 
-static func _bring_into_play(keys: Array[String], court_centre: Vector2) -> void:
+# Serves head for the wall, so a ball further from it comes back to Sam later.
+static func _bring_into_play(keys: Array[String], first_position: Vector2) -> void:
+	var gap: float = minf(SERVE_GAP_MAX, SERVE_SPAN / maxi(keys.size(), 1))
+
 	for index in keys.size():
-		var position: Vector2 = court_centre + Vector2(0.0, -SERVE_GAP * index)
+		var position: Vector2 = first_position + Vector2.LEFT * gap * index
 
 		BallTracker.bring_into_play(keys[index], position, BallManager.get_serve_velocity())
 
@@ -71,16 +77,16 @@ static func _stack(keys: Array[String], bottom: Vector2) -> void:
 
 # A ball missed while the game was closed, or still rolling as it closed, has no spot of its own.
 static func _rest_where_left(keys: Array[String], missed_ball_point: Vector2) -> void:
-	var missed: Array[String] = []
+	var unplaced: Array[String] = []
 
 	for key in keys:
 		if BallManager.has_venue_position(key):
 			_rest_at(key, BallManager.get_venue_position(key))
 		else:
-			missed.append(key)
+			unplaced.append(key)
 
-	for index in missed.size():
-		_rest_at(missed[index], spread_position(missed_ball_point, index, missed.size()))
+	for index in unplaced.size():
+		_rest_at(unplaced[index], spread_position(missed_ball_point, index, unplaced.size()))
 
 
 static func _rest_at(key: String, position: Vector2) -> void:
