@@ -138,6 +138,7 @@ func test_tap_turns_feeder_knob() -> void:
 
 func test_touch_drag_carries_ball_to_court() -> void:
 	VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
+	VenueTestHelpers.own_upgrades([UpgradeManager.PLUCK_KEY] as Array[StringName])
 
 	var venue: Venue = await VenueTestHelpers.open_venue(self)
 	var court: Court = VenueTestHelpers.find_in_venue(venue, "Court")
@@ -221,7 +222,10 @@ func test_touch_drag_buys_shop_ball_and_drops_it_on_court() -> void:
 
 func test_touch_drag_takes_kit_ball_to_court() -> void:
 	VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
-	VenueTestHelpers.own_upgrades([BallKit.KIT_SIZE_UPGRADE] as Array[StringName])
+
+	VenueTestHelpers.own_upgrades(
+		[BallKit.KIT_SIZE_UPGRADE, UpgradeManager.PLUCK_KEY] as Array[StringName]
+	)
 
 	var venue: Venue = await VenueTestHelpers.open_venue(self)
 	var court: Court = VenueTestHelpers.find_in_venue(venue, "Court")
@@ -248,7 +252,10 @@ func test_touch_drag_takes_kit_ball_to_court() -> void:
 
 func test_touch_drag_takes_feeder_ball_to_court() -> void:
 	VenueTestHelpers.prepare_world(self, [BallTestHelpers.make_ball_item("ball_alpha")])
-	VenueTestHelpers.own_upgrades([UpgradeManager.FEEDER_KEY] as Array[StringName])
+
+	VenueTestHelpers.own_upgrades(
+		[UpgradeManager.FEEDER_KEY, UpgradeManager.PLUCK_KEY] as Array[StringName]
+	)
 
 	var venue: Venue = await VenueTestHelpers.open_venue(self)
 	var court: Court = VenueTestHelpers.find_in_venue(venue, "Court")

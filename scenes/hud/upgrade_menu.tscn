@@ -34,6 +34,7 @@
 [ext_resource type="Resource" uid="uid://bvxdk8xfawvxl" path="res://resources/upgrades/scoreboard/scoreboard_digits_3.tres" id="scoreboard_digits_3"]
 [ext_resource type="Resource" uid="uid://bcnrd61veow8e" path="res://resources/upgrades/sam/ball_levitation_2.tres" id="ball_levitation_2"]
 [ext_resource type="Resource" uid="uid://bwg7uikhrfbp3" path="res://resources/upgrades/sam/ball_levitation_3.tres" id="ball_levitation_3"]
+[ext_resource type="Resource" uid="uid://mk7pbn0auuu3" path="res://resources/upgrades/hand/pluck.tres" id="pluck"]
 [ext_resource type="PackedScene" uid="uid://byjpf1depjr7c" path="res://scenes/hud/upgrade_hover_card.tscn" id="20_card"]
 
 [node name="UpgradeMenu" type="Control" unique_id=410774462 node_paths=PackedStringArray("close_button", "screen", "soul_label")]
@@ -132,6 +133,10 @@ upgrade = ExtResource("u0_movement_speed")
 [node name="ReturnAngleNode" parent="Screen/Graph/Board" unique_id=1039437551 instance=ExtResource("6_node")]
 layout_mode = 0
 upgrade = ExtResource("u1_return_angle")
+
+[node name="PluckNode" parent="Screen/Graph/Board" unique_id=1465603970 instance=ExtResource("6_node")]
+layout_mode = 0
+upgrade = ExtResource("pluck")
 
 [node name="KitSizeNode" parent="Screen/Graph/Board" unique_id=1784203519 instance=ExtResource("6_node")]
 layout_mode = 0
