@@ -22,7 +22,7 @@ extends Resource
 @export var snap_threshold: float = 8.0
 
 ## Seconds a low crouch lasts once the paddle has no ball to approach.
-@export var crouch_hold_seconds := 0.6
+@export var crouch_hold_seconds := 1.0
 
 @export_group("Waiting")
 ## Seconds of a ball's flight across the court and back followed to choose where to wait for it.
