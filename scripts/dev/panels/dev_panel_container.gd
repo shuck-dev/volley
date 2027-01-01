@@ -85,7 +85,7 @@ func _build_tab_row() -> void:
 
 	pop_out_button.theme_type_variation = &"DebugPopOutButton"
 
-	tab_row.add_child(VSeparator.new())
+	_add_gap()
 
 	_clear_save_button = _add_button(
 		"Clear Save", "Click twice to wipe the save and start again", _on_clear_save_pressed
@@ -132,6 +132,13 @@ func _add_spacer() -> void:
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	tab_row.add_child(spacer)
+
+
+func _add_gap() -> void:
+	var gap := VSeparator.new()
+	gap.theme_type_variation = &"DebugGap"
+
+	tab_row.add_child(gap)
 
 
 func _add_commit_label() -> void:
