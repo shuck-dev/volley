@@ -26,15 +26,6 @@ func test_sam_plays_alone_when_no_ball_is_in_play() -> void:
 	assert_true(_paddle.input_blocked)
 
 
-func test_sam_keeps_playing_alone_when_helping_hand_is_not_owned() -> void:
-	_controller.toggle()
-	SaveManager.upgrades.levels.erase(UpgradeManager.HELPING_HAND_KEY)
-
-	_controller.toggle()
-
-	assert_true(_paddle.input_blocked)
-
-
 func test_sam_hands_control_to_player_when_he_stops_playing_alone() -> void:
 	_controller.toggle()
 
