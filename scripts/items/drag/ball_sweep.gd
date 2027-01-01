@@ -18,21 +18,11 @@ func start_from(cursor_position: Vector2) -> void:
 		_balls_under_cursor.append(ball.get_instance_id())
 
 
-## The balls newly reached on the way to [param cursor_position], nearest the start first.
+## The balls newly reached on the way to [param cursor_position].
 func reached(cursor_position: Vector2) -> Array[Ball]:
-	var balls: Array[Ball] = _touched(_last_position, cursor_position).filter(
+	return _touched(_last_position, cursor_position).filter(
 		func(ball: Ball) -> bool: return not _balls_under_cursor.has(ball.get_instance_id())
 	)
-
-	balls.sort_custom(
-		func(first: Ball, second: Ball) -> bool:
-			return (
-				first.global_position.distance_squared_to(_last_position)
-				< second.global_position.distance_squared_to(_last_position)
-			)
-	)
-
-	return balls
 
 
 # Tests the whole path, so a fast cursor misses no ball.
