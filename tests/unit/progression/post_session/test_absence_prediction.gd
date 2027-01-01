@@ -27,6 +27,18 @@ func test_predicts_play_stops_when_last_ball_is_missed() -> void:
 	assert_eq(prediction.seconds_played, 300.0)
 
 
+func test_predicts_each_miss_at_rate_for_balls_still_up() -> void:
+	var two_balls := 2
+
+	_miss_record.record_time(two_balls, 50.0, HALF_LIFE)
+	_miss_record.record_miss(two_balls)
+
+	var prediction := AbsencePrediction.new(_miss_record, 1000.0, two_balls, 0)
+
+	# The first miss comes after 50 seconds with two up, the last after 100 more with one.
+	assert_eq(prediction.seconds_played, 150.0)
+
+
 func test_predicts_whole_absence_played_when_no_miss_is_known() -> void:
 	var prediction := AbsencePrediction.new(MissRecord.new(), 1000.0, ONE_BALL, 2)
 

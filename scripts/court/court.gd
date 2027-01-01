@@ -111,7 +111,9 @@ func _wire_paddle() -> void:
 
 func _set_up_ball_tracker() -> void:
 	BallTracker.set_court(self)
-	BallTracker.restore_resting_balls()
+
+	# The rest of the scene loads first, so the balls land among it.
+	SavedBallLoader.load_balls.call_deferred(starting_ball_point())
 
 
 func _restore_partner() -> void:

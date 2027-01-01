@@ -32,24 +32,17 @@ var _temporary_keys: Dictionary = {}
 var _miss_zones: Array[MissZone] = []
 var _player_paddle: Node2D
 var _ball_drop_point: Vector2
-var _starting_ball_point: Vector2
 
 
 func _ready() -> void:
 	SaveManager.save_cleared.connect(_on_save_cleared)
 
 
-## Pulls the scene-derived facts a Court owns, its ball points, bounds and player paddle.
+## Pulls the scene-derived facts a Court owns, its drop point, bounds and player paddle.
 func set_court(court: Court) -> void:
 	_court_bounds = court.bounds
 	_ball_drop_point = court.ball_drop_point()
-	_starting_ball_point = court.starting_ball_point()
 	_player_paddle = court.player_paddle
-
-
-## Brings back the saved resting balls once the frame ends, with the rest of the scene loaded.
-func restore_resting_balls() -> void:
-	_load_resting_balls.call_deferred()
 
 
 ## Live position of the player paddle.
@@ -73,10 +66,15 @@ func get_ball_drop_point() -> Vector2:
 ## Rests a ball on top of the stack next to Sam.
 func rest_next_to_sam(ball_key: String) -> void:
 	var stack_index: int = _balls.filter(is_on_stack).size()
-	var position: Vector2 = _stack_position(get_ball_drop_point(), stack_index)
+	var position: Vector2 = stack_position(get_ball_drop_point(), stack_index)
 
 	release_into_rest(ball_key, position, Vector2.ZERO)
 	BallManager.mark_loose_in_venue(ball_key, position)
+
+
+## Where the ball at [param stack_index] sits in a stack standing on [param bottom].
+func stack_position(bottom: Vector2, stack_index: int) -> Vector2:
+	return bottom + Vector2(0.0, -COURT_BALL_SPAWN_STACK_OFFSET * stack_index)
 
 
 ## Whether [param ball] is in [constant Ball.OUT_REST] in the column where balls stack next to Sam.
@@ -104,11 +102,13 @@ func count_balls_in_play() -> int:
 
 ## How many of the player's own balls are in play, leaving out temporary ones.
 func count_owned_balls_in_play() -> int:
-	return (
-		_balls
-		. filter(func(ball: Ball) -> bool: return ball.is_in_play() and not ball.is_temporary)
-		. size()
-	)
+	var count := 0
+
+	for ball in _balls:
+		if ball.is_in_play() and not ball.is_temporary:
+			count += 1
+
+	return count
 
 
 ## Returns the tracked Ball for the exact [param ball_key].
@@ -257,58 +257,6 @@ func _create_ball(ball_key: String, spawn_position: Vector2, initial_velocity: V
 	return ball
 
 
-func _load_resting_balls() -> void:
-	var stacked_keys: Array[String] = BallManager.get_balls_in(Placement.Location.ON_COURT)
-	var loose_keys: Array[String] = BallManager.get_balls_in(Placement.Location.LOOSE_IN_VENUE)
-
-	# Grabbing a loose ball stores it and drops its spot, so a save made mid-grab keeps it stored.
-	stacked_keys.append_array(BallManager.get_balls_in(Placement.Location.STORED))
-
-	if UpgradeManager.is_owned(UpgradeManager.FETCHER_DOG_KEY):
-		_load_fetched_balls(stacked_keys + loose_keys)
-
-		return
-
-	_load_court_balls(stacked_keys)
-	_load_loose_balls(loose_keys)
-
-
-func _load_fetched_balls(keys: Array[String]) -> void:
-	if not UpgradeManager.does_dog_refill_feeder():
-		_load_court_balls(keys)
-
-		return
-
-	for key in keys:
-		BallManager.load_into_feeder(key)
-
-
-func _stack_position(bottom: Vector2, stack_index: int) -> Vector2:
-	return bottom + Vector2(0.0, -COURT_BALL_SPAWN_STACK_OFFSET * stack_index)
-
-
-func _load_court_balls(keys: Array[String]) -> void:
-	# A new save's court loads before any play, so only starting balls are on it.
-	var bottom: Vector2 = _starting_ball_point if SaveManager.is_new_save else get_ball_drop_point()
-
-	for stack_index in keys.size():
-		var key: String = keys[stack_index]
-		var position: Vector2 = _stack_position(bottom, stack_index)
-
-		BallManager.mark_loose_in_venue(key, position)
-		_spawn_resting_ball(key, position)
-
-
-func _load_loose_balls(keys: Array[String]) -> void:
-	for key in keys:
-		_spawn_resting_ball(key, BallManager.get_venue_position(key, get_ball_drop_point()))
-
-
-func _spawn_resting_ball(ball_key: String, position: Vector2) -> void:
-	var ball := _create_ball(ball_key, position, Vector2.ZERO)
-	ball.enter_out_rest()
-
-
 func _detach(old_ball: Ball) -> void:
 	if old_ball == null:
 		return
@@ -370,7 +318,11 @@ func _on_ball_missed(ball: Ball) -> void:
 
 	ball_missed.emit(ball)
 
-	free_temporary.call_deferred(ball)
+	if ball.is_temporary:
+		free_temporary.call_deferred(ball)
+	else:
+		# Waiting for it to settle would save a missed ball as still in play.
+		BallManager.mark_loose_in_venue(ball.ball_key, ball.global_position)
 
 
 func _on_ball_play_state_changed(_state: Ball.PlayState) -> void:

@@ -9,7 +9,7 @@ var _misses: Dictionary[int, float] = {}
 
 ## Fades what is known for [param ball_count] by half per [param half_life], then counts the time.
 func record_time(ball_count: int, elapsed: float, half_life: float) -> void:
-	var kept: float = pow(0.5, elapsed / half_life)
+	var kept: float = PlayRateState.kept_share(elapsed, half_life)
 
 	_seconds[ball_count] = _seconds.get(ball_count, 0.0) * kept + elapsed
 	_misses[ball_count] = _misses.get(ball_count, 0.0) * kept
@@ -20,14 +20,23 @@ func record_miss(ball_count: int) -> void:
 	_misses[ball_count] = _misses.get(ball_count, 0.0) + 1.0
 
 
-## Misses per second with [param ball_count] balls in play, zero before any such play.
+## Misses per second at the measured count nearest [param ball_count], zero with none measured.
 func misses_per_second(ball_count: int) -> float:
-	var seconds: float = _seconds.get(ball_count, 0.0)
+	var nearest_count := 0
+
+	for measured_count: int in _seconds:
+		if (
+			nearest_count == 0
+			or absi(measured_count - ball_count) < absi(nearest_count - ball_count)
+		):
+			nearest_count = measured_count
+
+	var seconds: float = _seconds.get(nearest_count, 0.0)
 
 	if seconds <= 0.0:
 		return 0.0
 
-	return _misses.get(ball_count, 0.0) / seconds
+	return _misses.get(nearest_count, 0.0) / seconds
 
 
 ## Forgets every measurement.

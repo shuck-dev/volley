@@ -6,7 +6,7 @@ extends RefCounted
 ## Seconds until the last ball is missed, or the whole absence when one is still up.
 var seconds_played := 0.0
 
-## Balls the feeder served, one for each miss it could replace.
+## Loaded balls the feeder serves while the game is closed.
 var loaded_used := 0
 
 
