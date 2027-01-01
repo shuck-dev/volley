@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gdscript"))
 
 import check_gd_spacing as check
-from spacing import declarations
+from spacing import declarations, function_bodies
 
 
 def inserts(source):
@@ -158,6 +158,24 @@ class SpacedLocalSpreadDeclarations(unittest.TestCase):
         )
 
         self.assertEqual(inserts(source), [])
+
+
+class GroupedAwaits(unittest.TestCase):
+    def find_in_body(self, *body):
+        return function_bodies.find_inserts(
+            ["func _ready() -> void:", *[f"\t{line}" for line in body]]
+        )
+
+    def test_consecutive_awaits_may_stay_together(self):
+        self.assertEqual(self.find_in_body("await click(first)", "await click(second)"), [])
+
+    def test_await_after_another_statement_needs_blank_above(self):
+        self.assertEqual(self.find_in_body("step()", "await click(first)"), [2])
+
+    def test_await_after_nested_await_needs_blank_above(self):
+        found = self.find_in_body("if ready:", "\tawait click(first)", "await click(second)")
+
+        self.assertEqual(found, [3])
 
 
 class FixesLocalSpreadDeclarations(unittest.TestCase):
