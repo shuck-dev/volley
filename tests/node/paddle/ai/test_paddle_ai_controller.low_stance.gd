@@ -12,6 +12,7 @@ const PADDLE_SPEED := 560.0
 const DESCENT_FRAMES := 90
 const WAITING_START_Y := 100.0
 const WAITING_FRAMES := 300
+const LANDED_Y := BOTTOM_BOUND_Y + 0.14
 const FLOOR_BOUND_Y := 265.0
 const RESTING_OVERSHOOT_Y := FLOOR_BOUND_Y + 0.4
 const LOW_ARRIVAL_Y := 361.3
@@ -36,11 +37,6 @@ var _ball: Ball
 
 class BaseStubPaddle:
 	extends Paddle
-
-	var swinging_low := false
-
-	func is_swinging_low() -> bool:
-		return swinging_low
 
 	func low_stance_offset_y() -> float:
 		return LOW_STANCE_OFFSET_Y
@@ -134,18 +130,18 @@ func test_sam_clears_low_stance_when_paddle_is_airborne() -> void:
 	assert_false(_paddle.wants_low_stance)
 
 
-func test_sam_stays_crouched_when_low_swing_is_still_playing() -> void:
-	_paddle.wants_low_stance = true
-	_paddle.swinging_low = true
+func test_sam_stays_crouched_when_low_ball_has_just_been_hit() -> void:
+	_crouch_for_low_ball()
 
 	_controller._wait_for_ball(TRACK_DELTA)
 
 	assert_true(_paddle.wants_low_stance)
 
 
-func test_sam_stands_when_low_swing_has_finished() -> void:
-	_paddle.wants_low_stance = true
+func test_sam_stands_when_crouch_hold_has_passed() -> void:
+	_crouch_for_low_ball()
 
+	_controller._wait_for_ball(_controller.config.crouch_hold_seconds)
 	_controller._wait_for_ball(TRACK_DELTA)
 
 	assert_false(_paddle.wants_low_stance)
@@ -162,6 +158,17 @@ func test_sam_comes_to_rest_when_waiting_for_ball() -> void:
 
 	assert_lt(paddle.position.y, WAITING_START_Y, "Sam leaves his starting height")
 	assert_eq(paddle.velocity.y, 0.0, "Sam stops at his waiting spot")
+
+
+func test_sam_stays_on_ground_when_waiting_spot_is_floor() -> void:
+	var paddle: DescendingStubPaddle = autofree(DescendingStubPaddle.new())
+	paddle.position = Vector2(0.0, LANDED_Y)
+
+	var controller := _make_controller(paddle)
+
+	controller._drift_to(BOTTOM_BOUND_Y, TRACK_DELTA)
+
+	assert_true(paddle.is_grounded())
 
 
 func test_sam_descends_to_ground_and_crouches_for_below_bound_arrival() -> void:
@@ -189,6 +196,11 @@ func test_sam_reaches_low_ball_when_paddle_rests_below_floor_bound() -> void:
 	var arrival := FlightPrediction.Arrival.new(LOW_ARRIVAL_Y, CONTACT_SECONDS)
 
 	assert_true(controller._can_reach(autofree(RadiusStubBall.new()), arrival))
+
+
+func _crouch_for_low_ball() -> void:
+	_controller._begin_approach(_ball)
+	_controller._track(FlightPrediction.Arrival.new(BELOW_BOUND_ARRIVAL_Y, 0.5), TRACK_DELTA)
 
 
 func _make_controller(paddle: Paddle) -> SoloController:

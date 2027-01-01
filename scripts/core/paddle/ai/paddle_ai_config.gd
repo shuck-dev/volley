@@ -21,6 +21,9 @@ extends Resource
 ## Pixels from its target at which the paddle comes to rest.
 @export var snap_threshold: float = 8.0
 
+## Seconds the paddle stays crouched after a low ball, unless another one approaches.
+@export var crouch_hold_seconds := 0.6
+
 @export_group("Waiting")
 ## Seconds of a ball's flight across the court and back followed to choose where to wait for it.
 @export var return_prediction_seconds := 15.0
