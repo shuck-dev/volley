@@ -2,8 +2,8 @@ name: Bug Bot
 
 # On a schedule or by hand, as a pull_request trigger would expose the Linear and Claude secrets to contributors.
 on:
-  # One start a night, so one bug, off the hour, when GitHub delays scheduled runs the most.
-  # It is early enough that a start hours late still falls in the night.
+  # One start a night, so one bug, just after the hour because GitHub delays runs most on it.
+  # It starts at eleven, so that a start a few hours late still falls in the night.
   schedule:
     - cron: "7 23 * * *"
       timezone: "Europe/London"
