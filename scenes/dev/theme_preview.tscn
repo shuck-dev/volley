@@ -13,7 +13,7 @@
 offset_right = 840.0
 offset_bottom = 408.0
 theme = ExtResource("1_theme")
-color = Color(0.46, 0.6, 0.4, 1)
+color = Color(0.5, 0.5, 0.5, 1)
 
 [node name="UpgradeHeader" type="Control" parent="." unique_id=1291840372]
 clip_contents = true
