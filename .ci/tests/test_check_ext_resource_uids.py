@@ -15,9 +15,10 @@ import check_ext_resource_uids as check
 
 class KeepsPathsInsideProject(unittest.TestCase):
     def report_on(self, target_from):
-        """Return the check's result and report for a scene whose resource lives outside the project."""
+        """Return the check's result and report for a
+        scene whose resource lives outside the project."""
 
-        # A commit hook exports GIT_DIR and its index, which would point these commands at the real repository.
+        # A commit hook's GIT_DIR and index would point these commands at the real repository.
         environment = {
             name: value for name, value in os.environ.items() if not name.startswith("GIT_")
         }
@@ -29,7 +30,10 @@ class KeepsPathsInsideProject(unittest.TestCase):
             Path(f"{outside}.uid").write_text("uid://outside")
             project = Path(folder) / "project"
             project.mkdir()
-            line = f'[ext_resource type="Script" uid="uid://declared" path="res://{target_from(outside)}" id="1"]\n'
+            line = (
+                '[ext_resource type="Script" uid="uid://declared" '
+                f'path="res://{target_from(outside)}" id="1"]\n'
+            )
             (project / "scene.tscn").write_text(line)
             subprocess.run(["git", "init", "-q"], cwd=project, check=True)
             subprocess.run(["git", "add", "scene.tscn"], cwd=project, check=True)

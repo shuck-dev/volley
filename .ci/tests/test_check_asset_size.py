@@ -20,7 +20,7 @@ class RepositoryCase(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.repository = Path(folder.name)
 
-        # A commit hook exports GIT_DIR and its index, which would point these commands at the real repository.
+        # A commit hook's GIT_DIR and index would point these commands at the real repository.
         self.environment = {
             name: value for name, value in os.environ.items() if not name.startswith("GIT_")
         }

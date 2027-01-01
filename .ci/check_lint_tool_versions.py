@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Fail when an installed lint tool's version differs from the one requirements-lint.txt pins for CI."""
+"""Fail when an installed lint tool's version differs
+from the one requirements-lint.txt pins for CI."""
 
 import re
 import shutil

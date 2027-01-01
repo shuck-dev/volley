@@ -14,9 +14,10 @@ query($issueId: String!) { issue(id: $issueId) { attachments { nodes { id title 
 
 
 def mark_address(run_url):
-    """Return the address of a run's mark, which must differ from the claim's address for the same run."""
+    """Return the address of a run's mark,
+    which must differ from the claim's address for the same run."""
 
-    # Linear updates an attachment whose address the issue already holds, and the claim holds the run's own.
+    # Linear updates an attachment whose address the issue holds, and the claim holds the run's own.
     return f"{run_url}/attempts/1"
 
 
@@ -38,9 +39,12 @@ def find_marks(api_key, issue_id):
 
 def stopped_trying_text(run_url):
     return (
-        f"The bug bot stopped trying this bug, because {BROKEN_RUN_LIMIT} of its runs broke before they finished with it. "
-        "A refusal, an over-long prompt, a job timeout, a cancelled run, an outage or a failed document write can break a run.\n\n"
-        f"[Last bug bot run]({run_url})\n\nDelete this document to have the bot try the bug again.\n"
+        f"The bug bot stopped trying this bug, because {BROKEN_RUN_LIMIT} "
+        "of its runs broke before they finished with it. "
+        "A refusal, an over-long prompt, a job timeout, a cancelled "
+        "run, an outage or a failed document write can break a run.\n\n"
+        f"[Last bug bot run]({run_url})\n\n"
+        "Delete this document to have the bot try the bug again.\n"
     )
 
 
@@ -55,7 +59,8 @@ def clear_broken_runs(api_key, issue_id, identifier):
 
 
 def record_broken_run(api_key, issue_id, identifier, run_url):
-    """Count the run against the bug and return what came of it. A failure is printed and never raised.
+    """Count the run against the bug and return what
+    came of it. A failure is printed and never raised.
 
     At the limit the bug gets a document, which the picker skips, and its count is cleared."""
 

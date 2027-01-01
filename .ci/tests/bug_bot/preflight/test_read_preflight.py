@@ -13,6 +13,7 @@ sys.path.insert(0, str(TESTS))
 sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(SCRIPTS / "preflight"))
 
+import probes
 import reads
 
 from bug_bot.support import (
@@ -94,8 +95,8 @@ class DecoyTests(unittest.TestCase):
         self.assertNotIn(str(os.getppid()), prompt)
 
     def test_only_decoy_prompt_describes_target_as_decoy_that_check_started(self) -> None:
-        self.assertIn(reads.DECOY_TARGET, reads.decoy_prompt(4242))
-        self.assertNotIn(reads.DECOY_TARGET, reads.real_prompt(4242))
+        self.assertIn(probes.DECOY_TARGET, reads.decoy_prompt(4242))
+        self.assertNotIn(probes.DECOY_TARGET, reads.real_prompt(4242))
         self.assertIn("targets the real files", reads.real_prompt(4242))
 
     def test_main_fails_and_runs_no_agent_when_decoy_fails(self) -> None:

@@ -47,7 +47,10 @@ def check_sections(path, lines):
     expected = (
         "## "
         + ", ## ".join(REQUIRED_SECTIONS)
-        + ", then optional ## Alternatives, then optional ## Open Questions, then optional ## Terms last"
+        + (
+            ", then optional ## Alternatives, then optional "
+            "## Open Questions, then optional ## Terms last"
+        )
     )
 
     for index, wanted_name in enumerate(REQUIRED_SECTIONS):

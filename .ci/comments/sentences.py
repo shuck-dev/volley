@@ -72,7 +72,8 @@ def find_semicolons(lines, path):
 
 
 def has_prose_colon(comment):
-    """Whether a comment match holds a colon outside a code span, BBCode span, URL, digits and todo marker."""
+    """Whether a comment match holds a colon outside a code span,
+    BBCode span, URL, digits and todo marker."""
     prose = TODO_MARKER.sub("", CODE_SPAN.sub("", comment.group(3)), count=1)
 
     if comment.group(2) == "##":

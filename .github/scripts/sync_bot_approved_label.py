@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Make the zaphod-approved label match the volley-reviewer bot's latest verdict on the PR's current head.
-# It decides from the PR state alone so a re-run changes nothing, and reads PR, REPO, BOT_LOGIN and GH_TOKEN from the environment.
+# Make the zaphod-approved label match the volley-reviewer bot's latest verdict on the PR's head.
+# Only the PR state decides, so re-runs are safe. Reads environment PR, REPO, BOT_LOGIN, GH_TOKEN.
 import os
 import re
 import sys

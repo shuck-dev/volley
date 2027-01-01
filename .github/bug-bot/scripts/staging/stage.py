@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Stage the memory, skills and agents the bug bot may read into a folder that becomes its working folder.
-Usage: stage.py <volley-ai checkout> <staged folder> [<fix model>]. Nothing outside the lists below is copied."""
+"""Stage the memory, skills and agents the bug bot may
+read into a folder that becomes its working folder.
+Usage: stage.py <volley-ai checkout> <staged folder> [<fix model>].
+Nothing outside the lists below is copied."""
 
 import json
 import shutil
@@ -44,7 +46,8 @@ def stage_tools():
 
 
 def point_at_staged_copy(text, staged_dir):
-    """Rewrite the dispatcher's local checkout path to the staged folder, so a path a skill names resolves."""
+    """Rewrite the dispatcher's local checkout path to the staged folder,
+    so a path a skill names resolves."""
 
     return text.replace(f"{DISPATCHER_VOLLEY_AI_PATH}/", f"{staged_dir}/")
 
@@ -65,7 +68,8 @@ def split_frontmatter(text):
 
 
 def agent_definition(text, allowed_tools):
-    """Build the --agents entry, keeping only the allowed tools and adding StructuredOutput for --json-schema."""
+    """Build the --agents entry, keeping only the allowed
+    tools and adding StructuredOutput for --json-schema."""
 
     fields, body = split_frontmatter(text)
     tools = [tool.strip() for tool in fields["tools"].split(",") if tool.strip() in allowed_tools]
@@ -136,7 +140,8 @@ def main():
 
     (staged_dir / AGENTS_FILE).write_text(json.dumps(agents))
     print(
-        f"Staged {len(SKILLS)} skills, {len(TRUNKS)} trunks and {len(agents)} agents into {staged_dir}."
+        f"Staged {len(SKILLS)} skills, {len(TRUNKS)} trunks "
+        f"and {len(agents)} agents into {staged_dir}."
     )
 
     return 0

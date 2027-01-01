@@ -25,7 +25,8 @@ class PickTests(unittest.TestCase):
     def run_pick(self, dry_run, claim_success=True, issues=None, wanted="", open_pull_requests=0):
         """Run pick.main() over the given candidates and return its exit code.
 
-        The sent claims and whether pick.json was written stay on self.mutations and self.wrote_pick, also when main raises."""
+        The sent claims and whether pick.json was written stay on
+        self.mutations and self.wrote_pick, also when main raises."""
 
         self.mutations = []
         candidates = (

@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
-"""Check or fix the blank-line rules in GDScript function bodies, above documented and commented members, around assert blocks, after var-built steps, around tree entry, around statements that span several lines, and after the file doc.
-Shell and Python files get the shorter rule: a blank line above a control keyword that follows another statement in its block.
+"""Check or fix the blank-line rules in GDScript function bodies, above documented
+and commented members, around assert blocks, after var-built steps, around tree
+entry, around statements that span several lines, and after the file doc.
+Shell and Python files get the shorter rule: a blank line above
+a control keyword that follows another statement in its block.
 """
 
 import sys

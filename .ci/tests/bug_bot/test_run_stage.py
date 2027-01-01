@@ -72,7 +72,10 @@ class RunStageTests(unittest.TestCase):
                 "message": {"content": [{"type": "text", "text": "Likely in ball.gd"}]},
             }
         )
-        script = f"import time; print({notes!r}, flush=True); print('cut off', end='', flush=True); time.sleep(60)"
+        script = (
+            f"import time; print({notes!r}, flush=True); "
+            "print('cut off', end='', flush=True); time.sleep(60)"
+        )
 
         with tempfile.TemporaryDirectory() as folder:
             prompt = Path(folder) / "prompt.md"
@@ -112,7 +115,10 @@ class RunStageTests(unittest.TestCase):
 
 class StageTests(unittest.TestCase):
     def test_agent_definition_keeps_only_stage_tools(self) -> None:
-        text = "---\nname: x\ndescription: Finds causes.\ntools: Read, Bash, Grep\nmodel: sonnet\n---\n\nBody."
+        text = (
+            "---\nname: x\ndescription: Finds causes.\n"
+            "tools: Read, Bash, Grep\nmodel: sonnet\n---\n\nBody."
+        )
 
         self.assertEqual(
             stage.agent_definition(text, ["Read", "Grep"]),

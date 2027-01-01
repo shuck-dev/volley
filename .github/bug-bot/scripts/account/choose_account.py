@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Run a job's preflights on the account whose token the step holds, naming the account for the later steps.
-Usage: choose_account.py <preflight>... with ACCOUNT set to main or fallback. Only main can switch."""
+"""Run a job's preflights on the account whose token the step holds,
+naming the account for the later steps.
+Usage: choose_account.py <preflight>... with ACCOUNT
+set to main or fallback. Only main can switch."""
 
 import os
 import subprocess

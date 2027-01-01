@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Hold a patch to the repository's own commit checks, by running lefthook over it in a clean checkout.
-Usage: code_rules.py <patch file> <proof file>, run from that checkout. It adds any broken rule to the proof file."""
+"""Hold a patch to the repository's own commit checks,
+by running lefthook over it in a clean checkout.
+Usage: code_rules.py <patch file> <proof file>,
+run from that checkout. It adds any broken rule to the proof file."""
 
 import os
 import re
@@ -16,7 +18,8 @@ from workspace_edits import run
 
 # These start Godot on the patch's code, which only the sealed container may do.
 RUNS_THE_CODE = ("gut", "script-warnings")
-# Ruff and shellcheck obey settings beside the files they read, and a hostile one could name any file on the machine.
+# Ruff and shellcheck obey settings beside the files they read.
+# A hostile one could name any file on the machine.
 OBEYS_SETTINGS = ("ruff", "ruff-format", "shellcheck")
 # These check files no fix can change, or need a tool this job does not install.
 NOT_NEEDED = ("ci-tests", "gitleaks", "pip-audit")
@@ -36,7 +39,8 @@ def readable(output):
 
 
 def broken_rules(checkout, patch_file):
-    """Apply the patch without its proof test, and return the rules it breaks, empty when it breaks none.
+    """Apply the patch without its proof test,
+    and return the rules it breaks, empty when it breaks none.
 
     Lefthook formats the checkout's copy as it goes, so formatting is never one of them."""
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check that a test file under tests/unit or tests/node is named after the script it tests.
-The name is test_<script>.gd or test_<script>.<concern>.gd, where <script> is the stem of a .gd file under scripts/."""
+The name is test_<script>.gd or test_<script>.<concern>.gd,
+where <script> is the stem of a .gd file under scripts/."""
 
 import re
 import sys

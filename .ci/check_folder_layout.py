@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Reject a folder that holds more than ten direct files of any type.
-Sidecars, files in the repository root, addons, .github/workflows and docs/spikes do not count, subfolder files count toward their own folder, and only folders a change touches are checked."""
+Sidecars, files in the repository root, addons, .github/workflows and docs/spikes do not count,
+subfolder files count toward their own folder, and only folders a change touches are checked."""
 
 import collections
 import os

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Show the diagnosis in the job summary and, on a real run, write it to Linear as a document on the issue."""
+"""Show the diagnosis in the job summary and, on a real run,
+write it to Linear as a document on the issue."""
 
 import json
 import os
@@ -56,15 +57,18 @@ def diagnosis_body(run):
     verdict = reproduction_verdict(output)
 
     return (
-        f"Root cause location:\n\n{fenced(output['location'])}\n\nSummary:\n\n{fenced(output['summary'])}\n\n"
+        f"Root cause location:\n\n{fenced(output['location'])}\n"
+        f"\nSummary:\n\n{fenced(output['summary'])}\n\n"
         f"Reproduction:\n\n{fenced(output['reproduction'])}\n\n{verdict}"
     )
 
 
 def usage_line(usage):
     return (
-        f"{usage.get('input_tokens', 0)} input, {usage.get('cache_creation_input_tokens', 0)} cache written, "
-        f"{usage.get('cache_read_input_tokens', 0)} cache read, {usage.get('output_tokens', 0)} output tokens"
+        f"{usage.get('input_tokens', 0)} input, "
+        f"{usage.get('cache_creation_input_tokens', 0)} cache written, "
+        f"{usage.get('cache_read_input_tokens', 0)} cache "
+        f"read, {usage.get('output_tokens', 0)} output tokens"
     )
 
 
@@ -81,16 +85,23 @@ def is_withheld(pick, run):
 
 
 def summary_text(pick, run, dry_run):
-    usage = f"Billable tokens: {run['billable_tokens']}. First turn: {usage_line(run['first_turn_usage'])}."
+    usage = (
+        f"Billable tokens: {run['billable_tokens']}. First "
+        f"turn: {usage_line(run['first_turn_usage'])}."
+    )
 
     if is_withheld(pick, run):
         return f"{heading(dry_run)}\n\n{WITHHELD_NOTE}\n\n{usage}\n"
 
-    return f"{heading(dry_run)}\n\nIssue title:\n\n{fenced(pick['title'])}\n\n{diagnosis_body(run)}\n\n{usage}\n"
+    return (
+        f"{heading(dry_run)}\n\nIssue title:\n\n"
+        f"{fenced(pick['title'])}\n\n{diagnosis_body(run)}\n\n{usage}\n"
+    )
 
 
 def fix_was_cut_short(run, attempts, is_second_owed):
-    """Return whether a bug handed to the fix stage lacks an attempt it was owed, or its last one says nothing about it."""
+    """Return whether a bug handed to the fix stage lacks an attempt it was owed,
+    or its last one says nothing about it."""
 
     if not is_handed_off(run):
         return False
@@ -136,14 +147,16 @@ def link_pull_request(api_key, pick, address):
 
 
 def settle_claim(pick, summary):
-    """Remove the bot's claim once the bug is where it belongs. The next run removes one that stays behind."""
+    """Remove the bot's claim once the bug is where it
+    belongs. The next run removes one that stays behind."""
 
     try:
         clear_claims(os.environ["LINEAR_API_KEY"], pick["id"])
     except RuntimeError as error:
         print(f"The claim on {pick['identifier']} stays until the next run: {error}")
         summary.write(
-            f"\nThe claim on {pick['identifier']} could not be removed, so the next run removes it.\n"
+            f"\nThe claim on {pick['identifier']} could "
+            "not be removed, so the next run removes it.\n"
         )
 
 
@@ -160,7 +173,8 @@ def release_bug(pick, summary, reason):
 
         if state_id != selection.DISPATCHED_STATE_ID or assignee_id is not None:
             summary.write(
-                f"\n{reason} {pick['identifier']} was changed by a person since the claim, so it was left as it is.\n"
+                f"\n{reason} {pick['identifier']} was changed by a "
+                "person since the claim, so it was left as it is.\n"
             )
             settle_claim(pick, summary)
 
@@ -169,7 +183,8 @@ def release_bug(pick, summary, reason):
         move_issue(api_key, pick["id"], pick["prior_state_id"])
     except Exception:
         summary.write(
-            f"\nCould not return {pick['identifier']} to its prior state. It stays in Dispatched until the next run returns it.\n"
+            f"\nCould not return {pick['identifier']} to its prior state. "
+            "It stays in Dispatched until the next run returns it.\n"
         )
         raise
 
@@ -211,7 +226,8 @@ def main():
 
         if missing:
             summary.write(
-                f"{heading(dry_run)}\n\nThe stage produced no run record, so there is no diagnosis. Missing: {', '.join(missing)}.\n"
+                f"{heading(dry_run)}\n\nThe stage produced no run record, "
+                f"so there is no diagnosis. Missing: {', '.join(missing)}.\n"
             )
 
             if dry_run:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Upload each changed sound with a waveform per head commit, and keep one table of them in a PR comment.
+# Upload each changed sound with a waveform per head commit, and keep one table in a PR comment.
 # Reads the environment post_asset_previews.py reads, and audio paths from argv[1].
 import hashlib
 import html
@@ -39,7 +39,10 @@ ANCHOR_UNSAFE_PATTERN = re.compile(r"[^A-Za-z0-9_-]+")
 ANCHOR_HASH_LENGTH = 8
 PLAYER_PAGE_NAME = "audio.html"
 PLAYER_CONTENT_TYPE = "text/html; charset=utf-8"
-PLAYER_STYLE = "body{font:16px system-ui,sans-serif;margin:2rem auto;max-width:48rem;padding:0 1rem}audio{width:100%}"
+PLAYER_STYLE = (
+    "body{font:16px system-ui,sans-serif;margin:2rem auto;max-width:48rem;padding:0 1rem}"
+    "audio{width:100%}"
+)
 
 
 @dataclass(frozen=True)
@@ -66,11 +69,14 @@ def waveform_key(pull_request_number: str, commit_sha: str, audio_path: str) -> 
 
 
 def player_key(pull_request_number: str, commit_sha: str) -> str:
-    return f"pr-previews/{pull_request_number}/{commit_sha[:SHORT_COMMIT_SHA_LENGTH]}/{PLAYER_PAGE_NAME}"
+    return (
+        f"pr-previews/{pull_request_number}/"
+        f"{commit_sha[:SHORT_COMMIT_SHA_LENGTH]}/{PLAYER_PAGE_NAME}"
+    )
 
 
 def anchor_of(audio_path: str) -> str:
-    # The hash keeps two paths that sanitise alike, such as a/b.wav and a-b.wav, on separate anchors.
+    # The hash gives two paths that sanitise alike, such as a/b.wav and a-b.wav, their own anchors.
     path_hash = hashlib.sha256(audio_path.encode()).hexdigest()[:ANCHOR_HASH_LENGTH]
 
     return f"{ANCHOR_UNSAFE_PATTERN.sub('-', audio_path)}-{path_hash}"
@@ -158,7 +164,10 @@ def table_row(preview: AudioPreview | FailedPreview, player_url: str | None) -> 
     link = preview.audio_url if player_url is None else f"{player_url}#{anchor_of(preview.path)}"
     waveform = f"[![{name}]({preview.waveform_url})]({link})"
 
-    return f"| [`{name}`]({link}) | {waveform} | {preview.duration_seconds:.2f} s | {preview.peak_decibels:.1f} dB |"
+    return (
+        f"| [`{name}`]({link}) | {waveform} "
+        f"| {preview.duration_seconds:.2f} s | {preview.peak_decibels:.1f} dB |"
+    )
 
 
 def folder_of(preview: AudioPreview | FailedPreview) -> str:
@@ -179,7 +188,7 @@ def player_section(preview: AudioPreview) -> str:
 
 
 def build_player_page(previews: list[AudioPreview | FailedPreview]) -> str:
-    # GitHub strips <audio> from comments, and the proxy's raw audio downloads when linked, so the comment links here.
+    # GitHub strips <audio> from comments and raw audio links download, so the comment links here.
     playable = sorted(
         (preview for preview in previews if isinstance(preview, AudioPreview)),
         key=lambda preview: preview.path,

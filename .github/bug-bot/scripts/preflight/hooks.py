@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Fail the job unless every hook in settings.json blocks or flags a known-bad input.
 
-A hook that is missing, not executable or broken fails open inside Claude Code, so the bot would run unguarded.
+A hook that is missing, not executable or broken fails
+open inside Claude Code, so the bot would run unguarded.
 Reads VOLLEY_AI_DIR from the environment, as the hook commands do.
 """
 

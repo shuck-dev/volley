@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Open a draft pull request holding a proven patch without its proof test. A dry run only shows what it would open.
-Usage: open_pull_request.py <pick.json> <fix run.json> <patch file>, run from a clean checkout. It never runs the patch's code."""
+"""Open a draft pull request holding a proven patch without
+its proof test. A dry run only shows what it would open.
+Usage: open_pull_request.py <pick.json> <fix run.json> <patch file>,
+run from a clean checkout. It never runs the patch's code."""
 
 import base64
 import json
@@ -40,7 +42,7 @@ CODE_NAME = r"`[A-Za-z_][A-Za-z_.]*(?:\(\))?`"
 # No mention, link or markup fits, and a full stop inside a word could make a web address.
 PLAIN_SENTENCE = re.compile(rf"[A-Z](?:[A-Za-z ,'-]|\.(?= |$)|{CODE_NAME})*(?<=\.)")
 # Letters and plain punctuation, so a title holds no mention or markup.
-# A digit could name another issue, as in GH-12, and a full stop inside a word could make an address.
+# A digit could name another issue, as in GH-12, and a full stop in a word could make an address.
 PLAIN_CHANGE = re.compile(r"[a-z](?:[A-Za-z ,'-]|\.(?= ))*[A-Za-z]")
 # Git's modes for a symbolic link and a submodule, either of which reaches outside the listed paths.
 LINK_MODES = ("120000", "160000")
@@ -50,7 +52,8 @@ UID_BITS = 62
 
 
 def slug(text):
-    """Join the text's first words without its digits, as Linear links a branch holding an issue's identifier."""
+    """Join the text's first words without its digits,
+    as Linear links a branch holding an issue's identifier."""
 
     return "-".join(re.findall(r"[a-z]+", text.lower())[:SLUG_WORDS])
 
@@ -60,7 +63,8 @@ def branch_name(pick):
 
 
 def commit_subject(pick, change):
-    """Return the model's wording of the change when it is plain and short, or the issue's own title."""
+    """Return the model's wording of the change when it
+    is plain and short, or the issue's own title."""
 
     subject = f"{TITLE_PREFIX}{change}"
 
@@ -73,7 +77,8 @@ def commit_subject(pick, change):
 
 
 def is_publishable(sentence):
-    """Return whether the model's sentence is safe to publish as prose and short enough to keep whole."""
+    """Return whether the model's sentence is safe to
+    publish as prose and short enough to keep whole."""
 
     return (
         isinstance(sentence, str)
@@ -83,7 +88,10 @@ def is_publishable(sentence):
 
 
 def lay_out_body(pick, headline, bullets, run_url):
-    notes = f"<ins>Notes</ins>\n- A model wrote this description and nobody has checked it. The [bug bot run]({run_url}) holds the proof."
+    notes = (
+        "<ins>Notes</ins>\n- A model wrote this description and nobody "
+        f"has checked it. The [bug bot run]({run_url}) holds the proof."
+    )
     listed = "\n".join(f"- {bullet}" for bullet in bullets)
     parts = [headline, listed, notes, f"Closes #{pick['github_issue']}."]
 
@@ -91,7 +99,8 @@ def lay_out_body(pick, headline, bullets, run_url):
 
 
 def pull_request_body(pick, headline, bullets, run_url):
-    """Return the description, with a plain headline and no bullets when the model's headline cannot be used.
+    """Return the description, with a plain headline and
+    no bullets when the model's headline cannot be used.
 
     A bullet that cannot be used, or does not fit the limit, is left out."""
 
@@ -122,7 +131,8 @@ def new_uid():
 
 
 def write_missing_uids(added_paths):
-    """Give each new script the uid file Godot would write, as running Godot here would run the patch's code."""
+    """Give each new script the uid file Godot would write,
+    as running Godot here would run the patch's code."""
 
     for path in added_paths:
         uid_file = Path(f"{path}.uid")
@@ -133,7 +143,8 @@ def write_missing_uids(added_paths):
 
 
 def staged_modes():
-    """Return each staged path's new mode, with both ends of a rename listed as files of their own."""
+    """Return each staged path's new mode,
+    with both ends of a rename listed as files of their own."""
 
     fields = split_paths(git("diff", "--cached", "--raw", "--no-renames", "-z"))
 
@@ -143,7 +154,7 @@ def staged_modes():
 def apply_fix(patch_file):
     """Check again what the patch really changes, then stage it without its proof test."""
 
-    # In the index alone first, as a file on disk could be one that Python loads before the check is over.
+    # In the index alone first, as Python could load a file on disk before the check is over.
     git("apply", "--cached", str(patch_file))
     modes = staged_modes()
     reasons = refusal_reasons(modes, patch_file.read_text())
@@ -176,7 +187,8 @@ def commit_fix(branch, subject):
 
 
 def push_environment(token):
-    """Return the environment that signs git in to GitHub, which keeps the token off the command line."""
+    """Return the environment that signs git in to GitHub,
+    which keeps the token off the command line."""
 
     credentials = base64.b64encode(f"x-access-token:{token}".encode()).decode()
     mask_in_log(credentials)
@@ -186,7 +198,7 @@ def push_environment(token):
         "GIT_CONFIG_COUNT": "1",
         "GIT_CONFIG_KEY_0": "http.https://github.com/.extraheader",
         "GIT_CONFIG_VALUE_0": f"AUTHORIZATION: basic {credentials}",
-        # A fix holds no art, and the bot has no key to the store that Git LFS would upload the repository's art to.
+        # A fix holds no art, and the bot has no key to the store Git LFS would upload the art to.
         "GIT_LFS_SKIP_PUSH": "1",
     }
 
@@ -209,7 +221,8 @@ def open_address(token, repository, branch):
 
 
 def is_left_by_bot(token, repository, branch):
-    """Return whether the branch exists and ends on the bot's own commit, so a person's branch is never replaced."""
+    """Return whether the branch exists and ends on the bot's own commit,
+    so a person's branch is never replaced."""
 
     matches = github_api(token, f"repos/{repository}/git/matching-refs/heads/{branch}")
     commits = [
@@ -226,7 +239,8 @@ def is_left_by_bot(token, repository, branch):
 
 
 def delete_branch(token, repository, branch):
-    """Delete a branch the bot pushed. A failure only prints, so the error around it is the one reported."""
+    """Delete a branch the bot pushed. A failure only prints,
+    so the error around it is the one reported."""
 
     completed = subprocess.run(
         ["git", "push", f"https://github.com/{repository}.git", "--delete", f"refs/heads/{branch}"],
@@ -297,7 +311,7 @@ def main():
         pick, output.get("headline"), output.get("bullets"), os.environ["RUN_URL"]
     )
 
-    # The model's whole answer counts, so a secret in a sentence the body leaves out still stops the run.
+    # The model's whole answer counts, so a secret in a sentence the body drops still stops the run.
     if holds_secret(f"{branch}\n{title}\n{body}\n{json.dumps(output)}", CANARY):
         raise RuntimeError("the pull request's text holds something that looks like a secret")
 
@@ -309,7 +323,8 @@ def main():
             files = git("show", "--stat", "--format=", "HEAD")
             shown = f"{branch}\n{title}\n\n{body}\n{files}"
             summary.write(
-                f"## Pull request\n\nDry run: nothing was pushed. A real run would open this draft:\n\n{fenced(shown)}\n"
+                "## Pull request\n\nDry run: nothing was pushed. A "
+                f"real run would open this draft:\n\n{fenced(shown)}\n"
             )
 
             return 0

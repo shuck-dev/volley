@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Run one bug bot stage through `claude -p`, reading its settings from the environment its workflow sets.
-A stage that hits its turn, budget or time cap still counts as a result, so its partial diagnosis is kept."""
+"""Run one bug bot stage through `claude -p`,
+reading its settings from the environment its workflow sets.
+A stage that hits its turn, budget or time cap still counts as a result,
+so its partial diagnosis is kept."""
 
 import json
 import os
@@ -30,7 +32,8 @@ from usage_limit import is_limit_spent, record_both_spent
 
 
 def permission_flags(stage_name, workspace):
-    """Return the tool and permission flags for a stage, which may edit only its own folders of the workspace."""
+    """Return the tool and permission flags for a stage,
+    which may edit only its own folders of the workspace."""
 
     stage = STAGES[stage_name]
     # An Edit rule covers the Write tool too, and a double slash starts an absolute path.
@@ -81,7 +84,7 @@ def build_command(stage_name, staged, workspace, max_turns, max_budget):
         "--output-format",
         "stream-json",
         "--verbose",
-        # The staged folder is the working folder, so its project skills load and the checkout's settings stay out.
+        # Working in the staged folder loads its skills and keeps the checkout's settings out.
         "--setting-sources",
         "user,project",
         "--settings",
@@ -122,7 +125,8 @@ def stage_environment(volley_ai_dir):
 
 
 def run_claude(command, prompt_file, environment, folder, show_line, seconds):
-    """Run claude to its end or its time limit, passing each line of its stream to show_line as it arrives.
+    """Run claude to its end or its time limit,
+    passing each line of its stream to show_line as it arrives.
 
     Return the finished process and whether it ran out of time."""
 
@@ -143,7 +147,7 @@ def run_claude(command, prompt_file, environment, folder, show_line, seconds):
             text=True,
             env=environment,
             cwd=folder,
-            # Its own group lets the limit end every process claude started, any of which could hold the stream open.
+            # Its own group lets the limit end claude's children, which could hold the stream open.
             start_new_session=True,
         ) as process:
             limit = threading.Timer(seconds, stop, [process])
@@ -203,7 +207,8 @@ def read_messages(stream_text):
 
 
 def summarise_run(stream_text, timed_out=False):
-    """Return the run's outcome, usage and diagnosis from its stream, or None when it ended with no result."""
+    """Return the run's outcome, usage and diagnosis from its stream,
+    or None when it ended with no result."""
 
     messages = read_messages(stream_text)
     results = [message for message in messages if message.get("type") == "result"]
@@ -241,7 +246,8 @@ def summarise_run(stream_text, timed_out=False):
 
 
 def withhold_secrets(run):
-    """Return the run marked for whether its text held a secret, with that text dropped if it did."""
+    """Return the run marked for whether its text held a secret,
+    with that text dropped if it did."""
 
     if not holds_secret(json.dumps(run), CANARY):
         return {**run, "withheld": False}
@@ -250,7 +256,8 @@ def withhold_secrets(run):
 
 
 def loggable(stderr):
-    """Return stderr redacted for the public log, each line prefixed so none is a workflow command."""
+    """Return stderr redacted for the public log,
+    each line prefixed so none is a workflow command."""
 
     return "".join(
         f"claude stderr: {public_line(line)}\n" for line in redact(stderr, CANARY).splitlines()
@@ -343,7 +350,8 @@ def main():
 
     if lacks_answer(run):
         print(
-            "::error::The stage finished without a structured answer, so there is nothing to report."
+            "::error::The stage finished without a structured "
+            "answer, so there is nothing to report."
         )
 
         return 1

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Give the fix agent one tool, which proves its edits in the sealed container that the prove job uses.
-Usage: suite_server.py <workspace>. It speaks MCP over stdin and stdout, so the agent needs no shell."""
+"""Give the fix agent one tool, which proves its edits
+in the sealed container that the prove job uses.
+Usage: suite_server.py <workspace>. It speaks MCP over
+stdin and stdout, so the agent needs no shell."""
 
 import json
 import os
@@ -23,9 +25,11 @@ TEST_NAME = re.compile(r"test_[a-z0-9_]+")
 TOOL = {
     "name": "run_tests",
     "description": (
-        "Run the whole suite on your edits as they stand: with the proof test alone, with the fix added, and with the "
+        "Run the whole suite on your edits as they stand: with "
+        "the proof test alone, with the fix added, and with the "
         "fix taken out again. It says whether the fix is proven, or which tests failed and why. "
-        f"It also lists any code rule the fix breaks, and formatting is done for you. You have {MAX_RUNS} runs."
+        "It also lists any code rule the fix breaks, and "
+        f"formatting is done for you. You have {MAX_RUNS} runs."
     ),
     "inputSchema": {
         "type": "object",
@@ -96,7 +100,10 @@ class SuiteServer:
         name = arguments.get("proof_test_name")
 
         if not isinstance(name, str) or not TEST_NAME.fullmatch(name):
-            return "proof_test_name must be the name of one test function, such as test_ball_rests_on_floor."
+            return (
+                "proof_test_name must be the name of one test "
+                "function, such as test_ball_rests_on_floor."
+            )
 
         if self.runs >= MAX_RUNS:
             return f"All {MAX_RUNS} runs are used. Answer with what you know."
@@ -108,7 +115,10 @@ class SuiteServer:
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             # The server outlives a broken run, as the agent has no other way to run code.
             verdict = redact(
-                f"The run broke, so it says nothing about your edits. {type(error).__name__}: {error}",
+                (
+                    "The run broke, so it says nothing about "
+                    f"your edits. {type(error).__name__}: {error}"
+                ),
                 CANARY,
             )
 

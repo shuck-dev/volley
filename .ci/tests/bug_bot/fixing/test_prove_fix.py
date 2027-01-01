@@ -14,9 +14,11 @@ OTHER_TEST = "tests/unit/ball/test_ball.gd:test_ball_bounces"
 RESULTS = """<?xml version="1.0" encoding="UTF-8"?>
 <testsuites name="GutTests" failures="1" tests="2" >
   <testsuite name="tests/unit/ball/test_ball.gd" tests="2" failures="1" skipped="0" time="0.1" >
-    <testcase name="test_ball_rests_on_floor" assertions="1" status="fail" classname="tests/unit/ball/test_ball.gd" time="0.1" >
+    <testcase name="test_ball_rests_on_floor" assertions="1" status="fail" \
+classname="tests/unit/ball/test_ball.gd" time="0.1" >
       <failure message="failed"><![CDATA[[3] expected to equal [4]]]></failure></testcase>
-    <testcase name="test_ball_bounces" assertions="2" status="pass" classname="tests/unit/ball/test_ball.gd" time="0.1" ></testcase>
+    <testcase name="test_ball_bounces" assertions="2" status="pass" \
+classname="tests/unit/ball/test_ball.gd" time="0.1" ></testcase>
   </testsuite>
 </testsuites>"""
 
@@ -91,7 +93,8 @@ MESSY = ({BUG_TEST: result()}, 1, "3 Orphans")
 
 class ProveTests(unittest.TestCase):
     def prove(self, *suite_runs):
-        """Run prove over the given suite runs, keeping how each patch was applied on self.applied."""
+        """Run prove over the given suite runs,
+        keeping how each patch was applied on self.applied."""
 
         with (
             mock.patch.object(prove_fix, "run_suite", side_effect=suite_runs),
