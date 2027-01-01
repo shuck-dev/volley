@@ -38,7 +38,7 @@ func _init() -> void:
 		CaptureScenario.new("fresh", Callable()),
 		CaptureScenario.new(
 			"full_hud",
-			_stage_solo_progress,
+			_stage_helping_hand_progress,
 			func(venue: Node) -> void:
 				_count_volleys(venue, STAGED_VOLLEY_COUNT)
 
@@ -62,7 +62,7 @@ func _init() -> void:
 		),
 		CaptureScenario.new(
 			"solo_tag",
-			_stage_solo_progress,
+			_stage_helping_hand_progress,
 			func(venue: Node) -> void: _court(venue).solo_controller.solo_toggled.emit(true),
 		),
 		CaptureScenario.new("return_tag", _stage_return_progress),
@@ -143,7 +143,9 @@ func _init() -> void:
 		),
 		CaptureScenario.opt_in("shop_long_price", _stage_long_price_shelf, _toggle_shop),
 		CaptureScenario.opt_in("refund_motes", _stage_refund_shelf, _stage_refund_purchase),
-		CaptureScenario.opt_in("burst_with_sam_moving", _unlock_shop, _stage_moving_burst),
+		CaptureScenario.opt_in(
+			"burst_with_sam_moving", _stage_helping_hand_progress, _stage_moving_burst
+		),
 		CaptureScenario.opt_in("dog_catch", _stage_dog_progress, _lob_ball_ahead_of_dog),
 		CaptureScenario.opt_in(
 			"feeder_holding",
@@ -196,7 +198,7 @@ func _stage_kit_progress() -> void:
 	_stage_kit()
 
 
-func _stage_solo_progress() -> void:
+func _stage_helping_hand_progress() -> void:
 	_stage_kit_progress()
 
 	SaveManager.upgrades.levels[UpgradeManager.HELPING_HAND_KEY] = 1
@@ -217,7 +219,7 @@ func _stage_feeder_progress(capacity_levels: int, loaded_balls: int) -> void:
 
 
 func _stage_return_progress() -> void:
-	_stage_solo_progress()
+	_stage_helping_hand_progress()
 
 	ProgressionManager.soul_earned_while_closed = STAGED_RETURN_SOUL
 
