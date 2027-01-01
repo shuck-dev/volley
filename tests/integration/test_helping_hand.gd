@@ -27,6 +27,9 @@ func test_press_helping_hand_key_and_see_halos_light_then_fade() -> void:
 	var glove: PluckGlove = VenueTestHelpers.find_in_venue(_venue, "PluckGlove")
 	var sam_halo: HelpingHandHalo = court.player_paddle.halo
 
+	assert_eq(sam_halo.modulate.a, 0.0, "Sam's halo is dark while he plays alone")
+	assert_eq(glove.halo.modulate.a, 0.0, "the glove's halo is dark with it")
+
 	await InputTestHelpers.hold_key(self, KEY_SPACE, 1)
 
 	var lit: bool = await wait_until(
