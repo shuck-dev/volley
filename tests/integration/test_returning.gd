@@ -1,6 +1,6 @@
 extends GutTest
 
-const SECONDS_AWAY: float = 300.0
+const SECONDS_AWAY: float = 600.0
 const TAG_TIMEOUT_SECONDS: float = 1.0
 
 
@@ -28,4 +28,4 @@ func test_reopen_game_and_see_soul_earned_while_closed() -> void:
 	var risen: bool = await wait_until(func() -> bool: return tag.visible, TAG_TIMEOUT_SECONDS)
 
 	assert_true(risen, "the tag rises")
-	assert_eq(tag.label.text, "+300 soul while you were away", "it says what was earned")
+	assert_eq(tag.label.text, "+600 soul while you were away", "it says what was earned")

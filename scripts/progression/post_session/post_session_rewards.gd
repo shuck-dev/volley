@@ -15,6 +15,12 @@ static func pay() -> int:
 
 	var now: float = Time.get_unix_time_from_system()
 	var seconds_closed: float = play_rate.seconds_since_save(now)
+
+	play_rate.record_save(now)
+
+	if not _CONFIG.is_paid_break(seconds_closed):
+		return 0
+
 	var seconds_paid: float = seconds_closed
 
 	if not UpgradeManager.does_dog_refill_feeder():
@@ -27,7 +33,6 @@ static func pay() -> int:
 
 	var soul: int = roundi(play_rate.soul_per_second() * seconds_paid)
 
-	play_rate.record_save(now)
 	EconomyManager.add_soul(soul)
 
 	return soul
