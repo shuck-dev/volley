@@ -24,7 +24,7 @@ func before_each() -> void:
 	_machine.state_changed.connect(_emitted.append)
 
 
-func test_ready_flying_stays_when_touch_wobbles_3_pixels_either_way() -> void:
+func test_ready_flying_stays_when_touch_wobbles_less_than_travel_distance() -> void:
 	for step in 40:
 		_machine.update(false, TOUCH_STEP if step % 2 == 0 else -TOUCH_STEP)
 
@@ -32,7 +32,7 @@ func test_ready_flying_stays_when_touch_wobbles_3_pixels_either_way() -> void:
 	assert_signal_emit_count(_machine, "state_changed", 0)
 
 
-func test_flying_down_enters_once_when_touch_steps_3_pixels_every_8_frames() -> void:
+func test_flying_down_enters_once_when_touch_moves_down_in_small_steps() -> void:
 	for _step in 20:
 		_machine.update(false, TOUCH_STEP)
 
@@ -43,7 +43,7 @@ func test_flying_down_enters_once_when_touch_steps_3_pixels_every_8_frames() -> 
 	assert_signal_emit_count(_machine, "state_changed", 1)
 
 
-func test_flying_down_enters_on_third_frame_when_keyboard_moves_4_7_pixels_a_frame() -> void:
+func test_flying_down_enters_when_keyboard_has_moved_travel_distance() -> void:
 	_run(KEYBOARD_STEP, 2)
 
 	assert_eq(_machine.get_state(), &"ready_flying")
