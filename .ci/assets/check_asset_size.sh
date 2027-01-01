@@ -61,6 +61,11 @@ get_size() {
 found_source_art=0
 found_large_file=0
 
+file_list=$(mktemp)
+trap 'rm -f "$file_list"' EXIT
+# A process substitution would drop a failing git diff and pass the check.
+get_files > "$file_list"
+
 while IFS= read -r -d '' file; do
     [[ -z "$file" ]] && continue
 
@@ -87,7 +92,7 @@ while IFS= read -r -d '' file; do
         printf 'error: %s is %dKB, exceeds %dKB limit\n' "$file" "$size_kb" "$THRESHOLD_KB" >&2
         found_large_file=1
     fi
-done < <(get_files)
+done < "$file_list"
 
 if (( found_source_art )); then
     printf '\nSource art stays out of the repo and goes on Proton Drive.\n' >&2
