@@ -29,7 +29,7 @@ After spending friendship and upgrading, the player feels the change immediately
 Run each session with fresh eyes, no dev shortcuts.
 
 ### Session A, Cold start (10 minutes active)
-Start a fresh save. Play actively for 10 minutes without touching the upgrade shop.
+Start a fresh save and buy Helping Hand, which lets the player control Sam. Then play actively for 10 minutes without buying anything else.
 
 What to observe:
 - Is the starting difficulty appropriate? Can a new player keep a 5+ volley streak in the first minute?
@@ -50,7 +50,7 @@ What to observe:
 Leave the game running for 30 minutes (active window, no input). Return and review.
 
 What to observe:
-- Is Sam playing alone competent enough to earn friendship but not so good it trivialises active play?
+- While Sam plays alone, is he good enough to earn friendship but not so good that active play feels pointless?
 - Is the friendship earned in 30 minutes idle proportionate to active play?
 - Does the gap between idle friendship rate and active friendship rate create a reason to jump in?
 
@@ -76,7 +76,7 @@ These are the numbers most likely to need adjustment. Change one at a time, repl
 | Item effect values | `ItemDefinition` / `ItemEffect` | Upgrade impact | Too small: player can't feel the difference. Too large: game becomes trivial fast. |
 | Idle friendship rate (% of active) | `idle_play.gd` | Reason to play actively | Too high: active play not worth it. Too low: idle feels pointless. |
 | Offline earnings cap (hours) | `progression_data.gd` | Return reward size | Too high: feels broken. Too low: returning after a day feels bad. |
-| Sam's miss rate alone | AI constants | Idle streak length | Too accurate: idle earns too much. Too clumsy: idle feels broken. |
+| Sam's miss rate while he plays alone | AI constants | Idle streak length | Too accurate: idle earns too much. Too clumsy: idle feels broken. |
 
 ---
 

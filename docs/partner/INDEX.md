@@ -24,7 +24,7 @@ Martha's top speed is higher than the base speed of Sam's racket. Upgrades to Sa
 
 ## Sam playing alone
 
-Sam plays alone from the start of a new game. Buying Helping Hand lets the player step in and play as Sam, then hand back. While Sam plays alone, [he](../characters/protagonist.md) reads incoming balls as Martha does. Solo Speed raises how fast he moves alone, up to the speed the player can move him. While no incoming ball is within reach, where Sam waits depends on what is on the far side:
+[Sam](../characters/protagonist.md) plays alone from the start of a new game. The Helping Hand upgrade lets the player take control of Sam and hand control back. While Sam plays alone, he reads incoming balls as Martha does. The Solo Speed upgrade raises how fast he moves alone, up to the speed the player can move him. While no incoming ball is within reach, where Sam waits depends on what is on the far side:
 
 | On the far side | Sam waits |
 |---|---|
