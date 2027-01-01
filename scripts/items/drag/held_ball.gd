@@ -11,6 +11,9 @@ static var _collision_shape: CircleShape2D = _make_collision_shape()
 
 var key: String
 
+## Where the ball sits from the cursor, in pixels.
+var hand_offset := Vector2.ZERO
+
 var _held_node: Node2D
 var _is_temporary: bool
 

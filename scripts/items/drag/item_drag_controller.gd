@@ -6,24 +6,32 @@ extends Node2D
 signal pickup_started(ball_key: String)
 signal drop_completed(ball_key: String, release_position: Vector2)
 
-# Three in a row with two above, so a full hand held just over the floor still clears it.
-const HAND_PLACES: Array[Vector2] = [
-	Vector2(0.0, 0.0),
-	Vector2(-1.0, 0.0),
-	Vector2(1.0, 0.0),
-	Vector2(-0.5, -0.87),
-	Vector2(0.5, -0.87),
-]
+## The fewest balls the hand juggles.
+const FEWEST_JUGGLED: int = 3
 
 ## Carries the held balls above the ball kit's layer.
 @export var held_layer: CanvasLayer
 
-## The gap between balls held together, in pixels, wide enough that they land apart.
+## The gap between two balls held still, in pixels, wide enough that they land apart.
 @export var held_ball_spacing: float = 24.0
+
+@export_group("Juggle")
+## The time between one throw and the next, in seconds.
+@export var juggle_beat_seconds: float = 0.28
+
+## How far apart the hand throws and catches, in pixels.
+@export var juggle_width: float = 60.0
+
+## The pull on a thrown ball, in pixels per second squared.
+@export var juggle_gravity: float = 980.0
+
+## How quickly a ball moves to its place in the loop when the number of balls changes.
+@export var juggle_settle_rate: float = 25.0
 
 var _held: Array[HeldBall] = []
 var _cursor_motion := CursorMotion.new()
 var _sweep := BallSweep.new()
+var _juggle: HandJuggle
 var _mouse_button_down: bool = false
 
 # INF means no press is waiting, either none yet or the last one already chose its ball.
@@ -34,6 +42,8 @@ var _elapsed_seconds: float = 0.0
 
 
 func _ready() -> void:
+	_juggle = HandJuggle.new(juggle_beat_seconds, juggle_width, juggle_gravity)
+
 	if not BallTracker.ball_added.is_connected(_on_tracker_ball_added):
 		BallTracker.ball_added.connect(_on_tracker_ball_added)
 
@@ -51,7 +61,7 @@ func _process(delta: float) -> void:
 	if _mouse_button_down:
 		_sweep_up_balls(cursor_target)
 
-	_carry_to(cursor_target)
+	_carry_to(cursor_target, delta)
 	_cursor_motion.track(cursor_target, _elapsed_seconds)
 	_update_cursor_state(cursor_target)
 
@@ -134,18 +144,15 @@ func attempt_release(release_position: Vector2, screen_position: Vector2 = Vecto
 	var velocity: Vector2 = _cursor_motion.velocity()
 	var released: Array[HeldBall] = _held.duplicate()
 
-	for index in released.size():
-		var ball: HeldBall = released[index]
-		var hand_offset: Vector2 = HAND_PLACES[index] * held_ball_spacing
-
+	for ball: HeldBall in released:
 		var site: DropSite = _find_accepting_site(
-			ball, release_position, hand_offset, resolved_screen_position
+			ball, release_position, ball.hand_offset, resolved_screen_position
 		)
 
 		if site == null:
 			continue
 
-		if site.accept(ball, site.landing_point(release_position, hand_offset), velocity):
+		if site.accept(ball, site.landing_point(release_position, ball.hand_offset), velocity):
 			_let_go(ball, release_position)
 
 
@@ -166,9 +173,7 @@ func has_room() -> bool:
 
 ## How many balls the hand holds at once, one plus each extra one bought.
 func capacity() -> int:
-	var bought: int = roundi(UpgradeManager.get_bonus(UpgradeManager.PLUCK_CAPACITY_KEY))
-
-	return mini(1 + bought, HAND_PLACES.size())
+	return 1 + roundi(UpgradeManager.get_bonus(UpgradeManager.PLUCK_CAPACITY_KEY))
 
 
 ## How many of Sam's own balls are in the hand, leaving out an effect's temporary ones.
@@ -264,9 +269,25 @@ func _restart_motion(cursor_position: Vector2) -> void:
 	_sweep.skip_under(cursor_position)
 
 
-func _carry_to(cursor_position: Vector2) -> void:
+func _carry_to(cursor_position: Vector2, delta: float) -> void:
 	for index in _held.size():
-		_held[index].follow(cursor_position + HAND_PLACES[index] * held_ball_spacing)
+		_move_in_hand(index, delta)
+
+		_held[index].follow(cursor_position + _held[index].hand_offset)
+
+
+func _move_in_hand(index: int, delta: float) -> void:
+	var ball: HeldBall = _held[index]
+
+	if _held.size() < FEWEST_JUGGLED:
+		ball.hand_offset = Vector2.LEFT * held_ball_spacing * index
+
+		return
+
+	var place: Vector2 = _juggle.offset_at(index, _held.size(), _elapsed_seconds)
+
+	# A ball that joins or leaves moves every place in the loop, so the balls ease across.
+	ball.hand_offset = ball.hand_offset.lerp(place, 1.0 - exp(-juggle_settle_rate * delta))
 
 
 func _sweep_up_balls(cursor_position: Vector2) -> void:

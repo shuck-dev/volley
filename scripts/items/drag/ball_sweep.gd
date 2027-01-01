@@ -7,7 +7,7 @@ extends RefCounted
 var _balls_under_cursor: Array[int] = []
 
 
-## Skips the balls under [param cursor_position] until the cursor leaves them.
+## Skips the balls under [param cursor_position], in place of any skipped before.
 func skip_under(cursor_position: Vector2) -> void:
 	_balls_under_cursor.clear()
 
@@ -32,7 +32,7 @@ func reached(from: Vector2, to: Vector2) -> Array[Ball]:
 	return balls
 
 
-# Tests the whole path, so a fast cursor skips no ball.
+# Tests the whole path, so a fast cursor misses no ball.
 func _touched(from: Vector2, to: Vector2) -> Array[Ball]:
 	return BallTracker.get_balls().filter(
 		func(ball: Ball) -> bool:
