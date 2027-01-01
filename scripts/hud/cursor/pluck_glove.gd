@@ -187,14 +187,12 @@ func _current_hand() -> Sprite2D:
 	if Input.get_current_cursor_shape() == Input.CURSOR_POINTING_HAND:
 		return reaching_hand
 
-	if UpgradeManager.is_owned(UpgradeManager.HELPING_HAND_KEY) and _is_over_sam():
+	var is_over_sam: bool = court.player_paddle.is_hovered_or_dragged()
+
+	if is_over_sam and UpgradeManager.is_owned(UpgradeManager.HELPING_HAND_KEY):
 		return halo_hand
 
 	return resting_hand
-
-
-func _is_over_sam() -> bool:
-	return court.player_paddle.is_under_cursor()
 
 
 func _is_over_usable_control() -> bool:

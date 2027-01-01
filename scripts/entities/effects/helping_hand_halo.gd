@@ -1,4 +1,4 @@
-## A ring of light worn while Helping Hand is on.
+## A ring of light that stands for Helping Hand.
 
 class_name HelpingHandHalo
 extends Node2D

@@ -34,7 +34,7 @@ func get_return_angle_floor_degrees() -> float:
 
 
 ## True while the cursor is over Sam or dragging him.
-func is_under_cursor() -> bool:
+func is_hovered_or_dragged() -> bool:
 	# A quick drag leaves Sam behind, as he only moves at his own speed.
 	return _is_dragged or drag_area.is_hovered()
 
