@@ -15,13 +15,14 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var play_rate: PlayRateState = SaveManager.play_rate
 	var ball_count: int = BallTracker.count_owned_balls_in_play()
 
-	play_rate.record_time(delta, half_life_seconds)
+	# Time away is paid only while a ball is in play, so idle time here would count against it twice.
+	if ball_count == 0:
+		return
 
-	if ball_count > 0:
-		play_rate.misses.record_time(ball_count, delta, half_life_seconds)
+	SaveManager.play_rate.record_time(delta, half_life_seconds)
+	SaveManager.play_rate.misses.record_time(ball_count, delta, half_life_seconds)
 
 
 func _on_soul_earned(points: int) -> void:

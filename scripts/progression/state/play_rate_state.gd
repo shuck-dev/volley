@@ -6,7 +6,7 @@ extends SaveSlice
 ## Soul earned, counting recent play more.
 var soul_earned := 0.0
 
-## Seconds played, counting recent play more.
+## Seconds played with a ball in play, counting recent play more.
 var seconds_played := 0.0
 
 ## Latest Unix time any save has read, in seconds, or zero before the first.
