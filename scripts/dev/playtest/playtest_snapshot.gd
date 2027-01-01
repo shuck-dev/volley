@@ -20,13 +20,13 @@ static func session(window_size: Vector2i) -> String:
 	)
 
 
-## Where the game runs from, and its git commit when in the editor.
+## Where the game runs from, and its git commit.
 static func build() -> String:
 	var runs_from := "editor" if OS.has_feature("editor") else "export"
 
 	return (
 		"commit=%s runs_from=%s debug=%s debugger=%s"
-		% [_git_commit(), runs_from, OS.is_debug_build(), EngineDebugger.is_active()]
+		% [BuildCommit.read(), runs_from, OS.is_debug_build(), EngineDebugger.is_active()]
 	)
 
 
@@ -115,22 +115,3 @@ static func _display_constant(enum_name: StringName, value: int) -> String:
 			return constant
 
 	return str(value)
-
-
-static func _git_commit() -> String:
-	if not OS.has_feature("editor"):
-		return "unknown"
-
-	var output: Array = []
-	var project_path := ProjectSettings.globalize_path("res://")
-
-	var exit_code: int = OS.execute(
-		"git", ["-C", project_path, "describe", "--always", "--dirty"], output
-	)
-
-	if exit_code != 0:
-		return "unknown"
-
-	var commit: String = output[0]
-
-	return commit.strip_edges()
