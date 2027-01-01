@@ -73,12 +73,14 @@ static func _rest_where_left(
 		else:
 			unplaced.append(key)
 
-	# Each lands at random in a stretch of its own, from above the last so none starts inside another.
+	var resting_count: int = stacked_count + keys.size() - unplaced.size()
+
+	# Each drops at random in its own stretch, from above every ball already there.
 	for index in unplaced.size():
 		var distance: float = (index + randf()) * MISSED_SPREAD / unplaced.size()
 		var landing: Vector2 = missed_ball_point + Vector2.LEFT * distance
 
-		_rest_at(unplaced[index], BallTracker.stack_position(landing, stacked_count + index))
+		_rest_at(unplaced[index], BallTracker.stack_position(landing, resting_count + index))
 
 
 static func _rest_at(key: String, position: Vector2) -> void:
