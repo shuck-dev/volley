@@ -16,6 +16,8 @@ func after_each() -> void:
 
 
 func test_reopen_game_and_see_soul_earned_while_closed() -> void:
+	BallManager.activate(BallManager.take("ball_alpha"))
+
 	# One soul a second, so the soul paid is the seconds away.
 	SaveManager.play_rate.soul_earned = 100.0
 	SaveManager.play_rate.seconds_played = 100.0

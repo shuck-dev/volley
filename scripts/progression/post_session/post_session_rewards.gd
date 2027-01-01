@@ -25,10 +25,16 @@ static func pay() -> int:
 
 	if not UpgradeManager.does_dog_refill_feeder():
 		var loaded: Array[String] = BallManager.get_balls_in(Placement.Location.IN_FEEDER)
+		var in_play: Array[String] = BallManager.get_balls_in(Placement.Location.ON_COURT)
+		var longest_paid: float = _CONFIG.longest_paid_seconds(loaded.size())
 
-		seconds_paid = minf(seconds_closed, _CONFIG.longest_paid_seconds(loaded.size()))
+		var prediction := AbsencePrediction.new(
+			play_rate.misses, minf(seconds_closed, longest_paid), in_play.size(), loaded.size()
+		)
 
-		for ball_key: String in loaded.slice(0, _CONFIG.count_used(seconds_closed, loaded.size())):
+		seconds_paid = prediction.seconds_played
+
+		for ball_key: String in loaded.slice(0, prediction.loaded_used):
 			BallManager.activate(ball_key)
 
 	var soul: int = roundi(play_rate.soul_per_second() * seconds_paid)
